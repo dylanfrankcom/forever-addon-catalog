@@ -36,7 +36,16 @@
           "version": { "$ref": "catalog.schema.json#/$defs/reportedVersion" },
           "sha256": { "description": "The SHA-256 of the zip players downloaded, lowercase hex.", "type": "string", "pattern": "^[0-9a-f]{64}$" },
           "date": { "description": "The day the confirmation pull request was opened (YYYY-MM-DD).", "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
-          "reports": { "description": "How many reports (messages, not people) named this version and hash.", "type": "integer", "minimum": 1 }
+          "reports": { "description": "How many reports (messages, not people) named this version and hash.", "type": "integer", "minimum": 1 },
+          "declares": {
+            "description": "The CurseForge and Wago IDs this version's .toc declares (X-Curse-Project-ID, X-Wago-ID), when every report's .toc agreed: an entry's two sites are joined only when each one's confirmed .toc names the other.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "curseforge": { "type": "string", "pattern": "^[1-9][0-9]{0,9}$" },
+              "wago": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" }
+            }
+          }
         }
       }
     }
