@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "tidyplates-threatplates",
+  "repo": "Backupiseasy/ThreatPlates",
+  "about": "# ThreatPlates\nThreat Plates (TPTP for short) is a addon for customizing your nameplates. It offers a high amount of customization and tweaks\nto how your nameplates react and look. It also offers some unique features that are not available with any other nameplate addon.\nI've spent a considerable amount of time improving this addon and any comments or concerns about this addon are appreciated. I'm\nalways looking for ways to improve this addon.\n\n- Addon Homepage on Curseforge: https://wow.curseforge.com/projects/tidy-plates-threat-plates\n- Sourcecode Repository at Github: https://github.com/Backupiseasy/ThreatPlates\n\n# Development Information\n- Versioning of Releases\n  - Major versions (7.x, 8.x, 9.x, ...) for every WoW expansion.\n  - Minor version for releasing new functionality (8.0, 8.1, 8.2, ...).\n  - Patch levels (8.0.1, 8.0.2, 8.0.3, ...) for bugfix releases.\n\n- Luacheck\n  - Local full scan: `luacheck . --config .luacheckrc`\n  - CI gate (global write checks): `luacheck . --config .luacheckrc.ci`",
+  "releases": [
+    {
+      "tag": "13.3.11",
+      "published": "2026-11-28",
+      "notes": "# 13.3.11 (2026-11-28)\n\n* Fixed a Lua error when opening Blizzard's settings from Threat Plates' options, caused by a change of Blizzard's settings API. The button now opens Blizzard's nameplate settings directly.\n* Fixed a bug on Retail and WoW Forever where debuffs overlapped the name and buffs overlapped debuffs, as aura areas were positioned closer to the healthbar and to each other than in WoW Classic with the same settings. Aura areas with custom positions are now shown about 10 pixels further out and may need to be adjusted."
+    },
+    {
+      "tag": "13.3.10",
+      "published": "2026-11-27",
+      "notes": "# 13.3.10 (2026-11-27)\n\n* Changed shortened numbers in texts (e.g., health, absorbs, threat value) to be shortened from 1k on instead of from 10k on, e.g., 5400 is now shown as 5.4k [GH-367, Comment #8755251].\n* Fixed a bug where the automation for friendly nameplates in combat showed nameplates for friendly NPCs after combat (or in combat) although they were disabled [Comment #100005983].\n* Added the highlighting of mobs tanked by another tank (off-tank) on Retail and WoW Forever again and changed how off-tanks are detected in all WoW versions: other players count as off-tanks if they have the tank role or are main tank in a raid, and pets of all group members count as well.\n* Changed the role options in WoW Classic and WoW Forever so that the tank/DPS selection is disabled while automatic role detection is enabled, as in Retail.\n* Changed the automatic role detection in WoW Classic and WoW Forever so that players with the tank role in their group or main tank in a raid are always detected as tank, also without a tank stance, form or aura.\n* Added the option \"Pets as Off-Tanks\" to disable highlighting mobs tanked by pets or guardians of the group as off-tanked."
+    },
+    {
+      "tag": "13.3.9",
+      "published": "2026-11-22",
+      "notes": "# 13.3.9 (2026-11-22)\n\n* Removed the chat message that auras can only be shown after combat has ended, as it was shown too often.\n* Removed the options for coloring healthbars and names by target markers on Retail and WoW Forever, as WoW keeps target markers secret from addons there [Comment #8679137].\n* Fixed Lua errors when logging out or reloading the UI while another addon changes WoW settings (CVars) during logout.\n* Fixed a bug where the quest widget showed quest objectives of group members as the player's own, e.g., still showing the quest indicator after completing the quest.\n* Fixed a bug where the quest widget did not show quest indicators in instances on WoW Forever (now without the quest progress there).\n* Fixed a bug where an aura area anchored to another aura area was not positioned at its edge on Retail and WoW Forever, e.g., buffs overlapping debuffs.\n* Fixed Lua errors after anchoring buffs, debuffs and crowd control to each other in a circle, as the options did not prevent this.\n* Fixed a bug where combo points were not shown on a target that only became attackable after its nameplate appeared, e.g., an enemy leaving stealth to attack."
+    },
+    {
+      "tag": "13.3.8",
+      "published": "2026-11-09",
+      "notes": "# 13.3.8 (2026-11-09)\n\n* Fixed a bug where some settings based on WoW's settings were wrong after login until the options dialog was opened, e.g., the interact icon was shown although it was disabled, caused by CVars not yet being loaded.\n* Fixed a bug where crowd control auras (e.g., Mind Soothe) were not shown on nameplates on Retail and WoW Forever, caused by the crowd control settings being applied incorrectly [GH-769]."
+    },
+    {
+      "tag": "13.3.7",
+      "published": "2026-11-08",
+      "notes": "# 13.3.7 (2026-11-08)\n\n* Fixed a Lua error when enabling or disabling the interact icon for the target in the options.\n* Fixed a bug where, after a loading screen, nameplates in headline view of units that were not targeted showed the target highlight of the healthbar view.\n* Fixed a bug where some widgets no longer updated after a profile change or after disabling and enabling them, e.g., the combo points widget only showed the first combo point until switching targets [PR GH-782 by malcyon].\n* Fixed a bug where the combo points widget could show the combo points of another enemy (e.g., the soft target instead of the target) or, on WoW Forever, was not updated when building combo points on a new enemy did not change their number."
+    }
+  ],
+  "stats": {
+    "stars": 45,
+    "openIssues": 347,
+    "contributors": 21,
+    "lastRelease": "2026-11-28",
+    "releaseDates": [
+      "2026-11-28",
+      "2026-11-27",
+      "2026-11-22",
+      "2026-11-09",
+      "2026-11-08",
+      "2026-11-06",
+      "2026-11-01",
+      "2026-10-28",
+      "2026-10-25",
+      "2026-10-25",
+      "2026-10-18",
+      "2026-10-17",
+      "2026-10-14",
+      "2026-09-13",
+      "2026-08-25",
+      "2026-08-16",
+      "2026-08-15",
+      "2026-08-11",
+      "2026-07-22",
+      "2026-07-11",
+      "2026-07-09",
+      "2026-07-03",
+      "2026-07-03",
+      "2026-06-23",
+      "2026-06-17",
+      "2026-06-15",
+      "2026-06-13",
+      "2026-06-13",
+      "2026-06-13",
+      "2026-06-10",
+      "2026-06-09",
+      "2026-06-08",
+      "2026-06-07",
+      "2026-06-07",
+      "2026-05-21",
+      "2026-05-15",
+      "2026-05-03",
+      "2026-04-23",
+      "2026-04-17",
+      "2026-04-17"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "TidyPlates_ThreatPlates"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era",
+      "forever",
+      "retail"
+    ],
+    "optional": [
+      "Ace3"
+    ]
+  }
+}

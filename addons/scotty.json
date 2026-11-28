@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "id": "scotty",
+  "repo": "exochron/Scotty",
+  "about": "![Scotty](https://raw.githubusercontent.com/exochron/Scotty/main/icon.png)\n\n[![GitHub Release](https://img.shields.io/github/v/release/exochron/Scotty?style=flat-square&logo=github)](https://github.com/exochron/Scotty/releases/latest)\n![Supported Versions](https://img.shields.io/badge/Supported%20Versions-Retail%20+%20Forever%20+%20MoP%20Classic-gold?style=flat-square)\n[![CurseForge Downloads](https://img.shields.io/curseforge/dt/1166725?style=flat-square&logo=curseforge&label=CurseForge&color=orange)](https://www.curseforge.com/wow/addons/scotty)\n[![Wago downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fexochron%2FScotty%2Frefs%2Fheads%2Fbuild%2Fbadges%2Fwago.json&query=%24.downloads&style=flat-square&label=Wago&color=c1272d&logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABa0lEQVQ4y8WTMUtCURTHf7eIMjCXRHhPKFpCKHCoQXBqeC5B8XD0K6gtTkJEfQJXRcRJ9EMI4er6cHivD5DZcpYMldNQvVoSyqEDB+5wfpf/73IuwCXwCOgv+/GD/RMcXmI+Dn+uNVasdeBm2UA8HqdarZJIJDgbP2NtbOJPX8LYSxPYts1gMKBYLJJMJkltbXOVsLiz9zDf5n58pGazqSKi3W5XLcvSo8i2dg8O9f7wWM+iMQV0qUI2m8X3fUqlEpPJhPF8xsPrFAM8zecEr9N3hXw+T71eJ5fLhXAkEiEWi2GMwZivwDunJ+zfXrN7cf6l4DiOioj6vq+O42gqldJ2u60ioiKivV5PbdvWTCajnuepiKjrup+q776NRiMEPjsIAh2NRioiWqlUtN/vq4hop9NRY4wCGi6SMYZCoYDrukSjUYbDIbVajdlsRrlcxvM80uk0QRDQarVYLBYA/P8mrgHjFfgxq37nN50k3Wpb4+z1AAAAAElFTkSuQmCC)](https://addons.wago.io/addons/scotty)\n[![Donate](https://img.shields.io/badge/-Donate-blue?style=flat-square&logo=paypal)](https://www.paypal.com/donate/?business=eXochron@freenet.de)\n\n__Scotty gets you around Azeroth easier than ever!__\n\nYour personal transportation assistant provides a convenient menu with all your collected spells, toys or items. So you can teleport to your destination with as few clicks as possible.\n\nYou don't need to know specific spell names or look for items in your bag.\nJust choose your target location from a simple menu, which is simply categorized by continents.\n\nScotty improves your journey even further with some quality of life features:\n- Are you tired of using the same old hearthstone over and over? Scotty dusts of your collected hearthstones und puts them to use. One random hearthstone at time.\n- Is your hearthstone already out of juice? For Shamans, Scotty falls automatically back to Astral Recall and uses it instead.\n-  You can also assign your hearthstone to your transmog outfit for the fitting exit in style.\n- Even as Master of the Arcane you might misplace sometimes your portal spells in your books. Well Scotty shows them right next to their regular teleport. Simply select which variant you'd like to cast next.\n- You are a vulperan Nomad and forgot where you pitched your camp? Scotty tracks it for you and provides a handy menu option to camp.\n- Are you also annoyed of switching your equipment around because that one teleport to stormwind is on your cloak? Well Scotty even takes care of that by suiting you up automatically and changing you back after usage.\n- Did you forget which Wormhole button brings you to your destination or certain doom? Just choose one of Scotty's user-friendly locations and skip the following dialog automatically. The same goes for Mole Machines and the like.\n- Visit your friends and guild mates! All of their homes are also easily accessible.\n- Scotty gets you back to Base in certain areas like in Val or Alterac Valley.\n\nLike all gnomish inventions, there might be still some glitches here and there. Instead of being annoyed and instantly deleting Scotty again, please let me know about it, so we can improve Scotty together.\nOf course if you have a nice idea or suggestion, please let me know as well. You could even join the tinkering itself. :-)\n\n## Usage:\nClick on LDB-Plugin or Minimap Icon:\n- Left Click: Use random Hearthstone\n- Right Click: Open addon settings\n\nClick on Menu item:\n- Left Click: Use Spell, Item or Toy\n\n## Optional Commands:\n`/scotty options` : Opens the addon settings\n\n`/scotty teleport` : Opens teleport menu at your mouse cursor\n\n`/click ScottyHearthstoneButton` : Randomly uses one of your favorite hearthstones",
+  "releases": [
+    {
+      "tag": "43",
+      "published": "2026-11-28",
+      "notes": "# Scotty\n\n## [43](https://github.com/exochron/Scotty/tree/43) (2026-11-28)\n[Full Changelog](https://github.com/exochron/Scotty/compare/42...43) [Previous Releases](https://github.com/exochron/Scotty/releases)\n\n- chore(db): added Wood-Cursed Hearthstone  \n- docs: updated README.md  \n- feat: added support for Forever  \n    It's a very basic support for Forever. So expect some issues. But please report them! :)  \n- feat(db): added Stormpike and Frostwolf Insignias  \n- fix(menu): don't open teleport menu at cursor in combat  \n    Blizzard\\_Menu's AttachBasicButton calls SetPropagateMouseMotion on new  \n    buttons; from the SCOTTY\\_TELEPORT binding in combat this raised  \n    ADDON\\_ACTION\\_BLOCKED (Button:SetPropagateMouseMotion()). The LDB OnEnter  \n    path already skips combat.  \n    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  \n    Claude-Session: https://claude.ai/code/session\\_013MxSbmBaySRviywm6ffndE  \n- fix(ldb): don't shuffle hearhstone in combat  \n    ShuffleHearthstone sets attributes on the secure ScottyHearthstoneButton.  \n    Called in combat (e.g. TRANSMOG\\_DISPLAYED\\_OUTFIT\\_CHANGED from an outfit  \n    swap), this raised ADDON\\_ACTION\\_BLOCKED. Skip it in combat lockdown and  \n    run it once on PLAYER\\_REGEN\\_ENABLED.  \n    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  \n    Claude-Session: https://claude.ai/code/session\\_013MxSbmBaySRviywm6ffndE  \n- chore(db): added Kirin Tor and Sunreaver Beacons [#72](https://github.com/exochron/Scotty/issues/72)"
+    },
+    {
+      "tag": "42",
+      "published": "2026-10-15",
+      "notes": "# Scotty\n\n## [42](https://github.com/exochron/Scotty/tree/42) (2026-10-15)\n[Full Changelog](https://github.com/exochron/Scotty/compare/41...42) [Previous Releases](https://github.com/exochron/Scotty/releases)\n\n- chore(db): added port to Labyrinth of Kindo'jan  \n- fix(ui): put stars in menu under tooltips again  \n- fix(favorites): build unique index for multidestination items of the same continent  \n- fix(db): mapIds of Kinduru's Spiriting Quill  \n- fix: track some client data for better error debugging  \n- fix(ldb): attempt to index local 'hook' [#70](https://github.com/exochron/Scotty/issues/70)"
+    },
+    {
+      "tag": "41",
+      "published": "2026-10-10",
+      "notes": "# Scotty\n\n## [41](https://github.com/exochron/Scotty/tree/41) (2026-10-10)\n[Full Changelog](https://github.com/exochron/Scotty/compare/40...41) [Previous Releases](https://github.com/exochron/Scotty/releases)\n\n- chore(db): added Kinduru's Spiriting Quill  \n- feat(menu): in zone teleports back to base (like Flightmasters Whistle or Lightveil Recall Beacon) now have their own menu entry [#63](https://github.com/exochron/Scotty/issues/63)  \n- fix: dump addon version on errors  \n- fix(ldb): hide invisible actionbutton when hooked ldb plugin is not shown in combat  \n- fix(ldb): position of hidden actionbutton on scaled map of brokerbars  \n- chore(db): added new hearthstones of 12.1.5"
+    },
+    {
+      "tag": "40",
+      "published": "2026-09-23",
+      "notes": "# Scotty\n\n## [40](https://github.com/exochron/Scotty/tree/40) (2026-09-23)\n[Full Changelog](https://github.com/exochron/Scotty/compare/39...40) [Previous Releases](https://github.com/exochron/Scotty/releases)\n\n- docs: added badges to Readme  \n- ci: added workflow to generate badge data  \n- fix(menu): move menu under the cursor when opening with keybinding/macro  \n- fix(db): use \"Bountiful Delve\" as tone name for Delve-O-Bot 7001  \n- fix(menu): better sorting menu items of latin-1 names  \n- fix(db): proper dialog entry for Delve-O-Bot [#66](https://github.com/exochron/Scotty/issues/66)"
+    },
+    {
+      "tag": "39",
+      "published": "2026-09-06",
+      "notes": "# Scotty\n\n## [39](https://github.com/exochron/Scotty/tree/39) (2026-09-06)\n[Full Changelog](https://github.com/exochron/Scotty/compare/38...39) [Previous Releases](https://github.com/exochron/Scotty/releases)\n\n- chore(db): cleanup entries of season 1  \n- chore(db): added dialog options to Delve-O-Bot 7001"
+    }
+  ],
+  "stats": {
+    "stars": 3,
+    "openIssues": 2,
+    "contributors": 3,
+    "lastRelease": "2026-11-28",
+    "releaseDates": [
+      "2026-11-28",
+      "2026-10-15",
+      "2026-10-10",
+      "2026-09-23",
+      "2026-09-06",
+      "2026-08-08",
+      "2026-06-08",
+      "2026-06-07",
+      "2026-04-25",
+      "2026-04-02",
+      "2026-04-02",
+      "2026-03-22",
+      "2026-03-15",
+      "2026-03-15",
+      "2026-03-02",
+      "2026-03-01",
+      "2026-02-19",
+      "2026-01-25",
+      "2026-01-21",
+      "2026-01-18",
+      "2025-12-24",
+      "2025-12-10",
+      "2025-12-06",
+      "2025-11-05",
+      "2025-10-09",
+      "2025-10-03",
+      "2025-09-10",
+      "2025-08-26",
+      "2025-08-08",
+      "2025-07-24",
+      "2025-07-15",
+      "2025-07-12",
+      "2025-06-11",
+      "2025-05-23",
+      "2025-05-14",
+      "2025-04-12",
+      "2025-03-26",
+      "2025-03-05",
+      "2025-01-24",
+      "2025-01-12",
+      "2025-01-06",
+      "2025-01-04",
+      "2024-12-28"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Scotty"
+    ],
+    "editions": [
+      "classic",
+      "forever",
+      "retail"
+    ],
+    "savedVariables": [
+      "ScottyGlobalSettings",
+      "ScottyAccountCache"
+    ],
+    "savedVariablesPerCharacter": [
+      "ScottyPersonalSettings",
+      "ScottyPersonalCache"
+    ]
+  }
+}

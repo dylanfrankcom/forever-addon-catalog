@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "id": "apogeeessentials",
+  "repo": "notify353/ApogeeForever",
+  "about": "# Apogee Forever\n\n## Current runtime policy — 2026-10-31\n\nOwner policy supersedes earlier runtime version and package-verification gates:\non Classic Era and Forever, in DEV and PROD, never disable an addon or feature\nsolely because client/build/interface text, package versions, advertised API/schema\nrevisions or legacy/unverified metadata differ. Select the native client adapter\nand check actual methods and data contracts. Preserve combat/protected-action,\nrestricted-value, failed-initialization, incompatible saved-data and actual\nDEV/PROD ownership safeguards. Do not infer binding ownership from APHB metadata.\nExact exports, immutable source pins and installer/release validation remain\noffline development/distribution requirements, not runtime expiry rules.\nCurrent policy implementation is coordinated by ApogeeForever's\n`distribution/RUNTIME_CAPABILITIES.md`; historical release bytes remain frozen.\n\nApogee has separate public packages for **World of Warcraft Forever 1.60.1** and\n**Classic Era 1.15.9**. Choose the file for your WoW instance. Era 1.14.12 and\nForever 1.14.13 are published on GitHub and CurseForge; see the\n[release links and verification](https://github.com/notify353/ApogeeForever/blob/main/distribution/releases/PUBLISHED_2026-10-31.md)\nand each version's player notes for changes and testing status. The historical\nbeta selection remains frozen for reproducibility.\n\nFive focused addons:\n\n- **Heals:** party frames, click healing and buff reminders.\n- **Keybinds:** configurable keyboard and mouse actions with combat HUDs.\n- **Group Alert:** dungeon group discovery and recruitment alerts.\n- **Essentials:** chat conveniences, UI fading and error controls.\n- **Stats:** role-aware gear guidance with NEED during loot rolls and UPGRADE on other item tooltips.\n\nTank and the standalone Auction addon are retired from both package families.\n\nKeep the top-level **Apogee** or **Apogee Era** addon enabled and select the\ncomponents you want in WoW's AddOns list. Gameplay modules retain their own\nsettings. Stats evaluates all supported roles outdoors and uses your assigned\nrole or instance fallback in dungeons. Its character-window Gear filter applies\nonly while that window is open. Era stat reading supports English tooltips.\n\nLegacy profiles are not imported, and Dungeon Guide is not included.\n\nInstall using the [CurseForge listing](https://www.curseforge.com/wow/addons/apogee-party-health-bars)\nor a packaged [GitHub release](https://github.com/notify353/ApogeeForever/releases).\nFor a manual installation, extract all six addon folders into Interface/AddOns.\nGitHub source archives are not installable packages.\n\nContributor documentation: [build workflow](https://github.com/notify353/ApogeeForever/blob/main/distribution/DUAL_WORKFLOW.md),\n[release checklist](https://github.com/notify353/ApogeeForever/blob/main/RELEASING.md), [client API reference](https://github.com/notify353/ApogeeForever/blob/main/docs/WOW_INTERFACE_EXPORT.md).\nCurrent unreleased Forever candidate: [live validation](https://github.com/notify353/ApogeeForever/blob/main/distribution/forever/README.md).\n\nFor work across the five addons, use the sibling\nApogee workspace and its\ncurrent handoff. These are local sibling\nlinks; the workspace has separate publication status. Distribution authority\nremains in this repository.\n\nStats auction browsing: click the left-side dice to enable upgrade filtering.\nThen optionally narrow by Max gold and role (All roles by default). Dice off\nrestores normal native results. Select best requires a specific native equipment\nslot, one role/playstyle, and complete checks; the status explains missing choices.\nClick it to select a freshly verified buyout. Buying remains manual. Each visit\nstarts off with no gold cap and All roles; native filter preferences are preserved.\n\nFiltering is available only in Armor and Weapons and their subcategories.\nElsewhere, normal results appear with dimmed/disabled controls and guidance.\nReturning restores the dice preference, gold and role; the filtered list waits\nfor a matching native Search.\n\nStats ranks Warrior and Paladin tank shields by Armor, then Stamina, followed by\nexisting defensive tie-breakers. Warrior tank weapons prioritize Weapon DPS, then\nStamina and existing tie-breakers within the current shield, two-handed or trained\ndual-wield setup. Hand restrictions are preserved; cross-layout switches are not\nrecommended. Other equipment and role priorities are unchanged.",
+  "releases": [
+    {
+      "tag": "v1.14.25",
+      "name": "Apogee Forever 1.14.25",
+      "published": "2026-11-28",
+      "notes": "# Apogee Forever 1.14.25\n\nFor World of Warcraft Forever 1.60.1.\n\n- Improve combat safety around restricted nameplates and UI fading.\n- Reduce repeated aura refreshes during busy fights while keeping health and cast updates responsive.\n- Recover interrupted fades and self-buff displays across loading screens and combat transitions.\n- Correct buff range filtering and keep the yellow recommendation among the remaining usable buff choices.\n\nAutomated source and package tests cover these fixes. In-game retesting of the reported addon-action-blocked warning is still pending."
+    },
+    {
+      "tag": "v1.14.24",
+      "name": "Apogee Forever 1.14.24",
+      "published": "2026-11-28",
+      "notes": "# Apogee Forever 1.14.24\n\n- Taller party health bars keep up to three HoT/debuff progress bars easy to read at full thickness.\n- Priest debuff progress is bright yellow and drains left to right; HoT progress stays white and drains right to left.\n- Food/drink indicators sit to the left of party bars. The right side shows Magic, Disease, Poison, Curse and the paladin's learned Blessing of Freedom action.\n- Removed the Other debuff icon and its reserved space.\n- Fixed Freedom tooltips closing during routine combat health/aura updates.\n\nFreedom is a manual action on that row's player. The priest strip can show Weakened Soul or another matching debuff you applied; it is not a guaranteed shield-ready indicator."
+    },
+    {
+      "tag": "v1.14.23",
+      "name": "Apogee Forever 1.14.23",
+      "published": "2026-11-28",
+      "notes": "# Apogee Forever 1.14.23\n\n- Limit gear-upgrade advice to native auction-house listings. Remove advice from other item tooltips and remove the instance loot-role setting; auction filtering and ranking remain available.\n- Add a compact Loot panel with party choices, winners and saved results. Browse one scrolling list, resize its height, reset a run, or try the separate test preview.\n- Refresh Loot and Group Finder with a consistent Modern appearance, clearer spacing, class and item-quality colors, and improved controls.\n- Show larger countdown numbers on self-buff reminders and grey active buffs. Keep reminder updates working if an optional countdown is unavailable.\n- Update Warrior key 3 to select Berserker Stance before Intercept. Existing custom assignments take priority.\n- Fix unrelated tooltip readers interrupting auction advice, and improve loot history recovery, resizing and tooltip cleanup.\n\nFor World of Warcraft Forever 1.60.1. Reload the UI after updating. This release does not change Classic Era."
+    },
+    {
+      "tag": "v1.14.22",
+      "name": "Apogee Forever 1.14.22",
+      "published": "2026-11-22",
+      "notes": "# Apogee Forever 1.14.22\n\n- Refresh the Whispers window with compact, aligned rows grouped by class. Each player shows only their latest message.\n- Resize the window from its corner and keep player details, messages and actions together on one line.\n- Look up or refresh a player's location with the location-pin button. Known locations have readable text, and the pin replaces the separate Who button.\n- Improve player-level detection using available native sender information.\n- Fix Priest Penance being rejected by healing keybinds on Forever.\n\nFor World of Warcraft Forever 1.60.1. Reload the UI after updating."
+    },
+    {
+      "tag": "v1.14.21",
+      "name": "Apogee Forever 1.14.21",
+      "published": "2026-11-21",
+      "notes": "# Apogee Forever 1.14.21\n\n- Improve stability when clicking and comparing bag items, with safer tooltip cleanup and fewer redundant item-data refreshes.\n- Remove the Gear selector. Bags and the character window now show upgrades for all supported roles and playstyles, including in dungeons.\n- Keep Auction House role filters and dungeon loot role guidance separate. The session loot-role fallback is available in Apogee > Stats settings.\n- Contain tooltip, auction and settings errors so a failed feature does not keep generating errors.\n\nFor World of Warcraft Forever 1.60.1. Reload the UI after updating."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 3,
+    "lastRelease": "2026-11-28",
+    "releaseDates": [
+      "2026-11-28",
+      "2026-11-28",
+      "2026-11-28",
+      "2026-11-22",
+      "2026-11-21",
+      "2026-11-20",
+      "2026-11-19",
+      "2026-11-09",
+      "2026-11-08",
+      "2026-11-06",
+      "2026-11-04",
+      "2026-10-31",
+      "2026-10-31",
+      "2026-10-30",
+      "2026-10-30",
+      "2026-10-21",
+      "2026-10-19",
+      "2026-10-18",
+      "2026-10-18",
+      "2026-10-12",
+      "2026-10-11",
+      "2026-10-05",
+      "2026-10-05",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-03",
+      "2026-10-02",
+      "2026-10-02",
+      "2026-10-02",
+      "2026-09-29",
+      "2026-09-29",
+      "2026-09-28",
+      "2026-09-27",
+      "2026-09-27",
+      "2026-09-27",
+      "2026-09-26",
+      "2026-09-25",
+      "2026-09-25",
+      "2026-09-13",
+      "2026-08-30",
+      "2026-08-30",
+      "2026-08-09",
+      "2026-08-03",
+      "2026-07-31",
+      "2026-07-25",
+      "2026-07-22",
+      "2026-07-20",
+      "2026-07-20"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "ApogeeEssentials",
+      "ApogeeGroupAlert",
+      "ApogeeHeals",
+      "ApogeeKeybinds",
+      "ApogeePartyHealthBars",
+      "ApogeeStats"
+    ],
+    "editions": [
+      "forever"
+    ]
+  }
+}
