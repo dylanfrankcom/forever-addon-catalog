@@ -961,6 +961,12 @@ static class Generator
                 result.Drop("override for a repo whose release isn't listable", $"{id} ({Str(o["repo"])})");
                 continue;
             }
+            // A whole entry needs a summary: one proposed from players' suggestions without one waits for the maintainer's.
+            if (o["repo"] is null && o["summary"] is null)
+            {
+                result.Drop("override without a summary", id);
+                continue;
+            }
             var entry = new JsonObject { ["id"] = id };
             Apply(entry, o);
             if (o["editions"] is JsonObject hand)
@@ -2494,6 +2500,7 @@ static class SelfTest
         var overrides = new Dictionary<string, JsonObject>(StringComparer.Ordinal)
         {
             ["questie"] = Obj("""{"repo":"Questie/QuestieRenamed","author":"breakbb","notes":"Three folders.","ownApp":{"name":"Questie Manager","url":"https://example.com/qm","marker":".questie-manager"},"links":{"issues":"https://github.com/Questie/Questie/issues"},"tags":["quests"]}"""),
+            ["nosummary"] = Obj("""{"name":"No Summary","author":"x","sources":[{"type":"curseforge","projectId":6}],"folders":["NoSummary"],"editions":{"forever":{"interface":"16001"}}}"""),
             ["cfonly"] = Obj("""{"name":"CF Only","summary":"Only on CurseForge.","author":"x","sources":[{"type":"curseforge","projectId":5}],"folders":["CfOnly"],"conflicts":["thing","notlisted"],"editions":{"forever":{"interface":"16001","released":"2026-11-20"},"mars":{"interface":"1"}}}"""),
             ["stale"] = Obj("""{"repo":"z/Stale","notes":"gone"}"""),
             ["grabber"] = Obj("""{"repo":"j/Grabber","linkOnly":{"url":"https://example.com/grabber"}}"""),
@@ -2570,6 +2577,8 @@ static class SelfTest
         Check("override editions: listed with upToDate, the catalog's editions only, the rest reported", byId["cfonly"]["editions"]!.AsObject().Select(e => e.Key).SequenceEqual(["forever"])
             && Str(byId["cfonly"]["editions"]!["forever"]!["interface"]) == "16001" && Str(byId["cfonly"]["editions"]!["forever"]!["released"]) == "2026-11-20"
             && result.Dropped.TryGetValue("override edition the catalog doesn't cover", out var unknownEditions) && unknownEditions.SequenceEqual(["cfonly (mars)"]));
+        Check("override: a whole entry without a summary isn't listed, and is reported", !byId.ContainsKey("nosummary")
+            && result.Dropped.TryGetValue("override without a summary", out var noSummary) && noSummary.SequenceEqual(["nosummary"]));
         var (hand, _) = Generator.HandEditions(Obj("""{"retail":{"interface":"110000"},"forever":{"interface":"16001","folders":["CfOnly"]}}"""),
             Obj("""{"retail":{"interface":"120105"},"classic_era":{"interface":"11508"},"forever":{"interface":"16001"}}"""));
         Check("override editions: in the catalog's order, upToDate against each edition's current Interface", hand.Select(e => e.Key).SequenceEqual(["retail", "forever"])
