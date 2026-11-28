@@ -93,9 +93,13 @@ GitHub add-on the catalog doesn't list is looked at by the discovery workflow st
 For an add-on listed by hand, the same pull request
 adds what the `.toc` players' downloads carry says and its entry lacks (editions, languages, optional add-ons the catalog lists),
 never replacing what's there, and names what an entry can't hold, such as a second author. A suggested CurseForge or Wago add-on
-the catalog doesn't list is proposed as an entry in that pull request straight away, with its progress: its sites (the one
-suggested, and the IDs its `.toc` declares), its main folder as the ID, and its name, summary, author and editions from what
-players' `.toc` files say. Its author gets a record too. A new entry is never merged automatically: the maintainer merges it,
+the catalog doesn't list is proposed as an entry in that pull request straight away, with its progress: its site, its main
+folder as the ID, and its name, summary, author and editions from what players' `.toc` files say. A `.toc` can declare any ID,
+so one side's word never joins a CurseForge project and a Wago project into one entry, or adds a second site to a listed
+one: they're joined only when each site's confirmed `.toc` names the other (the Wago project's `X-Curse-Project-ID` and the
+CurseForge project's `X-Wago-ID`). Until then each site is its own proposal, and the pull request notes the claim ("claims to
+also be on wago …"), so the maintainer can join them by hand. It's checked again each run, and if a newer confirmed `.toc` on
+either side stops naming the other, that version goes to the maintainer instead of being confirmed by itself. Its author gets a record too. A new entry is never merged automatically: the maintainer merges it,
 after checking the add-on's page, whenever they're satisfied. One with no Notes waits for the maintainer to write a summary.
 
 ## Other ways to help

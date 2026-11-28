@@ -106,8 +106,8 @@ try
         && body.Contains("NotInCatalog", StringComparison.Ordinal));
 
     var suggested = JsonNode.Parse(File.ReadAllText(P("overrides/madeupnew.json")));
-    Expect("propose: a suggested add-on becomes a proposed entry, with both sites and its summary", suggested?["summary"]?.GetValue<string>() == "A suggested add-on that exists only in this test."
-        && suggested["author"]?.GetValue<string>() == "new-author" && suggested["sources"]?.AsArray().Count == 2 && suggested["editions"]?["forever"] is not null
+    Expect("propose: a suggested add-on becomes a proposed entry with its summary; the site its .toc only claims is noted, not added", suggested?["summary"]?.GetValue<string>() == "A suggested add-on that exists only in this test."
+        && suggested["author"]?.GetValue<string>() == "new-author" && suggested["sources"]?.AsArray().Count == 1 && body.Contains("claims to also be on wago madeupnew", StringComparison.Ordinal) && suggested["editions"]?["forever"] is not null
         && body.Contains("### New add-ons players suggested", StringComparison.Ordinal) && body.Contains("`madeupnew` (new)", StringComparison.Ordinal));
     Expect("propose: its author gets a record, beside the ones written by hand", JsonNode.Parse(File.ReadAllText(P("overrides/_authors.json")))?["authors"] is JsonObject authorRecords
         && authorRecords["new-author"]?["name"]?.GetValue<string>() == "New Author" && authorRecords["madeup-author"] is not null);
