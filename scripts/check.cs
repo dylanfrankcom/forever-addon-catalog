@@ -24,6 +24,9 @@
 // A repo that releases several add-ons (an override with "repo" and "tagPrefix" for each) isn't read by its Latest
 // release: for each prefix, its newest stable release whose tag starts with it (case-sensitive), by publish date, among
 // the repo's newest 100 releases, is checked as a row of its own ("tagPrefix" set). The repo itself isn't checked.
+// Each row keeps the repo's permanent GitHub ID ("repoId"), recorded the first time the repo is read. When the name
+// later points to a repo with another ID, the row is held ("moved"): its release isn't downloaded, and the generator
+// leaves it out, until the maintainer confirms the new repo with "repoId" in its override (with "repo"), which wins.
 // Exit code 0 when checks.json was written, 1 when an input can't be read, 2 for bad arguments or no token.
 
 using System.IO.Compression;
@@ -75,12 +78,14 @@ List<Edition> editions;
 List<JsonObject> candidates;
 Dictionary<string, JsonObject> previous;
 Dictionary<string, List<string>> prefixes;
+Dictionary<string, long> pinned;
 try
 {
     editions = Edition.ReadAll(JsonNode.Parse(File.ReadAllText(catalogArg))!);
     candidates = JsonNode.Parse(File.ReadAllText(candidatesArg))!["candidates"]!.AsArray().Select(r => r!.AsObject()).ToList();
     previous = File.Exists(outArg) ? Checks.Read(File.ReadAllText(outArg)) : new(StringComparer.OrdinalIgnoreCase);
     prefixes = Tracks.Read(overridesArg);
+    pinned = Pins.Read(overridesArg);
 }
 catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or NullReferenceException or FormatException or KeyNotFoundException)
 {
@@ -114,7 +119,7 @@ for (var start = 0; start < inScope.Count; start += Releases.BatchSize)
 {
     var chunk = inScope.Skip(start).Take(Releases.BatchSize).ToList();
     var names = chunk.Select(c => c["repo"]!.GetValue<string>()).ToList();
-    var releases = await github.LatestReleasesAsync(names);
+    var (releases, repoIds) = await github.LatestReleasesAsync(names);
     foreach (var (candidate, repo) in chunk.Zip(names))
     {
         var (release, problem) = releases[repo];
@@ -124,7 +129,8 @@ for (var start = 0; start < inScope.Count; start += Releases.BatchSize)
         {
             before["rules"] = null;
         }
-        results[repo] = await Checker.CheckAsync(new(candidate, release, problem, before, editions, rules, now, hold), github.DownloadAsync, github.BuiltByAsync);
+        results[repo] = await Pins.CheckAsync(repo, repoIds.GetValueOrDefault(repo), release is not null, before, pinned, now,
+            () => Checker.CheckAsync(new(candidate, release, problem, before, editions, rules, now, hold), github.DownloadAsync, github.BuiltByAsync));
     }
     if ((start / Releases.BatchSize) % 10 == 0)
     {
@@ -136,6 +142,7 @@ foreach (var candidate in split)
     // One add-on per tag prefix, each from its own newest stable release (GitHub's Latest flag marks one for the whole repo).
     var repo = candidate["repo"]!.GetValue<string>();
     var (list, problem) = await github.ReleasesAsync(repo);
+    var repoId = problem is null ? await github.RepoIdAsync(repo) : null;
     foreach (var prefix in prefixes[repo])
     {
         var key = Checks.Key(repo, prefix);
@@ -145,7 +152,8 @@ foreach (var candidate in split)
             before["rules"] = null;
         }
         var release = problem is null ? Releases.Newest(list, prefix) : null;
-        results[key] = Checks.Prefixed(await Checker.CheckAsync(new(candidate, release, problem, before, editions, rules, now, hold), github.DownloadAsync, github.BuiltByAsync), prefix);
+        results[key] = Checks.Prefixed(await Pins.CheckAsync(repo, repoId, release is not null, before, pinned, now,
+            () => Checker.CheckAsync(new(candidate, release, problem, before, editions, rules, now, hold), github.DownloadAsync, github.BuiltByAsync)), prefix);
     }
 }
 File.WriteAllText(outArg, Checks.Write(now, scope, results.Values));
@@ -1049,6 +1057,70 @@ static class Checks
 }
 
 /// <summary>The tag prefixes overrides name for repos that release several add-ons: repo → its prefixes.</summary>
+/// <summary>
+/// Each GitHub repo's permanent ID: recorded with its row the first time it's read, so a name that comes to point to a
+/// different repo (an account or repo deleted or renamed, and the name taken) is held, never checked or listed. An
+/// override's "repoId" (with "repo") is the maintainer's pin, or a link's, and wins over the recorded one.
+/// </summary>
+static class Pins
+{
+    /// <summary>The pins overrides set: repo to ID.</summary>
+    public static Dictionary<string, long> Read(string dir)
+    {
+        var map = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        if (!Directory.Exists(dir))
+        {
+            return map;
+        }
+        foreach (var file in Directory.GetFiles(dir, "*.json").Order(StringComparer.Ordinal))
+        {
+            var node = JsonNode.Parse(File.ReadAllText(file));
+            if (node?["repo"] is JsonValue r && r.TryGetValue<string>(out var repo) && node["repoId"] is JsonValue i && i.TryGetValue<long>(out var id) && id > 0)
+            {
+                map.TryAdd(repo, id);
+            }
+        }
+        return map;
+    }
+
+    static long? Recorded(JsonObject? row) => row?["repoId"] is JsonValue v && v.TryGetValue<long>(out var id) ? id : null;
+
+    /// <summary>
+    /// The repo's check, unless its ID isn't the pinned one: then the last row is kept, held ("moved"), and nothing is
+    /// downloaded. An ID that can't be read beside a release keeps the last row too ("error"). The row records the ID.
+    /// </summary>
+    public static async Task<JsonObject> CheckAsync(string repo, long? id, bool hasRelease, JsonObject? previous,
+        IReadOnlyDictionary<string, long> pinned, DateTimeOffset now, Func<Task<JsonObject>> check)
+    {
+        long? expected = pinned.TryGetValue(repo, out var pin) ? pin : Recorded(previous);
+        JsonObject Kept(string state, string reason)
+        {
+            var row = previous?.DeepClone().AsObject() ?? new JsonObject { ["repo"] = repo, ["results"] = new JsonObject(), ["good"] = new JsonObject() };
+            row["repo"] = repo;
+            row["state"] = state;
+            row["reason"] = reason;
+            row["checkedAt"] = Checker.Stamp(now);
+            row["repoId"] = expected;
+            return row;
+        }
+        if (id is { } current && expected is { } was && current != was)
+        {
+            return Kept("moved", $"the repo named {repo} is a different repo now (GitHub ID {current}, recorded {was}): it isn't checked or listed until the maintainer "
+                + $"confirms it with \"repoId\": {current} in its override");
+        }
+        if (id is null && expected is not null && hasRelease)
+        {
+            return Kept("error", "its repo ID couldn't be read, so its release isn't checked this run");
+        }
+        var result = await check();
+        if ((id ?? expected) is { } keep)
+        {
+            result["repoId"] = keep;
+        }
+        return result;
+    }
+}
+
 static class Tracks
 {
     public static Dictionary<string, List<string>> Read(string dir)
@@ -1094,7 +1166,7 @@ static class Releases
         .OrderByDescending(r => DateTimeOffset.Parse(r["published_at"]!.GetValue<string>(), System.Globalization.CultureInfo.InvariantCulture))
         .FirstOrDefault();
 
-    const string Fields = "latestRelease { tagName publishedAt isPrerelease isDraft releaseAssets(first: 50) { nodes { name size downloadUrl digest } } }";
+    const string Fields = "databaseId latestRelease { tagName publishedAt isPrerelease isDraft releaseAssets(first: 50) { nodes { name size downloadUrl digest } } }";
 
     static string Literal(string s) => JsonSerializer.Serialize(s);
 
@@ -1107,6 +1179,20 @@ static class Releases
             q.Append($"r{i}: repository(owner: {Literal(repos[i][..slash])}, name: {Literal(repos[i][(slash + 1)..])}) {{ {Fields} }}\n");
         }
         return q.Append('}').ToString();
+    }
+
+    /// <summary>Each repo's permanent ID (GitHub's databaseId), for the repos the answer has.</summary>
+    public static Dictionary<string, long> RepoIds(IReadOnlyList<string> repos, JsonNode? json)
+    {
+        var ids = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < repos.Count; i++)
+        {
+            if (json?["data"]?[$"r{i}"]?["databaseId"] is JsonValue v && v.TryGetValue<long>(out var id) && id > 0)
+            {
+                ids[repos[i]] = id;
+            }
+        }
+        return ids;
     }
 
     /// <summary>Each repo's release (null when it has none), or why it couldn't be read: gone, or an error for that repo.</summary>
@@ -1222,7 +1308,7 @@ sealed class GitHub : IDisposable
     /// Each repo's Latest release in one GraphQL query (a run of a few thousand repos stays well inside the Actions
     /// token's hourly limit, which one REST request per repo wouldn't).
     /// </summary>
-    public async Task<Dictionary<string, (JsonNode? Release, string? Problem)>> LatestReleasesAsync(IReadOnlyList<string> repos)
+    public async Task<(Dictionary<string, (JsonNode? Release, string? Problem)> Releases, Dictionary<string, long> RepoIds)> LatestReleasesAsync(IReadOnlyList<string> repos)
     {
         var body = new JsonObject { ["query"] = Releases.Query(repos) }.ToJsonString();
         string? last = null;
@@ -1233,7 +1319,8 @@ sealed class GitHub : IDisposable
                 using var response = await api.PostAsync("graphql", new StringContent(body, Encoding.UTF8, "application/json"));
                 if (response.IsSuccessStatusCode)
                 {
-                    return Releases.Results(repos, JsonNode.Parse(await response.Content.ReadAsStringAsync()));
+                    var json = JsonNode.Parse(await response.Content.ReadAsStringAsync());
+                    return (Releases.Results(repos, json), Releases.RepoIds(repos, json));
                 }
                 var status = (int)response.StatusCode;
                 last = $"GitHub answered {status} for its Latest release";
@@ -1255,7 +1342,22 @@ sealed class GitHub : IDisposable
                 await Task.Delay(TimeSpan.FromSeconds(10 * (attempt + 1)));
             }
         }
-        return repos.ToDictionary(r => r, r => ((JsonNode?)null, (string?)last), StringComparer.OrdinalIgnoreCase);
+        return (repos.ToDictionary(r => r, r => ((JsonNode?)null, (string?)last), StringComparer.OrdinalIgnoreCase), new(StringComparer.OrdinalIgnoreCase));
+    }
+
+    /// <summary>A repo's permanent ID (REST), or null when it can't be read.</summary>
+    public async Task<long?> RepoIdAsync(string repo)
+    {
+        try
+        {
+            using var response = await api.GetAsync($"repos/{repo}");
+            return response.IsSuccessStatusCode && JsonNode.Parse(await response.Content.ReadAsStringAsync())?["id"] is JsonValue v
+                && v.TryGetValue<long>(out var id) && id > 0 ? id : null;
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException)
+        {
+            return null;
+        }
     }
 
     /// <summary>A repo's newest releases (REST, one page), or why they couldn't be read.</summary>
@@ -1652,6 +1754,39 @@ static class SelfTest
         Check("graphql: gone", read["c/gone"].Release is null && read["c/gone"].Problem!.Contains("gone", StringComparison.Ordinal));
         Check("graphql: error", read["d/busy"].Problem!.Contains("busy", StringComparison.Ordinal));
         Check("graphql: no answer", Releases.Results(["a/one"], null)["a/one"].Problem is not null);
+
+        // Repo IDs: read with the release, recorded, and a changed one held.
+        Check("graphql: the repo's ID", Releases.Query(["a/one"]).Contains("databaseId", StringComparison.Ordinal)
+            && Releases.RepoIds(["a/one", "b/two"], JsonNode.Parse("""{"data":{"r0":{"databaseId":77,"latestRelease":null},"r1":null}}""")) is { Count: 1 } ids && ids["a/one"] == 77);
+        var noPins = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        var checkedNow = 0;
+        Task<JsonObject> Fresh()
+        {
+            checkedNow++;
+            return Task.FromResult(new JsonObject { ["repo"] = "a/one", ["state"] = "checked", ["good"] = new JsonObject { ["forever"] = new JsonObject() } });
+        }
+        var first = await Pins.CheckAsync("a/one", 77, true, null, noPins, Now, Fresh);
+        Check("repo ID: recorded the first time", checkedNow == 1 && first["repoId"]!.GetValue<long>() == 77);
+        var same = await Pins.CheckAsync("a/one", 77, true, first, noPins, Now, Fresh);
+        Check("repo ID: the same ID is checked as usual", checkedNow == 2 && same["repoId"]!.GetValue<long>() == 77 && Str(same["state"]) == "checked");
+        var moved = await Pins.CheckAsync("a/one", 78, true, first, noPins, Now, Fresh);
+        Check("repo ID: a different repo under the name is held, its release never checked, the recorded ID kept", checkedNow == 2 && Str(moved["state"]) == "moved"
+            && moved["repoId"]!.GetValue<long>() == 77 && Str(moved["reason"])!.Contains("78", StringComparison.Ordinal) && moved["good"]?["forever"] is not null);
+        var stillMoved = await Pins.CheckAsync("a/one", 78, true, moved, noPins, Now, Fresh);
+        Check("repo ID: held again on the next run", checkedNow == 2 && Str(stillMoved["state"]) == "moved");
+        var confirmedPin = await Pins.CheckAsync("a/one", 78, true, moved, new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase) { ["A/One"] = 78 }, Now, Fresh);
+        Check("repo ID: the maintainer's override confirms the new repo", checkedNow == 3 && confirmedPin["repoId"]!.GetValue<long>() == 78);
+        var pinnedOld = await Pins.CheckAsync("a/one", 78, true, null, new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase) { ["a/one"] = 77 }, Now, Fresh);
+        Check("repo ID: an override's pin wins over a row with none", checkedNow == 3 && Str(pinnedOld["state"]) == "moved");
+        var idUnread = await Pins.CheckAsync("a/one", null, true, first, noPins, Now, Fresh);
+        Check("repo ID: unread beside a release, the last row is kept", checkedNow == 3 && Str(idUnread["state"]) == "error" && idUnread["repoId"]!.GetValue<long>() == 77);
+        var gone = await Pins.CheckAsync("a/one", null, false, first, noPins, Now, Fresh);
+        Check("repo ID: with no release, checked as usual (gone or none)", checkedNow == 4 && gone["repoId"]!.GetValue<long>() == 77);
+        var overridesDir = Directory.CreateTempSubdirectory("pins").FullName;
+        File.WriteAllText(Path.Combine(overridesDir, "one.json"), """{"repo":"a/one","repoId":78}""");
+        File.WriteAllText(Path.Combine(overridesDir, "two.json"), """{"repo":"b/two"}""");
+        Check("repo ID: pins read from overrides", Pins.Read(overridesDir) is { Count: 1 } pins && pins["A/ONE"] == 78);
+        Directory.Delete(overridesDir, true);
 
         // checks.json.
         var written = Checks.Write(Now, "forever", [passed]);
