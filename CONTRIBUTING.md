@@ -31,7 +31,8 @@ keeps them until the catalog collects them. The relay never writes to GitHub.
   from the add-on's `.toc` file and the SHA-256 of the downloaded zip, and optionally more of that `.toc`: its title, author,
   interface numbers, notes, category, languages, optional add-ons and the GitHub repo it links to. For a suggestion, the source
   (CurseForge, Wago or GitHub) and project ID, the edition, the
-  add-on's name and folder names, and its `.toc` title, version, interface numbers and author. The app asks before sending anything
+  add-on's name and folder names, and its `.toc` title, version, interface numbers, author, notes and the CurseForge and Wago
+  IDs it declares. The app asks before sending anything
   and shows exactly what it will send.
 - **Never sent or kept:** files (the zip never leaves the player's PC), file paths, account names, machine details or anything else
   about the player.
@@ -91,8 +92,11 @@ GitHub add-on the catalog doesn't list is looked at by the discovery workflow st
 
 For an add-on listed by hand, the same pull request
 adds what the `.toc` players' downloads carry says and its entry lacks (editions, languages, optional add-ons the catalog lists),
-never replacing what's there, and names what an entry can't hold, such as a second author. Suggestions are kept for the maintainer and aren't
-listed by this workflow.
+never replacing what's there, and names what an entry can't hold, such as a second author. A suggested CurseForge or Wago add-on
+the catalog doesn't list is proposed as an entry in that pull request straight away, with its progress: its sites (the one
+suggested, and the IDs its `.toc` declares), its main folder as the ID, and its name, summary, author and editions from what
+players' `.toc` files say. Its author gets a record too. A new entry is never merged automatically: the maintainer merges it,
+after checking the add-on's page, whenever they're satisfied. One with no Notes waits for the maintainer to write a summary.
 
 ## Other ways to help
 - **Something wrong in an entry** (a moved repo, a wrong folder): open an issue with the **Task** form.

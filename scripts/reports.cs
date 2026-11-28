@@ -304,10 +304,26 @@ try
             var pruned = store.Prune(catalog, confirmed, today);
             // Confirmed versions of add-ons the catalog no longer lists go, only in the maintainer's pull request (never --only).
             var unlisted = onlyPath is null ? Proposer.DropUnlisted(catalog, confirmed) : [];
+            // Entries for suggested add-ons, also only in the maintainer's pull request: a new entry is never merged automatically.
+            var authorsPath = Path.Combine(overridesDir, "_authors.json");
+            var curated = File.Exists(authorsPath) ? Read(authorsPath)!.AsObject() : null;
+            var (entries, entryNotes) = onlyPath is null ? NewEntries.Propose(catalog, overrides, curated, store, rules, today) : ([], []);
+            if (entries.Any(e => e.AuthorRecord is not null))
+            {
+                var text = Json.Write(NewEntries.WithAuthors(curated ?? new JsonObject { ["$schema"] = "../schema/authors.schema.json", ["authors"] = new JsonObject() }, entries));
+                File.WriteAllText(authorsPath, File.Exists(authorsPath) && File.ReadAllText(authorsPath).Contains("\r\n", StringComparison.Ordinal) ? text.Replace("\n", "\r\n", StringComparison.Ordinal) : text);
+            }
+            foreach (var e in entries)
+            {
+                var path = Path.Combine(overridesDir, $"{e.Id}.json");
+                var current = changed.GetValueOrDefault(e.Id);
+                var text = Json.Write(current is null ? e.Override : NewEntries.WithSources(current, e.Override));
+                File.WriteAllText(path, File.Exists(path) && File.ReadAllText(path).Contains("\r\n", StringComparison.Ordinal) ? text.Replace("\n", "\r\n", StringComparison.Ordinal) : text);
+            }
             Proposer.Apply(confirmed, proposals, today);
             File.WriteAllText(confirmedPath, Json.Write(confirmed));
             File.WriteAllText(storePath, Json.Write(store.ToJson()));
-            File.WriteAllText(bodyPath, Proposer.Body(proposals, store, updates, notes, verdicts, rules, links, unlisted));
+            File.WriteAllText(bodyPath, Proposer.Body(proposals, store, updates, notes, verdicts, rules, links, unlisted) + NewEntries.Body(entries, entryNotes));
             File.WriteAllText(factsPath, Json.Write(Proposer.Facts(proposals, updates, notes, verdicts, links)));
             Console.WriteLine($"{proposals.Count} versions to confirm; {updates.Count} updates to {changed.Count} hand-listed entries; {links.Count} GitHub links; {store.Suggestions.Count} suggestions waiting; dropped {pruned} old or settled messages.");
             foreach (var line in Proposer.Unlisted(catalog, store))
@@ -474,7 +490,21 @@ static partial class Check
         {
             toc["github"] = github;
         }
+        Declared(t, toc);
         return toc.Count > 0 ? toc : null;
+    }
+
+    /// <summary>The CurseForge and Wago IDs the author declared in the .toc (X-Curse-Project-ID, X-Wago-ID), when they're IDs.</summary>
+    static void Declared(JsonObject from, JsonObject toc)
+    {
+        if (Json.Str(from["curseforge"]) is { } curseforge && CurseForgeProject().IsMatch(curseforge))
+        {
+            toc["curseforge"] = curseforge;
+        }
+        if (Json.Str(from["wago"]) is { } wago && WagoProject().IsMatch(wago))
+        {
+            toc["wago"] = wago;
+        }
     }
 
     /// <summary>An entry's CurseForge and Wago sources: type to project (the project ID, or the slug).</summary>
@@ -623,6 +653,11 @@ static partial class Check
             {
                 toc["author"] = author;
             }
+            if (Text(t["notes"], 1024) is { } tocNotes)
+            {
+                toc["notes"] = tocNotes;
+            }
+            Declared(t, toc);
         }
         return (new JsonObject
         {
@@ -1050,6 +1085,375 @@ static class Proposer
 /// Interface the .toc names, locales, optional add-ons the catalog lists, and the author's Notes as the summary when there
 /// is none. Only adds, never replaces. From the version the most players reported, newest .toc first.
 /// </summary>
+/// <summary>
+/// Entries for add-ons players suggested that the catalog doesn't list (CurseForge or Wago, never GitHub, which discovery
+/// reads), proposed in the maintainer's pull request only: a new entry is never merged automatically, so the maintainer's
+/// merge is the approval, before the new-add-on bar is reached or after. Built only from checked suggestions: the projects
+/// (the suggested ones, and the IDs the author declared in the .toc), the main folder as the ID, the folders, the .toc's
+/// title, notes (the summary) and author, and the editions whose current Interface the .toc names. Suggestions are matched
+/// to one add-on by the declared IDs first, then by main folder; a site's suggestion for an add-on already listed by hand
+/// adds that site to its override. The author gets a record in overrides/_authors.json, from the .toc's Author.
+/// </summary>
+static class NewEntries
+{
+    public const int MaxNew = 20, SummaryLength = 120, NameMax = 60;
+
+    public sealed record Item(string Id, string Name, JsonObject Override, bool IsNew, List<(string Source, string Project)> Sources, int Progress,
+        List<string> Editions, List<string> Flags, string? AuthorId = null, JsonObject? AuthorRecord = null);
+
+    sealed record Project(string Source, string Id, List<JsonObject> Rows)
+    {
+        public string Key => Source + ":" + Id;
+    }
+
+    public static (List<Item> Items, List<string> Notes) Propose(JsonObject catalog, IReadOnlyDictionary<string, JsonObject> overrides,
+        JsonObject? curatedAuthors, Store store, Rules rules, DateOnly today)
+    {
+        var notes = new List<string>();
+        var addons = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>().ToList();
+        var bySite = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
+        foreach (var a in addons)
+        {
+            foreach (var (source, project) in Check.SiteSources(a))
+            {
+                bySite.TryAdd(source + ":" + project, a);
+            }
+        }
+        var editions = catalog["editions"]?.AsObject() ?? new JsonObject();
+
+        // Every suggested project, then one group per add-on: joined by the IDs the author declared, then by main folder.
+        var projects = store.Suggestions.Values
+            .Where(s => Json.Str(s["source"]) is "curseforge" or "wago")
+            .GroupBy(s => new Project(Json.Str(s["source"])!, Json.Str(s["project"])!, []).Key, StringComparer.Ordinal)
+            .Select(g => new Project(g.First()["source"]!.GetValue<string>(), g.First()["project"]!.GetValue<string>(), g.ToList()))
+            .ToDictionary(p => p.Key, StringComparer.Ordinal);
+        var parent = new Dictionary<string, string>(StringComparer.Ordinal);
+        string Find(string k)
+        {
+            parent.TryAdd(k, k);
+            return parent[k] == k ? k : parent[k] = Find(parent[k]);
+        }
+        void Join(string a, string b) => parent[Find(a)] = Find(b);
+        foreach (var p in projects.Values)
+        {
+            Find(p.Key);
+            foreach (var declared in Declared(p.Rows))
+            {
+                Join(p.Key, declared);
+            }
+            Join(p.Key, "folder:" + Slug(MainFolder(p.Rows)));
+        }
+
+        var items = new List<Item>();
+        var newAuthors = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
+        foreach (var group in parent.Keys.Where(k => !k.StartsWith("folder:", StringComparison.Ordinal)).GroupBy(Find, StringComparer.Ordinal))
+        {
+            var keys = group.ToList();
+            var own = keys.Where(projects.ContainsKey).Select(k => projects[k]).ToList();
+            if (own.Count == 0)
+            {
+                continue; // only declared IDs, nobody suggested it
+            }
+            var rows = own.SelectMany(p => p.Rows).ToList();
+            var main = MainFolder(rows);
+            var id = Slug(main);
+            if (id.Length == 0)
+            {
+                continue;
+            }
+            var flags = new List<string>();
+
+            // One project per site: the most suggested, else the one the author declared; another one is noted, not used.
+            var chosen = new List<(string Source, string Project)>();
+            foreach (var site in new[] { "curseforge", "wago" })
+            {
+                var ranked = own.Where(p => p.Source == site).OrderByDescending(p => Proposer.Networks(p.Rows) ?? 0)
+                    .ThenByDescending(p => p.Rows.Sum(r => (long)r["count"]!)).ThenBy(p => p.Id, StringComparer.Ordinal).Select(p => p.Id)
+                    .Concat(keys.Where(k => k.StartsWith(site + ":", StringComparison.Ordinal) && !projects.ContainsKey(k)).Select(k => k[(site.Length + 1)..]).Order(StringComparer.Ordinal))
+                    .ToList();
+                if (ranked.Count > 0)
+                {
+                    chosen.Add((site, ranked[0]));
+                    foreach (var other in ranked.Skip(1))
+                    {
+                        notes.Add($"{id}: {site} {other} is named for the same add-on as {ranked[0]}; only {ranked[0]} is proposed");
+                    }
+                }
+            }
+            var progress = Decide.Progress(rules.NewAddon, Proposer.Networks(rows), Proposer.Counted(rows, "providers"),
+                Decide.Span(rows.Select(r => Json.Str(r["firstSeen"])!).Min(StringComparer.Ordinal)!, rows.Select(r => Json.Str(r["lastSeen"])!).Max(StringComparer.Ordinal)!));
+
+            // Already in the catalog (by a site, the ID or the main folder): only a site an add-on listed by hand lacks is added.
+            var existing = chosen.Select(c => bySite.GetValueOrDefault(c.Source + ":" + c.Project)).FirstOrDefault(a => a is not null)
+                ?? addons.FirstOrDefault(a => Json.Str(a["id"]) == id)
+                ?? addons.FirstOrDefault(a => (a["folders"]?.AsArray() ?? []).Any(f => string.Equals(Json.Str(f), main, StringComparison.OrdinalIgnoreCase)));
+            var existingId = existing is null ? id : Json.Str(existing["id"])!;
+            if (existing is not null || overrides.ContainsKey(id))
+            {
+                if (!overrides.TryGetValue(existingId, out var hand) || hand["repo"] is not null
+                    || (existing is not null && (existing["sources"]?.AsArray() ?? []).Any(s => Json.Str(s?["type"]) == "github")))
+                {
+                    notes.Add($"{existingId}: suggested from {string.Join(" and ", chosen.Select(c => $"{c.Source} {c.Project}"))}, but the catalog lists it from GitHub; not proposed");
+                    continue;
+                }
+                var has = Check.SiteSources(hand);
+                var add = chosen.Where(c => !has.ContainsKey(c.Source)).ToList();
+                foreach (var c in chosen.Where(c => has.TryGetValue(c.Source, out var p) && p != c.Project))
+                {
+                    notes.Add($"{existingId}: suggested as {c.Source} {c.Project}, but it's listed with {c.Source} {has[c.Source]}; not proposed");
+                }
+                if (add.Count == 0)
+                {
+                    continue;
+                }
+                var updated = hand.DeepClone().AsObject();
+                var sources = updated["sources"] as JsonArray ?? (JsonArray)(updated["sources"] = new JsonArray());
+                foreach (var c in add)
+                {
+                    sources.Add(Source(c.Source, c.Project));
+                }
+                items.Add(new(existingId, Json.Str(hand["name"]) ?? existingId, updated, false, add, progress, [], []));
+                continue;
+            }
+
+            // A new entry, from the checked suggestions only.
+            var tocs = rows.Select(r => r["toc"] as JsonObject).OfType<JsonObject>().ToList();
+            var interfaces = tocs.SelectMany(t => (t["interface"]?.AsArray() ?? []).Select(i => Json.Str(i))).ToHashSet(StringComparer.Ordinal);
+            var named = editions.Where(e => Json.Str(e.Value?["interface"]) is { } iface && interfaces.Contains(iface))
+                .OrderBy(e => e.Key, StringComparer.Ordinal).Select(e => (Id: e.Key, Interface: Json.Str(e.Value!["interface"])!)).ToList();
+            if (named.Count == 0)
+            {
+                notes.Add($"{id}: suggested, but no .toc players sent names a current Interface; not proposed");
+                continue;
+            }
+            var (authorName, authorFlag) = AuthorName(Most(tocs.Select(t => Json.Str(t["author"]) ?? "").Where(a => a.Length > 0)));
+            if (authorName is null)
+            {
+                notes.Add($"{id}: suggested, but no .toc players sent names its author; it waits on the wanted list");
+                continue;
+            }
+            if (authorFlag is not null)
+            {
+                flags.Add(authorFlag);
+            }
+            var (authorId, record, idFlag) = AuthorFor(authorName, curatedAuthors, catalog["authors"] as JsonObject, newAuthors);
+            if (idFlag is not null)
+            {
+                flags.Add(idFlag);
+            }
+            var name = Plain(Most(tocs.Select(t => Json.Str(t["title"]) ?? "").Where(t => t.Length > 0)));
+            if (name.Length == 0)
+            {
+                name = Plain(Most(rows.Select(r => Json.Str(r["name"]) ?? "")));
+            }
+            if (name.Length == 0)
+            {
+                name = main.TrimStart('!');
+            }
+            var summary = Summary(Most(tocs.Select(t => Json.Str(t["notes"]) ?? "").Where(n => n.Length > 0)));
+            if (summary.Length == 0)
+            {
+                flags.Add($"no summary: players' .toc files have no Notes. Write one in `overrides/{id}.json` (`summary`) before merging, or it isn't listed");
+            }
+            var folders = Most(rows.Select(r => string.Join("\n", (r["folders"]?.AsArray() ?? []).Select(f => Json.Str(f))))).Split('\n');
+            var entry = new JsonObject
+            {
+                ["$schema"] = "../schema/override.schema.json",
+                ["name"] = name.Length > 100 ? name[..100].TrimEnd() : name,
+            };
+            if (summary.Length > 0)
+            {
+                entry["summary"] = summary;
+            }
+            entry["author"] = authorId;
+            entry["added"] = today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            entry["sources"] = new JsonArray(chosen.Select(c => (JsonNode)Source(c.Source, c.Project)).ToArray());
+            entry["folders"] = new JsonArray(folders.Select(f => (JsonNode)JsonValue.Create(f)!).ToArray());
+            var byEdition = new JsonObject();
+            foreach (var (edition, iface) in named)
+            {
+                byEdition[edition] = new JsonObject { ["interface"] = iface };
+            }
+            entry["editions"] = byEdition;
+            items.Add(new(id, Json.Str(entry["name"])!, entry, true, chosen, progress, named.Select(n => n.Id).ToList(), flags, authorId, record));
+        }
+
+        // A cap, so a flood of suggestions can't bury the pull request: the furthest along first.
+        var newOnes = items.Where(i => i.IsNew).OrderByDescending(i => i.Progress).ThenBy(i => i.Id, StringComparer.Ordinal).ToList();
+        var kept = items.Where(i => !i.IsNew).Concat(newOnes.Take(MaxNew)).OrderBy(i => i.Id, StringComparer.Ordinal).ToList();
+        if (newOnes.Count > MaxNew)
+        {
+            notes.Add($"{newOnes.Count - MaxNew} more suggested add-ons wait for a later run (at most {MaxNew} new entries are proposed at once)");
+        }
+        return (kept, notes);
+    }
+
+    /// <summary>The IDs the author declared in players' .toc files, as source:project keys.</summary>
+    static IEnumerable<string> Declared(List<JsonObject> rows) => rows.Select(r => r["toc"] as JsonObject).OfType<JsonObject>()
+        .SelectMany(t => new[] { ("curseforge", Json.Str(t["curseforge"])), ("wago", Json.Str(t["wago"])) })
+        .Where(d => d.Item2 is not null).Select(d => d.Item1 + ":" + d.Item2).Distinct(StringComparer.Ordinal);
+
+    static string MainFolder(List<JsonObject> rows) => Most(rows.Select(r => Json.Str(r["folders"]?[0]) ?? "").Where(f => f.Length > 0));
+
+    /// <summary>
+    /// The author's name from a .toc's Author, cleaned as the generator cleans one (colour codes; an email address can't get
+    /// past the suggestion check). Several names (a comma, semicolon, ampersand, "and others", "contributors") give the first,
+    /// flagged. None, or one too long to be a name, gives null.
+    /// </summary>
+    public static (string? Name, string? Flag) AuthorName(string toc)
+    {
+        var name = Plain(toc);
+        string? flag = null;
+        var cut = name.IndexOfAny([',', ';', '&']);
+        foreach (var words in new[] { " and others", " contributors" })
+        {
+            var at = name.IndexOf(words, StringComparison.OrdinalIgnoreCase);
+            cut = at >= 0 && (cut < 0 || at < cut) ? at : cut;
+        }
+        if (cut >= 0)
+        {
+            name = name[..cut].Trim();
+            flag = $"the .toc's Author names several people; the first, \"{name}\", is used";
+        }
+        return name.Length is > 0 and <= NameMax && Slug(name).Length > 0 ? (name, flag) : (null, null);
+    }
+
+    /// <summary>
+    /// The author's ID and, for a new one, the record to add to overrides/_authors.json. A record written by hand with that
+    /// ID is reused, flagged for the maintainer to check it's the same person. An ID the generator gave a GitHub account
+    /// is never taken over (a record written by hand would replace that account's for all its add-ons): a numbered ID is
+    /// used, flagged. An ID that differs from another only by punctuation is flagged too.
+    /// </summary>
+    public static (string Id, JsonObject? Record, string? Flag) AuthorFor(string name, JsonObject? curated, JsonObject? generated,
+        Dictionary<string, JsonObject> newAuthors)
+    {
+        var id = Slug(name);
+        var hand = curated?["authors"] as JsonObject;
+        if (hand?[id] is JsonObject existing)
+        {
+            return (id, null, $"the author's ID `{id}` is an existing record (\"{Json.Str(existing["name"])}\"): check it's the same person");
+        }
+        if (newAuthors.TryGetValue(id, out var proposed))
+        {
+            return (id, null, null);
+        }
+        string? flag = null;
+        if (generated?[id] is not null)
+        {
+            var n = 2;
+            while (generated[$"{id}-{n}"] is not null || hand?[$"{id}-{n}"] is not null)
+            {
+                n++;
+            }
+            flag = $"`{id}` is a GitHub account's author ID, so this author is `{id}-{n}`: if it's the same person, use `{id}` and give it a record by hand";
+            id = $"{id}-{n}";
+        }
+        else
+        {
+            var plain = id.Replace("-", "", StringComparison.Ordinal);
+            var near = (hand?.Select(a => a.Key) ?? []).Concat(generated?.Select(a => a.Key) ?? []).Concat(newAuthors.Keys)
+                .FirstOrDefault(k => k != id && k.Replace("-", "", StringComparison.Ordinal) == plain);
+            if (near is not null)
+            {
+                flag = $"the author's ID `{id}` differs from `{near}` only by punctuation: check they're different people";
+            }
+        }
+        var record = new JsonObject { ["name"] = name };
+        newAuthors[id] = record;
+        return (id, record, flag);
+    }
+
+    /// <summary>A summary from the .toc's Notes, cleaned and cut at a word, as the generator makes one.</summary>
+    public static string Summary(string notes)
+    {
+        var s = Plain(Regex.Replace(notes.Replace("|n", " ", StringComparison.OrdinalIgnoreCase), "@[A-Za-z0-9_-]+@", ""));
+        if (s.Length <= SummaryLength)
+        {
+            return s;
+        }
+        var cut = s.LastIndexOf(' ', SummaryLength - 1);
+        return s[..(cut > 40 ? cut : SummaryLength - 1)].TrimEnd(' ', ',', ';', ':', '-') + "…";
+    }
+
+    /// <summary>An override as the .toc details left it, with the sites the suggestions add.</summary>
+    public static JsonObject WithSources(JsonObject current, JsonObject withSites)
+    {
+        var merged = current.DeepClone().AsObject();
+        merged["sources"] = withSites["sources"]!.DeepClone();
+        return merged;
+    }
+
+    /// <summary>overrides/_authors.json with the new records added, sorted by ID.</summary>
+    public static JsonObject WithAuthors(JsonObject curated, IEnumerable<Item> items)
+    {
+        var updated = curated.DeepClone().AsObject();
+        var authors = updated["authors"] as JsonObject ?? (JsonObject)(updated["authors"] = new JsonObject());
+        foreach (var i in items.Where(i => i.AuthorRecord is not null && authors[i.AuthorId!] is null))
+        {
+            authors[i.AuthorId!] = i.AuthorRecord!.DeepClone();
+        }
+        var sorted = authors.OrderBy(a => a.Key, StringComparer.Ordinal).Select(a => KeyValuePair.Create(a.Key, a.Value?.DeepClone())).ToList();
+        authors.Clear();
+        foreach (var (key, value) in sorted)
+        {
+            authors[key] = value;
+        }
+        return updated;
+    }
+
+    static JsonObject Source(string source, string project) => source == "curseforge"
+        ? new JsonObject { ["type"] = "curseforge", ["projectId"] = long.Parse(project, CultureInfo.InvariantCulture) }
+        : new JsonObject { ["type"] = "wago", ["slug"] = project };
+
+    static string Most(IEnumerable<string> values) => values.GroupBy(v => v, StringComparer.Ordinal)
+        .OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal).Select(g => g.Key).FirstOrDefault() ?? "";
+
+    /// <summary>An ID from a folder or name, as the generator makes one: lowercase letters and digits, words joined by single hyphens.</summary>
+    public static string Slug(string text)
+    {
+        var s = Regex.Replace(text.ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
+        return s.Length > 64 ? s[..64].TrimEnd('-') : s;
+    }
+
+    /// <summary>Text from a .toc without its colour codes and textures, spaces collapsed.</summary>
+    static string Plain(string text) =>
+        Regex.Replace(Regex.Replace(text, @"\|c[0-9a-fA-F]{8}|\|r|\|T[^|]*\|t", "", RegexOptions.IgnoreCase), @"\s+", " ").Trim();
+
+    /// <summary>The pull request's section for them.</summary>
+    public static string Body(List<Item> items, List<string> notes)
+    {
+        if (items.Count == 0 && notes.Count == 0)
+        {
+            return "";
+        }
+        var b = new StringBuilder();
+        b.AppendLine();
+        b.AppendLine("### New add-ons players suggested");
+        b.AppendLine();
+        if (items.Count > 0)
+        {
+            b.AppendLine("Merging adds these entries to the catalog (and their authors to `overrides/_authors.json`), or the sites to an entry listed by hand. Nothing here is merged automatically: merging is the approval, whatever the progress. Before merging, open each page and check it's the add-on named, by the author named, and that the folders and editions match. Each entry is built only from what players' suggestions carried.");
+            b.AppendLine();
+            b.AppendLine("| ID | Name | Sites | Editions | Progress | Check |");
+            b.AppendLine("|---|---|---|---|---|---|");
+            foreach (var i in items)
+            {
+                var sites = string.Join(", ", i.Sources.Select(s => $"[{s.Source} {Proposer.Cell(s.Project)}]({Proposer.Page(s.Source, s.Project)})"));
+                b.AppendLine($"| `{Proposer.Cell(i.Id)}`{(i.IsNew ? " (new)" : " (adds a site)")} | {Proposer.Cell(i.Name)} | {sites} | {string.Join(", ", i.Editions)} | {i.Progress}% | {Proposer.Cell(string.Join("; ", i.Flags))} |");
+            }
+        }
+        if (notes.Count > 0)
+        {
+            b.AppendLine();
+            foreach (var n in notes)
+            {
+                b.AppendLine($"- {Proposer.Cell(n)}");
+            }
+        }
+        return b.ToString();
+    }
+}
+
 static class TocUpdates
 {
     public sealed record Update(string Id, string Name, string Change, long Reports, long? Players, List<string> Flags,
@@ -2370,6 +2774,106 @@ static class Tests
 
         // Deciding: the rules, Claude's answers, the switch, the pause, the cap, and the guard.
         var rules = Rules.Read(Obj(RulesJson));
+
+        // New entries from suggestions.
+        var newCatalog = Obj("""
+            {"editions":{"forever":{"interface":"11507"},"retail":{"interface":"120105"}},
+             "authors":{"ghuser":{"name":"GH User"},"some-one":{"name":"Some One"}},
+             "addons":[
+              {"id":"auctionator","name":"Auctionator","folders":["Auctionator"],"editions":{"forever":{}},"sources":[{"type":"curseforge","projectId":12}]},
+              {"id":"gitthing","name":"Git Thing","folders":["GitThing"],"editions":{"forever":{}},"sources":[{"type":"github","repo":"o/g"}]}]}
+            """);
+        var curatedAuthors = Obj("""{"authors":{"mikebvs":{"name":"mikebvs"}}}""");
+        JsonObject Suggest(long id, string source, string project, string folder, string author = "Kemayo", string iface = "11507", string notes = "Does |cffff0000useful|r things.",
+            string declared = "") =>
+            Check.Suggestion(Obj($$"""{"id":{{id}},"source":"{{source}}","project":"{{project}}","edition":"forever","name":"Some Add-on","folders":["{{folder}}","{{folder}}_Options"],"toc":{"title":"|cff00ff00Some|r Add-on","version":"2.0","interface":["{{iface}}","99999"],"author":"{{author}}","notes":"{{notes}}"{{declared}}},"count":1,"networks":1,"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"2026-11-02T00:00:00Z"}"""), newCatalog).Row!;
+        var handListed = new Dictionary<string, JsonObject>(StringComparer.Ordinal)
+        {
+            ["auctionator"] = Obj("""{"name":"Auctionator","author":"x","sources":[{"type":"curseforge","projectId":12}],"folders":["Auctionator"],"editions":{"forever":{"interface":"11507"}}}"""),
+        };
+        (List<NewEntries.Item> Items, List<string> Notes) ProposeFrom(params JsonObject[] rows)
+        {
+            var s = Store.From(null);
+            foreach (var (row, n) in rows.Select((r, n) => (r, n)))
+            {
+                s.Suggestions[$"s{n}"] = row;
+            }
+            return NewEntries.Propose(newCatalog, handListed, curatedAuthors, s, rules, today);
+        }
+        Expect("suggestion: the .toc's notes and declared IDs are kept, bad IDs dropped",
+            Suggest(1, "curseforge", "555", "SomeAddon", declared: ""","curseforge":"555","wago":"abc123" """)["toc"] is JsonObject kt
+            && Json.Str(kt["notes"]) == "Does |cffff0000useful|r things." && Json.Str(kt["curseforge"]) == "555" && Json.Str(kt["wago"]) == "abc123"
+            && Suggest(1, "curseforge", "555", "SomeAddon", declared: ""","curseforge":"x1","wago":"no way" """)["toc"]!["curseforge"] is null
+            && Check.Toc(Obj("""{"title":"T","curseforge":"77","wago":"abc123"}"""))?["wago"] is not null);
+
+        var (one, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon"));
+        var proposed = one.Single();
+        Expect("new entry: proposed straight away, with its progress (below the bar), never counts", proposed.IsNew && proposed.Id == "someaddon" && proposed.Progress < 100
+            && NewEntries.Body(one, []).Contains($"{proposed.Progress}%", StringComparison.Ordinal) && !NewEntries.Body(one, []).Contains("1 report", StringComparison.Ordinal));
+        Expect("new entry: only checked fields, the summary from the .toc's Notes, no repo",
+            proposed.Override.Select(p => p.Key).SequenceEqual(["$schema", "name", "summary", "author", "added", "sources", "folders", "editions"])
+            && Json.Str(proposed.Override["name"]) == "Some Add-on" && Json.Str(proposed.Override["summary"]) == "Does useful things."
+            && Json.Str(proposed.Override["author"]) == "kemayo" && Json.Str(proposed.AuthorRecord?["name"]) == "Kemayo"
+            && proposed.Override["sources"]!.ToJsonString() == """[{"type":"curseforge","projectId":555}]"""
+            && proposed.Override["folders"]!.ToJsonString() == """["SomeAddon","SomeAddon_Options"]"""
+            && proposed.Override["editions"]!.ToJsonString() == """{"forever":{"interface":"11507"}}""");
+        var (noNotes, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon", notes: ""));
+        Expect("new entry: with no Notes it's proposed without a summary, flagged for the maintainer", noNotes.Single().Override["summary"] is null
+            && noNotes.Single().Flags.Any(f => f.StartsWith("no summary", StringComparison.Ordinal)));
+        Expect("new entry: a summary is cut at a word", NewEntries.Summary(string.Join(" ", Enumerable.Repeat("word", 60))) is { Length: <= NewEntries.SummaryLength } cutSummary
+            && cutSummary.EndsWith('…'));
+
+        var (both, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon"), Suggest(2, "wago", "someaddon", "SomeAddon"));
+        Expect("new entry: a CurseForge and a Wago suggestion for one main folder make one entry with both", both.Count == 1
+            && both[0].Override["sources"]!.ToJsonString() == """[{"type":"curseforge","projectId":555},{"type":"wago","slug":"someaddon"}]""");
+        var (byDeclared, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon", declared: ""","wago":"wg1" """), Suggest(2, "wago", "wg1", "OtherFolder"));
+        Expect("new entry: matched by the IDs the author declared before the main folder", byDeclared.Count == 1
+            && byDeclared[0].Override["sources"]!.ToJsonString() == """[{"type":"curseforge","projectId":555},{"type":"wago","slug":"wg1"}]""");
+        var (declaredOnly, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon", declared: ""","wago":"wg1" """));
+        Expect("new entry: a site the author declared is a source even when no one suggested it there",
+            declaredOnly.Single().Override["sources"]!.ToJsonString() == """[{"type":"curseforge","projectId":555},{"type":"wago","slug":"wg1"}]""");
+
+        var (added, _) = ProposeFrom(Suggest(3, "wago", "auctionator", "Auctionator"));
+        Expect("new entry: the other site for an add-on listed by hand is added to its override", added is [{ IsNew: false, Id: "auctionator" } withSite]
+            && withSite.Override["sources"]!.AsArray().Count == 2 && Json.Str(withSite.Override["sources"]![1]!["slug"]) == "auctionator"
+            && handListed["auctionator"]["sources"]!.AsArray().Count == 1 && withSite.AuthorRecord is null);
+        var (byListedId, _) = ProposeFrom(Suggest(3, "wago", "auc", "Elsewhere", declared: ""","curseforge":"12" """));
+        Expect("new entry: a declared ID that's listed adds the site to that entry", byListedId is [{ IsNew: false, Id: "auctionator" }]);
+        var (none, skipNotes) = ProposeFrom(Suggest(4, "curseforge", "777", "GitThing"), Suggest(5, "curseforge", "778", "OldThing", iface: "11400"),
+            Suggest(6, "curseforge", "12", "Whatever"), Suggest(7, "curseforge", "779", "NoAuthor", author: ""));
+        Expect("new entry: not for an add-on listed from GitHub, one with no current Interface, a listed project or no author", none.Count == 0
+            && skipNotes.Count == 3 && skipNotes.Any(n => n.Contains("wanted list", StringComparison.Ordinal)));
+
+        // Authors: the name cleaned as #177 does, and no clash with an existing ID.
+        Expect("author: several names give the first, flagged", NewEntries.AuthorName("Kemayo, Someone Else") is ("Kemayo", { } severalFlag) && severalFlag.Contains("several", StringComparison.Ordinal)
+            && NewEntries.AuthorName("Alice & Bob").Name == "Alice" && NewEntries.AuthorName("Team and others").Name == "Team"
+            && NewEntries.AuthorName("|cff00ff00Kemayo|r") == ("Kemayo", null) && NewEntries.AuthorName("").Name is null
+            && NewEntries.AuthorName(new string('x', 61)).Name is null);
+        var fresh = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
+        Expect("author: a record written by hand is reused, flagged", NewEntries.AuthorFor("MikeBVS", curatedAuthors, newCatalog["authors"] as JsonObject, fresh)
+            is ("mikebvs", null, { } sameFlag) && sameFlag.Contains("same person", StringComparison.Ordinal) && fresh.Count == 0);
+        Expect("author: a GitHub account's ID is never taken over", NewEntries.AuthorFor("ghuser", curatedAuthors, newCatalog["authors"] as JsonObject, fresh)
+            is ("ghuser-2", { } ghRecord, { } ghFlag) && Json.Str(ghRecord["name"]) == "ghuser" && ghFlag.Contains("GitHub", StringComparison.Ordinal));
+        Expect("author: an ID that differs only by punctuation is flagged", NewEntries.AuthorFor("SomeOne", curatedAuthors, newCatalog["authors"] as JsonObject, fresh)
+            is ("someone", not null, { } nearFlag) && nearFlag.Contains("some-one", StringComparison.Ordinal));
+        Expect("author: two new entries by one new author share one record", NewEntries.AuthorFor("SomeOne", curatedAuthors, newCatalog["authors"] as JsonObject, fresh)
+            is ("someone", null, null));
+        var withAuthors = NewEntries.WithAuthors(curatedAuthors, one);
+        Expect("author: the new record is added to _authors.json, the rest kept, sorted", withAuthors["authors"]!.AsObject().Select(a => a.Key).SequenceEqual(["kemayo", "mikebvs"])
+            && Json.Str(withAuthors["authors"]!["kemayo"]!["name"]) == "Kemayo" && curatedAuthors["authors"]!.AsObject().Count == 1);
+
+        var flood = Enumerable.Range(0, NewEntries.MaxNew + 5)
+            .Select(n => Suggest(100 + n, "curseforge", (1000 + n).ToString(CultureInfo.InvariantCulture), $"Flood{n:D2}")).ToArray();
+        var (capped, capNotes) = ProposeFrom(flood);
+        Expect("new entry: at most a capped number at once", capped.Count == NewEntries.MaxNew && capNotes.Any(n => n.StartsWith("5 more", StringComparison.Ordinal)));
+        Expect("guard: a new entry is refused in an automatic merge", Guard.Check(["overrides/someaddon.json"], _ => null, _ => proposed.Override, Obj("""{"merge":["toc:someaddon"]}""")) is [var newFile]
+            && newFile.Contains("new file", StringComparison.Ordinal));
+        Expect("guard: an added site is refused in an automatic merge", Guard.Check(["overrides/auctionator.json"], _ => handListed["auctionator"], _ => added[0].Override,
+            Obj($$"""{"merge":["{{Decide.TocKey("auctionator")}}"]}""")).Count > 0);
+        Expect("guard: a new author record is refused in an automatic merge", Guard.Check(["overrides/_authors.json"], _ => curatedAuthors, _ => withAuthors, Obj("""{"merge":[]}""")).Count == 1);
+
+
+
         Expect("rules: read as written", rules.NewVersion == new Threshold(3, 2, 1) && rules.NewAddon == new Threshold(5, 3, 3) && rules.ChecksumShare == 0.9 && rules.DailyCap == 2);
         Expect("rules: a missing or odd value is an error, never a default", new[] { "checksumShare", "dailyCap", "newVersion", "linkAge" }
             .All(k => { try { Rules.Read(Obj(RulesJson).With(k, "x")); return false; } catch (InvalidDataException) { return true; } }));

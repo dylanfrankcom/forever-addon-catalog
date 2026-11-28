@@ -146,6 +146,7 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
           git checkout -- confirmed.json overrides
+          git clean -fq -- overrides
           cd data
           git add relay.json
           if ! git diff --cached --quiet; then
@@ -248,6 +249,8 @@ jobs:
           if [ -f "$RUNNER_TEMP/decision.json" ]; then skip=(--skip "$RUNNER_TEMP/decision.json"); fi
           links=(); if [ -s "$RUNNER_TEMP/links.json" ]; then links=(--links "$RUNNER_TEMP/links.json"); fi
           dotnet run scripts/reports.cs -- propose --store data/relay.json --rules "$RUNNER_TEMP/rules.json" "${links[@]}" "${skip[@]}" --body "$RUNNER_TEMP/body.md" --facts "$RUNNER_TEMP/facts.json" > /dev/null
+          # New entries are new files: marked so git diff (and the checks below) see them.
+          git add -N -- overrides
           dotnet run scripts/validate.cs -- confirmed.json
           for f in $(git diff --name-only -- overrides); do dotnet run scripts/validate.cs -- "$f"; done
           # changed: something to propose against main. same: the open pull request proposes exactly that already.

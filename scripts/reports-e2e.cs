@@ -11,6 +11,8 @@
 //   4. reports.cs decide, with a recorded review answer and automatic merging on, merges both; propose --only writes
 //      just that, and guard lets it through (and refuses a path it mustn't change);
 //   5. generate.cs again copies the confirmed version onto the add-on's source.
+// A suggestion in the same answer becomes a proposed entry (and its author's record) in step 3, which passes validation,
+// and step 5 lists it, as the maintainer's merge would.
 // The pieces have their own self-tests; this catches what sits between them, like an override's editions that never
 // reach catalog.json, so nothing is ever proposed.
 //
@@ -55,7 +57,10 @@ try
           {"id":1,"addon":"madeup-addon","source":"curseforge","edition":"forever","version":"1.2.3","sha256":"{{{sha}}}","count":4,"networks":3,"providers":2,
            "firstSeen":"2026-11-27T08:00:00Z","lastSeen":"2026-11-28T09:00:00Z",
            "toc":{"author":"Made-up Author, Second Person","interface":["{{{retail}}}","{{{forever}}}"],"localizations":["enUS","deDE"],"optionalDeps":["NotInCatalog"]}}],
-         "suggestions":[]}
+         "suggestions":[
+          {"id":2,"source":"curseforge","project":"999999902","edition":"forever","name":"Made-up New","folders":["MadeUpNew"],"count":1,"networks":1,"providers":1,
+           "firstSeen":"2026-11-27T08:00:00Z","lastSeen":"2026-11-28T09:00:00Z",
+           "toc":{"title":"Made-up New","author":"New Author","notes":"A suggested add-on that exists only in this test.","interface":["{{{forever}}}"],"wago":"madeupnew"}}]}
         """)!);
 
     string[] generate = ["--catalog", P("catalog.json"), "--candidates", P("candidates.json"), "--checks", P("checks.json"), "--overrides", P("overrides"),
@@ -100,6 +105,20 @@ try
     Expect("propose: what an entry can't hold is named in the text", body.Contains("Second Person", StringComparison.Ordinal)
         && body.Contains("NotInCatalog", StringComparison.Ordinal));
 
+    var suggested = JsonNode.Parse(File.ReadAllText(P("overrides/madeupnew.json")));
+    Expect("propose: a suggested add-on becomes a proposed entry, with both sites and its summary", suggested?["summary"]?.GetValue<string>() == "A suggested add-on that exists only in this test."
+        && suggested["author"]?.GetValue<string>() == "new-author" && suggested["sources"]?.AsArray().Count == 2 && suggested["editions"]?["forever"] is not null
+        && body.Contains("### New add-ons players suggested", StringComparison.Ordinal) && body.Contains("`madeupnew` (new)", StringComparison.Ordinal));
+    Expect("propose: its author gets a record, beside the ones written by hand", JsonNode.Parse(File.ReadAllText(P("overrides/_authors.json")))?["authors"] is JsonObject authorRecords
+        && authorRecords["new-author"]?["name"]?.GetValue<string>() == "New Author" && authorRecords["madeup-author"] is not null);
+    // The validator reads the schemas above the file it checks.
+    Directory.CreateDirectory(P("schema"));
+    foreach (var schema in Directory.GetFiles(Path.Combine(root, "schema"), "*.json"))
+    {
+        File.Copy(schema, Path.Combine(P("schema"), Path.GetFileName(schema)), true);
+    }
+    Expect("propose: the proposed files pass validation", Code("validate.cs", [P("overrides/madeupnew.json")]) == 0 && Code("validate.cs", [P("overrides/_authors.json")]) == 0);
+
     // 4. Decided: with Claude's recorded answer and automatic merging on, both merge; only they are written, and the
     // guard lets them through.
     Write("answers.json", new JsonObject { ["madeup-addon/toc"] = new JsonObject { ["answer"] = "merge", ["reason"] = "The .toc details fit the add-on." } });
@@ -130,6 +149,9 @@ try
     var source = Entry()?["sources"]?.AsArray().OfType<JsonObject>().FirstOrDefault(s => s["type"]?.GetValue<string>() == "curseforge");
     Expect("generate: the confirmed version is on the add-on's source", source?["confirmed"]?["forever"]?["version"]?.GetValue<string>() == "1.2.3");
     Expect("generate: the added edition is listed", Entry()?["editions"]?["retail"] is not null);
+    var listedNew = JsonNode.Parse(File.ReadAllText(P("catalog.json")));
+    Expect("generate: the proposed entry, once merged, is listed with its author", listedNew?["addons"]?.AsArray().Any(a => a?["id"]?.GetValue<string>() == "madeupnew") == true
+        && listedNew["authors"]?["new-author"]?["name"]?.GetValue<string>() == "New Author");
 }
 catch (Exception e) when (e is InvalidOperationException or IOException or System.Text.Json.JsonException)
 {
