@@ -5,7 +5,7 @@
   "description": "overrides/<id>.json: hand corrections the generator applies to the entry with this ID. With \"repo\", they apply to that GitHub repo's generated entry and are used only while its release passes the release check. Without it, the file is a complete entry for an add-on that isn't released on GitHub (name, author, summary, sources and folders are then needed). Never read by the app.",
   "type": "object",
   "additionalProperties": false,
-  "dependentRequired": { "tagPrefix": ["repo"], "partOf": ["repo"], "repoId": ["repo", "editions"] },
+  "dependentRequired": { "tagPrefix": ["repo"], "partOf": ["repo"], "repoId": ["repo"] },
   "dependentSchemas": {
     "tagPrefix": {
       "description": "A repo that releases several add-ons: each one's editions come from its checked release.",
@@ -28,7 +28,7 @@
       "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$"
     },
     "repoId": {
-      "description": "GitHub's permanent ID for the repo, written by the reports workflow when it links an add-on listed by hand: if the name ever points to another repo (an account or repo deleted and its name taken), the link is withdrawn.",
+      "description": "GitHub's permanent ID for the repo. The release check records every repo's ID and holds one whose name comes to point to another repo (an account or repo deleted or renamed, and its name taken); an ID here pins it, and is how the maintainer confirms a new one. The reports workflow writes it when it links an add-on listed by hand, and withdraws the link if it changes.",
       "type": "integer",
       "minimum": 1
     },

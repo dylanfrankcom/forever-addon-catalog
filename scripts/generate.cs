@@ -762,6 +762,12 @@ static class Generator
             {
                 continue;
             }
+            // Its name points to a different repo now (scripts/check.cs, Pins): held until the maintainer confirms it.
+            if (check["state"]?.GetValue<string>() == "moved")
+            {
+                result.Drop("its name points to a different GitHub repo now; held until the maintainer confirms it (repoId in its override)", repo);
+                continue;
+            }
             if (inputs.OptedOut(repo))
             {
                 result.Drop("on the never-add list", repo);
@@ -2516,6 +2522,13 @@ static class SelfTest
         Check("author: the wow-forever topic alone is no marker", byId["libfoo"]["trust"]?["marker"] is null);
         Check("author: link only is listed, never in versions.json", Generator.Str(byId["grabber"]["linkOnly"]!["url"]) == "https://example.com/grabber"
             && byId["grabber"].Select(p => p.Key).SkipWhile(k => k != "notes" && k != "linkOnly").First() == "linkOnly");
+        var movedRow = Check_("m/Moved", ["Moved"], "forever");
+        movedRow["state"] = "moved";
+        var movedResult = Generator.Build(new Inputs(Obj("""{"editions":{"forever":{}},"addons":[]}"""),
+            new Dictionary<string, JsonObject>(StringComparer.OrdinalIgnoreCase) { ["m/Moved"] = Row("m/Moved", "Moved", "The repo's own notes.") },
+            [movedRow], new Dictionary<string, JsonObject>(StringComparer.Ordinal), Obj("{}"), []), new DateOnly(2026, 11, 26));
+        Check("repo ID: a repo whose name points to another repo now isn't listed, and the report says why", movedResult.Addons.Count == 0
+            && movedResult.Dropped.Any(d => d.Key.Contains("different GitHub repo", StringComparison.Ordinal) && d.Value.SequenceEqual(["m/Moved"])));
         var several = new Inputs(Obj("""{"editions":{"forever":{}},"addons":[]}"""),
             new Dictionary<string, JsonObject>(StringComparer.OrdinalIgnoreCase) { ["m/Many"] = Row("m/Many", "Many", "The repo's own notes.", curseforge: "77") },
             [Check_("m/Many", ["Stray"], "forever"), Prefixed(Check_("m/Many", ["One"], "forever"), "one/"), Prefixed(Check_("m/Many", ["Two"], "forever"), "two/"),
