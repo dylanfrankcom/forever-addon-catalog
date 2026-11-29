@@ -93,6 +93,20 @@ Every item has `kind`, `needs` and `progress`: how far it has come toward a deci
 | `details` | `id`, `name` | Any of `summary` and `languages` (the entry has none), and `toc` (players' `.toc` details are waiting). For entries listed by hand. |
 | `version` | `id`, `name`, `source`, `edition` | `version` (no confirmed version for that edition yet) or `newer-version` (players reported a newer one). For entries listed by hand. |
 
+## Checksum history: checksums.json
+`checksums.schema.json` is the format of `checksums.json`, which `scripts/generate.cs` writes beside `catalog.json` and keeps as it goes: the files each listed add-on was known by, so an add-on manager can recognise a zip exactly even when it isn't the latest (otherwise only the folder names match, which is never proof). Each run adds the GitHub releases the release check downloaded (as in `versions.json`) and the CurseForge and Wago versions players confirmed (`confirmed.json`), and keeps the rows the previous file had: the latest-only files can't rebuild it. `addons` is keyed by catalog ID, each a list of files newest first:
+
+| Field | What |
+|---|---|
+| `sha256` | The zip's SHA-256, lowercase hex. |
+| `edition` | The edition it was checked or confirmed for. |
+| `source` | `github`, `curseforge` or `wago`. |
+| `version` | The version as the source names it: a GitHub tag, or the version players reported. |
+| `date` | The day it was first known: the release's publish day, or the day the version was confirmed. A file seen again keeps its first day. |
+| `shared` | `true` when the same checksum is listed under another add-on too (a re-upload, or one zip for several): treat it as no exact match for either. |
+
+Bounded: the last 10 files per add-on, edition and source, none older than a year. An add-on the catalog no longer lists leaves the history. The validator checks the order, the bound, a file listed once per edition and source, and that `shared` is set exactly when another add-on lists the checksum.
+
 ## Checked releases: versions.json
 `versions.schema.json` is the format of `versions.json`, which `scripts/generate.cs` writes from the release check, beside `catalog.json`: the latest checked release of each add-on for each edition, so the app finds updates without asking GitHub. `addons` is keyed by catalog ID, then by edition ID.
 

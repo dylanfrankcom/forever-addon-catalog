@@ -45,7 +45,7 @@ for (var i = 0; i < args.Length; i++)
 // With no file named: catalog.json, and versions.json too once the release check writes one.
 var paths = catalogArg is not null
     ? new List<string> { Path.GetFullPath(catalogArg) }
-    : new[] { "catalog.json", "versions.json", "optout.json", "confirmed.json", "tags.json", "wanted.json" }.Select(Path.GetFullPath).Where((p, i) => i == 0 || File.Exists(p))
+    : new[] { "catalog.json", "versions.json", "optout.json", "confirmed.json", "tags.json", "wanted.json", "checksums.json" }.Select(Path.GetFullPath).Where((p, i) => i == 0 || File.Exists(p))
         .Concat(Directory.Exists("overrides") ? Directory.GetFiles("overrides", "*.json").Order(StringComparer.Ordinal).Select(Path.GetFullPath) : []).ToList();
 var exit = 0;
 if (catalogArg is null && Directory.Exists("addons"))
@@ -258,6 +258,10 @@ static class CatalogValidator
         if (kind == "details")
         {
             return Dedupe(DetailsRules.Check(root!, catalogPath));
+        }
+        if (kind == "checksums")
+        {
+            return Dedupe(ChecksumsRules(root!));
         }
         if (kind != "catalog")
         {
@@ -473,6 +477,53 @@ static class CatalogValidator
         return Dedupe(problems);
     }
 
+    /// <summary>
+    /// checksums.json: each add-on's files newest first, at most 10 per edition and source, a file once per edition and
+    /// source, and shared exactly when the checksum is listed under another add-on.
+    /// </summary>
+    static List<Problem> ChecksumsRules(JsonNode root)
+    {
+        var problems = new List<Problem>();
+        var owners = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        var addons = root["addons"]!.AsObject();
+        foreach (var (id, node) in addons)
+        {
+            var rows = node!.AsArray().Select(r => r!.AsObject()).ToList();
+            var dates = rows.Select(r => (string)r["date"]!).ToList();
+            if (!dates.SequenceEqual(dates.OrderByDescending(d => d, StringComparer.Ordinal)))
+            {
+                problems.Add(new("checksums-order", $"{id}: its files aren't newest first."));
+            }
+            foreach (var g in rows.GroupBy(r => ((string)r["edition"]!, (string)r["source"]!)))
+            {
+                if (g.Count() > 10)
+                {
+                    problems.Add(new("checksums-count", $"{id}: more than 10 files for {g.Key.Item1} from {g.Key.Item2}."));
+                }
+                if (g.Select(r => (string)r["sha256"]!).Distinct().Count() != g.Count())
+                {
+                    problems.Add(new("checksums-duplicate", $"{id}: a file listed twice for {g.Key.Item1} from {g.Key.Item2}."));
+                }
+            }
+            foreach (var r in rows)
+            {
+                (owners.TryGetValue((string)r["sha256"]!, out var set) ? set : owners[(string)r["sha256"]!] = []).Add(id);
+            }
+        }
+        foreach (var (id, node) in addons)
+        {
+            foreach (var r in node!.AsArray().Select(r => r!.AsObject()))
+            {
+                var many = owners[(string)r["sha256"]!].Count > 1;
+                if (many != (r["shared"] is JsonValue v && v.GetValue<bool>()))
+                {
+                    problems.Add(new("checksums-shared", $"{id}: {(many ? "a file listed under another add-on too isn't marked shared" : "a file only it lists is marked shared")}."));
+                }
+            }
+        }
+        return problems;
+    }
+
     /// <summary>versions.json (and test cases with "versions" in their name) rather than a catalog.</summary>
     public static bool IsVersionsFile(string path) => KindOf(path) == "versions";
 
@@ -485,6 +536,7 @@ static class CatalogValidator
         var name = Path.GetFileName(path);
         var inOverrides = Path.GetFileName(Path.GetDirectoryName(path)) == "overrides";
         return Path.GetFileName(Path.GetDirectoryName(path)) == "addons" || name.Contains("details-file", StringComparison.OrdinalIgnoreCase) ? "details"
+            : name.Contains("checksums", StringComparison.OrdinalIgnoreCase) ? "checksums"
             : name.Contains("versions", StringComparison.OrdinalIgnoreCase) ? "versions"
             : name.Contains("optout", StringComparison.OrdinalIgnoreCase) ? "optout"
             : name == "confirmed.json" || name.Contains("confirmed-file", StringComparison.OrdinalIgnoreCase) ? "confirmed"
@@ -730,7 +782,7 @@ static class SelfTest
     // "duplicate-id" and "duplicate-id-in-overrides" both expect "duplicate-id": the longest known code that prefixes the name.
     static readonly string[] Codes = ["schema", "json", "details-html", "details-link", "details-id", "details-unlisted", "duplicate-id", "unknown-reference", "self-reference", "folder-claimed-twice", "author-not-one-name", "added-date", "released-date",
         "unknown-author", "unused-author", "author-profile", "edition-interface", "unknown-edition", "edition-up-to-date",
-        "versions-same-file", "test-client-edition", "edition-facts", "override-name", "own-app-folder", "requires-folder-listed", "edition-folders", "confirmed-edition"];
+        "versions-same-file", "checksums-order", "checksums-count", "checksums-duplicate", "checksums-shared", "test-client-edition", "edition-facts", "override-name", "own-app-folder", "requires-folder-listed", "edition-folders", "confirmed-edition"];
 
     // bump/invalid-added-missing-*.head.json expects "added-missing"; any other invalid bump case "version-not-bumped".
     static string BumpCode(string rest) =>

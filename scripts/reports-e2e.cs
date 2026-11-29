@@ -79,7 +79,7 @@ try
         """)!);
 
     string[] generate = ["--catalog", P("catalog.json"), "--candidates", P("candidates.json"), "--checks", P("checks.json"), "--overrides", P("overrides"),
-        "--optout", P("optout.json"), "--no-icons", "--icons", P("icons"), "--versions", P("versions.json"), "--confirmed", P("confirmed.json"), "--tags", P("tags.json")];
+        "--optout", P("optout.json"), "--no-icons", "--icons", P("icons"), "--versions", P("versions.json"), "--confirmed", P("confirmed.json"), "--tags", P("tags.json"), "--checksums", P("checksums.json")];
 
     // 1. The catalog lists the hand-listed add-on for Forever.
     Run("generate.cs", generate);
@@ -167,6 +167,8 @@ try
     var source = Entry()?["sources"]?.AsArray().OfType<JsonObject>().FirstOrDefault(s => s["type"]?.GetValue<string>() == "curseforge");
     Expect("generate: the confirmed version is on the add-on's source", source?["confirmed"]?["forever"]?["version"]?.GetValue<string>() == "1.2.3");
     Expect("generate: the added edition is listed", Entry()?["editions"]?["retail"] is not null);
+    Expect("generate: the confirmed version's checksum is in the history", JsonNode.Parse(File.ReadAllText(P("checksums.json")))?["addons"]?["madeup-addon"]?[0]?["sha256"]?.GetValue<string>() == sha
+        && Code("validate.cs", [P("checksums.json")]) == 0);
     var listedNew = JsonNode.Parse(File.ReadAllText(P("catalog.json")));
     Expect("generate: the proposed entry, once merged, is listed with its author", listedNew?["addons"]?.AsArray().Any(a => a?["id"]?.GetValue<string>() == "madeupnew") == true
         && listedNew["authors"]?["new-author"]?["name"]?.GetValue<string>() == "New Author");

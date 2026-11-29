@@ -185,7 +185,7 @@ powershell -ExecutionPolicy Bypass -File ..\app\dev.ps1 dotnet run scripts/tags.
 ```
 
 ## generate.cs
-Writes `catalog.json`, `versions.json` and `icons/` from `checks.json`, `candidates.json`, `overrides/`, `optout.json`, `confirmed.json` (the confirmed CurseForge and Wago versions, copied onto their sources) and `tags.json` (tags chosen for entries whose author set none). How each field is chosen is in `schema/README.md`, "Where the catalog comes from" and "An entry". Run it after `check.cs`, then validate:
+Writes `catalog.json`, `versions.json`, `checksums.json` (the checksum history, schema in `schema/README.md`) and `icons/` from `checks.json`, `candidates.json`, `overrides/`, `optout.json`, `confirmed.json` (the confirmed CurseForge and Wago versions, copied onto their sources) and `tags.json` (tags chosen for entries whose author set none). How each field is chosen is in `schema/README.md`, "Where the catalog comes from" and "An entry". Run it after `check.cs`, then validate:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File ..\app\dev.ps1 dotnet run scripts/generate.cs                     # catalog.json and icons/
