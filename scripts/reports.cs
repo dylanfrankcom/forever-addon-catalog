@@ -263,12 +263,12 @@ try
             var store = Store.From(File.Exists(storePath) ? Read(storePath) : null);
             var today = DateOnly.FromDateTime(DateTime.UtcNow);
             var rules = Rules.Read(Read(rulesPath ?? throw new ArgumentException("--rules is required: the thresholds aren't in the repository.")));
-            var proposals = Proposer.Propose(catalog, confirmed, store, today);
+            var proposals = Proposer.Propose(catalog, confirmed, store, today, rules.ChecksumShare);
             var overrides = Directory.Exists(overridesDir)
                 ? Directory.GetFiles(overridesDir, "*.json").Where(f => !Path.GetFileName(f).StartsWith('_'))
                     .ToDictionary(f => Path.GetFileNameWithoutExtension(f), f => Read(f)!.AsObject(), StringComparer.Ordinal)
                 : new Dictionary<string, JsonObject>(StringComparer.Ordinal);
-            var (updates, notes, changed) = TocUpdates.Propose(catalog, overrides, store);
+            var (updates, notes, changed) = TocUpdates.Propose(catalog, overrides, store, rules.ChecksumShare);
             var verdicts = Decide.Judge(proposals, updates, rules, DateTimeOffset.UtcNow);
             var links = linksPath is not null && File.Exists(linksPath) ? Links.Read(Read(linksPath)) : [];
             foreach (var l in links)
@@ -587,54 +587,61 @@ static partial class Check
             ["count"] = count, ["networks"] = networks.Networks, ["providers"] = providers.Networks,
             ["firstSeen"] = Stamp(first.Value), ["lastSeen"] = Stamp(last.Value),
         };
-        if (Toc(r["toc"]) is { } toc)
+        // Each distinct .toc players sent with this file, with the count, networks and providers of those who sent exactly
+        // it. A .toc without its own counts (from an older relay) counts for nobody, so it's left out.
+        if (Variants(r["tocs"], row, v => Toc(v["toc"]) is { } toc ? new JsonObject { ["toc"] = toc } : null) is { Count: > 0 } tocs)
         {
-            row["toc"] = toc;
+            row["variants"] = tocs;
         }
         return (row, null);
     }
 
-    /// <summary>A suggestion as the store keeps it, or why it's refused.</summary>
-    public static (JsonObject? Row, string? Why) Suggestion(JsonNode? node, JsonObject catalog)
+    /// <summary>The most sets of details kept for one message, as the relay keeps them.</summary>
+    public const int MaxVariants = 20;
+
+    /// <summary>
+    /// The sets of details a message carries, each with the count, networks, providers and dates of those who sent exactly
+    /// it, largest first. One that fails its checks, or claims more than its message (more reports, networks or providers,
+    /// or networks the message didn't count), is left out.
+    /// </summary>
+    static JsonArray Variants(JsonNode? node, JsonObject row, Func<JsonObject, JsonObject?> details)
     {
-        if (node is not JsonObject s)
+        static long? N(JsonNode? n) => n is JsonValue v && v.TryGetValue<long>(out var x) ? x : null;
+        static bool Within(long? part, long? whole) => part is null || whole is { } w && part <= w;
+        var kept = new List<JsonObject>();
+        foreach (var v in (node as JsonArray ?? []).OfType<JsonObject>().Take(MaxVariants))
         {
-            return (null, "not an object");
+            var (count, first, last) = (Number(v["count"], 1_000_000), Time(v["firstSeen"]), Time(v["lastSeen"]));
+            var (networks, providers) = (Networks(v["networks"]), Networks(v["providers"]));
+            if (count is null || count > N(row["count"]) || first is null || last is null || last < first || !networks.Ok || !providers.Ok
+                || !Within(networks.Networks, N(row["networks"])) || !Within(providers.Networks, N(row["providers"])) || details(v) is not { } d)
+            {
+                continue;
+            }
+            d["count"] = count;
+            d["networks"] = networks.Networks;
+            d["providers"] = providers.Networks;
+            d["firstSeen"] = Stamp(first.Value);
+            d["lastSeen"] = Stamp(last.Value);
+            kept.Add(d);
         }
-        var source = Json.Str(s["source"]);
-        var project = Json.Str(s["project"]);
-        var edition = Json.Str(s["edition"]);
-        var name = Text(s["name"], 100);
-        var folders = (s["folders"] as JsonArray ?? []).Select(f => Json.Str(f)).ToList();
-        var (count, first, last) = (Number(s["count"], 1_000_000), Time(s["firstSeen"]), Time(s["lastSeen"]));
-        var networks = Networks(s["networks"]);
-        var providers = Networks(s["providers"]);
-        var projectOk = source switch
-        {
-            "curseforge" => project is not null && CurseForgeProject().IsMatch(project),
-            "wago" => project is not null && WagoProject().IsMatch(project),
-            "github" => project is not null && GithubRepo().IsMatch(project) && !project.EndsWith('.'),
-            _ => false,
-        };
-        if (!projectOk)
-        {
-            return (null, "bad source or project");
-        }
-        if (edition is null || catalog["editions"]?[edition] is null || name is null)
-        {
-            return (null, $"{source} {project}: unknown edition or bad name");
-        }
-        if (folders.Count is < 1 or > 20 || folders.Any(f => f is null || f.Length > 100 || !Folder().IsMatch(f))
-            || folders.Distinct(StringComparer.OrdinalIgnoreCase).Count() != folders.Count)
-        {
-            return (null, $"{source} {project}: bad folders");
-        }
-        if (count is null || first is null || last is null || last < first || !networks.Ok || !providers.Ok)
-        {
-            return (null, $"{source} {project}: bad count, networks, providers or dates");
-        }
+        return new JsonArray(kept.OrderByDescending(d => N(d["networks"]) ?? 0).ThenByDescending(d => N(d["count"]) ?? 0).Select(d => (JsonNode)d).ToArray());
+    }
+
+    /// <summary>1 to 20 different folder names, each a folder's name, or null.</summary>
+    static JsonArray? FolderList(JsonNode? node)
+    {
+        var folders = (node as JsonArray ?? []).Select(f => Json.Str(f)).ToList();
+        return folders.Count is < 1 or > 20 || folders.Any(f => f is null || f.Length > 100 || !Folder().IsMatch(f))
+            || folders.Distinct(StringComparer.OrdinalIgnoreCase).Count() != folders.Count
+            ? null : new JsonArray(folders.Select(f => (JsonNode)JsonValue.Create(f)!).ToArray());
+    }
+
+    /// <summary>A suggestion's .toc details: title, version, Interface numbers, author, notes and the IDs it declares.</summary>
+    static JsonObject SuggestionToc(JsonNode? node)
+    {
         var toc = new JsonObject();
-        if (s["toc"] is JsonObject t)
+        if (node is JsonObject t)
         {
             if (Text(t["title"], 200) is { } title)
             {
@@ -659,15 +666,103 @@ static partial class Check
             }
             Declared(t, toc);
         }
-        return (new JsonObject
+        return toc;
+    }
+
+    /// <summary>A suggestion as the store keeps it, or why it's refused.</summary>
+    public static (JsonObject? Row, string? Why) Suggestion(JsonNode? node, JsonObject catalog)
+    {
+        if (node is not JsonObject s)
         {
-            ["source"] = source, ["project"] = project, ["edition"] = edition, ["name"] = name,
-            ["folders"] = new JsonArray(folders.Select(f => (JsonNode)JsonValue.Create(f)!).ToArray()), ["toc"] = toc,
+            return (null, "not an object");
+        }
+        var source = Json.Str(s["source"]);
+        var project = Json.Str(s["project"]);
+        var edition = Json.Str(s["edition"]);
+        var name = Text(s["name"], 100);
+        var folders = FolderList(s["folders"]);
+        var (count, first, last) = (Number(s["count"], 1_000_000), Time(s["firstSeen"]), Time(s["lastSeen"]));
+        var networks = Networks(s["networks"]);
+        var providers = Networks(s["providers"]);
+        var projectOk = source switch
+        {
+            "curseforge" => project is not null && CurseForgeProject().IsMatch(project),
+            "wago" => project is not null && WagoProject().IsMatch(project),
+            "github" => project is not null && GithubRepo().IsMatch(project) && !project.EndsWith('.'),
+            _ => false,
+        };
+        if (!projectOk)
+        {
+            return (null, "bad source or project");
+        }
+        if (edition is null || catalog["editions"]?[edition] is null || name is null)
+        {
+            return (null, $"{source} {project}: unknown edition or bad name");
+        }
+        if (folders is null)
+        {
+            return (null, $"{source} {project}: bad folders");
+        }
+        if (count is null || first is null || last is null || last < first || !networks.Ok || !providers.Ok)
+        {
+            return (null, $"{source} {project}: bad count, networks, providers or dates");
+        }
+        // The name and folders here are the first sender's. Each distinct name, folders and .toc players sent is kept with
+        // the counts of those who sent exactly it; details without their own counts (from an older relay) count for nobody.
+        var row = new JsonObject
+        {
+            ["source"] = source, ["project"] = project, ["edition"] = edition, ["name"] = name, ["folders"] = folders,
             ["count"] = count, ["networks"] = networks.Networks, ["providers"] = providers.Networks, ["firstSeen"] = Stamp(first.Value), ["lastSeen"] = Stamp(last.Value),
-        }, null);
+        };
+        if (Variants(s["details"], row, d => Text(d["name"], 100) is { } n && FolderList(d["folders"]) is { } f
+            ? new JsonObject { ["name"] = n, ["folders"] = f, ["toc"] = SuggestionToc(d["toc"]) } : null) is { Count: > 0 } details)
+        {
+            row["variants"] = details;
+        }
+        return (row, null);
     }
 
     public static string Stamp(DateTimeOffset t) => t.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
+}
+
+/// <summary>
+/// The details players sent (a report's .toc; a suggestion's name, folders and .toc), read only with the players who sent
+/// them: each set as a row of its own, with the message's fields and that set's details, count, networks, providers and
+/// dates. A message's own counts say how many reported the file or project, never how many sent its details.
+/// </summary>
+static class Details
+{
+    public static List<JsonObject> Of(IEnumerable<JsonObject> rows)
+    {
+        var list = new List<JsonObject>();
+        foreach (var row in rows)
+        {
+            foreach (var v in (row["variants"] as JsonArray ?? []).OfType<JsonObject>())
+            {
+                var copy = row.DeepClone().AsObject();
+                copy.Remove("variants");
+                foreach (var (key, value) in v)
+                {
+                    copy[key] = value?.DeepClone();
+                }
+                list.Add(copy);
+            }
+        }
+        return list;
+    }
+
+    /// <summary>Whether part of the sets holds the share of all their networks the rules ask for. Unknown counts never do.</summary>
+    public static bool Holds(IEnumerable<JsonObject> part, IEnumerable<JsonObject> all, double share)
+    {
+        var (p, a) = (Proposer.Networks(part), Proposer.Networks(all));
+        return p is > 0 && a is > 0 && p.Value / (double)a.Value >= share;
+    }
+
+    /// <summary>The value most players sent (then the most reports, then the first in order), leaving out empty ones.</summary>
+    public static string Top(IEnumerable<JsonObject> rows, Func<JsonObject, string?> value) => rows
+        .Select(r => (Row: r, Value: value(r) ?? "")).Where(x => x.Value.Length > 0).GroupBy(x => x.Value, StringComparer.Ordinal)
+        .OrderByDescending(g => Proposer.Networks(g.Select(x => x.Row)) ?? 0).ThenByDescending(g => g.Sum(x => (long)x.Row["count"]!))
+        .ThenBy(g => g.Key, StringComparer.Ordinal).Select(g => g.Key).FirstOrDefault() ?? "";
 }
 
 /// <summary>
@@ -833,7 +928,7 @@ static class Proposer
     /// For each add-on, source and edition the catalog lists: the version reported most recently, and its most-reported
     /// hash. Nothing when confirmed.json already has that version and hash, or confirmed something newer than the reports.
     /// </summary>
-    public static List<Proposal> Propose(JsonObject catalog, JsonObject confirmed, Store store, DateOnly today)
+    public static List<Proposal> Propose(JsonObject catalog, JsonObject confirmed, Store store, DateOnly today, double share = 1)
     {
         var entries = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>().ToDictionary(a => Json.Str(a["id"])!, StringComparer.Ordinal);
         var proposals = new List<Proposal>();
@@ -874,12 +969,15 @@ static class Proposer
             {
                 flags.Add("this version was confirmed before with another hash");
             }
-            // The CurseForge and Wago IDs this version's .toc declares, kept with it once confirmed, only when every player's
-            // .toc agrees: what joins an entry's two sites (NewEntries) rests on it.
-            var declared = rows.Select(r => r["toc"] as JsonObject).OfType<JsonObject>().Select(NewEntries.DeclaredIds)
-                .DistinctBy(d => d.ToJsonString()).ToList();
-            var declares = declared.Count == 1 ? declared[0] : null;
-            if (declared.Count > 1)
+            // The CurseForge and Wago IDs this version's .toc declares, kept with it once confirmed: what joins an entry's two
+            // sites (NewEntries) rests on it. Every player's .toc must agree, or those of the rules' share of the players who
+            // sent one, by their own counts: a few who send another change nothing.
+            var variants = Details.Of(rows);
+            var declared = variants.GroupBy(v => NewEntries.DeclaredIds(v["toc"]!.AsObject()).ToJsonString(), StringComparer.Ordinal)
+                .OrderByDescending(g => Networks(g) ?? 0).ToList();
+            var held = declared.Count == 1 ? declared[0] : declared.FirstOrDefault(d => Details.Holds(d, variants, share));
+            var declares = held is null ? null : JsonNode.Parse(held.Key)!.AsObject();
+            if (declares is null && declared.Count > 1)
             {
                 flags.Add("players' .toc files disagree on the CurseForge and Wago IDs it declares");
             }
@@ -1037,7 +1135,7 @@ static class Proposer
             b.AppendLine();
             b.AppendLine("### Links to GitHub");
             b.AppendLine();
-            b.AppendLine("From the GitHub repo an add-on's `.toc` names, checked by the catalog. Linked by itself only when the catalog's own records name the repo, or when enough players' copies of a confirmed file name it, all alike, and the repo is older than the file, not a fork and not new; anything less needs you. Merging adds the repo to the add-on's file in `overrides/`: its hand-written editions stay, unused while the repo's release passes the check. A link that stops holding (the repo archived or gone, under a new owner, or no longer naming the add-on) is withdrawn automatically: the repo is removed and the withdrawal published on the entry, so add-on managers can warn players who installed it from GitHub.");
+            b.AppendLine("From the GitHub repo an add-on's `.toc` names, checked by the catalog. Linked by itself only when the catalog's own records name the repo, or when enough players' copies of two confirmed versions name it, all alike, and the repo is older than the file, not a fork and not new; anything less needs you. Merging adds the repo to the add-on's file in `overrides/`: its hand-written editions stay, unused while the repo's release passes the check. A link that stops holding (the repo archived or gone, under a new owner, or no longer naming the add-on) is withdrawn automatically: the repo is removed and the withdrawal published on the entry, so add-on managers can warn players who installed it from GitHub.");
             b.AppendLine();
             b.AppendLine("| Add-on | Repo | Change | Why | Rules |");
             b.AppendLine("|---|---|---|---|---|");
@@ -1126,6 +1224,9 @@ static class NewEntries
     sealed record Project(string Source, string Id, List<JsonObject> Rows)
     {
         public string Key => Source + ":" + Id;
+
+        /// <summary>The details players sent for it, each set with the counts of those who sent it.</summary>
+        public List<JsonObject> Sent { get; } = Details.Of(Rows);
     }
 
     public static (List<Item> Items, List<string> Notes) Propose(JsonObject catalog, IReadOnlyDictionary<string, JsonObject> overrides,
@@ -1150,7 +1251,7 @@ static class NewEntries
             .GroupBy(s => new Project(Json.Str(s["source"])!, Json.Str(s["project"])!, []).Key, StringComparer.Ordinal)
             .Select(g => new Project(g.First()["source"]!.GetValue<string>(), g.First()["project"]!.GetValue<string>(), g.ToList()))
             .ToDictionary(p => p.Key, StringComparer.Ordinal);
-        var vouched = projects.Values.ToDictionary(p => p.Key, p => Vouched(p.Rows, rules.NewAddon), StringComparer.Ordinal);
+        var vouched = projects.Values.ToDictionary(p => p.Key, p => Vouched(p.Sent, rules.NewAddon, rules.ChecksumShare), StringComparer.Ordinal);
         bool Mutual(string a, string b) => vouched.TryGetValue(a, out var x) && x.Contains(b) && vouched.TryGetValue(b, out var y) && y.Contains(a);
         var parent = new Dictionary<string, string>(StringComparer.Ordinal);
         string Find(string k)
@@ -1166,7 +1267,7 @@ static class NewEntries
             {
                 Join(p.Key, declared);
             }
-            Join(p.Key, "folder:" + Slug(MainFolder(p.Rows)));
+            Join(p.Key, "folder:" + Slug(MainFolder(p.Sent)));
         }
 
         var items = new List<Item>();
@@ -1179,7 +1280,7 @@ static class NewEntries
             {
                 continue; // only declared IDs, nobody suggested it
             }
-            var main = MainFolder(own.SelectMany(p => p.Rows).ToList());
+            var main = MainFolder(own.SelectMany(p => p.Sent).ToList());
             var id = Slug(main);
             if (id.Length == 0)
             {
@@ -1214,10 +1315,11 @@ static class NewEntries
             }
             own = own.Where(p => chosen.Any(c => c.Source == p.Source)).ToList();
             var rows = own.SelectMany(p => p.Rows).ToList();
+            var sent = own.SelectMany(p => p.Sent).ToList();
             // A site the .toc claims, not joined: noted for the maintainer, never added on its word.
             foreach (var c in chosen)
             {
-                foreach (var claim in Declared(projects[Key(c)].Rows).Where(d => !d.StartsWith(c.Source + ":", StringComparison.Ordinal) && !chosen.Any(o => Key(o) == d)))
+                foreach (var claim in Declared(projects[Key(c)].Sent).Where(d => !d.StartsWith(c.Source + ":", StringComparison.Ordinal) && !chosen.Any(o => Key(o) == d)))
                 {
                     var listedAs = bySite.GetValueOrDefault(claim) is { } l ? $" (listed as `{Json.Str(l["id"])}`)" : "";
                     notes.Add($"{id}: {c.Source} {c.Project} claims to also be on {claim.Replace(':', ' ')}{listedAs}; not joined until that site's confirmed .toc names it back");
@@ -1276,9 +1378,10 @@ static class NewEntries
                 continue;
             }
 
-            // A new entry, from the checked suggestions only.
-            var tocs = rows.Select(r => r["toc"] as JsonObject).OfType<JsonObject>().ToList();
-            var interfaces = tocs.SelectMany(t => (t["interface"]?.AsArray() ?? []).Select(i => Json.Str(i))).ToHashSet(StringComparer.Ordinal);
+            // A new entry, from the checked suggestions only, each detail the one most players sent; editions from the .toc
+            // most players sent for each edition they suggested it for.
+            var interfaces = rows.Select(r => Details.Of([r]).FirstOrDefault()?["toc"]).OfType<JsonObject>()
+                .SelectMany(t => (t["interface"]?.AsArray() ?? []).Select(i => Json.Str(i))).ToHashSet(StringComparer.Ordinal);
             var named = editions.Where(e => Json.Str(e.Value?["interface"]) is { } iface && interfaces.Contains(iface))
                 .OrderBy(e => e.Key, StringComparer.Ordinal).Select(e => (Id: e.Key, Interface: Json.Str(e.Value!["interface"])!)).ToList();
             if (named.Count == 0)
@@ -1286,7 +1389,7 @@ static class NewEntries
                 notes.Add($"{id}: suggested, but no .toc players sent names a current Interface; not proposed");
                 continue;
             }
-            var (authorName, authorFlag) = AuthorName(Most(tocs.Select(t => Json.Str(t["author"]) ?? "").Where(a => a.Length > 0)));
+            var (authorName, authorFlag) = AuthorName(Details.Top(sent, r => Json.Str(r["toc"]?["author"])));
             if (authorName is null)
             {
                 notes.Add($"{id}: suggested, but no .toc players sent names its author; it waits on the wanted list");
@@ -1301,21 +1404,21 @@ static class NewEntries
             {
                 flags.Add(idFlag);
             }
-            var name = Plain(Most(tocs.Select(t => Json.Str(t["title"]) ?? "").Where(t => t.Length > 0)));
+            var name = Plain(Details.Top(sent, r => Json.Str(r["toc"]?["title"])));
             if (name.Length == 0)
             {
-                name = Plain(Most(rows.Select(r => Json.Str(r["name"]) ?? "")));
+                name = Plain(Details.Top(sent, r => Json.Str(r["name"])));
             }
             if (name.Length == 0)
             {
                 name = main.TrimStart('!');
             }
-            var summary = Summary(Most(tocs.Select(t => Json.Str(t["notes"]) ?? "").Where(n => n.Length > 0)));
+            var summary = Summary(Details.Top(sent, r => Json.Str(r["toc"]?["notes"])));
             if (summary.Length == 0)
             {
                 flags.Add($"no summary: players' .toc files have no Notes. Write one in `overrides/{id}.json` (`summary`) before merging, or it isn't listed");
             }
-            var folders = Most(rows.Select(r => string.Join("\n", (r["folders"]?.AsArray() ?? []).Select(f => Json.Str(f))))).Split('\n');
+            var folders = Details.Top(sent, r => string.Join("\n", (r["folders"]?.AsArray() ?? []).Select(f => Json.Str(f)))).Split('\n');
             var entry = new JsonObject
             {
                 ["$schema"] = "../schema/override.schema.json",
@@ -1365,19 +1468,23 @@ static class NewEntries
     }
 
     /// <summary>
-    /// The sites a suggested project's .toc names that players have confirmed, as source:project keys: the suggestions
-    /// naming it meet the bar for a new add-on, and none names another project on that site.
+    /// The sites a suggested project's .toc names that players have confirmed, as source:project keys: the players whose
+    /// .toc names it, by their own counts, meet the bar for a new add-on and are the rules' share of those whose .toc names
+    /// a project on that site.
     /// </summary>
-    static HashSet<string> Vouched(List<JsonObject> rows, Threshold bar)
+    static HashSet<string> Vouched(List<JsonObject> sent, Threshold bar, double share)
     {
         var vouched = new HashSet<string>(StringComparer.Ordinal);
         foreach (var site in new[] { "curseforge", "wago" })
         {
-            var naming = rows.Where(r => Json.Str(r["toc"]?[site]) is not null).GroupBy(r => Json.Str(r["toc"]![site])!, StringComparer.Ordinal).ToList();
-            if (naming is [var one] && Decide.Missing(bar, Proposer.Networks(one), Proposer.Counted(one, "providers"),
-                Decide.Span(one.Min(r => Json.Str(r["firstSeen"])!)!, one.Max(r => Json.Str(r["lastSeen"])!)!)) is null)
+            var all = sent.Where(r => Json.Str(r["toc"]?[site]) is not null).ToList();
+            foreach (var one in all.GroupBy(r => Json.Str(r["toc"]![site])!, StringComparer.Ordinal))
             {
-                vouched.Add(site + ":" + one.Key);
+                if ((all.Count == one.Count() || Details.Holds(one, all, share)) && Decide.Missing(bar, Proposer.Networks(one), Proposer.Counted(one, "providers"),
+                    Decide.Span(one.Min(r => Json.Str(r["firstSeen"])!)!, one.Max(r => Json.Str(r["lastSeen"])!)!)) is null)
+                {
+                    vouched.Add(site + ":" + one.Key);
+                }
             }
         }
         return vouched;
@@ -1397,7 +1504,7 @@ static class NewEntries
         .SelectMany(t => new[] { ("curseforge", Json.Str(t["curseforge"])), ("wago", Json.Str(t["wago"])) })
         .Where(d => d.Item2 is not null).Select(d => d.Item1 + ":" + d.Item2).Distinct(StringComparer.Ordinal);
 
-    static string MainFolder(List<JsonObject> rows) => Most(rows.Select(r => Json.Str(r["folders"]?[0]) ?? "").Where(f => f.Length > 0));
+    static string MainFolder(List<JsonObject> sent) => Details.Top(sent, r => Json.Str(r["folders"]?[0]));
 
     /// <summary>
     /// The author's name from a .toc's Author, cleaned as the generator cleans one (colour codes; an email address can't get
@@ -1509,9 +1616,6 @@ static class NewEntries
         ? new JsonObject { ["type"] = "curseforge", ["projectId"] = long.Parse(project, CultureInfo.InvariantCulture) }
         : new JsonObject { ["type"] = "wago", ["slug"] = project };
 
-    static string Most(IEnumerable<string> values) => values.GroupBy(v => v, StringComparer.Ordinal)
-        .OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal).Select(g => g.Key).FirstOrDefault() ?? "";
-
     /// <summary>An ID from a folder or name, as the generator makes one: lowercase letters and digits, words joined by single hyphens.</summary>
     public static string Slug(string text)
     {
@@ -1561,20 +1665,20 @@ static class NewEntries
 static class TocUpdates
 {
     public sealed record Update(string Id, string Name, string Change, long Reports, long? Players, List<string> Flags,
-        long? Providers = null, string FirstSeen = "", string LastSeen = "");
+        long? Providers = null, string FirstSeen = "", string LastSeen = "", bool Agreed = true);
     public sealed record Note(string Id, string Name, string Text);
 
     static readonly string[] Locales = ["enUS", "deDE", "esES", "esMX", "frFR", "itIT", "koKR", "ptBR", "ruRU", "zhCN", "zhTW"];
 
     public static (List<Update> Updates, List<Note> Notes, Dictionary<string, JsonObject> Changed) Propose(
-        JsonObject catalog, IReadOnlyDictionary<string, JsonObject> overrides, Store store)
+        JsonObject catalog, IReadOnlyDictionary<string, JsonObject> overrides, Store store, double share = 1)
     {
         var updates = new List<Update>();
         var notes = new List<Note>();
         var changed = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
         var addons = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>().ToList();
         var editions = catalog["editions"]?.AsObject() ?? new JsonObject();
-        foreach (var group in store.Reports.Values.Where(r => r["toc"] is JsonObject).GroupBy(r => Json.Str(r["addon"])!, StringComparer.Ordinal)
+        foreach (var group in store.Reports.Values.Where(r => r["variants"] is JsonArray { Count: > 0 }).GroupBy(r => Json.Str(r["addon"])!, StringComparer.Ordinal)
             .OrderBy(g => g.Key, StringComparer.Ordinal))
         {
             var id = group.Key;
@@ -1589,19 +1693,28 @@ static class TocUpdates
                     Providers: Proposer.Counted(v, "providers"), First: v.Min(r => Json.Str(r["firstSeen"])!)!))
                 .OrderByDescending(v => v.Players ?? 0).ThenByDescending(v => v.Reports).ThenByDescending(v => v.Last, StringComparer.Ordinal).ToList();
             var pick = versions[0];
-            var toc = pick.Rows.OrderByDescending(r => Json.Str(r["lastSeen"]), StringComparer.Ordinal).First()["toc"]!.AsObject();
+            // The .toc most of that version's players sent, with their own counts: those who sent another don't add to them,
+            // and when it isn't the rules' share of them, it waits.
+            var variants = Details.Of(pick.Rows);
+            var sets = variants.GroupBy(v => v["toc"]!.ToJsonString(), StringComparer.Ordinal)
+                .Select(s => (Rows: s.ToList(), Players: Proposer.Networks(s), Reports: s.Sum(r => (long)r["count"]!), Last: s.Max(r => Json.Str(r["lastSeen"])!)!,
+                    Providers: Proposer.Counted(s, "providers"), First: s.Min(r => Json.Str(r["firstSeen"])!)!))
+                .OrderByDescending(s => s.Players ?? 0).ThenByDescending(s => s.Reports).ThenByDescending(s => s.Last, StringComparer.Ordinal).ToList();
+            var best = sets[0];
+            var toc = best.Rows[0]["toc"]!.AsObject();
+            var agreed = sets.Count == 1 || Details.Holds(best.Rows, variants, share);
             var flags = new List<string>();
-            if (pick.Players == 1)
+            if (best.Players == 1)
             {
                 flags.Add("one player only (estimated)");
             }
-            var tocs = group.Select(r => r["toc"]!.ToJsonString()).Distinct(StringComparer.Ordinal).Count();
+            var tocs = Details.Of(group).Select(r => r["toc"]!.ToJsonString()).Distinct(StringComparer.Ordinal).Count();
             if (tocs > 1)
             {
-                flags.Add($"players' .toc files disagree ({tocs} different); the version most players reported is used");
+                flags.Add($"players' .toc files disagree ({tocs} different); the version most players reported, and the .toc most of them sent, are used");
             }
             var updated = original.DeepClone().AsObject();
-            void Add(string change) => updates.Add(new(id, name, change, pick.Reports, pick.Players, flags, pick.Providers, pick.First, pick.Last));
+            void Add(string change) => updates.Add(new(id, name, change, best.Reports, best.Players, flags, best.Providers, best.First, best.Last, agreed));
 
             // Editions whose current Interface the .toc names.
             var interfaces = (toc["interface"]?.AsArray() ?? []).Select(i => Json.Str(i)).ToHashSet(StringComparer.Ordinal);
@@ -1856,9 +1969,9 @@ static class Decide
     }
 
     public static Verdict ForToc(TocUpdates.Update u, Rules rules) =>
-        Missing(rules.TocDetails, u.Players, u.Providers, Span(u.FirstSeen, u.LastSeen)) is { } missing
-            ? new("wait", missing)
-            : new("review", "the thresholds are met; .toc details always get a review");
+        !u.Agreed ? new("wait", "players' copies differ")
+        : Missing(rules.TocDetails, u.Players, u.Providers, Span(u.FirstSeen, u.LastSeen)) is { } missing ? new("wait", missing)
+        : new("review", "the thresholds are met; .toc details always get a review");
 
     public static Dictionary<string, Verdict> Judge(List<Proposer.Proposal> proposals, List<TocUpdates.Update> updates, Rules rules, DateTimeOffset now)
     {
@@ -2006,8 +2119,8 @@ static class Wanted
         }
 
         // Hand-listed entries (CurseForge or Wago only): details, then a version per source and edition.
-        var proposals = Proposer.Propose(catalog, confirmed, store, today).ToDictionary(p => (p.Id, p.Source, p.Edition));
-        var (updates, _, _) = TocUpdates.Propose(catalog, overrides, store);
+        var proposals = Proposer.Propose(catalog, confirmed, store, today, rules.ChecksumShare).ToDictionary(p => (p.Id, p.Source, p.Edition));
+        var (updates, _, _) = TocUpdates.Propose(catalog, overrides, store, rules.ChecksumShare);
         foreach (var entry in addons.Where(a => Check.SiteSources(a).Count > 0
             && !(a["sources"]?.AsArray() ?? []).Any(s => Json.Str(s?["type"]) == "github")))
         {
@@ -2179,11 +2292,13 @@ static partial class Links
     /// </summary>
     public sealed record Candidate(string Id, string Name, string Repo, bool Linked, Vouch? Players = null, long? RepoId = null, List<string>? Known = null);
     /// <summary>
-    /// Reports of a confirmed file that name the repo: their players, providers and span; whether they're the share of
-    /// all reports of those files with .toc details that the rules ask for; whether any names another repo; and when
-    /// the file was first reported.
+    /// What players' copies of a confirmed file say for the repo, from the one report of them that says the most (never
+    /// added up across reports: one network reports several editions and versions): the players, providers and span of
+    /// those whose .toc names it; whether they're the share of that report's players with .toc details the rules ask for;
+    /// whether any copy of a confirmed file names another repo; when the file was first reported; and how many confirmed
+    /// versions players vouch for it on, each by itself.
     /// </summary>
-    public sealed record Vouch(long? Players, long? Providers, TimeSpan Span, bool Agreed, bool OtherRepo, DateTimeOffset? FirstOfFile);
+    public sealed record Vouch(long? Players, long? Providers, TimeSpan Span, bool Agreed, bool OtherRepo, DateTimeOffset? FirstOfFile, int Versions = 0);
     public sealed record Probe(bool Exists, bool Archived, string? FullName, string? Sha256, List<string> CurseForge, List<string> Wago,
         long? RepoId = null, bool Fork = false, DateTimeOffset? Created = null, DateTimeOffset? OwnerCreated = null);
     public sealed record Item(string Id, string Name, string Repo, string Action, string Verdict, string Why, string? Reason = null, long? RepoId = null);
@@ -2217,21 +2332,38 @@ static partial class Links
                 .Select(e => e.Value as JsonObject).OfType<JsonObject>().ToList();
             var shas = confirmedFiles.Select(f => Json.Str(f["sha256"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
             var fileRows = store.Reports.Values.Where(r => Json.Str(r["addon"]) == id && shas.Contains(Json.Str(r["sha256"]) ?? "")).ToList();
-            var tocRows = fileRows.Where(r => r["toc"] is JsonObject).ToList();
+            var fileSent = Details.Of(fileRows);
             var firstOfFile = fileRows.Select(r => Check.Time(r["firstSeen"]))
                 .Concat(confirmedFiles.Select(f => DateOnly.TryParseExact(Json.Str(f["date"]), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)
                     ? new DateTimeOffset(d.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero) : (DateTimeOffset?)null))
                 .OfType<DateTimeOffset>().Select(t => (DateTimeOffset?)t).Min();
             var known = Known(catalog, entry);
             static string? Github(JsonObject r) => Json.Str(r["toc"]?["github"]);
-            Vouch? Stats(List<JsonObject> rows, bool agreed, bool other) => rows.Count == 0 ? null : new(Proposer.Networks(rows), Proposer.Counted(rows, "providers"),
-                Decide.Span(rows.Select(r => Json.Str(r["firstSeen"])!).Min(StringComparer.Ordinal)!, rows.Select(r => Json.Str(r["lastSeen"])!).Max(StringComparer.Ordinal)!),
-                agreed, other, firstOfFile);
+            // What one report of a confirmed file says: those whose .toc names a repo, by their own counts, against all its
+            // players with .toc details.
+            (Vouch Vouch, string Version)? For(JsonObject row, Func<string, bool> names, bool other)
+            {
+                var all = Details.Of([row]);
+                var naming = all.Where(v => Github(v) is { } g && names(g)).ToList();
+                return naming.Count == 0 ? null : (new(Proposer.Networks(naming), Proposer.Counted(naming, "providers"),
+                    Decide.Span(naming.Select(r => Json.Str(r["firstSeen"])!).Min(StringComparer.Ordinal)!, naming.Select(r => Json.Str(r["lastSeen"])!).Max(StringComparer.Ordinal)!),
+                    Details.Holds(naming, all, rules.ChecksumShare), other, firstOfFile), Json.Str(row["version"])!);
+            }
+            Vouch? Best(Func<string, bool> names, bool other)
+            {
+                var each = fileRows.Select(r => For(r, names, other)).Where(e => e is not null).Select(e => e!.Value).ToList();
+                if (each.Count == 0)
+                {
+                    return null;
+                }
+                var versions = each.Where(e => e.Vouch.Agreed && Decide.Missing(rules.NewVersion, e.Vouch.Players, e.Vouch.Providers, e.Vouch.Span) is null)
+                    .Select(e => e.Version).Distinct(StringComparer.Ordinal).Count();
+                return each.OrderByDescending(e => e.Vouch.Players ?? 0).ThenByDescending(e => e.Vouch.Agreed).First().Vouch with { Versions = versions };
+            }
             if (LinkedHere(o))
             {
                 var repo = Json.Str(o["repo"])!;
-                var others = tocRows.Where(r => Github(r) is { } g && !string.Equals(g, repo, StringComparison.OrdinalIgnoreCase)).ToList();
-                list.Add(new(id, name, repo, true, Stats(others, false, others.Count > 0),
+                list.Add(new(id, name, repo, true, Best(g => !string.Equals(g, repo, StringComparison.OrdinalIgnoreCase), true),
                     o["repoId"] is JsonValue pin && pin.TryGetValue<long>(out var pinned) ? pinned : null, known));
                 continue;
             }
@@ -2239,14 +2371,12 @@ static partial class Links
             {
                 continue;
             }
-            foreach (var g in store.Reports.Values.Where(r => Json.Str(r["addon"]) == id && Github(r) is { } gh && !taken.Contains(gh.ToLowerInvariant()))
-                .GroupBy(r => Github(r)!, StringComparer.OrdinalIgnoreCase).OrderBy(g => g.Key, StringComparer.Ordinal))
+            foreach (var repo in Details.Of(store.Reports.Values.Where(r => Json.Str(r["addon"]) == id)).Select(Github)
+                .OfType<string>().Where(g => !taken.Contains(g.ToLowerInvariant())).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.Ordinal))
             {
-                var naming = g.Where(r => shas.Contains(Json.Str(r["sha256"]) ?? "")).ToList();
-                var (namingPlayers, tocPlayers) = (Proposer.Networks(naming), Proposer.Networks(tocRows));
-                var agreed = namingPlayers is > 0 && tocPlayers is > 0 && namingPlayers.Value / (double)tocPlayers.Value >= rules.ChecksumShare;
-                var other = tocRows.Any(r => Github(r) is { } x && !string.Equals(x, g.Key, StringComparison.OrdinalIgnoreCase));
-                list.Add(new(id, name, g.Key, false, Stats(naming, agreed, other), null, known));
+                bool Same(string g) => string.Equals(g, repo, StringComparison.OrdinalIgnoreCase);
+                var other = fileSent.Any(v => Github(v) is { } x && !Same(x));
+                list.Add(new(id, name, repo, false, Best(Same, other), null, known));
             }
         }
         // Links made here first, then repos players already vouch for enough, so a flood of other names can't crowd them out.
@@ -2329,6 +2459,10 @@ static partial class Links
             {
                 missing.Add("not enough of players' copies name it");
             }
+            if (v.Versions < 2)
+            {
+                missing.Add("only one confirmed version names it");
+            }
         }
         if (!Names(p))
         {
@@ -2347,7 +2481,7 @@ static partial class Links
             missing.Add("the repo or its owner is too new");
         }
         return missing.Count == 0
-            ? new(c.Id, c.Name, repo, "link", "merge", "players vouch: their copies of a confirmed file name the repo, and its .toc names the add-on", null, repoId)
+            ? new(c.Id, c.Name, repo, "link", "merge", "players vouch: their copies of two confirmed versions name the repo, and its .toc names the add-on", null, repoId)
             : new(c.Id, c.Name, repo, "link", "human", $"not proven: {string.Join("; ", missing)}", null, repoId);
     }
 
@@ -2686,7 +2820,7 @@ static class Tests
          "newAddon":{"players":5,"providers":3,"days":3},"checksumShare":0.9,"dailyCap":2,"burst":{"reports":20,"players":2},"linkAge":{"days":30}}
         """;
 
-    const string SuggestionJson = """{"id":5,"source":"curseforge","project":"1365171","edition":"forever","name":"Some Add-on","folders":["SomeAddon"],"toc":{"title":"Some Add-on","version":"v2.0","interface":["11507"],"author":"Someone","extra":"x"},"count":1,"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"2026-11-01T00:00:00Z"}""";
+    const string SuggestionJson = """{"id":5,"source":"curseforge","project":"1365171","edition":"forever","name":"Some Add-on","folders":["SomeAddon"],"details":[{"name":"Some Add-on","folders":["SomeAddon"],"toc":{"title":"Some Add-on","version":"v2.0","interface":["11507"],"author":"Someone","extra":"x"},"count":1,"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"2026-11-01T00:00:00Z"}],"count":1,"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"2026-11-01T00:00:00Z"}""";
 
     static JsonObject Report(long id, string version, string sha, long count, string last, string addon = "auctionator", string source = "curseforge",
         string edition = "forever", string first = "2026-11-01T00:00:00Z") => Obj($$"""
@@ -2729,13 +2863,13 @@ static class Tests
         // Suggestions.
         var suggestion = Obj(SuggestionJson);
         var kept = Check.Suggestion(suggestion, catalog).Row;
-        Expect("suggestion: a good one keeps only known .toc fields", kept is not null && kept["toc"]!.AsObject().Count == 4 && kept["toc"]!["extra"] is null);
+        Expect("suggestion: a good one keeps only known .toc fields", kept?["variants"]?[0]?["toc"] is JsonObject keptSuggestionToc && keptSuggestionToc.Count == 4 && keptSuggestionToc["extra"] is null && kept["toc"] is null);
         Expect("suggestion: a name with markup or a mention is refused", Check.Suggestion(suggestion.With("name", "<img src=x>"), catalog).Row is null
             && Check.Suggestion(suggestion.With("name", "hi @someone"), catalog).Row is null);
         Expect("suggestion: a bad project or folder is refused", Check.Suggestion(suggestion.With("project", "12a"), catalog).Row is null
             && Check.Suggestion(suggestion.With("folders", new JsonArray("../x")), catalog).Row is null
             && Check.Suggestion(suggestion.With("source", "wago").With("project", "some-addon"), catalog).Row is not null);
-        Expect("suggestion: a bad .toc field is left out, not the suggestion", Check.Suggestion(suggestion.With("toc", Obj("""{"title":"a`b","interface":["1"]}""")), catalog).Row?["toc"]!.AsObject().Count == 0);
+        Expect("suggestion: a bad .toc field is left out, not the suggestion", Check.Suggestion(suggestion.With("details", JsonNode.Parse("""[{"name":"Some Add-on","folders":["SomeAddon"],"toc":{"title":"a`b","interface":["1"]},"count":1,"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"2026-11-01T00:00:00Z"}]""")), catalog).Row?["variants"]?[0]?["toc"]!.AsObject().Count == 0);
 
         // Merging a collect answer into the store.
         var store = Store.From(null);
@@ -2792,11 +2926,11 @@ static class Tests
                 "key", "providers", "share", "verdict", "why", "anomaly"])));
 
         // .toc details on reports, and what they add to add-ons listed by hand.
-        var tocReport = Report(20, "354", A, 2, "2026-11-22T00:00:00Z").With("networks", 2L).With("toc", Obj("""
+        var tocReport = Report(20, "354", A, 2, "2026-11-22T00:00:00Z").With("networks", 2L).WithToc(Obj("""
             {"title":"Auctionator","author":"plusmouse, Borjamacare","notes":"Buy and sell <fast>","category":"Auction/Economy",
              "interface":["16001","120105","38000"],"localizations":["enUS","deDE","enGB","xxXX"],"optionalDeps":["LibAHTab","OnlyGitAddon"],"extra":"x"}
             """));
-        var keptToc = Check.Report(tocReport, catalog).Row?["toc"]?.AsObject();
+        var keptToc = Check.Report(tocReport, catalog).Row?["variants"]?[0]?["toc"]?.AsObject();
         Expect("toc: good fields kept, a bad one and unknown ones left out", keptToc is not null && keptToc["notes"] is null && keptToc["extra"] is null
             && keptToc["interface"]!.AsArray().Count == 3 && keptToc["localizations"]!.AsArray().Count == 4 && Json.Str(keptToc["author"]) == "plusmouse, Borjamacare");
         Expect("toc: a bad list is left out whole", Check.Toc(Obj("""{"interface":["1601"],"title":"T"}"""))?["interface"] is null
@@ -2815,7 +2949,7 @@ static class Tests
         };
         var tocStore = Store.From(null);
         tocStore.Merge(new JsonObject { ["asOf"] = "2026-11-28T10:00:00.000Z", ["reports"] = new JsonArray(tocReport.DeepClone(),
-            Report(21, "1", A, 1, "2026-11-22T00:00:00Z", addon: "onlygit").With("toc", Obj("""{"interface":["120105"]}"""))) }, tocCatalog);
+            Report(21, "1", A, 1, "2026-11-22T00:00:00Z", addon: "onlygit").WithToc(Obj("""{"interface":["120105"]}"""))) }, tocCatalog);
         var (tocUpdates, tocNotes, tocChanged) = TocUpdates.Propose(tocCatalog, tocOverrides, tocStore);
         var newAuctionator = tocChanged.GetValueOrDefault("auctionator");
         Expect("toc updates: a new edition, languages and an optional add-on the catalog lists", newAuctionator is not null
@@ -2834,7 +2968,7 @@ static class Tests
         Expect("toc updates: in the facts", Proposer.Facts([], tocUpdates, tocNotes)["updates"]!.AsArray().Count == 3);
         // Disagreeing .toc files: the version most players reported wins, and it's flagged.
         tocStore.Merge(new JsonObject { ["asOf"] = "2026-11-28T11:00:00.000Z", ["reports"] = new JsonArray(
-            Report(22, "353", A, 5, "2026-11-23T00:00:00Z").With("networks", 1L).With("toc", Obj("""{"interface":["120107"]}"""))) }, tocCatalog);
+            Report(22, "353", A, 5, "2026-11-23T00:00:00Z").With("networks", 1L).WithToc(Obj("""{"interface":["120107"]}"""))) }, tocCatalog);
         var (disagreeing, _, disagreeChanged) = TocUpdates.Propose(tocCatalog, tocOverrides, tocStore);
         Expect("toc updates: disagreeing reports use the version most players reported, flagged",
             disagreeChanged["auctionator"]["editions"]!["retail_ptr"] is null && disagreeChanged["auctionator"]["editions"]!["retail"] is not null
@@ -2885,7 +3019,7 @@ static class Tests
 
         // What a confirmed version's .toc declares, and a join that stops holding (both sites of auctionator listed).
         JsonObject Declaring(long id, string version, string sha, string declares) =>
-            Check.Report(Report(id, version, sha, 2, "2026-11-28T00:00:00Z").With("networks", 2L).With("toc", Obj($$"""{"title":"Auctionator"{{declares}}}""")), catalog).Row!;
+            Check.Report(Report(id, version, sha, 2, "2026-11-28T00:00:00Z").With("networks", 2L).WithToc(Obj($$"""{"title":"Auctionator"{{declares}}}""")), catalog).Row!;
         Store Declarations(params JsonObject[] rows)
         {
             var s = Store.From(null);
@@ -2918,7 +3052,7 @@ static class Tests
         var curatedAuthors = Obj("""{"authors":{"mikebvs":{"name":"mikebvs"}}}""");
         JsonObject Suggest(long id, string source, string project, string folder, string author = "Kemayo", string iface = "11507", string notes = "Does |cffff0000useful|r things.",
             string declared = "", bool vouched = false) =>
-            Check.Suggestion(Obj($$"""{"id":{{id}},"source":"{{source}}","project":"{{project}}","edition":"forever","name":"Some Add-on","folders":["{{folder}}","{{folder}}_Options"],"toc":{"title":"|cff00ff00Some|r Add-on","version":"2.0","interface":["{{iface}}","99999"],"author":"{{author}}","notes":"{{notes}}"{{declared}}},"count":{{(vouched ? 9 : 1)}},"networks":{{(vouched ? 9 : 1)}},"providers":{{(vouched ? 9 : 1)}},"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"{{(vouched ? "2026-11-20T00:00:00Z" : "2026-11-02T00:00:00Z")}}"}"""), newCatalog).Row!;
+            Check.Suggestion(Obj($$"""{"id":{{id}},"source":"{{source}}","project":"{{project}}","edition":"forever","name":"Some Add-on","folders":["{{folder}}","{{folder}}_Options"],"details":[{"name":"Some Add-on","folders":["{{folder}}","{{folder}}_Options"],"toc":{"title":"|cff00ff00Some|r Add-on","version":"2.0","interface":["{{iface}}","99999"],"author":"{{author}}","notes":"{{notes}}"{{declared}}},"count":{{(vouched ? 9 : 1)}},"networks":{{(vouched ? 9 : 1)}},"providers":{{(vouched ? 9 : 1)}},"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"{{(vouched ? "2026-11-20T00:00:00Z" : "2026-11-02T00:00:00Z")}}"}],"count":{{(vouched ? 9 : 1)}},"networks":{{(vouched ? 9 : 1)}},"providers":{{(vouched ? 9 : 1)}},"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"{{(vouched ? "2026-11-20T00:00:00Z" : "2026-11-02T00:00:00Z")}}"}"""), newCatalog).Row!;
         var handListed = new Dictionary<string, JsonObject>(StringComparer.Ordinal)
         {
             ["auctionator"] = Obj("""{"name":"Auctionator","author":"x","sources":[{"type":"curseforge","projectId":12}],"folders":["Auctionator"],"editions":{"forever":{"interface":"11507"}}}"""),
@@ -2934,9 +3068,9 @@ static class Tests
         }
         (List<NewEntries.Item> Items, List<string> Notes) ProposeFrom(params JsonObject[] rows) => ProposeWith(Obj("""{"addons":{}}"""), rows);
         Expect("suggestion: the .toc's notes and declared IDs are kept, bad IDs dropped",
-            Suggest(1, "curseforge", "555", "SomeAddon", declared: ""","curseforge":"555","wago":"abc123" """)["toc"] is JsonObject kt
+            Suggest(1, "curseforge", "555", "SomeAddon", declared: ""","curseforge":"555","wago":"abc123" """)["variants"]![0]!["toc"] is JsonObject kt
             && Json.Str(kt["notes"]) == "Does |cffff0000useful|r things." && Json.Str(kt["curseforge"]) == "555" && Json.Str(kt["wago"]) == "abc123"
-            && Suggest(1, "curseforge", "555", "SomeAddon", declared: ""","curseforge":"x1","wago":"no way" """)["toc"]!["curseforge"] is null
+            && Suggest(1, "curseforge", "555", "SomeAddon", declared: ""","curseforge":"x1","wago":"no way" """)["variants"]![0]!["toc"]!["curseforge"] is null
             && Check.Toc(Obj("""{"title":"T","curseforge":"77","wago":"abc123"}"""))?["wago"] is not null);
 
         var (one, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon"));
@@ -3081,8 +3215,8 @@ static class Tests
             && !wanted.ToJsonString().Contains("\"count\"", StringComparison.Ordinal) && !wanted.ToJsonString().Contains("players", StringComparison.Ordinal));
 
         // Linking to GitHub.
-        Expect("report: a .toc's GitHub repo is kept, a bad one left out", Check.Report(Report(41, "1.2", A, 1, "2026-11-22T00:00:00Z").With("toc", Obj("{\"github\":\"author/auctionator\"}")), catalog).Row?["toc"]?["github"]?.GetValue<string>() == "author/auctionator"
-            && Check.Report(Report(41, "1.2", A, 1, "2026-11-22T00:00:00Z").With("toc", Obj("{\"github\":\"Author/x y\"}")), catalog).Row?["toc"] is null);
+        Expect("report: a .toc's GitHub repo is kept, a bad one left out", Check.Report(Report(41, "1.2", A, 1, "2026-11-22T00:00:00Z").WithToc(Obj("{\"github\":\"author/auctionator\"}")), catalog).Row?["variants"]?[0]?["toc"]?["github"]?.GetValue<string>() == "author/auctionator"
+            && Check.Report(Report(41, "1.2", A, 1, "2026-11-22T00:00:00Z").WithToc(Obj("{\"github\":\"Author/x y\"}")), catalog).Row?["variants"] is null);
         Expect("suggestion: a GitHub repo is a source", Check.Suggestion(Obj(SuggestionJson).With("source", "github").With("project", "someone/newaddon"), catalog).Row is not null
             && Check.Suggestion(Obj(SuggestionJson).With("source", "github").With("project", "https://github.com/x/y"), catalog).Row is null);
         var linkEntry = catalog["addons"]![0]!.AsObject();
@@ -3092,8 +3226,8 @@ static class Tests
         Links.Probe Repo(string? sha = null, string[]? cf = null, string[]? wago = null, bool exists = true, bool archived = false, string full = "Author/Auctionator",
             long id = 77, bool fork = false, int repoDays = 400, int ownerDays = 900) =>
             new(exists, archived, full, sha, [.. cf ?? []], [.. wago ?? []], id, fork, linkNow.AddDays(-repoDays), linkNow.AddDays(-ownerDays));
-        Links.Vouch Players(long players = 9, long providers = 9, double days = 9, bool agreed = true, bool other = false) =>
-            new(players, providers, TimeSpan.FromDays(days), agreed, other, fileFirst);
+        Links.Vouch Players(long players = 9, long providers = 9, double days = 9, bool agreed = true, bool other = false, int versions = 2) =>
+            new(players, providers, TimeSpan.FromDays(days), agreed, other, fileFirst, versions);
         Links.Candidate Cand(Links.Vouch? players = null, bool linked = false, long? pinned = null, string[]? known = null) =>
             new("auctionator", "Auctionator", "author/auctionator", linked, players, pinned, [.. known ?? []]);
         Links.Item? J(Links.Candidate c, Links.Probe? p) => Links.Judge(c, p, linkEntry, linkConfirmed, rules, linkNow);
@@ -3111,7 +3245,8 @@ static class Tests
         Expect("links: anything short of the players' proof goes to the maintainer, saying what's missing, without counts",
             Human(J(Cand(), Repo(cf: ["12"])), "don't name it") && Human(J(Cand(Players(players: 1)), Repo(cf: ["12"])), "needs more players")
             && Human(J(Cand(Players(days: 0.1)), Repo(cf: ["12"])), "needs more time") && Human(J(Cand(Players(agreed: false)), Repo(cf: ["12"])), "not enough of players' copies")
-            && Human(J(Cand(Players(other: true)), Repo(cf: ["12"])), "another repo") && Human(J(Cand(Players()), Repo(cf: ["12"], fork: true)), "fork")
+            && Human(J(Cand(Players(other: true)), Repo(cf: ["12"])), "another repo") && Human(J(Cand(Players(versions: 1)), Repo(cf: ["12"])), "only one confirmed version")
+            && Human(J(Cand(Players()), Repo(cf: ["12"], fork: true)), "fork")
             && Human(J(Cand(Players()), Repo(cf: ["12"], repoDays: 20)), "newer than the add-on's file") && Human(J(Cand(Players()), Repo(cf: ["12"], ownerDays: 10)), "too new")
             && Human(J(Cand(Players()), Repo(sha: A)), "doesn't name the add-on") && J(Cand(Players(players: 1)), Repo(cf: ["12"]))!.Why.IndexOfAny("0123456789".ToCharArray()) < 0);
         Expect("links: another add-on, nothing named, another file, a missing or archived repo, or no repo ID are dropped",
@@ -3156,20 +3291,20 @@ static class Tests
         }
         Expect("links: an oversized .toc isn't read", Links.TocIds(bigToc, ["Auctionator"]) is ([], []));
         var linkStore = Store.From(null);
-        linkStore.Reports["l1"] = Check.Report(Report(40, "1.2", A, 3, "2026-11-22T00:00:00Z", first: "2026-11-20T00:00:00Z").With("toc", Obj("{\"github\":\"author/auctionator\"}"))
-            .With("networks", 3L).With("providers", 2L), catalog).Row!;
-        linkStore.Reports["l2"] = Check.Report(Report(42, "1.3", B, 1, "2026-11-22T00:00:00Z").With("toc", Obj("{\"github\":\"o/g\"}")), catalog).Row!;
+        linkStore.Reports["l1"] = Check.Report(Report(40, "1.2", A, 3, "2026-11-22T00:00:00Z", first: "2026-11-20T00:00:00Z").With("networks", 3L).With("providers", 2L)
+            .WithToc(Obj("{\"github\":\"author/auctionator\"}")), catalog).Row!;
+        linkStore.Reports["l2"] = Check.Report(Report(42, "1.3", B, 1, "2026-11-22T00:00:00Z").WithToc(Obj("{\"github\":\"o/g\"}")), catalog).Row!;
         var handOverride = Obj("{\"name\":\"Auctionator\",\"sources\":[{\"type\":\"curseforge\",\"projectId\":12}],\"editions\":{\"forever\":{\"interface\":\"16001\"}}}");
         var candidates = Links.Candidates(catalog, linkConfirmed, linkStore, new Dictionary<string, JsonObject>(StringComparer.Ordinal) { ["auctionator"] = handOverride }, rules);
         Expect("links: a hand-listed entry's reported repo, with what players' copies of the confirmed file say; a repo another entry has is left out",
             candidates is [{ Repo: "author/auctionator", Linked: false, Players: { Players: 3, Providers: 2, Agreed: true, OtherRepo: false } vouch }]
             && vouch.FirstOfFile == new DateTimeOffset(2026, 11, 10, 0, 0, 0, TimeSpan.Zero));
-        linkStore.Reports["l3"] = Check.Report(Report(43, "1.2", A, 1, "2026-11-22T00:00:00Z").With("toc", Obj("{\"github\":\"a/fake\"}"))
-            .With("networks", 1L).With("providers", 1L), catalog).Row!;
-        var contested = Links.Candidates(catalog, linkConfirmed, linkStore, new Dictionary<string, JsonObject>(StringComparer.Ordinal) { ["auctionator"] = handOverride }, rules);
+        var l1 = linkStore.Reports["l1"];
+        linkStore.Reports["l1"] = SentRow(catalog, 40, "1.2", A, 4, ("{\"github\":\"author/auctionator\"}", 3), ("{\"github\":\"a/fake\"}", 1));
+        var contested = Links.Candidates(catalog, linkConfirmed, linkStore, Over(handOverride), rules);
         Expect("links: one copy naming another repo contests it, and repos players vouch for enough are looked at first",
-            contested is [{ Repo: "author/auctionator", Players: { Agreed: false, OtherRepo: true } }, { Repo: "a/fake", Players: { Agreed: false, OtherRepo: true } }]);
-        linkStore.Reports.Remove("l3");
+            contested is [{ Repo: "author/auctionator", Players: { Players: 3, Agreed: false, OtherRepo: true } }, { Repo: "a/fake", Players: { Players: 1, Agreed: false, OtherRepo: true } }]);
+        linkStore.Reports["l1"] = l1;
         var linkedOverride = Links.Apply(handOverride, new("auctionator", "Auctionator", "Author/Auctionator", "link", "merge", "x", null, 77), today);
         var withdrawn = Links.Apply(linkedOverride, new("auctionator", "Auctionator", "Author/Auctionator", "unlink", "merge", "x", "new-owner"), today);
         var relinked = Links.Apply(withdrawn, new("auctionator", "Auctionator", "New/Auctionator", "link", "merge", "x", null, 99), today);
@@ -3271,6 +3406,55 @@ static class Tests
         Expect("guard: replacing what an override says, or a new override, is refused", Guarded(["overrides/g.json"], files).Count == 1
             && Guarded(["overrides/new.json"], files, Obj("""{"merge":["new/toc"]}""")).Count == 1);
 
+        // Details count only for the players who sent them: each set with its own counts, and a few who send another change nothing.
+        var legacyRow = Check.Report(Report(50, "1", A, 3, "2026-11-22T00:00:00Z").With("networks", 3L).With("toc", Obj("""{"title":"T"}""")), catalog).Row;
+        Expect("details: a .toc without its own counts (an older relay's answer) is collected with no details", legacyRow is not null && legacyRow["variants"] is null
+            && legacyRow["toc"] is null && Check.Suggestion(Obj(SuggestionJson).With("details", null).With("toc", Obj("""{"title":"T"}""")), catalog).Row is { } legacySuggestion
+            && legacySuggestion["variants"] is null && legacySuggestion["toc"] is null);
+        var parsedRow = SentRow(catalog, 51, "1", A, 10, ("""{"title":"Small"}""", 1), ("""{"title":"Big"}""", 9), ("""{"title":"Too many"}""", 11));
+        Expect("details: each set kept with its own counts, largest first; one claiming more than its message, or counts it didn't keep, is left out",
+            parsedRow["variants"] is JsonArray { Count: 2 } vs1 && Json.Str(vs1[0]!["toc"]!["title"]) == "Big" && vs1[0]!["networks"]!.GetValue<long>() == 9
+            && Check.Report(Sets(Report(52, "1", A, 10, "2026-11-22T00:00:00Z"), ("""{"title":"T"}""", 1)), catalog).Row?["variants"] is null);
+        Expect("details: kept in the store as checked", Store.From(Declarations(parsedRow).ToJson()).Reports.Values.Single()["variants"]!.AsArray().Count == 2);
+
+        const string Both = """{"curseforge":"12","wago":"auctionator"}""", Elsewhere = """{"curseforge":"12","wago":"elsewhere"}""";
+        var fewDeclares = Proposer.Propose(catalog, Obj("""{"addons":{}}"""), Declarations(SentRow(catalog, 60, "5.0", A, 10, (Both, 9), (Elsewhere, 1))), today, rules.ChecksumShare).Single();
+        var evenDeclares = Proposer.Propose(catalog, Obj("""{"addons":{}}"""), Declarations(SentRow(catalog, 60, "5.0", A, 10, (Both, 5), (Elsewhere, 5))), today, rules.ChecksumShare).Single();
+        Expect("declares: a few players' .toc naming other IDs changes nothing; an even split keeps none, flagged",
+            fewDeclares.Declares?.ToJsonString() == Both && !fewDeclares.Flags.Any(f => f.Contains("disagree", StringComparison.Ordinal))
+            && evenDeclares.Declares is null && evenDeclares.Flags.Any(f => f.Contains("disagree", StringComparison.Ordinal)));
+
+        const string Retail = """{"interface":["16001","120105"]}""", Ptr = """{"interface":["16001","120107"]}""";
+        var (fewTocs, _, fewTocChanged) = TocUpdates.Propose(tocCatalog, tocOverrides, Declarations(SentRow(tocCatalog, 61, "354", A, 10, (Retail, 9), (Ptr, 1))), rules.ChecksumShare);
+        Expect("toc updates: what a few players' .toc adds is never proposed, and the counts are of those who sent the one used",
+            fewTocChanged["auctionator"]["editions"]!["retail"] is not null && fewTocChanged["auctionator"]["editions"]!["retail_ptr"] is null
+            && fewTocs.Count == 1 && fewTocs.All(u => u.Players == 9 && u.Reports == 9 && u.Agreed && Decide.ForToc(u, rules).Result == "review"));
+        var (evenTocs, _, _) = TocUpdates.Propose(tocCatalog, tocOverrides, Declarations(SentRow(tocCatalog, 61, "354", A, 10, (Retail, 5), (Ptr, 5))), rules.ChecksumShare);
+        Expect("toc updates: when no .toc is the rules' share of the players, they wait", evenTocs.Count > 0
+            && evenTocs.All(u => !u.Agreed && Decide.ForToc(u, rules) is { Result: "wait", Why: "players' copies differ" }));
+
+        var (fewJoin, _) = ProposeFrom(SuggestSets(newCatalog, 8, "curseforge", "555", ("Kemayo", NamesWago, 9), ("Someone Else", ""","wago":"wg2" """, 1)),
+            Suggest(9, "wago", "wg1", "OtherFolder", declared: NamesCurseForge, vouched: true));
+        Expect("new entry: a few players naming another site or author change nothing", fewJoin is [{ IsNew: true } j1]
+            && j1.Override["sources"]!.AsArray().Count == 2 && Json.Str(j1.Override["author"]) == "kemayo");
+
+        var h1Cands = Links.Candidates(catalog, linkConfirmed, Declarations(SentRow(catalog, 71, "1.2", A, 10, ("""{"title":"Auctionator"}""", 9), ("""{"github":"a/fake"}""", 1))),
+            Over(handOverride), rules);
+        Expect("links: one network's .toc naming a repo, beside many whose .toc names none, never links it",
+            h1Cands is [{ Repo: "a/fake", Players: { Players: 1, Agreed: false } } c1] && J(c1, Repo(cf: ["12"], full: "a/fake"))?.Verdict == "human");
+        var keepCands = Links.Candidates(catalog, linkConfirmed, Declarations(SentRow(catalog, 72, "1.2", A, 10, ("""{"github":"author/auctionator"}""", 9), ("""{"github":"x/y"}""", 1))),
+            Over(linkedOverride), rules);
+        Expect("links: a few players' copies naming another repo don't withdraw a link", keepCands is [{ Linked: true, Players: { Players: 1, OtherRepo: true } } kept3]
+            && J(kept3, Repo(cf: ["12"], full: "Author/Auctionator")) is null);
+        var twoConfirmed = Obj("{'addons':{'auctionator':{'curseforge':{'forever':{'version':'1.2','sha256':'AA','date':'2026-11-10','reports':3}},'wago':{'forever':{'version':'1.3','sha256':'BB','date':'2026-11-12','reports':3}}}}}"
+            .Replace('\'', '"').Replace("AA", A).Replace("BB", B));
+        const string Named = """{"github":"author/auctionator"}""";
+        var oneVersion = Links.Candidates(catalog, twoConfirmed, Declarations(SentRow(catalog, 73, "1.2", A, 9, (Named, 9))), Over(handOverride), rules);
+        var twoVersions = Links.Candidates(catalog, twoConfirmed, Declarations(SentRow(catalog, 73, "1.2", A, 9, (Named, 9)), SentRow(catalog, 74, "1.3", B, 4, (Named, 4), source: "wago")),
+            Over(handOverride), rules);
+        Expect("links: players vouch on each confirmed version by itself, from the report that says the most, never added up",
+            oneVersion is [{ Players: { Versions: 1, Players: 9 } }] && twoVersions is [{ Players: { Versions: 2, Players: 9, Agreed: true } }]);
+
         Console.WriteLine(failures == 0 ? "reports.cs self-test passed." : $"reports.cs self-test: {failures} failed.");
         return failures == 0 ? 0 : 1;
     }
@@ -3283,4 +3467,39 @@ static class Tests
     }
 
     static JsonObject Also(this JsonObject o, string key, string value) => o.With(key, value);
+
+    /// <summary>A report with one .toc that all its players sent, as the relay answers: the .toc with the message's counts.</summary>
+    static JsonObject WithToc(this JsonObject o, JsonObject toc) => o.With("tocs", new JsonArray(new JsonObject
+    {
+        ["toc"] = toc.DeepClone(), ["count"] = o["count"]?.DeepClone(), ["networks"] = o["networks"]?.DeepClone(), ["providers"] = o["providers"]?.DeepClone(),
+        ["firstSeen"] = o["firstSeen"]?.DeepClone(), ["lastSeen"] = o["lastSeen"]?.DeepClone(),
+    }));
+
+    /// <summary>A message with several sets of .toc details, each sent by its own number of networks.</summary>
+    static JsonObject Sets(JsonObject message, params (string Toc, long Networks)[] sets) => message.With("tocs", new JsonArray(sets.Select(s => (JsonNode)new JsonObject
+    {
+        ["toc"] = Obj(s.Toc), ["count"] = s.Networks, ["networks"] = s.Networks, ["providers"] = Math.Min(s.Networks, 9L),
+        ["firstSeen"] = message["firstSeen"]!.DeepClone(), ["lastSeen"] = message["lastSeen"]!.DeepClone(),
+    }).ToArray()));
+
+    /// <summary>A checked report from that many networks, with the sets of .toc details they sent.</summary>
+    static JsonObject SentRow(JsonObject catalog, long id, string version, string sha, long networks, (string Toc, long Networks) first, params (string Toc, long Networks)[] more) =>
+        SentRow(catalog, id, version, sha, networks, [first, .. more], "curseforge");
+
+    static JsonObject SentRow(JsonObject catalog, long id, string version, string sha, long networks, (string Toc, long Networks) only, string source) =>
+        SentRow(catalog, id, version, sha, networks, [only], source);
+
+    static JsonObject SentRow(JsonObject catalog, long id, string version, string sha, long networks, (string Toc, long Networks)[] sets, string source) =>
+        Check.Report(Sets(Report(id, version, sha, networks, "2026-11-28T00:00:00Z", source: source, first: "2026-11-20T00:00:00Z")
+            .With("networks", networks).With("providers", Math.Min(networks, 50L)), sets), catalog).Row!;
+
+    static Dictionary<string, JsonObject> Over(JsonObject o) => new(StringComparer.Ordinal) { ["auctionator"] = o };
+
+    /// <summary>A checked suggestion whose players sent different authors and declared IDs, each set from its own number of networks.</summary>
+    static JsonObject SuggestSets(JsonObject catalog, long id, string source, string project, params (string Author, string Declared, long Networks)[] sets)
+    {
+        var total = sets.Sum(s => s.Networks);
+        var details = new JsonArray(sets.Select(s => JsonNode.Parse($$"""{"name":"Some Add-on","folders":["SomeAddon"],"toc":{"title":"Some Add-on","interface":["11507"],"author":"{{s.Author}}","notes":"Does things."{{s.Declared}}},"count":{{s.Networks}},"networks":{{s.Networks}},"providers":{{Math.Min(s.Networks, 9L)}},"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"2026-11-20T00:00:00Z"}""")).ToArray());
+        return Check.Suggestion(Obj($$"""{"id":{{id}},"source":"{{source}}","project":"{{project}}","edition":"forever","name":"Some Add-on","folders":["SomeAddon"],"count":{{total}},"networks":{{total}},"providers":{{Math.Min(total, 50L)}},"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"2026-11-20T00:00:00Z"}""").With("details", details), catalog).Row!;
+    }
 }
