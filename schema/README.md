@@ -88,7 +88,7 @@ Every item has `kind`, `needs` and `progress`: how far it has come toward a deci
 
 | `kind` | Fields | `needs` |
 |---|---|---|
-| `addon` | `source` (`curseforge` or `wago`), `project` (the CurseForge project ID or the Wago slug), `name`, `editions` | `listing`: players suggested it and it isn't listed (it's proposed as an entry in the confirmation pull request until the maintainer merges it). |
+| `addon` | `source` (`curseforge` or `wago`), `project` (the CurseForge project ID or the Wago Project ID), `name`, `editions` | `listing`: players suggested it and it isn't listed (it's proposed as an entry in the confirmation pull request until the maintainer merges it). |
 | `details` | `id`, `name` | Any of `summary` and `languages` (the entry has none), and `toc` (players' `.toc` details are waiting). For entries listed by hand. |
 | `version` | `id`, `name`, `source`, `edition` | `version` (no confirmed version for that edition yet) or `newer-version` (players reported a newer one). For entries listed by hand. |
 
@@ -245,13 +245,13 @@ Adding a tag is a schema change, made in a PR with the app's icon for it.
 |---|---|
 | `github` | `repo` (`owner/name`), `assetPattern` (regex the asset's file name must match), optional `excludePattern` and `tagPrefix`. The release GitHub flags as **Latest** is used, never a pre-release. With `tagPrefix`, for a repo that releases several add-ons, only releases whose tag starts with it (case-sensitive, `"spoken/"`) are this add-on's: the newest stable one by publish date among the repo's newest 100 releases, never a draft or pre-release, and its version is the tag after the last `/` (`spoken/v3.13.1` is `v3.13.1`). |
 | `curseforge` | `projectId`. The newest stable (release-type) file that lists `editions.forever.gameVersion`. |
-| `wago` | `slug`, as in `https://addons.wago.io/addons/<slug>`. Newest stable release. |
+| `wago` | `id`, the Wago Project ID the author declares in `X-Wago-ID` (6 to 12 letters and digits, case kept), as in `https://addons.wago.io/addons/<id>`. Compared exactly. An optional `slug` is kept for reading only. Newest stable release. |
 
 CurseForge and Wago sources can also say where a player downloads the Forever release by hand, for the app's **Open download page** button. On both sites the newest upload is often for another game flavor, so the front page can lead to the wrong file. Both fields are optional; leave them out when the front page gets it right.
 
 | Field | What |
 |---|---|
-| `downloadPage` | The files page to open instead of the front page, filtered to the Forever game version where the site allows it. CurseForge: `https://www.curseforge.com/wow/addons/<project>/files` or `/files/all`, with an optional query. Wago: `https://addons.wago.io/addons/<slug>/versions`, with an optional query. The validator refuses any other host or path. |
+| `downloadPage` | The files page to open instead of the front page, filtered to the Forever game version where the site allows it. CurseForge: `https://www.curseforge.com/wow/addons/<project>/files` or `/files/all`, with an optional query. Wago: `https://addons.wago.io/addons/<id>/versions` (the Project ID, or the slug), with an optional query. The validator refuses any other host or path. |
 | `downloadHint` | One short sentence telling the player which file to pick, when the page alone doesn't make it clear ("the file whose name ends in -forever"). |
 
 CurseForge and Wago sources can also carry `confirmed`: versions players reported downloading and the maintainer confirmed, keyed by edition ID, each with `version` (as the `.toc` gives it), `sha256` (of the zip, lowercase hex) and `date` (the day it was confirmed). It's only for editions the entry lists. The generator copies it from [`confirmed.json`](../confirmed.json) ([`confirmed.schema.json`](confirmed.schema.json)), which changes only through the reports workflow's reviewed pull request; an override can't set it. An app can treat a download whose hash matches as that version, and a newer confirmed version as an update.
@@ -280,7 +280,7 @@ Never listed: repos on `optout.json` (format `optout.schema.json`: `{ "repo", "r
   "tags": ["bags"],
   "added": "2026-11-20",
   "sources": [
-    { "type": "wago", "slug": "baganator" },
+    { "type": "wago", "id": "a1B2c3D4" },
     { "type": "curseforge", "projectId": 914482 }
   ],
   "folders": ["Baganator"],

@@ -209,18 +209,23 @@
     "wagoSource": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["type", "slug"],
+      "required": ["type", "id"],
       "properties": {
         "type": { "const": "wago" },
+        "id": {
+          "description": "The add-on's Wago Project ID, as its author declares it in X-Wago-ID and as in https://addons.wago.io/addons/<id>. Compared exactly: case matters.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{6,12}$"
+        },
         "slug": {
-          "description": "The add-on's slug in https://addons.wago.io/addons/<slug>.",
+          "description": "Optional: the add-on's slug on Wago, for reading only. Never used to match or link: the ID is.",
           "type": "string",
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
         },
         "downloadPage": {
           "description": "The page where the player downloads the Forever release by hand: the add-on's versions page, filtered to the right game version when Wago allows it. Only when the add-on's front page would lead to the wrong file.",
           "type": "string",
-          "pattern": "^https://addons\\.wago\\.io/addons/[a-z0-9]+(-[a-z0-9]+)*/versions(\\?[^\\s#]*)?$"
+          "pattern": "^https://addons\\.wago\\.io/addons/(?:[A-Za-z0-9]{6,12}|[a-z0-9]+(-[a-z0-9]+)*)/versions(\\?[^\\s#]*)?$"
         },
         "downloadHint": {
           "description": "How to recognise the Forever download on that page, for the player (\"the file whose name ends in -forever\"). Only when the page alone doesn't make it clear.",
