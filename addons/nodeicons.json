@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "nodeicons",
+  "repo": "Ironship/NodeIcons",
+  "about": "# NodeIcons\n\nStandalone World of Warcraft addon that displays a clean native WoW action icon over nearby gathering and world nodes instead of particle glows:\n\n- **Herbs** — herbalism gather cursor icon\n- **Ore veins** — mining pickaxe cursor icon\n- **Treasure chests** — loot / lockpick cursor icon\n- **Fishing bobber** — fishing hook cursor icon\n\nWorks on **WoW: Forever**, **Classic Era**, **TBC Anniversary**, **Wrath**, **Cataclysm**, **Mists**, and **Retail** (any client supporting Soft-Target Interact).\n\n## Features\n\n- **3-tier native icon resolution** (cached per kind): native WoW cursor atlases (`Cursor_GatherHerbs_*`, `Cursor_Mine_*`, `Cursor_FishingCursor_*`, `Cursor_LootAll_*`) → legacy cursor file paths → cropped profession/chest icon fallbacks.\n- **Smooth, snap-free animations**: gentle breathing pulse on the outer icon frame and a crisp scale-pop (`1.0 → 1.25 → 1.0`) on the inner icon texture when entering gather reach, with sub-pixel snapping disabled.\n- **Clear visual states**: dimmed when out of reach, full brightness + pop when ready to gather, desaturated when locked/unable or when your skill is too low.\n- **Required skill level (Herbs, Ore, Locked Chests & zone-based Fishing)**: shows Herbalism/Mining skill requirements color-coded by your character's effective skill, **Lockpicking** skill on locked chests and footlockers (read directly from the live tooltip or built-in table; hidden on unlocked chests), and automatically resolves Fishing skill requirements from your current zone/subzone (`C_Map.GetBestMapForUnit`, including subzone overrides like Bay of Storms and Skettis).\n- **Auction House value**: displays live market value with inline gold/silver/copper coin icons automatically from Goldwright, AuctionMaster, Auctionator, TradeSkillMaster (TSM), RECrystallize, Oribos Exchange, Auctioneer, or `GetAuctionBuyout`.\n- **Keyboard + Mouse, Gamepad & Nameplate addon compatible**: manages Soft-Target CVars cleanly (backing up originals and restoring them on disable or logout), supports nameplate addons via active-unit fallback, and optionally hides Blizzard's default soft-target icon to prevent overlap.\n- **Live Preview settings window (`/ni`)**: styled after [UsefulPlatesAndTooltips](https://github.com/Ironship/UsefulPlatesAndTooltips) with interactive mock nodes, `Far` / `In reach` / `Locked` state toggles, and a scripted `Simulate` walk-up sequence. Taint-free in Gamepad UI mode.\n\n## Slash Commands\n\n- `/ni` or `/nodeicons` — toggle the settings window\n- `/ni on` / `/ni off` — enable or disable NodeIcons\n- `/ni preview [herb|ore|treasure|fish|bobber]` — preview the real overlay in the center of your screen\n- `/ni status` — print target classification, nameplate anchoring, and CVar diagnostics\n- `/ni reset` — reset all settings to defaults\n\n## Install\n\nExtract the release ZIP into `Interface/AddOns` (the folder must be named `NodeIcons`), then launch or restart WoW.\n\n## Development\n\n- `python tools/make_ui_textures.py` — generates `Media/Rounded.tga`\n- `python tools/test_addon.py` — runs the addon on the Lua 5.1 mock client (`pip install lupa`)\n- `python tools/package.py --check | --zip dist | --install <AddOns\\NodeIcons>`\n- `tools/mock/settings-mock.html` — interactive browser mockup of the `/ni` settings window and in-world icon states\n\nLicense: GPL-3.0 (see `LICENSE`).",
+  "releases": [
+    {
+      "tag": "v0.1.2",
+      "name": "NodeIcons 0.1.2",
+      "published": "2026-11-28",
+      "notes": "- Added **Lockpicking** skill display for locked treasure chests and footlockers (reads exact level from live `C_TooltipInfo.GetUnit(\"softinteract\")` when available, with Classic/Forever/TBC fallback table; color-coded against your Lockpicking rank or red when too low / untrained). Unlocked chests stay clean with no Lockpicking line."
+    },
+    {
+      "tag": "v0.1.1",
+      "name": "NodeIcons 0.1.1",
+      "published": "2026-11-28",
+      "notes": "- Added automatic Auction House price support for **Goldwright** (\\Goldwright.ItemData\\ + \\Goldwright.House().side\\).\n- Added detected Auction House providers (\\AH: ...\\) to \\/ni status\\."
+    },
+    {
+      "tag": "v0.1.0",
+      "name": "NodeIcons 0.1.0",
+      "published": "2026-11-28",
+      "notes": "# Changelog\n\n## 0.1.0\n\n- Initial standalone release of **NodeIcons**.\n- Displays native WoW action icons over nearby herbs, ore veins, treasure chests and your fishing bobber using 3-tier resolution (cursor atlases, legacy cursor files, and cropped profession/chest fallbacks).\n- Displays color-coded required profession skill (Herbalism/Mining by node ID or name across Classic, Forever, TBC, Wrath, Cataclysm and MoP, plus Fishing dynamically resolved from your current zone/subzone).\n- Displays Auction House value with inline gold/silver/copper coin icons automatically from AuctionMaster (with live scan updates), Auctionator, TradeSkillMaster (TSM), RECrystallize, Oribos Exchange, Auctioneer, or `GetAuctionBuyout`.\n- Smooth, strictly bounded idle breathing and in-reach scale-pop animations with sub-pixel crispness (`SetSnapToPixelGrid(false)`).\n- Full Keyboard+Mouse and Gamepad SoftTarget CVar management with automatic backup and clean restore on disable or logout.\n- Nameplate addon compatibility (`activeUnits` fallback + visible `SoftTargetFrame.Icon` check) and `NodeIconsHost` isolation against restricted-region frame scanners.\n- `/ni` settings window styled after UsefulPlatesAndTooltips (`/upt`) with a dusky Live Preview world scene, interactive mock nodes, `TRY IT` state toggles, and scripted `SIMULATE` walk-up sequence."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-28",
+    "releaseDates": [
+      "2026-11-28",
+      "2026-11-28",
+      "2026-11-28"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "NodeIcons"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era",
+      "forever",
+      "retail"
+    ],
+    "savedVariables": [
+      "NodeIconsDB"
+    ]
+  }
+}

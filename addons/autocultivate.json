@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "autocultivate",
+  "repo": "zmsl/AutoCultivate",
+  "about": "# AutoCultivate\n\nFor WoW Forever Tauren: right-click a herb to cast **Cultivation** (spell 20552) while it is off cooldown.\n\n- Right-click a herb casts Cultivation. In Options you can make it shift+right-click instead (so a plain right-click\n  still gathers), or the automatic choice (right-click without Herbalism, shift+right-click with it).\n- Options > AddOns > AutoCultivate: tick the herbs Cultivation is cast on (all by default), with\n  Select all / Deselect all.\n- Cultivation casts on release of a short click. Holding the button still turns the camera.\n- Herb tooltips show \"Cultivation: Ready\" or the time left on its cooldown.\n- The button is rebound only while the mouse is on a herb, Cultivation is ready, and you are out of combat.\n  The click is always yours: nothing is cast without it.\n\n`/autocultivate` opens the settings; `/autocultivate debug` toggles debug messages and prints the current state.\n\n## Install\n\nFrom CurseForge, or link this folder (`AutoCultivate`) into the Forever `Interface\\AddOns` folder.\nIt needs only the `.toc` and `.lua`.\n\n## Development\n\n`make bootstrap` once, then `make check` (luacheck, syntax, upload-tool tests) before a push. `make package-check`\nbuilds and checks the zip locally. Releases: push a `vX.Y.Z` tag; the `release` workflow drafts a GitHub release with\nthe zip, and publishing that draft uploads it to CurseForge (`publish` workflow, `CF_API_KEY` secret).",
+  "releases": [
+    {
+      "tag": "v1.0.0",
+      "published": "2026-11-29",
+      "notes": "- Right-click a herb to cast Cultivation while it is off cooldown. It casts on release of a short click; holding\n  the button still turns the camera.\n- Settings (Options > AddOns > AutoCultivate): which click casts Cultivation (Right-click, Shift + Right-click, or\n  Right-click with Shift + Right-click for herbalists), and the herbs to use it on, with Select all and\n  Deselect all.\n- Herb tooltips show whether Cultivation is ready, or the time left on its cooldown.\n- The binding is dropped as soon as the mouse leaves the herb, when Cultivation goes on cooldown, and in combat."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-29",
+    "releaseDates": [
+      "2026-11-29"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "AutoCultivate"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "AutoCultivateDB"
+    ]
+  }
+}
