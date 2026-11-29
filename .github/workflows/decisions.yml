@@ -2,7 +2,8 @@ name: decisions
 
 # Once a week, an issue summing up what the reports workflow decided by itself, for the maintainer to spot-check: every
 # pull request merged automatically in the last 7 days (each one's text has its decisions and reasons; reverting it
-# undoes them), whether automatic merging is paused, and the confirmation pull request waiting for the maintainer.
+# undoes them), whether automatic merging is paused, the confirmation pull request waiting for the maintainer, and the
+# add-ons players have with no page that wanted.json asks helpers to find (the top ones, past the bar).
 
 on:
   schedule:
@@ -37,6 +38,13 @@ jobs:
             echo "### Waiting for the maintainer"
             gh pr list --state open --head reports/confirm --json number,labels \
               --jq 'if length == 0 then "Nothing." else .[] | "- #\(.number)" + (if any(.labels[]; .name == "needs-maintainer") then " (needs you)" else "" end) end'
+            echo
+            echo "### Add-ons with no page"
+            echo "Players have these and their files don't say where they're published (wanted.json; names are players' text)."
+            gh api "repos/$GH_REPO/contents/wanted.json" -H "Accept: application/vnd.github.raw" \
+              --jq '[.items[]? | select(.kind == "page")] | sort_by(-.progress, .key) | .[:10]
+                | if length == 0 then "Nothing." else .[] | "- `\(.name)`: `\(.key)`, \(.progress)% toward listing" end' 2>/dev/null \
+              || echo "Nothing (no wanted.json)."
             echo
             echo "### Automatic merging"
             if [ -n "$(gh issue list --label auto-merge-paused --state open --json number --jq '.[0].number // empty')" ]; then

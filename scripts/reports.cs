@@ -676,6 +676,16 @@ static partial class Check
         return toc;
     }
 
+    /// <summary>A suggestion with no source's key, its edition and main folder ("forever/someaddon"); null for any other.</summary>
+    public static string? NoSourceKey(JsonObject s) =>
+        Json.Str(s["source"]) == "none" ? $"{Json.Str(s["edition"])}/{Json.Str(s["project"])}" : null;
+
+    /// <summary>Every edition and folder the catalog lists, as "edition/folder" lower-cased: no source is wanted for one of them.</summary>
+    public static HashSet<string> ListedFolders(JsonObject catalog) => (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>()
+        .SelectMany(a => (a["editions"] as JsonObject ?? []).Select(e => e.Key)
+            .SelectMany(e => (a["folders"]?.AsArray() ?? []).Select(f => $"{e}/{Json.Str(f)}".ToLowerInvariant())))
+        .ToHashSet(StringComparer.Ordinal);
+
     /// <summary>The largest zip a suggestion's evidence may name: 200 MB.</summary>
     public const long MaxZipSize = 209_715_200;
 
@@ -943,6 +953,7 @@ sealed class Store
         var listedProjects = entries.Values.SelectMany(e => Check.SiteSources(e)).Select(p => Key(p.Key, p.Value))
             .Concat(entries.Values.SelectMany(e => (e["sources"]?.AsArray() ?? []).OfType<JsonObject>()).Where(s => Json.Str(s["type"]) == "github")
                 .Select(s => $"github:{Json.Str(s["repo"])}".ToLowerInvariant())).ToHashSet();
+        var listedFolders = Check.ListedFolders(catalog);
         var before = Reports.Count + Suggestions.Count;
         foreach (var (key, r) in Reports.ToList())
         {
@@ -956,7 +967,8 @@ sealed class Store
         }
         foreach (var (key, s) in Suggestions.ToList())
         {
-            if (Check.Time(s["lastSeen"]) < cutoff || listedProjects.Contains(Key(Json.Str(s["source"]), Json.Str(s["project"]))))
+            if (Check.Time(s["lastSeen"]) < cutoff || listedProjects.Contains(Key(Json.Str(s["source"]), Json.Str(s["project"])))
+                || Check.NoSourceKey(s) is { } folderKey && listedFolders.Contains(folderKey))
             {
                 Suggestions.Remove(key);
             }
@@ -1525,6 +1537,12 @@ static class NewEntries
                 byEdition[edition] = new JsonObject { ["interface"] = iface };
             }
             entry["editions"] = byEdition;
+            // A hint only: players also had an add-on with this main folder and no page. A folder's name proves nothing.
+            var noSource = store.Suggestions.Values.Select(Check.NoSourceKey).OfType<string>().ToHashSet(StringComparer.Ordinal);
+            foreach (var (edition, _) in named.Where(n => noSource.Contains($"{n.Id}/{main.ToLowerInvariant()}")))
+            {
+                flags.Add($"also wanted with no source for {edition} (players had a `{main}` folder and no page): a hint only, the same folder proves nothing");
+            }
             items.Add(new(id, Json.Str(entry["name"])!, entry, true, chosen, progress, named.Select(n => n.Id).ToList(), flags, authorId, record));
         }
 
@@ -1903,9 +1921,13 @@ sealed record Threshold(long Players, long Providers, double Days);
 /// word alone links it.
 /// </summary>
 sealed record Rules(Threshold NewVersion, Threshold TocDetails, Threshold NewAddon, double ChecksumShare, int DailyCap,
-    long BurstReports, long BurstPlayers, double LinkAgeDays)
+    long BurstReports, long BurstPlayers, double LinkAgeDays, Threshold? NeedsPage = null)
 {
-    /// <summary>Reads the rules strictly: a missing or odd value is an error, never a default. Errors name the field, never its value.</summary>
+    /// <summary>
+    /// Reads the rules strictly: a missing or odd value is an error, never a default. Errors name the field, never its value.
+    /// The one exception is needsPage (the bar a suggestion with no source must pass to be asked about on the wanted list):
+    /// left out, nothing is asked about, so its absence publishes nothing.
+    /// </summary>
     public static Rules Read(JsonNode? node)
     {
         static Threshold Row(JsonNode? node, string name) => node is not JsonObject row ? throw new InvalidDataException($"rules: {name} must be an object.") : new(
@@ -1918,7 +1940,8 @@ sealed record Rules(Threshold NewVersion, Threshold TocDetails, Threshold NewAdd
         return new(Row(node?["newVersion"], "newVersion"), Row(node?["tocDetails"], "tocDetails"), Row(node?["newAddon"], "newAddon"),
             Number(node?["checksumShare"], "checksumShare", 0.5, 1), (int)Whole(node?["dailyCap"], "dailyCap", 0, 1000),
             Whole((node?["burst"] as JsonObject)?["reports"], "burst.reports", 2, 100_000), Whole((node?["burst"] as JsonObject)?["players"], "burst.players", 1, 1000),
-            Number((node?["linkAge"] as JsonObject)?["days"], "linkAge.days", 0, 3650));
+            Number((node?["linkAge"] as JsonObject)?["days"], "linkAge.days", 0, 3650),
+            node?["needsPage"] is null ? null : Row(node["needsPage"], "needsPage"));
     }
 }
 
@@ -2203,6 +2226,37 @@ static class Wanted
                 ["progress"] = Decide.Progress(rules.NewAddon, Proposer.Networks(rows), Proposer.Counted(rows, "providers"),
                     Decide.Span(rows.Select(r => Json.Str(r["firstSeen"])!).Min(StringComparer.Ordinal)!, rows.Select(r => Json.Str(r["lastSeen"])!).Max(StringComparer.Ordinal)!)),
             });
+        }
+
+        // No source: an add-on whose .toc doesn't say where it's published, by edition and main folder. Past the needsPage
+        // bar, a row asking for its page (never a page anyone named, never the counts), gone once an entry lists that folder
+        // for the edition. Its progress is toward the new-add-on bar.
+        if (rules.NeedsPage is { } bar)
+        {
+            var listedFolders = Check.ListedFolders(catalog);
+            foreach (var g in store.Suggestions.Values.Where(s => Check.NoSourceKey(s) is { } k && !listedFolders.Contains(k))
+                .GroupBy(s => Check.NoSourceKey(s)!, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal))
+            {
+                var rows = g.ToList();
+                var (networks, providers) = (Proposer.Networks(rows), Proposer.Counted(rows, "providers"));
+                var span = Decide.Span(rows.Select(r => Json.Str(r["firstSeen"])!).Min(StringComparer.Ordinal)!, rows.Select(r => Json.Str(r["lastSeen"])!).Max(StringComparer.Ordinal)!);
+                if (Decide.Progress(bar, networks, providers, span) < 100)
+                {
+                    continue;
+                }
+                static string Most(IEnumerable<string> values) => values.GroupBy(v => v, StringComparer.Ordinal)
+                    .OrderByDescending(v => v.Count()).ThenBy(v => v.Key, StringComparer.Ordinal).First().Key;
+                items.Add(new JsonObject
+                {
+                    ["kind"] = "page", ["key"] = g.Key,
+                    ["name"] = Most(rows.Select(r => Json.Str(r["name"])!)),
+                    ["folders"] = new JsonArray(Most(rows.Select(r => string.Join("\n", (r["folders"]?.AsArray() ?? []).Select(f => Json.Str(f))))).Split('\n')
+                        .Select(f => (JsonNode)JsonValue.Create(f)!).ToArray()),
+                    ["editions"] = Strings(rows.Select(r => Json.Str(r["edition"])!)),
+                    ["needs"] = Strings(["page"]),
+                    ["progress"] = Decide.Progress(rules.NewAddon, networks, providers, span),
+                });
+            }
         }
 
         // Hand-listed entries (CurseForge or Wago only): details, then a version per source and edition.
@@ -3306,6 +3360,9 @@ static class Tests
 
 
         Expect("rules: read as written", rules.NewVersion == new Threshold(3, 2, 1) && rules.NewAddon == new Threshold(5, 3, 3) && rules.ChecksumShare == 0.9 && rules.DailyCap == 2);
+        Expect("rules: needsPage is read when set, left out means none, and an odd one is an error",
+            rules.NeedsPage is null && Rules.Read(Obj(RulesJson).With("needsPage", Obj("""{"players":2,"providers":1,"days":0}"""))).NeedsPage == new Threshold(2, 1, 0)
+            && ((Func<bool>)(() => { try { Rules.Read(Obj(RulesJson).With("needsPage", "x")); return false; } catch (InvalidDataException) { return true; } }))());
         Expect("rules: a missing or odd value is an error, never a default", new[] { "checksumShare", "dailyCap", "newVersion", "linkAge" }
             .All(k => { try { Rules.Read(Obj(RulesJson).With(k, "x")); return false; } catch (InvalidDataException) { return true; } }));
         Expect("version order: numbers as numbers, words must match", VersionOrder.Compare("1.10", "1.9") == 1 && VersionOrder.Compare("v354", "353") == 1
@@ -3348,6 +3405,31 @@ static class Tests
         Expect("wanted: a version reported but short of players shows its progress; a confirmed one with nothing newer is left out",
             wantItems.Where(i => (string)i["kind"]! == "version").ToList() is [var wantVersion]
             && (string)wantVersion["source"]! == "curseforge" && (string)wantVersion["needs"]![0]! == "version" && wantVersion["progress"]!.GetValue<int>() == 50);
+        // Suggestions with no source.
+        JsonObject NoneRow(string folder, long networks, long providers) => Check.Suggestion(Obj(SuggestionJson).With("source", "none")
+            .With("project", folder.ToLowerInvariant()).With("target", folder.ToLowerInvariant()).With("folders", new JsonArray(folder, folder + "_Options"))
+            .With("name", folder).With("details", null).With("count", networks).With("networks", networks).With("providers", providers), catalog).Row!;
+        var pageCatalog = Obj("""{"editions":{"forever":{}},"addons":[{"id":"listed","editions":{"forever":{}},"folders":["ListedAddon"]}]}""");
+        var pageStore = Store.From(null);
+        pageStore.Suggestions["n1"] = NoneRow("WantedAddon", 4, 2);
+        pageStore.Suggestions["n2"] = NoneRow("WantedAddon", 2, 1);
+        pageStore.Suggestions["n3"] = NoneRow("FewAddon", 1, 1);
+        pageStore.Suggestions["n4"] = NoneRow("ListedAddon", 9, 9);
+        var pageRules = rules with { NeedsPage = new Threshold(3, 2, 0) };
+        var pages = Wanted.Build(pageCatalog, Obj("""{"addons":{}}"""), pageStore, new Dictionary<string, JsonObject>(StringComparer.Ordinal), pageRules, today)["items"]!
+            .AsArray().Select(i => i!.AsObject()).Where(i => (string)i["kind"]! == "page").ToList();
+        Expect("wanted: a suggestion with no source past the bar asks for its page, by edition and main folder, without counts",
+            pages is [var page] && (string)page["key"]! == "forever/wantedaddon" && (string)page["name"]! == "WantedAddon"
+            && page["folders"]!.AsArray().Select(f => (string)f!).SequenceEqual(["WantedAddon", "WantedAddon_Options"])
+            && page["editions"]!.AsArray().Select(e => (string)e!).SequenceEqual(["forever"]) && (string)page["needs"]![0]! == "page"
+            && page["progress"]!.GetValue<int>() == 0 && !page.ToJsonString().Contains("count", StringComparison.Ordinal)
+            && page.Count == 7);
+        Expect("wanted: no page rows without the needsPage bar", !Wanted.Build(pageCatalog, Obj("""{"addons":{}}"""), pageStore,
+            new Dictionary<string, JsonObject>(StringComparer.Ordinal), rules, today)["items"]!.AsArray().Any(i => (string)i!["kind"]! == "page"));
+        var prunePages = Store.From(pageStore.ToJson());
+        prunePages.Prune(pageCatalog, Obj("""{"addons":{}}"""), today);
+        Expect("prune: a suggestion with no source goes once an entry lists its folder for the edition", prunePages.Suggestions.Count == 3
+            && !prunePages.Suggestions.ContainsKey("n4"));
         Expect("wanted: a GitHub add-on isn't listed, and no counts are published", !wantItems.Any(i => (string?)i["id"] == "onlygit")
             && !wanted.ToJsonString().Contains("\"count\"", StringComparison.Ordinal) && !wanted.ToJsonString().Contains("players", StringComparison.Ordinal));
 
@@ -3574,6 +3656,13 @@ static class Tests
             Suggest(9, "wago", "wg1abc", "OtherFolder", declared: NamesCurseForge, vouched: true));
         Expect("new entry: a few players naming another site or author change nothing", fewJoin is [{ IsNew: true } j1]
             && j1.Override["sources"]!.AsArray().Count == 2 && Json.Str(j1.Override["author"]) == "kemayo");
+        var (alsoNone, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon"),
+            Check.Suggestion(Obj(SuggestionJson).With("source", "none").With("project", "someaddon").With("target", "someaddon"), catalog).Row!);
+        var (noHint, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon"),
+            Check.Suggestion(Obj(SuggestionJson).With("source", "none").With("project", "otheraddon").With("target", "otheraddon").With("folders", new JsonArray("OtherAddon")), catalog).Row!);
+        Expect("new entry: also wanted with no source for the same edition and main folder is noted, as a hint only",
+            alsoNone is [var hinted] && hinted.Flags.Any(f => f.Contains("also wanted with no source for forever", StringComparison.Ordinal))
+            && noHint is [var plain] && !plain.Flags.Any(f => f.Contains("no source", StringComparison.Ordinal)));
         var (fromClaim, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon", vouched: true).With("claimed", true));
         var (fromNone, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon", vouched: true).With("source", "none").With("project", "someaddon"));
         Expect("new entry: nothing is proposed from a claim or a suggestion with no source yet", fromClaim.Count == 0 && fromNone.Count == 0);
