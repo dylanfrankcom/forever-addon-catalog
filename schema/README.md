@@ -89,6 +89,7 @@ Every item has `kind`, `needs` and `progress`: how far it has come toward a deci
 | `kind` | Fields | `needs` |
 |---|---|---|
 | `addon` | `source` (`curseforge` or `wago`), `project` (the CurseForge project ID or the Wago Project ID), `name`, `editions` | `listing`: players suggested it and it isn't listed (it's proposed as an entry in the confirmation pull request until the maintainer merges it). |
+| `page` | `key` (`<edition>/<main folder>`, lower-cased), `name`, `folders`, `editions` | `page`: players have this add-on and its files don't say where it's published; helpers are asked to find its CurseForge or Wago page. Listed only past a bar, never with a page anyone named, and gone once an entry lists that folder for the edition. Its progress is toward listing. |
 | `details` | `id`, `name` | Any of `summary` and `languages` (the entry has none), and `toc` (players' `.toc` details are waiting). For entries listed by hand. |
 | `version` | `id`, `name`, `source`, `edition` | `version` (no confirmed version for that edition yet) or `newer-version` (players reported a newer one). For entries listed by hand. |
 

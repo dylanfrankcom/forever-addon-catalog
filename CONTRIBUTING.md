@@ -32,7 +32,7 @@ keeps them until the catalog collects them. The relay never writes to GitHub.
   interface numbers, notes, category, languages, optional add-ons, the GitHub repo it links to and the CurseForge and Wago IDs
   its author declared. For a suggestion, the source (CurseForge, Wago or GitHub) and project ID, the edition, the
   add-on's name and folder names, and its `.toc` title, version, interface numbers, author, notes, GitHub repo and the
-  CurseForge and Wago IDs it declares. All of it is about the add-on, never the player. The app asks before sending anything
+  CurseForge and Wago IDs it declares. A suggestion may also name a CurseForge or Wago page a player says the add-on came from, kept apart as a claim, with the add-on's main folder name, and as evidence a CurseForge file number, the zip's file name (as the site named it) and size, and whether the page came from the zip's download note. A suggestion may also have no source, for an add-on whose files don't say where it's published: then it's keyed by the add-on's main folder name. Any suggestion may carry the SHA-256 of the add-on's zip (a checksum of the file, never the file itself). All of it is about the add-on, never the player. The app asks before sending anything
   and shows exactly what it will send.
 - **Never sent or kept:** files (the zip never leaves the player's PC), file paths, account names, machine details or anything else
   about the player.
@@ -49,7 +49,8 @@ keeps them until the catalog collects them. The relay never writes to GitHub.
     Each set gets values of its own, made with that set as part of the message, so they can't be matched with the message's
     values either. A further value per message records that a network has sent details for it, so one network can't start
     more than one set. All of them follow the same limits and are deleted with the message, and a message keeps at most 20
-    sets: past that it's still counted, but new details aren't kept.
+    sets: past that it's still counted, but new details aren't kept;
+  - to hold each network to one claimed page per add-on, site and edition. The relay keeps a one-way value made the same way from the network part of the address, the site, the edition and the add-on's main folder, with the claim it named. It can't be turned back into an address or matched with any other value, it's deleted with that claim, and the catalog receives none of it.
 - **Internet provider:** Cloudflare tells the relay which provider's network a message came through (its autonomous system
   number, shared by all of that provider's customers). The relay keeps, in the same way and with the same limits, a one-way
   value made from that number, the message and the secret key, so it can count how many different providers sent the same

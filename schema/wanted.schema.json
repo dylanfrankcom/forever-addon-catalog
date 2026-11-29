@@ -9,7 +9,7 @@
   "properties": {
     "$schema": { "type": "string" },
     "schemaVersion": { "description": "Always 1 for this format.", "const": 1 },
-    "items": { "type": "array", "items": { "oneOf": [{ "$ref": "#/$defs/addon" }, { "$ref": "#/$defs/details" }, { "$ref": "#/$defs/version" }] } }
+    "items": { "type": "array", "items": { "oneOf": [{ "$ref": "#/$defs/addon" }, { "$ref": "#/$defs/page" }, { "$ref": "#/$defs/details" }, { "$ref": "#/$defs/version" }] } }
   },
   "$defs": {
     "progress": { "description": "How far it has come toward a decision, rounded down; 100 means it's being checked.", "enum": [0, 25, 50, 75, 100] },
@@ -27,6 +27,21 @@
         "name": { "$ref": "#/$defs/name" },
         "editions": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "catalog.schema.json#/$defs/editionId" } },
         "needs": { "type": "array", "minItems": 1, "maxItems": 1, "items": { "const": "listing" } },
+        "progress": { "$ref": "#/$defs/progress" }
+      }
+    },
+    "page": {
+      "description": "An add-on players have whose files don't say where it's published, by edition and main folder: helpers are asked to find its page. Never a page anyone named.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "key", "name", "folders", "editions", "needs", "progress"],
+      "properties": {
+        "kind": { "const": "page" },
+        "key": { "description": "The edition and the main folder, lower-cased: <edition>/<folder>.", "type": "string", "pattern": "^[a-z0-9_]+/[a-z0-9_!]([a-z0-9_.! -]*[a-z0-9_!-])?$", "maxLength": 140 },
+        "name": { "$ref": "#/$defs/name" },
+        "folders": { "type": "array", "minItems": 1, "maxItems": 20, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 100 } },
+        "editions": { "type": "array", "minItems": 1, "maxItems": 1, "items": { "$ref": "catalog.schema.json#/$defs/editionId" } },
+        "needs": { "type": "array", "minItems": 1, "maxItems": 1, "items": { "const": "page" } },
         "progress": { "$ref": "#/$defs/progress" }
       }
     },
