@@ -47,9 +47,9 @@ keeps them until the catalog collects them. The relay never writes to GitHub.
   - to count, the same way, which networks sent each distinct set of details for a message (a report's `.toc` details, or a
     suggestion's name, folders and `.toc` details together), so details count only for the players who sent exactly them.
     Each set gets values of its own, made with that set as part of the message, so they can't be matched with the message's
-    values either. A further value per message records that a network has sent details for it, so one network can't start
-    more than one set. All of them follow the same limits and are deleted with the message, and a message keeps at most 20
-    sets: past that it's still counted, but new details aren't kept;
+    values either. A further value per message (for a suggestion, per version of the add-on) records that a network has
+    sent details for it, so one network can't start more than one set (for a suggestion, one per version). All of them
+    follow the same limits and are deleted with the message. A message keeps at most 20 sets: past that it's still counted, but new details aren't kept;
   - to hold each network to one claimed page per add-on, site and edition. The relay keeps a one-way value made the same way from the network part of the address, the site, the edition and the add-on's main folder, with the claim it named. It can't be turned back into an address or matched with any other value, it's deleted with that claim, and the catalog receives none of it.
 - **Internet provider:** Cloudflare tells the relay which provider's network a message came through (its autonomous system
   number, shared by all of that provider's customers). The relay keeps, in the same way and with the same limits, a one-way
