@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "touchplay",
+  "repo": "myi1/TouchPlay",
+  "about": "# TouchPlay\n\nTouchPlay is an add-on for World of Warcraft Forever that gives the game a touch interface on iPad. It puts spell buttons under your right thumb, a walk stick under your left, and health, target and quest cards on screen. Quests, maps, vendors, trainers and flight masters get screens made for fingers.\n\n## Status\n\nTouchPlay is a work in progress, built in seven phases. Done and played on an iPad: 1, play solo (the play screen, buttons, walk stick, targeting, looting, signing in), and 2, quests and travel (quest givers, quest log, map and search, vendors, trainers, innkeepers, flight masters). In progress: 3, my character (bags, gear, bank, mail, spellbook, talents, professions). Planned: 4, playing with others (chat, groups, trading, dungeons, typing and voice); 5, the rest (auction house, PvP, settings, help); 6, extras (collections, macros, titles, guild and Legacy extras); 7, more devices (iPhone, then Android). The goal is to rebuild the whole interface for touch: the game's own windows work with plain taps, but they were designed for a mouse and keyboard, not for fingers, so each phase replaces them with screens made for touch. Until a phase lands, its screens are the game's own windows.\n\n## What you need\n\n- WolkaraForever on iPad, in a build that has the **iPad touch interface mode**. That mode is proposed upstream in [jklock/wolkaraforever](https://github.com/jklock/wolkaraforever) pull requests [#148](https://github.com/jklock/wolkaraforever/pull/148), [#153](https://github.com/jklock/wolkaraforever/pull/153) and [#112](https://github.com/jklock/wolkaraforever/pull/112). Until those are merged, TouchPlay only works with a WolkaraForever build that includes the mode.\n- Optional: [Questie](https://github.com/Questie/Questie). With Questie installed, TouchPlay shows quest givers, objectives and quest areas on its map and quest screens. Without it, those quest and map features are left out and everything else works.\n\n## Install\n\n1. Download `Forever-iPad-7-TouchPlay.zip` from the [latest release](https://github.com/myi1/TouchPlay/releases/latest).\n2. In WolkaraForever, open the Add-on Manager and import the ZIP.\n3. Start the game in the iPad touch interface mode. Type `/touch` in chat to switch TouchPlay off or on.\n\n## For developers\n\n- `addon/TouchPlay` is the add-on.\n- `tools/test.sh` runs the test suite on a Mac (needs LuaJIT: `brew install luajit`).\n- `tools/package.sh` runs the tests, then builds `dist/Forever-iPad-7-TouchPlay.zip`.\n- `tools/make-art.py` draws the add-on's art from the SVG sources in `tools/art-src`.\n\n## Licence and credits\n\nTouchPlay is released under the MIT License (see [LICENSE](https://github.com/myi1/TouchPlay/blob/main/LICENSE)).\n\nPart of the code is ported from WolkaraRoue, the touch add-on in WolkaraForever, released under the MIT License by Vasilii Kharitonov and the Tolkara contributors and the WolkaraForever contributors. See [addon/TouchPlay/NOTICE.md](https://github.com/myi1/TouchPlay/blob/main/addon/TouchPlay/NOTICE.md).\n\nThe button icons are from [game-icons.net](https://game-icons.net/) by Lorc, Delapouite and Skoll, under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), recoloured by TouchPlay. See [addon/TouchPlay/Art/CREDITS.txt](https://github.com/myi1/TouchPlay/blob/main/addon/TouchPlay/Art/CREDITS.txt). Both files also ship inside the release ZIP.\n\nWorld of Warcraft is a trademark of Blizzard Entertainment. TouchPlay is a fan project and is not affiliated with Blizzard.",
+  "releases": [
+    {
+      "tag": "v0.1.0",
+      "name": "TouchPlay 0.1.0",
+      "published": "2026-11-26",
+      "notes": "First public release of TouchPlay, a touch interface for World of Warcraft Forever on iPad.\n\n- Phase 1, play solo: the play screen, spell buttons, walk stick, targeting, looting, signing in.\n- Phase 2, quests and travel: quest givers, quest log, map and search, vendors, trainers, innkeepers, flight masters.\n\n**Status.** TouchPlay is a work in progress, built in seven phases. Done and played on an iPad: 1, play solo (the play screen, buttons, walk stick, targeting, looting, signing in), and 2, quests and travel (quest givers, quest log, map and search, vendors, trainers, innkeepers, flight masters). In progress: 3, my character (bags, gear, bank, mail, spellbook, talents, professions). Planned: 4, playing with others (chat, groups, trading, dungeons, typing and voice); 5, the rest (auction house, PvP, settings, help); 6, extras (collections, macros, titles, guild and Legacy extras); 7, more devices (iPhone, then Android). The goal is to rebuild the whole interface for touch: the game's own windows work with plain taps, but they were designed for a mouse and keyboard, not for fingers, so each phase replaces them with screens made for touch. Until a phase lands, its screens are the game's own windows.\n\n**Needs** WolkaraForever's iPad touch interface mode (proposed upstream in jklock/wolkaraforever #148, #153 and #112). Until those are merged, it only works with a WolkaraForever build that has the mode. Questie is optional, for the quest and map features.\n\n**Install:** download `Forever-iPad-7-TouchPlay.zip` below and import it in WolkaraForever's Add-on Manager.\n\nSHA-256: `7971941ca334038a458bd180c42c3348add72e5651357296082c99eed4d6802c`"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-26",
+    "releaseDates": [
+      "2026-11-26"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "TouchPlay"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "TouchPlayDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "TouchPlayCharDB"
+    ]
+  }
+}

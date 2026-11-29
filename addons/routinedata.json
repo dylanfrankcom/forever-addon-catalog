@@ -5,6 +5,11 @@
   "about": "# Routine Data\n\nRoutine Data keeps track of your characters and shows who owns what. Install it on its own to get:\n\n- **Item tooltips** listing which of your characters hold an item, in their bags, bank, the warband bank or a guild bank.\n- **Currency tooltips** with each character's balance and weekly progress.\n- **Rare tooltips** showing whether your characters have killed a rare, read from the quest each rare completes. Routine shows this itself when it is loaded.\n- **Gold tracking** with a minimap button and a Data Broker display.\n\nIt is also the data layer for Routine, which requires it. Other addon authors can read the same data through a small public API (see below).\n\nRoutine Data hides its own item tooltip lines when Syndicator, Baganator or a similar addon is loaded, so nothing is shown twice.\n\n## Installing\n\nInstall Routine Data from the same place you installed Routine. If you install addons by hand (a zip file), you must install **both** Routine and Routine Data. Routine will not load without Routine Data, and the game will say so on the character select screen.\n\n## Slash commands\n\n| Command | What it does |\n| --- | --- |\n| `/rdata options` | Open the settings panel |\n| `/rdata chars` | List tracked characters |\n| `/rdata item <link or id>` | Show who owns an item |\n| `/rdata forget <Name - Realm>` | Remove one character's stored data |\n| `/rdata toggle <tooltip, bags, bank, warband, guild, currency, rares, yield, minimap>` | Turn a feature on or off |\n\n## For addon authors\n\nEverything lives under `RoutineData.API`. Add `## OptionalDeps: RoutineData` (or `## Dependencies: RoutineData`) to your `.toc`.\n\nCharacter keys use the form `\"Name - Realm\"` (for example `\"Jay - Tichondrius\"`).\n\n### Availability\n\nItem, currency and gold data are captured by Routine Data itself and are available as soon as you are logged in. Progress, professions, rare kills, resets and bank layout data are produced by Routine's tracking, so those calls return empty values (`0`, `nil` or `{}`) until Routine has loaded. Check `RoutineData.API.IsReady()` if you need to know. Routine Data does not scan or update progress without Routine.\n\nTreat every table returned by the API as read-only.\n\n### Items, currencies and gold\n\n```lua\nlocal API = RoutineData.API\n\nAPI.GetVersion()                    -- API version number\nAPI.GetCurrentCharacterKey()        -- \"Name - Realm\"\nAPI.GetCharacters()                 -- sorted list of character keys\nAPI.GetCharacterClass(charKey)      -- class file name, e.g. \"DRUID\"\n\nAPI.GetItemCounts(itemID)\n-- { characters = { { key, classFile, bags, bank }, ... },\n--   warband = <number>,\n--   guilds = { { key, name, realm, count }, ... } }\nAPI.GetTotalItemCount(itemID)       -- everything above, summed\n\nAPI.GetCurrencyCounts(currencyID)   -- { { key, classFile, quantity, weekly, maxWeekly }, ... }\nAPI.GetGold(charKey)                -- copper\nAPI.GetTotalGold()                  -- copper, all characters\n```\n\n### Tracking data (requires Routine)\n\n```lua\nAPI.IsReady()                                   -- true once Routine has registered itself\nAPI.GetCharacterInfo(charKey)                   -- { key, name, realm, classFile, gold, mythicPlusScore, lastSyncAt } or nil\nAPI.GetProgress(charKey, moduleKey, rowKey)     -- number, 0 for unknown characters or rows\nAPI.GetManualOverride(charKey, moduleKey, rowKey)\nAPI.GetProfessions(charKey)                     -- table or nil\nAPI.GetConcentration(charKey)                   -- table or nil\nAPI.GetRareKills(charKey)                       -- table or nil\nAPI.GetWarbandGold()                            -- copper\nAPI.GetLastReset(\"daily\" or \"weekly\")           -- timestamp of the current reset window\nAPI.GetCurrentWeekKey()                         -- changes every weekly reset\nAPI.GetBankSnapshots()                          -- detailed bag, bank and guild bank tabs (item links, icons)\n```\n\nModule and row keys are the ones Routine uses, for example `\"great_vault\"` and `\"vault_dungeon\"`.\n\n### Callbacks\n\n```lua\nlocal listener = {}\n\nRoutineData.API.RegisterCallback(listener, \"WeeklyReset\", function(event)\n    -- weekly progress was reset\nend)\n\nRoutineData.API.RegisterCallback(listener, \"ItemsUpdated\", function(event, charKey, source)\n    -- source is \"bags\", \"bank\", \"warband\" or \"guild\"\nend)\n\nRoutineData.API.UnregisterCallback(listener, \"WeeklyReset\")\n```\n\n`owner` must be your own table, and each owner can register an event once.\n\n| Event | Arguments | When |\n| --- | --- | --- |\n| `DataReady` | | Login finished and the database is ready |\n| `ItemsUpdated` | `charKey, source` | A character's bags, bank or guild bank snapshot changed; `charKey` is `nil` for the warband bank |\n| `GoldUpdated` | `charKey` | A character's gold changed |\n| `CurrenciesUpdated` | `charKey[, currencyID]` | Currency balances changed |\n| `CharacterRemoved` | `charKey` | A character's data was removed |\n| `DailyReset` | | Daily reset was applied (requires Routine) |\n| `WeeklyReset` | | Weekly reset was applied (requires Routine) |\n| `DataChanged` | | Tracked progress changed (requires Routine) |\n| `TrackingFailure` | `source, err` | A tracking step failed and was skipped (requires Routine) |\n\n### Versioning\n\n`API.GetVersion()` is bumped for any breaking change to the calls above. Additions do not change it.\n\n## Where the data is stored\n\nItem and gold data is saved in `RoutineDataDB`. Tracking progress is still saved in Routine's `MidnightRoutineDB`. Removing a character with `/rdata forget` clears its item, gold and bank data from Routine Data.",
   "releases": [
     {
+      "tag": "v12.0.423",
+      "published": "2026-11-29",
+      "notes": "# Midnight Routine\n\n## v12.0.423\n[Full Changelog](https://github.com/LoyalFTW/Midnight-Routine/compare/v12.0.422...v12.0.423)\n\n- Update ruRU.lua"
+    },
+    {
       "tag": "dv12.0.45",
       "name": "RoutineData v12.0.45",
       "published": "2026-11-29",
@@ -25,11 +30,6 @@
       "tag": "v12.0.421",
       "published": "2026-11-28",
       "notes": "# Midnight Routine\n\n## v12.0.421\n[Full Changelog](https://github.com/LoyalFTW/Midnight-Routine/compare/v12.0.420...v12.0.421)\n\n- Improved Snapshots for Banking (Faster)\n\n    - Improved RoutineData’s bag and bank tracking on Retail and WoW Forever. The first transfer queues an update right away, and rapid transfers are grouped to reduce repeated scans.\n    - RoutineData refreshes only the carried bags that changed when the game identifies them, and skips full item-detail lookups for empty slots during routine updates.\n    - Closing the bank saves pending changes if the game still lets RoutineData read the bank. If access has already ended, RoutineData keeps the last complete snapshot and refreshes it the next time you open the bank.\n    - Routine’s Warband bank pane now reads only the inventory snapshot you’re viewing, reducing work when switching characters or storage locations."
-    },
-    {
-      "tag": "v12.0.420",
-      "published": "2026-11-27",
-      "notes": "# Midnight Routine\n\n## v12.0.420\n[Full Changelog](https://github.com/LoyalFTW/Midnight-Routine/compare/v12.0.419...v12.0.420)\n\n- Locales\n\n    * Added missing locales\n- Custom Window\n\n    - Redesigned the **Add/Edit Custom Task** window with a more compact layout that follows your Routine theme.\n    - Create a category by typing its name, or pick an existing one from the same field.\n    - Choose **Manual**, **Quest**, or **Boss Kill** to show the tracking fields you need. All three support **Checkbox** and **Counter** progress.\n    - Selecting **Counter** reveals an inline target field with up/down arrows. The progress buttons stay in place as you switch modes.\n    - Reset schedules, reminders, and alt sharing are all available directly in the dialog."
     }
   ],
   "stats": {
@@ -38,6 +38,7 @@
     "contributors": 15,
     "lastRelease": "2026-11-29",
     "releaseDates": [
+      "2026-11-29",
       "2026-11-29",
       "2026-11-29",
       "2026-11-28",
@@ -86,8 +87,7 @@
       "2026-11-11",
       "2026-11-10",
       "2026-11-07",
-      "2026-11-07",
-      "2026-11-06"
+      "2026-11-07"
     ]
   },
   "languages": [

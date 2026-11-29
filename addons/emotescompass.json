@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "emotescompass",
+  "repo": "PopsIDX/emotes-compass",
+  "about": "![The emote wheel](https://raw.githubusercontent.com/PopsIDX/emotes-compass/master/Screenshots/emote-compass-wheel.png)\n\n# \uD83C\uDFAD Emotes Compass\n\nA radial emotes wheel on one key that mimics the one from the controller UI.\n\n![WoW Forever](https://img.shields.io/badge/WoW-Forever%201.60.1-f8b700?logo=battledotnet&logoColor=white)\n![Interface 16001](https://img.shields.io/badge/Interface-16001-0070dd)\n[![CurseForge Page](https://img.shields.io/badge/-CurseForge%20Page-f16436?logo=curseforge&logoColor=white)](https://www.curseforge.com/wow/addons/emotes-compass)\n![Lua 5.1](https://img.shields.io/badge/Lua-5.1-2c2d72?logo=lua&logoColor=white)\n\n## \uD83D\uDCE6 Install\n\nDownload the zip from the latest release and extract the `EmotesCompass` folder into `World of Warcraft/_<version>_/Interface/AddOns/`.\n\nIt is also on [CurseForge](https://www.curseforge.com/wow/addons/emotes-compass).\n\n## \uD83C\uDFAE Usage\n\nHold `G` to open the wheel under the cursor, point at a wedge and release the key. Left click also picks an emote. Right click or Escape cancels. You can rebind the key in the game's keybinds list.\n\n- `/ec` opens the options.\n- `/ec edit` opens the wheel editor.\n- `/ec show` opens the wheel and keeps it open until you pick an emote or cancel.\n\n### \uD83C\uDFA8 Customize the wheel\n\nDrag an emote from the list onto a wedge to assign it. Drag between wedges to swap them, or drag a wedge off the wheel to clear it. Click an emote to try it.\n\n![The wheel editor](https://raw.githubusercontent.com/PopsIDX/emotes-compass/master/Screenshots/emote-compass-customize.png)\n\n### ⚙️ Options\n\nThe options page is under Esc > Options > AddOns. It shows the bound key, opens the editor, and can show a small button that opens the wheel on click. While the button is shown, the key is disabled. You can drag the button, lock its position and resize it.\n\n![The options page](https://raw.githubusercontent.com/PopsIDX/emotes-compass/master/Screenshots/emote-compass-settings.PNG)\n\n![The wheel button](https://raw.githubusercontent.com/PopsIDX/emotes-compass/master/Screenshots/emote-compass-icon.png)\n\n## \uD83D\uDEE0️ Stack\n\nThe addon is plain Lua with a few XML files and no external libraries.\n\n- The wheel reuses the art and geometry of Blizzard's gamepad radial menu.\n- The emote list is built at runtime from the game's `EMOTE<n>_TOKEN` and `EMOTE<n>_CMD1` globals. Labels come from the client's translated slash commands, so they follow the game language. Icons are picked by hand in `Data/EmoteData.lua`.\n- The options page uses the Settings API, with one XML template for the checkbox hint.\n- The editor list uses `WowScrollBoxList` and a data provider.\n- The wheel layout and button settings are saved in the account-wide `EmotesCompassDB`.\n- The interface text is translated into 10 languages in `Core/Locale.lua`.\n\n```\nCore/    constants, text, helpers, saved data, emote catalog\nData/    icon for each emote\nUI/      wheel view, popup, editor, wheel button, options\nInit.lua key binding, slash commands, startup\n```",
+  "releases": [
+    {
+      "tag": "v1.2.0",
+      "published": "2026-10-18",
+      "notes": "# Emotes Compass\n\n## [v1.2.0](https://github.com/PopsIDX/emotes-compass/tree/v1.2.0) (2026-10-18)\n[Full Changelog](https://github.com/PopsIDX/emotes-compass/compare/v1.1.0...v1.2.0) [Previous Releases](https://github.com/PopsIDX/emotes-compass/releases)\n\n- \uD83D\uDC77 Publish GitHub releases automatically"
+    },
+    {
+      "tag": "v1.1.0",
+      "published": "2026-10-18",
+      "notes": "# Emotes Compass\n\n## [v1.1.0](https://github.com/PopsIDX/emotes-compass/tree/v1.1.0) (2026-10-18)\n[Full Changelog](https://github.com/PopsIDX/emotes-compass/compare/v1.0.0...v1.1.0) [Previous Releases](https://github.com/PopsIDX/emotes-compass/releases)\n\n- \uD83D\uDD25 Rename the addon to EmotesCompass  \n- \uD83D\uDC77 Package releases automatically for CurseForge  \n- \uD83D\uDCDD Add screenshots  \n- \uD83D\uDE48 Only ignore the demo videos  \n- \uD83D\uDCDD Add README"
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/PopsIDX/emotes-compass/master/Screenshots/emote-compass-wheel.png",
+    "https://raw.githubusercontent.com/PopsIDX/emotes-compass/master/Screenshots/emote-compass-customize.png",
+    "https://raw.githubusercontent.com/PopsIDX/emotes-compass/master/Screenshots/emote-compass-settings.PNG",
+    "https://raw.githubusercontent.com/PopsIDX/emotes-compass/master/Screenshots/emote-compass-icon.png"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-10-18",
+    "releaseDates": [
+      "2026-10-18",
+      "2026-10-18"
+    ]
+  },
+  "languages": [
+    "deDE",
+    "esES",
+    "esMX",
+    "frFR",
+    "itIT",
+    "koKR",
+    "ptBR",
+    "ruRU",
+    "zhCN",
+    "zhTW"
+  ],
+  "technical": {
+    "folders": [
+      "EmotesCompass"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "EmotesCompassDB"
+    ]
+  }
+}
