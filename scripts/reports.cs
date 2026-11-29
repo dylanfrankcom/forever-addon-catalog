@@ -444,6 +444,15 @@ static partial class Check
     public static partial Regex CurseForgeProject();
     [GeneratedRegex("^[A-Za-z0-9_-]{1,64}$")]
     public static partial Regex WagoProject();
+    /// <summary>A Wago Project ID a player claims (from the download's address, or typed).</summary>
+    [GeneratedRegex("^[A-Za-z0-9]{6,12}$")]
+    public static partial Regex WagoClaim();
+    /// <summary>A CurseForge page's name a player claims (its slug).</summary>
+    [GeneratedRegex("^[a-z0-9][a-z0-9_-]{0,63}$")]
+    public static partial Regex CurseForgeSlug();
+    /// <summary>A zip's file name as the site gave it: plain text ending in .zip, at most 100 characters, no path.</summary>
+    [GeneratedRegex(@"^[A-Za-z0-9 ._+()-]{1,96}\.[Zz][Ii][Pp]$")]
+    public static partial Regex FileName();
     /// <summary>A GitHub repo as the relay sends it: owner/name, lower case.</summary>
     [GeneratedRegex("^[a-z0-9](?:[a-z0-9-]{0,38})/[a-z0-9._-]{1,100}$")]
     public static partial Regex GithubRepo();
@@ -669,7 +678,53 @@ static partial class Check
         return toc;
     }
 
-    /// <summary>A suggestion as the store keeps it, or why it's refused.</summary>
+    /// <summary>The largest zip a suggestion's evidence may name: 200 MB.</summary>
+    public const long MaxZipSize = 209_715_200;
+
+    /// <summary>
+    /// What a set of a suggestion's details carries about the zip: whether its source was read from the download itself
+    /// (a hint only: anyone can write that note), the CurseForge file number, the file name as the site gave it, its size
+    /// and its SHA-256. A bad field is left out.
+    /// </summary>
+    static JsonObject Evidence(JsonObject from, string source, JsonObject into)
+    {
+        if (from["fromDownload"] is JsonValue fd && fd.TryGetValue<bool>(out var fromDownload))
+        {
+            into["fromDownload"] = fromDownload;
+        }
+        if (source == "curseforge" && Number(from["fileId"], 9_999_999_999) is { } fileId)
+        {
+            into["fileId"] = fileId;
+        }
+        if (Json.Str(from["fileName"]) is { } fileName && FileName().IsMatch(fileName))
+        {
+            into["fileName"] = fileName;
+        }
+        if (Number(from["size"], MaxZipSize) is { } size)
+        {
+            into["size"] = size;
+        }
+        if (Json.Str(from["sha256"]) is { } sha && Sha256().IsMatch(sha))
+        {
+            into["sha256"] = sha;
+        }
+        return into;
+    }
+
+    /// <summary>
+    /// Whether anything is built from a suggestion yet: claims (a site the .toc doesn't declare) and suggestions with no
+    /// source are only kept and counted for now.
+    /// </summary>
+    public static bool Usable(JsonObject s) =>
+        Json.Str(s["source"]) != "none" && !(s["claimed"] is JsonValue c && c.TryGetValue<bool>(out var claimed) && claimed);
+
+    /// <summary>
+    /// A suggestion as the store keeps it, or why it's refused. Three kinds: a site the add-on's .toc declares (or a GitHub
+    /// repo); a claim, a CurseForge or Wago page a player says the add-on came from (a Wago Project ID, or a CurseForge
+    /// page's name or none); and no source at all (`none`, keyed by the main folder). A CurseForge or Wago suggestion is a
+    /// claim when the sender says so or when none of its .toc details declares that site and project, whatever the
+    /// sender marks; each set of details that doesn't declare it is marked as claimed too.
+    /// </summary>
     public static (JsonObject? Row, string? Why) Suggestion(JsonNode? node, JsonObject catalog)
     {
         if (node is not JsonObject s)
@@ -684,11 +739,15 @@ static partial class Check
         var (count, first, last) = (Number(s["count"], 1_000_000), Time(s["firstSeen"]), Time(s["lastSeen"]));
         var networks = Networks(s["networks"]);
         var providers = Networks(s["providers"]);
+        var saysClaimed = s["claimed"] is JsonValue cv && cv.TryGetValue<bool>(out var c) && c;
         var projectOk = source switch
         {
+            "curseforge" when saysClaimed => project is not null && (project.Length == 0 || CurseForgeSlug().IsMatch(project)),
             "curseforge" => project is not null && CurseForgeProject().IsMatch(project),
+            "wago" when saysClaimed => project is not null && WagoClaim().IsMatch(project),
             "wago" => project is not null && WagoProject().IsMatch(project),
             "github" => project is not null && GithubRepo().IsMatch(project) && !project.EndsWith('.'),
+            "none" => project is not null && project.Length <= 100 && Folder().IsMatch(project) && project == project.ToLowerInvariant(),
             _ => false,
         };
         if (!projectOk)
@@ -707,6 +766,12 @@ static partial class Check
         {
             return (null, $"{source} {project}: bad count, networks, providers or dates");
         }
+        // The main folder, lower-cased and one of the folders; left out when it isn't. A suggestion with no source is keyed by it.
+        var target = Json.Str(s["target"]) is { } t && t == t.ToLowerInvariant() && folders.Any(f => string.Equals(Json.Str(f), t, StringComparison.OrdinalIgnoreCase)) ? t : null;
+        if (source == "none" && target != project)
+        {
+            return (null, $"none {project}: its main folder isn't the target");
+        }
         // The name and folders here are the first sender's. Each distinct name, folders and .toc players sent is kept with
         // the counts of those who sent exactly it; details without their own counts (from an older relay) count for nobody.
         var row = new JsonObject
@@ -714,10 +779,32 @@ static partial class Check
             ["source"] = source, ["project"] = project, ["edition"] = edition, ["name"] = name, ["folders"] = folders,
             ["count"] = count, ["networks"] = networks.Networks, ["providers"] = providers.Networks, ["firstSeen"] = Stamp(first.Value), ["lastSeen"] = Stamp(last.Value),
         };
-        if (Variants(s["details"], row, d => Text(d["name"], 100) is { } n && FolderList(d["folders"]) is { } f
-            ? new JsonObject { ["name"] = n, ["folders"] = f, ["toc"] = SuggestionToc(d["toc"]) } : null) is { Count: > 0 } details)
+        if (target is not null)
+        {
+            row["target"] = target;
+        }
+        var details = Variants(s["details"], row, d => Text(d["name"], 100) is { } n && FolderList(d["folders"]) is { } f
+            ? Evidence(d, source!, new JsonObject { ["name"] = n, ["folders"] = f, ["toc"] = SuggestionToc(d["toc"]) }) : null);
+        if (details.Count > 0)
         {
             row["variants"] = details;
+        }
+        // Anything the .toc doesn't declare is claimed: each set of details whose .toc doesn't name this site and project is
+        // marked, and the suggestion is a claim when none does (one player's odd copy doesn't turn the rest into a claim).
+        if (source is "curseforge" or "wago")
+        {
+            foreach (var d in details.OfType<JsonObject>().Where(d => Json.Str(d["toc"]?[source]) != project))
+            {
+                d["claimed"] = true;
+            }
+            if (saysClaimed || details.All(d => d?["claimed"] is not null))
+            {
+                if (!(source == "wago" ? WagoClaim() : CurseForgeSlug()).IsMatch(project!) && !(source == "curseforge" && project!.Length == 0))
+                {
+                    return (null, $"{source} {project}: a claim with a bad project");
+                }
+                row["claimed"] = true;
+            }
         }
         return (row, null);
     }
@@ -1153,14 +1240,15 @@ static class Proposer
                 b.AppendLine($"- {Cell(n.Name)} (`{n.Id}`): {Cell(n.Text)}");
             }
         }
-        if (store.Suggestions.Count > 0)
+        var usable = store.Suggestions.Values.Where(Check.Usable).ToList();
+        if (usable.Count > 0)
         {
             b.AppendLine();
-            b.AppendLine($"<details><summary>{store.Suggestions.Count} suggested add-ons waiting (not acted on here)</summary>");
+            b.AppendLine($"<details><summary>{usable.Count} suggested add-ons waiting (not acted on here)</summary>");
             b.AppendLine();
             b.AppendLine("| Source | Project | Edition | Name | Folders | Progress | Last seen |");
             b.AppendLine("|---|---|---|---|---|---|---|");
-            foreach (var s in store.Suggestions.Values.OrderByDescending(s => (long)s["count"]!).ThenBy(s => Json.Str(s["name"]), StringComparer.Ordinal).Take(50))
+            foreach (var s in usable.OrderByDescending(s => (long)s["count"]!).ThenBy(s => Json.Str(s["name"]), StringComparer.Ordinal).Take(50))
             {
                 var (source, project) = (Json.Str(s["source"])!, Json.Str(s["project"])!);
                 var folders = string.Join(", ", (s["folders"]?.AsArray() ?? []).Select(f => Json.Str(f)));
@@ -1247,7 +1335,7 @@ static class NewEntries
         // Every suggested project, then one group per add-on: by main folder, and two sites whose confirmed .toc files name
         // each other. A .toc can declare any ID, so one side's word never joins two sites.
         var projects = store.Suggestions.Values
-            .Where(s => Json.Str(s["source"]) is "curseforge" or "wago")
+            .Where(s => Json.Str(s["source"]) is "curseforge" or "wago" && Check.Usable(s))
             .GroupBy(s => new Project(Json.Str(s["source"])!, Json.Str(s["project"])!, []).Key, StringComparer.Ordinal)
             .Select(g => new Project(g.First()["source"]!.GetValue<string>(), g.First()["project"]!.GetValue<string>(), g.ToList()))
             .ToDictionary(p => p.Key, StringComparer.Ordinal);
@@ -2102,7 +2190,7 @@ static class Wanted
         var listed = addons.SelectMany(a => Check.SiteSources(a)).Select(s => (s.Key, s.Value)).ToHashSet();
 
         // Not listed yet: suggestions, by source and project.
-        foreach (var g in store.Suggestions.Values.GroupBy(s => (Source: Json.Str(s["source"])!, Project: Json.Str(s["project"])!))
+        foreach (var g in store.Suggestions.Values.Where(Check.Usable).GroupBy(s => (Source: Json.Str(s["source"])!, Project: Json.Str(s["project"])!))
             .Where(g => g.Key.Source != "github" && !listed.Contains((g.Key.Source, g.Key.Project)))
             .OrderBy(g => g.Key.Source, StringComparer.Ordinal).ThenBy(g => g.Key.Project, StringComparer.Ordinal))
         {
@@ -2820,7 +2908,7 @@ static class Tests
          "newAddon":{"players":5,"providers":3,"days":3},"checksumShare":0.9,"dailyCap":2,"burst":{"reports":20,"players":2},"linkAge":{"days":30}}
         """;
 
-    const string SuggestionJson = """{"id":5,"source":"curseforge","project":"1365171","edition":"forever","name":"Some Add-on","folders":["SomeAddon"],"details":[{"name":"Some Add-on","folders":["SomeAddon"],"toc":{"title":"Some Add-on","version":"v2.0","interface":["11507"],"author":"Someone","extra":"x"},"count":1,"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"2026-11-01T00:00:00Z"}],"count":1,"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"2026-11-01T00:00:00Z"}""";
+    const string SuggestionJson = """{"id":5,"source":"curseforge","project":"1365171","edition":"forever","name":"Some Add-on","folders":["SomeAddon"],"details":[{"name":"Some Add-on","folders":["SomeAddon"],"toc":{"title":"Some Add-on","version":"v2.0","interface":["11507"],"author":"Someone","curseforge":"1365171","extra":"x"},"count":1,"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"2026-11-01T00:00:00Z"}],"count":1,"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"2026-11-01T00:00:00Z"}""";
 
     static JsonObject Report(long id, string version, string sha, long count, string last, string addon = "auctionator", string source = "curseforge",
         string edition = "forever", string first = "2026-11-01T00:00:00Z") => Obj($$"""
@@ -2863,12 +2951,62 @@ static class Tests
         // Suggestions.
         var suggestion = Obj(SuggestionJson);
         var kept = Check.Suggestion(suggestion, catalog).Row;
-        Expect("suggestion: a good one keeps only known .toc fields", kept?["variants"]?[0]?["toc"] is JsonObject keptSuggestionToc && keptSuggestionToc.Count == 4 && keptSuggestionToc["extra"] is null && kept["toc"] is null);
+        Expect("suggestion: a good one keeps only known .toc fields", kept?["variants"]?[0]?["toc"] is JsonObject keptSuggestionToc && keptSuggestionToc.Count == 5 && keptSuggestionToc["extra"] is null && kept["toc"] is null);
         Expect("suggestion: a name with markup or a mention is refused", Check.Suggestion(suggestion.With("name", "<img src=x>"), catalog).Row is null
             && Check.Suggestion(suggestion.With("name", "hi @someone"), catalog).Row is null);
         Expect("suggestion: a bad project or folder is refused", Check.Suggestion(suggestion.With("project", "12a"), catalog).Row is null
             && Check.Suggestion(suggestion.With("folders", new JsonArray("../x")), catalog).Row is null
-            && Check.Suggestion(suggestion.With("source", "wago").With("project", "some-addon"), catalog).Row is not null);
+            && Check.Suggestion(suggestion.With("source", "wago").With("project", "aB3dE6fG"), catalog).Row is not null);
+        // Claims and suggestions with no source.
+        bool Claimed(JsonObject? row) => row?["claimed"] is JsonValue cl && cl.GetValue<bool>();
+        var declaredRow = Check.Suggestion(suggestion, catalog).Row;
+        Expect("claim: a site the .toc declares isn't a claim, and is used", declaredRow is not null && !Claimed(declaredRow) && Check.Usable(declaredRow));
+        var undeclared = Check.Suggestion(suggestion.With("project", "12").With("claimed", false), catalog).Row;
+        Expect("claim: a site the .toc doesn't declare is claimed, whatever the sender marks, and isn't used yet",
+            Claimed(undeclared) && Claimed(undeclared!["variants"]![0]!.AsObject()) && !Check.Usable(undeclared));
+        Expect("claim: the sender's mark makes a claim even when the .toc declares it", Claimed(Check.Suggestion(suggestion.With("claimed", true), catalog).Row));
+        var twoCopies = JsonNode.Parse("""[{"name":"Some Add-on","folders":["SomeAddon"],"toc":{"curseforge":"1365171"},"count":1,"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"2026-11-01T00:00:00Z"},{"name":"Some Add-on","folders":["SomeAddon"],"toc":{"title":"Other"},"count":1,"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"2026-11-01T00:00:00Z"}]""");
+        var mixed = Check.Suggestion(suggestion.With("details", twoCopies), catalog).Row;
+        Expect("claim: one copy that doesn't declare it is marked, and doesn't make the rest a claim", mixed is not null && !Claimed(mixed)
+            && mixed["variants"]!.AsArray().Count(v => Claimed(v!.AsObject())) == 1);
+        var wagoClaim = suggestion.With("source", "wago").With("claimed", true);
+        Expect("claim: a Wago Project ID is 6 to 12 letters and digits", Claimed(Check.Suggestion(wagoClaim.With("project", "aB3dE6fG"), catalog).Row)
+            && Claimed(Check.Suggestion(wagoClaim.With("project", "aB3dE6"), catalog).Row) && Claimed(Check.Suggestion(wagoClaim.With("project", "aB3dE6fG1234"), catalog).Row)
+            && Check.Suggestion(wagoClaim.With("project", "aB3dE"), catalog).Row is null && Check.Suggestion(wagoClaim.With("project", "aB3dE6fG12345"), catalog).Row is null
+            && Check.Suggestion(wagoClaim.With("project", "aB3-E6fG"), catalog).Row is null
+            && Check.Suggestion(suggestion.With("source", "wago").With("project", "some-addon"), catalog).Row is null);
+        var cfClaim = suggestion.With("claimed", true);
+        Expect("claim: a CurseForge page's name, or none", Claimed(Check.Suggestion(cfClaim.With("project", "some-addon"), catalog).Row)
+            && Claimed(Check.Suggestion(cfClaim.With("project", ""), catalog).Row) && Check.Suggestion(cfClaim.With("project", "Some-Addon"), catalog).Row is null
+            && Check.Suggestion(cfClaim.With("project", "some/addon"), catalog).Row is null && Check.Suggestion(cfClaim.With("project", "-x"), catalog).Row is null
+            && Check.Suggestion(suggestion.With("project", ""), catalog).Row is null);
+        var noSource = suggestion.With("source", "none").With("project", "someaddon").With("target", "someaddon");
+        var noSourceRow = Check.Suggestion(noSource, catalog).Row;
+        Expect("no source: kept by its main folder, never a claim, not used yet", noSourceRow is not null && noSourceRow["claimed"] is null
+            && Json.Str(noSourceRow["target"]) == "someaddon" && !Check.Usable(noSourceRow));
+        Expect("no source: refused without its main folder as the target, or with a folder the add-on doesn't have",
+            Check.Suggestion(noSource.With("target", null), catalog).Row is null && Check.Suggestion(noSource.With("project", "SomeAddon").With("target", "SomeAddon"), catalog).Row is null
+            && Check.Suggestion(noSource.With("project", "other").With("target", "other"), catalog).Row is null
+            && Check.Suggestion(suggestion.With("source", "none").With("project", "../x").With("target", "../x"), catalog).Row is null);
+        Expect("target: kept when it's a folder, lower-cased; left out otherwise, not the suggestion",
+            Json.Str(Check.Suggestion(suggestion.With("target", "someaddon"), catalog).Row?["target"]) == "someaddon"
+            && Check.Suggestion(suggestion.With("target", "SomeAddon"), catalog).Row is { } upper && upper["target"] is null
+            && Check.Suggestion(suggestion.With("target", "nope"), catalog).Row is { } nope && nope["target"] is null);
+        JsonNode Ev(string fields) => JsonNode.Parse($$"""[{"name":"Some Add-on","folders":["SomeAddon"],"toc":{"curseforge":"1365171"}{{fields}},"count":1,"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"2026-11-01T00:00:00Z"}]""")!;
+        JsonObject? Kept(JsonObject s, string fields) => Check.Suggestion(s.With("details", Ev(fields)), catalog).Row?["variants"]?[0]?.AsObject();
+        var sha = new string('a', 64);
+        var good = Kept(suggestion, $$""","fromDownload":true,"fileId":7012345,"fileName":"Some-Addon v2.0 (forever).zip","size":209715200,"sha256":"{{sha}}" """);
+        Expect("evidence: the download's note, file number, file name, size and hash are kept", good is not null && good["fromDownload"]!.GetValue<bool>()
+            && good["fileId"]!.GetValue<long>() == 7012345 && Json.Str(good["fileName"]) == "Some-Addon v2.0 (forever).zip" && good["size"]!.GetValue<long>() == 209715200
+            && Json.Str(good["sha256"]) == sha);
+        var tooLong = new string('a', 97) + ".zip";
+        Expect("evidence: a bad field is left out, not the suggestion",
+            new[] { ""","fileName":"a/b.zip" """, ""","fileName":"a\\b.zip" """, ""","fileName":"x.rar" """, ""","fileName":"a:b.zip" """, ""","fileName":"a?.zip" """,
+                ""","fileName":"a%20.zip" """, $$""","fileName":"{{tooLong}}" """, ""","size":0 """, ""","size":209715201 """, ""","fileId":0 """, ""","fileId":"12" """,
+                ""","fileId":12345678901 """, $$""","sha256":"{{sha.ToUpperInvariant()}}" """, ""","fromDownload":"yes" """ }
+                .All(f => Kept(suggestion, f) is { } v && v.Count == Kept(suggestion, "")!.Count)
+            && Kept(suggestion, $$""","fileName":"{{new string('a', 96)}}.zip" """)?["fileName"] is not null);
+        Expect("evidence: a file number only for CurseForge", Kept(wagoClaim.With("project", "aB3dE6fG"), ""","fileId":12 """)?["fileId"] is null);
         Expect("suggestion: a bad .toc field is left out, not the suggestion", Check.Suggestion(suggestion.With("details", JsonNode.Parse("""[{"name":"Some Add-on","folders":["SomeAddon"],"toc":{"title":"a`b","interface":["1"]},"count":1,"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"2026-11-01T00:00:00Z"}]""")), catalog).Row?["variants"]?[0]?["toc"]!.AsObject().Count == 0);
 
         // Merging a collect answer into the store.
@@ -3052,7 +3190,7 @@ static class Tests
         var curatedAuthors = Obj("""{"authors":{"mikebvs":{"name":"mikebvs"}}}""");
         JsonObject Suggest(long id, string source, string project, string folder, string author = "Kemayo", string iface = "11507", string notes = "Does |cffff0000useful|r things.",
             string declared = "", bool vouched = false) =>
-            Check.Suggestion(Obj($$"""{"id":{{id}},"source":"{{source}}","project":"{{project}}","edition":"forever","name":"Some Add-on","folders":["{{folder}}","{{folder}}_Options"],"details":[{"name":"Some Add-on","folders":["{{folder}}","{{folder}}_Options"],"toc":{"title":"|cff00ff00Some|r Add-on","version":"2.0","interface":["{{iface}}","99999"],"author":"{{author}}","notes":"{{notes}}"{{declared}}},"count":{{(vouched ? 9 : 1)}},"networks":{{(vouched ? 9 : 1)}},"providers":{{(vouched ? 9 : 1)}},"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"{{(vouched ? "2026-11-20T00:00:00Z" : "2026-11-02T00:00:00Z")}}"}],"count":{{(vouched ? 9 : 1)}},"networks":{{(vouched ? 9 : 1)}},"providers":{{(vouched ? 9 : 1)}},"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"{{(vouched ? "2026-11-20T00:00:00Z" : "2026-11-02T00:00:00Z")}}"}"""), newCatalog).Row!;
+            Check.Suggestion(Obj($$"""{"id":{{id}},"source":"{{source}}","project":"{{project}}","edition":"forever","name":"Some Add-on","folders":["{{folder}}","{{folder}}_Options"],"details":[{"name":"Some Add-on","folders":["{{folder}}","{{folder}}_Options"],"toc":{"title":"|cff00ff00Some|r Add-on","version":"2.0","interface":["{{iface}}","99999"],"author":"{{author}}","notes":"{{notes}}"{{Own(source, project, declared)}}},"count":{{(vouched ? 9 : 1)}},"networks":{{(vouched ? 9 : 1)}},"providers":{{(vouched ? 9 : 1)}},"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"{{(vouched ? "2026-11-20T00:00:00Z" : "2026-11-02T00:00:00Z")}}"}],"count":{{(vouched ? 9 : 1)}},"networks":{{(vouched ? 9 : 1)}},"providers":{{(vouched ? 9 : 1)}},"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"{{(vouched ? "2026-11-20T00:00:00Z" : "2026-11-02T00:00:00Z")}}"}"""), newCatalog).Row!;
         var handListed = new Dictionary<string, JsonObject>(StringComparer.Ordinal)
         {
             ["auctionator"] = Obj("""{"name":"Auctionator","author":"x","sources":[{"type":"curseforge","projectId":12}],"folders":["Auctionator"],"editions":{"forever":{"interface":"11507"}}}"""),
@@ -3437,6 +3575,9 @@ static class Tests
             Suggest(9, "wago", "wg1", "OtherFolder", declared: NamesCurseForge, vouched: true));
         Expect("new entry: a few players naming another site or author change nothing", fewJoin is [{ IsNew: true } j1]
             && j1.Override["sources"]!.AsArray().Count == 2 && Json.Str(j1.Override["author"]) == "kemayo");
+        var (fromClaim, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon", vouched: true).With("claimed", true));
+        var (fromNone, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon", vouched: true).With("source", "none").With("project", "someaddon"));
+        Expect("new entry: nothing is proposed from a claim or a suggestion with no source yet", fromClaim.Count == 0 && fromNone.Count == 0);
 
         var h1Cands = Links.Candidates(catalog, linkConfirmed, Declarations(SentRow(catalog, 71, "1.2", A, 10, ("""{"title":"Auctionator"}""", 9), ("""{"github":"a/fake"}""", 1))),
             Over(handOverride), rules);
@@ -3496,10 +3637,14 @@ static class Tests
     static Dictionary<string, JsonObject> Over(JsonObject o) => new(StringComparer.Ordinal) { ["auctionator"] = o };
 
     /// <summary>A checked suggestion whose players sent different authors and declared IDs, each set from its own number of networks.</summary>
+    /// <summary>A test suggestion's .toc declares its own site unless the test says otherwise: one that doesn't is a claim.</summary>
+    static string Own(string source, string project, string declared) =>
+        declared.Contains($"\"{source}\":", StringComparison.Ordinal) ? declared : $",\"{source}\":\"{project}\"" + declared;
+
     static JsonObject SuggestSets(JsonObject catalog, long id, string source, string project, params (string Author, string Declared, long Networks)[] sets)
     {
         var total = sets.Sum(s => s.Networks);
-        var details = new JsonArray(sets.Select(s => JsonNode.Parse($$"""{"name":"Some Add-on","folders":["SomeAddon"],"toc":{"title":"Some Add-on","interface":["11507"],"author":"{{s.Author}}","notes":"Does things."{{s.Declared}}},"count":{{s.Networks}},"networks":{{s.Networks}},"providers":{{Math.Min(s.Networks, 9L)}},"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"2026-11-20T00:00:00Z"}""")).ToArray());
+        var details = new JsonArray(sets.Select(s => JsonNode.Parse($$"""{"name":"Some Add-on","folders":["SomeAddon"],"toc":{"title":"Some Add-on","interface":["11507"],"author":"{{s.Author}}","notes":"Does things."{{Own(source, project, s.Declared)}}},"count":{{s.Networks}},"networks":{{s.Networks}},"providers":{{Math.Min(s.Networks, 9L)}},"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"2026-11-20T00:00:00Z"}""")).ToArray());
         return Check.Suggestion(Obj($$"""{"id":{{id}},"source":"{{source}}","project":"{{project}}","edition":"forever","name":"Some Add-on","folders":["SomeAddon"],"count":{{total}},"networks":{{total}},"providers":{{Math.Min(total, 50L)}},"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"2026-11-20T00:00:00Z"}""").With("details", details), catalog).Row!;
     }
 }
