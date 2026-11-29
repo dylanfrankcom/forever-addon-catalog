@@ -13,7 +13,8 @@
 // written), --candidates <file> (default ./candidates.json), --checks <file> (default ./checks.json), --overrides <dir>
 // (default ./overrides), --optout <file> (default ./optout.json), --icons <dir> (default ./icons), --no-icons (keep the
 // icons as they are), --versions <file> (default ./versions.json), // --confirmed <file> (default ./confirmed.json: CurseForge and Wago versions the maintainer confirmed),
-// --tags <file> (default ./tags.json: tags chosen for entries whose author set none), --summary <file>.
+// --tags <file> (default ./tags.json: tags chosen for entries whose author set none), --checksums <file> (default
+// ./checksums.json: the checksum history, read and kept as it goes), --summary <file>.
 //
 // The listing scope is one setting, Scope below: only add-ons whose release passed for that edition are listed, each
 // with every edition its release was checked for. Widening it is a one-line change.
@@ -34,7 +35,7 @@ if (args is ["--self-test"])
 }
 
 string catalogArg = "catalog.json", candidatesArg = "candidates.json", checksArg = "checks.json", overridesArg = "overrides",
-    optoutArg = "optout.json", iconsArg = "icons", versionsArg = "versions.json", confirmedArg = "confirmed.json", tagsArg = "tags.json";
+    optoutArg = "optout.json", iconsArg = "icons", versionsArg = "versions.json", confirmedArg = "confirmed.json", tagsArg = "tags.json", checksumsArg = "checksums.json";
 string? summaryArg = null;
 var icons = true;
 for (var i = 0; i < args.Length; i++)
@@ -52,9 +53,10 @@ for (var i = 0; i < args.Length; i++)
         case "--versions" when value is not null: versionsArg = value; i++; break;
         case "--confirmed" when value is not null: confirmedArg = value; i++; break;
         case "--tags" when value is not null: tagsArg = value; i++; break;
+        case "--checksums" when value is not null: checksumsArg = value; i++; break;
         case "--no-icons": icons = false; break;
         default:
-            Console.Error.WriteLine("Usage: dotnet run scripts/generate.cs [--catalog <file>] [--candidates <file>] [--checks <file>] [--overrides <dir>] [--optout <file>] [--icons <dir>] [--no-icons] [--versions <file>] [--confirmed <file>] [--tags <file>] [--summary <file>] | --self-test");
+            Console.Error.WriteLine("Usage: dotnet run scripts/generate.cs [--catalog <file>] [--candidates <file>] [--checks <file>] [--overrides <dir>] [--optout <file>] [--icons <dir>] [--no-icons] [--versions <file>] [--confirmed <file>] [--tags <file>] [--checksums <file>] [--summary <file>] | --self-test");
             return 2;
     }
 }
@@ -100,6 +102,11 @@ var previousVersions = File.Exists(versionsArg) ? File.ReadAllText(versionsArg) 
 if (Versions.Write(result, inputs.Catalog, previousVersions, DateTime.UtcNow) is { } versions)
 {
     File.WriteAllText(versionsArg, versions);
+}
+var previousChecksums = File.Exists(checksumsArg) ? File.ReadAllText(checksumsArg) : null;
+if (Checksums.Write(result, inputs.Catalog, previousChecksums, today) is { } checksums)
+{
+    File.WriteAllText(checksumsArg, checksums);
 }
 var report = result.Report();
 Console.Write(report);
@@ -1850,6 +1857,117 @@ static class Versions
 }
 
 /// <summary>
+/// checksums.json (schema/checksums.schema.json): a history of the files each listed add-on was known by, so an add-on
+/// manager can recognise a zip exactly even when it isn't the latest. Each run adds the checked GitHub releases
+/// (versions.json) and the confirmed CurseForge and Wago versions (from confirmed.json, on the sources), and keeps what
+/// the previous file had, since the latest-only files can't rebuild it: per add-on, edition and source, the last
+/// MaxPerSource files, none older than MaxDays. An add-on no longer listed goes. A checksum listed under two add-ons is
+/// marked shared, so a reader treats it as no exact match.
+/// </summary>
+static class Checksums
+{
+    public const int SchemaVersion = 1, MaxPerSource = 10, MaxDays = 365;
+
+    public sealed record Row(string Sha256, string Edition, string Source, string Version, string Date);
+
+    /// <summary>The files this run knows of, by add-on: GitHub releases from versions.json, confirmed versions from the sources.</summary>
+    public static Dictionary<string, List<Row>> Current(Result result, JsonObject catalog, DateOnly today)
+    {
+        var rows = new Dictionary<string, List<Row>>(StringComparer.Ordinal);
+        void Add(string id, Row row) => (rows.TryGetValue(id, out var list) ? list : rows[id] = []).Add(row);
+        foreach (var (id, editions) in Versions.Addons(result, catalog))
+        {
+            foreach (var (edition, node) in editions!.AsObject())
+            {
+                var published = Generator.Str(node?["published"]);
+                Add(id, new(Generator.Str(node?["sha256"])!, edition, "github", Generator.Str(node?["release"]) ?? "",
+                    published is { Length: 10 } ? published : today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)));
+            }
+        }
+        foreach (var entry in result.Addons)
+        {
+            var id = entry["id"]!.GetValue<string>();
+            foreach (var source in entry["sources"]?.AsArray().OfType<JsonObject>() ?? [])
+            {
+                foreach (var (edition, node) in source["confirmed"] as JsonObject ?? [])
+                {
+                    if (Generator.Str(node?["sha256"]) is { } sha && Generator.Str(node?["date"]) is { } date)
+                    {
+                        Add(id, new(sha, edition, Generator.Str(source["type"])!, Generator.Str(node?["version"]) ?? "", date));
+                    }
+                }
+            }
+        }
+        return rows;
+    }
+
+    /// <summary>The history: the previous one's rows for listed add-ons, with this run's added, bounded and marked.</summary>
+    public static JsonObject Addons(Dictionary<string, List<Row>> current, JsonObject? previous, IEnumerable<string> listed, DateOnly today)
+    {
+        var ids = listed.ToHashSet(StringComparer.Ordinal);
+        var oldest = today.AddDays(-MaxDays).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var all = new Dictionary<string, List<Row>>(StringComparer.Ordinal);
+        foreach (var (id, node) in previous?["addons"] as JsonObject ?? [])
+        {
+            if (ids.Contains(id))
+            {
+                all[id] = (node as JsonArray ?? []).OfType<JsonObject>().Where(r => Generator.Str(r["sha256"]) is not null)
+                    .Select(r => new Row(Generator.Str(r["sha256"])!, Generator.Str(r["edition"]) ?? "", Generator.Str(r["source"]) ?? "",
+                        Generator.Str(r["version"]) ?? "", Generator.Str(r["date"]) ?? "")).ToList();
+            }
+        }
+        foreach (var (id, rows) in current.Where(c => ids.Contains(c.Key)))
+        {
+            var list = all.TryGetValue(id, out var l) ? l : all[id] = [];
+            // A file already known keeps the day it was first seen.
+            list.AddRange(rows.Where(r => !list.Any(k => k.Sha256 == r.Sha256 && k.Edition == r.Edition && k.Source == r.Source)));
+        }
+        var kept = all.ToDictionary(a => a.Key, a => a.Value
+            .Where(r => string.CompareOrdinal(r.Date, oldest) >= 0)
+            .GroupBy(r => (r.Edition, r.Source))
+            .SelectMany(g => g.OrderByDescending(r => r.Date, StringComparer.Ordinal).Take(MaxPerSource))
+            .OrderByDescending(r => r.Date, StringComparer.Ordinal).ThenBy(r => r.Edition, StringComparer.Ordinal)
+            .ThenBy(r => r.Source, StringComparer.Ordinal).ThenBy(r => r.Sha256, StringComparer.Ordinal).ToList(), StringComparer.Ordinal);
+        var owners = kept.SelectMany(k => k.Value.Select(r => (r.Sha256, Id: k.Key))).Distinct()
+            .GroupBy(r => r.Sha256).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet(StringComparer.Ordinal);
+        var addons = new JsonObject();
+        foreach (var (id, rows) in kept.Where(k => k.Value.Count > 0).OrderBy(k => k.Key, StringComparer.Ordinal))
+        {
+            addons[id] = new JsonArray(rows.Select(r =>
+            {
+                var row = new JsonObject { ["sha256"] = r.Sha256, ["edition"] = r.Edition, ["source"] = r.Source, ["version"] = r.Version, ["date"] = r.Date };
+                if (owners.Contains(r.Sha256))
+                {
+                    row["shared"] = true;
+                }
+                return (JsonNode)row;
+            }).ToArray());
+        }
+        return addons;
+    }
+
+    /// <summary>The new checksums.json, or null when nothing changed (then it isn't rewritten).</summary>
+    public static string? Write(Result result, JsonObject catalog, string? previous, DateOnly today)
+    {
+        JsonObject? before = null;
+        try
+        {
+            before = previous is null ? null : JsonNode.Parse(previous) as JsonObject;
+        }
+        catch (JsonException)
+        {
+        }
+        var addons = Addons(Current(result, catalog, today), before, result.Addons.Select(a => a["id"]!.GetValue<string>()), today);
+        if (before?["schemaVersion"]?.GetValue<int>() == SchemaVersion && JsonNode.DeepEquals(before["addons"], addons))
+        {
+            return null;
+        }
+        var root = new JsonObject { ["$schema"] = "./schema/checksums.schema.json", ["schemaVersion"] = SchemaVersion, ["addons"] = addons };
+        return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true, IndentSize = 2, NewLine = "\n", Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }) + "\n";
+    }
+}
+
+/// <summary>
 /// Icons from the add-on's own files: the main .toc's IconTexture when it points into one of the add-on's folders (never
 /// game art), read from the checked release file, converted to PNG and kept in icons/ as &lt;id&gt;.png.
 /// </summary>
@@ -2364,6 +2482,27 @@ static class SelfTest
         Check("confirmed: one for an entry or edition that isn't listed is a notice", confirmedNotices.Count == 2
             && confirmedNotices.Any(n => n.Contains("gone wago forever", StringComparison.Ordinal)) && confirmedNotices.Any(n => n.Contains("q curseforge retail", StringComparison.Ordinal)));
         Confirmed.Apply([withSources], null);
+
+        // The checksum history.
+        static Checksums.Row Sum(char c, string date, string edition = "forever", string source = "curseforge") => new(new string(c, 64), edition, source, "v" + date, date);
+        var sumDay = new DateOnly(2026, 11, 29);
+        var history = Checksums.Addons(new() { ["a"] = [Sum('a', "2026-11-29")], ["b"] = [Sum('b', "2026-11-28", source: "github")] },
+            Obj("""{"schemaVersion":1,"addons":{"a":[{"sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","edition":"forever","source":"curseforge","version":"old","date":"2026-10-01"},{"sha256":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd","edition":"forever","source":"curseforge","version":"ancient","date":"2025-10-01"}],"gone":[{"sha256":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","edition":"forever","source":"wago","version":"1","date":"2026-11-01"}]}}"""),
+            ["a", "b"], sumDay);
+        Check("checksums: kept as it goes, newest first; older than a year, or no longer listed, goes",
+            history["a"]!.AsArray().Select(r => Str(r!["version"])).SequenceEqual(["v2026-11-29", "old"]) && history["gone"] is null
+            && Str(history["b"]![0]!["source"]) == "github");
+        var known = Checksums.Addons(new() { ["a"] = [Sum('c', "2026-11-29")] }, Obj("""{"addons":{"a":[{"sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","edition":"forever","source":"curseforge","version":"old","date":"2026-10-01"}]}}"""), ["a"], sumDay);
+        Check("checksums: a file already known keeps the day it was first seen", known["a"]!.AsArray().Count == 1 && Str(known["a"]![0]!["date"]) == "2026-10-01");
+        var manySums = Checksums.Addons(new() { ["a"] = Enumerable.Range(1, 12).Select(n => new Checksums.Row(n.ToString("x64"), "forever", "wago", $"{n}", $"2026-11-{n:00}")).Append(Sum('f', "2026-11-02", source: "curseforge")).ToList() },
+            null, ["a"], sumDay);
+        Check("checksums: the last ten per edition and source", manySums["a"]!.AsArray().Count(r => Str(r!["source"]) == "wago") == Checksums.MaxPerSource
+            && Str(manySums["a"]!.AsArray().Last(r => Str(r!["source"]) == "wago")!["version"]) == "3" && manySums["a"]!.AsArray().Any(r => Str(r!["source"]) == "curseforge"));
+        var shared = Checksums.Addons(new() { ["a"] = [Sum('a', "2026-11-29")], ["b"] = [Sum('a', "2026-11-29", source: "github"), Sum('b', "2026-11-29")] }, null, ["a", "b"], sumDay);
+        Check("checksums: one listed under two add-ons is marked shared, and only that one",
+            shared["a"]![0]!["shared"]?.GetValue<bool>() == true && shared["b"]!.AsArray().Count(r => r!["shared"] is not null) == 1);
+        var sameAddon = Checksums.Addons(new() { ["a"] = [Sum('a', "2026-11-29"), Sum('a', "2026-11-29", edition: "retail")] }, null, ["a"], sumDay);
+        Check("checksums: the same file for two editions of one add-on isn't shared", sameAddon["a"]!.AsArray().All(r => r!["shared"] is null));
 
         // Pages players named.
         var pendingNotices = new List<string>();
