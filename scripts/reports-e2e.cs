@@ -65,7 +65,7 @@ try
           {"id":2,"source":"curseforge","project":"999999902","edition":"forever","name":"Made-up New","folders":["MadeUpNew"],"count":1,"networks":1,"providers":1,
            "firstSeen":"2026-11-27T08:00:00Z","lastSeen":"2026-11-28T09:00:00Z","details":[
             {"name":"Made-up New","folders":["MadeUpNew"],"count":1,"networks":1,"providers":1,"firstSeen":"2026-11-27T08:00:00Z","lastSeen":"2026-11-28T09:00:00Z",
-             "toc":{"title":"Made-up New","author":"New Author","notes":"A suggested add-on that exists only in this test.","interface":["{{{forever}}}"],"wago":"madeupnew"}}]}]}
+             "toc":{"title":"Made-up New","author":"New Author","notes":"A suggested add-on that exists only in this test.","interface":["{{{forever}}}"],"curseforge":"999999902","wago":"madeupnew"}}]}]}
         """)!);
 
     string[] generate = ["--catalog", P("catalog.json"), "--candidates", P("candidates.json"), "--checks", P("checks.json"), "--overrides", P("overrides"),
