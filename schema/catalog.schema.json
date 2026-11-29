@@ -186,13 +186,29 @@
         }
       }
     },
+    "namedBy": {
+      "description": "Present when players named this page and the maintainer checked it (the author's files didn't declare it). It goes once the author declares the same ID.",
+      "const": "players"
+    },
+    "namedChecked": {
+      "description": "With namedBy: the day the claim was proposed for the maintainer to check.",
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
     "curseforgeSource": {
       "type": "object",
       "additionalProperties": false,
       "required": ["type", "projectId"],
       "properties": {
         "type": { "const": "curseforge" },
-        "projectId": { "type": "integer", "minimum": 1 },
+        "projectId": {
+          "description": "The CurseForge Project ID. null only in an override, on a claim's pull request until the maintainer fills it in from the page; nothing is listed from it until then.",
+          "type": ["integer", "null"],
+          "minimum": 1
+        },
+        "namedBy": { "$ref": "#/$defs/namedBy" },
+        "checked": { "$ref": "#/$defs/namedChecked" },
         "downloadPage": {
           "description": "The page where the player downloads the Forever release by hand: the project's files page, filtered to the right game version when CurseForge allows it. Only when the project's front page would lead to the wrong file.",
           "type": "string",
@@ -217,6 +233,8 @@
           "type": "string",
           "pattern": "^[A-Za-z0-9]{6,12}$"
         },
+        "namedBy": { "$ref": "#/$defs/namedBy" },
+        "checked": { "$ref": "#/$defs/namedChecked" },
         "slug": {
           "description": "Optional: the add-on's slug on Wago, for reading only. Never used to match or link: the ID is.",
           "type": "string",

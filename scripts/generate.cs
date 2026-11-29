@@ -750,6 +750,7 @@ static class Generator
     public static Result Build(Inputs inputs, DateOnly today)
     {
         var result = new Result();
+        inputs = inputs with { Overrides = Confirmed.Pending(inputs.Overrides, result.Notices) };
         var editionIds = inputs.Catalog["editions"]!.AsObject().Select(e => e.Key).ToList();
         var previous = inputs.Catalog["addons"]?.AsArray().Select(a => a!.AsObject()).ToList() ?? [];
 
@@ -1081,6 +1082,7 @@ static class Generator
         }
         result.Notices.AddRange(Support.Changes(inputs.Catalog["authors"] as JsonObject, result.Authors));
         result.Notices.AddRange(SiteLinks.Settle(result.Addons, inputs.Overrides));
+        result.Notices.AddRange(Confirmed.NamedByPlayers(result.Addons, inputs.Confirmed));
         result.Notices.AddRange(Confirmed.Apply(result.Addons, inputs.Confirmed));
         result.Notices.AddRange(InferredTags.Apply(result.Addons, inputs.InferredTags));
         result.Notices.AddRange(Trust.Settle(result.Addons));
@@ -1652,6 +1654,64 @@ static class InferredTags
 
 static class Confirmed
 {
+    static bool NamedByPlayers(JsonNode? source) => Generator.Str(source?["namedBy"]) == "players";
+
+    /// <summary>
+    /// The overrides without a CurseForge page players named whose Project ID the maintainer hasn't filled in yet (a claim's
+    /// pull request before it's checked): nothing is listed from it, and an override left with no source at all is left out.
+    /// </summary>
+    public static Dictionary<string, JsonObject> Pending(Dictionary<string, JsonObject> overrides, List<string> notices)
+    {
+        var kept = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
+        foreach (var (id, o) in overrides)
+        {
+            var sources = o["sources"] as JsonArray;
+            var pending = sources?.Where(s => NamedByPlayers(s) && Generator.Str(s?["type"]) == "curseforge" && s?["projectId"] is null).ToList() ?? [];
+            if (pending.Count == 0)
+            {
+                kept[id] = o;
+                continue;
+            }
+            var copy = o.DeepClone().AsObject();
+            var left = new JsonArray(sources!.Where(s => !pending.Contains(s)).Select(s => s!.DeepClone()).ToArray());
+            if (left.Count == 0 && o["repo"] is null)
+            {
+                notices.Add($"{id}: its CurseForge page, named by players, has no Project ID yet; left out until the maintainer fills it in");
+                continue;
+            }
+            copy["sources"] = left;
+            kept[id] = copy;
+            notices.Add($"{id}: its CurseForge page, named by players, has no Project ID yet; not listed until the maintainer fills it in");
+        }
+        return kept;
+    }
+
+    /// <summary>
+    /// A page players named (the source's namedBy) loses the mark, and the day it was checked, once a confirmed version's
+    /// .toc declares the same ID: the author has said so since.
+    /// </summary>
+    public static List<string> NamedByPlayers(List<JsonObject> addons, JsonObject? confirmed)
+    {
+        var notices = new List<string>();
+        foreach (var entry in addons)
+        {
+            var id = entry["id"]!.GetValue<string>();
+            foreach (var source in entry["sources"]?.AsArray().OfType<JsonObject>().Where(s => NamedByPlayers(s)) ?? [])
+            {
+                var type = Generator.Str(source["type"])!;
+                var project = type == "curseforge" ? source["projectId"]?.ToString() : Generator.Str(source["id"]);
+                var declared = (confirmed?["addons"]?[id]?[type] as JsonObject ?? []).Any(e => Generator.Str(e.Value?["declares"]?[type]) == project);
+                if (project is not null && declared)
+                {
+                    source.Remove("namedBy");
+                    source.Remove("checked");
+                    notices.Add($"{id}: its author now declares the {type} page players named; the mark is dropped (remove it from the override too)");
+                }
+            }
+        }
+        return notices;
+    }
+
     public static List<string> Apply(List<JsonObject> addons, JsonObject? confirmed)
     {
         var notices = new List<string>();
@@ -2304,6 +2364,22 @@ static class SelfTest
         Check("confirmed: one for an entry or edition that isn't listed is a notice", confirmedNotices.Count == 2
             && confirmedNotices.Any(n => n.Contains("gone wago forever", StringComparison.Ordinal)) && confirmedNotices.Any(n => n.Contains("q curseforge retail", StringComparison.Ordinal)));
         Confirmed.Apply([withSources], null);
+
+        // Pages players named.
+        var pendingNotices = new List<string>();
+        var pending = Confirmed.Pending(new Dictionary<string, JsonObject>
+        {
+            ["waiting"] = Obj("""{"sources":[{"type":"curseforge","projectId":null,"namedBy":"players","checked":"2026-11-27"}]}"""),
+            ["alsoon"] = Obj("""{"sources":[{"type":"wago","id":"Abc123xy"},{"type":"curseforge","projectId":null,"namedBy":"players","checked":"2026-11-27"}]}"""),
+            ["filled"] = Obj("""{"sources":[{"type":"curseforge","projectId":5,"namedBy":"players","checked":"2026-11-27"}]}"""),
+        }, pendingNotices);
+        Check("named by players: a CurseForge page with no Project ID yet isn't listed, and an override with nothing else is left out",
+            !pending.ContainsKey("waiting") && pending["alsoon"]["sources"]!.AsArray().Count == 1 && pending["filled"]["sources"]![0]!["projectId"]!.GetValue<int>() == 5
+            && pendingNotices.Count == 2);
+        var named = Obj("""{"id":"n","sources":[{"type":"curseforge","projectId":5,"namedBy":"players","checked":"2026-11-27"},{"type":"wago","id":"Abc123xy","namedBy":"players","checked":"2026-11-27"}]}""");
+        var namedNotices = Confirmed.NamedByPlayers([named], Obj("""{"addons":{"n":{"curseforge":{"forever":{"version":"1","sha256":"x","date":"2026-11-28","reports":1,"declares":{"curseforge":"5"}}},"wago":{"forever":{"version":"1","sha256":"x","date":"2026-11-28","reports":1,"declares":{"wago":"Other999"}}}}}}"""));
+        Check("named by players: the mark goes once the author declares the same ID, and stays while they declare another",
+            named["sources"]![0]!["namedBy"] is null && named["sources"]![0]!["checked"] is null && Str(named["sources"]![1]!["namedBy"]) == "players" && namedNotices.Count == 1);
 
         // Tags chosen for entries whose author set none, from tags.json.
         var untagged = Obj("""{"id":"u","name":"U","summary":"S","folders":["U"],"from":{"name":"folder"}}""");

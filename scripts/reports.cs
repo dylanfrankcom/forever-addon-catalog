@@ -53,6 +53,11 @@
 // - guard: refuses an automatic pull request that changes anything but confirmed.json and existing files in overrides/,
 //   changes an item the decision didn't merge, or replaces anything an override already says (--changed: the changed
 //   paths, one per line; --base: the files as they are on main).
+// - claims: players' claims about where an add-on is published, as pull requests for the maintainer (one per add-on and
+//   site, never merged automatically): writes each into a numbered folder of --out (branch, title, key, body.md, pr.json
+//   and its files), at most a few open at once. --closed and --open list the keys of the claims' closed and open pull requests.
+// - claim-guard: refuses a claim's pull request that changes anything but the CurseForge Project ID the maintainer fills
+//   in, or still has none (--changed: the paths it changes; --base: as the reports workflow wrote them; --head: now).
 // Exit code 0 on success, 1 when the relay or a file can't be read or guard refuses, 2 for bad arguments.
 
 using System.Globalization;
@@ -69,7 +74,7 @@ if (args is ["--self-test"])
     return Tests.Run();
 }
 
-if (args.Length == 0 || args[0] is not ("collect" or "done" or "propose" or "review" or "decide" or "guard" or "wanted" or "links" or "requests"))
+if (args.Length == 0 || args[0] is not ("collect" or "done" or "propose" or "review" or "decide" or "guard" or "wanted" or "links" or "requests" or "claims" or "claim-guard"))
 {
     return Usage();
 }
@@ -78,7 +83,7 @@ string command = args[0], catalogPath = "catalog.json", confirmedPath = "confirm
 string? answerPath = null, onlyPath = null, skipPath = null, changedPath = null, baseDir = null;
 var headDir = ".";
 string? rulesPath = null; string answersPath = "answers.json", decisionPath = "decision.json", outPath = "wanted.json";
-string? linksPath = null, requestedPath = null;
+string? linksPath = null, requestedPath = null, closedPath = null, openPath = null;
 var overridesDir = "overrides";
 var auto = false;
 var paused = false;
@@ -101,6 +106,8 @@ for (var i = 1; i < args.Length; i++)
         case "--decision" when value is not null: decisionPath = value; i++; break;
         case "--out" when value is not null: outPath = value; i++; break;
         case "--links" when value is not null: linksPath = value; i++; break;
+        case "--closed" when value is not null: closedPath = value; i++; break;
+        case "--open" when value is not null: openPath = value; i++; break;
         case "--requested" when value is not null: requestedPath = value; i++; break;
         case "--only" when value is not null && skipPath is null: onlyPath = value; i++; break;
         case "--skip" when value is not null && onlyPath is null: skipPath = value; i++; break;
@@ -240,6 +247,62 @@ try
             Console.WriteLine($"Wanted: {wanted["items"]!.AsArray().Count} items.");
             return 0;
         }
+        case "claims":
+        {
+            if (outPath == "wanted.json" || (Directory.Exists(outPath) && Directory.EnumerateFileSystemEntries(outPath).Any()))
+            {
+                Console.Error.WriteLine("claims needs --out, a new or empty folder.");
+                return 2;
+            }
+            var catalog = Read(catalogPath)!.AsObject();
+            var store = Store.From(File.Exists(storePath) ? Read(storePath) : null);
+            var rules = Rules.Read(Read(rulesPath ?? throw new ArgumentException("--rules is required: the thresholds aren't in the repository.")));
+            var authorsPath = Path.Combine(overridesDir, "_authors.json");
+            var curated = File.Exists(authorsPath) ? Read(authorsPath)!.AsObject() : null;
+            static HashSet<string> Keys(string? path) => path is not null && File.Exists(path)
+                ? File.ReadAllLines(path).Select(l => l.Trim()).Where(l => l.Length > 0).ToHashSet(StringComparer.Ordinal) : [];
+            var notes = new List<string>();
+            var prs = Claims.Plan(catalog, ReadOverrides(overridesDir), curated, Read(confirmedPath)!.AsObject(), store, rules,
+                DateOnly.FromDateTime(DateTime.UtcNow), Keys(closedPath), Keys(openPath), notes);
+            foreach (var (pr, n) in prs.Select((p, n) => (p, n + 1)))
+            {
+                var dir = Directory.CreateDirectory(Path.Combine(outPath, n.ToString(CultureInfo.InvariantCulture))).FullName;
+                File.WriteAllText(Path.Combine(dir, "branch"), pr.Branch);
+                File.WriteAllText(Path.Combine(dir, "title"), pr.Title);
+                File.WriteAllText(Path.Combine(dir, "key"), pr.Key);
+                File.WriteAllText(Path.Combine(dir, "body.md"), pr.Body);
+                // For the GitHub API as it is, so nothing players sent goes into a command line.
+                File.WriteAllText(Path.Combine(dir, "pr.json"), new JsonObject { ["title"] = pr.Title, ["head"] = pr.Branch, ["base"] = "main", ["body"] = pr.Body }.ToJsonString());
+                foreach (var (path, text) in pr.Files)
+                {
+                    var file = Path.Combine(dir, "files", path);
+                    Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                    File.WriteAllText(file, text);
+                }
+            }
+            Console.WriteLine($"Claims: {prs.Count} pull requests for the maintainer to open.");
+            foreach (var note in notes)
+            {
+                Console.WriteLine($"  {note}");
+            }
+            return 0;
+        }
+        case "claim-guard":
+        {
+            if (changedPath is null || baseDir is null)
+            {
+                return Usage();
+            }
+            var changed = File.ReadAllLines(changedPath).Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
+            JsonNode? Load(string dir, string path) => File.Exists(Path.Combine(dir, path)) ? Read(Path.Combine(dir, path)) : null;
+            var problems = ClaimGuard.Check(changed, p => Load(baseDir, p), p => Load(headDir, p));
+            foreach (var problem in problems)
+            {
+                Console.WriteLine($"refused: {problem}");
+            }
+            Console.WriteLine(problems.Count == 0 ? $"Claim guard: {changed.Count} changed files, all allowed." : "Claim guard refused the pull request.");
+            return problems.Count == 0 ? 0 : 1;
+        }
         case "guard":
         {
             if (changedPath is null || baseDir is null)
@@ -342,7 +405,7 @@ catch (Exception e) when (e is IOException or HttpRequestException or TaskCancel
 
 static int Usage()
 {
-    Console.Error.WriteLine("Usage: dotnet run scripts/reports.cs -- collect|done|propose|review|decide|guard|wanted [--catalog f] [--confirmed f] [--store f] [--collected f] [--answer f] [--overrides dir] [--body f] [--facts f] [--rules f] [--only f | --skip f] [--answers f] [--decision f] [--auto on|off] [--paused] [--merged-today n] [--out f] [--changed f --base dir [--head dir]] | --self-test");
+    Console.Error.WriteLine("Usage: dotnet run scripts/reports.cs -- collect|done|propose|review|decide|guard|wanted|claims|claim-guard [--closed f] [--open f] [--catalog f] [--confirmed f] [--store f] [--collected f] [--answer f] [--overrides dir] [--body f] [--facts f] [--rules f] [--only f | --skip f] [--answers f] [--decision f] [--auto on|off] [--paused] [--merged-today n] [--out f] [--changed f --base dir [--head dir]] | --self-test");
     return 2;
 }
 
@@ -1088,6 +1151,19 @@ static class Proposer
                 unjoined = $"its .toc no longer names {other} {otherProject}, the entry's other site: check the two still belong together";
                 flags.Add(unjoined);
             }
+            // A page players named and the maintainer checked: a declared ID that differs goes to the maintainer, and never
+            // replaces it by itself. One that matches drops the mark (the generator does that).
+            foreach (var named in (entry["sources"]?.AsArray() ?? []).OfType<JsonObject>().Where(s => Json.Str(s["namedBy"]) == "players"))
+            {
+                var site = Json.Str(named["type"])!;
+                var namedProject = site == "curseforge" ? named["projectId"]?.ToString() : Json.Str(named["id"]);
+                if (declares is not null && Json.Str(declares[site]) is { } declaredProject && declaredProject != namedProject)
+                {
+                    var differs = $"its .toc declares {site} {declaredProject}, but players named {site} {namedProject} and the maintainer checked it: check which is right (the declared ID never replaces it by itself)";
+                    unjoined ??= differs;
+                    flags.Add(differs);
+                }
+            }
             var networks = Networks(rows);
             if (hash.Count == 1)
             {
@@ -1477,73 +1553,12 @@ static class NewEntries
                 continue;
             }
 
-            // A new entry, from the checked suggestions only, each detail the one most players sent; editions from the .toc
-            // most players sent for each edition they suggested it for.
-            var interfaces = rows.Select(r => Details.Of([r]).FirstOrDefault()?["toc"]).OfType<JsonObject>()
-                .SelectMany(t => (t["interface"]?.AsArray() ?? []).Select(i => Json.Str(i))).ToHashSet(StringComparer.Ordinal);
-            var named = editions.Where(e => Json.Str(e.Value?["interface"]) is { } iface && interfaces.Contains(iface))
-                .OrderBy(e => e.Key, StringComparer.Ordinal).Select(e => (Id: e.Key, Interface: Json.Str(e.Value!["interface"])!)).ToList();
-            if (named.Count == 0)
+            if (Build(id, main, rows, sent, new JsonArray(chosen.Select(c => (JsonNode)Source(c.Source, c.Project)).ToArray()), catalog, curatedAuthors,
+                newAuthors, store, today, flags, notes) is not { } built)
             {
-                notes.Add($"{id}: suggested, but no .toc players sent names a current Interface; not proposed");
                 continue;
             }
-            var (authorName, authorFlag) = AuthorName(Details.Top(sent, r => Json.Str(r["toc"]?["author"])));
-            if (authorName is null)
-            {
-                notes.Add($"{id}: suggested, but no .toc players sent names its author; it waits on the wanted list");
-                continue;
-            }
-            if (authorFlag is not null)
-            {
-                flags.Add(authorFlag);
-            }
-            var (authorId, record, idFlag) = AuthorFor(authorName, curatedAuthors, catalog["authors"] as JsonObject, newAuthors);
-            if (idFlag is not null)
-            {
-                flags.Add(idFlag);
-            }
-            var name = Plain(Details.Top(sent, r => Json.Str(r["toc"]?["title"])));
-            if (name.Length == 0)
-            {
-                name = Plain(Details.Top(sent, r => Json.Str(r["name"])));
-            }
-            if (name.Length == 0)
-            {
-                name = main.TrimStart('!');
-            }
-            var summary = Summary(Details.Top(sent, r => Json.Str(r["toc"]?["notes"])));
-            if (summary.Length == 0)
-            {
-                flags.Add($"no summary: players' .toc files have no Notes. Write one in `overrides/{id}.json` (`summary`) before merging, or it isn't listed");
-            }
-            var folders = Details.Top(sent, r => string.Join("\n", (r["folders"]?.AsArray() ?? []).Select(f => Json.Str(f)))).Split('\n');
-            var entry = new JsonObject
-            {
-                ["$schema"] = "../schema/override.schema.json",
-                ["name"] = name.Length > 100 ? name[..100].TrimEnd() : name,
-            };
-            if (summary.Length > 0)
-            {
-                entry["summary"] = summary;
-            }
-            entry["author"] = authorId;
-            entry["added"] = today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-            entry["sources"] = new JsonArray(chosen.Select(c => (JsonNode)Source(c.Source, c.Project)).ToArray());
-            entry["folders"] = new JsonArray(folders.Select(f => (JsonNode)JsonValue.Create(f)!).ToArray());
-            var byEdition = new JsonObject();
-            foreach (var (edition, iface) in named)
-            {
-                byEdition[edition] = new JsonObject { ["interface"] = iface };
-            }
-            entry["editions"] = byEdition;
-            // A hint only: players also had an add-on with this main folder and no page. A folder's name proves nothing.
-            var noSource = store.Suggestions.Values.Select(Check.NoSourceKey).OfType<string>().ToHashSet(StringComparer.Ordinal);
-            foreach (var (edition, _) in named.Where(n => noSource.Contains($"{n.Id}/{main.ToLowerInvariant()}")))
-            {
-                flags.Add($"also wanted with no source for {edition} (players had a `{main}` folder and no page): a hint only, the same folder proves nothing");
-            }
-            items.Add(new(id, Json.Str(entry["name"])!, entry, true, chosen, progress, named.Select(n => n.Id).ToList(), flags, authorId, record));
+            items.Add(new(id, Json.Str(built.Override["name"])!, built.Override, true, chosen, progress, built.Editions, flags, built.AuthorId, built.Record));
         }
 
         // A cap, so a flood of suggestions can't bury the pull request: the furthest along first.
@@ -1554,6 +1569,84 @@ static class NewEntries
             notes.Add($"{newOnes.Count - MaxNew} more suggested add-ons wait for a later run (at most {MaxNew} new entries are proposed at once)");
         }
         return (kept, notes);
+    }
+
+    /// <summary>
+    /// A new entry's override from players' details only, each detail the one most players sent, with the given sources;
+    /// null (with why in notes) when it can't be built: no current Interface, or no author.
+    /// </summary>
+    public static (JsonObject Override, List<string> Editions, string AuthorId, JsonObject? Record)? Build(string id, string main,
+        List<JsonObject> rows, List<JsonObject> sent, JsonArray sources, JsonObject catalog, JsonObject? curatedAuthors,
+        Dictionary<string, JsonObject> newAuthors, Store store, DateOnly today, List<string> flags, List<string> notes)
+    {
+        var editions = catalog["editions"]?.AsObject() ?? new JsonObject();
+        // A new entry, from the checked suggestions only, each detail the one most players sent; editions from the .toc
+        // most players sent for each edition they suggested it for.
+        var interfaces = rows.Select(r => Details.Of([r]).FirstOrDefault()?["toc"]).OfType<JsonObject>()
+            .SelectMany(t => (t["interface"]?.AsArray() ?? []).Select(i => Json.Str(i))).ToHashSet(StringComparer.Ordinal);
+        var named = editions.Where(e => Json.Str(e.Value?["interface"]) is { } iface && interfaces.Contains(iface))
+            .OrderBy(e => e.Key, StringComparer.Ordinal).Select(e => (Id: e.Key, Interface: Json.Str(e.Value!["interface"])!)).ToList();
+        if (named.Count == 0)
+        {
+            notes.Add($"{id}: suggested, but no .toc players sent names a current Interface; not proposed");
+            return null;
+        }
+        var (authorName, authorFlag) = AuthorName(Details.Top(sent, r => Json.Str(r["toc"]?["author"])));
+        if (authorName is null)
+        {
+            notes.Add($"{id}: suggested, but no .toc players sent names its author; it waits on the wanted list");
+            return null;
+        }
+        if (authorFlag is not null)
+        {
+            flags.Add(authorFlag);
+        }
+        var (authorId, record, idFlag) = AuthorFor(authorName, curatedAuthors, catalog["authors"] as JsonObject, newAuthors);
+        if (idFlag is not null)
+        {
+            flags.Add(idFlag);
+        }
+        var name = Plain(Details.Top(sent, r => Json.Str(r["toc"]?["title"])));
+        if (name.Length == 0)
+        {
+            name = Plain(Details.Top(sent, r => Json.Str(r["name"])));
+        }
+        if (name.Length == 0)
+        {
+            name = main.TrimStart('!');
+        }
+        var summary = Summary(Details.Top(sent, r => Json.Str(r["toc"]?["notes"])));
+        if (summary.Length == 0)
+        {
+            flags.Add($"no summary: players' .toc files have no Notes. Write one in `overrides/{id}.json` (`summary`) before merging, or it isn't listed");
+        }
+        var folders = Details.Top(sent, r => string.Join("\n", (r["folders"]?.AsArray() ?? []).Select(f => Json.Str(f)))).Split('\n');
+        var entry = new JsonObject
+        {
+            ["$schema"] = "../schema/override.schema.json",
+            ["name"] = name.Length > 100 ? name[..100].TrimEnd() : name,
+        };
+        if (summary.Length > 0)
+        {
+            entry["summary"] = summary;
+        }
+        entry["author"] = authorId;
+        entry["added"] = today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        entry["sources"] = sources;
+        entry["folders"] = new JsonArray(folders.Select(f => (JsonNode)JsonValue.Create(f)!).ToArray());
+        var byEdition = new JsonObject();
+        foreach (var (edition, iface) in named)
+        {
+            byEdition[edition] = new JsonObject { ["interface"] = iface };
+        }
+        entry["editions"] = byEdition;
+        // A hint only: players also had an add-on with this main folder and no page. A folder's name proves nothing.
+        var noSource = store.Suggestions.Values.Select(Check.NoSourceKey).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        foreach (var (edition, _) in named.Where(n => noSource.Contains($"{n.Id}/{main.ToLowerInvariant()}")))
+        {
+            flags.Add($"also wanted with no source for {edition} (players had a `{main}` folder and no page): a hint only, the same folder proves nothing");
+        }
+        return (entry, named.Select(n => n.Id).ToList(), authorId, record);
     }
 
     static string Key((string Source, string Project) site) => site.Source + ":" + site.Project;
@@ -1599,7 +1692,7 @@ static class NewEntries
     /// The sites a listed entry's confirmed .toc names on one of its sites, as source:project keys: the latest confirmed
     /// version that recorded what its .toc declares.
     /// </summary>
-    static HashSet<string> ListedDeclared(JsonObject confirmed, string id, string site) =>
+    public static HashSet<string> ListedDeclared(JsonObject confirmed, string id, string site) =>
         (confirmed["addons"]?[id]?[site] as JsonObject ?? []).Select(e => e.Value as JsonObject).OfType<JsonObject>()
             .Where(v => v["declares"] is JsonObject).OrderByDescending(v => Json.Str(v["date"]), StringComparer.Ordinal).Take(1)
             .SelectMany(v => v["declares"]!.AsObject().Select(d => d.Key + ":" + Json.Str(d.Value))).ToHashSet(StringComparer.Ordinal);
@@ -1609,7 +1702,7 @@ static class NewEntries
         .SelectMany(t => new[] { ("curseforge", Json.Str(t["curseforge"])), ("wago", Json.Str(t["wago"])) })
         .Where(d => d.Item2 is not null).Select(d => d.Item1 + ":" + d.Item2).Distinct(StringComparer.Ordinal);
 
-    static string MainFolder(List<JsonObject> sent) => Details.Top(sent, r => Json.Str(r["folders"]?[0]));
+    public static string MainFolder(List<JsonObject> sent) => Details.Top(sent, r => Json.Str(r["folders"]?[0]));
 
     /// <summary>
     /// The author's name from a .toc's Author, cleaned as the generator cleans one (colour codes; an email address can't get
@@ -2822,6 +2915,295 @@ static partial class Links
     }
 }
 
+/// <summary>
+/// Players' claims about where an add-on is published (a CurseForge or Wago page its .toc doesn't declare) become pull
+/// requests for the maintainer, one per add-on and site, never merged automatically. A group (the claims' main folder
+/// and site) qualifies once it passes the new-add-on bar and players agree on one page by the rules' share; pages others
+/// named are listed and flag the pull request. A new add-on gets an override built from players' details; a listed
+/// add-on on the other site only ("Also on") gets the source added, unless its author already declared that site. The
+/// source is marked namedBy "players" with the day it was proposed: a Wago one carries its Project ID, a CurseForge one a
+/// null projectId that the maintainer fills in on the branch (claim-guard refuses a merge until then, and any other
+/// edit). A closed pull request is remembered by its key, so the same claim isn't proposed again; at most MaxOpen are open.
+/// </summary>
+static class Claims
+{
+    public const int MaxOpen = 3;
+
+    public sealed record Pr(string Key, string Branch, string Title, string Body, Dictionary<string, string> Files, bool Flagged, long Networks);
+
+    /// <summary>A claim's key: the site, the main folder and the page ("" for a CurseForge page nobody named), escaped.</summary>
+    public static string Key(string site, string target, string project) =>
+        $"{site}/{Uri.EscapeDataString(target)}/{Uri.EscapeDataString(project)}";
+
+    /// <summary>The line in a claim's pull request that the workflow reads back, to know which are open or were closed.</summary>
+    public static string Marker(string key) => $"<!-- claim: {key} -->";
+
+    static bool IsClaim(JsonObject s) => s["claimed"] is JsonValue c && c.TryGetValue<bool>(out var claimed) && claimed
+        && Json.Str(s["source"]) is "curseforge" or "wago" && Json.Str(s["target"]) is not null;
+
+    static (string First, string Last) Dates(IEnumerable<JsonObject> rows) => (
+        rows.Select(r => Json.Str(r["firstSeen"])!).Min(StringComparer.Ordinal)!, rows.Select(r => Json.Str(r["lastSeen"])!).Max(StringComparer.Ordinal)!);
+
+    public static List<Pr> Plan(JsonObject catalog, IReadOnlyDictionary<string, JsonObject> overrides, JsonObject? curatedAuthors,
+        JsonObject confirmed, Store store, Rules rules, DateOnly today, ISet<string> closed, ISet<string> open, List<string> notes)
+    {
+        var addons = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>().ToList();
+        var openGroups = open.Where(k => k.LastIndexOf('/') > 0).Select(k => k[..k.LastIndexOf('/')]).ToHashSet(StringComparer.Ordinal);
+        var day = today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var ready = new List<Pr>();
+        foreach (var g in store.Suggestions.Values.Where(IsClaim).GroupBy(s => (Site: Json.Str(s["source"])!, Target: Json.Str(s["target"])!))
+            .OrderBy(g => g.Key.Site, StringComparer.Ordinal).ThenBy(g => g.Key.Target, StringComparer.Ordinal))
+        {
+            var (site, target) = g.Key;
+            var rows = g.ToList();
+            var label = $"{site} claim for {target}";
+            var (first, last) = Dates(rows);
+            var (networks, providers) = (Proposer.Networks(rows), Proposer.Counted(rows, "providers"));
+            if (Decide.Missing(rules.NewAddon, networks, providers, Decide.Span(first, last)) is not null)
+            {
+                continue;
+            }
+            // The page players agree on: by Project ID on Wago, by the page's name on CurseForge, where none named agrees with any.
+            var pages = rows.Where(r => Json.Str(r["project"])!.Length > 0).GroupBy(r => Json.Str(r["project"])!, StringComparer.Ordinal)
+                .Select(p => (Project: p.Key, Rows: p.ToList(), Networks: Proposer.Networks(p) ?? 0))
+                .OrderByDescending(p => p.Networks).ThenBy(p => p.Project, StringComparer.Ordinal).ToList();
+            if (pages.Count > 1 && !Details.Holds(pages[0].Rows, pages.SelectMany(p => p.Rows), rules.ChecksumShare))
+            {
+                notes.Add($"{label}: players named different pages, and none is the rules' share of them yet; it waits");
+                continue;
+            }
+            var project = pages.Count == 0 ? "" : pages[0].Project;
+            var key = Key(site, target, project);
+            if (closed.Contains(key))
+            {
+                notes.Add($"{label}: the maintainer closed its pull request before; not proposed again");
+                continue;
+            }
+            if (openGroups.Contains($"{site}/{Uri.EscapeDataString(target)}"))
+            {
+                continue;
+            }
+            var sent = Details.Of(rows);
+            if (sent.Count == 0)
+            {
+                notes.Add($"{label}: no details came with it; it waits");
+                continue;
+            }
+            var main = NewEntries.MainFolder(sent);
+            var id = NewEntries.Slug(main);
+            if (id.Length == 0)
+            {
+                continue;
+            }
+            var source = site == "curseforge"
+                ? new JsonObject { ["type"] = "curseforge", ["projectId"] = null, ["namedBy"] = "players", ["checked"] = day }
+                : new JsonObject { ["type"] = "wago", ["id"] = project, ["namedBy"] = "players", ["checked"] = day };
+            var flags = new List<string>();
+            if (pages.Count > 1)
+            {
+                flags.Add($"players named different pages: {string.Join(", ", pages.Select(p => $"`{p.Project}`"))}. Only `{project}`, the one most named, is written: check it's the add-on's");
+            }
+            var files = new Dictionary<string, string>(StringComparer.Ordinal);
+            string name;
+            List<string> editions;
+            var existing = addons.FirstOrDefault(a => (a["folders"]?.AsArray() ?? []).Any(f => string.Equals(Json.Str(f), target, StringComparison.OrdinalIgnoreCase)))
+                ?? addons.FirstOrDefault(a => Json.Str(a["id"]) == id);
+            var existingId = existing is not null ? Json.Str(existing["id"])! : overrides.ContainsKey(id) ? id : null;
+            if (existingId is not null)
+            {
+                // "Also on": a listed add-on on the other site only, listed by hand.
+                var other = site == "curseforge" ? "wago" : "curseforge";
+                if (!overrides.TryGetValue(existingId, out var hand) || hand["repo"] is not null
+                    || (existing?["sources"]?.AsArray() ?? []).Any(s => Json.Str(s?["type"]) == "github"))
+                {
+                    notes.Add($"{label}: `{existingId}` isn't listed by hand on one site only; not proposed");
+                    continue;
+                }
+                if ((hand["sources"]?.AsArray() ?? []).Any(s => Json.Str(s?["type"]) == site))
+                {
+                    continue; // it has that site already
+                }
+                if (!Check.SiteSources(hand).ContainsKey(other))
+                {
+                    notes.Add($"{label}: `{existingId}` isn't listed on {other}; not proposed");
+                    continue;
+                }
+                if (NewEntries.ListedDeclared(confirmed, existingId, other).Any(d => d.StartsWith(site + ":", StringComparison.Ordinal)))
+                {
+                    notes.Add($"{label}: `{existingId}`'s author already declared a {site} page; not proposed");
+                    continue;
+                }
+                var updated = hand.DeepClone().AsObject();
+                var sources = updated["sources"] as JsonArray ?? (JsonArray)(updated["sources"] = new JsonArray());
+                sources.Add(source);
+                files[$"overrides/{existingId}.json"] = Json.Write(updated);
+                (id, name) = (existingId, Json.Str(hand["name"]) ?? existingId);
+                editions = (hand["editions"] as JsonObject ?? []).Select(e => e.Key).Order(StringComparer.Ordinal).ToList();
+            }
+            else
+            {
+                var newAuthors = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
+                if (NewEntries.Build(id, main, rows, sent, new JsonArray(source), catalog, curatedAuthors, newAuthors, store, today, flags, notes) is not { } built)
+                {
+                    continue;
+                }
+                files[$"overrides/{id}.json"] = Json.Write(built.Override);
+                if (built.Record is not null)
+                {
+                    var authors = curatedAuthors ?? new JsonObject { ["$schema"] = "../schema/authors.schema.json", ["authors"] = new JsonObject() };
+                    files["overrides/_authors.json"] = Json.Write(NewEntries.WithAuthors(authors,
+                        [new NewEntries.Item(id, "", built.Override, true, [], 0, built.Editions, flags, built.AuthorId, built.Record)]));
+                }
+                (name, editions) = (Json.Str(built.Override["name"])!, built.Editions);
+            }
+            var siteName = site == "curseforge" ? "CurseForge" : "Wago";
+            ready.Add(new(key, $"reports/claim/{site}/{id}/{(project.Length == 0 ? "unnamed" : project)}", $"Add {name}'s {siteName} page (named by players)",
+                Body(site, project, id, name, editions, existingId is not null, sent, flags, rules, key), files, pages.Count > 1, networks ?? 0));
+        }
+        var room = Math.Max(0, MaxOpen - openGroups.Count);
+        if (ready.Count > room)
+        {
+            notes.Add($"{ready.Count - room} more claims wait: at most {MaxOpen} of their pull requests are open at once");
+        }
+        return ready.OrderByDescending(p => p.Networks).ThenBy(p => p.Key, StringComparer.Ordinal).Take(room).ToList();
+    }
+
+    static string Kb(long size) => $"{(size + 1023) / 1024} KB";
+
+    /// <summary>The pull request's text: the page, how far players agree, their copies, what to check and how to merge.</summary>
+    static string Body(string site, string project, string id, string name, List<string> editions, bool alsoOn, List<JsonObject> sent,
+        List<string> flags, Rules rules, string key)
+    {
+        var b = new StringBuilder();
+        var siteName = site == "curseforge" ? "CurseForge" : "Wago";
+        if (flags.Count > 0)
+        {
+            b.AppendLine("### Check first");
+            b.AppendLine();
+            foreach (var flag in flags)
+            {
+                b.AppendLine($"- {flag}");
+            }
+            b.AppendLine();
+        }
+        b.AppendLine(alsoOn
+            ? $"Players say `{name}` (`{id}`), which the catalog lists from its other site only, is also on {siteName}. Its author didn't declare it: players named it."
+            : $"Players say `{name}`, which the catalog doesn't list, is published on {siteName}. Its files don't say so: players named it.");
+        b.AppendLine();
+        b.AppendLine(site == "wago"
+            ? $"- **Page:** [addons.wago.io/addons/{project}](https://addons.wago.io/addons/{project}) (Project ID `{project}`, from players' downloads)"
+            : project.Length > 0
+                ? $"- **Page players named:** [curseforge.com/wow/addons/{project}](https://www.curseforge.com/wow/addons/{project}). Its Project ID is on the page."
+                : "- **Page:** players named none. Find it from the file numbers below: each is CurseForge's number for one download.");
+        var withPage = sent.Where(s => Json.Str(s["project"])!.Length > 0).ToList();
+        b.AppendLine(withPage.Select(s => Json.Str(s["project"])).Distinct(StringComparer.Ordinal).Count() > 1
+            ? "- **Players agree:** most of those who named a page named this one (the rules' share); the others are under Check first."
+            : "- **Players agree:** all who named a page named this one.");
+        var all = Proposer.Networks(sent) ?? 0;
+        var download = Proposer.Networks(sent.Where(s => s["fromDownload"] is JsonValue v && v.TryGetValue<bool>(out var d) && d)) ?? 0;
+        b.AppendLine($"- **From downloads:** {(all == 0 || download == 0 ? "none" : download * 2 > all ? "most" : "some")} came from the zip's own download note. A hint only: anyone can write that note.");
+        b.AppendLine();
+        b.AppendLine("### Their copies");
+        b.AppendLine();
+        b.AppendLine("Each distinct copy players sent, with its progress toward the new-add-on bar. The counts aren't published.");
+        b.AppendLine();
+        b.AppendLine(site == "curseforge" ? "| File number | File | Size | Version | Title | Author | First seen | Progress |" : "| File | Size | Version | Title | Author | First seen | Progress |");
+        b.AppendLine(site == "curseforge" ? "|---|---|---|---|---|---|---|---|" : "|---|---|---|---|---|---|---|");
+        var copies = sent.GroupBy(s => (FileId: s["fileId"]?.ToString() ?? "", FileName: Json.Str(s["fileName"]) ?? "", Size: s["size"]?.ToString() ?? ""))
+            .Select(c => (c.Key, Rows: c.ToList(), Networks: Proposer.Networks(c) ?? 0)).OrderByDescending(c => c.Networks)
+            .ThenBy(c => c.Key.FileName, StringComparer.Ordinal).ToList();
+        foreach (var c in copies)
+        {
+            var (first, last) = Dates(c.Rows);
+            var progress = Decide.Progress(rules.NewAddon, Proposer.Networks(c.Rows), Proposer.Counted(c.Rows, "providers"), Decide.Span(first, last));
+            string Top(Func<JsonObject, string?> value) => Proposer.Cell(Details.Top(c.Rows, value));
+            var size = long.TryParse(c.Key.Size, out var bytes) ? Kb(bytes) : "";
+            var cells = $"{(c.Key.FileName.Length > 0 ? $"`{c.Key.FileName}`" : "")} | {size} | {Top(r => Json.Str(r["toc"]?["version"]))} | {Top(r => Json.Str(r["toc"]?["title"]))} | {Top(r => Json.Str(r["toc"]?["author"]))} | {first[..10]} | {progress}% |";
+            b.AppendLine(site == "curseforge" ? $"| {c.Key.FileId} | {cells}" : $"| {cells}");
+        }
+        b.AppendLine();
+        var top = copies[0];
+        var author = Details.Top(sent, r => Json.Str(r["toc"]?["author"]));
+        var version = Details.Top(top.Rows, r => Json.Str(r["toc"]?["version"]));
+        var firstSeen = Dates(sent).First[..10];
+        b.AppendLine("### Check on the page");
+        b.AppendLine();
+        b.AppendLine($"- [ ] It's `{name}`{(author.Length > 0 ? $", and the author is `{author}`" : "")}");
+        b.AppendLine($"- [ ] It has a file for {string.Join(" and ", editions.Select(e => $"`{e}`"))}");
+        var file = top.Key.FileName.Length > 0 ? $"`{top.Key.FileName}`{(long.TryParse(top.Key.Size, out var topBytes) ? $", {Kb(topBytes)}" : "")}" : null;
+        if (site == "curseforge" && top.Key.FileId.Length > 0)
+        {
+            b.AppendLine($"- [ ] Its Files list has file {top.Key.FileId}{(file is null ? "" : $": {file}")}");
+        }
+        else if (file is not null)
+        {
+            b.AppendLine($"- [ ] Its {(version.Length > 0 ? $"`{version}` " : "")}file is {file}");
+        }
+        b.AppendLine($"- [ ] It was created before {firstSeen}, when players first had it, so it isn't a re-upload of someone else's add-on");
+        b.AppendLine();
+        b.AppendLine("Neither site shows checksums, so the file's name and size are evidence only: a fake zip can match both. The page's creation date and author decide.");
+        b.AppendLine();
+        b.AppendLine("### To merge");
+        b.AppendLine();
+        b.AppendLine(site == "curseforge"
+            ? $"Edit `overrides/{id}.json` on this pull request's branch and replace `null` (the CurseForge source's `projectId`) with the Project ID shown on the page. Nothing else may change: the check refuses the merge while it's `null`, or with any other edit. Nothing is listed until it's filled in."
+            : "Nothing to fill in: the Project ID came from players' downloads. Merge if the checks hold.");
+        b.AppendLine();
+        b.AppendLine("Merged, the source is marked as named by players and checked by the maintainer; the mark goes once the author declares the same ID. This pull request is never merged automatically. If the page is wrong, close it: that's remembered, and the same claim isn't proposed again.");
+        b.AppendLine();
+        b.AppendLine(Marker(key));
+        return b.ToString();
+    }
+}
+
+/// <summary>
+/// What a claim's pull request may change after the reports workflow wrote it: only the CurseForge Project ID the
+/// maintainer fills in (null to a project number) in a source players named. Every file must be one the workflow wrote,
+/// and none may still have that ID missing.
+/// </summary>
+static class ClaimGuard
+{
+    public static List<string> Check(List<string> changed, Func<string, JsonNode?> written, Func<string, JsonNode?> now)
+    {
+        var problems = new List<string>();
+        foreach (var path in changed)
+        {
+            var (old, current) = (written(path), now(path));
+            if (old is null)
+            {
+                problems.Add($"{path} wasn't written by the reports workflow: a claim's pull request changes nothing else");
+                continue;
+            }
+            if (current is null)
+            {
+                problems.Add($"{path} was removed");
+                continue;
+            }
+            var oldSources = (old["sources"] as JsonArray ?? []).ToList();
+            var reset = current.DeepClone();
+            var pending = new List<JsonObject>();
+            foreach (var (s, i) in (reset["sources"] as JsonArray ?? []).Select((s, i) => (s, i)).ToList())
+            {
+                if (i < oldSources.Count && oldSources[i] is JsonObject o && Json.Str(o["namedBy"]) == "players" && Json.Str(o["type"]) == "curseforge"
+                    && o.ContainsKey("projectId") && o["projectId"] is null && s is JsonObject r)
+                {
+                    pending.Add((JsonObject)current["sources"]![i]!);
+                    r["projectId"] = null;
+                }
+            }
+            if (!JsonNode.DeepEquals(old, reset))
+            {
+                problems.Add($"{path} changes more than the CurseForge Project ID the maintainer fills in");
+            }
+            foreach (var s in pending.Where(s => global::Check.Number(s["projectId"], 9_999_999_999) is null))
+            {
+                problems.Add($"{path}: fill in the CurseForge Project ID from the page (it's still null) before merging");
+            }
+        }
+        return problems;
+    }
+}
+
 static class Guard
 {
     static readonly Regex Override = new("^overrides/([a-z0-9][a-z0-9-]*)\\.json$");
@@ -3663,6 +4045,72 @@ static class Tests
         Expect("new entry: also wanted with no source for the same edition and main folder is noted, as a hint only",
             alsoNone is [var hinted] && hinted.Flags.Any(f => f.Contains("also wanted with no source for forever", StringComparison.Ordinal))
             && noHint is [var plain] && !plain.Flags.Any(f => f.Contains("no source", StringComparison.Ordinal)));
+        // Claims: pull requests for the maintainer.
+        JsonObject ClaimRow(string site, string project, string folder, long networks, long providers = 9, string evidence = "") =>
+            Check.Suggestion(Obj($$"""{"id":1,"source":"{{site}}","project":"{{project}}","claimed":true,"target":"{{folder.ToLowerInvariant()}}","edition":"forever","name":"Need Roll","folders":["{{folder}}"],"count":{{networks}},"networks":{{networks}},"providers":{{providers}},"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"2026-11-20T00:00:00Z","details":[{"name":"Need Roll","folders":["{{folder}}"],"toc":{"title":"Need Roll","version":"1.4","interface":["11507"],"author":"Kelsa","notes":"Rolls need."}{{evidence}},"count":{{networks}},"networks":{{networks}},"providers":{{providers}},"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"2026-11-20T00:00:00Z"}]}"""), newCatalog).Row!;
+        List<Claims.Pr> PlanFrom(JsonObject[] rows, ISet<string>? closed = null, ISet<string>? open = null, JsonObject? confirmedNow = null)
+        {
+            var s = Store.From(null);
+            foreach (var (row, n) in rows.Select((r, n) => (r, n)))
+            {
+                s.Suggestions[$"c{n}"] = row;
+            }
+            return Claims.Plan(newCatalog, handListed, null, confirmedNow ?? Obj("""{"addons":{}}"""), s, rules, today,
+                closed ?? new HashSet<string>(), open ?? new HashSet<string>(), []);
+        }
+        var wagoPlan = PlanFrom([ClaimRow("wago", "Xk72mPqa", "NeedRoll", 9, evidence: ""","fromDownload":true,"fileName":"NeedRoll-1.4.zip","size":53248""")]);
+        Expect("claim: past the bar, one pull request for the add-on and site, with the Wago Project ID marked as players'",
+            wagoPlan is [var wp] && wp.Branch == "reports/claim/wago/needroll/Xk72mPqa" && wp.Key == "wago/needroll/Xk72mPqa" && !wp.Flagged
+            && wp.Title == "Add Need Roll's Wago page (named by players)"
+            && JsonNode.Parse(wp.Files["overrides/needroll.json"])!["sources"]!.ToJsonString() == """[{"type":"wago","id":"Xk72mPqa","namedBy":"players","checked":"2026-11-27"}]"""
+            && wp.Files.ContainsKey("overrides/_authors.json") && wp.Body.Contains("https://addons.wago.io/addons/Xk72mPqa", StringComparison.Ordinal)
+            && wp.Body.Contains("`NeedRoll-1.4.zip`, 52 KB", StringComparison.Ordinal) && wp.Body.Contains("**From downloads:** most", StringComparison.Ordinal)
+            && wp.Body.Contains("created before 2026-11-01", StringComparison.Ordinal) && wp.Body.Contains("Nothing to fill in", StringComparison.Ordinal)
+            && wp.Body.EndsWith(Claims.Marker(wp.Key) + Environment.NewLine, StringComparison.Ordinal) && !wp.Body.Contains("networks", StringComparison.Ordinal));
+        Expect("claim: below the new-add-on bar, nothing", PlanFrom([ClaimRow("wago", "Xk72mPqa", "NeedRoll", 2, 2)]).Count == 0);
+        var cfPlan = PlanFrom([ClaimRow("curseforge", "", "GoodTips", 9, evidence: ""","fileId":9901234,"fileName":"GoodTips-1.0.zip","size":41984""")]);
+        Expect("claim: a CurseForge page nobody named: its file numbers, and a null Project ID for the maintainer to fill in",
+            cfPlan is [var cp] && cp.Key == "curseforge/goodtips/" && cp.Branch == "reports/claim/curseforge/goodtips/unnamed"
+            && JsonNode.Parse(cp.Files["overrides/goodtips.json"])!["sources"]![0] is JsonObject cps && cps.ContainsKey("projectId") && cps["projectId"] is null
+            && Json.Str(cps["namedBy"]) == "players" && cp.Body.Contains("Files list has file 9901234: `GoodTips-1.0.zip`, 41 KB", StringComparison.Ordinal)
+            && cp.Body.Contains("replace `null`", StringComparison.Ordinal) && cp.Body.Contains("**From downloads:** none", StringComparison.Ordinal));
+        Expect("claim: a CurseForge page named by its name links to it", PlanFrom([ClaimRow("curseforge", "goodtips", "GoodTips", 9)]) is [var named]
+            && named.Body.Contains("https://www.curseforge.com/wow/addons/goodtips", StringComparison.Ordinal) && named.Key == "curseforge/goodtips/goodtips");
+        var split = PlanFrom([ClaimRow("wago", "Xk72mPqa", "NeedRoll", 9), ClaimRow("wago", "Other123", "NeedRoll", 1, 1)]);
+        Expect("claim: players mostly agree: the page most named is written, the others listed and flagged", split is [var sp] && sp.Flagged
+            && sp.Key == "wago/needroll/Xk72mPqa" && sp.Body.Contains("`Other123`", StringComparison.Ordinal));
+        Expect("claim: players split between pages: it waits", PlanFrom([ClaimRow("wago", "Xk72mPqa", "NeedRoll", 5), ClaimRow("wago", "Other123", "NeedRoll", 5)]).Count == 0);
+        Expect("claim: one the maintainer closed isn't proposed again, and one already open isn't opened twice",
+            PlanFrom([ClaimRow("wago", "Xk72mPqa", "NeedRoll", 9)], closed: new HashSet<string> { "wago/needroll/Xk72mPqa" }).Count == 0
+            && PlanFrom([ClaimRow("wago", "Xk72mPqa", "NeedRoll", 9)], open: new HashSet<string> { "wago/needroll/Other123" }).Count == 0);
+        var many = PlanFrom(new[] { "AddonOne", "AddonTwo", "AddonThree", "AddonFour" }.Select((f, n) => ClaimRow("wago", $"Proj{n}abc", f, 9 - n)).ToArray(),
+            open: new HashSet<string> { "wago/elsewhere/Proj9abc" });
+        Expect("claim: only a few open at once, the furthest along first", many.Count == Claims.MaxOpen - 1 && many[0].Key == "wago/addonone/Proj0abc");
+        var alsoOn = PlanFrom([ClaimRow("wago", "Auct1234", "Auctionator", 9)]);
+        Expect("claim: a listed add-on on one site only gets the other site added to its override",
+            alsoOn is [var ao] && JsonNode.Parse(ao.Files["overrides/auctionator.json"])!["sources"]!.AsArray().Count == 2 && !ao.Files.ContainsKey("overrides/_authors.json")
+            && ao.Body.Contains("lists from its other site only", StringComparison.Ordinal));
+        Expect("claim: not when its author already declared that site", PlanFrom([ClaimRow("wago", "Auct1234", "Auctionator", 9)],
+            confirmedNow: Obj("""{"addons":{"auctionator":{"curseforge":{"forever":{"version":"1","sha256":"x","date":"2026-11-01","reports":1,"declares":{"curseforge":"12","wago":"AuthorOwn1"}}}}}}""")).Count == 0);
+        Expect("claim: never for an add-on listed from GitHub", PlanFrom([ClaimRow("wago", "Git12345", "GitThing", 9)]).Count == 0);
+        var written = Obj("""{"name":"Good Tips","sources":[{"type":"curseforge","projectId":null,"namedBy":"players","checked":"2026-11-27"}]}""");
+        JsonObject Filled(long projectId)
+        {
+            var f = written.DeepClone().AsObject();
+            f["sources"]![0]!["projectId"] = projectId;
+            return f;
+        }
+        List<string> ClaimCheck(JsonNode? now, string path = "overrides/goodtips.json") =>
+            ClaimGuard.Check([path], p => p == "overrides/goodtips.json" ? written : null, _ => now);
+        Expect("claim guard: filling in the Project ID passes", ClaimCheck(Filled(9901)).Count == 0);
+        Expect("claim guard: still null is refused", ClaimCheck(written).Count == 1);
+        Expect("claim guard: any other edit, or a bad ID, is refused", ClaimCheck(Filled(9901).With("name", "Other")).Count == 1 && ClaimCheck(Filled(0)).Count == 1);
+        Expect("claim guard: a file the workflow didn't write is refused", ClaimCheck(Filled(9901), "scripts/reports.cs").Count == 1);
+        const string WagoNamed = """{"sources":[{"type":"wago","id":"Xk72mPqa","namedBy":"players","checked":"2026-11-27"}]}""";
+        Expect("claim guard: a Wago page needs nothing filled in", ClaimGuard.Check(["overrides/x.json"], _ => Obj(WagoNamed), _ => Obj(WagoNamed)).Count == 0);
+        Expect("guard: an automatic pull request never adds a page players named",
+            Guard.Check(["overrides/auctionator.json"], _ => handListed["auctionator"], _ => handListed["auctionator"].With("sources", JsonNode.Parse("""[{"type":"curseforge","projectId":12},""" + WagoNamed[12..^2] + "]")),
+                Obj("""{"merge":["auctionator/toc"]}""")).Count > 0);
         var (fromClaim, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon", vouched: true).With("claimed", true));
         var (fromNone, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon", vouched: true).With("source", "none").With("project", "someaddon"));
         Expect("new entry: nothing is proposed from a claim or a suggestion with no source yet", fromClaim.Count == 0 && fromNone.Count == 0);
