@@ -78,20 +78,6 @@ Every change is checked by the validator on its pull request. Versions players r
 
 The catalog and the app are free and open source, developed by AI agents (Claude Code) under the maintainer's direction.
 
-## For the maintainer
-- **The catalog's GitHub App:** `main` takes changes only by pull request, except from the app that the check workflow
-  (`check.yml`) pushes the rebuilt catalog with. The app is installed on this repository only, with Contents (read and
-  write) and no other permission, Workflows included, so it can't change a workflow. Each run mints a token that lasts an
-  hour (`actions/create-github-app-token`), from the app's ID (the `CATALOG_APP_ID` variable) and its private key (the
-  `CATALOG_APP_KEY` secret). To replace the key, generate a new private key in the app's settings, put it in
-  `CATALOG_APP_KEY`, delete the old key there, and delete the downloaded file.
-
-- **Automatic decisions:** the thresholds are the `CATALOG_RULES` repository secret, one line of JSON (its shape is in
-  `Rules` in `scripts/reports.cs`); keep your own copy, since a secret can't be read back. Without it the reports workflow
-  proposes nothing and fails. It merges what they decide only while the `AUTO_MERGE` repository variable is `on`. An anomaly opens an issue labelled `auto-merge-paused`, and nothing merges automatically until it's
-  closed. Its confirmation pull request (`reports/confirm`, labelled `needs-maintainer` when something needs you) holds
-  everything else; merging it confirms what's in it. Each Monday an issue sums up the week's automatic decisions.
-
 ## Licence
 - **The catalog's data** (`catalog.json`) is licensed under [CC BY-SA 4.0](LICENSE-DATA). Anyone, including other add-on managers, may use and adapt it. Credit this catalog, and share adapted versions under the same licence.
 - **Everything else** (the schema, `scripts/` and the workflows) is licensed under the [GNU GPL, version 3 or later](LICENSE).
