@@ -29,25 +29,38 @@ keeps them until the catalog collects them. The relay never writes to GitHub.
 ### Privacy
 - **What's sent:** for a version report, the add-on's catalog ID, the source (CurseForge or Wago), the game edition, the version
   from the add-on's `.toc` file and the SHA-256 of the downloaded zip, and optionally more of that `.toc`: its title, author,
-  interface numbers, notes, category, languages, optional add-ons and the GitHub repo it links to. For a suggestion, the source
-  (CurseForge, Wago or GitHub) and project ID, the edition, the
-  add-on's name and folder names, and its `.toc` title, version, interface numbers, author, notes and the CurseForge and Wago
-  IDs it declares. The app asks before sending anything
+  interface numbers, notes, category, languages, optional add-ons, the GitHub repo it links to and the CurseForge and Wago IDs
+  its author declared. For a suggestion, the source (CurseForge, Wago or GitHub) and project ID, the edition, the
+  add-on's name and folder names, and its `.toc` title, version, interface numbers, author, notes, GitHub repo and the
+  CurseForge and Wago IDs it declares. All of it is about the add-on, never the player. The app asks before sending anything
   and shows exactly what it will send.
 - **Never sent or kept:** files (the zip never leaves the player's PC), file paths, account names, machine details or anything else
   about the player.
 - **Addresses:** the sender's IP address is never stored. The relay uses it in two ways only:
   - hashed, as the keys of Cloudflare's in-memory rate limiters (one for the address, a looser one for its network), never
-    written down;
+    written down. A third, far looser limiter is keyed the same way by a hash of the internet provider's number;
   - to count how many different networks sent the same message. With that message only, the relay keeps a one-way value made
-    from the network part of the address (the first three numbers of an IPv4 address, the first half of an IPv6 one), the
-    message and a secret key only the relay holds. It can't be turned back into an address or matched with anything else, it's
-    different for every message, so one person's messages can't be linked, and it's deleted with the message. The catalog gets
-    only the number of networks, never the values. At most 50 are kept per message.
+    from the network part of the address (the first three numbers of an IPv4 address, the first three groups of an IPv6 one,
+    a /48), the message and a secret key only the relay holds. It can't be turned back into an address or matched with
+    anything else, it's different for every message, so one person's messages can't be linked, and it's deleted with the
+    message. The catalog gets only the number of networks, never the values. At most 50 are kept per message;
+  - to count, the same way, which networks sent each distinct set of details for a message (a report's `.toc` details, or a
+    suggestion's name, folders and `.toc` details together), so details count only for the players who sent exactly them.
+    Each set gets values of its own, made with that set as part of the message, so they can't be matched with the message's
+    values either. A further value per message records that a network has sent details for it, so one network can't start
+    more than one set. All of them follow the same limits and are deleted with the message, and a message keeps at most 20
+    sets: past that it's still counted, but new details aren't kept.
 - **Internet provider:** Cloudflare tells the relay which provider's network a message came through (its autonomous system
   number, shared by all of that provider's customers). The relay keeps, in the same way and with the same limits, a one-way
   value made from that number, the message and the secret key, so it can count how many different providers sent the same
   message. The number itself isn't kept, and the catalog gets only the count.
+- **Daily shares:** so that one sender can't use up a daily limit for everyone, each network and each provider has a small
+  share of each day's new suggestions and of each add-on's new versions. The relay keeps, for the day only, a count under a one-way value made the same way from the network (or
+  provider), the UTC day and what's counted. It isn't linked to any message, can't be matched with another day or another
+  count, and is deleted in the next daily clean-up. The catalog gets none of it.
+- **Outcome counts:** for each request the relay writes one count to Cloudflare's Analytics Engine holding only which endpoint
+  it was ("other" for an address it doesn't serve) and what became of it (accepted, rejected, slow-down, daily cap, paused or
+  error). No address, provider, add-on, version, body or header goes in it.
 
   Request logging and tracing are off.
 - **Limits:** past 20 new versions or checksums for one add-on in a day, or 200 new suggestions in a day, the relay refuses
@@ -81,7 +94,7 @@ what was decided automatically.
 **Linking to GitHub.** When an add-on listed by hand has a `.toc` that names its GitHub repo, the catalog looks at the repo
 itself (never at CurseForge or Wago) and links the entry to it only on proof that someone else couldn't fake: the repo's own
 `.toc` names the add-on's CurseForge project or Wago ID, and either the catalog's own records already name the repo or its
-owner, or many players' copies of a version they confirmed name it, all alike, and the repo was there before that version and
+owner, or many players' copies of two versions they confirmed name it, all alike, and the repo was there before them and
 isn't a fork or new. A copy of the add-on's file in a repo isn't proof, since anyone could upload one. Then the add-on's versions and details come from its GitHub releases,
 and add-on managers can install it from there; its CurseForge and Wago links stay. Anything short of
 that goes to the maintainer. A link is withdrawn automatically when the repo is archived, moves to another owner (or its name is taken by another repo)

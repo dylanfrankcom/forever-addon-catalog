@@ -5,7 +5,8 @@
 // order the workflows do, in a throwaway folder:
 //   1. generate.cs builds a catalog from a made-up hand-listed add-on (an override with a CurseForge source and the
 //      Forever edition) and nothing else;
-//   2. reports.cs collect reads a recorded relay answer (--answer) with one report for it, and keeps it in the store;
+//   2. reports.cs collect reads a recorded relay answer (--answer) with one report for it, and keeps it in the store; one
+//      extra network sent another .toc with it (naming a repo, another language), which adds nothing;
 //   3. reports.cs propose proposes the version in confirmed.json, the .toc details' additions to the override, and the
 //      pull request's text, each with the rules' verdict;
 //   4. reports.cs decide, with a recorded review answer and automatic merging on, merges both; propose --only writes
@@ -54,13 +55,17 @@ try
     var sha = new string('c', 64);
     Write("answer.json", JsonNode.Parse($$$"""
         {"asOf":"2026-11-28T10:00:00.000Z","reports":[
-          {"id":1,"addon":"madeup-addon","source":"curseforge","edition":"forever","version":"1.2.3","sha256":"{{{sha}}}","count":4,"networks":3,"providers":2,
-           "firstSeen":"2026-11-27T08:00:00Z","lastSeen":"2026-11-28T09:00:00Z",
-           "toc":{"author":"Made-up Author, Second Person","interface":["{{{retail}}}","{{{forever}}}"],"localizations":["enUS","deDE"],"optionalDeps":["NotInCatalog"]}}],
+          {"id":1,"addon":"madeup-addon","source":"curseforge","edition":"forever","version":"1.2.3","sha256":"{{{sha}}}","count":11,"networks":10,"providers":3,
+           "firstSeen":"2026-11-27T08:00:00Z","lastSeen":"2026-11-28T09:00:00Z","tocs":[
+            {"toc":{"author":"Made-up Author, Second Person","interface":["{{{retail}}}","{{{forever}}}"],"localizations":["enUS","deDE"],"optionalDeps":["NotInCatalog"]},
+             "count":10,"networks":9,"providers":2,"firstSeen":"2026-11-27T08:00:00Z","lastSeen":"2026-11-28T09:00:00Z"},
+            {"toc":{"author":"Made-up Author","interface":["{{{forever}}}"],"localizations":["enUS","frFR"],"github":"someone/madeup-addon"},
+             "count":1,"networks":1,"providers":1,"firstSeen":"2026-11-28T08:00:00Z","lastSeen":"2026-11-28T08:00:00Z"}]}],
          "suggestions":[
           {"id":2,"source":"curseforge","project":"999999902","edition":"forever","name":"Made-up New","folders":["MadeUpNew"],"count":1,"networks":1,"providers":1,
-           "firstSeen":"2026-11-27T08:00:00Z","lastSeen":"2026-11-28T09:00:00Z",
-           "toc":{"title":"Made-up New","author":"New Author","notes":"A suggested add-on that exists only in this test.","interface":["{{{forever}}}"],"wago":"madeupnew"}}]}
+           "firstSeen":"2026-11-27T08:00:00Z","lastSeen":"2026-11-28T09:00:00Z","details":[
+            {"name":"Made-up New","folders":["MadeUpNew"],"count":1,"networks":1,"providers":1,"firstSeen":"2026-11-27T08:00:00Z","lastSeen":"2026-11-28T09:00:00Z",
+             "toc":{"title":"Made-up New","author":"New Author","notes":"A suggested add-on that exists only in this test.","interface":["{{{forever}}}"],"wago":"madeupnew"}}]}]}
         """)!);
 
     string[] generate = ["--catalog", P("catalog.json"), "--candidates", P("candidates.json"), "--checks", P("checks.json"), "--overrides", P("overrides"),
@@ -74,8 +79,9 @@ try
     // 2. One report collected from the recorded answer.
     Run("reports.cs", ["collect", "--catalog", P("catalog.json"), "--store", P("relay.json"), "--collected", P("collected.json"), "--answer", P("answer.json")]);
     var store = JsonNode.Parse(File.ReadAllText(P("relay.json")));
-    Expect("collect: the report is kept with its networks and providers", store?["reports"]?.AsObject().Count == 1
-        && store["reports"]!.AsObject().First().Value?["networks"]?.GetValue<long>() == 3 && store["reports"]!.AsObject().First().Value?["providers"]?.GetValue<long>() == 2);
+    Expect("collect: the report is kept with its networks and providers, and each .toc with its own", store?["reports"]?.AsObject().Count == 1
+        && store["reports"]!.AsObject().First().Value?["networks"]?.GetValue<long>() == 10 && store["reports"]!.AsObject().First().Value?["providers"]?.GetValue<long>() == 3
+        && store["reports"]!.AsObject().First().Value?["variants"]?.AsArray().Count == 2);
     Expect("collect: its ID is marked collected", JsonNode.Parse(File.ReadAllText(P("collected.json")))?["reports"]?.AsArray().Count == 1);
 
     // 3. Proposed.
@@ -89,19 +95,21 @@ try
     var confirmed = JsonNode.Parse(File.ReadAllText(P("confirmed.json")));
     var proposed = confirmed?["addons"]?["madeup-addon"]?["curseforge"]?["forever"];
     Expect("propose: the reported version and hash go into confirmed.json", proposed?["version"]?.GetValue<string>() == "1.2.3"
-        && proposed["sha256"]?.GetValue<string>() == sha && proposed["reports"]?.GetValue<long>() == 4);
+        && proposed["sha256"]?.GetValue<string>() == sha && proposed["reports"]?.GetValue<long>() == 11);
     Expect("propose: nothing reported as not proposed", !output.Contains("not proposed", StringComparison.Ordinal));
     var body = File.ReadAllText(P("body.md"));
     Expect("propose: the pull request's text names it with its progress, never the counts", body.Contains("Made-up Add-on", StringComparison.Ordinal)
-        && body.Contains("`1.2.3`", StringComparison.Ordinal) && body.Contains("| 100% |", StringComparison.Ordinal) && !body.Contains("4 reports", StringComparison.Ordinal));
+        && body.Contains("`1.2.3`", StringComparison.Ordinal) && body.Contains("| 100% |", StringComparison.Ordinal) && !body.Contains("11 reports", StringComparison.Ordinal));
     var facts = JsonNode.Parse(File.ReadAllText(P("facts.json")));
     Expect("propose: the rules merge the version and send the .toc details to review", facts?["proposals"]?[0]?["verdict"]?.GetValue<string>() == "merge"
-        && facts["updates"]?.AsArray().All(u => u?["verdict"]?.GetValue<string>() == "review") == true);
+        && facts["updates"]?.AsArray().All(u => u?["verdict"]?.GetValue<string>() == "review" && u["players"]?.GetValue<long>() == 9) == true);
 
     var updated = JsonNode.Parse(File.ReadAllText(P("overrides/madeup-addon.json")));
     Expect("propose: the .toc details add retail and the languages to the override, keeping what was there",
         updated?["editions"]?["retail"]?["interface"]?.GetValue<string>() == retail && updated["editions"]?["forever"] is not null
         && updated["languages"]?.AsArray().Count == 2 && updated["summary"]?.GetValue<string>() == "An add-on that exists only in this test.");
+    Expect("propose: the .toc one extra network sent adds nothing", !updated!.ToJsonString().Contains("frFR", StringComparison.Ordinal)
+        && !updated.ToJsonString().Contains("someone/", StringComparison.Ordinal) && !body.Contains("someone/madeup-addon", StringComparison.Ordinal));
     Expect("propose: what an entry can't hold is named in the text", body.Contains("Second Person", StringComparison.Ordinal)
         && body.Contains("NotInCatalog", StringComparison.Ordinal));
 
