@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "lifeline",
+  "repo": "TheForge-wow/Lifeline",
+  "about": "# Lifeline\n\nClean, lightweight party & raid frames built for WoW Forever, with click-casting, buff reminders and profiles.\n\n- **Download:** [CurseForge](https://www.curseforge.com/wow/addons/lifeline-cell-2)\n- **Website & live demo:** https://theforge-wow.github.io/lifeline/\n- **Bugs, feedback & test builds:** [The Forge Discord](https://discord.gg/yskDeZjQj7) (run `/ll debug` in game and paste the report)\n\n## Features\n- Party (2–5) and raid (6–40) frames, with separate 10, 20 and 40-player layouts and a movable tank group\n- Incoming heals, absorb shields and overheal on class-colored, dark or single-color bars\n- Dispel highlights for only the debuffs your class can remove, with colorblind-friendly colors\n- Buff and debuff indicators, CC'D, ICE BLOCK and DRINKING banners\n- Click-casting on any mouse button with Shift, Ctrl or Alt, and Clique support\n- Shareable profiles\n\n![Lifeline status effects in a raid](https://theforge-wow.github.io/assets/img/lifeline/06_status_effects.webp)\n\n## Commands\n| Command | What it does |\n|---|---|\n| `/ll` | Open or close settings |\n| `/ll unlock` / `/ll lock` | Unlock or lock frames for moving |\n| `/ll test` | Toggle the preview layout |\n| `/ll showcase` | Preview with every indicator on |\n| `/ll debug` | Open a copyable bug report |\n\n## License\n\nGPLv3",
+  "releases": [
+    {
+      "tag": "1.2.5",
+      "published": "2026-11-23",
+      "notes": "## v1.2.5 - Scroll wheel with Shift, Ctrl and Alt\n\n### Fixes\n- Shift, Ctrl and Alt now work with the scroll wheel (and mouse buttons 6 and up). The game wasn't passing the held modifier along with the wheel, so a binding like Shift + Scroll Up did nothing\n- Changing a scroll wheel binding now works right away, no /reload needed. Before, the wheel kept your previous bindings until you reloaded\n- Spell bindings that use Shift, Ctrl or Alt on a click now cast through a small /cast macro, the same way targeting does\n\n/ll debug now also logs scroll-wheel use in the \"last clicks\" list."
+    },
+    {
+      "tag": "1.2.4",
+      "published": "2026-11-20",
+      "notes": "## v1.2.4 - CC'D banner, crowd control in the middle & debuff filters that work in combat\n\n### CC'D banner\n- STUNNED and SILENCED are replaced by one orange CC'D banner. WoW Forever doesn't let addons match enemy debuffs by spell ID, so the old stun and silence lists never fired in a real fight\n- CC'D uses the game's own crowd-control check instead, the same kind of check that colors dispellable debuffs: stuns, fears, polymorphs and the like show in combat with nothing to set up\n- The \"Also count as silenced / stunned\" lists are gone, since the game ignored them. If you had both banners turned off, CC'D starts off too\n\n### Crowd control big in the middle\n- New \"Show crowd control big in the middle\" option (Auras > Debuff Filters, on by default): the stun, fear or polymorph itself shows as a bigger icon in the middle of the frame, so you can see which one it is. It stays out of the small debuff row so it doesn't show twice, and works in combat\n- The big middle icon (boss debuffs, crowd control) now shows even with \"Show debuffs\" turned off. That setting only controls the small debuff row\n\n### Debuff Filters reworked\n- Everything on Auras > Debuff Filters now uses the game's own checks, so it all works in combat\n- New \"Hide minor debuffs\" option (off by default): the debuff row uses the game's raid filter, which hides clutter like Recently Bandaged. It also hides Weakened Soul, so priests may want to leave it off. Mob debuffs still show\n- \"Never show these\", \"Show these big in the middle\" and \"Don't highlight these\" are gone. WoW Forever ignores spell IDs for debuffs, so those lists never worked in a real fight. Boss debuffs and crowd control still show big in the middle\n\n### Fixes\n- Fixed an \"AddOn 'Lifeline' tried to call the protected function\" error when someone joined the group (or a raid grew) during combat. New frames now set up their mouse clicks the secure way, so they work right away\n- The Dispels tab no longer points to the removed \"skip specific debuffs\" option\n\n/ll debug now also lists the debuffs on you (with spell IDs when the game shows them) and the last few that landed on you."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-23",
+    "releaseDates": [
+      "2026-11-23",
+      "2026-11-20"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Lifeline"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "LibSharedMedia-3.0"
+    ],
+    "savedVariables": [
+      "LifelineDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "LifelineCharDB"
+    ]
+  }
+}

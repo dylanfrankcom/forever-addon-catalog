@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "provisioner",
+  "repo": "John-Dickson/Provisioner",
+  "about": "# Provisioner\n\nA World of Warcraft addon that adds a **Provisions** tab to the auction house. It lists the\nfood, drink, potions, elixirs, flasks and scrolls you can use, sorted or grouped by the stat\nthey give, and buys them for you.\n\nWritten for the WoW Forever client (interface 16001).\n\n## Features\n\n- **Provisions tab**: one scan finds every consumable on the auction house. Filter it by\n  type, stat, role (Melee, Ranged, Spell damage, Healer, Tank), Usable now, Well Fed only\n  and a price cap. Mana and rage items show for classes that use them, whatever the role.\n- **Best value**: for each stat, keeps the biggest bonus within your price cap. It keeps one\n  item of each kind (food, elixir, flask, scroll, potion), because their buffs stack.\n- **Favourites**: star items to pin them to the top of their section, or show only your\n  favourites.\n- **Keep in stock**: set how many of an item to hold, as a default or per item.\n  **Restock** then buys favourites up to that amount, one item at a time, showing the price\n  before you buy.\n- **Missing buffs bar**: a set of buttons, usable anywhere, for the buff items in your bags\n  whose buff isn't active. Its order follows your role, which is set from your talents.\n\n## Installation\n\n1. Download `Provisioner-<version>.zip` from the\n   [latest release](https://github.com/John-Dickson/Provisioner/releases/latest).\n2. Unzip it into `World of Warcraft/_forever_/Interface/AddOns/`, so you get\n   `AddOns/Provisioner/Provisioner.toc`.\n3. Restart the game or type `/reload`.\n\nDon't use GitHub's green **Code → Download ZIP** button: it names the folder\n`Provisioner-main`, and the game won't load it under that name.\n\n## Commands\n\n| Command | What it does |\n| --- | --- |\n| `/prov bar` | Show or hide the Missing buffs bar |\n| `/prov why <item>` | Say why an item is or isn't on the bar |\n| `/prov autoscan` | Turn scanning when the tab opens on or off |\n| `/prov reread` | Read every item's effects again |\n| `/prov unhide` | Show every item you hid on this character |\n| `/prov keep <number>` | How many of an item to hold; buying fills up to it (0 = off) |\n\n## Libraries\n\n- [LibStub](https://www.wowace.com/projects/libstub) (public domain)\n- LibAHTab by plusmouse (MIT, see `Libs/LibAHTab/LICENSE`)\n\n## License\n\nMIT. See [LICENSE](https://github.com/John-Dickson/Provisioner/blob/main/LICENSE).",
+  "releases": [
+    {
+      "tag": "v0.1.0",
+      "name": "Provisioner 0.1.0",
+      "published": "2026-11-28",
+      "notes": "First release for the WoW Forever client (interface 16001).\n\nUnzip into `World of Warcraft/_forever_/Interface/AddOns/` so you get `AddOns/Provisioner/Provisioner.toc`, then restart the game or `/reload`."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-28",
+    "releaseDates": [
+      "2026-11-28"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Provisioner"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "ProvisionerDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "ProvisionerCharDB"
+    ]
+  }
+}
