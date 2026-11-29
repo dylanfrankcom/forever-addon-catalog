@@ -387,7 +387,7 @@ try
             File.WriteAllText(confirmedPath, Json.Write(confirmed));
             File.WriteAllText(storePath, Json.Write(store.ToJson()));
             File.WriteAllText(bodyPath, Proposer.Body(proposals, store, updates, notes, verdicts, rules, links, unlisted) + NewEntries.Body(entries, entryNotes));
-            File.WriteAllText(factsPath, Json.Write(Proposer.Facts(proposals, updates, notes, verdicts, links)));
+            File.WriteAllText(factsPath, Json.Write(Proposer.Facts(proposals, updates, notes, verdicts, links, unlisted)));
             Console.WriteLine($"{proposals.Count} versions to confirm; {updates.Count} updates to {changed.Count} hand-listed entries; {links.Count} GitHub links; {store.Suggestions.Count} suggestions waiting; dropped {pruned} old or settled messages.");
             foreach (var line in Proposer.Unlisted(catalog, store))
             {
@@ -1233,8 +1233,11 @@ static class Proposer
 
     /// <summary>Only checked fields: IDs and names from the catalog, versions and hashes that passed their patterns, counts and dates.</summary>
     public static JsonObject Facts(List<Proposal> proposals, List<TocUpdates.Update>? updates = null, List<TocUpdates.Note>? notes = null,
-        IReadOnlyDictionary<string, Decide.Verdict>? verdicts = null, List<Links.Item>? links = null) => new()
+        IReadOnlyDictionary<string, Decide.Verdict>? verdicts = null, List<Links.Item>? links = null, List<string>? unlisted = null) => new()
     {
+        // Add-ons the catalog no longer lists, whose confirmed versions the pull request removes: without them, a run that
+        // only removes those reads as having nothing in it.
+        ["noLongerListed"] = new JsonArray((unlisted ?? []).Select(id => (JsonNode)JsonValue.Create(id)!).ToArray()),
         ["links"] = new JsonArray((links ?? []).Select(l => (JsonNode)new JsonObject
         {
             ["key"] = Links.Key(l.Id), ["id"] = l.Id, ["name"] = l.Name, ["repo"] = l.Repo, ["repoId"] = l.RepoId, ["action"] = l.Action, ["verdict"] = l.Verdict, ["why"] = l.Why,
@@ -3585,6 +3588,8 @@ static class Tests
             && leftover["addons"]!.AsObject().Count == 1 && leftover["addons"]![(string)catalog["addons"]![0]!["id"]!] is not null);
         Expect("unlisted: named in the maintainer's pull request", Proposer.Body([], store, unlisted: gone).Contains("### No longer listed", StringComparison.Ordinal)
             && Proposer.Body([], store, unlisted: gone).Contains("`gone`", StringComparison.Ordinal) && !Proposer.Body([], store).Contains("No longer listed", StringComparison.Ordinal));
+        Expect("unlisted: in the facts the summary is written from, so a pull request that only removes them doesn't read as empty",
+            Proposer.Facts([], unlisted: gone)["noLongerListed"]!.ToJsonString() == """["gone","zz-also-gone"]""" && Proposer.Facts([])["noLongerListed"]!.AsArray().Count == 0);
         Expect("unlisted: nothing to drop leaves the file alone", Proposer.DropUnlisted(catalog, leftover).Count == 0 && Proposer.DropUnlisted(catalog, Obj("{}")).Count == 0);
 
         // Deciding: the rules, Claude's answers, the switch, the pause, the cap, and the guard.
