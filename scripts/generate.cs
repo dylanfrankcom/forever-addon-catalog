@@ -228,7 +228,7 @@ static class SiteLinks
     public static readonly HashSet<string> Keys = Sites.Select(s => s.Key).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>The sources that name a site page: their type and the field with the page's ID.</summary>
-    static readonly (string Key, string Type, string Field)[] SourceSites = [("curseforge", "curseforge", "projectId"), ("wago", "wago", "slug")];
+    static readonly (string Key, string Type, string Field)[] SourceSites = [("curseforge", "curseforge", "projectId"), ("wago", "wago", "id")];
 
     /// <summary>
     /// Links an entry to the CurseForge and Wago pages its override's sources name ("from": "source"), in place of a
@@ -719,8 +719,8 @@ static class Generator
             signals.Add(("its .toc names the entry's CurseForge project", false));
         }
         if (Str(l.Row["toc"]?["wago"])?.Trim() is { Length: > 0 } wago
-            && (sources.Any(s => Str(s["type"]) == "wago" && string.Equals(Str(s["slug"]), wago, StringComparison.OrdinalIgnoreCase))
-                || string.Equals(Str(entry["links"]?["wago"])?.TrimEnd('/').Split('/')[^1], wago, StringComparison.OrdinalIgnoreCase)))
+            && (sources.Any(s => Str(s["type"]) == "wago" && string.Equals(Str(s["id"]), wago, StringComparison.Ordinal))
+                || string.Equals(Str(entry["links"]?["wago"])?.TrimEnd('/').Split('/')[^1], wago, StringComparison.Ordinal)))
         {
             signals.Add(("its .toc names the entry's Wago project", false));
         }
@@ -2393,9 +2393,9 @@ static class SelfTest
         var reported = Site("reported", "5", null, null);
         Generator.Apply(reported, Obj("""{"links":{"curseforge":null}}"""));
         Check("site links: an override removes a wrong one", reported["links"]!["curseforge"] is null && reported["from"]!["curseforge"] is null);
-        var handSites = Obj("""{"id":"hand","sources":[{"type":"curseforge","projectId":4242},{"type":"wago","slug":"HandWago1"}],"from":{"entry":"override"}}""");
+        var handSites = Obj("""{"id":"hand","sources":[{"type":"curseforge","projectId":4242},{"type":"wago","id":"HandWago1"}],"from":{"entry":"override"}}""");
         var claimer = Site("claimer", "4242", "HandWago1", null);
-        var handNotices = SiteLinks.Settle([handSites, claimer], new Dictionary<string, JsonObject> { ["hand"] = Obj("""{"sources":[{"type":"curseforge","projectId":4242},{"type":"wago","slug":"HandWago1"}]}""") });
+        var handNotices = SiteLinks.Settle([handSites, claimer], new Dictionary<string, JsonObject> { ["hand"] = Obj("""{"sources":[{"type":"curseforge","projectId":4242},{"type":"wago","id":"HandWago1"}]}""") });
         Check("site links: from the sources, and a source's page is a claim a .toc can't share", Str(handSites["links"]!["curseforge"]) == "https://www.curseforge.com/projects/4242"
             && Str(handSites["links"]!["wago"]) == "https://addons.wago.io/addons/HandWago1" && Str(handSites["from"]!["curseforge"]) == "source"
             && claimer["links"]!["curseforge"] is null && claimer["links"]!["wago"] is null && handNotices.Count == 2);
@@ -2425,7 +2425,7 @@ static class SelfTest
             && Generator.IconPath("Interface\\AddOns\\Foo\\..\\x", ["Foo"]) is null);
 
         // A repo dropped as a re-upload of a hand-listed entry: what ties it to the entry, each signal alone.
-        var handListed = Obj("""{"author":"pm","sources":[{"type":"wago","slug":"abc123"},{"type":"curseforge","projectId":77}],"links":{"homepage":"https://github.com/pm/Thing/"}}""");
+        var handListed = Obj("""{"author":"pm","sources":[{"type":"wago","id":"abc123"},{"type":"curseforge","projectId":77}],"links":{"homepage":"https://github.com/pm/Thing/"}}""");
         var onRecord = Obj("""{"pm":{"name":"PM","profiles":["https://github.com/pm/"]}}""");
         Listing At(string repo, int? cf = null, string? wago = null)
         {
@@ -2438,7 +2438,8 @@ static class SelfTest
         }
         string[] Signals(Listing l, JsonObject authors) => [.. Generator.OfficialSignals(handListed, l, authors).Select(s => s.Text)];
         Check("official source: its .toc names the CurseForge project", Signals(At("z/Other", cf: 77), new JsonObject()).SequenceEqual(["its .toc names the entry's CurseForge project"]));
-        Check("official source: its .toc names the Wago project", Signals(At("z/Other", wago: "ABC123"), new JsonObject()).SequenceEqual(["its .toc names the entry's Wago project"]));
+        Check("official source: its .toc names the Wago project", Signals(At("z/Other", wago: "abc123"), new JsonObject()).SequenceEqual(["its .toc names the entry's Wago project"])
+            && Signals(At("z/Other", wago: "ABC123"), new JsonObject()).Length == 0);
         Check("official source: its owner is on the author's record", Signals(At("pm/Elsewhere"), onRecord).SequenceEqual(["its owner is on the author's record"]));
         Check("official source: the entry's own links point to it", Signals(At("pm/Thing"), new JsonObject()).SequenceEqual(["the entry's own links point to it"])
             && Signals(At("pm/Thingy"), new JsonObject()).Length == 0);
@@ -2584,7 +2585,7 @@ static class SelfTest
         Check("link: while the linked repo's release doesn't pass, the hand-written entry stays", byId.TryGetValue("linkdown", out var linkDown)
             && linkDown["editions"]?["forever"] is not null && linkDown["sources"]!.AsArray().All(s => Str(s!["type"]) != "github"));
         var linkedEntry = Obj("""{"id":"l","sources":[{"type":"github","repo":"o/l"},{"type":"curseforge","projectId":5}]}""");
-        Generator.Apply(linkedEntry, Obj("""{"repo":"o/l","sources":[{"type":"curseforge","projectId":5},{"type":"wago","slug":"l"}],"editions":{"forever":{"interface":"16001"}}}"""));
+        Generator.Apply(linkedEntry, Obj("""{"repo":"o/l","sources":[{"type":"curseforge","projectId":5},{"type":"wago","id":"wagoL1"}],"editions":{"forever":{"interface":"16001"}}}"""));
         Check("link: the release's GitHub source stays beside the override's, and its editions aren't taken", linkedEntry["sources"]!.AsArray().Select(s => Str(s!["type"])).SequenceEqual(["github", "curseforge", "wago"])
             && linkedEntry["editions"] is null);
         Check("override editions: listed with upToDate, the catalog's editions only, the rest reported", byId["cfonly"]["editions"]!.AsObject().Select(e => e.Key).SequenceEqual(["forever"])

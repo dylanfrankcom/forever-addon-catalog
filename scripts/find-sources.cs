@@ -121,7 +121,7 @@ record Target(
     string? TocPath,
     IReadOnlyList<string> GitHubRepos,
     IReadOnlyList<long> CurseForgeIds,
-    IReadOnlyList<string> WagoSlugs,
+    IReadOnlyList<string> WagoIds,
     string? RepositoryRepo)
 {
     public string Label => Id is null ? $"suggested add-on {MainFolder}" : $"{Id} ({Name})";
@@ -143,7 +143,7 @@ record Target(
             tocPath,
             Of("github", "repo"),
             Of("curseforge", "projectId").Select(long.Parse).ToArray(),
-            Of("wago", "slug"),
+            Of("wago", "id"),
             Rules.RepoFromUrl(entry["repository"]?.GetValue<string>()));
     }
 }
@@ -300,9 +300,9 @@ static class Rules
         }
         if (fields.TryGetValue("X-Wago-ID", out var wago) && wago.Length > 0)
         {
-            notes.Add(target.WagoSlugs.Count == 0
-                ? $"Declares Wago project {Md.Code(wago)}; the entry has no Wago source."
-                : $"Declares Wago project {Md.Code(wago)} (the entry lists the slug {Md.Code(target.WagoSlugs[0])}: check they're the same add-on).");
+            notes.Add(target.WagoIds.Count == 0 ? $"Declares Wago project {Md.Code(wago)}; the entry has no Wago source."
+                : target.WagoIds.Contains(wago, StringComparer.Ordinal) ? $"Wago project {Md.Code(wago)} matches the entry."
+                : $"Declares Wago project {Md.Code(wago)}, which the entry doesn't list (it lists {Md.Code(target.WagoIds[0])}).");
         }
         if (fields.TryGetValue("X-WoWI-ID", out var wowi) && wowi.Length > 0)
         {
@@ -376,7 +376,7 @@ static class Report
         var listed = new List<string>();
         listed.AddRange(target.GitHubRepos.Select(r => $"GitHub {Md.Code(r)}"));
         listed.AddRange(target.CurseForgeIds.Select(c => $"CurseForge {c}"));
-        listed.AddRange(target.WagoSlugs.Select(w => $"Wago {Md.Code(w)}"));
+        listed.AddRange(target.WagoIds.Select(w => $"Wago {Md.Code(w)}"));
         if (listed.Count > 0)
         {
             md.AppendLine($"Listed: {string.Join(", ", listed)}.").AppendLine();
@@ -770,7 +770,9 @@ static class SelfTest
         var notes = Rules.DeclaredNotes(Entry("Foo", curseforge: [7]), declared);
         Check("declared: unlisted CurseForge", notes.Count == 3 && notes[0].Contains("doesn't list") && notes[1].Contains("no Wago source") && notes[2].Contains("WoWInterface"));
         Check("declared: matching CurseForge", Rules.DeclaredNotes(Entry("Foo", curseforge: [5], wago: ["foo"]), declared)[0].Contains("matches")
-            && Rules.DeclaredNotes(Entry("Foo", curseforge: [5], wago: ["foo"]), declared)[1].Contains("check they're the same"));
+            && Rules.DeclaredNotes(Entry("Foo", curseforge: [5], wago: ["foo"]), declared)[1].Contains("doesn't list"));
+        Check("declared: Wago IDs compared exactly", Rules.DeclaredNotes(Entry("Foo", wago: ["qv634BKb"]), new Dictionary<string, string> { ["X-Wago-ID"] = "qv634BKb" })[0].Contains("matches")
+            && Rules.DeclaredNotes(Entry("Foo", wago: ["qv634BKb"]), new Dictionary<string, string> { ["X-Wago-ID"] = "QV634BKB" })[0].Contains("doesn't list"));
         Check("declared: none", Rules.DeclaredNotes(Entry("Foo"), new Dictionary<string, string> { ["X-Curse-Project-ID"] = "abc" }).Count == 0);
 
         Check("md: code span", Md.Code("a`b](http://x)\n") == "`a'b](http://x)`" && Md.Code("") == "`(empty)`" && Md.Code(new string('x', 150)).Length == 103);

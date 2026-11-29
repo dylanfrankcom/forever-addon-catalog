@@ -442,11 +442,9 @@ static partial class Check
     public static partial Regex Sha256();
     [GeneratedRegex("^[1-9][0-9]{0,9}$")]
     public static partial Regex CurseForgeProject();
-    [GeneratedRegex("^[A-Za-z0-9_-]{1,64}$")]
-    public static partial Regex WagoProject();
-    /// <summary>A Wago Project ID a player claims (from the download's address, or typed).</summary>
+    /// <summary>A Wago Project ID, declared (X-Wago-ID) or claimed: 6 to 12 letters and digits, compared exactly.</summary>
     [GeneratedRegex("^[A-Za-z0-9]{6,12}$")]
-    public static partial Regex WagoClaim();
+    public static partial Regex WagoProject();
     /// <summary>A CurseForge page's name a player claims (its slug).</summary>
     [GeneratedRegex("^[a-z0-9][a-z0-9_-]{0,63}$")]
     public static partial Regex CurseForgeSlug();
@@ -516,7 +514,7 @@ static partial class Check
         }
     }
 
-    /// <summary>An entry's CurseForge and Wago sources: type to project (the project ID, or the slug).</summary>
+    /// <summary>An entry's CurseForge and Wago sources: type to project (the CurseForge project ID, or the Wago Project ID).</summary>
     public static Dictionary<string, string> SiteSources(JsonObject entry)
     {
         var sources = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -525,7 +523,7 @@ static partial class Check
             switch (Json.Str(source["type"]))
             {
                 case "curseforge" when source["projectId"] is JsonValue p: sources.TryAdd("curseforge", p.ToString()); break;
-                case "wago" when Json.Str(source["slug"]) is { } slug: sources.TryAdd("wago", slug); break;
+                case "wago" when Json.Str(source["id"]) is { } id: sources.TryAdd("wago", id); break;
             }
         }
         return sources;
@@ -744,7 +742,6 @@ static partial class Check
         {
             "curseforge" when saysClaimed => project is not null && (project.Length == 0 || CurseForgeSlug().IsMatch(project)),
             "curseforge" => project is not null && CurseForgeProject().IsMatch(project),
-            "wago" when saysClaimed => project is not null && WagoClaim().IsMatch(project),
             "wago" => project is not null && WagoProject().IsMatch(project),
             "github" => project is not null && GithubRepo().IsMatch(project) && !project.EndsWith('.'),
             "none" => project is not null && project.Length <= 100 && Folder().IsMatch(project) && project == project.ToLowerInvariant(),
@@ -799,7 +796,7 @@ static partial class Check
             }
             if (saysClaimed || details.All(d => d?["claimed"] is not null))
             {
-                if (!(source == "wago" ? WagoClaim() : CurseForgeSlug()).IsMatch(project!) && !(source == "curseforge" && project!.Length == 0))
+                if (!(source == "wago" ? WagoProject() : CurseForgeSlug()).IsMatch(project!) && !(source == "curseforge" && project!.Length == 0))
                 {
                     return (null, $"{source} {project}: a claim with a bad project");
                 }
@@ -941,7 +938,9 @@ sealed class Store
     {
         var cutoff = new DateTimeOffset(today.AddDays(-MaxDays).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
         var entries = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>().ToDictionary(a => Json.Str(a["id"])!, StringComparer.Ordinal);
-        var listedProjects = entries.Values.SelectMany(e => Check.SiteSources(e)).Select(p => $"{p.Key}:{p.Value}".ToLowerInvariant())
+        // Wago Project IDs are compared exactly; the rest (numbers, GitHub repos) ignoring case.
+        static string Key(string? source, string? project) => source == "wago" ? $"wago:{project}" : $"{source}:{project}".ToLowerInvariant();
+        var listedProjects = entries.Values.SelectMany(e => Check.SiteSources(e)).Select(p => Key(p.Key, p.Value))
             .Concat(entries.Values.SelectMany(e => (e["sources"]?.AsArray() ?? []).OfType<JsonObject>()).Where(s => Json.Str(s["type"]) == "github")
                 .Select(s => $"github:{Json.Str(s["repo"])}".ToLowerInvariant())).ToHashSet();
         var before = Reports.Count + Suggestions.Count;
@@ -957,7 +956,7 @@ sealed class Store
         }
         foreach (var (key, s) in Suggestions.ToList())
         {
-            if (Check.Time(s["lastSeen"]) < cutoff || listedProjects.Contains($"{Json.Str(s["source"])}:{Json.Str(s["project"])}".ToLowerInvariant()))
+            if (Check.Time(s["lastSeen"]) < cutoff || listedProjects.Contains(Key(Json.Str(s["source"]), Json.Str(s["project"]))))
             {
                 Suggestions.Remove(key);
             }
@@ -1702,7 +1701,7 @@ static class NewEntries
 
     static JsonObject Source(string source, string project) => source == "curseforge"
         ? new JsonObject { ["type"] = "curseforge", ["projectId"] = long.Parse(project, CultureInfo.InvariantCulture) }
-        : new JsonObject { ["type"] = "wago", ["slug"] = project };
+        : new JsonObject { ["type"] = "wago", ["id"] = project };
 
     /// <summary>An ID from a folder or name, as the generator makes one: lowercase letters and digits, words joined by single hyphens.</summary>
     public static string Slug(string text)
@@ -2498,7 +2497,7 @@ static partial class Links
     {
         var sites = Check.SiteSources(entry);
         bool Names(Probe q) => (sites.TryGetValue("curseforge", out var cf) && q.CurseForge.Contains(cf, StringComparer.Ordinal))
-            || (sites.TryGetValue("wago", out var w) && q.Wago.Contains(w, StringComparer.OrdinalIgnoreCase));
+            || (sites.TryGetValue("wago", out var w) && q.Wago.Contains(w, StringComparer.Ordinal));
         bool SameFile(Probe q) => q.Sha256 is { } h && (confirmed["addons"]?[c.Id] as JsonObject ?? [])
             .Any(s => (s.Value as JsonObject ?? []).Any(e => Json.Str(e.Value?["sha256"]) == h));
         if (c.Linked)
@@ -2897,7 +2896,7 @@ static class Tests
 
     const string Catalog = """
         {"editions":{"forever":{},"retail":{}},"addons":[
-          {"id":"auctionator","name":"Auctionator","editions":{"forever":{}},"sources":[{"type":"curseforge","projectId":12},{"type":"wago","slug":"auctionator"}]},
+          {"id":"auctionator","name":"Auctionator","editions":{"forever":{}},"sources":[{"type":"curseforge","projectId":12},{"type":"wago","id":"auctionator"}]},
           {"id":"onlygit","name":"Only Git","editions":{"forever":{}},"sources":[{"type":"github","repo":"o/g"}]}]}
         """;
 
@@ -3229,27 +3228,27 @@ static class Tests
             && cutSummary.EndsWith('…'));
 
         // Two sites join only when each one's confirmed .toc names the other.
-        const string NamesWago = ""","wago":"wg1" """, NamesCurseForge = ""","curseforge":"555" """;
+        const string NamesWago = ""","wago":"wg1abc" """, NamesCurseForge = ""","curseforge":"555" """;
         var (both, bothNotes) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon", vouched: true), Suggest(2, "wago", "someaddon", "SomeAddon"));
         Expect("two sites: one main folder alone doesn't join them; the one further along is proposed, the other noted", both.Count == 1
             && both[0].Override["sources"]!.ToJsonString() == """[{"type":"curseforge","projectId":555}]"""
             && bothNotes.Any(n => n.Contains("wago someaddon has the same main folder", StringComparison.Ordinal)));
         var (mutual, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon", declared: NamesWago, vouched: true),
-            Suggest(2, "wago", "wg1", "OtherFolder", declared: NamesCurseForge, vouched: true));
+            Suggest(2, "wago", "wg1abc", "OtherFolder", declared: NamesCurseForge, vouched: true));
         Expect("two sites: joined when both confirmed .toc files name each other, whatever their folders", mutual.Count == 1
-            && mutual[0].Override["sources"]!.ToJsonString() == """[{"type":"curseforge","projectId":555},{"type":"wago","slug":"wg1"}]""");
+            && mutual[0].Override["sources"]!.ToJsonString() == """[{"type":"curseforge","projectId":555},{"type":"wago","id":"wg1abc"}]""");
         var (oneSide, oneSideNotes) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon", declared: NamesWago, vouched: true),
-            Suggest(2, "wago", "wg1", "OtherFolder", vouched: true));
+            Suggest(2, "wago", "wg1abc", "OtherFolder", vouched: true));
         Expect("two sites: one side only is kept apart, each its own proposal, with the claim noted", oneSide.Select(i => i.Id).SequenceEqual(["otherfolder", "someaddon"])
             && oneSide.All(i => i.Override["sources"]!.AsArray().Count == 1)
             && oneSideNotes.Any(n => n.Contains("curseforge 555 claims to also be on wago wg1", StringComparison.Ordinal)));
         var (mismatch, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon", declared: NamesWago, vouched: true),
-            Suggest(2, "wago", "wg1", "OtherFolder", declared: ""","curseforge":"999" """, vouched: true));
+            Suggest(2, "wago", "wg1abc", "OtherFolder", declared: ""","curseforge":"999" """, vouched: true));
         Expect("two sites: IDs that don't match each other are kept apart", mismatch.Count == 2 && mismatch.All(i => i.Override["sources"]!.AsArray().Count == 1));
         var (notYet, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon", declared: NamesWago, vouched: true),
-            Suggest(2, "wago", "wg1", "OtherFolder", declared: NamesCurseForge));
+            Suggest(2, "wago", "wg1abc", "OtherFolder", declared: NamesCurseForge));
         var (later, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon", declared: NamesWago, vouched: true),
-            Suggest(2, "wago", "wg1", "OtherFolder", declared: NamesCurseForge, vouched: true));
+            Suggest(2, "wago", "wg1abc", "OtherFolder", declared: NamesCurseForge, vouched: true));
         Expect("two sites: kept apart until the second side is confirmed, joined on the next run once it is", notYet.Count == 2 && later.Count == 1);
         var (declaredOnly, claimNotes) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon", declared: NamesWago, vouched: true));
         Expect("two sites: a site only the .toc names is never added on its word, only noted",
@@ -3259,16 +3258,16 @@ static class Tests
         var listedNamesWago = Obj("""{"addons":{"auctionator":{"curseforge":{"forever":{"version":"1","sha256":"x","date":"2026-11-01","reports":3,"declares":{"curseforge":"12","wago":"auctionator"}}}}}}""");
         var (added, _) = ProposeWith(listedNamesWago, Suggest(3, "wago", "auctionator", "Auctionator", declared: ""","curseforge":"12" """, vouched: true));
         Expect("listed: the other site is added to an add-on listed by hand when both confirmed .toc files name each other", added is [{ IsNew: false, Id: "auctionator" } withSite]
-            && withSite.Override["sources"]!.AsArray().Count == 2 && Json.Str(withSite.Override["sources"]![1]!["slug"]) == "auctionator"
+            && withSite.Override["sources"]!.AsArray().Count == 2 && Json.Str(withSite.Override["sources"]![1]!["id"]) == "auctionator"
             && handListed["auctionator"]["sources"]!.AsArray().Count == 1 && withSite.AuthorRecord is null);
         var (notAdded, notAddedNotes) = ProposeFrom(Suggest(3, "wago", "auctionator", "Auctionator", declared: ""","curseforge":"12" """, vouched: true));
         var (unconfirmed, _) = ProposeWith(listedNamesWago, Suggest(3, "wago", "auctionator", "Auctionator", declared: ""","curseforge":"12" """));
         Expect("listed: not added when the listed site's confirmed .toc doesn't name it, or the suggestion's isn't confirmed", notAdded.Count == 0 && unconfirmed.Count == 0
             && notAddedNotes.Any(n => n.Contains("isn't added until", StringComparison.Ordinal)));
-        var (byListedId, _) = ProposeWith(Obj("""{"addons":{"auctionator":{"curseforge":{"forever":{"version":"1","sha256":"x","date":"2026-11-01","reports":3,"declares":{"wago":"auc"}}}}}}"""),
-            Suggest(3, "wago", "auc", "Elsewhere", declared: ""","curseforge":"12" """, vouched: true));
+        var (byListedId, _) = ProposeWith(Obj("""{"addons":{"auctionator":{"curseforge":{"forever":{"version":"1","sha256":"x","date":"2026-11-01","reports":3,"declares":{"wago":"aucabc"}}}}}}"""),
+            Suggest(3, "wago", "aucabc", "Elsewhere", declared: ""","curseforge":"12" """, vouched: true));
         Expect("listed: two sites that name each other join whatever the folders", byListedId is [{ IsNew: false, Id: "auctionator" }]);
-        var (claimsListed, claimsListedNotes) = ProposeFrom(Suggest(3, "wago", "auc", "Elsewhere", declared: ""","curseforge":"12" """, vouched: true));
+        var (claimsListed, claimsListedNotes) = ProposeFrom(Suggest(3, "wago", "aucabc", "Elsewhere", declared: ""","curseforge":"12" """, vouched: true));
         Expect("listed: a claim to be a listed add-on alone makes a separate proposal, noted", claimsListed is [{ IsNew: true, Id: "elsewhere" }]
             && claimsListedNotes.Any(n => n.Contains("(listed as `auctionator`)", StringComparison.Ordinal)));
         var (none, skipNotes) = ProposeFrom(Suggest(4, "curseforge", "777", "GitThing"), Suggest(5, "curseforge", "778", "OldThing", iface: "11400"),
@@ -3375,7 +3374,7 @@ static class Tests
         Expect("links: the catalog's own records naming the owner or the repo link it, under the repo's own name and with its ID",
             J(Cand(known: ["https://github.com/author"]), Repo(cf: ["12"])) is { Verdict: "merge", Repo: "Author/Auctionator", RepoId: 77 } byRecord
             && byRecord.Why.StartsWith("the catalog's own records", StringComparison.Ordinal)
-            && J(Cand(known: ["https://github.com/Author/Auctionator/"]), Repo(wago: ["Auctionator"]))?.Verdict == "merge"
+            && J(Cand(known: ["https://github.com/Author/Auctionator/"]), Repo(wago: ["auctionator"]))?.Verdict == "merge"
             && J(Cand(known: ["https://github.com/someone"]), Repo(cf: ["12"]))?.Verdict == "human"
             && J(Cand(known: ["https://github.com/author"]), Repo(cf: ["12"], fork: true))?.Verdict == "human");
         Expect("links: players vouching for it, all alike, for a repo older than the file, link it",
@@ -3571,8 +3570,8 @@ static class Tests
         Expect("toc updates: when no .toc is the rules' share of the players, they wait", evenTocs.Count > 0
             && evenTocs.All(u => !u.Agreed && Decide.ForToc(u, rules) is { Result: "wait", Why: "players' copies differ" }));
 
-        var (fewJoin, _) = ProposeFrom(SuggestSets(newCatalog, 8, "curseforge", "555", ("Kemayo", NamesWago, 9), ("Someone Else", ""","wago":"wg2" """, 1)),
-            Suggest(9, "wago", "wg1", "OtherFolder", declared: NamesCurseForge, vouched: true));
+        var (fewJoin, _) = ProposeFrom(SuggestSets(newCatalog, 8, "curseforge", "555", ("Kemayo", NamesWago, 9), ("Someone Else", ""","wago":"wg2abc" """, 1)),
+            Suggest(9, "wago", "wg1abc", "OtherFolder", declared: NamesCurseForge, vouched: true));
         Expect("new entry: a few players naming another site or author change nothing", fewJoin is [{ IsNew: true } j1]
             && j1.Override["sources"]!.AsArray().Count == 2 && Json.Str(j1.Override["author"]) == "kemayo");
         var (fromClaim, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon", vouched: true).With("claimed", true));
