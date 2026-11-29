@@ -248,6 +248,8 @@ Adding a tag is a schema change, made in a PR with the app's icon for it.
 | `curseforge` | `projectId`. The newest stable (release-type) file that lists `editions.forever.gameVersion`. |
 | `wago` | `id`, the Wago Project ID the author declares in `X-Wago-ID` (6 to 12 letters and digits, case kept), as in `https://addons.wago.io/addons/<id>`. Compared exactly. An optional `slug` is kept for reading only. Newest stable release. |
 
+A CurseForge or Wago source players named (its author's files don't declare it) carries `namedBy: "players"` and `checked`, the day it was proposed: it came from a claim's pull request the maintainer checked and merged. The mark goes once the author declares the same ID; a declared ID that differs goes to the maintainer and never replaces it by itself. In an override, a CurseForge one's `projectId` is `null` until the maintainer fills it in on that pull request; nothing is listed from it until then.
+
 CurseForge and Wago sources can also say where a player downloads the Forever release by hand, for the app's **Open download page** button. On both sites the newest upload is often for another game flavor, so the front page can lead to the wrong file. Both fields are optional; leave them out when the front page gets it right.
 
 | Field | What |

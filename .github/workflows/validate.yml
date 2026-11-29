@@ -48,6 +48,26 @@ jobs:
         run: dotnet run scripts/reports-e2e.cs
       - name: Self-test the catalog freshness check
         run: bash .github/catalog-current.sh --self-test
+      # A claim's pull request (players naming where an add-on is published, opened by the reports workflow for the
+      # maintainer) may change only the CurseForge Project ID the maintainer fills in, and only once it's filled in.
+      - name: Claim guard
+        if: startsWith(github.head_ref, 'reports/claim/')
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          first=$(git rev-list --reverse "origin/$BASE_REF..$HEAD_SHA" | head -1)
+          if [ "$(git log -1 --format=%ae "$first")" != "41898282+github-actions[bot]@users.noreply.github.com" ]; then
+            echo "::error::A claim's pull request starts with the reports workflow's own commit."
+            exit 1
+          fi
+          git diff --name-only "origin/$BASE_REF...$HEAD_SHA" > "$RUNNER_TEMP/changed.txt"
+          mkdir -p "$RUNNER_TEMP/written"
+          while IFS= read -r path; do
+            mkdir -p "$RUNNER_TEMP/written/$(dirname "$path")"
+            git show "$first:$path" > "$RUNNER_TEMP/written/$path" 2>/dev/null || rm -f "$RUNNER_TEMP/written/$path"
+          done < "$RUNNER_TEMP/changed.txt"
+          dotnet run scripts/reports.cs -- claim-guard --changed "$RUNNER_TEMP/changed.txt" --base "$RUNNER_TEMP/written" --head .
       - name: Validate catalog.json
         env:
           BASE_REF: ${{ github.base_ref }}

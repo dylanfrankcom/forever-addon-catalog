@@ -65,7 +65,17 @@ try
           {"id":2,"source":"curseforge","project":"999999902","edition":"forever","name":"Made-up New","folders":["MadeUpNew"],"count":1,"networks":1,"providers":1,
            "firstSeen":"2026-11-27T08:00:00Z","lastSeen":"2026-11-28T09:00:00Z","details":[
             {"name":"Made-up New","folders":["MadeUpNew"],"count":1,"networks":1,"providers":1,"firstSeen":"2026-11-27T08:00:00Z","lastSeen":"2026-11-28T09:00:00Z",
-             "toc":{"title":"Made-up New","author":"New Author","notes":"A suggested add-on that exists only in this test.","interface":["{{{forever}}}"],"curseforge":"999999902","wago":"madeupnew"}}]}]}
+             "toc":{"title":"Made-up New","author":"New Author","notes":"A suggested add-on that exists only in this test.","interface":["{{{forever}}}"],"curseforge":"999999902","wago":"madeupnew"}}]},
+          {"id":3,"source":"wago","project":"Xk72mPqa","claimed":true,"target":"claimedaddon","edition":"forever","name":"Claimed Addon","folders":["ClaimedAddon"],"count":9,"networks":9,"providers":5,
+           "firstSeen":"2026-11-20T08:00:00Z","lastSeen":"2026-11-28T09:00:00Z","details":[
+            {"name":"Claimed Addon","folders":["ClaimedAddon"],"count":9,"networks":9,"providers":5,"firstSeen":"2026-11-20T08:00:00Z","lastSeen":"2026-11-28T09:00:00Z",
+             "fromDownload":true,"fileName":"ClaimedAddon-1.4.zip","size":53248,"sha256":"{{{new string('d', 64)}}}",
+             "toc":{"title":"Claimed Addon","author":"Claim Author","notes":"An add-on players say is on Wago, only in this test.","interface":["{{{forever}}}"],"version":"1.4"}}]},
+          {"id":4,"source":"curseforge","project":"","claimed":true,"target":"cfclaimed","edition":"forever","name":"CF Claimed","folders":["CfClaimed"],"count":8,"networks":8,"providers":5,
+           "firstSeen":"2026-11-20T08:00:00Z","lastSeen":"2026-11-28T09:00:00Z","details":[
+            {"name":"CF Claimed","folders":["CfClaimed"],"count":8,"networks":8,"providers":5,"firstSeen":"2026-11-20T08:00:00Z","lastSeen":"2026-11-28T09:00:00Z",
+             "fromDownload":true,"fileId":9901234,"fileName":"CfClaimed-2.0.zip","size":40000,
+             "toc":{"title":"CF Claimed","author":"Claim Author","notes":"An add-on players say is on CurseForge, only in this test.","interface":["{{{forever}}}"],"version":"2.0"}}]}]}
         """)!);
 
     string[] generate = ["--catalog", P("catalog.json"), "--candidates", P("candidates.json"), "--checks", P("checks.json"), "--overrides", P("overrides"),
@@ -160,6 +170,44 @@ try
     var listedNew = JsonNode.Parse(File.ReadAllText(P("catalog.json")));
     Expect("generate: the proposed entry, once merged, is listed with its author", listedNew?["addons"]?.AsArray().Any(a => a?["id"]?.GetValue<string>() == "madeupnew") == true
         && listedNew["authors"]?["new-author"]?["name"]?.GetValue<string>() == "New Author");
+
+    // 6. Claims: players naming where an add-on is published become pull requests for the maintainer, never entries by
+    // themselves.
+    Expect("propose: a claim never becomes an entry by itself", !File.Exists(P("overrides/claimedaddon.json")) && !File.Exists(P("overrides/cfclaimed.json")));
+    string[] claims = ["claims", "--catalog", P("catalog.json"), "--confirmed", P("confirmed.json"), "--store", P("relay.json"), "--overrides", P("overrides"), "--rules", P("rules.json")];
+    Run("reports.cs", [.. claims, "--out", P("claims")]);
+    var wagoPr = P("claims/1");
+    var cfPr = P("claims/2");
+    Expect("claims: one pull request per add-on and site, the furthest along first", Directory.GetDirectories(P("claims")).Length == 2
+        && File.ReadAllText(Path.Combine(wagoPr, "branch")) == "reports/claim/wago/claimedaddon/Xk72mPqa" && File.ReadAllText(Path.Combine(cfPr, "branch")) == "reports/claim/curseforge/cfclaimed/unnamed");
+    var wagoEntry = JsonNode.Parse(File.ReadAllText(Path.Combine(wagoPr, "files/overrides/claimedaddon.json")));
+    Expect("claims: the Wago page players named is on the new entry, marked as theirs", wagoEntry?["sources"]?[0]?["id"]?.GetValue<string>() == "Xk72mPqa"
+        && wagoEntry["sources"]![0]!["namedBy"]?.GetValue<string>() == "players" && File.ReadAllText(Path.Combine(wagoPr, "body.md")).Contains("<!-- claim: wago/claimedaddon/Xk72mPqa -->", StringComparison.Ordinal));
+    Expect("claims: their files pass validation", Code("validate.cs", [Path.Combine(wagoPr, "files/overrides/claimedaddon.json")]) == 0
+        && Code("validate.cs", [Path.Combine(wagoPr, "files/overrides/_authors.json")]) == 0 && Code("validate.cs", [Path.Combine(cfPr, "files/overrides/cfclaimed.json")]) == 0);
+    File.WriteAllText(P("closed.txt"), File.ReadAllText(Path.Combine(cfPr, "key")) + "\n");
+    Run("reports.cs", [.. claims, "--out", P("claims-closed"), "--closed", P("closed.txt")]);
+    Expect("claims: one the maintainer closed isn't proposed again", Directory.GetDirectories(P("claims-closed")).Length == 1);
+
+    // The claim guard: the CurseForge one merges only once the maintainer fills in the Project ID, and with nothing else changed.
+    File.WriteAllLines(P("claim-changed.txt"), ["overrides/cfclaimed.json"]);
+    var filled = Directory.CreateDirectory(P("claim-head/overrides")).Parent!.FullName;
+    var cfEntry = JsonNode.Parse(File.ReadAllText(Path.Combine(cfPr, "files/overrides/cfclaimed.json")))!;
+    Expect("claim guard: refused while the Project ID is missing", cfEntry["sources"]?[0]?["projectId"] is null
+        && Code("reports.cs", ["claim-guard", "--changed", P("claim-changed.txt"), "--base", Path.Combine(cfPr, "files"), "--head", Path.Combine(cfPr, "files")]) == 1);
+    cfEntry["sources"]![0]!["projectId"] = 999999903;
+    File.WriteAllText(Path.Combine(filled, "overrides/cfclaimed.json"), cfEntry.ToJsonString());
+    Expect("claim guard: passes once it's filled in", Code("reports.cs", ["claim-guard", "--changed", P("claim-changed.txt"), "--base", Path.Combine(cfPr, "files"), "--head", filled]) == 0);
+
+    // Merged: the Wago one is listed with the mark; the CurseForge one, still without its Project ID, isn't.
+    File.Copy(Path.Combine(wagoPr, "files/overrides/claimedaddon.json"), P("overrides/claimedaddon.json"), true);
+    File.Copy(Path.Combine(wagoPr, "files/overrides/_authors.json"), P("overrides/_authors.json"), true);
+    File.Copy(Path.Combine(cfPr, "files/overrides/cfclaimed.json"), P("overrides/cfclaimed.json"), true);
+    Run("generate.cs", generate);
+    var withClaims = JsonNode.Parse(File.ReadAllText(P("catalog.json")))?["addons"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
+    Expect("generate: a merged claim is listed with the page marked as named by players, and one without its Project ID isn't",
+        withClaims.FirstOrDefault(a => a["id"]?.GetValue<string>() == "claimedaddon")?["sources"]?[0]?["namedBy"]?.GetValue<string>() == "players"
+        && !withClaims.Any(a => a["id"]?.GetValue<string>() == "cfclaimed"));
 }
 catch (Exception e) when (e is InvalidOperationException or IOException or System.Text.Json.JsonException)
 {
