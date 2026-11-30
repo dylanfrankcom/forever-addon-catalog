@@ -243,8 +243,11 @@ try
             var store = Store.From(StoreFile.Load(storePath));
             var rules = Rules.Read(Read(rulesPath ?? throw new ArgumentException("--rules is required: the thresholds aren't in the repository.")));
             var items = await Links.RunAsync(catalog, Read(confirmedPath)!.AsObject(), store, Listed.View(ReadOverrides(overridesDir), ReadOverrides(listedDir)), rules);
+            // A repo on the never-add list is never proposed as an entry's repository link either.
+            var optout = File.Exists("optout.json") ? (Read("optout.json")?["repos"]?.AsArray() ?? []).Select(r => Json.Str(r?["repo"])).OfType<string>().ToList() : [];
+            items = items.Where(i => i.Action != "repository" || !Links.OptedOut(i.Repo, optout)).ToList();
             File.WriteAllText(outPath, Json.Write(Links.ToJson(items)));
-            Console.WriteLine($"Links: {items.Count(i => i.Action == "link")} to make, {items.Count(i => i.Action == "unlink")} to withdraw.");
+            Console.WriteLine($"Links: {items.Count(i => i.Action == "link")} to make, {items.Count(i => i.Action == "unlink")} to withdraw, {items.Count(i => i.Action == "repository")} repository links for the maintainer.");
             return 0;
         }
         case "requests":
@@ -402,7 +405,7 @@ try
             var verdicts = Decide.Judge(proposals, updates, rules, DateTimeOffset.UtcNow);
             // A link the rules leave to a person is an exception of its own (Exceptions), never in these pull requests.
             var links = (linksPath is not null && File.Exists(linksPath) ? Links.Read(Read(linksPath)) : [])
-                .Where(l => l.Action != "link" || (!Rejected.Has(rejected, l.Id, "repo", l.Repo) && l.Verdict != "human")).ToList();
+                .Where(l => l.Action == "unlink" || (l.Action == "link" && !Rejected.Has(rejected, l.Id, "repo", l.Repo) && l.Verdict != "human")).ToList();
             foreach (var l in links)
             {
                 verdicts[Links.Key(l.Id)] = new(l.Verdict, l.Why);
@@ -3774,6 +3777,14 @@ static partial class Links
                 : ((string?)null, (string?)null);
             return why is null ? null : new(c.Id, c.Name, c.Repo, "unlink", "merge", why, reason);
         }
+        // A repo players' agreed copies name that has no release zip to download: only ever the entry's repository link,
+        // and only through the maintainer (an exception's pull request), never a source.
+        if (p is { Exists: true, Archived: false, FullName: { } linkRepo, RepoId: { } linkId, Sha256: null, Fork: false, CurseForge.Count: 0, Wago.Count: 0 }
+            && c.Players is { Agreed: true, OtherRepo: false } vouch && Decide.Missing(rules.NewVersion, vouch.Players, vouch.Providers, vouch.Span) is null
+            && Json.Str(entry["links"]?["repository"]) is null)
+        {
+            return new(c.Id, c.Name, linkRepo, "repository", "human", "a repository link only: the repo has no release to download", null, linkId);
+        }
         if (p is not { Exists: true, Archived: false, FullName: { } repo, RepoId: { } repoId } || !(Names(p) || SameFile(p)))
         {
             return null;
@@ -3963,8 +3974,13 @@ static partial class Links
         .Select(i => (Id: Json.Str(i["id"]), Name: Json.Str(i["name"]), Repo: Json.Str(i["repo"]), Action: Json.Str(i["action"]), Verdict: Json.Str(i["verdict"]),
             Why: Json.Str(i["why"]), Reason: Json.Str(i["reason"]), RepoId: i["repoId"] is JsonValue rv && rv.TryGetValue<long>(out var rid) && rid > 0 ? rid : (long?)null))
         .Where(i => i.Id is not null && i.Repo is not null && Check.GithubRepo().IsMatch(i.Repo.ToLowerInvariant()) && i.Verdict is "merge" or "human"
-            && ((i.Action == "link" && i.RepoId is not null) || (i.Action == "unlink" && Reasons.Contains(i.Reason))))
+            && ((i.Action is "link" or "repository" && i.RepoId is not null) || (i.Action == "unlink" && Reasons.Contains(i.Reason))))
         .Select(i => new Item(i.Id!, i.Name ?? i.Id!, i.Repo!, i.Action!, i.Verdict!, i.Why ?? "", i.Reason, i.RepoId)).ToList();
+
+    /// <summary>Whether optout.json names the repo ("owner/name") or its owner ("owner"), ignoring case.</summary>
+    public static bool OptedOut(string repo, IEnumerable<string> optout) => optout.Any(o => o.Contains('/')
+        ? string.Equals(o.Trim(), repo, StringComparison.OrdinalIgnoreCase)
+        : string.Equals(o.Trim(), repo.Split('/')[0], StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// The override with the link made (repo first, a past withdrawal cleared) or withdrawn (repo removed, and
@@ -4372,6 +4388,34 @@ static class Exceptions
             body.AppendLine(Marker(key));
             all.Add(new(l.Id, key, Branch(l.Id), $"Download {l.Name} from {l.Repo}? (from players)", body.ToString(), Evidence(100, [], day),
                 new(StringComparer.Ordinal) { [$"listed/{l.Id}.json"] = Bot(l.Id, Links.Apply(hand, l, today)) }, 100, false));
+        }
+
+        // A repo players' copies name that has no release to download: only ever the entry's repository link, written in
+        // the maintainer's own override (the bot's file has no web addresses), never a download source.
+        foreach (var l in links.Where(l => l is { Action: "repository", Verdict: "human" } && !Rejected.Has(rejected, l.Id, "repo", l.Repo)))
+        {
+            var key = $"repo:{l.Id}/{l.Repo}";
+            if (!overrides.TryGetValue(l.Id, out var hand) || hand["repo"] is not null || Json.Str(hand["links"]?["repository"]) is not null || Closed(key, $"`{l.Id}`'s repo"))
+            {
+                continue;
+            }
+            var mine = rawOverrides.GetValueOrDefault(l.Id)?.DeepClone().AsObject() ?? new JsonObject { ["$schema"] = "../schema/override.schema.json" };
+            if (mine["links"] is not JsonObject mineLinks)
+            {
+                mineLinks = new JsonObject();
+                mine["links"] = mineLinks;
+            }
+            mineLinks["repository"] = $"https://github.com/{l.Repo}";
+            var body = new StringBuilder();
+            body.AppendLine($"Players' copies of {Proposer.Cell(l.Name)} (`{l.Id}`), listed by hand, name the GitHub repo `{l.Repo}`, which has no release to download.");
+            body.AppendLine();
+            body.AppendLine("Merging this adds it to the entry's override as its repository link only: nothing is downloaded from it. It then counts as one of the catalog's own records, so a later release there whose `.toc` names the add-on can become its download source by the usual link rule. Check first that the repo is the author's, not a fork or someone else's copy. Closing it is a no, remembered in `rejected.json`.");
+            body.AppendLine();
+            body.AppendLine(PinLine(l.Id));
+            body.AppendLine();
+            body.AppendLine(Marker(key));
+            all.Add(new(l.Id, key, Branch(l.Id), $"Link {l.Name}'s GitHub repo {l.Repo}? (from players)", body.ToString(), Evidence(100, [], day),
+                new(StringComparer.Ordinal) { [$"overrides/{l.Id}.json"] = Json.Write(mine) }, 100, false));
         }
 
         // One per add-on: an add-on with one open gets only its evidence, and an open one that no longer qualifies lapses;
@@ -5740,6 +5784,11 @@ static class Tests
         bool Human(Links.Item? i, string why) => i is { Action: "link", Verdict: "human" } && i.Why.Contains(why, StringComparison.Ordinal);
         Expect("links: a copy of the confirmed file alone doesn't link (anyone can re-upload it); it goes to the maintainer",
             J(Cand(), Repo(sha: A)) is { Action: "link", Verdict: "human", RepoId: 77 } && J(Cand(known: ["https://github.com/Author"]), Repo(sha: A))?.Verdict == "human");
+        Expect("links: a repo players' agreed copies name with no release is a repository link for the maintainer, never a source; not a fork, not disagreed, not when it has one",
+            J(Cand(players: Players()), Repo()) is { Action: "repository", Verdict: "human", RepoId: 77, Repo: "Author/Auctionator" }
+            && J(Cand(players: Players()), Repo(fork: true)) is null && J(Cand(players: Players(agreed: false)), Repo()) is null
+            && J(Cand(players: Players(other: true)), Repo()) is null && J(Cand(players: Players(players: 1)), Repo()) is null && J(Cand(), Repo()) is null
+            && Links.Judge(Cand(players: Players()), Repo(), linkEntry.With("links", Obj("""{"repository":"https://github.com/x/y"}""")), linkConfirmed, rules, linkNow) is null);
         Expect("links: the catalog's own records naming the owner or the repo link it, under the repo's own name and with its ID",
             J(Cand(known: ["https://github.com/author"]), Repo(cf: ["12"])) is { Verdict: "merge", Repo: "Author/Auctionator", RepoId: 77 } byRecord
             && byRecord.Why.StartsWith("the catalog's own records", StringComparison.Ordinal)
@@ -5755,8 +5804,8 @@ static class Tests
             && Human(J(Cand(Players()), Repo(cf: ["12"], fork: true)), "fork")
             && Human(J(Cand(Players()), Repo(cf: ["12"], repoDays: 20)), "newer than the add-on's file") && Human(J(Cand(Players()), Repo(cf: ["12"], ownerDays: 10)), "too new")
             && Human(J(Cand(Players()), Repo(sha: A)), "doesn't name the add-on") && J(Cand(Players(players: 1)), Repo(cf: ["12"]))!.Why.IndexOfAny("0123456789".ToCharArray()) < 0);
-        Expect("links: another add-on, nothing named, another file, a missing or archived repo, or no repo ID are dropped",
-            J(Cand(Players()), Repo(cf: ["99"])) is null && J(Cand(Players()), Repo()) is null && J(Cand(Players()), Repo(sha: B)) is null
+        Expect("links: another add-on, another file, a missing or archived repo, or no repo ID are dropped",
+            J(Cand(Players()), Repo(cf: ["99"])) is null && J(Cand(Players()), Repo()) is { Action: "repository" } && J(Cand(Players()), Repo(sha: B)) is null
             && J(Cand(Players()), Repo(exists: false)) is null && J(Cand(Players()), Repo(cf: ["12"], archived: true)) is null && J(Cand(Players()), null) is null
             && J(Cand(Players()), Repo(cf: ["12"]) with { RepoId = null }) is null);
         Expect("links: a link that holds stays; one that stops is withdrawn automatically, with its reason, never on a failed read",
@@ -6079,6 +6128,14 @@ static class Tests
         Expect("exceptions: a new add-on that looks like an established one is flagged",
             ExceptionsFrom([Suggest(1, "curseforge", "556", "Auctionatr")]) is [var lookAlike] && lookAlike.Evidence.Contains("looks like an established entry's", StringComparison.Ordinal));
         var humanLink = new Links.Item("auctionator", "Auctionator", "author/auctionator", "link", "human", "the repo is younger than the file", RepoId: 77);
+        var repositoryLink = new Links.Item("auctionator", "Auctionator", "author/auctionator", "repository", "human", "a repository link only", RepoId: 77);
+        Expect("exceptions: a repo with no release is one, adding only the repository link to the maintainer's override; a rejected one isn't",
+            ExceptionsFrom([], links: [repositoryLink]) is [var repoPr] && repoPr.Key == "repo:auctionator/author/auctionator"
+            && repoPr.Files.Keys.SequenceEqual(["overrides/auctionator.json"])
+            && Json.Str(JsonNode.Parse(repoPr.Files["overrides/auctionator.json"])?["links"]?["repository"]) == "https://github.com/author/auctionator"
+            && JsonNode.Parse(repoPr.Files["overrides/auctionator.json"])?["repo"] is null
+            && Links.Read(Links.ToJson([repositoryLink])) is [{ Action: "repository" }]
+            && Links.OptedOut("Author/Auctionator", ["author"]) && Links.OptedOut("author/auctionator", ["Author/Auctionator"]) && !Links.OptedOut("author/other", ["author/auctionator"]));
         Expect("exceptions: a GitHub repo the link rules leave to a person is one, adding the repo to the bot file; a merged-by-rules one isn't",
             ExceptionsFrom([], links: [humanLink, humanLink with { Id = "other", Verdict = "merge" }]) is [var le] && le.Key == "repo:auctionator/author/auctionator"
             && Json.Str(JsonNode.Parse(le.Files["listed/auctionator.json"])!["repo"]) == "author/auctionator" && le.Body.Contains("`author/auctionator`", StringComparison.Ordinal)
