@@ -288,9 +288,16 @@ static class SiteLinks
         }
     }
 
-    /// <summary>Leaves out the site links that can't be trusted; returns a notice for each.</summary>
-    public static List<string> Settle(IReadOnlyList<JsonObject> addons, IReadOnlyDictionary<string, JsonObject>? overrides = null)
+    /// <summary>
+    /// Leaves out the site links that can't be trusted; returns a notice for each. An ID two entries' .toc files claim
+    /// stays on the established one: the entry that had this link in the previous catalog (<paramref name="previous"/>)
+    /// and was listed before every other claimant. The newer claims are dropped and named. With no such entry it goes
+    /// to none of those whose .toc stated it.
+    /// </summary>
+    public static List<string> Settle(IReadOnlyList<JsonObject> addons, IReadOnlyDictionary<string, JsonObject>? overrides = null, JsonObject? previous = null)
     {
+        var before = (previous?["addons"]?.AsArray() ?? []).OfType<JsonObject>().Where(a => Generator.Str(a["id"]) is not null)
+            .GroupBy(a => Generator.Str(a["id"])!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
         var notices = new List<string>();
         foreach (var entry in addons)
         {
@@ -307,12 +314,19 @@ static class SiteLinks
                 .GroupBy(a => Generator.Str(a["links"]![key])!.ToLowerInvariant()).Where(g => g.Count() > 1);
             foreach (var claim in claims)
             {
-                var stated = claim.Where(a => Generator.Str(a["from"]?[key]) == "toc").ToList();
+                bool Held(JsonObject a) => Generator.Str(before.GetValueOrDefault(Generator.Str(a["id"])!)?["links"]?[key])?.ToLowerInvariant() == claim.Key;
+                string Added(JsonObject a) => Generator.Str(a["added"]) ?? "9999-12-31";
+                var keep = claim.Where(Held).OrderBy(Added, StringComparer.Ordinal).FirstOrDefault() is { } held
+                    && claim.All(a => ReferenceEquals(a, held) || string.CompareOrdinal(Added(held), Added(a)) < 0) ? held : null;
+                var stated = claim.Where(a => !ReferenceEquals(a, keep) && Generator.Str(a["from"]?[key]) == "toc").ToList();
                 foreach (var entry in stated)
                 {
                     Remove(entry, key);
                 }
-                notices.Add($"{key} link {claim.Key} is claimed by {string.Join(", ", claim.Select(a => a["id"]))}; left out of {(stated.Count > 0 ? string.Join(", ", stated.Select(a => a["id"])) : "none (overrides set it)")}");
+                var dropped = stated.Count > 0 ? string.Join(", ", stated.Select(a => a["id"])) : "none (overrides set it)";
+                notices.Add(keep is null
+                    ? $"{key} link {claim.Key} is claimed by {string.Join(", ", claim.Select(a => a["id"]))}; left out of {dropped}"
+                    : $"{key} link {claim.Key} is claimed by {string.Join(", ", claim.Select(a => a["id"]))}; kept on {keep["id"]}, listed first with it; the newer claim dropped from {dropped}");
             }
         }
         return notices;
@@ -1088,7 +1102,7 @@ static class Generator
             }
         }
         result.Notices.AddRange(Support.Changes(inputs.Catalog["authors"] as JsonObject, result.Authors));
-        result.Notices.AddRange(SiteLinks.Settle(result.Addons, inputs.Overrides));
+        result.Notices.AddRange(SiteLinks.Settle(result.Addons, inputs.Overrides, inputs.Catalog));
         result.Notices.AddRange(Confirmed.NamedByPlayers(result.Addons, inputs.Confirmed));
         result.Notices.AddRange(Confirmed.Apply(result.Addons, inputs.Confirmed));
         result.Notices.AddRange(InferredTags.Apply(result.Addons, inputs.InferredTags));
@@ -2599,6 +2613,22 @@ static class SelfTest
         var notices = SiteLinks.Settle([s1, twin, lone]);
         Check("site links: an ID two add-ons claim goes to neither", s1["links"]!["wago"] is null && twin["links"]!["wago"] is null && s1["from"]!["wago"] is null
             && s1["links"]!["curseforge"] is not null && notices.Any(n => n.Contains("claimed by one, twin", StringComparison.Ordinal)));
+        static JsonObject Dated(JsonObject e, string day) { e["added"] = day; return e; }
+        var old = Dated(Site("old", null, "OLDone12", null), "2026-01-01");
+        var newcomer = Dated(Site("newcomer", null, "OLDone12", null), "2026-11-20");
+        var previousCatalog = new JsonObject { ["addons"] = new JsonArray(new JsonObject { ["id"] = "old", ["links"] = new JsonObject { ["wago"] = "https://addons.wago.io/addons/OLDone12" } }) };
+        var keptNotices = SiteLinks.Settle([old, newcomer], null, previousCatalog);
+        Check("site links: a contested ID stays on the entry listed first with it, and the newer claim is dropped and named",
+            Str(old["links"]!["wago"]) == "https://addons.wago.io/addons/OLDone12" && newcomer["links"]!["wago"] is null
+            && keptNotices.Any(n => n.Contains("kept on old", StringComparison.Ordinal) && n.Contains("dropped from newcomer", StringComparison.Ordinal)));
+        var sameDay = Dated(Site("sameday", null, "OLDone12", null), "2026-01-01");
+        var oldAgain = Dated(Site("old", null, "OLDone12", null), "2026-01-01");
+        SiteLinks.Settle([oldAgain, sameDay], null, previousCatalog);
+        var fresh1 = Dated(Site("fresh1", null, "NEWone12", null), "2026-01-01");
+        var fresh2 = Dated(Site("fresh2", null, "NEWone12", null), "2026-11-20");
+        SiteLinks.Settle([fresh1, fresh2], null, previousCatalog);
+        Check("site links: with no entry listed first with it (a tie, or new to both), the ID goes to neither",
+            oldAgain["links"]!["wago"] is null && sameDay["links"]!["wago"] is null && fresh1["links"]!["wago"] is null && fresh2["links"]!["wago"] is null);
         var confirmed = Site("confirmed", null, null, null);
         Generator.Apply(confirmed, Obj("""{"links":{"wago":"https://addons.wago.io/addons/SAMEone1"}}"""));
         var copy = Site("copy", null, "SAMEone1", null);

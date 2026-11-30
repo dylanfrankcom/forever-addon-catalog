@@ -16,14 +16,15 @@
     "source": { "enum": ["curseforge", "wago"] },
     "name": { "type": "string", "minLength": 1, "maxLength": 100 },
     "addon": {
-      "description": "An add-on players suggested that isn't listed.",
+      "description": "An add-on players suggested that isn't listed, one per site and main folder. Its page (project) only once players agree on it.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["kind", "source", "project", "name", "editions", "needs", "progress"],
+      "required": ["kind", "source", "name", "editions", "needs", "progress"],
       "properties": {
         "kind": { "const": "addon" },
         "source": { "$ref": "#/$defs/source" },
-        "project": { "description": "The CurseForge project ID or the Wago Project ID.", "type": "string", "pattern": "^[0-9]{1,10}$|^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$" },
+        "project": { "description": "The CurseForge project ID or the Wago Project ID, only once players agree on that one page.", "type": "string", "pattern": "^[0-9]{1,10}$|^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$" },
+        "folder": { "description": "The add-on's main folder, as players' copies name it.", "type": "string", "minLength": 1, "maxLength": 100 },
         "name": { "$ref": "#/$defs/name" },
         "editions": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "catalog.schema.json#/$defs/editionId" } },
         "needs": { "type": "array", "minItems": 1, "maxItems": 1, "items": { "const": "listing" } },
