@@ -4222,19 +4222,21 @@ static class DailyPlayers
         return Math.Clamp(Math.Min(median, Math.Max(grown, start)), rule.Floor, rule.Ceiling);
     }
 
-    /// <summary>For the run's state: the seven counts, their median and the number used, when all of them are known.</summary>
+    /// <summary>
+    /// For the run's state: the seven counts (an unknown day null), their median (null with too few known) and the last
+    /// number used, when the counts are recent and a number has been used.
+    /// </summary>
     public static JsonObject? State(Store store, DateOnly today)
     {
         var daily = store.DailyNetworks;
-        if (AsOf(daily, today) is not { } asOf || Median(daily) is not { } median || store.PlayersUsed is not { } used
-            || daily!.Any(d => d?["networks"] is null))
+        if (AsOf(daily, today) is not { } asOf || store.PlayersUsed is not { } used)
         {
             return null;
         }
         return new JsonObject
         {
-            ["daily"] = new JsonArray(daily.Select(d => (JsonNode?)d!["networks"]!.DeepClone()).ToArray()),
-            ["median"] = median, ["used"] = used.Value, ["asOf"] = asOf,
+            ["daily"] = new JsonArray(daily!.Select(d => d?["networks"]?.DeepClone()).ToArray()),
+            ["median"] = Median(daily), ["used"] = used.Value, ["asOf"] = asOf,
         };
     }
 }
@@ -7927,10 +7929,14 @@ static class Tests
         var playersNone = RunState.Build(stateCatalog, Obj("""{"addons":{}}"""), Obj("""{"rejected":[]}"""), stateStore, new Dictionary<string, JsonObject>(StringComparer.Ordinal),
             rules, filledDecision, stateGh, null, null, seen, stateNow, out _);
         stateStore.PlayersUsed = null;
-        Expect("state: the seven daily counts, their median and the number used; none with a day unknown or no count",
+        Expect("state: the seven daily counts, their median and the number used; an unknown day kept as null; none with no count",
             filled["limits"]!["players"] is JsonObject fp && fp["daily"]!.AsArray().Select(n => n!.GetValue<long>()).SequenceEqual([12L, 15, 11, 14, 13, 16, 10])
             && fp["median"]!.GetValue<long>() == 13 && fp["used"]!.GetValue<long>() == 11 && Json.Str(fp["asOf"]) == "2026-11-29"
-            && playersGap["limits"] is null && playersNone["limits"] is null);
+            && playersGap["limits"]!["players"] is JsonObject gp && gp["daily"]![0] is null && gp["daily"]![1]!.GetValue<long>() == 15 && gp["median"]!.GetValue<long>() == 13
+            && gp["used"]!.GetValue<long>() == 11 && playersGap["limits"]!["spreadDays"] is null && playersNone["limits"] is null
+            && DailyPlayers.State(new Store { DailyNetworks = DailyPlayers.Daily(JsonNode.Parse("""[{"day":"2026-11-23","networks":null},{"day":"2026-11-24","networks":null},{"day":"2026-11-25","networks":null},{"day":"2026-11-26","networks":null},{"day":"2026-11-27","networks":1},{"day":"2026-11-28","networks":2},{"day":"2026-11-29","networks":3}]""")), PlayersUsed = (11, "2026-11-28") }, new DateOnly(2026, 11, 30)) is { } fewKnown
+            && fewKnown["median"] is null && fewKnown["daily"]!.AsArray().Count(d => d is null) == 4
+            && DailyPlayers.State(new Store { DailyNetworks = DailyPlayers.Daily(JsonNode.Parse("""[{"day":"2026-11-23","networks":1},{"day":"2026-11-24","networks":1},{"day":"2026-11-25","networks":1},{"day":"2026-11-26","networks":1},{"day":"2026-11-27","networks":1},{"day":"2026-11-28","networks":2},{"day":"2026-11-29","networks":3}]""")) }, new DateOnly(2026, 11, 30)) is null);
         if (Environment.GetEnvironmentVariable("RUN_STATE_SAMPLE") is { Length: > 0 } filledPath)
         {
             File.WriteAllText(filledPath + ".filled.json", Json.Write(filled));
