@@ -426,7 +426,7 @@ static class Tests
         Expect("batches: the usual cap without a limit; a limit asks up to that many, past the cap",
             Infer.Batches(50, 10, int.MaxValue) == 10 && Infer.Batches(50, 10, 50) == 1 && Infer.Batches(50, 10, 1500) == 30 && Infer.Batches(50, 10, 51) == 2);
         Expect("list: the closed list matches the schema's, in order", JsonNode.Parse(File.ReadAllText(Path.Combine("schema", "catalog.schema.json")))!["$defs"]!["tag"]!["enum"]!
-            .AsArray().Select(t => (string)t!).Take(Infer.Fixed.Length).SequenceEqual(Infer.Fixed));
+            .AsArray().Select(t => (string)t!).SequenceEqual(Infer.Fixed));
         Expect("fingerprint: matches the generator's (name, summary, folders, one per line)",
             Infer.Fingerprint(Obj("""{"name":"U","summary":"S","folders":["U"]}""")) == Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes("U\nS\nU")))[..16]);
 

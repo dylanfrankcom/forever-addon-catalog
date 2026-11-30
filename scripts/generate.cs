@@ -572,8 +572,6 @@ static class Tags
     public const int ListVersion = 2;
 
     /// <summary>The closed list in display order, as published in tagList. The schema's enum names the same IDs.</summary>
-    /// <summary>Tags of the earlier list the schema still accepts until the catalog published before the change is rebuilt; never generated.</summary>
-    public static readonly string[] Retired = ["ui", "map", "dungeons"];
 
     public static readonly (string Id, string Name, string Group, bool Discover)[] List =
     [
@@ -4337,7 +4335,7 @@ static class SelfTest
         Check("inferred tags: an override's tags are never touched", List(tagPinned["tags"]).SequenceEqual(["bags"]));
         Check("inferred tags: other when nothing else fits", List(otherOnly["tags"]).SequenceEqual(["other"]) && Str(otherOnly["from"]!["tags"]) == "inferred");
         Check("tags: the closed list matches the schema's, in display order, with add-on authors' tools left out of Discover",
-            JsonNode.Parse(File.ReadAllText(Path.Combine("schema", "catalog.schema.json")))!["$defs"]!["tag"]!["enum"]!.AsArray().Select(t => (string)t!).SequenceEqual(Tags.List.Select(t => t.Id).Concat(Tags.Retired))
+            JsonNode.Parse(File.ReadAllText(Path.Combine("schema", "catalog.schema.json")))!["$defs"]!["tag"]!["enum"]!.AsArray().Select(t => (string)t!).SequenceEqual(Tags.List.Select(t => t.Id))
             && Tags.ListJson().OfType<JsonObject>().Count(t => t["discover"] is not null) == 1 && Tags.ListJson()[31]!["discover"]!.GetValue<bool>() == false);
         Check("inferred tags: a changed entry and an unlisted row are reported", tagNotices.Contains("tags.json: 1 entries changed since their tags were chosen")
             && tagNotices.Contains("tags.json: gone isn't listed in the catalog; left out"));
