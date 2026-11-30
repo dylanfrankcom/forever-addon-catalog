@@ -2,8 +2,14 @@
   "schemaVersion": 1,
   "id": "rapitwist",
   "repo": "ivorapi/sealtwist",
-  "about": "# RapiTwist\n\nA visual seal-twisting tracker for paladins in **WoW Forever (interface 16001)**. Choose two seals and an echo goal for each. Each echo fills a matching segment on the left and right of the character. A blue **HIT** cue stays below the character while the active seal needs another echo. At the goal, the arcs, **SWAP**, and destination name turn mint green toward the lower echo goal or coral toward the higher goal. With equal goals, coral means return to First. Right-click the minimap button to position both arcs together.\n\n## Set up your pair\n\n1. Open the minimap button or type `/rapitwist`.\n2. Click the seal name in **First** or **Second** to cycle through choices. Picking the other slot's seal exchanges the pair. Click **Echo goal** in each row to cycle through one, two or three stacks.\n3. Choose **Apply and reload UI** outside combat. Closing the panel discards pending seal edits.\n\nCommand, Righteousness, Fury, Justice, Light and Wisdom use the player's native echo auras. Crusader and Martyrdom display their active state with **Manual** timing. Empty segments are dim slate. Earned echoes are cyan in the first slot and violet in the second. Upgrading to the side-arc layout centers the tracker once. The default pair is Command at three echoes and Righteousness at one.\n\n## Installation\n\nDownload [RapiTwist-1.7.3.zip](https://github.com/ivorapi/sealtwist/releases/download/v1.7.3/RapiTwist-1.7.3.zip). Extract the `RapiTwist` folder into `World of Warcraft/_forever_/Interface/AddOns/`. Enable RapiTwist in the addon list. Use `/reload` after updating from 1.3.0.\n\nWhen upgrading from SealTwist Visual 1.2.x, close WoW and move the old `SealTwistVisual` addon folder out of `Interface/AddOns`. To keep its settings, copy `WTF/Account/<account>/SavedVariables/SealTwistVisual.lua` to `RapiTwist.lua` in the same directory and rename the initial variable from `SealTwistVisualDB` to `RapiTwistDB`. Keep your existing RapiTwist settings file if present.\n\n## Controls\n\nRight-click the minimap button to move the tracker outside combat. Drag the minimap button to reposition it. The settings panel includes size, opacity and visibility controls. [All commands](https://github.com/ivorapi/sealtwist/blob/main/RapiTwist/README.txt)\n\n## Development\n\nThe addon uses Blizzard's native aura containers. The Lua tests simulate the client and exercise seal selection, stack thresholds, alerts and positioning. From the repository root, using Node.js 22, npm and PowerShell 7:\n\n```sh\nnpm ci\nnpm test\npwsh -File scripts/package.ps1\n```\n\nThe installable ZIP is written to `dist/`. [Changelog](https://github.com/ivorapi/sealtwist/blob/main/CHANGELOG.md) · [MIT license](https://github.com/ivorapi/sealtwist/blob/main/LICENSE)\n\nFor Command before a pull and the 3-to-1 twist during combat, use this macro. Enter combat with Command active, then press on each SWAP. Leaving combat resets the combat sequence.\n\n```text\n#showtooltip\n/castsequence [nocombat] Seal of Command; reset=combat Seal of Righteousness, Seal of Command\n```",
+  "about": "# RapiTwist\n\nA visual seal-twisting tracker for paladins in **WoW Forever (interface 16001)**. Choose two seals and an echo goal for each. Each echo fills a matching segment on the left and right of the character. A blue **HIT** cue stays below the character while the active seal needs another echo. At the goal, the arcs, **SWAP**, and destination name turn mint green toward the lower echo goal or coral toward the higher goal. With equal goals, coral means return to First. Right-click the minimap button to position both arcs together.\n\n## Set up your pair\n\n1. Open the minimap button or type `/rapitwist`.\n2. Click the seal name in **First** or **Second** to cycle through choices. Picking the other slot's seal exchanges the pair. Click **Echo goal** in each row to cycle through one, two or three stacks.\n3. Choose **Apply and reload UI** outside combat. Closing the panel discards pending seal edits.\n\nCommand, Righteousness, Fury, Justice, Light and Wisdom use the player's native echo auras. Crusader and Martyrdom display their active state with **Manual** timing. Empty segments are dim slate. Earned echoes are cyan in the first slot and violet in the second. Upgrading to the side-arc layout centers the tracker once. The default pair is Command at three echoes and Righteousness at one.\n\n## Installation\n\nDownload [RapiTwist-1.7.4.zip](https://github.com/ivorapi/sealtwist/releases/download/v1.7.4/RapiTwist-1.7.4.zip). Extract the `RapiTwist` folder into `World of Warcraft/_forever_/Interface/AddOns/`. Enable RapiTwist in the addon list. Use `/reload` after updating from 1.3.0.\n\nWhen upgrading from SealTwist Visual 1.2.x, close WoW and move the old `SealTwistVisual` addon folder out of `Interface/AddOns`. To keep its settings, copy `WTF/Account/<account>/SavedVariables/SealTwistVisual.lua` to `RapiTwist.lua` in the same directory and rename the initial variable from `SealTwistVisualDB` to `RapiTwistDB`. Keep your existing RapiTwist settings file if present.\n\n## Controls\n\nRight-click the minimap button to move the tracker outside combat. Drag the minimap button to reposition it. The settings panel includes size, opacity and visibility controls. [All commands](https://github.com/ivorapi/sealtwist/blob/main/RapiTwist/README.txt)\n\n## Development\n\nThe addon uses Blizzard's native aura containers. The Lua tests simulate the client and exercise seal selection, stack thresholds, alerts and positioning. From the repository root, using Node.js 22, npm and PowerShell 7:\n\n```sh\nnpm ci\nnpm test\npwsh -File scripts/package.ps1\n```\n\nThe installable ZIP is written to `dist/`. [Changelog](https://github.com/ivorapi/sealtwist/blob/main/CHANGELOG.md) · [MIT license](https://github.com/ivorapi/sealtwist/blob/main/LICENSE)\n\nFor Command before a pull and the 3-to-1 twist during combat, use this macro. Enter combat with Command active, then press on each SWAP. Leaving combat resets the combat sequence.\n\n```text\n#showtooltip\n/castsequence [nocombat] Seal of Command; reset=combat Seal of Righteousness, Seal of Command\n```\n\nOutside combat, use the minimap menu power button or /st off and /st on. Each change reloads the UI. When off, RapiTwist skips aura tracking and keeps its minimap settings available.",
   "releases": [
+    {
+      "tag": "v1.7.4",
+      "name": "RapiTwist 1.7.4",
+      "published": "2026-11-30",
+      "notes": "Turn tracking off or on from minimap settings or with /st off and /st on outside combat."
+    },
     {
       "tag": "v1.7.3",
       "name": "RapiTwist 1.7.3",
@@ -27,12 +33,6 @@
       "name": "RapiTwist 1.7.0",
       "published": "2026-11-28",
       "notes": "Place a click-through glow over the macro button using /st glow outside combat. The glow appears when SWAP is ready."
-    },
-    {
-      "tag": "v1.6.8",
-      "name": "RapiTwist 1.6.8",
-      "published": "2026-11-25",
-      "notes": "Swap colors are now mint green to discharge and coral to return."
     }
   ],
   "stats": {
@@ -41,6 +41,7 @@
     "contributors": 1,
     "lastRelease": "2026-11-30",
     "releaseDates": [
+      "2026-11-30",
       "2026-11-30",
       "2026-11-28",
       "2026-11-28",
