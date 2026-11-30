@@ -2694,7 +2694,7 @@ static class Tagged
         var tags = (row["tags"] as JsonArray ?? []).OfType<JsonObject>()
             .Select(t => (Name: Generator.Str(t["name"]), Date: Generator.Str(t["date"])))
             // A commit's date is the committer's to set: one dated ahead of today is ignored, so it can't pass as the newest.
-            .Where(t => t.Name is not null && t.Date is { Length: >= 10 } && !Regex.IsMatch(t.Name, "alpha|beta", RegexOptions.IgnoreCase)
+            .Where(t => t.Name is not null && t.Date is { Length: >= 10 } && !PreRelease(t.Name)
                 && string.CompareOrdinal(t.Date[..10], (now ?? DateTime.UtcNow).AddDays(1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)) <= 0)
             .OrderByDescending(t => t.Date, StringComparer.Ordinal).ToList();
         var version = Generator.Str(row["toc"]?["version"])?.Trim();
@@ -2702,6 +2702,13 @@ static class Tagged
         var tag = packaged ? tags.FirstOrDefault() : tags.FirstOrDefault(t => version is not null && Plain(t.Name!) == Plain(version));
         return tag.Name is null ? null : new JsonObject { ["version"] = Plain(tag.Name), ["date"] = tag.Date![..10] };
     }
+
+    /// <summary>
+    /// A tag that looks like a pre-release (tags carry no pre-release flag): alpha, beta, rc, pre, dev, test or nightly
+    /// anywhere in its name, or a version with a hyphenated suffix ("1.2-rc1", "v2.0.0-b3").
+    /// </summary>
+    public static bool PreRelease(string name) =>
+        Regex.IsMatch(name, "alpha|beta|rc|pre|dev|test|nightly", RegexOptions.IgnoreCase) || Regex.IsMatch(name, @"^[vV]?\d+(\.\d+)*-.");
 
     /// <summary>A tag's version without a leading v ("v1.2" is 1.2).</summary>
     static string Plain(string name) => name.Length > 1 && name[0] is 'v' or 'V' && char.IsDigit(name[1]) ? name[1..] : name;
@@ -3554,6 +3561,9 @@ static class SelfTest
             Tagged.From(TagRow(false, "2.1", 7, ("2.2", "2026-11-25T00:00:00Z"), ("2.1", "2026-11-01T00:00:00Z")), Seven)!["version"]!.GetValue<string>() == "2.1"
             && Tagged.From(TagRow(false, "@project-version@", 7, ("2.2", "2026-11-25T00:00:00Z")), Seven) is null
             && Tagged.From(TagRow(false, "3.0", 7, ("2.2", "2026-11-25T00:00:00Z")), Seven) is null);
+        Check("tagged: pre-release-looking tags are skipped",
+            new[] { "1.2-rc1", "v2.0.0-b3", "3.0rc", "4.0-pre", "nightly-2026", "5.0.dev1", "test-tag", "6.0-ALPHA" }.All(Tagged.PreRelease)
+            && !new[] { "8.2.0", "v1.10", "2.0.1" }.Any(Tagged.PreRelease));
         Check("tagged: a tag dated ahead of today is ignored",
             Tagged.From(TagRow(true, "@project-version@", 7, ("99.0", "2027-06-01T00:00:00Z"), ("1.0", "2026-11-25T00:00:00Z")), Seven, new DateTime(2026, 11, 30))!["version"]!.GetValue<string>() == "1.0");
         Check("tagged: only for the repo the entry was tied to",
