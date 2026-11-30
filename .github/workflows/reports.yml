@@ -247,11 +247,16 @@ jobs:
               continue
             fi
             if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then continue; fi
-            ok=true
-            while IFS= read -r -d '' file; do dotnet run scripts/validate.cs -- "$file" >/dev/null || ok=false; done < <(find "$dir/files" -type f -name '*.json' -print0)
-            if [ "$ok" != true ]; then echo "::warning::An exception's files didn't pass validation; not opened."; continue; fi
             git switch -q -f -C "$branch" origin/main
             cp -R "$dir/files/." .
+            # Validated where they'll be, beside the repo's schema/ (validate.cs looks for it above each file).
+            ok=true
+            while IFS= read -r -d '' file; do dotnet run scripts/validate.cs -- "$file" >/dev/null || ok=false; done < <(cd "$dir/files" && find . -type f -name '*.json' -print0)
+            if [ "$ok" != true ]; then
+              echo "::warning::An exception's files didn't pass validation; not opened."
+              git reset -q --hard; git clean -fdq -- overrides listed; git switch -q -f -C main origin/main
+              continue
+            fi
             git add overrides listed
             git commit -q -F "$dir/title"
             git push -q origin "$branch"
