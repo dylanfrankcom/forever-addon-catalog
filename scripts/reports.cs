@@ -479,7 +479,8 @@ try
             File.WriteAllText(bodyPath, Proposer.Body(proposals, store, updates, notes, verdicts, rules, links, unlisted) + PlaceHealth.Body(placeChanges)
                 + (declined > 0 ? $"\nMerging this also records in `rejected.json` the {declined} exceptions the maintainer closed, so they aren't proposed again.\n" : "")
                 + (counts > 0 ? "\nMerging this also removes the report counts earlier runs kept in `confirmed.json`, which are no longer published.\n" : ""));
-            File.WriteAllText(factsPath, Json.Write(Proposer.Facts(proposals, updates, notes, verdicts, links, unlisted)));
+            File.WriteAllText(factsPath, Json.Write(Proposer.Facts(proposals, updates, notes, verdicts, links, unlisted,
+                overrides.Where(o => Contested.Marked(o.Value)).Select(o => o.Key).Order(StringComparer.Ordinal).ToList())));
             Console.WriteLine($"{proposals.Count} versions to confirm; {updates.Count} updates to {changed.Count} hand-listed entries; {links.Count} GitHub links; {store.Suggestions.Count} suggestions waiting; dropped {pruned} old or settled messages.");
             foreach (var line in Proposer.Unlisted(catalog, store))
             {
@@ -1383,6 +1384,48 @@ sealed class Store
 }
 
 /// <summary>
+/// A GitHub-listed entry whose players' copies come from somewhere else: suggestions with its main folder naming a
+/// CurseForge or Wago page it doesn't list, past the new-add-on bar. The maintainer is asked, through an exception's pull
+/// request, to mark it contested in its override: careful in the catalog, and frozen in the reports' decisions. It's
+/// never marked automatically.
+/// </summary>
+static class Contested
+{
+    public sealed record Item(string Id, string Name, string Repo, string? TagPrefix, List<string> Pages);
+
+    public static List<Item> Find(JsonObject catalog, Store store, Rules rules)
+    {
+        var found = new List<Item>();
+        foreach (var entry in (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>())
+        {
+            var github = (entry["sources"]?.AsArray() ?? []).OfType<JsonObject>().FirstOrDefault(s => Json.Str(s["type"]) == "github");
+            if (Json.Str(entry["id"]) is not { } id || Json.Str(github?["repo"]) is not { } repo || Json.Str(entry["folders"]?[0])?.ToLowerInvariant() is not { Length: > 0 } folder)
+            {
+                continue;
+            }
+            var sites = Check.SiteSources(entry);
+            bool Listed(string source, string project) => sites.TryGetValue(source, out var listed)
+                && string.Equals(listed, project, source == "wago" ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase);
+            var pages = store.Suggestions.Values
+                .Where(s => Json.Str(s["source"]) is "curseforge" or "wago" && Json.Str(s["project"]) is { Length: > 0 } project
+                    && Json.Str(s["folders"]?[0])?.ToLowerInvariant() == folder && !Listed(Json.Str(s["source"])!, project))
+                .GroupBy(s => $"{Json.Str(s["source"])}:{Json.Str(s["project"])}", StringComparer.Ordinal)
+                .Where(g => Decide.Missing(rules.NewAddon, Proposer.Networks(g), Proposer.Counted(g, "providers"),
+                    Decide.Span(g.Select(s => Json.Str(s["firstSeen"]) ?? "").Min(StringComparer.Ordinal)!, g.Select(s => Json.Str(s["lastSeen"]) ?? "").Max(StringComparer.Ordinal)!)) is null)
+                .Select(g => g.Key).Order(StringComparer.Ordinal).ToList();
+            if (pages.Count > 0)
+            {
+                found.Add(new(id, Json.Str(entry["name"]) ?? id, repo, Json.Str(github!["tagPrefix"]), pages));
+            }
+        }
+        return found;
+    }
+
+    /// <summary>Whether the maintainer's override marks the entry contested.</summary>
+    public static bool Marked(JsonObject? o) => o?["contested"] is JsonValue v && v.TryGetValue<bool>(out var b) && b;
+}
+
+/// <summary>
 /// The main folders (lower-cased) of add-ons players sent that the catalog doesn't list. A GitHub repo discovery finds with
 /// one of them is a place candidate on that add-on's dossier, never its own entry, so the generator holds it for the
 /// maintainer (generate.cs --held). The list goes only to the generator, in a temporary file: folder names only one or two
@@ -1760,8 +1803,11 @@ static class Proposer
 
     /// <summary>Only checked fields: IDs and names from the catalog, versions and hashes that passed their patterns, counts and dates.</summary>
     public static JsonObject Facts(List<Proposal> proposals, List<TocUpdates.Update>? updates = null, List<TocUpdates.Note>? notes = null,
-        IReadOnlyDictionary<string, Decide.Verdict>? verdicts = null, List<Links.Item>? links = null, List<string>? unlisted = null) => new()
+        IReadOnlyDictionary<string, Decide.Verdict>? verdicts = null, List<Links.Item>? links = null, List<string>? unlisted = null,
+        List<string>? contested = null) => new()
     {
+        // Entries the maintainer marked contested: frozen in the decision.
+        ["contested"] = new JsonArray((contested ?? []).Select(id => (JsonNode)JsonValue.Create(id)!).ToArray()),
         // Add-ons the catalog no longer lists, whose confirmed versions the pull request removes: without them, a run that
         // only removes those reads as having nothing in it.
         ["noLongerListed"] = new JsonArray((unlisted ?? []).Select(id => (JsonNode)JsonValue.Create(id)!).ToArray()),
@@ -3245,6 +3291,14 @@ static class Decide
                 frozenAddOns.Add(AddOn(key));
             }
         }
+        // An entry the maintainer marked contested is frozen as long as the mark stays.
+        foreach (var id in (facts["contested"]?.AsArray() ?? []).Select(n => Json.Str(n)).OfType<string>())
+        {
+            if (frozenAddOns.Add(id))
+            {
+                frozen.Add($"{id}: contested (players' copies come from another page)");
+            }
+        }
         var items = new JsonObject();
         var autos = 0;
         foreach (var (key, item) in all)
@@ -4418,6 +4472,33 @@ static class Exceptions
                 new(StringComparer.Ordinal) { [$"overrides/{l.Id}.json"] = Json.Write(mine) }, 100, false));
         }
 
+        // A GitHub-listed entry whose players' copies come from another page: the maintainer decides whether it's contested.
+        foreach (var c in Contested.Find(catalog, store, rules))
+        {
+            var key = $"contested:{c.Id}";
+            var raw = rawOverrides.GetValueOrDefault(c.Id);
+            if (Contested.Marked(raw) || Closed(key, $"`{c.Id}` as contested"))
+            {
+                continue;
+            }
+            var mine = raw?.DeepClone().AsObject() ?? new JsonObject { ["$schema"] = "../schema/override.schema.json", ["repo"] = c.Repo };
+            if (raw is null && c.TagPrefix is { } prefix)
+            {
+                mine["tagPrefix"] = prefix;
+            }
+            mine["contested"] = true;
+            var body = new StringBuilder();
+            body.AppendLine($"Players have {Proposer.Cell(c.Name)} (`{c.Id}`), listed from GitHub (`{c.Repo}`), from another page too: {string.Join(", ", c.Pages.Select(p => $"`{p}`"))}. Their copies may not be the add-on the catalog lists.");
+            body.AppendLine();
+            body.AppendLine("Merging this marks it contested in its override: the catalog shows it as careful, and the reports workflow changes nothing about it by itself (it's frozen there). Nothing is removed. Remove `contested` from the override once it's settled. Closing this leaves the entry as it is, and it isn't asked again.");
+            body.AppendLine();
+            body.AppendLine(PinLine(c.Id));
+            body.AppendLine();
+            body.AppendLine(Marker(key));
+            all.Add(new(c.Id, key, Branch(c.Id), $"Is {c.Name} contested? (from players)", body.ToString(), Evidence(100, [], day),
+                new(StringComparer.Ordinal) { [$"overrides/{c.Id}.json"] = Json.Write(mine) }, 100, false));
+        }
+
         // One per add-on: an add-on with one open gets only its evidence, and an open one that no longer qualifies lapses;
         // every other, furthest along first, as many as the day's cap on new ones allows.
         var byId = all.GroupBy(p => p.Id, StringComparer.Ordinal).Select(g => g.OrderByDescending(p => p.Progress).ThenBy(p => p.Key, StringComparer.Ordinal).First()).ToList();
@@ -5575,6 +5656,34 @@ static class Tests
         Expect("rules: problemReport is optional, read like the other bars",
             Rules.Read(Obj(RulesJson)).ProblemReport is null
             && Rules.Read(Obj(RulesJson).With("problemReport", Obj("""{"players":3,"providers":2,"days":1}"""))).ProblemReport == new Threshold(3, 2, 1));
+        var ghCatalog = Obj("""{"editions":{"forever":{}},"addons":[{"id":"gh","name":"GH","folders":["GhAddon"],"sources":[{"type":"github","repo":"o/gh"}]},{"id":"both","name":"Both","folders":["Both"],"sources":[{"type":"github","repo":"o/both"},{"type":"curseforge","projectId":5}]}]}""");
+        var ghStore = Store.From(null);
+        JsonObject GhRow(string source, string project, string folder, long networks) => Obj($$"""
+            {"source":"{{source}}","project":"{{project}}","edition":"forever","folders":["{{folder}}"],"count":{{networks}},"networks":{{networks}},"providers":{{networks}},"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"2026-11-20T00:00:00Z"}
+            """);
+        ghStore.Suggestions["g1"] = GhRow("wago", "aB3dE6fG", "GhAddon", 9);
+        ghStore.Suggestions["g2"] = GhRow("curseforge", "5", "Both", 9);
+        ghStore.Suggestions["g3"] = GhRow("curseforge", "some-page", "Both", 1);
+        Expect("contested: a GitHub entry whose players' copies come from a page it doesn't list, past the bar; not its own listed page, not below the bar",
+            Contested.Find(ghCatalog, ghStore, rules) is [{ Id: "gh", Repo: "o/gh", Pages: ["wago:aB3dE6fG"] }]
+            && Contested.Marked(Obj("""{"contested":true}""")) && !Contested.Marked(Obj("{}")) && !Contested.Marked(null));
+        var ghPlan = Exceptions.Plan(ghCatalog, new Dictionary<string, JsonObject>(StringComparer.Ordinal), new Dictionary<string, JsonObject>(StringComparer.Ordinal), null,
+            Obj("""{"addons":{}}"""), ghStore, rules, new DateOnly(2026, 11, 22), new HashSet<string>(), new HashSet<string>(), [], [], [], 100, out _);
+        Expect("contested: one exception, writing only the maintainer's override with the repo and the mark",
+            ghPlan.Where(p => p.Key == "contested:gh").ToList() is [var ghPr] && ghPr.Files.Keys.SequenceEqual(["overrides/gh.json"])
+            && JsonNode.Parse(ghPr.Files["overrides/gh.json"]) is JsonObject ghOverride && Json.Str(ghOverride["repo"]) == "o/gh" && Contested.Marked(ghOverride)
+            && Exceptions.Plan(ghCatalog, new Dictionary<string, JsonObject>(StringComparer.Ordinal) { ["gh"] = Obj("""{"repo":"o/gh","contested":true}""") },
+                new Dictionary<string, JsonObject>(StringComparer.Ordinal), null, Obj("""{"addons":{}}"""), ghStore, rules, new DateOnly(2026, 11, 22),
+                new HashSet<string>(), new HashSet<string>(), [], [], [], 100, out _).All(p => p.Key != "contested:gh"));
+        var ghFinal = Decide.Final(new JsonObject
+        {
+            ["proposals"] = new JsonArray(new JsonObject { ["key"] = "gh/curseforge/forever", ["name"] = "GH", ["verdict"] = "merge", ["why"] = "rules", ["anomaly"] = false }),
+            ["contested"] = new JsonArray(JsonValue.Create("gh")),
+        }, new JsonObject(), rules, true, false, 0);
+        Expect("contested: a marked entry is frozen in the decision, so nothing about it merges by itself",
+            ghFinal["frozen"]!.AsArray().Any(f => Json.Str(f)!.StartsWith("gh: contested", StringComparison.Ordinal))
+            && !ghFinal["merge"]!.AsArray().Any(k => Json.Str(k) == "gh/curseforge/forever")
+            && Proposer.Facts([], contested: ["gh"])["contested"]!.ToJsonString() == """["gh"]""");
         var heldStore = Store.From(null);
         heldStore.Suggestions["h1"] = Obj("""{"folders":["NewThing"]}""");
         heldStore.Suggestions["h2"] = Obj("""{"folders":["Auctionator"]}""");
