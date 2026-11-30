@@ -37,7 +37,7 @@ if (args is ["--self-test"])
 
 string catalogArg = "catalog.json", candidatesArg = "candidates.json", checksArg = "checks.json", overridesArg = "overrides", listedArg = "listed",
     optoutArg = "optout.json", iconsArg = "icons", versionsArg = "versions.json", confirmedArg = "confirmed.json", tagsArg = "tags.json", checksumsArg = "checksums.json";
-string? summaryArg = null, heldArg = null;
+string? summaryArg = null, heldArg = null, heldOutArg = null;
 var icons = true;
 for (var i = 0; i < args.Length; i++)
 {
@@ -57,9 +57,10 @@ for (var i = 0; i < args.Length; i++)
         case "--tags" when value is not null: tagsArg = value; i++; break;
         case "--checksums" when value is not null: checksumsArg = value; i++; break;
         case "--held" when value is not null: heldArg = value; i++; break;
+        case "--held-out" when value is not null: heldOutArg = value; i++; break;
         case "--no-icons": icons = false; break;
         default:
-            Console.Error.WriteLine("Usage: dotnet run scripts/generate.cs [--catalog <file>] [--candidates <file>] [--checks <file>] [--overrides <dir>] [--listed <dir>] [--optout <file>] [--icons <dir>] [--no-icons] [--versions <file>] [--confirmed <file>] [--tags <file>] [--checksums <file>] [--held <file>] [--summary <file>] | --self-test");
+            Console.Error.WriteLine("Usage: dotnet run scripts/generate.cs [--catalog <file>] [--candidates <file>] [--checks <file>] [--overrides <dir>] [--listed <dir>] [--optout <file>] [--icons <dir>] [--no-icons] [--versions <file>] [--confirmed <file>] [--tags <file>] [--checksums <file>] [--held <file>] [--held-out <file>] [--summary <file>] | --self-test");
             return 2;
     }
 }
@@ -115,6 +116,11 @@ if (Checksums.Write(result, inputs.Catalog, previousChecksums, today) is { } che
 }
 var report = result.Report();
 Console.Write(report);
+// The held repos with their reasons, for the maintainer's sealed record (reports.cs held-record), in the run's temporary folder.
+if (heldOutArg is not null)
+{
+    File.WriteAllText(heldOutArg, new JsonArray(result.HeldRepos.Select(h => (JsonNode)new JsonObject { ["repo"] = h.Repo, ["reason"] = h.Reason }).ToArray()).ToJsonString());
+}
 if (summaryArg is not null)
 {
     File.AppendAllText(summaryArg, report);
@@ -681,6 +687,15 @@ sealed class Result
     /// public text, so a hold never tells anyone what players have.
     /// </summary>
     public int Held { get; set; }
+
+    /// <summary>The held repos with their reasons, for the maintainer's sealed record only (--held-out), never the report.</summary>
+    public List<(string Repo, string Reason)> HeldRepos { get; } = [];
+
+    public void Hold(string repo, string reason)
+    {
+        Held++;
+        HeldRepos.Add((repo, reason));
+    }
     /// <summary>Icons to fetch: an entry, the release file and the image's path inside it.</summary>
     public List<(JsonObject Entry, string ZipUrl, string Path)> IconJobs { get; } = [];
 
@@ -945,15 +960,20 @@ static class Generator
             if (isNew && inputs.Held is { } hold)
             {
                 // Every hold reads the same in public, whatever the reason (only a count).
-                if (!hold.Readable || hold.Folders.Contains(mainFolder.ToLowerInvariant()))
+                if (!hold.Readable)
                 {
-                    result.Held++;
+                    result.Hold(repo, "the list of add-ons players have couldn't be read");
+                    continue;
+                }
+                if (hold.Folders.Contains(mainFolder.ToLowerInvariant()))
+                {
+                    result.Hold(repo, $"players have its add-on ({mainFolder}) from another page");
                     continue;
                 }
             }
-            if (isNew && LookAlike(Text.Untag(Text.Clean(Str(OwnToc(row, mainFolder)["title"]), dropVersions: true)), mainFolder, repo, previous) is not null)
+            if (isNew && LookAlike(Text.Untag(Text.Clean(Str(OwnToc(row, mainFolder)["title"]), dropVersions: true)), mainFolder, repo, previous) is { } like)
             {
-                result.Held++;
+                result.Hold(repo, $"its name or main folder is like the established entry {like}");
                 continue;
             }
             // The repo's .toc names one CurseForge project: with several add-ons, it can't be told whose.
@@ -3001,7 +3021,7 @@ static class SelfTest
         var heldOther = Generator.Build(Alone("n/Other", "Other", "[]", heldSet), new DateOnly(2026, 11, 26));
         var heldListed = Generator.Build(Alone("n/NewOne", "NewOne", """[{"id":"newone","name":"NewOne","sources":[{"type":"github","repo":"n/NewOne"}],"folders":["NewOne"]}]""", heldSet), new DateOnly(2026, 11, 26));
         Check("held: a new repo whose folder players have from another page waits for the maintainer; unread, every new one waits; others and existing listings don't",
-            heldOut.Addons.Count == 0 && heldOut.Held == 1 && heldOut.Dropped.Count == 0
+            heldOut.Addons.Count == 0 && heldOut.Held == 1 && heldOut.Dropped.Count == 0 && heldOut.HeldRepos is [("n/NewOne", var heldWhy)] && heldWhy.Contains("NewOne", StringComparison.Ordinal)
             && heldOut.Report().Contains("Held for the maintainer to review: 1 new GitHub repo" + Environment.NewLine, StringComparison.Ordinal)
             && !heldOut.Report().Contains("NewOne", StringComparison.OrdinalIgnoreCase)
             && heldUnread.Addons.Count == 0 && heldUnread.Held == 1 && heldUnread.Dropped.Count == 0 && heldOther.Held == 0
