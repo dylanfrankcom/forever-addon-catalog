@@ -191,7 +191,7 @@ if (part == "search" && Refresh.SameEditions(previousEditions, editions))
     foreach (var repo in known.Where(r => Refresh.Unchanged(previous[r], now.GetValueOrDefault(r))))
     {
         found.Remove(repo);
-        unchanged.Add(previous[repo].DeepClone().AsObject());
+        unchanged.Add(Refresh.Kept(previous[repo], now.GetValueOrDefault(repo)));
     }
     log.Unchanged = unchanged.Count;
 }
@@ -712,6 +712,8 @@ static class Candidates
             ["pkgmeta"] = node["pkgmeta"] is not null,
             ["issues"] = node["hasIssuesEnabled"]?.GetValue<bool>() ?? false,
             ["ownerType"] = node["owner"]?["__typename"]?.GetValue<string>(),
+            // The owner's account's permanent ID: the catalog's authors follow it through a rename.
+            ["ownerId"] = Refresh.OwnerId(node),
             // History, for trust signals: when the repo and its owner's account were made, its stars, and its releases.
             ["created"] = node["createdAt"]?.GetValue<string>(),
             ["ownerCreated"] = node["owner"]?["createdAt"]?.GetValue<string>(),
@@ -1160,20 +1162,36 @@ static class Refresh
         for (var i = 0; i < repos.Count; i++)
         {
             var slash = repos[i].IndexOf('/');
-            q.Append($"r{i}: repository(owner: {JsonSerializer.Serialize(repos[i][..slash])}, name: {JsonSerializer.Serialize(repos[i][(slash + 1)..])}) {{ nameWithOwner pushedAt latestRelease {{ tagName }} }}\n");
+            q.Append($"r{i}: repository(owner: {JsonSerializer.Serialize(repos[i][..slash])}, name: {JsonSerializer.Serialize(repos[i][(slash + 1)..])}) {{ nameWithOwner pushedAt latestRelease {{ tagName }} owner {{ ... on User {{ databaseId }} ... on Organization {{ databaseId }} }} }}\n");
         }
         return q.Append('}').ToString();
     }
 
     /// <summary>
-    /// Whether a repo is as it was when its row was written: the same name, last push and Latest release. One that couldn't
-    /// be asked, or is gone, counts as changed, so it's read in full.
+    /// Whether a repo is as it was when its row was written: the same name, last push, Latest release and owner's account
+    /// (a row written before the account was read takes it from the answer, Kept). One that couldn't be asked, or is gone,
+    /// counts as changed, so it's read in full.
     /// </summary>
     public static bool Unchanged(JsonObject before, JsonNode? now) =>
         now is JsonObject n
         && string.Equals(n["nameWithOwner"]?.GetValue<string>(), before["repo"]?.GetValue<string>(), StringComparison.Ordinal)
         && n["pushedAt"]?.GetValue<string>() is { } pushed && pushed == before["pushedAt"]?.GetValue<string>()
-        && n["latestRelease"]?["tagName"]?.GetValue<string>() == before["latestRelease"]?["tag"]?.GetValue<string>();
+        && n["latestRelease"]?["tagName"]?.GetValue<string>() == before["latestRelease"]?["tag"]?.GetValue<string>()
+        && (before["ownerId"] is not JsonValue b || !b.TryGetValue<long>(out var was) || OwnerId(n) == was);
+
+    /// <summary>An unchanged repo's row as it's kept, with its owner's account ID when the row was written without it.</summary>
+    public static JsonObject Kept(JsonObject before, JsonNode? now)
+    {
+        var row = before.DeepClone().AsObject();
+        if (row["ownerId"] is null && now is not null && OwnerId(now) is { } owner)
+        {
+            row["ownerId"] = owner;
+        }
+        return row;
+    }
+
+    /// <summary>The permanent ID of a repository's owner (a user or an organization) in GitHub's answer, or null.</summary>
+    public static long? OwnerId(JsonNode node) => node["owner"]?["databaseId"] is JsonValue v && v.TryGetValue<long>(out var id) && id > 0 ? id : null;
 
     /// <summary>Whether the previous run's editions had the same Interfaces: a row's editions depend on them.</summary>
     public static bool SameEditions(JsonObject? before, IReadOnlyDictionary<string, string> editions) =>
@@ -1389,7 +1407,7 @@ static class GraphQl
 {
     const string Fields = """
         nameWithOwner description isArchived isFork isPrivate pushedAt hasIssuesEnabled createdAt stargazerCount
-        owner { __typename login ... on User { createdAt } ... on Organization { createdAt } }
+        owner { __typename login ... on User { createdAt databaseId } ... on Organization { createdAt databaseId } }
         fundingLinks { platform url }
         defaultBranchRef { name }
         repositoryTopics(first: 20) { nodes { topic { name } } }
@@ -1552,7 +1570,7 @@ static class SelfTest
         var node = JsonNode.Parse($$"""
             {
               "nameWithOwner": "{{name}}", "description": "A thing", "isArchived": false, "isFork": false, "pushedAt": "2026-11-20T10:00:00Z", "createdAt": "2024-01-02T03:00:00Z", "stargazerCount": 42,
-              "owner": { "__typename": "User", "login": "a", "createdAt": "2020-05-06T00:00:00Z" },
+              "owner": { "__typename": "User", "login": "a", "createdAt": "2020-05-06T00:00:00Z", "databaseId": 99 },
               "defaultBranchRef": { "name": "main" },
               "repositoryTopics": { "nodes": [ { "topic": { "name": "wow" } }, { "topic": { "name": "addon" } } ] },
               "latestRelease": { "tagName": "v2", "name": "Two", "publishedAt": "2026-11-19T10:00:00Z", "isPrerelease": false,
@@ -1612,6 +1630,7 @@ static class SelfTest
             ("Deleted.toc", null)), Editions);
         Check("row: kept", row is not null && reason is null);
         Check("row: history", row!["created"]!.GetValue<string>() == "2024-01-02T03:00:00Z" && row["ownerCreated"]!.GetValue<string>() == "2020-05-06T00:00:00Z"
+            && row["ownerId"]!.GetValue<long>() == 99
             && row["stars"]!.GetValue<int>() == 42 && row["releases"] is null && row["downloads"] is null
             && row["latestRelease"]!["assets"]![0]!["downloads"]!.GetValue<long>() == 7);
         Check("row: the latest release's source links, each once", row["latestRelease"]!["sourceLinks"]!.AsArray().Select(l => l!.GetValue<string>())
@@ -1783,10 +1802,19 @@ static class SelfTest
             && !Refresh.Unchanged(beforeRow, JsonNode.Parse("""{"nameWithOwner":"a/b","pushedAt":"2026-11-20T00:00:00Z","latestRelease":{"tagName":"v3"}}"""))
             && !Refresh.Unchanged(beforeRow, JsonNode.Parse("""{"nameWithOwner":"a/c","pushedAt":"2026-11-20T00:00:00Z","latestRelease":{"tagName":"v2"}}"""))
             && !Refresh.Unchanged(beforeRow, null));
+        var ownedRow = beforeRow.DeepClone().AsObject();
+        ownedRow["ownerId"] = 5L;
+        JsonNode? Answer(long owner) => JsonNode.Parse("""{"nameWithOwner":"a/b","pushedAt":"2026-11-20T00:00:00Z","latestRelease":{"tagName":"v2"},"owner":{"databaseId":""" + owner + "}}");
+        Check("parts: the owner's account: another one is read again; a row without it takes it from the answer",
+            Refresh.Unchanged(ownedRow, Answer(5)) && !Refresh.Unchanged(ownedRow, Answer(6))
+            && !Refresh.Unchanged(ownedRow, JsonNode.Parse("""{"nameWithOwner":"a/b","pushedAt":"2026-11-20T00:00:00Z","latestRelease":{"tagName":"v2"}}"""))
+            && Refresh.Unchanged(beforeRow, Answer(6)) && Refresh.Kept(beforeRow, Answer(6))["ownerId"]!.GetValue<long>() == 6
+            && Refresh.Kept(ownedRow, Answer(5))["ownerId"]!.GetValue<long>() == 5 && beforeRow["ownerId"] is null
+            && Refresh.Query(["a/b"]).Contains("owner { ... on User { databaseId } ... on Organization { databaseId } }", StringComparison.Ordinal));
         Check("parts: new Interfaces read every repo again", Refresh.SameEditions(JsonNode.Parse("""{"forever":"16001"}""")!.AsObject(), new Dictionary<string, string> { ["forever"] = "16001" })
             && !Refresh.SameEditions(JsonNode.Parse("""{"forever":"16001"}""")!.AsObject(), new Dictionary<string, string> { ["forever"] = "16002" })
             && !Refresh.SameEditions(null, new Dictionary<string, string> { ["forever"] = "16001" }));
-        Check("parts: the change query names each repo", Refresh.Query(["a/b", "c/d"]).Contains("r1: repository(owner: \"c\", name: \"d\") { nameWithOwner pushedAt latestRelease { tagName } }", StringComparison.Ordinal));
+        Check("parts: the change query names each repo", Refresh.Query(["a/b", "c/d"]).Contains("r1: repository(owner: \"c\", name: \"d\") { nameWithOwner pushedAt latestRelease { tagName } owner { ... on User { databaseId } ... on Organization { databaseId } } }", StringComparison.Ordinal));
         var fresh = JsonNode.Parse("""{"repo":"a/b","releases":null,"downloads":null,"funding":[{"platform":"GITHUB","url":"https://github.com/sponsors/x"},{"platform":"CUSTOM","url":"https://bit.ly/x"},{"platform":"CUSTOM","url":"https://new.example"}]}""")!.AsObject();
         Stats.Carry(fresh, beforeRow);
         Check("parts: a re-read row keeps the stats part's fields", fresh["downloads"]!["total"]!.GetValue<int>() == 10 && fresh["releases"]!["count"]!.GetValue<int>() == 3
