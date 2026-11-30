@@ -108,10 +108,19 @@ jobs:
           cap=0
           if [ -n "$CATALOG_RULES" ]; then cap=$(printf '%s' "$CATALOG_RULES" | jq -r '(.declaredCap // 0) | floor' 2>/dev/null || echo 0); fi
           case "$cap" in ''|*[!0-9]*) cap=0 ;; esac
-          dotnet run scripts/generate.cs -- --candidates data/candidates.json --checks data/checks.json "${held[@]}" --declared-cap "$cap" --held-out "$RUNNER_TEMP/held-out.json" --summary "$GITHUB_STEP_SUMMARY"
+          # And the optional limits per GitHub account and for new accounts (rules too): no limit without them.
+          limits=()
+          for rule in declaredPerOwner:--declared-per-owner declaredNewAccounts:--declared-new-accounts; do
+            v=""
+            if [ -n "$CATALOG_RULES" ]; then v=$(printf '%s' "$CATALOG_RULES" | jq -r ".${rule%%:*} // empty | floor" 2>/dev/null || true); fi
+            case "$v" in ''|*[!0-9]*) ;; *) limits+=("${rule#*:}" "$v") ;; esac
+          done
+          dotnet run scripts/generate.cs -- --candidates data/candidates.json --checks data/checks.json "${held[@]}" --declared-cap "$cap" "${limits[@]}" \
+            --declared-out "$RUNNER_TEMP/declared.json" --held-out "$RUNNER_TEMP/held-out.json" --summary "$GITHUB_STEP_SUMMARY"
           # The held repos with their reasons, sealed for the maintainer (reports.cs held-record, held.json on checker).
           if [ -n "$STORE_KEY" ] && [ -f "$RUNNER_TEMP/held-out.json" ]; then
-            dotnet run scripts/reports.cs -- held-record --in "$RUNNER_TEMP/held-out.json" --out data/held.json \
+            declaredlog=(); if [ -f "$RUNNER_TEMP/declared.json" ]; then declaredlog=(--declared "$RUNNER_TEMP/declared.json"); fi
+            dotnet run scripts/reports.cs -- held-record --in "$RUNNER_TEMP/held-out.json" "${declaredlog[@]}" --out data/held.json \
               && (cd data && git add held.json && { git diff --cached --quiet || { git commit -q -m "Held $(date -u +%Y-%m-%dT%H:%MZ)" && bash ../.github/push-checker.sh; }; }) || true
           fi
           dotnet run scripts/details.cs -- --candidates data/candidates.json

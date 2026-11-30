@@ -41,6 +41,8 @@ string? rankingsArg = null;
 string? summaryArg = null, heldArg = null, heldOutArg = null;
 var icons = true;
 var declaredCap = 0;
+int? declaredPerOwner = null, declaredNewAccounts = null;
+string? declaredOutArg = null;
 for (var i = 0; i < args.Length; i++)
 {
     var value = i + 1 < args.Length ? args[i + 1] : null;
@@ -64,9 +66,12 @@ for (var i = 0; i < args.Length; i++)
         case "--held" when value is not null: heldArg = value; i++; break;
         case "--held-out" when value is not null: heldOutArg = value; i++; break;
         case "--declared-cap" when int.TryParse(value, out var cap) && cap >= 0: declaredCap = cap; i++; break;
+        case "--declared-per-owner" when int.TryParse(value, out var perOwner) && perOwner >= 0: declaredPerOwner = perOwner; i++; break;
+        case "--declared-new-accounts" when int.TryParse(value, out var newAccounts) && newAccounts >= 0: declaredNewAccounts = newAccounts; i++; break;
+        case "--declared-out" when value is not null: declaredOutArg = value; i++; break;
         case "--no-icons": icons = false; break;
         default:
-            Console.Error.WriteLine("Usage: dotnet run scripts/generate.cs [--catalog <file>] [--candidates <file>] [--checks <file>] [--overrides <dir>] [--listed <dir>] [--optout <file>] [--icons <dir>] [--no-icons] [--versions <file>] [--confirmed <file>] [--tags <file>] [--checksums <file>] [--held <file>] [--held-out <file>] [--declared-cap <n>] [--summary <file>] | --self-test");
+            Console.Error.WriteLine("Usage: dotnet run scripts/generate.cs [--catalog <file>] [--candidates <file>] [--checks <file>] [--overrides <dir>] [--listed <dir>] [--optout <file>] [--icons <dir>] [--no-icons] [--versions <file>] [--confirmed <file>] [--tags <file>] [--checksums <file>] [--held <file>] [--held-out <file>] [--declared-cap <n>] [--declared-per-owner <n>] [--declared-new-accounts <n>] [--declared-out <file>] [--summary <file>] | --self-test");
             return 2;
     }
 }
@@ -85,7 +90,7 @@ try
     }
     // What players have that the catalog doesn't list (reports.cs held): without a readable list, no new GitHub entry.
     // How many add-ons may be listed from their declared pages a day (a rule, passed by the workflow): none without it.
-    inputs = inputs with { Held = Generator.ReadHeld(heldArg), DeclaredCap = declaredCap };
+    inputs = inputs with { Held = Generator.ReadHeld(heldArg), DeclaredCap = declaredCap, DeclaredPerOwner = declaredPerOwner, DeclaredNewAccounts = declaredNewAccounts };
     // For finding add-ons: Similar lists (similar.json, kept in the repo) and the download orders (worked out by the run).
     if (File.Exists(similarArg))
     {
@@ -161,6 +166,11 @@ if (summaryArg is not null)
 {
     File.AppendAllText(summaryArg, report);
 }
+// This run's listings from declared pages, for the maintainer's sealed record (reports.cs held-record --declared).
+if (declaredOutArg is not null && result.Declared is { } declaredLog)
+{
+    File.WriteAllText(declaredOutArg, declaredLog.ToJsonString());
+}
 return 0;
 
 /// <summary>
@@ -225,6 +235,10 @@ static class Trust
         if (releases is > 0 and <= HistoryReleases && days.Count > 0 && today.DayNumber - days.Min().DayNumber < NewDays)
         {
             badges.Add("new");
+        }
+        else if (releases is null or 0 && repoSince is { } created && today.DayNumber - created.DayNumber < NewDays)
+        {
+            badges.Add("new"); // no release yet (an add-on listed from its declared pages): new from the repo's creation
         }
         if (badges.Count > 0)
         {
@@ -398,7 +412,7 @@ static class Settings
 sealed record Inputs(JsonObject Catalog, Dictionary<string, JsonObject> Candidates, List<JsonObject> Checks,
     Dictionary<string, JsonObject> Overrides, JsonObject CuratedAuthors, List<string> OptOut, JsonObject? Confirmed = null, JsonObject? InferredTags = null,
     Generator.Hold? Held = null, JsonObject? Versions = null, JsonObject? Ids = null, JsonObject? Similar = null, JsonObject? Rankings = null,
-    int DeclaredCap = 0)
+    int DeclaredCap = 0, int? DeclaredPerOwner = null, int? DeclaredNewAccounts = null)
 {
     /// <summary>
     /// overrides/ laid over listed/ (Listed.Combine), by ID: from here on the generator sees one override per entry, as
@@ -792,6 +806,8 @@ sealed class Result
     public Dictionary<string, (string Repo, JsonObject Good)> Good { get; } = new(StringComparer.Ordinal);
     /// <summary>Each GitHub-released entry's repository's permanent ID, by entry ID, for ids.json.</summary>
     public Dictionary<string, long> RepoIds { get; } = new(StringComparer.Ordinal);
+    /// <summary>This run's listings from declared pages, for the maintainer's sealed record (Generator.Declared); null when none were looked at.</summary>
+    public JsonObject? Declared { get; set; }
     /// <summary>The tags the catalog allows, published as tagList; null leaves it out.</summary>
     public JsonArray? TagList { get; set; }
     /// <summary>The orders and picks for finding add-ons, by edition key ("all" for every edition), published as rankings.</summary>
@@ -933,9 +949,11 @@ static class Generator
     /// encrypted store (reports.cs held), never published. Readable false: the list couldn't be read or didn't validate.
     /// Withdraw: the repos of entries listed from their declared pages that players' reports withdrew, by repo, with why
     /// (carried forward by the reports run, so one stays withdrawn). Checked: those reports were checked against the rules;
-    /// without that, no entry is newly listed from its declared pages.
+    /// without that, no entry is newly listed from its declared pages. Confirmed: the repos of those entries whose confirmed
+    /// files, as players' reports show them, name the repo, so its link and author are shown.
     /// </summary>
-    public sealed record Hold(bool Readable, IReadOnlySet<string> Folders, IReadOnlyDictionary<string, string>? Withdraw = null, bool Checked = false);
+    public sealed record Hold(bool Readable, IReadOnlySet<string> Folders, IReadOnlyDictionary<string, string>? Withdraw = null, bool Checked = false,
+        IReadOnlySet<string>? Confirmed = null);
 
     /// <summary>The held list from its file: anything missing or odd is unreadable, so the generator fails closed.</summary>
     public static Hold ReadHeld(string? path)
@@ -965,7 +983,16 @@ static class Generator
                 }
                 withdraw[repo] = reason;
             }
-            return new(true, folders, withdraw, o["checked"] is JsonValue c && c.TryGetValue<bool>(out var ran) && ran);
+            var confirmed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var r in o["confirmed"] as JsonArray ?? [])
+            {
+                if (Str(r) is not { } repo)
+                {
+                    return none;
+                }
+                confirmed.Add(repo);
+            }
+            return new(true, folders, withdraw, o["checked"] is JsonValue c && c.TryGetValue<bool>(out var ran) && ran, confirmed);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -1088,8 +1115,7 @@ static class Generator
                     .Any(s => Str(s["type"]) == "github" && string.Equals(Str(s["repo"]), repo, StringComparison.OrdinalIgnoreCase)))
                 && !inputs.Overrides.Values.Any(o => string.Equals(Str(o["repo"]), repo, StringComparison.OrdinalIgnoreCase))
                 // Listed from its declared pages until now: its release passed, so it moves to GitHub and keeps its ID.
-                && !previous.Any(a => Str(a["from"]?["entry"]) == "declared"
-                    && string.Equals(Str(a["links"]?["repository"]), $"https://github.com/{repo}", StringComparison.OrdinalIgnoreCase));
+                && !previous.Any(a => string.Equals(DeclaredRepo(a), repo, StringComparison.OrdinalIgnoreCase));
             if (isNew && inputs.Held is { } hold)
             {
                 // Every hold reads the same in public, whatever the reason (only a count).
@@ -1454,6 +1480,22 @@ static class Generator
                 }
                 result.Notices.AddRange(refused.Select(r => $"{author}: support link refused, {r}"));
                 result.Authors[author] = record;
+            }
+        }
+        // An author whose every entry is listed from declared pages with the author unconfirmed: the name only, with no
+        // profile or support links, so declaring someone else's page gains no link to the account.
+        foreach (var (author, node) in result.Authors.ToList())
+        {
+            var theirs = result.Addons.Where(e => Str(e["author"]) == author).ToList();
+            if (inputs.CuratedAuthors[author] is null && node is JsonObject record && theirs.Count > 0
+                && theirs.All(e => e["authorUnconfirmed"] is JsonValue u && u.TryGetValue<bool>(out var unconfirmed) && unconfirmed))
+            {
+                var nameOnly = new JsonObject { ["name"] = record["name"]?.DeepClone() };
+                if (record["githubId"] is { } account)
+                {
+                    nameOnly["githubId"] = account.DeepClone();
+                }
+                result.Authors[author] = nameOnly;
             }
         }
         result.Notices.AddRange(Support.Changes(inputs.Catalog["authors"] as JsonObject, result.Authors));
@@ -1941,23 +1983,38 @@ static class Generator
     /// <summary>The start of every reason an entry listed from its declared pages is withdrawn for (reports.cs held carries them forward).</summary>
     public const string WithdrawnPrefix = "withdrawn: ";
 
-    /// <summary>A repo listed from its declared pages waits until it's this old (or has had a release), and its owner's account this old.</summary>
-    public const int DeclaredRepoDays = 90, DeclaredOwnerDays = 30;
+    /// <summary>
+    /// The repo an entry listed from its declared pages is from (from.repository, which stays when its link isn't shown),
+    /// or null for any other entry.
+    /// </summary>
+    public static string? DeclaredRepo(JsonObject entry) => Str(entry["from"]?["entry"]) != "declared" ? null
+        : Str(entry["from"]?["repository"]) ?? (Str(entry["links"]?["repository"]) is { } link && link.StartsWith("https://github.com/", StringComparison.Ordinal)
+            ? link["https://github.com/".Length..] : null);
 
     /// <summary>
     /// Add-ons on GitHub with nothing to download there (no release, or one with no .zip) whose own .toc declares their
-    /// CurseForge or Wago page, listed from those pages: provisional, with no github source (the repo is linked as source code
-    /// only), each page unseen until players get files from it, the edition from the .toc at HEAD, the version from the
-    /// author's tag (Tagged) and the author from the repo's owner. Listed by itself only when every screen passes, and at most
-    /// the day's limit (Inputs.DeclaredCap, a rule; none without it, or without players' reports checked). A repo or owner
-    /// account too new waits; anything else that fails (a page another repo declares or an entry has, a folder an entry has, a
-    /// name like an established entry's, a claimed author) is held for the maintainer. A listed one is withdrawn, and held,
-    /// when its declaration, owner or repository changes, or players' reports withdrew it (Hold.Withdraw); a release with a
-    /// .zip moves it to the GitHub listing (step 1), with its ID. Returns each entry with its .toc and discovery row.
+    /// CurseForge or Wago page, listed from those pages: provisional, with no github source, each page unseen until players
+    /// get files from it, the edition from the .toc at HEAD, the version from the author's tag (Tagged), the author from the
+    /// repo's owner, and the same trust facts and warnings as any entry. Until players' confirmed files name the repo
+    /// (Hold.Confirmed; kept once shown), it has no repository or issues link and its author is unconfirmed. Listed by
+    /// itself only when every screen passes, within the day's limits (Inputs.DeclaredCap, a rule, none without it; and,
+    /// when set, per GitHub account and for new accounts), and only with players' reports checked. Anything that fails a
+    /// screen (a page another repo declares or an entry has, a folder an entry has, a near-identical name, a claimed author)
+    /// is held for the maintainer. A listed one is withdrawn, and held, when its declaration, owner or repository changes,
+    /// it becomes a fork, or players' reports withdrew it (Hold.Withdraw); a release with a .zip moves it to the GitHub
+    /// listing (step 1), with its ID. The run's record for the maintainer goes to Result.Declared. Returns each entry with
+    /// its .toc and discovery row.
     /// </summary>
     static List<(JsonObject Entry, JsonObject Toc, JsonObject Row)> Declared(Result result, Inputs inputs, List<JsonObject> previous, DateOnly today, Authors authors)
     {
         var listed = new List<(JsonObject Entry, JsonObject Toc, JsonObject Row)>();
+        var day = today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var log = new JsonObject
+        {
+            ["day"] = day, ["listedToday"] = 0, ["cap"] = inputs.DeclaredCap > 0 ? inputs.DeclaredCap : null,
+            ["listed"] = new JsonArray(), ["waitedForCap"] = new JsonArray(), ["toMaintainer"] = new JsonArray(), ["withdrawn"] = new JsonArray(), ["moved"] = new JsonArray(),
+        };
+        result.Declared = log;
         var iface = Str(inputs.Catalog["editions"]?[Settings.Scope]?["interface"]);
         if (iface is null)
         {
@@ -1966,18 +2023,42 @@ static class Generator
         var suffixes = (inputs.Catalog["editions"]?.AsObject() ?? []).SelectMany(e => Strings(e.Value?["tocSuffixes"]))
             .Distinct(StringComparer.OrdinalIgnoreCase).OrderByDescending(s => s.Length).ToList();
         var before = previous.Where(p => Str(p["from"]?["entry"]) == "declared").ToList();
+        // Moved to the GitHub listing (step 1): a release with a .zip appeared, and it kept its ID.
+        foreach (var p in before)
+        {
+            if (result.Addons.FirstOrDefault(a => Str(a["id"]) == Str(p["id"])) is { } now
+                && (now["sources"]?.AsArray() ?? []).OfType<JsonObject>().FirstOrDefault(s => Str(s["type"]) == "github") is { } github)
+            {
+                log["moved"]!.AsArray().Add(new JsonObject { ["addon"] = Str(p["id"]), ["repo"] = Str(github["repo"]) });
+            }
+        }
         var checks = inputs.Checks.GroupBy(c => Str(c["repo"]) ?? "", StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
         // Every page each repo's own .toc declares (a fork's keeps the original's), to find one that two repos claim.
-        var claims = inputs.Candidates.Values.Where(r => r["fork"]?.GetValue<bool>() != true).SelectMany(r => DeclaredPages(r).Select(p => p.Key))
-            .GroupBy(k => k, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
-        var takenPages = result.Addons.SelectMany(ListedPages).ToHashSet(StringComparer.Ordinal);
-        var takenFolders = result.Addons.SelectMany(a => Strings(a["folders"])).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var claims = inputs.Candidates.Values.Where(r => r["fork"]?.GetValue<bool>() != true)
+            .SelectMany(r => DeclaredPages(r).Select(p => (p.Key, Repo: Str(r["repo"])!)))
+            .GroupBy(c => c.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Select(c => c.Repo).ToList(), StringComparer.Ordinal);
+        var takenPages = new Dictionary<string, string>(StringComparer.Ordinal);
+        var takenFolders = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var a in result.Addons)
+        {
+            foreach (var page in ListedPages(a))
+            {
+                takenPages.TryAdd(page, Str(a["id"])!);
+            }
+            foreach (var f in Strings(a["folders"]))
+            {
+                takenFolders.TryAdd(f, Str(a["id"])!);
+            }
+        }
         var withdraw = inputs.Held?.Withdraw ?? new Dictionary<string, string>();
+        var confirmedRepos = inputs.Held?.Confirmed ?? new HashSet<string>();
         var canAdd = inputs.Held is { Readable: true, Checked: true } && inputs.DeclaredCap > 0;
         var used = result.Addons.Select(a => Str(a["id"])!).Concat(inputs.Overrides.Keys).ToHashSet(StringComparer.Ordinal);
         var reserved = previous.Select(p => Str(p["id"])!).Concat(Ids.AddonIds(inputs.Ids)).ToHashSet(StringComparer.Ordinal);
-        var fresh = new List<(JsonObject Entry, JsonObject Toc, JsonObject Row, string Repo, string? OldAuthor)>();
+        var fresh = new List<(JsonObject Entry, JsonObject Toc, JsonObject Row, string Repo, string? OldAuthor, JsonArray Pages)>();
         var notAdded = 0;
+        static JsonArray PagesJson(IEnumerable<(string Site, string Id, string Key)> pages) =>
+            new(pages.Select(p => (JsonNode)new JsonObject { ["site"] = p.Site, ["id"] = p.Id }).ToArray());
         foreach (var row in inputs.Candidates.Values.OrderBy(r => Str(r["repo"]), StringComparer.OrdinalIgnoreCase))
         {
             var repo = Str(row["repo"])!;
@@ -1988,11 +2069,34 @@ static class Generator
             }
             var owner = repo[..repo.IndexOf('/')];
             var repoId = RepoId(row);
-            var old = before.FirstOrDefault(p => string.Equals(Str(p["links"]?["repository"]), $"https://github.com/{repo}", StringComparison.OrdinalIgnoreCase))
+            var old = before.FirstOrDefault(p => string.Equals(DeclaredRepo(p), repo, StringComparison.OrdinalIgnoreCase))
                 ?? (repoId is { } rid ? before.FirstOrDefault(p => Ids.RepoIdsOf(inputs.Ids, Str(p["id"])!).Contains(rid)) : null);
-            // A listed one that stops holding is withdrawn: held with a reason the reports run carries forward.
-            void Hold(string reason) => result.Hold(repo, old is null || reason.StartsWith(WithdrawnPrefix, StringComparison.Ordinal) ? reason : WithdrawnPrefix + reason);
-            if (inputs.OptedOut(repo) || Str(row["toc"]?["catalog"])?.Trim().Equals("no", StringComparison.OrdinalIgnoreCase) == true
+            var toc = row["toc"] as JsonObject ?? new JsonObject();
+            var name = Text.Untag(Text.Clean(Str(toc["title"]), dropVersions: true));
+            // A listed one that stops holding is withdrawn: held with a reason the reports run carries forward. Anything else
+            // that fails a screen goes to the maintainer. Both are in the maintainer's record.
+            void Hold(string kind, string reason, string? with = null)
+            {
+                var withdrawn = old is not null || reason.StartsWith(WithdrawnPrefix, StringComparison.Ordinal);
+                result.Hold(repo, !withdrawn || reason.StartsWith(WithdrawnPrefix, StringComparison.Ordinal) ? reason : WithdrawnPrefix + reason);
+                if (old is not null)
+                {
+                    log["withdrawn"]!.AsArray().Add(new JsonObject
+                    {
+                        ["addon"] = Str(old["id"]), ["name"] = Str(old["name"]), ["repo"] = repo, ["reason"] = kind,
+                        ["note"] = reason.StartsWith(WithdrawnPrefix, StringComparison.Ordinal) ? reason[WithdrawnPrefix.Length..] : reason,
+                    });
+                }
+                else if (!withdrawn)
+                {
+                    log["toMaintainer"]!.AsArray().Add(new JsonObject
+                    {
+                        ["name"] = name.Length > 0 ? name : repo, ["repo"] = repo, ["owner"] = owner, ["pages"] = PagesJson(pages),
+                        ["reasons"] = new JsonArray(kind), ["with"] = with,
+                    });
+                }
+            }
+            if (inputs.OptedOut(repo) || Str(toc["catalog"])?.Trim().Equals("no", StringComparison.OrdinalIgnoreCase) == true
                 || inputs.Overrides.Values.Any(o => string.Equals(Str(o["repo"]), repo, StringComparison.OrdinalIgnoreCase)) || !Strings(row["editions"]).Contains(Settings.Scope))
             {
                 continue; // never listed, listed by hand, or not for this edition
@@ -2001,11 +2105,10 @@ static class Generator
             {
                 if (old is not null)
                 {
-                    Hold("it's a fork now");
+                    Hold("fork", "it's a fork now");
                 }
                 continue;
             }
-            var toc = row["toc"] as JsonObject ?? new JsonObject();
             var tocPath = Str(toc["path"]) ?? "";
             var folder = TocFolder(tocPath, suffixes);
             // Its own .toc, where an add-on's is: at the repo's root or one folder down, never deeper (a tool's test files).
@@ -2041,44 +2144,52 @@ static class Generator
             }
             if (withdraw.TryGetValue(repo, out var why))
             {
-                Hold(why);
+                Hold(WithdrawalKind(why), why);
                 continue;
             }
             var keys = pages.Select(p => p.Key).ToList();
             if (old is not null)
             {
-                var oldRepo = Str(old["links"]?["repository"]) is { } oldLink && oldLink.StartsWith("https://github.com/", StringComparison.Ordinal) ? oldLink["https://github.com/".Length..] : "";
                 if (!SourcePages(old).ToHashSet(StringComparer.Ordinal).SetEquals(keys))
                 {
-                    Hold("its .toc declares other pages than when it was listed");
+                    Hold("declaration", "its .toc declares other pages than when it was listed");
                     continue;
                 }
-                if (!string.Equals(oldRepo.Split('/')[0], owner, StringComparison.OrdinalIgnoreCase))
+                if (!string.Equals((DeclaredRepo(old) ?? "").Split('/')[0], owner, StringComparison.OrdinalIgnoreCase))
                 {
-                    Hold($"its repository belongs to another owner now ({owner})");
+                    Hold("owner", $"its repository belongs to another owner now ({owner})");
                     continue;
                 }
                 if (repoId is { } now && Ids.RepoIdsOf(inputs.Ids, Str(old["id"])!) is { Count: > 0 } known && !known.Contains(now))
                 {
-                    Hold("its name is another repository now");
+                    Hold("repo", "its name is another repository now");
                     continue;
                 }
             }
-            var name = Text.Untag(Text.Clean(Str(toc["title"]), dropVersions: true));
-            var conflict = keys.FirstOrDefault(k => claims.GetValueOrDefault(k) > 1) is { } shared ? $"another repository's .toc declares the same page ({shared.Replace(':', ' ')})"
-                : keys.FirstOrDefault(takenPages.Contains) is { } taken ? $"a listed entry has the same page ({taken.Replace(':', ' ')})"
-                : folders.FirstOrDefault(takenFolders.Contains) is { } takenFolder ? $"a listed entry has its folder, {takenFolder}"
-                : LookAlike(name, folder, repo, result.Addons) is { } like ? $"its name or main folder is like the entry {like}"
-                : authors.Claimed(owner, OwnerId(row)) ? $"its owner's login, {owner}, names an author made from another GitHub account"
-                : null;
-            if (conflict is not null)
+            if (keys.FirstOrDefault(k => claims.GetValueOrDefault(k)?.Count > 1) is { } shared)
             {
-                Hold(conflict);
+                Hold("pageTwice", $"another repository's .toc declares the same page ({shared.Replace(':', ' ')})",
+                    claims[shared].FirstOrDefault(r => !string.Equals(r, repo, StringComparison.OrdinalIgnoreCase)));
                 continue;
             }
-            if (old is null && !OldEnough(row, today))
+            if (keys.FirstOrDefault(takenPages.ContainsKey) is { } taken)
             {
-                result.Drop("nothing to download on GitHub; waits to be listed from its declared pages until its repository and its owner's account are older", repo);
+                Hold("pageListed", $"a listed entry has the same page ({taken.Replace(':', ' ')})", takenPages[taken]);
+                continue;
+            }
+            if (folders.FirstOrDefault(takenFolders.ContainsKey) is { } takenFolder)
+            {
+                Hold("folderOverlap", $"a listed entry has its folder, {takenFolder}", takenFolders[takenFolder]);
+                continue;
+            }
+            if (NearAlike(name, folder, repo, result.Addons) is { } like)
+            {
+                Hold("lookAlike", $"its name or main folder is near-identical to the entry {like}", like);
+                continue;
+            }
+            if (authors.Claimed(owner, OwnerId(row)))
+            {
+                Hold("other", $"its owner's login, {owner}, names an author made from another GitHub account");
                 continue;
             }
             if (old is null && !canAdd)
@@ -2091,12 +2202,12 @@ static class Generator
             if (id is null)
             {
                 var cf = pages.FirstOrDefault(p => p.Site == "curseforge");
-                var listing = new Listing(repo, row, new JsonObject(), new JsonObject(), [folder], folder, cf.Id is null ? null : int.Parse(cf.Id, System.Globalization.CultureInfo.InvariantCulture), "");
+                var listing = new Listing(repo, row, new JsonObject(), new JsonObject(), folders, folder, cf.Id is null ? null : int.Parse(cf.Id, System.Globalization.CultureInfo.InvariantCulture), "");
                 if (Ids.Before(inputs.Ids, listing) is { } back)
                 {
                     if (!back.Same)
                     {
-                        Hold($"its name was the repository of {back.Id} before, and it can't be shown to be the same repository");
+                        Hold("other", $"its name was the repository of {back.Id} before, and it can't be shown to be the same repository");
                         continue;
                     }
                     if (!used.Contains(back.Id))
@@ -2119,9 +2230,17 @@ static class Generator
                 }
             }
             used.Add(id);
-            takenPages.UnionWith(keys);
-            takenFolders.UnionWith(folders);
+            foreach (var k in keys)
+            {
+                takenPages.TryAdd(k, id);
+            }
+            foreach (var f in folders)
+            {
+                takenFolders.TryAdd(f, id);
+            }
 
+            // The repo's link and the author are shown once players' confirmed files name the repo, and stay shown.
+            var confirmed = old?["links"]?["repository"] is not null || confirmedRepos.Contains(repo);
             var from = new JsonObject();
             var entry = new JsonObject { ["id"] = id };
             from["name"] = name.Length > 0 ? "toc-title" : "folder";
@@ -2142,6 +2261,10 @@ static class Generator
             }
             entry["author"] = ""; // the repo's owner, once it's listed
             from["author"] = "repo-owner";
+            if (!confirmed)
+            {
+                entry["authorUnconfirmed"] = true;
+            }
             var categoryTags = Tags.From(Str(toc["category"]), []);
             var tags = Tags.From(Str(toc["category"]), Strings(row["topics"]));
             if (tags.Count > 0)
@@ -2149,14 +2272,18 @@ static class Generator
                 entry["tags"] = Array(tags);
                 from["tags"] = categoryTags.Count > 0 ? "toc-category" : "topics";
             }
-            entry["added"] = Str(old?["added"]) ?? today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+            entry["added"] = Str(old?["added"]) ?? day;
             entry["sources"] = new JsonArray(pages.Select(p => (JsonNode)(p.Site == "curseforge"
                 ? new JsonObject { ["type"] = "curseforge", ["projectId"] = int.Parse(p.Id, System.Globalization.CultureInfo.InvariantCulture) }
                 : new JsonObject { ["type"] = "wago", ["id"] = p.Id })).ToArray());
-            var links = new JsonObject { ["repository"] = $"https://github.com/{repo}" };
-            if (row["issues"]?.GetValue<bool>() == true)
+            var links = new JsonObject();
+            if (confirmed)
             {
-                links["issues"] = $"https://github.com/{repo}/issues";
+                links["repository"] = $"https://github.com/{repo}";
+                if (row["issues"]?.GetValue<bool>() == true)
+                {
+                    links["issues"] = $"https://github.com/{repo}/issues";
+                }
             }
             SiteLinks.Add(links, from, toc, fork: false);
             entry["links"] = links;
@@ -2174,6 +2301,7 @@ static class Generator
                 entry["otherNames"] = Array([other]);
             }
             from["entry"] = "declared";
+            from["repository"] = repo;
             entry["from"] = from;
             // What the reports added for it (listed/) and the maintainer's corrections, as for any entry.
             if (inputs.Overrides.TryGetValue(id, out var over) && !result.Addons.Any(a => Str(a["id"]) == id))
@@ -2185,24 +2313,44 @@ static class Generator
                 result.Drop("no summary (no .toc Notes, repository description or README, and no override)", repo);
                 continue;
             }
-            fresh.Add((entry, toc, row, repo, old is null ? null : Str(old["author"]) ?? ""));
+            fresh.Add((entry, toc, row, repo, old is null ? null : Str(old["author"]) ?? "", PagesJson(pages)));
         }
 
-        // The day's limit: the most starred first. Those listed before stay, and count toward today's when added today.
-        var day = today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
-        var room = Math.Max(0, inputs.DeclaredCap - before.Count(p => Str(p["added"]) == day));
+        // The day's limits: the most starred first. Those listed before stay, and count toward today's when added today.
+        static string OwnerOf(string repo) => repo[..repo.IndexOf('/')];
+        static bool NewAccount(JsonObject entry) => Strings(entry["trust"]?["warnings"]).Contains("new-owner");
+        var today_ = before.Where(p => Str(p["added"]) == day).ToList();
+        var room = Math.Max(0, inputs.DeclaredCap - today_.Count);
+        var perOwner = today_.Select(DeclaredRepo).OfType<string>().GroupBy(OwnerOf, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
+        var newAccounts = today_.Count(NewAccount);
         var newOnes = 0;
         foreach (var f in fresh.OrderBy(f => f.OldAuthor is null).ThenByDescending(f => f.Row["stars"]?.GetValue<int>() ?? 0).ThenBy(f => f.Repo, StringComparer.OrdinalIgnoreCase))
         {
-            if (f.OldAuthor is null && newOnes++ >= room)
+            var owner = OwnerOf(f.Repo);
+            if (f.OldAuthor is null)
             {
-                result.Drop("nothing to download on GitHub; waits for another day to be listed from its declared pages (the day's limit)", f.Repo);
-                continue;
+                var limit = newOnes >= room ? "the day's limit"
+                    : inputs.DeclaredPerOwner is { } most && perOwner.GetValueOrDefault(owner) >= most ? "the day's limit for one GitHub account"
+                    : inputs.DeclaredNewAccounts is { } fewest && NewAccount(f.Entry) && newAccounts >= fewest ? "the day's limit for new GitHub accounts"
+                    : null;
+                if (limit is not null)
+                {
+                    result.Drop($"nothing to download on GitHub; waits for another day to be listed from its declared pages ({limit})", f.Repo);
+                    log["waitedForCap"]!.AsArray().Add(new JsonObject { ["name"] = Str(f.Entry["name"]), ["repo"] = f.Repo, ["owner"] = owner, ["pages"] = f.Pages.DeepClone() });
+                    continue;
+                }
+                newOnes++;
+                perOwner[owner] = perOwner.GetValueOrDefault(owner) + 1;
+                if (NewAccount(f.Entry))
+                {
+                    newAccounts++;
+                }
             }
             var id = Str(f.Entry["id"])!;
             if (Str(f.Entry["from"]?["author"]) == "repo-owner")
             {
-                f.Entry["author"] = authors.IdFor(f.Repo[..f.Repo.IndexOf('/')], OwnerId(f.Row), Str(f.Toc["author"]), f.OldAuthor is { Length: > 0 } a ? a : null);
+                f.Entry["author"] = authors.IdFor(owner, OwnerId(f.Row), Str(f.Toc["author"]), f.OldAuthor is { Length: > 0 } a ? a : null);
             }
             result.Addons.Add(f.Entry);
             if (RepoId(f.Row) is { } repoId)
@@ -2210,7 +2358,24 @@ static class Generator
                 result.RepoIds[id] = repoId;
             }
             listed.Add((f.Entry, f.Toc, f.Row));
+            if (f.OldAuthor is null)
+            {
+                var warnings = new JsonArray();
+                if (Strings(f.Entry["trust"]?["badges"]).Contains("new"))
+                {
+                    warnings.Add("newProject");
+                }
+                if (NewAccount(f.Entry))
+                {
+                    warnings.Add("newAccount");
+                }
+                log["listed"]!.AsArray().Add(new JsonObject
+                {
+                    ["addon"] = id, ["name"] = Str(f.Entry["name"]), ["repo"] = f.Repo, ["owner"] = owner, ["pages"] = f.Pages.DeepClone(), ["warnings"] = warnings,
+                });
+            }
         }
+        log["listedToday"] = today_.Count + newOnes;
         if (notAdded > 0)
         {
             result.Notices.Add($"{notAdded} add-ons could be listed from the pages their .toc declares, but none was added: no daily limit is set, or players' reports couldn't be checked.");
@@ -2218,19 +2383,71 @@ static class Generator
         return listed;
     }
 
+    /// <summary>What a withdrawal's reason says it was, for the maintainer's record: declaration, owner, repo, fork or gap (players' reports).</summary>
+    static string WithdrawalKind(string reason) =>
+        reason.Contains("players", StringComparison.Ordinal) ? "gap"
+        : reason.Contains("declares other pages", StringComparison.Ordinal) ? "declaration"
+        : reason.Contains("another owner", StringComparison.Ordinal) ? "owner"
+        : reason.Contains("fork", StringComparison.Ordinal) ? "fork"
+        : "repo";
+
+    /// <summary>
+    /// The entry a repo listed from its declared pages is near-identical to: any listed one with the same main folder, or an
+    /// established one whose name or main folder, as lower-case letters and digits, is the same as the repo's name or main
+    /// folder or one letter off (6 or more of them). A common word alone ("forever", "elvui") is no match. Entries from the
+    /// repo's own GitHub owner are skipped.
+    /// </summary>
+    public static string? NearAlike(string name, string mainFolder, string repo, IEnumerable<JsonObject> addons)
+    {
+        static string Plain(string? s) => new((s ?? "").ToLowerInvariant().Where(char.IsAsciiLetterOrDigit).ToArray());
+        static bool OneOff(string a, string b)
+        {
+            if (Math.Abs(a.Length - b.Length) > 1 || Math.Min(a.Length, b.Length) < 6)
+            {
+                return false;
+            }
+            var (i, j, edits) = (0, 0, 0);
+            while (i < a.Length && j < b.Length)
+            {
+                if (a[i] == b[j])
+                {
+                    (i, j) = (i + 1, j + 1);
+                    continue;
+                }
+                if (++edits > 1)
+                {
+                    return false;
+                }
+                (i, j) = a.Length > b.Length ? (i + 1, j) : a.Length < b.Length ? (i, j + 1) : (i + 1, j + 1);
+            }
+            return edits + (a.Length - i) + (b.Length - j) <= 1;
+        }
+        var mine = new[] { Plain(name), Plain(mainFolder) }.Where(s => s.Length > 0).Distinct().ToList();
+        var owner = repo.Split('/')[0];
+        foreach (var a in addons)
+        {
+            var owners = (a["sources"]?.AsArray() ?? []).OfType<JsonObject>().Where(s => Str(s["type"]) == "github").Select(s => Str(s["repo"])?.Split('/')[0])
+                .Append(DeclaredRepo(a)?.Split('/')[0]).OfType<string>();
+            if (owners.Contains(owner, StringComparer.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+            if (string.Equals(Str(a["folders"]?[0]), mainFolder, StringComparison.OrdinalIgnoreCase))
+            {
+                return Str(a["id"]);
+            }
+            var theirs = Str(a["standing"]) == "provisional" ? [] : new[] { Plain(Str(a["name"])), Plain(Str(a["folders"]?[0])) }.Where(s => s.Length > 0);
+            if (theirs.Any(t => mine.Any(m => m == t || OneOff(m, t))))
+            {
+                return Str(a["id"]);
+            }
+        }
+        return null;
+    }
+
     /// <summary>The release check found nothing to download: no release, or a latest release with no .zip for the scope edition.</summary>
     static bool NothingToDownload(JsonObject check) => check["good"]?[Settings.Scope] is null
         && (Str(check["state"]) == "no-release" || Str(check["results"]?[Settings.Scope]?["reason"]) == "the release has no .zip file");
-
-    /// <summary>Old enough to be listed from its declared pages: the repo (or it has had a release) and its owner's account, both known.</summary>
-    public static bool OldEnough(JsonObject row, DateOnly today)
-    {
-        static DateOnly? Day(JsonNode? n) => DateTimeOffset.TryParse(Str(n), System.Globalization.CultureInfo.InvariantCulture,
-            System.Globalization.DateTimeStyles.AssumeUniversal, out var at) ? DateOnly.FromDateTime(at.UtcDateTime) : null;
-        var released = row["releases"]?["count"] is JsonValue c && c.TryGetValue<int>(out var count) && count > 0;
-        return Day(row["created"]) is { } repo && Day(row["ownerCreated"]) is { } owner
-            && (released || repo.AddDays(DeclaredRepoDays) <= today) && owner.AddDays(DeclaredOwnerDays) <= today;
-    }
 
     /// <summary>
     /// The folder a .toc is for: its name without an edition suffix ("Thing_Forever.toc" and "Thing/Thing.toc" give
@@ -3883,13 +4100,23 @@ static class SelfTest
         var gather = DRow("a/GatherThing", "GatherThing.toc", "334918", "O67jQPN3", repoId: 41);
         var basic = Generator.Build(In([gather]), day);
         var entry = Find(basic, "gatherthing");
-        Check("declared: listed from its pages, provisional, with no github source and the repo as source code only",
+        Check("declared: listed from its pages, provisional, with no github source; unconfirmed, it has no repository link and its author no links",
             entry is not null && entry["sources"]!.ToJsonString() == """[{"type":"curseforge","projectId":334918},{"type":"wago","id":"O67jQPN3"}]"""
-            && Str(entry["standing"]) == "provisional" && Str(entry["from"]?["entry"]) == "declared"
-            && Str(entry["links"]?["repository"]) == "https://github.com/a/GatherThing" && entry["links"]?["curseforge"] is not null && entry["links"]?["wago"] is not null
+            && Str(entry["standing"]) == "provisional" && Str(entry["from"]?["entry"]) == "declared" && Str(entry["from"]?["repository"]) == "a/GatherThing"
+            && entry["links"]?["repository"] is null && entry["links"]?["issues"] is null && entry["authorUnconfirmed"]?.GetValue<bool>() == true
+            && basic.Authors[Str(entry["author"])!] is JsonObject unconfirmedAuthor && unconfirmedAuthor["profiles"] is null && unconfirmedAuthor["sponsor"] is null
+            && entry["links"]?["curseforge"] is not null && entry["links"]?["wago"] is not null
             && entry["places"]!.ToJsonString() == """[{"site":"curseforge","state":"unseen","evidence":"declared"},{"site":"wago","state":"unseen","evidence":"declared"}]"""
             && entry["editions"]!.ToJsonString() == """{"forever":{"interface":"16001","upToDate":true}}""" && List(entry["folders"]).SequenceEqual(["GatherThing"])
             && Str(entry["author"]) is { Length: > 0 } && basic.RepoIds.GetValueOrDefault("gatherthing") == 41 && basic.Held == 0);
+
+        var confirmedHold = new Generator.Hold(true, new HashSet<string>(StringComparer.Ordinal), new Dictionary<string, string>(), true,
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "a/GatherThing" });
+        var confirmedEntry = Find(Generator.Build(In([gather], hold: confirmedHold), day), "gatherthing");
+        var stillConfirmed = Find(Generator.Build(In([gather], previous: $"[{confirmedEntry!.ToJsonString()}]", ids: """{"addons":{"gatherthing":{"repoIds":[41]}},"authors":{}}"""), day), "gatherthing");
+        Check("declared: once players' confirmed files name the repo, its link and author are shown, and stay",
+            Str(confirmedEntry["links"]?["repository"]) == "https://github.com/a/GatherThing" && Str(confirmedEntry["links"]?["issues"]) == "https://github.com/a/GatherThing/issues"
+            && confirmedEntry["authorUnconfirmed"] is null && stillConfirmed?["links"]?["repository"] is not null && stillConfirmed["authorUnconfirmed"] is null);
 
         var tagRow = DRow("a/GatherThing", "GatherThing.toc", "334918", null, repoId: 41);
         tagRow["pkgmeta"] = true;
@@ -3917,9 +4144,24 @@ static class SelfTest
         var youngReleased = DRow("e/Released", "Released/Released.toc", "14", null, created: "2026-11-01T00:00:00Z", releases: 2, title: "Released");
         var newOwner = DRow("f/NewOwner", "NewOwner/NewOwner.toc", "15", null, ownerCreated: "2026-11-20T00:00:00Z", title: "New Owner");
         var ages = Generator.Build(In([young, youngReleased, newOwner]), day);
-        Check("declared: a repo too new with no release, or an owner's account too new, waits (not held); one that has had releases doesn't",
-            Find(ages, "young") is null && Find(ages, "newowner") is null && Find(ages, "released") is not null && ages.Held == 0
-            && Dropped(ages, "nothing to download on GitHub; waits to be listed", "d/Young") && Dropped(ages, "nothing to download on GitHub; waits to be listed", "f/NewOwner"));
+        Check("declared: a new repo or owner's account is listed straight away, with the warnings any entry gets, and they're in the maintainer's record",
+            Find(ages, "young") is { } y && List(y["trust"]?["badges"]).Contains("new") && Find(ages, "newowner") is { } no && List(no["trust"]?["warnings"]).Contains("new-owner")
+            && Find(ages, "released") is not null && ages.Held == 0
+            && ages.Declared!["listed"]!.AsArray().Select(l => $"{l!["addon"]}:{string.Join('+', List(l["warnings"]))}").Order().SequenceEqual(["newowner:newAccount", "released:", "young:newProject"])
+            && Str(ages.Declared["day"]) == "2026-11-30" && ages.Declared["listedToday"]!.GetValue<int>() == 3 && ages.Declared["cap"]!.GetValue<int>() == 5
+            && ages.Declared["listed"]![0]!["pages"]!.ToJsonString() is var pagesJson && pagesJson.Contains("\"site\":\"curseforge\"", StringComparison.Ordinal));
+        var sameOwner = new[] { DRow("p/One", "One/One.toc", "31", null, stars: 9, title: "One"), DRow("p/Two", "Two/Two.toc", "32", null, stars: 8, title: "Two"), DRow("q/Three", "Three/Three.toc", "33", null, title: "Three") };
+        var perOwner = Generator.Build(In(sameOwner) with { DeclaredPerOwner = 1 }, day);
+        var noLimits = Generator.Build(In(sameOwner), day);
+        var newAccountRows = new[] { DRow("r/NewA", "NewA/NewA.toc", "34", null, ownerCreated: "2026-11-25T00:00:00Z", stars: 5, title: "New A"),
+            DRow("s/NewB", "NewB/NewB.toc", "35", null, ownerCreated: "2026-11-25T00:00:00Z", title: "New B"), DRow("t/Old", "Old/Old.toc", "36", null, title: "Old One") };
+        var newAccountLimit = Generator.Build(In(newAccountRows) with { DeclaredNewAccounts = 1 }, day);
+        Check("declared: the optional limits per GitHub account and for new accounts hold the rest for another day; absent, they do nothing",
+            Find(perOwner, "one") is not null && Find(perOwner, "two") is null && Find(perOwner, "three") is not null
+            && Dropped(perOwner, "nothing to download on GitHub; waits for another day to be listed from its declared pages (the day's limit for one GitHub account)", "p/Two")
+            && perOwner.Declared!["waitedForCap"]!.AsArray().Select(w => Str(w!["repo"])).SequenceEqual(["p/Two"]) && noLimits.Addons.Count == 3
+            && Find(newAccountLimit, "newa") is not null && Find(newAccountLimit, "newb") is null && Find(newAccountLimit, "old") is not null
+            && Dropped(newAccountLimit, "nothing to download on GitHub; waits for another day to be listed from its declared pages (the day's limit for new GitHub accounts)", "s/NewB"));
 
         var fork = DRow("g/Fork", "Fork/Fork.toc", "16", null, title: "Fork");
         fork["fork"] = true;
@@ -3933,10 +4175,17 @@ static class SelfTest
             ["hand"] = Obj("""{"name":"Hand","summary":"By hand.","author":"x","sources":[{"type":"curseforge","projectId":334918}],"folders":["HandThing"]}"""),
             ["other"] = Obj("""{"name":"Other","summary":"By hand.","author":"x","sources":[{"type":"wago","id":"Zzzzzz99"}],"folders":["Quiet"]}"""),
         };
-        var taken = Generator.Build(In([gather, quiet, DRow("i/GatherThings", "GatherThings/GatherThings.toc", "17", null, title: "Hand Plus")]) with { Overrides = hand }, day);
-        Check("declared: a page or folder a listed entry has, or a name like an established entry's, is held for the maintainer",
+        var taken = Generator.Build(In([gather, quiet, DRow("i/HandPlus", "HandPlus/HandPlus.toc", "17", null, title: "Hand Plus"), DRow("j/Handy", "Handyy/Handyy.toc", "18", null, title: "HandThing")]) with { Overrides = hand }, day);
+        Check("declared: a page or folder a listed entry has, or a near-identical name, is held for the maintainer, with why in its record; a shared word alone isn't",
             Find(taken, "gatherthing") is null && HeldFor(taken, "a/GatherThing", "a listed entry has the same page (curseforge 334918)")
-            && HeldFor(taken, "c/Quiet", "a listed entry has its folder, Quiet") && HeldFor(taken, "i/GatherThings", "its name or main folder is like the entry hand"));
+            && HeldFor(taken, "c/Quiet", "a listed entry has its folder, Quiet") && HeldFor(taken, "j/Handy", "near-identical to the entry hand") && Find(taken, "handplus") is not null
+            && taken.Declared!["toMaintainer"]!.AsArray().Select(t => $"{t!["repo"]}:{List(t["reasons"])[0]}:{t["with"]}").Order()
+                .SequenceEqual(["a/GatherThing:pageListed:hand", "c/Quiet:folderOverlap:other", "j/Handy:lookAlike:hand"]));
+        Check("declared: near-identical is the same letters, or one letter off from 6 on; a common word inside a name isn't",
+            Generator.NearAlike("ElvUI Unhalted", "ElvUI_Unhalted", "x/y", [Obj("""{"id":"elvui","name":"ElvUI","folders":["ElvUI"]}""")]) is null
+            && Generator.NearAlike("TipTac", "TipTac", "x/y", [Obj("""{"id":"tiptac","name":"TipTac","folders":["TipTac"]}""")]) == "tiptac"
+            && Generator.NearAlike("Bagnonn", "Bagnonn", "x/y", [Obj("""{"id":"bagnon","name":"Bagnon","folders":["Bagnon"]}""")]) == "bagnon"
+            && Generator.NearAlike("Tally", "Tally", "x/y", [Obj("""{"id":"talky","name":"Talky","folders":["Talky"]}""")]) is null);
 
         // Listed before: withdrawn (held, carried forward) when what it was listed on stops holding.
         var listedBefore = $"[{entry!.ToJsonString()}]";
@@ -3955,6 +4204,10 @@ static class SelfTest
         var w3 = Generator.Build(In([retaken], previous: listedBefore, ids: idsBefore), day);
         var w4 = Generator.Build(In([gather], previous: listedBefore, ids: idsBefore, hold: pulled), day);
         var w5 = Generator.Build(In([gather], ids: idsBefore, hold: pulled), day);
+        Check("declared: each withdrawal is in the maintainer's record with its kind",
+            w1.Declared!["withdrawn"]![0]!["reason"]!.GetValue<string>() == "declaration" && w2.Declared!["withdrawn"]![0]!["reason"]!.GetValue<string>() == "owner"
+            && w3.Declared!["withdrawn"]![0]!["reason"]!.GetValue<string>() == "repo" && w4.Declared!["withdrawn"]![0]!["reason"]!.GetValue<string>() == "gap"
+            && w5.Declared!["withdrawn"]!.AsArray().Count == 0);
         Check("declared: withdrawn when its declaration, owner or repository changes, or players' reports withdraw it, and stays withdrawn",
             w1.Addons.Count == 0 && HeldFor(w1, "a/GatherThing", "withdrawn: its .toc declares other pages")
             && w2.Addons.Count == 0 && HeldFor(w2, "b/GatherThing", "withdrawn: its repository belongs to another owner now")
@@ -3964,16 +4217,17 @@ static class SelfTest
         var released = Check_("a/GatherThing", ["GatherThing"], "forever");
         var zip = Generator.Build(In([gather], previous: listedBefore, ids: idsBefore, checks: [released]), day);
         Check("declared: a release with a .zip moves it to the GitHub listing, with its ID",
-            Find(zip, "gatherthing") is { } z && z["sources"]!.AsArray().Any(s => Str(s?["type"]) == "github") && Str(z["from"]?["entry"]) is null && zip.Held == 0 && zip.Addons.Count == 1);
+            Find(zip, "gatherthing") is { } z && z["sources"]!.AsArray().Any(s => Str(s?["type"]) == "github") && Str(z["from"]?["entry"]) is null && zip.Held == 0 && zip.Addons.Count == 1
+            && zip.Declared!["moved"]!.ToJsonString() == """[{"addon":"gatherthing","repo":"a/GatherThing"}]""");
 
         var path = Path.GetTempFileName();
-        File.WriteAllText(path, """{"folders":["x"],"withdraw":[{"repo":"a/B","reason":"withdrawn: why"}],"checked":true}""");
+        File.WriteAllText(path, """{"folders":["x"],"withdraw":[{"repo":"a/B","reason":"withdrawn: why"}],"checked":true,"confirmed":["c/D"]}""");
         var read = Generator.ReadHeld(path);
         File.WriteAllText(path, """{"folders":[],"withdraw":[{"repo":"a/B"}]}""");
         var bad = Generator.ReadHeld(path);
         File.Delete(path);
         Check("declared: the held list's withdrawals and whether reports were checked are read; a bad one is unreadable",
-            read is { Readable: true, Checked: true } && read.Withdraw!["a/b"] == "withdrawn: why" && !bad.Readable);
+            read is { Readable: true, Checked: true } && read.Withdraw!["a/b"] == "withdrawn: why" && read.Confirmed!.Contains("c/d") && !bad.Readable);
     }
 
     public static async Task<int> Run()
