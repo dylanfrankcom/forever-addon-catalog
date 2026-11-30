@@ -2245,6 +2245,10 @@ static class RunState
                 ["providerMix"] = networks is > 0 && largest is { } lp ? new JsonObject { ["largest"] = Math.Round(Math.Min(1.0, (double)lp / networks.Value), 4) } : null,
                 ["arrivals"] = new JsonArray(arrivals), ["discounted"] = null, ["weeks"] = weeks, ["rules"] = ruleList,
                 ["next"] = new JsonObject { ["action"] = next.Action, ["text"] = next.Text },
+                // Where a listed add-on's listing came from: its author's declared pages, players' reports (any other
+                // provisional entry), or neither (a candidate, or one listed from its GitHub release or by hand).
+                ["from"] = entry is null ? null : Json.Str(entry["from"]?["entry"]) == "declared" ? "author"
+                    : Json.Str(entry["standing"]) == "provisional" ? "players" : null,
                 ["places"] = new JsonArray(places.Take(12).Select(p => p!.DeepClone()).ToArray()),
                 ["events"] = new JsonArray(story.Select(e => (JsonNode)e).ToArray()),
                 ["lookAlikeOf"] = null, ["fileChanged"] = null, ["frozen"] = isFrozen, ["pr"] = pr,
@@ -8187,6 +8191,15 @@ static class Tests
         Expect("state: one listed from its author's pages has nothing next; one listed from players waits to become established",
             NextOf(declaredState) is { } dn && Json.Str(dn["action"]) == "none" && Json.Str(dn["text"]) == "Listed from its author's pages."
             && NextOf(state) is { } pn && Json.Str(pn["action"]) == "establish");
+        var establishedCatalog = stateCatalog.DeepClone().AsObject();
+        establishedCatalog["addons"]![0]!.AsObject().Remove("standing");
+        var establishedState = RunState.Build(establishedCatalog, Obj("""{"addons":{}}"""), Obj("""{"rejected":[]}"""),
+            stateStore, new Dictionary<string, JsonObject>(StringComparer.Ordinal), rules, Obj("""{"merge":[],"frozen":[],"volume":false,"capHeld":3,"items":{}}"""),
+            stateGh, null, null, seen, stateNow, out _);
+        static JsonNode? FromOf(JsonObject s) => s["addons"]!.AsArray().OfType<JsonObject>().First(a => Json.Str(a["id"]) == "auctionator")["from"];
+        Expect("state: each listed add-on says where its listing came from: its author's pages, players, or neither; a candidate neither",
+            Json.Str(FromOf(declaredState)) == "author" && Json.Str(FromOf(state)) == "players" && FromOf(establishedState) is null
+            && state["addons"]!.AsArray().OfType<JsonObject>().Where(a => a["id"] is null).All(a => a.ContainsKey("from") && a["from"] is null));
         if (Environment.GetEnvironmentVariable("RUN_STATE_SAMPLE") is { Length: > 0 } samplePath)
         {
             File.WriteAllText(samplePath, Json.Write(state));
