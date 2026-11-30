@@ -4468,14 +4468,16 @@ static class Exceptions
         }
 
         // A GitHub-listed entry whose players' copies come from another page: the maintainer decides whether it's contested.
+        // One page at a time, and a "no" is for that page on that entry only, so closing one weak dispute never silences
+        // another page's.
         foreach (var c in Contested.Find(catalog, store, rules))
         {
-            var key = $"contested:{c.Id}";
             var raw = rawOverrides.GetValueOrDefault(c.Id);
-            if (Contested.Marked(raw) || Closed(key, $"`{c.Id}` as contested"))
+            if (Contested.Marked(raw) || c.Pages.FirstOrDefault(p => !Closed($"contested:{c.Id}/{p}", $"`{c.Id}` as contested by `{p}`")) is not { } page)
             {
                 continue;
             }
+            var key = $"contested:{c.Id}/{page}";
             var mine = raw?.DeepClone().AsObject() ?? new JsonObject { ["$schema"] = "../schema/override.schema.json", ["repo"] = c.Repo };
             if (raw is null && c.TagPrefix is { } prefix)
             {
@@ -4483,9 +4485,9 @@ static class Exceptions
             }
             mine["contested"] = true;
             var body = new StringBuilder();
-            body.AppendLine($"Players have {Proposer.Cell(c.Name)} (`{c.Id}`), listed from GitHub (`{c.Repo}`), from another page too: {string.Join(", ", c.Pages.Select(p => $"`{p}`"))}. Their copies may not be the add-on the catalog lists.");
+            body.AppendLine($"Players have {Proposer.Cell(c.Name)} (`{c.Id}`), listed from GitHub (`{c.Repo}`), from another page too: `{page}`. Their copies may not be the add-on the catalog lists.");
             body.AppendLine();
-            body.AppendLine("Merging this marks it contested in its override: the catalog shows it as careful, and the reports workflow changes nothing about it by itself (it's frozen there). Nothing is removed. Remove `contested` from the override once it's settled. Closing this leaves the entry as it is, and it isn't asked again.");
+            body.AppendLine("Merging this marks it contested in its override: the catalog shows it as careful, and the reports workflow changes nothing about it by itself (it's frozen there). Nothing is removed. Remove `contested` from the override once it's settled. Closing this leaves the entry as it is, and this page isn't asked about again for it; another page still can be.");
             body.AppendLine();
             body.AppendLine(PinLine(c.Id));
             body.AppendLine();
@@ -5660,17 +5662,25 @@ static class Tests
         ghStore.Suggestions["g1"] = GhRow("wago", "aB3dE6fG", "GhAddon", 9);
         ghStore.Suggestions["g2"] = GhRow("curseforge", "5", "Both", 9);
         ghStore.Suggestions["g3"] = GhRow("curseforge", "some-page", "Both", 1);
+        ghStore.Suggestions["g4"] = GhRow("curseforge", "other-page", "GhAddon", 9);
         Expect("contested: a GitHub entry whose players' copies come from a page it doesn't list, past the bar; not its own listed page, not below the bar",
-            Contested.Find(ghCatalog, ghStore, rules) is [{ Id: "gh", Repo: "o/gh", Pages: ["wago:aB3dE6fG"] }]
+            Contested.Find(ghCatalog, ghStore, rules) is [{ Id: "gh", Repo: "o/gh", Pages: ["curseforge:other-page", "wago:aB3dE6fG"] }]
             && Contested.Marked(Obj("""{"contested":true}""")) && !Contested.Marked(Obj("{}")) && !Contested.Marked(null));
         var ghPlan = Exceptions.Plan(ghCatalog, new Dictionary<string, JsonObject>(StringComparer.Ordinal), new Dictionary<string, JsonObject>(StringComparer.Ordinal), null,
             Obj("""{"addons":{}}"""), ghStore, rules, new DateOnly(2026, 11, 22), new HashSet<string>(), new HashSet<string>(), [], [], [], 100, out _);
+        var ghAfterNo = Exceptions.Plan(ghCatalog, new Dictionary<string, JsonObject>(StringComparer.Ordinal), new Dictionary<string, JsonObject>(StringComparer.Ordinal), null,
+            Obj("""{"addons":{}}"""), ghStore, rules, new DateOnly(2026, 11, 22), new HashSet<string> { "contested:gh/curseforge:other-page" }, new HashSet<string>(), [], [], [], 100, out _);
+        var ghAllNo = Exceptions.Plan(ghCatalog, new Dictionary<string, JsonObject>(StringComparer.Ordinal), new Dictionary<string, JsonObject>(StringComparer.Ordinal), null,
+            Obj("""{"addons":{}}"""), ghStore, rules, new DateOnly(2026, 11, 22), new HashSet<string> { "contested:gh/curseforge:other-page", "contested:gh/wago:aB3dE6fG" }, new HashSet<string>(), [], [], [], 100, out _);
+        Expect("contested: a no is for that page on that entry only; another page is still asked, and with every page closed nothing is",
+            ghAfterNo.Where(p => p.Id == "gh").Select(p => p.Key).SequenceEqual(["contested:gh/wago:aB3dE6fG"]) && ghAfterNo.Single(p => p.Id == "gh").Body.Contains("`wago:aB3dE6fG`", StringComparison.Ordinal)
+            && !ghAfterNo.Single(p => p.Id == "gh").Body.Contains("other-page", StringComparison.Ordinal) && ghAllNo.All(p => p.Id != "gh"));
         Expect("contested: one exception, writing only the maintainer's override with the repo and the mark",
-            ghPlan.Where(p => p.Key == "contested:gh").ToList() is [var ghPr] && ghPr.Files.Keys.SequenceEqual(["overrides/gh.json"])
+            ghPlan.Where(p => p.Id == "gh").ToList() is [var ghPr] && ghPr.Key == "contested:gh/curseforge:other-page" && ghPr.Files.Keys.SequenceEqual(["overrides/gh.json"])
             && JsonNode.Parse(ghPr.Files["overrides/gh.json"]) is JsonObject ghOverride && Json.Str(ghOverride["repo"]) == "o/gh" && Contested.Marked(ghOverride)
             && Exceptions.Plan(ghCatalog, new Dictionary<string, JsonObject>(StringComparer.Ordinal) { ["gh"] = Obj("""{"repo":"o/gh","contested":true}""") },
                 new Dictionary<string, JsonObject>(StringComparer.Ordinal), null, Obj("""{"addons":{}}"""), ghStore, rules, new DateOnly(2026, 11, 22),
-                new HashSet<string>(), new HashSet<string>(), [], [], [], 100, out _).All(p => p.Key != "contested:gh"));
+                new HashSet<string>(), new HashSet<string>(), [], [], [], 100, out _).All(p => p.Id != "gh"));
         var ghFinal = Decide.Final(new JsonObject
         {
             ["proposals"] = new JsonArray(new JsonObject { ["key"] = "gh/curseforge/forever", ["name"] = "GH", ["verdict"] = "merge", ["why"] = "rules", ["anomaly"] = false }),
