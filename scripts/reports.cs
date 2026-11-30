@@ -86,7 +86,7 @@ if (args is ["--self-test"])
     return Tests.Run();
 }
 
-if (args.Length == 0 || args[0] is not ("collect" or "done" or "propose" or "review" or "decide" or "guard" or "wanted" or "links" or "requests" or "exceptions" or "dossier-guard" or "claim-guard"))
+if (args.Length == 0 || args[0] is not ("collect" or "done" or "propose" or "review" or "decide" or "guard" or "wanted" or "links" or "requests" or "exceptions" or "dossier-guard" or "claim-guard" or "held"))
 {
     return Usage();
 }
@@ -257,6 +257,19 @@ try
                 Console.WriteLine(repo);
             }
             File.WriteAllText(path, Json.Write(requested));
+            return 0;
+        }
+        case "held":
+        {
+            // For the generator (generate.cs --held), in the run's own temporary folder: never published.
+            if (outPath == "wanted.json")
+            {
+                throw new ArgumentException("--out is required: the held list is written to a temporary file, never published.");
+            }
+            var catalog = Read(catalogPath)!.AsObject();
+            var store = Store.From(StoreFile.Load(storePath));
+            File.WriteAllText(outPath, Json.Write(new JsonObject { ["folders"] = new JsonArray(Held.Folders(catalog, store).Select(f => (JsonNode)JsonValue.Create(f)!).ToArray()) }));
+            Console.WriteLine("Held list written.");
             return 0;
         }
         case "wanted":
@@ -481,7 +494,7 @@ catch (Exception e) when (e is IOException or HttpRequestException or TaskCancel
 
 static int Usage()
 {
-    Console.Error.WriteLine("Usage: dotnet run scripts/reports.cs -- collect|done|propose|review|decide|guard|wanted|exceptions|dossier-guard|claim-guard [--closed f] [--open f] [--declined f] [--id id] [--catalog f] [--confirmed f] [--store f] [--collected f] [--answer f] [--overrides dir] [--listed dir] [--rejected f] [--body f] [--facts f] [--rules f] [--only f | --skip f] [--answers f] [--decision f] [--auto on|off] [--paused] [--merged-today n] [--merged-recent n] [--out f] [--changed f --base dir [--head dir]] | --self-test");
+    Console.Error.WriteLine("Usage: dotnet run scripts/reports.cs -- collect|done|propose|review|decide|guard|wanted|exceptions|dossier-guard|claim-guard|held [--closed f] [--open f] [--declined f] [--id id] [--catalog f] [--confirmed f] [--store f] [--collected f] [--answer f] [--overrides dir] [--listed dir] [--rejected f] [--body f] [--facts f] [--rules f] [--only f | --skip f] [--answers f] [--decision f] [--auto on|off] [--paused] [--merged-today n] [--merged-recent n] [--out f] [--changed f --base dir [--head dir]] | --self-test");
     return 2;
 }
 
@@ -1364,6 +1377,23 @@ sealed class Store
     }
 
     public const int MaxDays = 90;
+}
+
+/// <summary>
+/// The main folders (lower-cased) of add-ons players sent that the catalog doesn't list. A GitHub repo discovery finds with
+/// one of them is a place candidate on that add-on's dossier, never its own entry, so the generator holds it for the
+/// maintainer (generate.cs --held). The list goes only to the generator, in a temporary file: folder names only one or two
+/// players sent are never published.
+/// </summary>
+static class Held
+{
+    public static List<string> Folders(JsonObject catalog, Store store)
+    {
+        var listed = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>()
+            .SelectMany(a => (a["folders"]?.AsArray() ?? []).Select(f => Json.Str(f)?.ToLowerInvariant())).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        return store.Suggestions.Values.Select(s => Json.Str(s["folders"]?[0])?.ToLowerInvariant()).OfType<string>()
+            .Where(f => f.Length > 0 && !listed.Contains(f)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+    }
 }
 
 /// <summary>
@@ -5501,6 +5531,13 @@ static class Tests
         Expect("rules: problemReport is optional, read like the other bars",
             Rules.Read(Obj(RulesJson)).ProblemReport is null
             && Rules.Read(Obj(RulesJson).With("problemReport", Obj("""{"players":3,"providers":2,"days":1}"""))).ProblemReport == new Threshold(3, 2, 1));
+        var heldStore = Store.From(null);
+        heldStore.Suggestions["h1"] = Obj("""{"folders":["NewThing"]}""");
+        heldStore.Suggestions["h2"] = Obj("""{"folders":["Auctionator"]}""");
+        heldStore.Suggestions["h3"] = Obj("""{"source":"none"}""");
+        heldStore.Suggestions["h4"] = Obj("""{"folders":["newthing"]}""");
+        Expect("held: the main folders players sent that the catalog doesn't list, lower-cased, once each",
+            Held.Folders(Obj("""{"addons":[{"id":"auctionator","folders":["Auctionator"]}]}"""), heldStore).SequenceEqual(["newthing"]));
         var manySeen = Store.From(null);
         foreach (var n in Enumerable.Range(0, Store.SeenVersionsKept + 3))
         {

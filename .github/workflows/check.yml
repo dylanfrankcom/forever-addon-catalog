@@ -87,7 +87,16 @@ jobs:
       - name: Generate the catalog, versions.json and detail files
         if: steps.data.outputs.ready == 'true'
         run: |
-          dotnet run scripts/generate.cs -- --candidates data/candidates.json --checks data/checks.json --summary "$GITHUB_STEP_SUMMARY"
+          # What players have that the catalog doesn't list, from the encrypted store (reports.cs held), for the generator
+          # only, never published: a new GitHub repo with one of those folders is held for the maintainer. Without the list
+          # (no STORE_KEY, or it failed), no new GitHub entry is added this run, and existing ones are unchanged.
+          held=()
+          if [ -n "$STORE_KEY" ]; then
+            heldstore="$RUNNER_TEMP/none.json"
+            if [ -f data/relay.json ]; then heldstore=data/relay.json; fi
+            if dotnet run scripts/reports.cs -- held --store "$heldstore" --out "$RUNNER_TEMP/held.json"; then held=(--held "$RUNNER_TEMP/held.json"); fi
+          fi
+          dotnet run scripts/generate.cs -- --candidates data/candidates.json --checks data/checks.json "${held[@]}" --summary "$GITHUB_STEP_SUMMARY"
           dotnet run scripts/details.cs -- --candidates data/candidates.json
           # The wanted list, from the reports kept on checker (encrypted with the STORE_KEY secret) and the rules (a
           # secret: the thresholds aren't published). Without either it isn't rewritten, and the last one stays published.
