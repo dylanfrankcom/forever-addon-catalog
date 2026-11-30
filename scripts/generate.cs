@@ -632,7 +632,7 @@ static class Tags
         ("keybinds-macros", ["keybind", "key binding", "macro"]),
         ("controller", ["controller", "gamepad", "consoleport"]),
         ("info-bars", ["databroker", "data broker", "ldb", "info bar"]),
-        ("skins-fonts", ["skin.", "skins.", "reskin", "font", "masque", "theme"]),
+        ("skins-fonts", ["skin.", "skins.", "reskin", "font", "masque"]),
         ("sound-music", ["sound", "music", "audio"]),
         ("settings-performance", ["performance", "fps.", "cvar"]),
         ("addon-dev", ["library", "libraries", "developer", "development", "dev tool"]),
@@ -2183,6 +2183,13 @@ static class InferredTags
     /// <summary>The author's tags first, then the chosen ones, each once, at most 3; "other" only when nothing else is.</summary>
     public static List<string> Merge(List<string> own, List<string> chosen)
     {
+        // When none of the author's tags is among the chosen ones, the chosen main tag goes first: the author's Category
+        // or topics then miss what the add-on mainly does. Never "other".
+        var real = chosen.Where(t => t != "other" && Tags.List.Any(l => l.Id == t)).ToList();
+        if (own.Count > 0 && real.Count > 0 && !own.Intersect(real).Any())
+        {
+            own = [real[0], .. own];
+        }
         var tags = own.Concat(chosen).Where(t => Tags.List.Any(l => l.Id == t)).Distinct().ToList();
         if (tags.Any(t => t != "other"))
         {
@@ -3492,6 +3499,12 @@ static class SelfTest
         Check("inferred tags: used for an untagged entry, marked inferred", List(untagged["tags"]).SequenceEqual(["map-travel", "quests"]) && Str(untagged["from"]!["tags"]) == "inferred");
         Check("inferred tags: a row from an earlier list never adds to the author's", List(authorTagged["tags"]).SequenceEqual(["quests"]) && Str(authorTagged["from"]!["tags"]) == "topics");
         Check("inferred tags: none fit leaves none", noneFit["tags"] is null && noneFit["from"]!["tags"] is null);
+        Check("inferred tags: when the author's tags miss every chosen one, the chosen main tag goes first, then the author's",
+            InferredTags.Merge(["combat", "professions", "quests"], ["map-travel", "tooltips"]).SequenceEqual(["map-travel", "combat", "professions"])
+            && InferredTags.Merge(["interface-tweaks"], ["interface-suites"]).SequenceEqual(["interface-suites", "interface-tweaks"])
+            && InferredTags.Merge(["pvp", "quests"], ["other"]).SequenceEqual(["pvp", "quests"])
+            && InferredTags.Merge(["quests", "pvp"], ["leveling", "pvp"]).SequenceEqual(["quests", "pvp", "leveling"]));
+        Check("tags: a topic's theme isn't a skin", Tags.From(null, ["auto-theme", "dark-theme"]).Count == 0);
         Check("inferred tags: the author's first, filled to 3 from the current list, never other beside a tag", List(filled["tags"]).SequenceEqual(["quests", "map-travel", "leveling"])
             && Str(filled["from"]!["tags"]) == "toc-category");
         Check("inferred tags: an override's tags are never touched", List(tagPinned["tags"]).SequenceEqual(["bags"]));
