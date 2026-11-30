@@ -2525,7 +2525,44 @@ static class Ranking
     public const double MinGain = 15, MinGainBefore = 5;
     public const int MinDays = 5, MaxTrending = 40;
 
-    public sealed record Measure(string Id, long Popular, double? Gain, double? GainBefore, long Base, string? Day);
+    public sealed record Measure(string Id, long Popular, double? Gain, double? GainBefore, long Base, string? Day, DateOnly? First = null, bool Pickable = false);
+
+    /// <summary>New this month's screens: an account this new is brand new; an add-on this old (first release) is established.</summary>
+    public const int BrandNewOwnerDays = 30, EstablishedDays = 90, MinAgeDays = 7;
+
+    /// <summary>The first release's day, when discovery read every release (the newest 100 hold them all).</summary>
+    public static DateOnly? FirstRelease(JsonObject? row)
+    {
+        var count = row?["releases"]?["count"] is JsonValue c && c.TryGetValue<int>(out var n) ? n : 0;
+        var days = (row?["releases"]?["days"] as JsonArray ?? []).Select(Generator.Str).OfType<string>()
+            .Select(d => DateOnly.TryParseExact(d, "yyyy-MM-dd", out var day) ? day : (DateOnly?)null).OfType<DateOnly>().ToList();
+        return count is > 0 and <= 100 && days.Count > 0 ? days.Min() : null;
+    }
+
+    /// <summary>
+    /// Whether an entry may be New this month's pick: new by its first release (the "new" badge), listed from its GitHub
+    /// release, never Check first (careful) or From players, and its owner's account not brand new unless the author
+    /// already has an established add-on in the catalog.
+    /// </summary>
+    public static bool Pickable(JsonObject entry, DateOnly today, IReadOnlySet<string> establishedAuthors)
+    {
+        var trust = entry["trust"];
+        if (!(trust?["badges"] as JsonArray ?? []).Any(b => Generator.Str(b) == "new") || trust?["careful"]?.GetValue<bool>() != false
+            || entry["places"] is not null || (entry["sources"] as JsonArray ?? []).Any(s => Generator.Str(s?["namedBy"]) == "players")
+            || !(entry["sources"] as JsonArray ?? []).Any(s => Generator.Str(s?["type"]) == "github"))
+        {
+            return false;
+        }
+        var brandNew = Generator.Str(trust?["ownerSince"]) is not { } since || !DateOnly.TryParseExact(since, "yyyy-MM-dd", out var owner)
+            || today.DayNumber - owner.DayNumber < BrandNewOwnerDays;
+        return !brandNew || (Generator.Str(entry["author"]) is { } author && establishedAuthors.Contains(author));
+    }
+
+    /// <summary>Authors with an add-on in the catalog whose repo is at least EstablishedDays old and that isn't new itself.</summary>
+    public static HashSet<string> Established(List<JsonObject> addons, DateOnly today) => addons
+        .Where(a => !(a["trust"]?["badges"] as JsonArray ?? []).Any(b => Generator.Str(b) == "new")
+            && Generator.Str(a["trust"]?["repoSince"]) is { } since && DateOnly.TryParseExact(since, "yyyy-MM-dd", out var day) && today.DayNumber - day.DayNumber >= EstablishedDays)
+        .Select(a => Generator.Str(a["author"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
 
     static DateOnly Day(string s) => DateOnly.ParseExact(s, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
 
@@ -2595,9 +2632,14 @@ static class Ranking
             .OrderByDescending(m => (m.Gain!.Value - background) / Math.Sqrt(m.Base + 100)).ThenBy(m => m.Id, StringComparer.Ordinal)
             .Take(MaxTrending).Select(m => (JsonNode)m.Id).ToArray();
         var asOf = measures.Select(m => m.Day).OfType<string>().DefaultIfEmpty(fallbackDay).Max(StringComparer.Ordinal)!;
+        // New this month: the screened new add-ons ranked by downloads for their age (at least a week), a handful.
+        var asOfDay = Day(asOf);
+        var pick = measures.Where(m => m.Pickable && m.First is not null)
+            .OrderByDescending(m => m.Popular / (double)Math.Max(MinAgeDays, asOfDay.DayNumber - m.First!.Value.DayNumber)).ThenBy(m => m.Id, StringComparer.Ordinal)
+            .Take(Finding.MaxPick).Select(m => (JsonNode)m.Id).ToArray();
         return new JsonObject
         {
-            ["all"] = new JsonObject { ["asOf"] = asOf, ["popular"] = new JsonArray(popular), ["trending"] = new JsonArray(trending), ["newPick"] = new JsonArray() },
+            ["all"] = new JsonObject { ["asOf"] = asOf, ["popular"] = new JsonArray(popular), ["trending"] = new JsonArray(trending), ["newPick"] = new JsonArray(pick) },
         };
     }
 
@@ -2607,13 +2649,15 @@ static class Ranking
             .GroupBy(c => Generator.Str(c["repo"])!, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
         var rowByRepo = new Dictionary<string, JsonObject>(candidates, StringComparer.OrdinalIgnoreCase);
         var measures = new List<Measure>();
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var established = Established(addons, today);
         foreach (var entry in addons)
         {
             var repo = (entry["sources"] as JsonArray ?? []).OfType<JsonObject>().Where(s => Generator.Str(s["type"]) == "github" && s["tagPrefix"] is null)
                 .Select(s => Generator.Str(s["repo"])).FirstOrDefault(r => r is not null);
             if (repo is not null && MeasureOf(entry, rowByRepo.GetValueOrDefault(repo), checkByRepo.GetValueOrDefault(repo)) is { } m)
             {
-                measures.Add(m);
+                measures.Add(m with { First = FirstRelease(rowByRepo.GetValueOrDefault(repo)), Pickable = Pickable(entry, today, established) });
             }
         }
         return Orders(measures, DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
@@ -3802,6 +3846,31 @@ static class SelfTest
         warnedEntry["trust"] = new JsonObject { ["warnings"] = new JsonArray("new-owner") };
         Check("ranking: an entry with warning signs is popular but never trends",
             Ranking.MeasureOf(warnedEntry, Reads(("2026-11-02", 100), ("2026-11-09", 250), ("2026-11-16", 600)), null) is { Gain: null, Popular: 600 });
+        // New this month.
+        var pickToday = new DateOnly(2026, 11, 30);
+        JsonObject NewEntry(string id, string author, string ownerSince, bool careful = false, string? extra = null)
+        {
+            var e = new JsonObject { ["id"] = id, ["author"] = author, ["sources"] = new JsonArray(new JsonObject { ["type"] = "github", ["repo"] = "o/" + id }), ["trust"] = new JsonObject { ["ownerSince"] = ownerSince, ["badges"] = new JsonArray("new"), ["careful"] = careful } };
+            if (extra == "players") { e["sources"]!.AsArray().Add(new JsonObject { ["type"] = "curseforge", ["projectId"] = 1, ["namedBy"] = "players" }); }
+            return e;
+        }
+        var veteranEntry = Obj("""{"id":"veteran","author":"vet","trust":{"repoSince":"2025-01-01"}}""");
+        var established = Ranking.Established([veteranEntry, NewEntry("fresh", "vet", "2026-11-25")], pickToday);
+        Check("pick: new, from GitHub, not careful, not from players, and an owner account that isn't brand new unless the author is established",
+            Ranking.Pickable(NewEntry("ok", "a", "2025-06-01"), pickToday, established)
+            && !Ranking.Pickable(NewEntry("careful", "a", "2025-06-01", careful: true), pickToday, established)
+            && !Ranking.Pickable(NewEntry("players", "a", "2025-06-01", extra: "players"), pickToday, established)
+            && !Ranking.Pickable(NewEntry("brandnew", "a", "2026-11-25"), pickToday, established)
+            && Ranking.Pickable(NewEntry("fresh", "vet", "2026-11-25"), pickToday, established)
+            && !Ranking.Pickable(Obj("""{"id":"oldone","author":"a","sources":[{"type":"github","repo":"o/x"}],"trust":{"ownerSince":"2025-06-01","careful":false}}"""), pickToday, established)
+            && established.SetEquals(["vet"]));
+        Check("pick: the first release's day only when every release was read",
+            Ranking.FirstRelease(Obj("""{"releases":{"count":2,"days":["2026-11-20","2026-11-10"]}}""")) == new DateOnly(2026, 11, 10)
+            && Ranking.FirstRelease(Obj("""{"releases":{"count":150,"days":["2026-11-20"]}}""")) is null);
+        Ranking.Measure Pm(string id, long downloads, int age, bool pickable = true) => new(id, downloads, null, null, 0, "2026-11-30", new DateOnly(2026, 11, 30).AddDays(-age), pickable);
+        var pickOrders = Ranking.Orders([Pm("b", 1000, 20), Pm("c", 300, 1), Pm("a", 700, 7), .. Enumerable.Range(1, 7).Select(i => Pm($"f{i}", 1, 20)), Pm("unpicked", 99999, 3, false)], "2026-11-30")!["all"]!;
+        Check("pick: downloads for their age (at least a week), at most 8, screened ones only",
+            List(pickOrders["newPick"]).SequenceEqual(["a", "b", "c", "f1", "f2", "f3", "f4", "f5"]));
         Check("ranking: a library is popular but never trends", List(libRank["trending"]).Count == 0 && List(libRank["popular"]).Contains("lib"));
         Check("finding: rankings keep listed IDs once, an edition's only its entries, no library trending or picked, known keys and days only",
             findRankings!.ToJsonString() == """{"all":{"asOf":"2026-12-01","popular":["b","a"],"trending":["a"],"newPick":["a","c"]},"forever":{"asOf":"2026-12-01","popular":["c","a"],"trending":[],"newPick":[]}}"""
