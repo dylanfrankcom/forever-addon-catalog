@@ -701,6 +701,8 @@ sealed class Result
     public JsonObject Authors { get; } = new();
     /// <summary>Each GitHub-released entry's last good release per edition, from the release check, by entry ID.</summary>
     public Dictionary<string, (string Repo, JsonObject Good)> Good { get; } = new(StringComparer.Ordinal);
+    /// <summary>Each GitHub-released entry's repository's permanent ID, by entry ID, for ids.json.</summary>
+    public Dictionary<string, long> RepoIds { get; } = new(StringComparer.Ordinal);
     /// <summary>A contested entry's releases as last published (versions.json), by entry ID, published in place of <see cref="Good"/>'s.</summary>
     public Dictionary<string, JsonObject> HeldVersions { get; } = new(StringComparer.Ordinal);
     public SortedDictionary<string, List<string>> Dropped { get; } = new(StringComparer.Ordinal);
@@ -1056,21 +1058,40 @@ static class Generator
                 used.Add(o);
             }
         }
-        foreach (var l in kept.Where(l => !ids.ContainsKey(l)))
+        foreach (var l in kept.Where(l => !ids.ContainsKey(l)).ToList())
         {
             var p = previous.FirstOrDefault(p => Matches(p, l, byFolder: true)) is { } match ? Str(match["id"]) : null;
+            // A listed entry follows its repository too: a repo now at its name with another permanent ID (the old one
+            // renamed and its name taken) is held for the maintainer.
+            if (p is not null && !Ids.SameRepository(inputs.Ids, p, l))
+            {
+                result.Hold(l.Repo, $"its name is the repository of {p}, but it's another repository");
+                kept.Remove(l);
+                continue;
+            }
             if (p is not null && used.Add(p))
             {
                 ids[l] = p;
             }
         }
         var reserved = previous.Select(p => Str(p["id"])!).Concat(inputs.Overrides.Keys).ToHashSet(StringComparer.Ordinal);
-        // An add-on that comes back gets the ID it had (ids.json); any other ID used before is never handed out again.
-        foreach (var l in kept.Where(l => !ids.ContainsKey(l)))
+        // An add-on that comes back gets the ID it had (ids.json); any other ID used before is never handed out again. IDs
+        // follow the repository's permanent ID: a repo whose name was another repository's (or whose ID can't be told) is
+        // held for the maintainer, and an override's id settles it.
+        foreach (var l in kept.Where(l => !ids.ContainsKey(l)).ToList())
         {
-            if (Ids.Before(inputs.Ids, l) is { } back && !reserved.Contains(back) && used.Add(back))
+            if (Ids.Before(inputs.Ids, l) is not { } back || reserved.Contains(back.Id))
             {
-                ids[l] = back;
+                continue;
+            }
+            if (!back.Same)
+            {
+                result.Hold(l.Repo, $"its name was the repository of {back.Id} before, and it can't be shown to be the same repository");
+                kept.Remove(l);
+            }
+            else if (used.Add(back.Id))
+            {
+                ids[l] = back.Id;
             }
         }
         reserved.UnionWith(Ids.AddonIds(inputs.Ids));
@@ -1120,6 +1141,10 @@ static class Generator
             }
             var entry = Entry(l, ids[l], previous, editionIds, today, authors);
             result.Good[ids[l]] = (l.Repo, l.Good);
+            if (RepoId(l.Row) is { } repoId)
+            {
+                result.RepoIds[ids[l]] = repoId;
+            }
             if (overrideFor.TryGetValue(l, out var o))
             {
                 var over = inputs.Overrides[o];
@@ -1396,6 +1421,9 @@ static class Generator
 
     /// <summary>The permanent ID of a repo's owner's GitHub account, as discovery read it, or null.</summary>
     public static long? OwnerId(JsonObject row) => row["ownerId"] is JsonValue v && v.TryGetValue<long>(out var id) && id > 0 ? id : null;
+
+    /// <summary>The repository's own permanent ID in a discovery row, or null.</summary>
+    public static long? RepoId(JsonObject row) => row["repoId"] is JsonValue v && v.TryGetValue<long>(out var id) && id > 0 ? id : null;
 
     /// <summary>
     /// The authors made from GitHub accounts. Each follows its account's permanent ID (githubId), which the catalog keeps
@@ -2259,7 +2287,8 @@ static class Versions
 /// <summary>
 /// ids.json, written by the generator and only ever added to: every add-on and author ID the catalog has published, with
 /// what it belonged to, kept after the entry or author is gone, so an ID is never reused. An add-on: its GitHub repos,
-/// CurseForge projects and main folder; the same add-on coming back from one of its repos or projects gets its ID again. An author:
+/// CurseForge projects, main folder and repositories' permanent IDs; the same add-on coming back from one of its repositories
+/// or projects gets its ID again, and a repo with only the name is held for the maintainer. An author:
 /// the GitHub account it was made from, when it was.
 /// </summary>
 static class Ids
@@ -2269,12 +2298,30 @@ static class Ids
     public static IEnumerable<string> AddonIds(JsonObject? ids) => (ids?["addons"] as JsonObject ?? []).Select(a => a.Key);
 
     /// <summary>
-    /// The ID a listing's add-on had before: the first whose GitHub repos or CurseForge projects it shares. A folder alone
-    /// is never enough: anyone can name a folder, and players' libraries follow the ID.
+    /// The ID a listing's add-on had before, and whether it's certainly the same add-on. The same repository (its permanent
+    /// ID, whatever its name now) or CurseForge project is; a repo with the name only (another repository's ID, or none
+    /// known on either side) isn't, since a name can be taken over. A folder alone is never enough: anyone can name a
+    /// folder, and players' libraries follow the ID.
     /// </summary>
-    public static string? Before(JsonObject? ids, Listing l) => (ids?["addons"] as JsonObject ?? []).OrderBy(a => a.Key, StringComparer.Ordinal)
-        .FirstOrDefault(a => Strings(a.Value?["repos"]).Contains(l.Repo, StringComparer.OrdinalIgnoreCase)
-            || (l.CurseForge is { } cf && (a.Value?["curseforge"] as JsonArray ?? []).Any(n => n is JsonValue v && v.TryGetValue<int>(out var p) && p == cf))).Key;
+    /// <summary>False only when both the add-on's recorded repositories and the listing's repo have permanent IDs, and none is the same.</summary>
+    public static bool SameRepository(JsonObject? ids, string id, Listing l) =>
+        Generator.RepoId(l.Row) is not { } repoId || Longs(ids?["addons"]?[id]?["repoIds"]).ToList() is not { Count: > 0 } known || known.Contains(repoId);
+
+    static IEnumerable<long> Longs(JsonNode? n) => (n as JsonArray ?? []).Select(v => v is JsonValue j && j.TryGetValue<long>(out var x) ? x : 0).Where(x => x > 0);
+
+    public static (string Id, bool Same)? Before(JsonObject? ids, Listing l)
+    {
+        var addons = (ids?["addons"] as JsonObject ?? []).OrderBy(a => a.Key, StringComparer.Ordinal).ToList();
+        if (Generator.RepoId(l.Row) is { } repoId && addons.FirstOrDefault(a => Longs(a.Value?["repoIds"]).Contains(repoId)).Key is { } byRepo)
+        {
+            return (byRepo, true);
+        }
+        if (l.CurseForge is { } cf && addons.FirstOrDefault(a => Longs(a.Value?["curseforge"]).Contains(cf)).Key is { } byProject)
+        {
+            return (byProject, true);
+        }
+        return addons.FirstOrDefault(a => Strings(a.Value?["repos"]).Contains(l.Repo, StringComparer.OrdinalIgnoreCase)).Key is { } byName ? (byName, false) : null;
+    }
 
     /// <summary>
     /// Author IDs used before with no GitHub account recorded, gone from the catalog and with no hand-written record:
@@ -2298,6 +2345,7 @@ static class Ids
             Add(record, "repos", repos.Select(r => (JsonNode)JsonValue.Create(r)!), (a, b) => string.Equals(a.GetValue<string>(), b.GetValue<string>(), StringComparison.OrdinalIgnoreCase));
             Add(record, "curseforge", cf.Select(p => (JsonNode)JsonValue.Create(p)!), (a, b) => a.GetValue<int>() == b.GetValue<int>());
             Add(record, "folders", folders.Take(1).Select(f => (JsonNode)JsonValue.Create(f)!), (a, b) => string.Equals(a.GetValue<string>(), b.GetValue<string>(), StringComparison.OrdinalIgnoreCase));
+            Add(record, "repoIds", result.RepoIds.TryGetValue(id, out var repoId) ? [JsonValue.Create(repoId)!] : [], (a, b) => a.GetValue<long>() == b.GetValue<long>());
         }
         var authors = (before?["authors"] as JsonObject)?.DeepClone().AsObject() ?? new JsonObject();
         foreach (var (id, author) in result.Authors)
@@ -3341,7 +3389,22 @@ static class SelfTest
             pinned.Addons.Count == 0 && pinned.Held == 1 && Generator.Authors.Bound(null, Obj("""{"a":{"githubId":7},"b":{"name":"B"}}"""), Obj("""{"a":{"githubId":9}}""")).ToJsonString() == """{"a":{"githubId":9}}""");
         // ids.json: every ID used before, kept after its entry or author is gone, so none is handed out again.
         Inputs WithIds(Inputs i, string ids) => i with { Ids = Obj(ids) };
-        var returning = Generator.Build(WithIds(Owned("a/Thing", 7, "{}"), """{"addons":{"oldthing":{"repos":["A/Thing"]}},"authors":{}}"""), ownedDay);
+        Inputs RepoOf(Inputs i, string repo, long id) { i.Candidates[repo]["repoId"] = id; return i; }
+        var returning = Generator.Build(WithIds(RepoOf(Owned("a/Thing", 7, "{}"), "a/Thing", 11), """{"addons":{"oldthing":{"repos":["A/Thing"],"repoIds":[11]}},"authors":{}}"""), ownedDay);
+        var renamedRepo = Generator.Build(WithIds(RepoOf(Owned("a/NewName", 7, "{}"), "a/NewName", 11), """{"addons":{"oldthing":{"repos":["a/Thing"],"repoIds":[11]}},"authors":{}}"""), ownedDay);
+        var takenName = Generator.Build(WithIds(RepoOf(Owned("a/Thing", 7, "{}"), "a/Thing", 12), """{"addons":{"oldthing":{"repos":["a/Thing"],"repoIds":[11]}},"authors":{}}"""), ownedDay);
+        var listedTaken = Generator.Build(WithIds(RepoOf(Owned("a/Thing", 7, "{}", """[{"id":"thing","name":"Thing","author":"a","summary":"x","folders":["Thing"],"sources":[{"type":"github","repo":"a/Thing"}]}]"""), "a/Thing", 12),
+            """{"addons":{"thing":{"repos":["a/Thing"],"repoIds":[11]}},"authors":{}}"""), ownedDay);
+        var listedSame = Generator.Build(WithIds(RepoOf(Owned("a/Thing", 7, "{}", """[{"id":"thing","name":"Thing","author":"a","summary":"x","folders":["Thing"],"sources":[{"type":"github","repo":"a/Thing"}]}]"""), "a/Thing", 11),
+            """{"addons":{"thing":{"repos":["a/Thing"],"repoIds":[11]}},"authors":{}}"""), ownedDay);
+        Check("ids: a listed entry follows its repository: another repository now at its name is held, the same one kept",
+            listedTaken.Addons.Count == 0 && listedTaken.Held == 1 && listedSame.Addons is [var ls] && Str(ls["id"]) == "thing");
+        var untoldRepo = Generator.Build(WithIds(Owned("a/Thing", 7, "{}"), """{"addons":{"oldthing":{"repos":["a/Thing"]}},"authors":{}}"""), ownedDay);
+        Check("ids: IDs follow the repository: the same one under a new name gets its ID; a name another repository had, or one that can't be told, is held",
+            renamedRepo.Addons is [var rr] && Str(rr["id"]) == "oldthing" && takenName.Addons.Count == 0 && takenName.Held == 1
+            && untoldRepo.Addons.Count == 0 && untoldRepo.Held == 1
+            && Ids.Write(renamedRepo, null) is { } withRepo && Obj(withRepo)["addons"]!["oldthing"]!["repoIds"]![0]!.GetValue<long>() == 11
+            && Obj(Ids.Write(renamedRepo, Obj("""{"schemaVersion":1,"addons":{"oldthing":{"repos":["a/Thing"],"repoIds":[11]}},"authors":{}}"""))!)["addons"]!["oldthing"]!["repoIds"]!.AsArray().Count == 1);
         var stranger = Generator.Build(WithIds(Owned("a/Thing", 7, "{}"), """{"addons":{"thing":{"repos":["z/Other"],"folders":["Thing"]}},"authors":{}}"""), ownedDay);
         var retiredBound = Generator.Build(WithIds(Owned("a/Thing", 8, "{}"), """{"addons":{},"authors":{"a":{"githubId":7}}}"""), ownedDay);
         var retiredName = Generator.Build(WithIds(Owned("ab/Thing", 8, "{}"), """{"addons":{},"authors":{"ab":{},"ab-2":{}}}"""), ownedDay);

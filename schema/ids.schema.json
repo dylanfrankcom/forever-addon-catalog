@@ -16,7 +16,7 @@
       "const": 1
     },
     "addons": {
-      "description": "Keyed by add-on ID: what the add-on was known by. The same add-on coming back from one of its repos or CurseForge projects gets its ID again; no other add-on ever gets it.",
+      "description": "Keyed by add-on ID: what the add-on was known by. The same add-on coming back from one of its repositories or CurseForge projects gets its ID again; no other add-on ever gets it.",
       "type": "object",
       "propertyNames": { "$ref": "catalog.schema.json#/$defs/id" },
       "additionalProperties": {
@@ -25,7 +25,8 @@
         "properties": {
           "repos": { "description": "Its GitHub repos, owner/name.", "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$" } },
           "curseforge": { "description": "Its CurseForge project IDs.", "type": "array", "items": { "type": "integer", "minimum": 1 } },
-          "folders": { "description": "Its main folder.", "type": "array", "items": { "type": "string", "minLength": 1 } }
+          "folders": { "description": "Its main folder.", "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "repoIds": { "description": "Its GitHub repositories' permanent IDs: the ID follows the repository, never a name someone else can take.", "type": "array", "items": { "type": "integer", "minimum": 1 } }
         }
       }
     },
