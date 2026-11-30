@@ -37,7 +37,7 @@ if (args is ["--self-test"])
 
 string catalogArg = "catalog.json", candidatesArg = "candidates.json", checksArg = "checks.json", overridesArg = "overrides", listedArg = "listed",
     optoutArg = "optout.json", iconsArg = "icons", versionsArg = "versions.json", confirmedArg = "confirmed.json", tagsArg = "tags.json", checksumsArg = "checksums.json";
-string? summaryArg = null;
+string? summaryArg = null, heldArg = null;
 var icons = true;
 for (var i = 0; i < args.Length; i++)
 {
@@ -56,9 +56,10 @@ for (var i = 0; i < args.Length; i++)
         case "--confirmed" when value is not null: confirmedArg = value; i++; break;
         case "--tags" when value is not null: tagsArg = value; i++; break;
         case "--checksums" when value is not null: checksumsArg = value; i++; break;
+        case "--held" when value is not null: heldArg = value; i++; break;
         case "--no-icons": icons = false; break;
         default:
-            Console.Error.WriteLine("Usage: dotnet run scripts/generate.cs [--catalog <file>] [--candidates <file>] [--checks <file>] [--overrides <dir>] [--listed <dir>] [--optout <file>] [--icons <dir>] [--no-icons] [--versions <file>] [--confirmed <file>] [--tags <file>] [--checksums <file>] [--summary <file>] | --self-test");
+            Console.Error.WriteLine("Usage: dotnet run scripts/generate.cs [--catalog <file>] [--candidates <file>] [--checks <file>] [--overrides <dir>] [--listed <dir>] [--optout <file>] [--icons <dir>] [--no-icons] [--versions <file>] [--confirmed <file>] [--tags <file>] [--checksums <file>] [--held <file>] [--summary <file>] | --self-test");
             return 2;
     }
 }
@@ -75,6 +76,8 @@ try
     {
         inputs = inputs with { InferredTags = JsonNode.Parse(File.ReadAllText(tagsArg))!.AsObject() };
     }
+    // What players have that the catalog doesn't list (reports.cs held): without a readable list, no new GitHub entry.
+    inputs = inputs with { Held = Generator.ReadHeld(heldArg) };
 }
 catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or NullReferenceException or FormatException or KeyNotFoundException)
 {
@@ -351,7 +354,8 @@ static class Settings
 }
 
 sealed record Inputs(JsonObject Catalog, Dictionary<string, JsonObject> Candidates, List<JsonObject> Checks,
-    Dictionary<string, JsonObject> Overrides, JsonObject CuratedAuthors, List<string> OptOut, JsonObject? Confirmed = null, JsonObject? InferredTags = null)
+    Dictionary<string, JsonObject> Overrides, JsonObject CuratedAuthors, List<string> OptOut, JsonObject? Confirmed = null, JsonObject? InferredTags = null,
+    Generator.Hold? Held = null)
 {
     /// <summary>
     /// overrides/ laid over listed/ (Listed.Combine), by ID: from here on the generator sees one override per entry, as
@@ -782,12 +786,81 @@ static class Generator
             || (byFolder && folders.Contains(l.MainFolder, StringComparer.OrdinalIgnoreCase));
     }
 
+    /// <summary>
+    /// The main folders (lower-cased) of add-ons players have that the catalog doesn't list, from the reports workflow's
+    /// encrypted store (reports.cs held), never published. Readable false: the list couldn't be read or didn't validate.
+    /// </summary>
+    public sealed record Hold(bool Readable, IReadOnlySet<string> Folders);
+
+    /// <summary>The held list from its file: anything missing or odd is unreadable, so the generator fails closed.</summary>
+    public static Hold ReadHeld(string? path)
+    {
+        var none = new Hold(false, new HashSet<string>(StringComparer.Ordinal));
+        try
+        {
+            if (path is null || !File.Exists(path) || JsonNode.Parse(File.ReadAllText(path)) is not JsonObject o || o["folders"] is not JsonArray list)
+            {
+                return none;
+            }
+            var folders = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var f in list)
+            {
+                if (f is not JsonValue v || !v.TryGetValue<string>(out var folder) || folder.Length == 0 || folder != folder.ToLowerInvariant())
+                {
+                    return none;
+                }
+                folders.Add(folder);
+            }
+            return new(true, folders);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return none;
+        }
+    }
+
+    /// <summary>
+    /// The entry a new GitHub repo looks like: an established one (not provisional) whose name or main folder the repo's
+    /// name or main folder equals or contains, compared as lower-case letters and digits (at least 4 of them), or any
+    /// listed one, provisional too, with exactly its main folder. Entries from the repo's own GitHub owner are skipped.
+    /// Holding is the safe direction, so this public rule has no edit distance: near misses are left to the reports
+    /// workflow's look-alike measure.
+    /// </summary>
+    public static string? LookAlike(string name, string mainFolder, string repo, IEnumerable<JsonObject> previous)
+    {
+        static string Plain(string? s) => new((s ?? "").ToLowerInvariant().Where(char.IsAsciiLetterOrDigit).ToArray());
+        var mine = new[] { Plain(name), Plain(mainFolder) }.Where(s => s.Length > 0).ToList();
+        var owner = repo.Split('/')[0];
+        foreach (var a in previous)
+        {
+            var owners = (a["sources"]?.AsArray() ?? []).OfType<JsonObject>().Where(s => Str(s["type"]) == "github").Select(s => Str(s["repo"])?.Split('/')[0]).OfType<string>();
+            if (owners.Contains(owner, StringComparer.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+            if (string.Equals(Str(a["folders"]?[0]), mainFolder, StringComparison.OrdinalIgnoreCase))
+            {
+                return Str(a["id"]);
+            }
+            var theirs = Str(a["standing"]) == "provisional" ? [] : new[] { Plain(Str(a["name"])), Plain(Str(a["folders"]?[0])) }.Where(s => s.Length >= 4);
+            if (theirs.Any(t => mine.Any(m => m.Contains(t, StringComparison.Ordinal))))
+            {
+                return Str(a["id"]);
+            }
+        }
+        return null;
+    }
+
     public static Result Build(Inputs inputs, DateOnly today)
     {
         var result = new Result();
         inputs = inputs with { Overrides = Confirmed.Pending(inputs.Overrides, result.Notices) };
         var editionIds = inputs.Catalog["editions"]!.AsObject().Select(e => e.Key).ToList();
         var previous = inputs.Catalog["addons"]?.AsArray().Select(a => a!.AsObject()).ToList() ?? [];
+        if (inputs.Held is { Readable: false })
+        {
+            result.Notices.Add("The list of add-ons players have couldn't be read, so no new GitHub entry was added this run (existing entries are unchanged).");
+        }
 
         // 1. Every add-on whose release passed for the scope edition.
         var listings = new List<Listing>();
@@ -852,6 +925,30 @@ static class Generator
             {
                 // The schema's folder names only: no paths, no leading dot, no trailing space or dot.
                 result.Drop("a folder name the catalog can't list", $"{repo} ({odd})");
+                continue;
+            }
+            // A new GitHub repo (not listed before, no override naming it) waits for the maintainer when players have its
+            // add-on from another page (a place candidate on that add-on's dossier, never its own entry), when the list of
+            // what players have can't be read, or when it looks like an established entry. An existing listing never is.
+            var isNew = !previous.Any(a => (a["sources"]?.AsArray() ?? []).OfType<JsonObject>()
+                    .Any(s => Str(s["type"]) == "github" && string.Equals(Str(s["repo"]), repo, StringComparison.OrdinalIgnoreCase)))
+                && !inputs.Overrides.Values.Any(o => string.Equals(Str(o["repo"]), repo, StringComparison.OrdinalIgnoreCase));
+            if (isNew && inputs.Held is { } hold)
+            {
+                if (!hold.Readable)
+                {
+                    result.Drop("held: new GitHub entries wait while the list of add-ons players have can't be read", repo);
+                    continue;
+                }
+                if (hold.Folders.Contains(mainFolder.ToLowerInvariant()))
+                {
+                    result.Drop("held for the maintainer: players have this add-on from another page, so the repo is a place candidate for it", $"{repo} ({mainFolder})");
+                    continue;
+                }
+            }
+            if (isNew && LookAlike(Text.Untag(Text.Clean(Str(OwnToc(row, mainFolder)["title"]), dropVersions: true)), mainFolder, repo, previous) is { } like)
+            {
+                result.Drop("held for the maintainer: its name or main folder is like an established entry's", $"{repo} (like {like})");
                 continue;
             }
             // The repo's .toc names one CurseForge project: with several add-ons, it can't be told whose.
@@ -2870,6 +2967,48 @@ static class SelfTest
         Check("author: the wow-forever topic alone is no marker", byId["libfoo"]["trust"]?["marker"] is null);
         Check("author: link only is listed, never in versions.json", Generator.Str(byId["grabber"]["linkOnly"]!["url"]) == "https://example.com/grabber"
             && byId["grabber"].Select(p => p.Key).SkipWhile(k => k != "notes" && k != "linkOnly").First() == "linkOnly");
+        Inputs Alone(string repo, string folder, string previousAddons, Generator.Hold? hold) => new Inputs(Obj("""{"editions":{"forever":{}},"addons":""" + previousAddons + "}"),
+            new Dictionary<string, JsonObject>(StringComparer.OrdinalIgnoreCase) { [repo] = Row(repo, folder, "The repo's own notes.") },
+            [Check_(repo, [folder], "forever")], new Dictionary<string, JsonObject>(StringComparer.Ordinal), Obj("{}"), []) { Held = hold };
+        var heldSet = new Generator.Hold(true, new HashSet<string>(StringComparer.Ordinal) { "newone" });
+        var heldOut = Generator.Build(Alone("n/NewOne", "NewOne", "[]", heldSet), new DateOnly(2026, 11, 26));
+        var heldUnread = Generator.Build(Alone("n/NewOne", "NewOne", "[]", new Generator.Hold(false, new HashSet<string>())), new DateOnly(2026, 11, 26));
+        var heldOther = Generator.Build(Alone("n/Other", "Other", "[]", heldSet), new DateOnly(2026, 11, 26));
+        var heldListed = Generator.Build(Alone("n/NewOne", "NewOne", """[{"id":"newone","name":"NewOne","sources":[{"type":"github","repo":"n/NewOne"}],"folders":["NewOne"]}]""", heldSet), new DateOnly(2026, 11, 26));
+        Check("held: a new repo whose folder players have from another page waits for the maintainer; unread, every new one waits; others and existing listings don't",
+            heldOut.Addons.Count == 0 && heldOut.Dropped.Any(d => d.Key.Contains("place candidate", StringComparison.Ordinal) && d.Value.SequenceEqual(["n/NewOne (NewOne)"]))
+            && heldUnread.Addons.Count == 0 && heldUnread.Dropped.Any(d => d.Key.Contains("can't be read", StringComparison.Ordinal))
+            && heldUnread.Notices.Any(n => n.Contains("couldn't be read", StringComparison.Ordinal))
+            && heldOther.Addons.Count == 1 && heldListed.Addons.Count == 1);
+        const string Established = """[{"id":"bagnon","name":"Bagnon","sources":[{"type":"curseforge","projectId":1}],"folders":["Bagnon"]}]""";
+        var likeHeld = Generator.Build(Alone("x/BagnonPlus", "BagnonPlus", Established, heldSet), new DateOnly(2026, 11, 26));
+        Check("look-alike: a new repo whose name or folder contains an established entry's is held; a provisional one's, the same owner's, or a short name isn't",
+            likeHeld.Addons.Count == 0 && likeHeld.Dropped.Any(d => d.Key.Contains("like an established entry", StringComparison.Ordinal) && d.Value.SequenceEqual(["x/BagnonPlus (like bagnon)"]))
+            && Generator.Build(Alone("x/BagnonPlus", "BagnonPlus", Established.Replace("\"folders\"", "\"standing\":\"provisional\",\"folders\""), heldSet), new DateOnly(2026, 11, 26)).Addons.Count == 1
+            && Generator.LookAlike("Bagnon Plus", "BagnonPlus", "x/BagnonPlus", [Obj("""{"id":"bagnon","name":"Bagnon","sources":[{"type":"github","repo":"x/Bagnon"}],"folders":["Bagnon"]}""")]) is null
+            && Generator.LookAlike("Tidy", "TidyBar", "y/TidyBar", [Obj("""{"id":"ui","name":"UI","folders":["UI"]}""")]) is null
+            && Generator.LookAlike("Bag", "Bag", "y/Bag", [Obj("""{"id":"bagnon","name":"Bagnon","folders":["Bagnon"]}""")]) is null
+            && Generator.LookAlike("Other Name", "NewOne", "y/NewOne", [Obj("""{"id":"newone","name":"New One","standing":"provisional","folders":["NewOne"]}""")]) == "newone");
+        var heldDir = Path.Combine(Path.GetTempPath(), $"held-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(heldDir);
+        try
+        {
+            string Held(string name, string text)
+            {
+                var file = Path.Combine(heldDir, name);
+                File.WriteAllText(file, text);
+                return file;
+            }
+            Check("held list: read only when it's an object of lower-case folders; missing, odd or broken is unreadable",
+                Generator.ReadHeld(Held("good.json", """{"folders":["foo","bar"]}""")) is { Readable: true } heldGood && heldGood.Folders.SetEquals(["foo", "bar"])
+                && !Generator.ReadHeld(null).Readable && !Generator.ReadHeld(Path.Combine(heldDir, "missing.json")).Readable
+                && !Generator.ReadHeld(Held("upper.json", """{"folders":["Foo"]}""")).Readable && !Generator.ReadHeld(Held("number.json", """{"folders":[1]}""")).Readable
+                && !Generator.ReadHeld(Held("broken.json", "{")).Readable && !Generator.ReadHeld(Held("array.json", "[]")).Readable);
+        }
+        finally
+        {
+            Directory.Delete(heldDir, true);
+        }
         var movedRow = Check_("m/Moved", ["Moved"], "forever");
         movedRow["state"] = "moved";
         var movedResult = Generator.Build(new Inputs(Obj("""{"editions":{"forever":{}},"addons":[]}"""),
