@@ -743,7 +743,7 @@ sealed class Result
 
 static class Generator
 {
-    static readonly string[] OverrideOnly = ["repo", "repoId", "tagPrefix", "partOf", "$schema", "$comment"];
+    static readonly string[] OverrideOnly = ["repo", "repoId", "tagPrefix", "partOf", "authorName", "$schema", "$comment"];
     static readonly string[] FieldOrder = ["id", "name", "otherNames", "summary", "summaries", "languages", "author", "tags", "icon", "added", "sources", "links", "folders", "tocPath",
         "editions", "requires", "requiresFolders", "optional", "conflicts", "notes", "ownApp", "linkOnly", "standing", "places", "withdrawn", "githubWithdrawn", "overrides", "from"];
 
@@ -1071,8 +1071,10 @@ static class Generator
             ids[l] = id;
         }
 
-        // 4. The entries.
-        var authors = new Authors();
+        // 4. The entries. A name-only author's ID (a bot's file with the .toc's Author, no record) is never a GitHub account's:
+        // an account whose ID it would be gets a numbered one, so a name alone never joins them.
+        var authors = new Authors(inputs.Overrides.Values.Where(o => NameOnly(o, inputs.CuratedAuthors) is not null)
+            .Select(o => Str(o["author"])!).ToHashSet(StringComparer.Ordinal));
         var deps = new Dictionary<JsonObject, (List<string> Required, List<string> Optional)>();
         var reposOf = new Dictionary<string, List<JsonObject>>(StringComparer.Ordinal);
         // Parts of another entry (an override's "partOf"): checked like any release, but their folders join that entry.
@@ -1088,7 +1090,17 @@ static class Generator
             result.Good[ids[l]] = (l.Repo, l.Good);
             if (overrideFor.TryGetValue(l, out var o))
             {
-                Apply(entry, inputs.Overrides[o]);
+                var over = inputs.Overrides[o];
+                // Joined only on proof: the repo's own .toc declares the entry's CurseForge or Wago project, so its author
+                // is the GitHub account's, never the name players' .toc files gave.
+                if (NameOnly(over, inputs.CuratedAuthors) is { } plain && DeclaresProject(l, over))
+                {
+                    over = over.DeepClone().AsObject();
+                    over.Remove("author");
+                    over.Remove("authorName");
+                    result.Notices.Add($"{ids[l]}: its author \"{plain}\" is joined to the GitHub account's ({Str(entry["author"])}): the repo's .toc declares its project");
+                }
+                Apply(entry, over);
             }
             if (entry["otherNames"] is null && OtherName(l.Repo, l.TagPrefix, Str(entry["name"])) is { } other)
             {
@@ -1239,6 +1251,14 @@ static class Generator
             {
                 result.Authors[author] = curated.DeepClone();
             }
+            else if (!authors.Owns(author) && result.Addons.Where(e => Str(e["author"]) == author)
+                .Select(e => NameOnly(inputs.Overrides.GetValueOrDefault(Str(e["id"])!), inputs.CuratedAuthors)).FirstOrDefault(n => n is not null) is { } plainName)
+            {
+                // A name-only author: the name players' .toc files gave, cleaned as any .toc Author (no email), with no
+                // profile or support links. Nothing usable left, and it's shown by its ID.
+                var shown = Text.Author(plainName);
+                result.Authors[author] = new JsonObject { ["name"] = shown.Length is > 0 and <= 200 ? shown : author };
+            }
             else if (authors.Record(author) is { } record)
             {
                 var (links, refused) = Support.ForAuthor(reposOf.GetValueOrDefault(author) ?? []);
@@ -1322,14 +1342,32 @@ static class Generator
     }
 
     /// <summary>Authors made from GitHub accounts: an ID per account, named as the first add-on's .toc names them (one name only).</summary>
-    sealed class Authors
+    /// <summary>
+    /// The name of an entry's name-only author: the bot's file gave the .toc's Author (authorName) for an author ID with no
+    /// record written by hand. Null otherwise, an override naming a recorded author included.
+    /// </summary>
+    public static string? NameOnly(JsonObject? o, JsonObject curatedAuthors) =>
+        Str(o?["authorName"]) is { } name && Str(o?["author"]) is { } id && curatedAuthors[id] is null ? name : null;
+
+    /// <summary>The repo's own .toc declares one of the entry's CurseForge or Wago projects (the IDs, compared exactly).</summary>
+    public static bool DeclaresProject(Listing l, JsonObject o)
+    {
+        var sources = o["sources"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
+        return (l.CurseForge is { } cf && sources.Any(s => Str(s["type"]) == "curseforge" && s["projectId"] is JsonValue p && p.TryGetValue<int>(out var id) && id == cf))
+            || (Str(MainToc(l)["wago"])?.Trim() is { Length: > 0 } wago && sources.Any(s => Str(s["type"]) == "wago" && string.Equals(Str(s["id"]), wago, StringComparison.Ordinal)));
+    }
+
+    sealed class Authors(IReadOnlySet<string>? reserved = null)
     {
         readonly Dictionary<string, (string Owner, string Name)> byId = new(StringComparer.Ordinal);
+
+        /// <summary>Whether a GitHub account has this ID this run.</summary>
+        public bool Owns(string id) => byId.ContainsKey(id);
 
         public string IdFor(string owner, string? tocAuthor)
         {
             var id = Text.Slug(owner) is { Length: > 0 } a ? a : "author";
-            for (var n = 2; byId.TryGetValue(id, out var other) && !other.Owner.Equals(owner, StringComparison.OrdinalIgnoreCase); n++)
+            for (var n = 2; (byId.TryGetValue(id, out var other) && !other.Owner.Equals(owner, StringComparison.OrdinalIgnoreCase)) || (reserved?.Contains(id) ?? false); n++)
             {
                 id = $"{Text.Slug(owner)}-{n}";
             }
@@ -3100,6 +3138,36 @@ static class SelfTest
             && Str(unmarked.Addons[0]["editions"]?["forever"]?["interface"]) == "16001"
             && Str(Versions.Addons(neverPublished, contestedInputs.Catalog)["other"]?["forever"]?["release"]) == "v1"
             && neverPublished.Notices.Any(n => n.Contains("no published version to hold", StringComparison.Ordinal)));
+        // Name-only authors: from the bot's file's authorName, never joined by name, joined only on the repo's declared project.
+        const string CfOnly = """{"name":"CfOnly","summary":"Does a thing.","author":"some-name","authorName":"Some Name","added":"2026-11-01","sources":[{"type":"curseforge","projectId":77}],"folders":["CfOnly"],"editions":{"forever":{"interface":"16001"}}}""";
+        var nameOnlyBase = Alone("some-name/Thing", "Thing", "[]", null);
+        var nameOnly = Generator.Build(nameOnlyBase with { Catalog = Obj("""{"editions":{"forever":{"interface":"16001"}},"addons":[]}"""),
+            Overrides = new Dictionary<string, JsonObject>(StringComparer.Ordinal) { ["cfonly"] = Obj(CfOnly) } }, new DateOnly(2026, 11, 26));
+        var cfOnlyEntry = nameOnly.Addons.FirstOrDefault(a => Generator.Str(a["id"]) == "cfonly");
+        var thingEntry = nameOnly.Addons.FirstOrDefault(a => Generator.Str(a["id"]) != "cfonly");
+        Check("name-only author: made from the bot's authorName, a plain name with no links, the field itself not published",
+            cfOnlyEntry is not null && Generator.Str(cfOnlyEntry["author"]) == "some-name" && cfOnlyEntry["authorName"] is null
+            && nameOnly.Authors["some-name"] is JsonObject plainAuthor && plainAuthor.Count == 1 && Generator.Str(plainAuthor["name"]) == "Some Name");
+        Check("name-only author: a GitHub account whose ID it would be gets a numbered one, so the two never join by name",
+            thingEntry is not null && Generator.Str(thingEntry["author"]) == "some-name-2" && nameOnly.Authors["some-name-2"]?["profiles"] is JsonArray);
+        var curatedSame = Generator.Build(nameOnlyBase with { Catalog = Obj("""{"editions":{"forever":{"interface":"16001"}},"addons":[]}"""), CuratedAuthors = Obj("""{"some-name":{"name":"Recorded"}}"""),
+            Overrides = new Dictionary<string, JsonObject>(StringComparer.Ordinal) { ["cfonly"] = Obj(CfOnly) } }, new DateOnly(2026, 11, 26));
+        Check("name-only author: an ID with a record written by hand is that record (the maintainer's join), never replaced",
+            Generator.Str(curatedSame.Authors["some-name"]?["name"]) == "Recorded");
+        JsonObject Linked(string? declared)
+        {
+            var inputs = Alone("n/Thing", "Thing", "[]", null);
+            inputs.Candidates["n/Thing"]!["toc"]!["curseforge"] = declared;
+            var result = Generator.Build(inputs with { Overrides = new Dictionary<string, JsonObject>(StringComparer.Ordinal)
+                { ["thing"] = Obj("""{"repo":"n/Thing","author":"some-name","authorName":"Some Name","sources":[{"type":"curseforge","projectId":77}]}""") } }, new DateOnly(2026, 11, 26));
+            return new JsonObject { ["author"] = Generator.Str(result.Addons.Single()["author"]), ["authors"] = result.Authors.DeepClone(),
+                ["joined"] = result.Notices.Any(n => n.Contains("is joined to the GitHub account's", StringComparison.Ordinal)) };
+        }
+        var proven = Linked("77");
+        var unproven = Linked("78");
+        Check("name-only author: joined to the GitHub account's only when the repo's .toc declares the entry's project",
+            Generator.Str(proven["author"]) == "n" && proven["joined"]!.GetValue<bool>() && proven["authors"]!["some-name"] is null
+            && Generator.Str(unproven["author"]) == "some-name" && !unproven["joined"]!.GetValue<bool>() && Generator.Str(unproven["authors"]!["some-name"]?["name"]) == "Some Name");
         var heldOut = Generator.Build(Alone("n/NewOne", "NewOne", "[]", heldSet), new DateOnly(2026, 11, 26));
         var heldUnread = Generator.Build(Alone("n/NewOne", "NewOne", "[]", new Generator.Hold(false, new HashSet<string>())), new DateOnly(2026, 11, 26));
         var heldOther = Generator.Build(Alone("n/Other", "Other", "[]", heldSet), new DateOnly(2026, 11, 26));
