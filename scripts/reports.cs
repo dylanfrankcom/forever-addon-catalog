@@ -2232,6 +2232,7 @@ static class RunState
             (string Action, string Text) next = isFrozen ? ("held", "Frozen for this run: something reported for it doesn't add up.")
                 : pr is not null ? ("human", "Waiting for the maintainer's pull request.")
                 : stage == "candidate" ? ("wait", "Gathering players' reports.")
+                : stage == "provisional" && Json.Str(entry?["from"]?["entry"]) == "declared" ? ("none", "Listed from its author's pages.")
                 : stage == "provisional" ? ("establish", "Listed from players; it becomes established once it has stood long enough.")
                 : stage == "contested" ? ("human", "Marked contested: waiting for the maintainer to settle it.")
                 : ("none", "Nothing waiting.");
@@ -8177,6 +8178,15 @@ static class Tests
         var state = RunState.Build(stateCatalog, Obj("""{"addons":{"auctionator":{"wago":{"forever":{"version":"354","date":"2026-11-29"}}}}}"""), Obj("""{"rejected":[]}"""),
             stateStore, new Dictionary<string, JsonObject>(StringComparer.Ordinal), rules, Obj("""{"merge":[],"frozen":[],"volume":false,"capHeld":3,"items":{}}"""),
             stateGh, null, null, seen, stateNow, out var stateSkipped);
+        var declaredCatalog = stateCatalog.DeepClone().AsObject();
+        declaredCatalog["addons"]![0]!["from"] = Obj("""{"entry":"declared","repository":"a/Auctionator"}""");
+        var declaredState = RunState.Build(declaredCatalog, Obj("""{"addons":{}}"""), Obj("""{"rejected":[]}"""),
+            stateStore, new Dictionary<string, JsonObject>(StringComparer.Ordinal), rules, Obj("""{"merge":[],"frozen":[],"volume":false,"capHeld":3,"items":{}}"""),
+            stateGh, null, null, seen, stateNow, out _);
+        static JsonObject? NextOf(JsonObject s) => (s["addons"]!.AsArray().OfType<JsonObject>().FirstOrDefault(a => Json.Str(a["id"]) == "auctionator"))?["next"] as JsonObject;
+        Expect("state: one listed from its author's pages has nothing next; one listed from players waits to become established",
+            NextOf(declaredState) is { } dn && Json.Str(dn["action"]) == "none" && Json.Str(dn["text"]) == "Listed from its author's pages."
+            && NextOf(state) is { } pn && Json.Str(pn["action"]) == "establish");
         if (Environment.GetEnvironmentVariable("RUN_STATE_SAMPLE") is { Length: > 0 } samplePath)
         {
             File.WriteAllText(samplePath, Json.Write(state));
