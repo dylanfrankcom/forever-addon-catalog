@@ -2121,8 +2121,10 @@ static class RunState
                 }
             }
 
-            // The trial rules, from the latest day the trial looked at it.
-            var mine = shadowDays.Select(s => (s.Key, Items: s.Value.Where(i => (id is not null && IdOfItem(i.Key) == id)
+            // The trial rules, from the latest day the trial looked at it. One listed from its author's pages has no
+            // tenure: it doesn't become established by standing long enough.
+            var fromAuthor = Json.Str(entry?["from"]?["entry"]) == "declared";
+            var mine = shadowDays.Select(s => (s.Key, Items: s.Value.Where(i => !(fromAuthor && i.Key.EndsWith("/tenure", StringComparison.Ordinal))).Where(i => (id is not null && IdOfItem(i.Key) == id)
                     || (id is null && folder is not null && (i.Key == $"{NewEntries.Slug(folder)}/new" || i.Key == $"{NewEntries.Slug(folder)}/list"))).ToList()))
                 .LastOrDefault(s => s.Items.Count > 0);
             var ruleList = new JsonArray();
@@ -2220,7 +2222,8 @@ static class RunState
                     events.Add(Event(Time(now), "frozen", "Frozen: something reported for it doesn't add up"));
                 }
             }
-            foreach (var old in (prevAddons.GetValueOrDefault(key)?["events"]?.AsArray() ?? []).OfType<JsonObject>())
+            // Earlier runs' events, but the first-seen one is always today's firstSeen, so the two never differ.
+            foreach (var old in (prevAddons.GetValueOrDefault(key)?["events"]?.AsArray() ?? []).OfType<JsonObject>().Where(o => Json.Str(o["kind"]) != "firstSeen"))
             {
                 events.Add(old.DeepClone().AsObject());
             }
@@ -2362,7 +2365,8 @@ static class RunState
                     actual = entries.GetValueOrDefault(addonId) is { } e && Json.Str(e["standing"]) != "provisional" ? "approved" : "waiting";
                 }
                 var addonKey = parts is [_, "new" or "list"] ? allKeys.FirstOrDefault(k => !k.Contains(':') && !k.Contains('#') && NewEntries.Slug(k) == addonId) ?? addonId : KeyFor(addonId);
-                if (actual is null || trials.Count >= 20000 || !KeyPattern.IsMatch(addonKey) || Json.Str(result?["verdict"]) is not ("merge" or "wait" or "human") || item.Length > 200)
+                if (actual is null || (parts is [_, "tenure"] && Json.Str(entries.GetValueOrDefault(addonId)?["from"]?["entry"]) == "declared")
+                    || trials.Count >= 20000 || !KeyPattern.IsMatch(addonKey) || Json.Str(result?["verdict"]) is not ("merge" or "wait" or "human") || item.Length > 200)
                 {
                     continue;
                 }
@@ -8171,7 +8175,7 @@ static class Tests
         stateStore.Reports["r1"] = Obj("""{"addon":"auctionator","source":"wago","edition":"forever","version":"354","sha256":"ab","networks":5,"providers":3,"largestProvider":2,"firstSeen":"2026-11-20T00:00:00Z","lastSeen":"2026-11-28T00:00:00Z","days":{"2026-11-20":2,"2026-11-22":5}}""");
         stateStore.Suggestions["s1"] = Obj("""{"source":"curseforge","project":"newthing","edition":"forever","folders":["NewThing"],"name":"New Thing","networks":3,"providers":2,"firstSeen":"2026-11-25T00:00:00Z","lastSeen":"2026-11-25T00:00:00Z","days":{"2026-11-25":3}}""");
         stateStore.Suggestions["s2"] = Obj("""{"source":"wago","project":"Xk72mPqa","edition":"forever","name":"Paged","networks":1,"providers":1,"firstSeen":"2026-11-25T00:00:00Z","lastSeen":"2026-11-25T00:00:00Z"}""");
-        stateStore.RecordShadow(new DateOnly(2026, 11, 28), Obj("""{"auctionator/wago/forever":{"verdict":"merge","unmet":[]},"newthing/new":{"verdict":"wait","unmet":["floor"]},"newthing/list":{"verdict":"human","unmet":[],"hold":"a new author"}}"""));
+        stateStore.RecordShadow(new DateOnly(2026, 11, 28), Obj("""{"auctionator/wago/forever":{"verdict":"merge","unmet":[]},"auctionator/tenure":{"verdict":"wait","unmet":["tenure"]},"newthing/new":{"verdict":"wait","unmet":["floor"]},"newthing/list":{"verdict":"human","unmet":[],"hold":"a new author"}}"""));
         var stateGh = RunState.GitHub.Read(Obj("""
             {"auto":true,"pause":null,"mergedToday":1,"mergedRecent":0,"outsideToday":1,"outsideRecent":0,"exceptionsHeld":2,"runUrl":"https://github.com/o/r/actions/runs/1",
              "prs":[{"number":5,"state":"MERGED","headRefName":"reports/auto","title":"Confirm","createdAt":"2026-11-29T10:00:00Z","mergedAt":"2026-11-29T10:05:00Z","url":"https://github.com/o/r/pull/5",
@@ -8191,6 +8195,17 @@ static class Tests
         Expect("state: one listed from its author's pages has nothing next; one listed from players waits to become established",
             NextOf(declaredState) is { } dn && Json.Str(dn["action"]) == "none" && Json.Str(dn["text"]) == "Listed from its author's pages."
             && NextOf(state) is { } pn && Json.Str(pn["action"]) == "establish");
+        Expect("state: no tenure trial for one listed from its author's pages; one listed from players keeps it",
+            !declaredState["trials"]!.AsArray().Any(t => Json.Str(t!["item"]) == "auctionator/tenure")
+            && state["trials"]!.AsArray().Any(t => Json.Str(t!["item"]) == "auctionator/tenure"));
+        var auKey = Json.Str(state["addons"]!.AsArray().OfType<JsonObject>().First(a => Json.Str(a["id"]) == "auctionator")["key"])!;
+        var oldSeen = Obj($$"""{"addons":[{"key":"{{auKey}}","events":[{"at":"2026-11-02T00:00:00Z","kind":"firstSeen","text":"First seen in players' reports","version":null,"undo":null,"pr":null}]}]}""");
+        var againState = RunState.Build(stateCatalog, Obj("""{"addons":{}}"""), Obj("""{"rejected":[]}"""),
+            stateStore, new Dictionary<string, JsonObject>(StringComparer.Ordinal), rules, Obj("""{"merge":[],"frozen":[],"volume":false,"capHeld":3,"items":{}}"""),
+            stateGh, oldSeen, null, seen, stateNow, out _);
+        var againAu = againState["addons"]!.AsArray().OfType<JsonObject>().First(a => Json.Str(a["id"]) == "auctionator");
+        Expect("state: one first-seen event, on the add-on's firstSeen day, though an earlier run had another",
+            againAu["events"]!.AsArray().Where(e => Json.Str(e!["kind"]) == "firstSeen").Select(e => Json.Str(e!["at"])).SequenceEqual([$"{Json.Str(againAu["firstSeen"])}T00:00:00Z"]));
         var establishedCatalog = stateCatalog.DeepClone().AsObject();
         establishedCatalog["addons"]![0]!.AsObject().Remove("standing");
         var establishedState = RunState.Build(establishedCatalog, Obj("""{"addons":{}}"""), Obj("""{"rejected":[]}"""),
