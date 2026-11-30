@@ -97,9 +97,11 @@ try
     Expect("collect: the store is kept encrypted, with no count readable", sealedStore.Contains("\"aes-256-gcm\"", StringComparison.Ordinal)
         && !sealedStore.Contains("networks", StringComparison.Ordinal) && !sealedStore.Contains("Made-up", StringComparison.Ordinal));
     var store = JsonNode.Parse(Open(sealedStore));
-    Expect("collect: the report is kept with its networks and providers, and each .toc with its own", store?["reports"]?.AsObject().Count == 1
-        && store["reports"]!.AsObject().First().Value?["networks"]?.GetValue<long>() == 10 && store["reports"]!.AsObject().First().Value?["providers"]?.GetValue<long>() == 3
-        && store["reports"]!.AsObject().First().Value?["variants"]?.AsArray().Count == 2);
+    var files = (store?["dossiers"]?.AsObject() ?? []).SelectMany(d => d.Value?["files"]?.AsObject() ?? []).ToList();
+    Expect("collect: the report is kept on its add-on's dossier with its networks and providers, and each .toc with its own", files.Count == 1
+        && files[0].Value?["networks"]?.GetValue<long>() == 10 && files[0].Value?["providers"]?.GetValue<long>() == 3
+        && files[0].Value?["variants"]?.AsArray().Count == 2
+        && store!["dossiers"]!.AsObject().Any(d => d.Value?["listed"]?.GetValue<string>() == "madeup-addon"));
     Expect("collect: its ID is marked collected", JsonNode.Parse(File.ReadAllText(P("collected.json")))?["reports"]?.AsArray().Count == 1);
 
     // 3. Proposed.
