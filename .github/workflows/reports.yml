@@ -179,17 +179,21 @@ jobs:
         run: |
           list() {
             gh pr list --state all --author "app/github-actions" --search "head:$1" --limit 300 \
-              --json number,state,headRefName,body,labels,closedAt,createdAt,comments,reviews,commits > "$2"
+              --json number,state,headRefName,body,labels,closedAt,createdAt,comments,reviews > "$2"
           }
           gh label create exception --color C5DEF5 --description "What the rules don't decide: for the maintainer" 2>/dev/null || true
           gh label create not-for-now --color EDEDED --description "Closed by itself after four weeks untouched; may be proposed again" 2>/dev/null || true
           cut=$(date -u -d '28 days ago' +%Y-%m-%dT%H:%M:%SZ)
           list reports/dossier/ "$RUNNER_TEMP/dossiers.json"
           # Left alone for four weeks (no comment, review or commit by the maintainer; anyone can comment, so only theirs
-          # counts): closed as "not for now".
+          # counts): closed as "not for now". Commits are read per pull request, only for these: asking for every pull
+          # request's commit authors in the list is more than GitHub's query limit allows.
           jq -r --arg cut "$cut" --arg owner "$OWNER" '.[] | select(.state == "OPEN" and .createdAt < $cut and (.headRefName | startswith("reports/dossier/")))
-            | select([.comments[].author.login, .reviews[].author.login, .commits[].authors[].login] | map(select(. == $owner)) | length == 0)
+            | select([.comments[].author.login, .reviews[].author.login] | map(select(. == $owner)) | length == 0)
             | .number' "$RUNNER_TEMP/dossiers.json" | while read -r n; do
+            # Unreadable commits count as touched, so nothing closes on a failed read.
+            authors=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$n/commits" --paginate --jq '.[].author.login // empty') || continue
+            if printf '%s\n' "$authors" | grep -qx "$OWNER"; then continue; fi
             gh pr edit "$n" --add-label not-for-now >/dev/null || true
             gh pr close "$n" --delete-branch --comment "Closed as not for now: four weeks without a decision. It isn't remembered as a no, and it may be proposed again later." >/dev/null || true
           done
