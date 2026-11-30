@@ -292,7 +292,7 @@ The list, in display order (the catalog's `tagList` names and groups them for th
 | `addon-dev` | other | Libraries and tools for add-on authors (`discover: false`: left out of Discover and Trending). |
 | `other` | other | Nothing above fits. |
 
-The schema still accepts the retired `ui`, `map` and `dungeons` until the catalog built before the change is replaced; nothing generates them. Changing the list is the maintainer's: a schema change (the enum), the generator's `tagList` and `tags.cs`'s descriptions together, made with the app's side.
+Changing the list is the maintainer's: a schema change (the enum), the generator's `tagList` and `tags.cs`'s descriptions together, made with the app's side.
 
 ## Sources
 | `type` | Fields |
