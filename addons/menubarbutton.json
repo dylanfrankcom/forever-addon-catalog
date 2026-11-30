@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "menubarbutton",
+  "repo": "jlstendebach/wow-addon-menubarbutton",
+  "about": "# Menu Bar Button\n\nA World of Warcraft: Forever addon: one button that opens the game's menu bar (Character, Professions, Spellbook, ... Help) beside it like a drawer.\n\n- **Click the button** to open the drawer: the menu bar's buttons, up to four a row, to the left of the button, growing up from its bottom edge.\n- **It closes** when you click the button again, choose one of its buttons, click anywhere else, press Escape, or open Edit Mode.\n- **Move and size it in Edit Mode.** It shows the usual selection box: drag it to move it, click it for its settings (the button's size, and reset to the middle of the screen; the menu keeps its usual size). Each Edit Mode layout keeps its own place and size.\n\nThe drawer replaces the regular menu bar at the bottom right: its buttons are only in the drawer. Turn the addon off to have the regular bar back; nothing about it is saved.\n\n## Install\n\nDownload the latest `MenuBarButton-<version>.zip` from the repository's **Releases** and unzip it into `World of Warcraft\\_forever_\\Interface\\AddOns\\`, or copy the `MenuBarButton` folder there yourself. Everything in it is the addon; everything outside it is for development.\n\n```\nwow-addon-menubarbutton/\n    MenuBarButton/    <- the addon; copy this folder as-is\n    tests/            <- stubbed-client tests\n    scripts/          <- release versioning and version stamping\n    docs/             <- why things are the way they are\n    .github/          <- the test and release workflows\n    deploy.bat        <- copies the addon into WoW (development)\n    update.bat        <- brings your branch up to date with main, then deploys\n    README.md\n```\n\nThe folder must stay named `MenuBarButton` to match `MenuBarButton.toc`.\n\nFor development on Windows, `deploy.bat` mirrors the folder into AddOns and stamps the version from git, showing the commit it deployed (and *+ uncommitted changes* when there are edits not committed yet). Run it, then `/reload` in game, or restart WoW if files were added or removed. It expects WoW in `C:\\Program Files (x86)\\World of Warcraft`; if yours is elsewhere, create a `deploy.local.bat` next to it (git ignores it) with one line:\n\n```bat\nset \"ADDONS=D:\\Games\\World of Warcraft\\_forever_\\Interface\\AddOns\"\n```\n\n`update.bat` brings the branch you're on up to date with `main`, fetches the release tags, and runs `deploy.bat`.\n\n## How it works\n\n| File | What it does |\n|---|---|\n| `Core.lua` | The in-game text, and the button's saved place and size for each Edit Mode layout (`MenuBarButtonDB`, for the account). |\n| `Button.lua` | The button and its drawer. |\n| `EditMode.lua` | The button's Edit Mode selection box and settings dialog. |\n\n**The drawer** holds the game's own menu bar (`MicroMenu`) instead of copies of its buttons, so they keep their alert glows, tooltips, keybinds and what they open. At login it takes the bar from its usual place, hides that place (the bar's Edit Mode container), and lays the bar out as a grid up to four wide, filled left to right from the bottom row up; opening and closing just shows and hides the drawer. The game itself moves the bar the same way for vehicles and pet battles: the drawer closes when it does, doesn't open while the game has the bar, and takes it back when the game returns it. A click anywhere is noticed with the game's `GLOBAL_MOUSE_DOWN` event, only listened for while the drawer is open; Escape closes it through `UISpecialFrames`.\n\n**Edit Mode** doesn't let addons add their frames, so the button's Edit Mode is built beside it from the game's own pieces: its selection box template, its dialog border and its slider. Selecting the button lets go of whatever Edit Mode had selected, and selecting one of the game's frames lets go of the button. Edit Mode's snapping, Save and Revert don't apply to the button: changes are saved as they're made.\n\n## Tests\n\n`tests/` loads the addon into a stubbed WoW client, modelled on the game's micro menu and Edit Mode code, running real Lua 5.1:\n\n```powershell\npip install lupa\npython tests/test.py\n```\n\nThe stub is not the real client. Anything it passes still needs checking in game.\n\n## Contributing\n\n`CLAUDE.md` holds the project's rules and the routine for every change, for Claude sessions and people alike. Personal additions go in a `CLAUDE.local.md`, which git ignores.\n\nEvery pull request into `main` is checked by `.github/workflows/test.yml`: the tests pass, every commit is a [Conventional Commit](https://www.conventionalcommits.org/) (`feat: ...`, `fix: ...`), the `.toc` still says `## Version: @project-version@`, and it notes what merging would release.\n\n## Releases\n\nReleases are automatic, and nobody sets the version by hand. Merging into `main` runs `.github/workflows/release.yml`, which, if anything in `MenuBarButton/` changed since the last release:\n\n1. works out the version (`scripts/next-version.sh`) from the commits since the last release that changed the addon, the biggest wins: `feat!:` or `BREAKING CHANGE` major, `feat:` minor, anything else patch (with no release yet, it counts up from 0.0.0),\n2. runs the tests,\n3. stamps the version into the `.toc` inside the zip and checks every file it loads is there,\n4. publishes a GitHub release tagged `v<version>` with `MenuBarButton-<version>.zip`, the commit messages since the last release as its notes.\n\nMerges that only change docs, tests or workflows release nothing.",
+  "releases": [
+    {
+      "tag": "v0.3.4",
+      "name": "Menu Bar Button 0.3.4",
+      "published": "2026-11-30",
+      "notes": "Changes since v0.3.3:\n\n- fix: center and zoom out the button portrait\n\nUnzip into `World of Warcraft\\_forever_\\Interface\\AddOns`."
+    },
+    {
+      "tag": "v0.3.3",
+      "name": "Menu Bar Button 0.3.3",
+      "published": "2026-11-30",
+      "notes": "Changes since v0.3.2:\n\n- fix: show the character portrait on the button\n\nUnzip into `World of Warcraft\\_forever_\\Interface\\AddOns`."
+    },
+    {
+      "tag": "v0.3.2",
+      "name": "Menu Bar Button 0.3.2",
+      "published": "2026-11-30",
+      "notes": "Changes since v0.3.1:\n\n- fix: show the menu bar in miniature on the button\n\nUnzip into `World of Warcraft\\_forever_\\Interface\\AddOns`."
+    },
+    {
+      "tag": "v0.3.1",
+      "name": "Menu Bar Button 0.3.1",
+      "published": "2026-11-30",
+      "notes": "Changes since v0.3.0:\n\n- fix: size only the button, not the menu\n\nUnzip into `World of Warcraft\\_forever_\\Interface\\AddOns`."
+    },
+    {
+      "tag": "v0.3.0",
+      "name": "Menu Bar Button 0.3.0",
+      "published": "2026-11-30",
+      "notes": "Changes since v0.2.0:\n\n- feat: keep the menu bar in the drawer\n\nUnzip into `World of Warcraft\\_forever_\\Interface\\AddOns`."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-30",
+    "releaseDates": [
+      "2026-11-30",
+      "2026-11-30",
+      "2026-11-30",
+      "2026-11-30",
+      "2026-11-30",
+      "2026-11-30",
+      "2026-11-30",
+      "2026-11-30"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "MenuBarButton"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "MenuBarButtonDB"
+    ]
+  }
+}

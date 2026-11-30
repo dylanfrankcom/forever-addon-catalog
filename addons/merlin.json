@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "merlin",
+  "repo": "Desik/Merlin",
+  "about": "# Merlin — Player Buffs & Debuffs for WoW Forever\n\n![Merlin. Your auras, your way. Player auras for WoW Forever.](https://raw.githubusercontent.com/Desik/Merlin/master/.github/showcase/merlin-banner.png)\n\n**Merlin is a lightweight, standalone buff and debuff addon for World of Warcraft Forever.** Keep your existing UI and give player buffs, debuffs, external defensives, and temporary weapon enchants their own movable icon groups.\n\nMerlin works with Blizzard’s default UI and requires no other addons. It uses Forever’s native aura frames and lets you style icons, timers, and dispel colors with a live preview.\n\n[Download on CurseForge](https://www.curseforge.com/wow/addons/merlin) · Open with `/merlin`\n\n## Player auras in game\n\n![Merlin in game showing grouped buffs, debuffs, and weapon enchants alongside a Masque skins showcase.](https://raw.githubusercontent.com/Desik/Merlin/master/.github/showcase/gameplay-and-masque.png)\n\n## Move and customize player aura frames\n\n![Merlin aura icons with buff timers, color-coded debuffs, external defensives, and weapon enchants.](https://raw.githubusercontent.com/Desik/Merlin/master/.github/showcase/aura-groups.png)\n\n- **Buffs** · Arrange icons in rows or columns and sort by duration, name, or index.\n- **Debuffs** · Read dispel types from colored borders and optional corner badges.\n- **Externals** · Give incoming defensive buffs their own movable group.\n- **Weapon enchants** · Keep temporary enchants beside your buffs, move them as a group, or position the main-hand, off-hand, and ranged slots independently.\n\nUse `/merlin unlock` to drag the groups. Anchor them to the screen, minimap, or buffs where available, then fine-tune offsets, spacing, and growth direction.\n\n![Merlin in move mode, with separate drag areas for Buffs, Debuffs, Externals, and Weapon Enchants.](https://raw.githubusercontent.com/Desik/Merlin/master/.github/showcase/aura-movers.png)\n\n## Preview timers, stacks, and dispel badges\n\n![The Merlin Debuffs tab with a live sample strip, dispel badges, timer formatting, and layout controls.](https://raw.githubusercontent.com/Desik/Merlin/master/.github/showcase/debuffs-preview.png)\n\nThe preview strip updates as you change icon size, timer and stack text, cooldown swipes, and dispel badges. Pick from six timer formats and set warning colors, countdown thresholds, and sub-10-second decimals. Forever's native aura buttons handle the actual effects, tooltips, and right-click buff cancellation.\n\n## Masque skins and custom border textures\n\n### Masque skins\n\nApply Masque skins per group. Enable **Use Masque** in **Settings → Appearance**, then reload.\n\n### Custom border textures\n\nPick a texture from **Settings → Border → Texture**. Install **LibSharedMedia-3.0** and a media pack that provides border textures to expand your choices.\n\n![Color-coded debuffs with custom border textures and dispel badges.](https://raw.githubusercontent.com/Desik/Merlin/master/.github/showcase/custom-border-textures.png)\n\n## Set up different layouts for different roles\n\n![Merlin Settings with border and timer colors, profile reset controls, and import and export buttons.](https://raw.githubusercontent.com/Desik/Merlin/master/.github/showcase/settings-preview.png)\n\nPick **Default**, **Role**, or **Class** independently for each group. For example, give your healer a prominent Debuffs group while keeping your usual Buffs layout. Share a full setup or just selected overrides with `!MERLIN1!` import and export strings.\n\n## Get started\n\nInstall Merlin for **WoW Forever 1.60.1+** using the CurseForge app, or download the ZIP from [CurseForge Files](https://www.curseforge.com/wow/addons/merlin/files) and extract the `Merlin` folder into `World of Warcraft/_forever_/Interface/AddOns/`. Restart the game or run `/reload`.\n\n| Command | Action |\n| --- | --- |\n| `/merlin` | Open or close settings. |\n| `/merlin unlock` | Show draggable group movers. |\n| `/merlin lock` | Lock the groups. |\n| `/merlin reset` | Reset group positions. |\n\nSettings and movers are available outside combat, boss encounters, and PvP matches. Optional integrations include **Masque** for per-group skins and **LibSharedMedia-3.0** for registered fonts and border textures.\n\n## Inspiration\n\nMerlin is named for the small falcon, a nod to Tomber’s Raven. Both of Tomber’s player aura addons inspired Merlin. [Raven](https://www.curseforge.com/wow/addons/raven) · [Bufflehead](https://www.curseforge.com/wow/addons/bufflehead)\n\nThe configuration screenshots show Merlin’s built-in sample auras in the Forever emulator. Licensed under the [MIT License](https://github.com/Desik/Merlin/blob/master/LICENSE).",
+  "releases": [
+    {
+      "tag": "v0.0.6",
+      "published": "2026-11-29",
+      "notes": "# Merlin\n\n## [v0.0.6](https://github.com/Desik/Merlin/tree/v0.0.6) (2026-11-29)\n[Full Changelog](https://github.com/Desik/Merlin/compare/v0.0.5...v0.0.6) [Previous Releases](https://github.com/Desik/Merlin/releases)\n\n- Refresh README, logo, and showcase screenshots  \n- Add per-group demo mode, center growth, and updated defaults  \n    - Add live Demo mode (/merlin demo for all groups, per-group Demo button on each page) with Masque support  \n    - Add native center growth for Externals and grouped Enchants, plus horizontal Center buttons  \n    - Fix Buffs/Enchants attached group spacing and adjust Buffs max icon count for attached enchants  \n    - Show clean outlines only on unlocked movers without sample timers  \n    - Add Reload UI button on Settings when reload-requiring options change, disable Icon zoom with Masque, and remove % suffixes on percentage sliders  \n    - Update group defaults and auto-detect square vs round minimap on first-time setup  \n- Update README with showcase visuals and concise overview  \n- Harden secret-value guards and reduce refresh overhead  \n    - Check secret/access guards before indexing methods in CanAccessObject  \n    - Keep DebuffFrame at full alpha so DeadlyDebuffFrame stays visible  \n    - Cross-check temporary enchant slots in combat and cache enchant overlay updates  \n    - Coalesce enchant/restriction event refreshes and filter equipment events to weapon slots  \n    - Hoist per-refresh invariants and cache button font/border/dispel signatures in Style  \n    - Activate imported role/class scopes, detect Masque-disabled groups, and restore anchors if combat interrupts a mover drag  \n    - Centralize SafeSetFont, cache player class info, and remove redundant options refreshes  \n- Publish dev builds as CurseForge alphas  \n- Adopt the portable Vigil settings UI kit"
+    },
+    {
+      "tag": "v0.0.5",
+      "published": "2026-11-25",
+      "notes": "# Merlin\n\n## [v0.0.5](https://github.com/Desik/Merlin/tree/v0.0.5) (2026-11-25)\n[Full Changelog](https://github.com/Desik/Merlin/compare/v0.0.4...v0.0.5) [Previous Releases](https://github.com/Desik/Merlin/releases)\n\n- Richen muted class accents and add Priest Accent Color option  \n    - Increase muted class color saturation in GetMutedClassColor so UI accents look less washed out  \n    - Add Priest Accent Color setting (defaults to white) under Border in Settings with live updates across the options window  \n- Fix sticky sidebar icon highlight when switching pages  \n    - Dispatch CreateButton state changes and hover handlers through self.Paint()/b.Paint() so wrapped glyph painters recolor on deactivation  \n    - Remove redundant OnEnter/OnLeave hooks on sidebar navigation buttons"
+    },
+    {
+      "tag": "v0.0.4",
+      "published": "2026-11-25",
+      "notes": "# Merlin\n\n## [v0.0.4](https://github.com/Desik/Merlin/tree/v0.0.4) (2026-11-25)\n[Full Changelog](https://github.com/Desik/Merlin/compare/v0.0.3...v0.0.4) [Previous Releases](https://github.com/Desik/Merlin/releases)\n\n- Add dispel icon style, corner and size options  \n    - Debuffs can show Blizzard's dispel type icons instead of the tinted  \n      diamond, drawn by the native aura button  \n    - The dispel icon can sit in any corner and be sized from 8 to 32 px  \n    - The options preview shows the chosen style, corner and size  \n- Add icon border texture, size, inset and opacity settings  \n    - Settings > Border picks a solid pixel border or any LibSharedMedia  \n      border, with size (0-16 px), inset (-8 to 8 px) and opacity  \n    - Art borders are drawn from Merlin-owned textures, and debuff dispel  \n      coloring follows the active border  \n    - The options preview uses the same border renderer  \n    - Window opacity moved into Appearance and Timers moved to the left  \n      column to make room  \n- Align mover placeholders with the native aura layout  \n    - Placeholders follow the native flow layout: wrapping, element, line  \n      and group spacing, growth direction and vertical orientation  \n    - Buffs placeholders reserve slots for active temporary weapon enchants  \n      attached before or after the aura group  \n    - Unlocked placeholders refresh when weapon enchants change  \n- Make font face and outline per group  \n    - Buffs, Debuffs, Externals and Enchants each pick their own font and  \n      outline on their group page; profiles without them inherit the old  \n      global font once  \n    - Duration and stack visibility became checkboxes on their size sliders  \n      so the group page still fits without scrolling  \n    - Font and Outline were removed from Settings > Appearance  \n- Fix sticky sidebar highlight and dimmed option controls  \n    - The Lock/Unlock sidebar button no longer takes the selected-page fill;  \n      only its label and glyph change, so just the open page is highlighted  \n    - Buttons clear a stale hover state when hidden  \n    - Dropdowns inside disabled rows keep their text color and rely on the  \n      row fade instead of dimming twice"
+    },
+    {
+      "tag": "v0.0.3",
+      "published": "2026-11-24",
+      "notes": "# Merlin\n\n## [v0.0.3](https://github.com/Desik/Merlin/tree/v0.0.3) (2026-11-24)\n[Full Changelog](https://github.com/Desik/Merlin/compare/v0.0.2...v0.0.3) [Previous Releases](https://github.com/Desik/Merlin/releases)\n\n- Allow release workflow to run on the public repository  \n- Add README and logo  \n- Add MIT license, TOC metadata and CurseForge publishing  \n    - Stable tags now upload to CurseForge (project 1829104) alongside the GitHub release  \n    - Add Author, Category, Website, License and CurseForge ID to the TOC  \n    - Ignore local Wrangler and Python cache directories  \n- Harden restriction handling, saved settings and aura styling  \n    - Gate movers, options and styling on combat, encounter and PvP-match restrictions, refreshing once they clear  \n    - Sanitize saved class/role overrides and remember each group's chosen profile scope per class and role  \n    - Load LibSharedMedia lazily and refresh when the selected font registers late  \n    - Guard dispel-texture and font calls, sync enchant icon coordinates and Masque border types  \n    - Keep suppressed Blizzard aura containers hidden and non-interactive after reloads"
+    },
+    {
+      "tag": "v0.0.2",
+      "published": "2026-11-24",
+      "notes": "# Merlin\n\n## [v0.0.2](https://github.com/Desik/Merlin/tree/v0.0.2) (2026-11-24)\n[Full Changelog](https://github.com/Desik/Merlin/compare/v0.0.1...v0.0.2) [Previous Releases](https://github.com/Desik/Merlin/releases)\n\n- Improve timer formatting, scrollable dropdowns, and weapon enchant styling  \n    - Add Smart, Compact, Detailed, Clock, Decimal, and Blizzard duration formats with Nearest, Ceiling (90m), and Round up rounding modes plus example tooltips  \n    - Make dropdown menus scrollable with mouse-wheel support and a flat scrollbar for long lists such as LibSharedMedia fonts  \n    - Apply Enchants styling to attached weapon enchants when not following Buffs, and tint Masque EnchantBorder and external Border textures  \n    - Add Enchant icon option (enabled by default) displaying FOREVER weapon enchant icons via a DisableUntrustedLayoutScriptsTemplate overlay  \n    - Check CanBeAccessedInContext in CanAccessObject for restricted aura button descendants"
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/Desik/Merlin/master/.github/showcase/gameplay-and-masque.png",
+    "https://raw.githubusercontent.com/Desik/Merlin/master/.github/showcase/aura-groups.png",
+    "https://raw.githubusercontent.com/Desik/Merlin/master/.github/showcase/aura-movers.png",
+    "https://raw.githubusercontent.com/Desik/Merlin/master/.github/showcase/debuffs-preview.png",
+    "https://raw.githubusercontent.com/Desik/Merlin/master/.github/showcase/custom-border-textures.png",
+    "https://raw.githubusercontent.com/Desik/Merlin/master/.github/showcase/settings-preview.png"
+  ],
+  "stats": {
+    "stars": 1,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-29",
+    "releaseDates": [
+      "2026-11-29",
+      "2026-11-25",
+      "2026-11-25",
+      "2026-11-24",
+      "2026-11-24",
+      "2026-11-24"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Merlin"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "Masque",
+      "LibSharedMedia-3.0"
+    ],
+    "savedVariables": [
+      "MerlinDB"
+    ]
+  }
+}
