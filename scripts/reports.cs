@@ -19,7 +19,8 @@
 //   ... dotnet run scripts/reports.cs -- guard --changed f --base dir [--head dir] --decision f
 //   ... dotnet run scripts/reports.cs -- --self-test                 # offline tests
 // Defaults: --catalog catalog.json, --confirmed confirmed.json, --store relay.json (the waiting reports, kept on the
-// checker branch), --collected collected.json, --body body.md, --facts facts.json.
+// checker branch, encrypted with the key in the STORE_KEY environment variable), --collected collected.json, --body
+// body.md, --facts facts.json.
 //
 // - collect: sends the relay the catalog's index (which add-ons have a CurseForge or Wago source, and the editions), takes
 //   the waiting reports and suggestions, checks every field again (the relay's data came from players), keeps the good
@@ -65,6 +66,7 @@
 using System.Globalization;
 using System.IO.Compression;
 using System.Net.Http.Headers;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -132,7 +134,7 @@ try
         case "collect":
         {
             var catalog = Read(catalogPath)!.AsObject();
-            var store = Store.From(File.Exists(storePath) ? Read(storePath) : null);
+            var store = Store.From(StoreFile.Load(storePath));
             JsonNode answer;
             if (answerPath is not null)
             {
@@ -146,7 +148,7 @@ try
                 answer = await relay.SendAsync(HttpMethod.Get, "collect", null) ?? throw new InvalidDataException("The relay sent nothing.");
             }
             var collected = store.Merge(answer.AsObject(), catalog);
-            File.WriteAllText(storePath, Json.Write(store.ToJson()));
+            StoreFile.Save(storePath, store.ToJson());
             File.WriteAllText(collectedPath, Json.Write(collected.Ids));
             Console.WriteLine($"Collected {collected.Reports} reports and {collected.Suggestions} suggestions; refused {collected.Refused.Count}.");
             foreach (var refused in collected.Refused.Take(20))
@@ -222,7 +224,7 @@ try
         case "links":
         {
             var catalog = Read(catalogPath)!.AsObject();
-            var store = Store.From(File.Exists(storePath) ? Read(storePath) : null);
+            var store = Store.From(StoreFile.Load(storePath));
             var rules = Rules.Read(Read(rulesPath ?? throw new ArgumentException("--rules is required: the thresholds aren't in the repository.")));
             var items = await Links.RunAsync(catalog, Read(confirmedPath)!.AsObject(), store, ReadOverrides(overridesDir), rules);
             File.WriteAllText(outPath, Json.Write(Links.ToJson(items)));
@@ -233,7 +235,7 @@ try
         {
             var path = requestedPath ?? throw new ArgumentException("--requested is required.");
             var requested = File.Exists(path) ? Read(path)!.AsObject() : new JsonObject();
-            var store = Store.From(File.Exists(storePath) ? Read(storePath) : null);
+            var store = Store.From(StoreFile.Load(storePath));
             foreach (var repo in Links.Requests(Read(catalogPath)!.AsObject(), store, requested, DateTimeOffset.UtcNow))
             {
                 Console.WriteLine(repo);
@@ -244,7 +246,7 @@ try
         case "wanted":
         {
             var catalog = Read(catalogPath)!.AsObject();
-            var store = Store.From(File.Exists(storePath) ? Read(storePath) : null);
+            var store = Store.From(StoreFile.Load(storePath));
             var rules = Rules.Read(Read(rulesPath ?? throw new ArgumentException("--rules is required: the thresholds aren't in the repository.")));
             var overrides = Directory.Exists(overridesDir)
                 ? Directory.GetFiles(overridesDir, "*.json").Where(f => !Path.GetFileName(f).StartsWith('_'))
@@ -263,7 +265,7 @@ try
                 return 2;
             }
             var catalog = Read(catalogPath)!.AsObject();
-            var store = Store.From(File.Exists(storePath) ? Read(storePath) : null);
+            var store = Store.From(StoreFile.Load(storePath));
             var rules = Rules.Read(Read(rulesPath ?? throw new ArgumentException("--rules is required: the thresholds aren't in the repository.")));
             var authorsPath = Path.Combine(overridesDir, "_authors.json");
             var curated = File.Exists(authorsPath) ? Read(authorsPath)!.AsObject() : null;
@@ -331,7 +333,7 @@ try
         {
             var catalog = Read(catalogPath)!.AsObject();
             var confirmed = Read(confirmedPath)!.AsObject();
-            var store = Store.From(File.Exists(storePath) ? Read(storePath) : null);
+            var store = Store.From(StoreFile.Load(storePath));
             var today = DateOnly.FromDateTime(DateTime.UtcNow);
             var rules = Rules.Read(Read(rulesPath ?? throw new ArgumentException("--rules is required: the thresholds aren't in the repository.")));
             var proposals = Proposer.Propose(catalog, confirmed, store, today, rules.ChecksumShare);
@@ -391,10 +393,13 @@ try
                 var text = Json.Write(current is null ? e.Override : NewEntries.WithSources(current, e.Override));
                 File.WriteAllText(path, File.Exists(path) && File.ReadAllText(path).Contains("\r\n", StringComparison.Ordinal) ? text.Replace("\n", "\r\n", StringComparison.Ordinal) : text);
             }
+            // Counts an earlier run kept in confirmed.json go, only in the maintainer's pull request (never --only).
+            var counts = onlyPath is null ? Proposer.DropCounts(confirmed) : 0;
             Proposer.Apply(confirmed, proposals, today);
             File.WriteAllText(confirmedPath, Json.Write(confirmed));
-            File.WriteAllText(storePath, Json.Write(store.ToJson()));
-            File.WriteAllText(bodyPath, Proposer.Body(proposals, store, updates, notes, verdicts, rules, links, unlisted) + NewEntries.Body(entries, entryNotes));
+            StoreFile.Save(storePath, store.ToJson());
+            File.WriteAllText(bodyPath, Proposer.Body(proposals, store, updates, notes, verdicts, rules, links, unlisted) + NewEntries.Body(entries, entryNotes)
+                + (counts > 0 ? "\nMerging this also removes the report counts earlier runs kept in `confirmed.json`, which are no longer published.\n" : ""));
             File.WriteAllText(factsPath, Json.Write(Proposer.Facts(proposals, updates, notes, verdicts, links, unlisted)));
             Console.WriteLine($"{proposals.Count} versions to confirm; {updates.Count} updates to {changed.Count} hand-listed entries; {links.Count} GitHub links; {store.Suggestions.Count} suggestions waiting; dropped {pruned} old or settled messages.");
             foreach (var line in Proposer.Unlisted(catalog, store))
@@ -1207,6 +1212,21 @@ static class Proposer
         return gone;
     }
 
+    /// <summary>
+    /// Removes the report counts earlier runs kept in confirmed.json (no count is published), and returns how many
+    /// versions had one. Only in the maintainer's pull request: the automatic one changes only what its decision merged.
+    /// </summary>
+    public static int DropCounts(JsonObject confirmed)
+    {
+        var dropped = 0;
+        foreach (var version in (confirmed["addons"] as JsonObject ?? []).Select(a => a.Value).OfType<JsonObject>()
+            .SelectMany(s => s.Select(e => e.Value).OfType<JsonObject>()).SelectMany(e => e.Select(v => v.Value).OfType<JsonObject>()))
+        {
+            dropped += version.Remove("reports") ? 1 : 0;
+        }
+        return dropped;
+    }
+
     public static void Apply(JsonObject confirmed, List<Proposal> proposals, DateOnly today)
     {
         var addons = confirmed["addons"] as JsonObject ?? (JsonObject)(confirmed["addons"] = new JsonObject());
@@ -1214,7 +1234,7 @@ static class Proposer
         {
             var bySource = addons[p.Id] as JsonObject ?? (JsonObject)(addons[p.Id] = new JsonObject());
             var byEdition = bySource[p.Source] as JsonObject ?? (JsonObject)(bySource[p.Source] = new JsonObject());
-            byEdition[p.Edition] = new JsonObject { ["version"] = p.Version, ["sha256"] = p.Sha256, ["date"] = today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), ["reports"] = p.Reports };
+            byEdition[p.Edition] = new JsonObject { ["version"] = p.Version, ["sha256"] = p.Sha256, ["date"] = today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) };
             if (p.Declares is not null)
             {
                 byEdition[p.Edition]!["declares"] = p.Declares.DeepClone();
@@ -2008,6 +2028,85 @@ static class TocUpdates
         }
         var cut = text.LastIndexOf(' ', 120);
         return (cut > 60 ? text[..cut] : text[..120]).TrimEnd(',', ';', ':', ' ') + "…";
+    }
+}
+
+/// <summary>
+/// The store on the checker branch, encrypted so the counts players' messages carry are never readable in the repository:
+/// AES-256-GCM with the key in STORE_KEY (32 bytes, base64; the reports and check workflows set it from the secret of the
+/// same name), a fresh nonce each time it's written, as {"store":"aes-256-gcm","nonce":…,"tag":…,"data":…}. Without the
+/// key, or with a wrong one, nothing is read or written and the run stops. A store kept in the clear before this is read
+/// once and written back encrypted. Writing what the file already holds leaves it alone, so an unchanged store isn't
+/// committed again.
+/// </summary>
+static class StoreFile
+{
+    public const string Format = "aes-256-gcm";
+    static readonly byte[] Context = Encoding.UTF8.GetBytes("forever-addon-catalog relay store v1");
+
+    public static byte[] Key(string? text = null)
+    {
+        text ??= Environment.GetEnvironmentVariable("STORE_KEY");
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(text) && Convert.FromBase64String(text.Trim()) is { Length: 32 } key)
+            {
+                return key;
+            }
+        }
+        catch (FormatException)
+        {
+        }
+        throw new InvalidDataException("The STORE_KEY secret isn't set, or isn't 32 bytes in base64: the reports store can't be read or written (see scripts/README.md).");
+    }
+
+    public static JsonNode? Load(string path, byte[]? key = null)
+    {
+        if (!File.Exists(path))
+        {
+            return null;
+        }
+        key ??= Key();
+        var node = JsonNode.Parse(File.ReadAllText(path));
+        return Json.Str(node?["store"]) == Format ? JsonNode.Parse(Decrypt(node!.AsObject(), key)) : node;
+    }
+
+    public static void Save(string path, JsonNode store, byte[]? key = null)
+    {
+        key ??= Key();
+        var text = Json.Write(store);
+        // A store written with another key is never replaced: Decrypt refuses it, and the run stops.
+        if (File.Exists(path) && JsonNode.Parse(File.ReadAllText(path)) is JsonObject old && Json.Str(old["store"]) == Format && Decrypt(old, key) == text)
+        {
+            return;
+        }
+        var plain = Encoding.UTF8.GetBytes(text);
+        var (nonce, tag, data) = (RandomNumberGenerator.GetBytes(12), new byte[16], new byte[plain.Length]);
+        using (var aes = new AesGcm(key, 16))
+        {
+            aes.Encrypt(nonce, plain, data, tag, Context);
+        }
+        File.WriteAllText(path, new JsonObject
+        {
+            ["store"] = Format, ["nonce"] = Convert.ToBase64String(nonce), ["tag"] = Convert.ToBase64String(tag), ["data"] = Convert.ToBase64String(data),
+        }.ToJsonString() + "\n");
+    }
+
+    static string Decrypt(JsonObject sealedStore, byte[] key)
+    {
+        try
+        {
+            var (nonce, tag, data) = (Convert.FromBase64String(Json.Str(sealedStore["nonce"])!), Convert.FromBase64String(Json.Str(sealedStore["tag"])!),
+                Convert.FromBase64String(Json.Str(sealedStore["data"])!));
+            var plain = new byte[data.Length];
+            using var aes = new AesGcm(key, 16);
+            aes.Decrypt(nonce, data, tag, plain, Context);
+            return Encoding.UTF8.GetString(plain);
+        }
+        catch (Exception e) when (e is CryptographicException or FormatException or ArgumentException or NullReferenceException)
+        {
+            throw new InvalidDataException("The reports store can't be decrypted: STORE_KEY isn't the key it was written with, or the file is damaged.");
+        }
     }
 }
 
@@ -3860,6 +3959,45 @@ static class Tests
             && Decide.Progress(rules.NewVersion, null, 2, TimeSpan.FromDays(2)) == 0 && Decide.Progress(rules.NewVersion, 9, 1, TimeSpan.FromDays(9)) == 50);
         Expect("suggestion: providers kept like networks", Check.Suggestion(Obj(SuggestionJson).With("providers", 2L), catalog).Row?["providers"]?.GetValue<long>() == 2
             && Check.Suggestion(Obj(SuggestionJson).With("providers", "x"), catalog).Row is null);
+
+        // The store, encrypted.
+        var storeDir = Directory.CreateTempSubdirectory("store-test").FullName;
+        try
+        {
+            var (key, other) = (RandomNumberGenerator.GetBytes(32), RandomNumberGenerator.GetBytes(32));
+            var storePath = Path.Combine(storeDir, "relay.json");
+            var plainStore = Obj("{'reports':{'k':{'networks':7,'providers':3,'addon':'auctionator'}},'suggestions':{}}".Replace("'", "\""));
+            StoreFile.Save(storePath, plainStore, key);
+            var sealedText = File.ReadAllText(storePath);
+            Expect("store: written encrypted, with no count or name readable, and read back the same", sealedText.Contains("aes-256-gcm", StringComparison.Ordinal)
+                && !sealedText.Contains("networks", StringComparison.Ordinal) && !sealedText.Contains("auctionator", StringComparison.Ordinal)
+                && StoreFile.Load(storePath, key)!.ToJsonString() == plainStore.ToJsonString());
+            StoreFile.Save(storePath, plainStore.DeepClone(), key);
+            Expect("store: writing what it already holds leaves the file alone", File.ReadAllText(storePath) == sealedText);
+            StoreFile.Save(storePath, plainStore.DeepClone().AsObject().With("suggestions", new JsonObject { ["s"] = 1 }), key);
+            Expect("store: a change is written with a fresh nonce", File.ReadAllText(storePath) != sealedText
+                && StoreFile.Load(storePath, key)!["suggestions"]!["s"] is not null);
+            bool Refused(Action a)
+            {
+                try { a(); return false; } catch (InvalidDataException) { return true; }
+            }
+            Expect("store: another key can't read it or write over it", Refused(() => StoreFile.Load(storePath, other)) && Refused(() => StoreFile.Save(storePath, plainStore, other)));
+            Expect("store: a missing or malformed key stops with a clear error", Refused(() => StoreFile.Key("")) && Refused(() => StoreFile.Key("not base64!"))
+                && Refused(() => StoreFile.Key(Convert.ToBase64String(new byte[16]))) && StoreFile.Key(Convert.ToBase64String(key)).SequenceEqual(key));
+            var oldPath = Path.Combine(storeDir, "old.json");
+            File.WriteAllText(oldPath, plainStore.ToJsonString());
+            StoreFile.Save(oldPath, Store.From(StoreFile.Load(oldPath, key)).ToJson(), key);
+            Expect("store: one kept in the clear before is read and written back encrypted", !File.ReadAllText(oldPath).Contains("networks", StringComparison.Ordinal)
+                && StoreFile.Load(oldPath, key)!["reports"]!["k"] is not null);
+            Expect("store: none yet reads as empty", StoreFile.Load(Path.Combine(storeDir, "none.json"), key) is null);
+        }
+        finally
+        {
+            Directory.Delete(storeDir, true);
+        }
+        var countedConfirmed = Obj("{'addons':{'a':{'curseforge':{'forever':{'version':'1','sha256':'x','date':'2026-11-01','reports':4}}}}}".Replace("'", "\""));
+        Expect("confirmed: the counts earlier runs kept are dropped, and none is written", Proposer.DropCounts(countedConfirmed) == 1
+            && countedConfirmed["addons"]!["a"]!["curseforge"]!["forever"]!["reports"] is null && Proposer.DropCounts(countedConfirmed) == 0);
 
         // The wanted list.
         var wantStore = Store.From(null);
