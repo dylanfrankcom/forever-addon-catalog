@@ -21,7 +21,12 @@
 // Exit code 0 when it passed, 1 when a step or a check failed.
 
 using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json.Nodes;
+
+// The store is encrypted (reports.cs StoreFile); the test brings a throwaway key.
+var storeKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
 
 var root = Directory.GetCurrentDirectory();
 if (!File.Exists(Path.Combine(root, "scripts", "generate.cs")) || !File.Exists(Path.Combine(root, "catalog.json")))
@@ -88,7 +93,10 @@ try
 
     // 2. One report collected from the recorded answer.
     Run("reports.cs", ["collect", "--catalog", P("catalog.json"), "--store", P("relay.json"), "--collected", P("collected.json"), "--answer", P("answer.json")]);
-    var store = JsonNode.Parse(File.ReadAllText(P("relay.json")));
+    var sealedStore = File.ReadAllText(P("relay.json"));
+    Expect("collect: the store is kept encrypted, with no count readable", sealedStore.Contains("\"aes-256-gcm\"", StringComparison.Ordinal)
+        && !sealedStore.Contains("networks", StringComparison.Ordinal) && !sealedStore.Contains("Made-up", StringComparison.Ordinal));
+    var store = JsonNode.Parse(Open(sealedStore));
     Expect("collect: the report is kept with its networks and providers, and each .toc with its own", store?["reports"]?.AsObject().Count == 1
         && store["reports"]!.AsObject().First().Value?["networks"]?.GetValue<long>() == 10 && store["reports"]!.AsObject().First().Value?["providers"]?.GetValue<long>() == 3
         && store["reports"]!.AsObject().First().Value?["variants"]?.AsArray().Count == 2);
@@ -105,7 +113,7 @@ try
     var confirmed = JsonNode.Parse(File.ReadAllText(P("confirmed.json")));
     var proposed = confirmed?["addons"]?["madeup-addon"]?["curseforge"]?["forever"];
     Expect("propose: the reported version and hash go into confirmed.json", proposed?["version"]?.GetValue<string>() == "1.2.3"
-        && proposed["sha256"]?.GetValue<string>() == sha && proposed["reports"]?.GetValue<long>() == 11);
+        && proposed["sha256"]?.GetValue<string>() == sha && proposed["reports"] is null);
     Expect("propose: nothing reported as not proposed", !output.Contains("not proposed", StringComparison.Ordinal));
     var body = File.ReadAllText(P("body.md"));
     Expect("propose: the pull request's text names it with its progress, never the counts", body.Contains("Made-up Add-on", StringComparison.Ordinal)
@@ -239,10 +247,22 @@ void Expect(string name, bool ok)
     }
 }
 
+// Decrypts the store as reports.cs writes it.
+string Open(string text)
+{
+    var node = JsonNode.Parse(text)!;
+    byte[] B(string field) => Convert.FromBase64String(node[field]!.GetValue<string>());
+    var (data, plain) = (B("data"), new byte[B("data").Length]);
+    using var aes = new AesGcm(Convert.FromBase64String(storeKey), 16);
+    aes.Decrypt(B("nonce"), data, B("tag"), plain, Encoding.UTF8.GetBytes("forever-addon-catalog relay store v1"));
+    return Encoding.UTF8.GetString(plain);
+}
+
 // Runs one of the scripts with dotnet from the repository root and returns its exit code.
 int Code(string script, string[] arguments)
 {
     var start = new ProcessStartInfo("dotnet") { WorkingDirectory = root, RedirectStandardOutput = true, RedirectStandardError = true };
+    start.Environment["STORE_KEY"] = storeKey;
     foreach (var a in new[] { "run", Path.Combine("scripts", script), "--" }.Concat(arguments))
     {
         start.ArgumentList.Add(a);
@@ -258,6 +278,7 @@ int Code(string script, string[] arguments)
 string Run(string script, string[] arguments)
 {
     var start = new ProcessStartInfo("dotnet") { WorkingDirectory = root, RedirectStandardOutput = true, RedirectStandardError = true };
+    start.Environment["STORE_KEY"] = storeKey;
     foreach (var a in new[] { "run", Path.Combine("scripts", script), "--" }.Concat(arguments))
     {
         start.ArgumentList.Add(a);

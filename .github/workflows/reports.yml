@@ -24,7 +24,9 @@ name: reports
 # It has its own concurrency group: in a shared one, a pending run every 10 minutes would cancel the check workflow's
 # pending run. The workflows write different files on `checker`, so each retries a refused push (.github/push-checker.sh).
 #
-# Needs the repository variable RELAY_URL and the secret RELAY_KEY; without them it does nothing. With the secret
+# Needs the repository variable RELAY_URL and the secret RELAY_KEY; without them it does nothing. The store on `checker`
+# (relay.json) is encrypted with the STORE_KEY secret, so no count players' messages carry is readable in the
+# repository; without it, or with the wrong key, the run stops before reading or writing the store. With the secret
 # ANTHROPIC_API_KEY, Claude (Haiku 5.5) writes a short summary at the top of the pull request from the checked facts only (facts.json);
 # without it, the script's table stands alone. Actions must be allowed to create pull requests (Settings -> Actions ->
 # General). A pull request made with this workflow's token doesn't start other workflows, so this one validates it.
@@ -88,6 +90,7 @@ jobs:
       - name: Collect from the relay
         if: steps.setup.outputs.ready == 'true'
         env:
+          STORE_KEY: ${{ secrets.STORE_KEY }}
           RELAY_URL: ${{ vars.RELAY_URL }}
           RELAY_KEY: ${{ secrets.RELAY_KEY }}
         run: dotnet run scripts/reports.cs -- collect --store data/relay.json --collected "$RUNNER_TEMP/collected.json" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -113,6 +116,7 @@ jobs:
         if: steps.setup.outputs.ready == 'true'
         continue-on-error: true
         env:
+          STORE_KEY: ${{ secrets.STORE_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
           CATALOG_RULES: ${{ secrets.CATALOG_RULES }}
         run: |
@@ -125,6 +129,7 @@ jobs:
         if: steps.setup.outputs.ready == 'true'
         continue-on-error: true
         env:
+          STORE_KEY: ${{ secrets.STORE_KEY }}
           GH_TOKEN: ${{ github.token }}
         run: |
           repos=$(dotnet run scripts/reports.cs -- requests --store data/relay.json --requested data/requested.json | tr '\n' ' ')
@@ -136,6 +141,7 @@ jobs:
         if: steps.setup.outputs.ready == 'true'
         id: propose
         env:
+          STORE_KEY: ${{ secrets.STORE_KEY }}
           CATALOG_RULES: ${{ secrets.CATALOG_RULES }}
         run: |
           if [ -z "$CATALOG_RULES" ]; then echo "::error::The CATALOG_RULES secret isn't set: nothing is proposed without the rules."; exit 1; fi
@@ -163,6 +169,7 @@ jobs:
         if: steps.propose.outcome == 'success'
         continue-on-error: true
         env:
+          STORE_KEY: ${{ secrets.STORE_KEY }}
           GH_TOKEN: ${{ github.token }}
           OWNER: ${{ github.repository_owner }}
         run: |
@@ -252,6 +259,7 @@ jobs:
       - name: Merge what's decided
         if: steps.decide.outputs.merge != '' && steps.decide.outputs.merge != '0'
         env:
+          STORE_KEY: ${{ secrets.STORE_KEY }}
           GH_TOKEN: ${{ github.token }}
         run: |
           links=(); if [ -s "$RUNNER_TEMP/links.json" ]; then links=(--links "$RUNNER_TEMP/links.json"); fi
@@ -289,6 +297,7 @@ jobs:
         if: steps.setup.outputs.ready == 'true'
         id: rest
         env:
+          STORE_KEY: ${{ secrets.STORE_KEY }}
           GH_TOKEN: ${{ github.token }}
         run: |
           skip=()
