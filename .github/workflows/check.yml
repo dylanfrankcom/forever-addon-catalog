@@ -92,13 +92,23 @@ jobs:
           # What players have that the catalog doesn't list, from the encrypted store (reports.cs held), for the generator
           # only, never published: a new GitHub repo with one of those folders is held for the maintainer. Without the list
           # (no STORE_KEY, or it failed), no new GitHub entry is added this run, and existing ones are unchanged.
+          # It also says which entries listed from their declared pages players' reports withdraw (with the rules, for the
+          # bar, and the sealed record, so a withdrawal stays); without the rules, none is newly listed from those pages.
           held=()
           if [ -n "$STORE_KEY" ]; then
             heldstore="$RUNNER_TEMP/none.json"
             if [ -f data/relay.json ]; then heldstore=data/relay.json; fi
-            if dotnet run scripts/reports.cs -- held --store "$heldstore" --out "$RUNNER_TEMP/held.json"; then held=(--held "$RUNNER_TEMP/held.json"); fi
+            heldrules=()
+            if [ -n "$CATALOG_RULES" ]; then printf '%s' "$CATALOG_RULES" > "$RUNNER_TEMP/rules.json"; heldrules=(--rules "$RUNNER_TEMP/rules.json"); fi
+            heldrecord=()
+            if [ -f data/held.json ]; then heldrecord=(--in data/held.json); fi
+            if dotnet run scripts/reports.cs -- held --store "$heldstore" "${heldrules[@]}" "${heldrecord[@]}" --out "$RUNNER_TEMP/held.json"; then held=(--held "$RUNNER_TEMP/held.json"); fi
           fi
-          dotnet run scripts/generate.cs -- --candidates data/candidates.json --checks data/checks.json "${held[@]}" --held-out "$RUNNER_TEMP/held-out.json" --summary "$GITHUB_STEP_SUMMARY"
+          # The day's limit on add-ons listed from their declared pages, a rule (never printed): none without it.
+          cap=0
+          if [ -n "$CATALOG_RULES" ]; then cap=$(printf '%s' "$CATALOG_RULES" | jq -r '(.declaredCap // 0) | floor' 2>/dev/null || echo 0); fi
+          case "$cap" in ''|*[!0-9]*) cap=0 ;; esac
+          dotnet run scripts/generate.cs -- --candidates data/candidates.json --checks data/checks.json "${held[@]}" --declared-cap "$cap" --held-out "$RUNNER_TEMP/held-out.json" --summary "$GITHUB_STEP_SUMMARY"
           # The held repos with their reasons, sealed for the maintainer (reports.cs held-record, held.json on checker).
           if [ -n "$STORE_KEY" ] && [ -f "$RUNNER_TEMP/held-out.json" ]; then
             dotnet run scripts/reports.cs -- held-record --in "$RUNNER_TEMP/held-out.json" --out data/held.json \
