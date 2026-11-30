@@ -310,7 +310,7 @@ try
             var rulesNode = Read(rulesPath ?? throw new ArgumentException("--rules is required: the thresholds aren't in the repository."));
             var rules = Rules.Read(rulesNode);
             var store = Store.From(StoreFile.Load(storePath, key));
-            var previous = RunState.OpenState(outPath, key) as JsonObject;
+            var previous = RunState.OpenState(outPath, key, out var oldContext) as JsonObject;
             var heldRepos = heldPath is null ? null : RunState.Open(heldPath, RunState.HeldEnvelope, RunState.HeldContext, key)?["repos"] as JsonArray;
             var now = DateTimeOffset.UtcNow;
             store.RulesSeen = RunState.RulesSeen(store.RulesSeen, rulesNode, key, DateOnly.FromDateTime(now.UtcDateTime));
@@ -319,7 +319,8 @@ try
                 File.Exists(decisionPath) ? Read(decisionPath) as JsonObject : null, RunState.GitHub.Read(Read(githubPath)!.AsObject()), previous, heldRepos,
                 store.RulesSeen, now, out var skipped, key);
             StoreFile.Save(storePath, store.ToJson(catalog), key);
-            if (RunState.Changed(state, previous))
+            // A state sealed with the context before is written again with today's, changed or not.
+            if (RunState.Changed(state, previous) || oldContext)
             {
                 File.WriteAllText(outPath, RunState.Seal(state, RunState.Envelope, RunState.Context, key));
                 Console.WriteLine($"State written: {state["addons"]!.AsArray().Count} add-ons, {state["waiting"]!.AsArray().Count} waiting, {state["brakes"]!.AsArray().Count} brakes on.");
@@ -1683,14 +1684,19 @@ static class RunState
 
     /// <summary>A sealed file opened, null when it doesn't exist; one that can't be opened stops the run.</summary>
     /// <summary>A state, sealed with today's context or the one before.</summary>
-    public static JsonNode? OpenState(string path, byte[] key)
+    public static JsonNode? OpenState(string path, byte[] key) => OpenState(path, key, out _);
+
+    /// <summary>A state, sealed with today's context or the one before (old: the one before, so it's written again with today's).</summary>
+    public static JsonNode? OpenState(string path, byte[] key, out bool old)
     {
+        old = false;
         try
         {
             return Open(path, Envelope, Context, key);
         }
         catch (InvalidDataException)
         {
+            old = true;
             return Open(path, Envelope, OldContext, key);
         }
     }
@@ -7178,7 +7184,10 @@ static class Tests
                 && Throws(() => RunState.Open(sealedPath, RunState.Envelope, RunState.HeldContext, stateKey))
                 && Throws(() => RunState.Open(sealedPath, RunState.Envelope, RunState.Context, RandomNumberGenerator.GetBytes(32))));
             File.WriteAllText(sealedPath, RunState.Seal(state, RunState.Envelope, RunState.OldContext, stateKey));
-            Expect("state: one sealed with the context before still opens", JsonNode.DeepEquals(RunState.OpenState(sealedPath, stateKey), state));
+            Expect("state: one sealed with the context before still opens, and says so",
+                JsonNode.DeepEquals(RunState.OpenState(sealedPath, stateKey, out var openedOld), state) && openedOld);
+            File.WriteAllText(sealedPath, RunState.Seal(state, RunState.Envelope, RunState.Context, stateKey));
+            Expect("state: one sealed with today's context isn't old", RunState.OpenState(sealedPath, stateKey, out var openedNew) is not null && !openedNew);
         }
         finally
         {
