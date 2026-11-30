@@ -310,6 +310,9 @@ jobs:
           dotnet run scripts/reports.cs -- decide --facts "$RUNNER_TEMP/facts.json" --answers "$RUNNER_TEMP/answers.json" --rules "$RUNNER_TEMP/rules.json" \
             --decision "$RUNNER_TEMP/decision.json" --body "$RUNNER_TEMP/decision.md" --auto "$auto" "${paused[@]}" --merged-today "$merged" --merged-recent "$recent" \
             --outside-today "$outtoday" --outside-recent "$outrecent" --patched-today "$patched" | tee -a "$GITHUB_STEP_SUMMARY"
+          # For the run's state (the last step).
+          jq -n --argjson m "$merged" --argjson r "$recent" --argjson o "$outtoday" --argjson or "$outrecent" \
+            '{mergedToday: $m, mergedRecent: $r, outsideToday: $o, outsideRecent: $or}' > "$RUNNER_TEMP/counts.json"
           echo "merge=$(jq '.merge | length' "$RUNNER_TEMP/decision.json")" >> "$GITHUB_OUTPUT"
           echo "human=$(jq '.human | length' "$RUNNER_TEMP/decision.json")" >> "$GITHUB_OUTPUT"
           echo "volume=$(jq '.volume' "$RUNNER_TEMP/decision.json")" >> "$GITHUB_OUTPUT"
@@ -332,6 +335,7 @@ jobs:
           fi
       # Only data, only what the decision merged: guard refuses anything else before the pull request is merged.
       - name: Merge what's decided
+        id: merge
         if: steps.decide.outputs.merge != '' && steps.decide.outputs.merge != '0'
         env:
           STORE_KEY: ${{ secrets.STORE_KEY }}
@@ -477,3 +481,34 @@ jobs:
           else
             gh pr edit reports/confirm --remove-label needs-maintainer 2>/dev/null || true
           fi
+      # The run's state for the maintainer (reports.cs state): what this run decided, with the counts it used, sealed with
+      # STORE_KEY in state.json on the checker branch. It never carries the rules' values, and it's committed only when
+      # something in it changed. A failure here holds up nothing else.
+      - name: Write the run's state
+        if: always() && steps.propose.outcome == 'success'
+        continue-on-error: true
+        env:
+          STORE_KEY: ${{ secrets.STORE_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          AUTO_MERGE: ${{ vars.AUTO_MERGE }}
+          MERGED: ${{ steps.merge.outcome }}
+        run: |
+          auto=false; if [ "$AUTO_MERGE" = "on" ]; then auto=true; fi
+          gh issue list --label auto-merge-paused --state open --json url,createdAt,author \
+            --jq '.[0] // null | if . then {url, createdAt, author: .author.login} else null end' > "$RUNNER_TEMP/pause.json"
+          gh pr list --state all --limit 1000 --search "head:reports/" --json number,state,headRefName,title,createdAt,mergedAt,url,body > "$RUNNER_TEMP/prs.json"
+          [ -f "$RUNNER_TEMP/counts.json" ] || echo '{"mergedToday":0,"mergedRecent":0,"outsideToday":0,"outsideRecent":0}' > "$RUNNER_TEMP/counts.json"
+          # This run's own merges count today too.
+          extra=0; extraout=0
+          if [ "$MERGED" = success ] && [ -f "$RUNNER_TEMP/decision.json" ]; then
+            extra=$(jq '.merge | length' "$RUNNER_TEMP/decision.json"); extraout=$(jq '.outside // 0' "$RUNNER_TEMP/decision.json")
+          fi
+          exc=null; if [ -f "$RUNNER_TEMP/exceptions/held.txt" ]; then exc=$(cat "$RUNNER_TEMP/exceptions/held.txt"); fi
+          jq -n --argjson auto "$auto" --slurpfile pause "$RUNNER_TEMP/pause.json" --slurpfile prs "$RUNNER_TEMP/prs.json" --slurpfile counts "$RUNNER_TEMP/counts.json" \
+            --argjson extra "$extra" --argjson extraout "$extraout" --argjson exc "$exc" --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            '{auto: $auto, pause: $pause[0], prs: $prs[0], mergedToday: ($counts[0].mergedToday + $extra), mergedRecent: $counts[0].mergedRecent,
+              outsideToday: ($counts[0].outsideToday + $extraout), outsideRecent: $counts[0].outsideRecent, exceptionsHeld: $exc, runUrl: $run}' > "$RUNNER_TEMP/github.json"
+          held=(); if [ -f data/held.json ]; then held=(--held data/held.json); fi
+          dotnet run scripts/reports.cs -- state --store data/relay.json --rules "$RUNNER_TEMP/rules.json" --decision "$RUNNER_TEMP/decision.json" \
+            --github "$RUNNER_TEMP/github.json" "${held[@]}" --out data/state.json | tee -a "$GITHUB_STEP_SUMMARY"
+          (cd data && git add state.json relay.json && { git diff --cached --quiet || { git commit -q -m "State $(date -u +%Y-%m-%dT%H:%MZ)" && bash ../.github/push-checker.sh; }; })

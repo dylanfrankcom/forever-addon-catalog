@@ -86,7 +86,7 @@ if (args is ["--self-test"])
     return Tests.Run();
 }
 
-if (args.Length == 0 || args[0] is not ("collect" or "done" or "propose" or "review" or "decide" or "guard" or "wanted" or "links" or "requests" or "exceptions" or "dossier-guard" or "claim-guard" or "held"))
+if (args.Length == 0 || args[0] is not ("collect" or "done" or "propose" or "review" or "decide" or "guard" or "wanted" or "links" or "requests" or "exceptions" or "dossier-guard" or "claim-guard" or "held" or "state" or "held-record"))
 {
     return Usage();
 }
@@ -96,6 +96,7 @@ string? answerPath = null, onlyPath = null, skipPath = null, changedPath = null,
 var headDir = ".";
 string? rulesPath = null; string answersPath = "answers.json", decisionPath = "decision.json", outPath = "wanted.json";
 string? linksPath = null, requestedPath = null, closedPath = null, openPath = null, declinedPath = null, guardId = null;
+string? githubPath = null, heldPath = null, inPath = null;
 var openedToday = 0;
 var overridesDir = "overrides";
 var listedDir = "listed";
@@ -126,6 +127,9 @@ for (var i = 1; i < args.Length; i++)
         case "--answers" when value is not null: answersPath = value; i++; break;
         case "--decision" when value is not null: decisionPath = value; i++; break;
         case "--out" when value is not null: outPath = value; i++; break;
+        case "--github" when value is not null: githubPath = value; i++; break;
+        case "--held" when value is not null: heldPath = value; i++; break;
+        case "--in" when value is not null: inPath = value; i++; break;
         case "--links" when value is not null: linksPath = value; i++; break;
         case "--closed" when value is not null: closedPath = value; i++; break;
         case "--open" when value is not null: openPath = value; i++; break;
@@ -276,6 +280,59 @@ try
             File.WriteAllText(path, Json.Write(requested));
             return 0;
         }
+        case "state":
+        {
+            // The run's state for the maintainer, sealed; written only when something in it changed (RunState).
+            if (outPath == "wanted.json" || githubPath is null)
+            {
+                throw new ArgumentException("state needs --out (the sealed state file) and --github (what the workflow read from GitHub).");
+            }
+            var key = StoreFile.Key();
+            var catalog = Read(catalogPath)!.AsObject();
+            var rulesNode = Read(rulesPath ?? throw new ArgumentException("--rules is required: the thresholds aren't in the repository."));
+            var rules = Rules.Read(rulesNode);
+            var store = Store.From(StoreFile.Load(storePath, key));
+            var previous = RunState.Open(outPath, RunState.Envelope, RunState.Context, key) as JsonObject;
+            var heldRepos = heldPath is null ? null : RunState.Open(heldPath, RunState.HeldEnvelope, RunState.HeldContext, key)?["repos"] as JsonArray;
+            var now = DateTimeOffset.UtcNow;
+            store.RulesSeen = RunState.RulesSeen(store.RulesSeen, rulesNode, key, DateOnly.FromDateTime(now.UtcDateTime));
+            var rejected = File.Exists(rejectedPath) ? Read(rejectedPath)!.AsObject() : new JsonObject { ["rejected"] = new JsonArray() };
+            var state = RunState.Build(catalog, Read(confirmedPath)!.AsObject(), rejected, store, ReadOverrides(overridesDir), rules,
+                File.Exists(decisionPath) ? Read(decisionPath) as JsonObject : null, RunState.GitHub.Read(Read(githubPath)!.AsObject()), previous, heldRepos,
+                store.RulesSeen, now, out var skipped);
+            StoreFile.Save(storePath, store.ToJson(catalog), key);
+            if (RunState.Changed(state, previous))
+            {
+                File.WriteAllText(outPath, RunState.Seal(state, RunState.Envelope, RunState.Context, key));
+                Console.WriteLine($"State written: {state["addons"]!.AsArray().Count} add-ons, {state["waiting"]!.AsArray().Count} waiting, {state["brakes"]!.AsArray().Count} brakes on.");
+            }
+            else
+            {
+                Console.WriteLine("State unchanged.");
+            }
+            if (skipped > 0)
+            {
+                Console.WriteLine($"  {skipped} dossiers left out of the state: their keys don't fit its pattern.");
+            }
+            return 0;
+        }
+        case "held-record":
+        {
+            // The generator's held repos (generate.cs --held-out) sealed for the run's state, each with the day it was first held.
+            if (outPath == "wanted.json" || inPath is null)
+            {
+                throw new ArgumentException("held-record needs --in (the generator's held list) and --out (the sealed file).");
+            }
+            var key = StoreFile.Key();
+            var before = RunState.Open(outPath, RunState.HeldEnvelope, RunState.HeldContext, key);
+            var repos = Held.Record(Read(inPath)!.AsArray(), before?["repos"] as JsonArray, DateTimeOffset.UtcNow);
+            if (!JsonNode.DeepEquals(repos, before?["repos"]))
+            {
+                File.WriteAllText(outPath, RunState.Seal(new JsonObject { ["repos"] = repos }, RunState.HeldEnvelope, RunState.HeldContext, key));
+            }
+            Console.WriteLine($"Held repos recorded: {repos.Count}.");
+            return 0;
+        }
         case "held":
         {
             // For the generator (generate.cs --held), in the run's own temporary folder: never published.
@@ -345,6 +402,7 @@ try
                     File.WriteAllText(file, text);
                 }
             }
+            File.WriteAllText(Path.Combine(outPath, "held.txt"), Exceptions.HeldBack.ToString(CultureInfo.InvariantCulture));
             Console.WriteLine($"Exceptions: {prs.Count(p => !p.Open)} pull requests for the maintainer to open, {prs.Count(p => p.Open)} open ones' evidence, {lapsed.Count} no longer qualifying.");
             foreach (var note in notes)
             {
@@ -1154,6 +1212,9 @@ sealed class Store
 
     public const int SeenVersionsKept = 10;
 
+    /// <summary>Each rules setting's fingerprint and the day it last changed (RunState.RulesSeen): never a value.</summary>
+    public JsonObject RulesSeen { get; set; } = new();
+
     public const int CrowdVersionsKept = 20;
     public const int ShadowDaysKept = 56;
 
@@ -1163,6 +1224,10 @@ sealed class Store
         foreach (var (addon, versions) in node?["crowd"]?.AsObject() ?? [])
         {
             store.Crowd[addon] = versions!.AsObject().DeepClone().AsObject();
+        }
+        if (node?["rulesSeen"] is JsonObject rulesSeen)
+        {
+            store.RulesSeen = rulesSeen.DeepClone().AsObject();
         }
         foreach (var (day, results) in node?["shadow"]?.AsObject() ?? [])
         {
@@ -1206,6 +1271,10 @@ sealed class Store
     public JsonObject ToJson(JsonObject? catalog = null)
     {
         var json = new JsonObject { ["dossiers"] = Dossiers.Build(this, catalog) };
+        if (RulesSeen.Count > 0)
+        {
+            json["rulesSeen"] = RulesSeen.DeepClone();
+        }
         if (Crowd.Count > 0)
         {
             json["crowd"] = new JsonObject(Crowd.Select(c => KeyValuePair.Create(c.Key, (JsonNode?)c.Value.DeepClone())));
@@ -1440,6 +1509,540 @@ static class Contested
 }
 
 /// <summary>
+/// The run's state for the maintainer (state.json on the checker branch): what the reports workflow decided, with the
+/// counts it used, in one file, so every summary made from it agrees with the run. Sealed like the store (STORE_KEY,
+/// AES-256-GCM) under its own envelope and context, so neither can pass for the other. It never carries the rules'
+/// values: every field that would hold one is null. A measure the store can't tell is null too, never zero. Rewritten only
+/// when something other than its time and the next run changes. Held repos come from the check workflow's own sealed
+/// file (held.json, see Held.Record).
+/// </summary>
+static class RunState
+{
+    public const string Envelope = "state";
+    public static readonly byte[] Context = Encoding.UTF8.GetBytes("forever-addon-catalog board state v1");
+    public const string HeldEnvelope = "held";
+    public static readonly byte[] HeldContext = Encoding.UTF8.GetBytes("forever-addon-catalog held repos v1");
+    static readonly Regex KeyPattern = new("^[a-z0-9:#._\\- ]{1,120}$");
+    static readonly string[] RuleIds = ["floor", "spread", "mix", "agreement", "page", "lookAlike", "crowd", "dissent", "tenure"];
+
+    /// <summary>What the workflow read from GitHub for the run: the switch, the pause, the pull requests and today's counts.</summary>
+    public sealed record GitHub(bool Auto, JsonObject? Pause, List<JsonObject> Prs, int MergedToday, int MergedRecent, int OutsideToday, int OutsideRecent,
+        int? ExceptionsHeld, string? RunUrl)
+    {
+        public static GitHub Read(JsonObject o) => new(
+            o["auto"] is JsonValue a && a.TryGetValue<bool>(out var auto) && auto, o["pause"] as JsonObject,
+            (o["prs"]?.AsArray() ?? []).OfType<JsonObject>().ToList(), Int(o["mergedToday"]) ?? 0, Int(o["mergedRecent"]) ?? 0,
+            Int(o["outsideToday"]) ?? 0, Int(o["outsideRecent"]) ?? 0, Int(o["exceptionsHeld"]), Json.Str(o["runUrl"]));
+        static int? Int(JsonNode? n) => n is JsonValue v && v.TryGetValue<int>(out var x) && x >= 0 ? x : null;
+    }
+
+    public static string Seal(JsonNode node, string envelope, byte[] context, byte[] key)
+    {
+        var plain = Encoding.UTF8.GetBytes(Json.Write(node));
+        var (nonce, tag, data) = (RandomNumberGenerator.GetBytes(12), new byte[16], new byte[plain.Length]);
+        using (var aes = new AesGcm(key, 16))
+        {
+            aes.Encrypt(nonce, plain, data, tag, context);
+        }
+        return new JsonObject
+        {
+            [envelope] = StoreFile.Format, ["nonce"] = Convert.ToBase64String(nonce), ["tag"] = Convert.ToBase64String(tag), ["data"] = Convert.ToBase64String(data),
+        }.ToJsonString() + "\n";
+    }
+
+    /// <summary>A sealed file opened, null when it doesn't exist; one that can't be opened stops the run.</summary>
+    public static JsonNode? Open(string path, string envelope, byte[] context, byte[] key)
+    {
+        if (!File.Exists(path))
+        {
+            return null;
+        }
+        try
+        {
+            var sealedFile = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+            if (Json.Str(sealedFile[envelope]) != StoreFile.Format)
+            {
+                throw new InvalidDataException("not sealed as expected");
+            }
+            var (nonce, tag, data) = (Convert.FromBase64String(Json.Str(sealedFile["nonce"])!), Convert.FromBase64String(Json.Str(sealedFile["tag"])!),
+                Convert.FromBase64String(Json.Str(sealedFile["data"])!));
+            var plain = new byte[data.Length];
+            using var aes = new AesGcm(key, 16);
+            aes.Decrypt(nonce, data, tag, plain, context);
+            return JsonNode.Parse(Encoding.UTF8.GetString(plain));
+        }
+        catch (Exception e) when (e is CryptographicException or FormatException or ArgumentException or NullReferenceException or JsonException or InvalidOperationException or InvalidDataException)
+        {
+            throw new InvalidDataException($"{Path.GetFileName(path)} can't be opened: STORE_KEY isn't the key it was written with, or the file is damaged.");
+        }
+    }
+
+    /// <summary>Whether two states differ in anything but their time and the next run.</summary>
+    public static bool Changed(JsonObject now, JsonObject? before)
+    {
+        if (before is null)
+        {
+            return true;
+        }
+        static JsonObject Strip(JsonObject s)
+        {
+            var copy = s.DeepClone().AsObject();
+            copy.Remove("generated");
+            copy.Remove("run");
+            return copy;
+        }
+        return !JsonNode.DeepEquals(Strip(now), Strip(before));
+    }
+
+    static string Time(DateTimeOffset t) => t.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+    static string Day(DateOnly d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    static string Cut(string text, int max) => text.Length <= max ? text : text[..(max - 1)] + "…";
+    static string? Url(string? u) => u is not null && u.StartsWith("https://github.com/", StringComparison.Ordinal) ? u : null;
+    static string? DayOf(string? s) => s is { Length: >= 10 } && DateOnly.TryParseExact(s[..10], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _) ? s[..10] : null;
+    static DateOnly Monday(DateOnly d) => d.AddDays(-(((int)d.DayOfWeek + 6) % 7));
+
+    /// <summary>
+    /// Each rules setting's fingerprint (an HMAC under STORE_KEY of its path and value, so even the store can't be read
+    /// back for a value) and the day it last changed: null until a change is seen, since the first sight isn't one.
+    /// </summary>
+    public static JsonObject RulesSeen(JsonObject? seen, JsonNode? rules, byte[] key, DateOnly today)
+    {
+        var next = new JsonObject();
+        void Walk(JsonNode? node, string path)
+        {
+            if (node is JsonObject o)
+            {
+                foreach (var (k, v) in o.OrderBy(p => p.Key, StringComparer.Ordinal))
+                {
+                    Walk(v, path.Length == 0 ? k : $"{path}.{k}");
+                }
+                return;
+            }
+            if (path.Length == 0 || !Regex.IsMatch(path, "^[A-Za-z0-9_.-]{1,60}$"))
+            {
+                return;
+            }
+            var fp = Convert.ToHexString(HMACSHA256.HashData(key, Encoding.UTF8.GetBytes($"{path}={node?.ToJsonString() ?? "null"}")))[..16].ToLowerInvariant();
+            var was = seen?[path] as JsonObject;
+            next[path] = new JsonObject
+            {
+                ["fp"] = fp,
+                ["day"] = was is null ? null : Json.Str(was["fp"]) == fp ? was["day"]?.DeepClone() : Day(today),
+            };
+        }
+        Walk(rules, "");
+        return next;
+    }
+
+    public static JsonObject Build(JsonObject catalog, JsonObject confirmed, JsonObject rejected, Store store, IReadOnlyDictionary<string, JsonObject> overrides,
+        Rules rules, JsonObject? decision, GitHub gh, JsonObject? previous, JsonArray? held, JsonObject rulesSeen, DateTimeOffset now, out int skipped)
+    {
+        var today = DateOnly.FromDateTime(now.UtcDateTime);
+        var from = today.AddDays(-(Store.ShadowDaysKept - 1));
+        var (fromDay, todayDay) = (Day(from), Day(today));
+        var entries = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>().Where(a => Json.Str(a["id"]) is not null)
+            .GroupBy(a => Json.Str(a["id"])!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        var dossiers = Dossiers.Build(store, catalog);
+        // Where each catalog ID's story lives: its dossier, else its main folder.
+        var keyOf = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (key, d) in dossiers)
+        {
+            if (Json.Str(d?["listed"]) is { } listed && !key.Contains('#'))
+            {
+                keyOf.TryAdd(listed, key);
+            }
+        }
+        foreach (var (id, entry) in entries)
+        {
+            keyOf.TryAdd(id, Json.Str(entry["folders"]?[0])?.ToLowerInvariant() ?? id);
+        }
+        string KeyFor(string id) => keyOf.GetValueOrDefault(id) ?? id;
+        var frozen = (decision?["frozen"]?.AsArray() ?? []).Select(f => Json.Str(f)?.Split(':')[0].Split('/')[0]).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var openPrs = gh.Prs.Where(p => Json.Str(p["state"]) == "OPEN").ToList();
+        string? DossierPr(string id) => openPrs.FirstOrDefault(p => Json.Str(p["headRefName"]) is { } h
+            && (h == $"reports/dossier/{id}" || h.StartsWith($"reports/claim/{id}/", StringComparison.Ordinal))) is { } pr ? Url(Json.Str(pr["url"])) : null;
+        var prevAddons = (previous?["addons"]?.AsArray() ?? []).OfType<JsonObject>().Where(a => Json.Str(a["key"]) is not null)
+            .GroupBy(a => Json.Str(a["key"])!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        var noes = (rejected["rejected"]?.AsArray() ?? []).OfType<JsonObject>().ToList();
+
+        // The trial results by day, within the period.
+        var shadowDays = store.Shadow.Where(s => string.CompareOrdinal(s.Key, fromDay) >= 0).OrderBy(s => s.Key, StringComparer.Ordinal).ToList();
+        string? IdOfItem(string item) => item.Split('/')[0];
+
+        var addons = new JsonArray();
+        skipped = 0;
+        var weekTotals = new SortedDictionary<string, long?>(StringComparer.Ordinal);
+        var allKeys = dossiers.Select(d => d.Key).ToList();
+        foreach (var (id, entry) in entries.Where(e => Json.Str(e.Value["standing"]) is not null && !dossiers.Any(d => Json.Str(d.Value?["listed"]) == e.Key)))
+        {
+            allKeys.Add(KeyFor(id));
+        }
+        foreach (var key in allKeys.Distinct(StringComparer.Ordinal))
+        {
+            if (!KeyPattern.IsMatch(key))
+            {
+                skipped++;
+                continue;
+            }
+            var d = dossiers[key] as JsonObject;
+            var id = Json.Str(d?["listed"]) ?? (key.StartsWith("id:", StringComparison.Ordinal) ? key[3..] : keyOf.FirstOrDefault(k => k.Value == key && entries.ContainsKey(k.Key)).Key);
+            var entry = id is not null && !key.Contains('#') ? entries.GetValueOrDefault(id) : null;
+            if (entry is null)
+            {
+                id = null;
+            }
+            var files = (d?["files"]?.AsObject() ?? []).Select(f => f.Value).OfType<JsonObject>().ToList();
+            var placeRows = (d?["places"]?.AsObject() ?? []).Select(p => p.Value).OfType<JsonObject>().ToList();
+            var sightings = (d?["sightings"]?.AsObject() ?? []).Select(s => s.Value).OfType<JsonObject>().ToList();
+            var rows = files.Concat(placeRows.Select(p => p["message"]).OfType<JsonObject>()).Concat(sightings).ToList();
+            var folder = Json.Str(entry?["folders"]?[0]) ?? (key.StartsWith("page:", StringComparison.Ordinal) || key.StartsWith("id:", StringComparison.Ordinal) ? null : key.Split('#')[0]);
+            var name = Json.Str(entry?["name"]) ?? rows.Select(r => Json.Str(r["name"]) ?? Json.Str(r["variants"]?[0]?["toc"]?["title"])).FirstOrDefault(n => !string.IsNullOrWhiteSpace(n)) ?? folder ?? key;
+            var stage = entry is null ? "candidate" : Contested.Marked(overrides.GetValueOrDefault(id!)) ? "contested"
+                : Json.Str(entry["standing"]) == "provisional" ? "provisional" : "established";
+            var editions = (entry?["editions"] as JsonObject)?.Select(e => e.Key).ToList()
+                ?? rows.Select(r => Json.Str(r["edition"])).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
+            var firstSeen = rows.Select(r => DayOf(Json.Str(r["firstSeen"]))).OfType<string>().Min(StringComparer.Ordinal)
+                ?? DayOf(Json.Str(entry?["added"])) ?? todayDay;
+            var networks = rows.Count == 0 ? null : Proposer.Networks(rows);
+            var largest = rows.Count == 0 ? null : Proposer.Counted(rows, "largestProvider");
+
+            // New senders by day, as the spread rule counts them: each row's growth between its per-day snapshots.
+            var perDay = new SortedDictionary<string, long>(StringComparer.Ordinal);
+            foreach (var row in rows)
+            {
+                long before = 0;
+                foreach (var (dayKey, value) in (row["days"] as JsonObject ?? []).OrderBy(x => x.Key, StringComparer.Ordinal))
+                {
+                    if (Check.Number(value, 1_000_000) is { } count && count > before)
+                    {
+                        perDay[dayKey] = perDay.GetValueOrDefault(dayKey) + count - before;
+                        before = count;
+                    }
+                }
+            }
+            var arrivals = perDay.Where(p => string.CompareOrdinal(p.Key, fromDay) >= 0 && string.CompareOrdinal(p.Key, todayDay) <= 0).TakeLast(120)
+                .Select(p => (JsonNode)new JsonObject { ["day"] = p.Key, ["senders"] = p.Value }).ToArray();
+            // Its senders per week, from the week it was first seen: a week begun before the period isn't known.
+            var weeks = new JsonArray();
+            if (DateOnly.TryParseExact(firstSeen, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var seenDay))
+            {
+                var weekList = new List<(string Week, long? Senders)>();
+                for (var w = Monday(seenDay); w <= today; w = w.AddDays(7))
+                {
+                    long? senders = w < from ? null : perDay.Where(p => string.CompareOrdinal(p.Key, Day(w)) >= 0 && string.CompareOrdinal(p.Key, Day(w.AddDays(7))) < 0).Sum(p => p.Value);
+                    weekList.Add((Day(w), senders));
+                }
+                foreach (var (week, senders) in weekList.TakeLast(60))
+                {
+                    weeks.Add(new JsonObject { ["week"] = week, ["senders"] = senders });
+                    weekTotals[week] = weekTotals.TryGetValue(week, out var total) ? (total is null || senders is null ? null : total + senders) : senders;
+                }
+            }
+
+            // The trial rules, from the latest day the trial looked at it.
+            var mine = shadowDays.Select(s => (s.Key, Items: s.Value.Where(i => (id is not null && IdOfItem(i.Key) == id)
+                    || (id is null && folder is not null && i.Key == $"{NewEntries.Slug(folder)}/new")).ToList()))
+                .LastOrDefault(s => s.Items.Count > 0);
+            var ruleList = new JsonArray();
+            if (mine.Items is { Count: > 0 } items)
+            {
+                var (itemKey, result) = items.OrderBy(i => i.Key.Split('/').Length == 3 ? 0 : 1).ThenBy(i => i.Key, StringComparer.Ordinal).First();
+                var unmet = (result?["unmet"]?.AsArray() ?? []).Select(u => Json.Str(u)).OfType<string>().ToHashSet(StringComparer.Ordinal);
+                var hold = Json.Str(result?["hold"]);
+                string[] applies = itemKey.EndsWith("/tenure", StringComparison.Ordinal) ? ["tenure"]
+                    : itemKey.EndsWith("/new", StringComparison.Ordinal) ? ["floor", "spread", "mix", "agreement", "lookAlike"]
+                    : itemKey.EndsWith("/toc", StringComparison.Ordinal) ? ["floor", "spread", "mix", "agreement"]
+                    : ["floor", "spread", "mix", "agreement", "crowd", "dissent"];
+                foreach (var rule in applies)
+                {
+                    var failed = unmet.Contains(rule) || (rule == "dissent" && hold == "dissent") || (rule == "lookAlike" && hold == "look-alike");
+                    ruleList.Add(new JsonObject { ["rule"] = rule, ["status"] = failed ? "unmet" : "met", ["now"] = null, ["needs"] = null });
+                }
+            }
+
+            // Its pages: the entry's own, with their states, then any other page named in its dossier.
+            var places = new JsonArray();
+            var sites = entry is null ? new Dictionary<string, string>() : Check.SiteSources(entry);
+            var githubRepo = (entry?["sources"]?.AsArray() ?? []).OfType<JsonObject>().Where(s => Json.Str(s["type"]) == "github").Select(s => Json.Str(s["repo"])).FirstOrDefault();
+            string? Newest(string site) => files.Where(f => Json.Str(f["source"]) == site).Select(f => Json.Str(f["version"])).OfType<string>()
+                .Aggregate((string?)null, (best, v) => best is null || VersionOrder.Compare(v, best) == 1 ? v : best);
+            int Reports(string site) => (d?["problems"]?.AsObject() ?? []).Select(p => p.Value).OfType<JsonObject>().Count(p => Json.Str(p["source"]) == site);
+            var seenPlaces = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var place in (entry?["places"]?.AsArray() ?? []).OfType<JsonObject>())
+            {
+                var site = Json.Str(place["site"]) ?? "";
+                var project = site == "github" ? githubRepo : sites.GetValueOrDefault(site);
+                if (project is null || !seenPlaces.Add($"{site}:{project}"))
+                {
+                    continue;
+                }
+                places.Add(new JsonObject
+                {
+                    ["site"] = site, ["project"] = Cut(project, 200), ["evidence"] = Json.Str(place["evidence"]) ?? "declared", ["state"] = Json.Str(place["state"]),
+                    ["newest"] = Newest(site) is { } n ? Cut(n, 80) : null, ["reports"] = Reports(site), ["changed"] = null, ["note"] = null,
+                });
+            }
+            foreach (var place in placeRows)
+            {
+                var message = place["message"] as JsonObject;
+                var (site, project) = (Json.Str(message?["source"]) ?? "", Json.Str(message?["project"]) ?? "");
+                if (site is not ("curseforge" or "wago" or "github") || project.Length == 0 || !seenPlaces.Add($"{site}:{project}"))
+                {
+                    continue;
+                }
+                places.Add(new JsonObject
+                {
+                    ["site"] = site, ["project"] = Cut(project, 200), ["evidence"] = Json.Str(place["evidence"]) ?? "named", ["state"] = null,
+                    ["newest"] = Newest(site) is { } n ? Cut(n, 80) : null, ["reports"] = Reports(site), ["changed"] = null, ["note"] = null,
+                });
+            }
+
+            // Its story: what the store and the catalog record, and what earlier runs of this file saw.
+            var events = new List<JsonObject>();
+            JsonObject Event(string at, string kind, string text, string? version = null, string? pr = null) => new()
+            {
+                ["at"] = at, ["kind"] = kind, ["text"] = Cut(text, 500), ["version"] = version is null ? null : Cut(version, 80), ["undo"] = null, ["pr"] = pr,
+            };
+            events.Add(Event($"{firstSeen}T00:00:00Z", "firstSeen", "First seen in players' reports"));
+            if (DayOf(Json.Str(entry?["added"])) is { } added)
+            {
+                events.Add(Event($"{added}T00:00:00Z", "listed", "Listed in the catalog"));
+            }
+            foreach (var (version, node) in id is not null && store.Crowd.TryGetValue(id, out var crowd) ? crowd : [])
+            {
+                if (DayOf(Json.Str(node?["date"])) is { } on)
+                {
+                    events.Add(Event($"{on}T00:00:00Z", "version", $"Version {version} confirmed", version));
+                }
+            }
+            foreach (var item in shadowDays.SelectMany(s => s.Value.Select(i => (Day: s.Key, i.Key, Result: i.Value)))
+                .Where(i => Json.Str(i.Result?["verdict"]) == "merge" && ((id is not null && IdOfItem(i.Key) == id) || (id is null && folder is not null && i.Key == $"{NewEntries.Slug(folder)}/new")))
+                .GroupBy(i => i.Key, StringComparer.Ordinal).Select(g => g.First()))
+            {
+                events.Add(Event($"{item.Day}T00:00:00Z", "rulesMet", $"The trial rules were met for {item.Key}"));
+            }
+            foreach (var no in noes.Where(n => id is not null && Json.Str(n["addon"]) == id))
+            {
+                if (DayOf(Json.Str(no["date"])) is { } on)
+                {
+                    events.Add(Event($"{on}T00:00:00Z", "rejected", $"The maintainer said no ({Json.Str(no["field"]) ?? "change"})"));
+                }
+            }
+            if (id is not null && frozen.Contains(id))
+            {
+                var was = prevAddons.GetValueOrDefault(key)?["frozen"] is JsonValue f && f.TryGetValue<bool>(out var wasFrozen) && wasFrozen;
+                if (!was)
+                {
+                    events.Add(Event(Time(now), "frozen", "Frozen: something reported for it doesn't add up"));
+                }
+            }
+            foreach (var old in (prevAddons.GetValueOrDefault(key)?["events"]?.AsArray() ?? []).OfType<JsonObject>())
+            {
+                events.Add(old.DeepClone().AsObject());
+            }
+            var story = events.GroupBy(e => $"{Json.Str(e["at"])}|{Json.Str(e["kind"])}|{Json.Str(e["text"])}", StringComparer.Ordinal).Select(g => g.First())
+                .OrderBy(e => Json.Str(e["at"]), StringComparer.Ordinal).ThenBy(e => Json.Str(e["kind"]), StringComparer.Ordinal).TakeLast(200).ToList();
+
+            var pr = id is not null ? DossierPr(id) : null;
+            var isFrozen = id is not null && frozen.Contains(id);
+            (string Action, string Text) next = isFrozen ? ("held", "Frozen for this run: something reported for it doesn't add up.")
+                : pr is not null ? ("human", "Waiting for the maintainer's pull request.")
+                : stage == "candidate" ? ("wait", "Gathering players' reports.")
+                : stage == "provisional" ? ("establish", "Listed from players; it becomes established once it has stood long enough.")
+                : stage == "contested" ? ("human", "Marked contested: waiting for the maintainer to settle it.")
+                : ("none", "Nothing waiting.");
+            addons.Add(new JsonObject
+            {
+                ["key"] = key, ["id"] = id, ["name"] = Cut(name, 120), ["folder"] = folder is null ? null : Cut(folder, 120), ["stage"] = stage,
+                ["editions"] = new JsonArray(editions.Take(10).Select(e => (JsonNode)JsonValue.Create(Cut(e, 40))!).ToArray()),
+                ["firstSeen"] = firstSeen, ["listed"] = DayOf(Json.Str(entry?["added"])),
+                ["senders"] = networks, ["providers"] = rows.Count == 0 ? null : Proposer.Counted(rows, "providers"),
+                ["providerMix"] = networks is > 0 && largest is { } lp ? new JsonObject { ["largest"] = Math.Round(Math.Min(1.0, (double)lp / networks.Value), 4) } : null,
+                ["arrivals"] = new JsonArray(arrivals), ["discounted"] = null, ["weeks"] = weeks, ["rules"] = ruleList,
+                ["next"] = new JsonObject { ["action"] = next.Action, ["text"] = next.Text },
+                ["places"] = new JsonArray(places.Take(12).Select(p => p!.DeepClone()).ToArray()),
+                ["events"] = new JsonArray(story.Select(e => (JsonNode)e).ToArray()),
+                ["lookAlikeOf"] = null, ["fileChanged"] = null, ["frozen"] = isFrozen, ["pr"] = pr,
+            });
+        }
+
+        // Only the maintainer can settle these: exceptions' pull requests, and what the decision left for them.
+        var waiting = new JsonArray();
+        foreach (var p in openPrs.Where(p => Json.Str(p["headRefName"]) is { } h && (h.StartsWith("reports/dossier/", StringComparison.Ordinal) || h.StartsWith("reports/claim/", StringComparison.Ordinal))))
+        {
+            var id = Json.Str(p["headRefName"])!.Split('/')[2];
+            if (!KeyPattern.IsMatch(KeyFor(id)) || DayOf(Json.Str(p["createdAt"])) is null)
+            {
+                continue;
+            }
+            var title = Json.Str(p["title"]) ?? "A pull request for the maintainer";
+            waiting.Add(new JsonObject
+            {
+                ["addon"] = KeyFor(id), ["kind"] = title.StartsWith("Is ", StringComparison.Ordinal) && title.Contains("contested", StringComparison.Ordinal) ? "dispute" : "exception",
+                ["text"] = Cut(title, 500), ["since"] = Json.Str(p["createdAt"]), ["pr"] = Url(Json.Str(p["url"])),
+            });
+        }
+        var confirmPr = openPrs.FirstOrDefault(p => Json.Str(p["headRefName"]) == "reports/confirm");
+        foreach (var (itemKey, item) in decision?["items"]?.AsObject() ?? [])
+        {
+            if (Json.Str(item?["outcome"]) != "human" || confirmPr is null || !KeyPattern.IsMatch(KeyFor(itemKey.Split('/')[0])))
+            {
+                continue;
+            }
+            waiting.Add(new JsonObject
+            {
+                ["addon"] = KeyFor(itemKey.Split('/')[0]), ["kind"] = "confirm", ["text"] = Cut($"{Json.Str(item?["name"]) ?? itemKey}: {Json.Str(item?["why"]) ?? "for the maintainer"}", 500),
+                ["since"] = Json.Str(confirmPr["createdAt"]), ["pr"] = Url(Json.Str(confirmPr["url"])),
+            });
+        }
+
+        // Automatic changes, newest first, from the automatic pull requests' decision tables.
+        var recent = new JsonArray();
+        var rowPattern = new Regex("^\\| `(?<key>[^`]+)` \\| (?<name>.*?) \\| merged automatically \\|", RegexOptions.Multiline);
+        foreach (var p in gh.Prs.Where(p => Json.Str(p["state"]) == "MERGED" && Json.Str(p["headRefName"]) == "reports/auto" && DayOf(Json.Str(p["mergedAt"])) is not null)
+            .OrderByDescending(p => Json.Str(p["mergedAt"]), StringComparer.Ordinal))
+        {
+            foreach (Match m in rowPattern.Matches(Json.Str(p["body"]) ?? ""))
+            {
+                var addon = KeyFor(m.Groups["key"].Value.Split('/')[0]);
+                if (recent.Count < 500 && KeyPattern.IsMatch(addon))
+                {
+                    recent.Add(new JsonObject
+                    {
+                        ["at"] = Json.Str(p["mergedAt"]), ["addon"] = addon, ["text"] = Cut($"{m.Groups["name"].Value.Trim()}: {m.Groups["key"].Value} merged automatically", 500),
+                        ["undo"] = null, ["pr"] = Url(Json.Str(p["url"])),
+                    });
+                }
+            }
+        }
+
+        // What the trial rules would have done, against what happened (only where the catalog can tell what happened).
+        var trials = new JsonArray();
+        foreach (var (day, results) in shadowDays)
+        {
+            foreach (var (item, result) in results)
+            {
+                var parts = item.Split('/');
+                var addonId = parts[0];
+                string? actual = null;
+                if (parts.Length == 3)
+                {
+                    actual = DayOf(Json.Str(confirmed["addons"]?[addonId]?[parts[1]]?[parts[2]]?["date"])) is { } on && string.CompareOrdinal(on, day) >= 0 ? "approved" : "waiting";
+                }
+                else if (parts is [_, "new"])
+                {
+                    actual = entries.ContainsKey(addonId) ? "approved" : noes.Any(n => Json.Str(n["addon"]) == addonId && Json.Str(n["field"]) == "entry") ? "rejected" : "waiting";
+                }
+                else if (parts is [_, "tenure"])
+                {
+                    actual = entries.GetValueOrDefault(addonId) is { } e && Json.Str(e["standing"]) != "provisional" ? "approved" : "waiting";
+                }
+                var addonKey = parts is [_, "new"] ? allKeys.FirstOrDefault(k => !k.Contains(':') && !k.Contains('#') && NewEntries.Slug(k) == addonId) ?? addonId : KeyFor(addonId);
+                if (actual is null || trials.Count >= 20000 || !KeyPattern.IsMatch(addonKey) || Json.Str(result?["verdict"]) is not ("merge" or "wait" or "human") || item.Length > 200)
+                {
+                    continue;
+                }
+                trials.Add(new JsonObject
+                {
+                    ["addon"] = addonKey, ["item"] = item, ["day"] = day, ["trial"] = Json.Str(result?["verdict"]),
+                    ["unmet"] = new JsonArray((result?["unmet"]?.AsArray() ?? []).Select(u => Json.Str(u)).OfType<string>().Where(u => RuleIds.Contains(u)).Take(12)
+                        .Select(u => (JsonNode)JsonValue.Create(u)!).ToArray()),
+                    ["hold"] = Json.Str(result?["hold"]) is { } h ? Cut(h, 40) : null, ["actual"] = actual,
+                });
+            }
+        }
+
+        // The brakes that are on, each since the run that first saw it on.
+        var prevBrakes = (previous?["brakes"]?.AsArray() ?? []).OfType<JsonObject>().ToDictionary(b => Json.Str(b["name"]) ?? "", b => b, StringComparer.Ordinal);
+        var brakes = new JsonArray();
+        void Brake(string name, int holding, string? since = null)
+        {
+            if (holding > 0)
+            {
+                brakes.Add(new JsonObject { ["name"] = name, ["holding"] = holding, ["since"] = since ?? Json.Str(prevBrakes.GetValueOrDefault(name)?["since"]) ?? Time(now) });
+            }
+        }
+        var paused = gh.Pause is { } pause && DayOf(Json.Str(pause["createdAt"])) is not null ? pause : null;
+        Brake("Today's limit on automatic changes", decision?["capHeld"] is JsonValue ch && ch.TryGetValue<int>(out var capHeld) ? capHeld : 0);
+        var volumeOn = decision?["volume"] is JsonValue vv && vv.TryGetValue<bool>(out var tripped) && tripped;
+        Brake("Volume pause", volumeOn && decision!["outsideHeld"] is JsonValue oh && oh.TryGetValue<int>(out var outsideHeld) ? outsideHeld : 0, Json.Str(paused?["createdAt"]));
+        Brake("Daily limit on new pull requests for the maintainer", gh.ExceptionsHeld ?? 0);
+
+        // The growth panel: weekly upper bounds, and each fixed bar with the day it was last set (never its value).
+        var barFields = new (string Bar, string Field, bool On)[]
+        {
+            ("floor", "ratios.floor", rules.Ratios is not null), ("version", "newVersion", true), ("details", "tocDetails", true), ("newAddon", "newAddon", true),
+            ("page", "needsPage", rules.NeedsPage is not null), ("problem", "problemReport", rules.ProblemReport is not null), ("dailyCap", "dailyCap", true),
+        };
+        string? SetOn(string field) => rulesSeen.Where(r => r.Key == field || r.Key.StartsWith(field + ".", StringComparison.Ordinal))
+            .Select(r => Json.Str(r.Value?["day"])).OfType<string>().Max(StringComparer.Ordinal);
+        var growth = new JsonObject
+        {
+            ["overall"] = new JsonArray(weekTotals.TakeLast(60).Select(w => (JsonNode)new JsonObject { ["week"] = w.Key, ["upTo"] = w.Value }).ToArray()),
+            ["bars"] = new JsonArray(barFields.Where(b => b.On).Select(b => (JsonNode)new JsonObject
+            {
+                ["bar"] = b.Bar, ["value"] = null, ["setOn"] = SetOn(b.Field), ["deciding"] = null, ["of"] = null, ["shortOn"] = null,
+            }).ToArray()),
+        };
+
+        var ruleDays = new JsonObject();
+        if (shadowDays.Count > 0)
+        {
+            // Every rule the trial measures has data each day it ran, except mix, whose start the store doesn't record.
+            foreach (var rule in new[] { "floor", "spread", "agreement", "lookAlike", "crowd", "dissent", "tenure" })
+            {
+                ruleDays[rule] = shadowDays.Count;
+            }
+        }
+        var volume = rules.Volume is { } v ? new JsonObject
+        {
+            ["today"] = v.PatchAware ? gh.OutsideToday : gh.MergedToday,
+            ["usual"] = Math.Round((v.PatchAware ? gh.OutsideRecent : gh.MergedRecent) / (double)v.Days, 3), ["pauseAt"] = null, ["floor"] = null,
+        } : null;
+        return new JsonObject
+        {
+            ["schema"] = 1,
+            ["generated"] = Time(now),
+            ["run"] = new JsonObject
+            {
+                // The schedule is every ten minutes (GitHub may start it later).
+                ["next"] = Time(new DateTimeOffset(now.UtcDateTime.Ticks - now.UtcDateTime.Ticks % TimeSpan.FromMinutes(10).Ticks, TimeSpan.Zero).AddMinutes(10)),
+                ["url"] = Url(gh.RunUrl),
+            },
+            ["period"] = new JsonObject { ["from"] = fromDay, ["to"] = todayDay },
+            ["automatic"] = new JsonObject
+            {
+                ["enabled"] = gh.Auto,
+                ["cap"] = new JsonObject { ["today"] = gh.MergedToday, ["limit"] = null },
+                ["volume"] = volume,
+                ["paused"] = paused is null ? null : new JsonObject
+                {
+                    ["since"] = Json.Str(paused["createdAt"]),
+                    ["reason"] = Json.Str(paused["author"]) is "app/github-actions" or "github-actions[bot]" or "github-actions" ? "volume" : "maintainer",
+                    ["behind"] = Json.Str(paused["author"]) is "app/github-actions" or "github-actions[bot]" or "github-actions"
+                        ? "Far more automatic changes than usual in a day." : "The maintainer paused automatic merging.",
+                    ["resume"] = "Close the auto-merge-paused issue.",
+                    ["issue"] = Url(Json.Str(paused["url"])),
+                },
+            },
+            ["relay"] = new JsonObject { ["waiting"] = null, ["accepting"] = null, ["asOf"] = null },
+            ["limits"] = null,
+            ["ruleDays"] = ruleDays,
+            ["growth"] = growth,
+            ["historySince"] = DayOf(Json.Str(previous?["historySince"])) ?? todayDay,
+            ["held"] = held?.DeepClone() ?? previous?["held"]?.DeepClone() ?? new JsonArray(),
+            ["brakes"] = brakes,
+            ["rulesChanged"] = new JsonArray(rulesSeen.Where(r => Json.Str(r.Value?["day"]) is not null).Take(100)
+                .Select(r => (JsonNode)new JsonObject { ["field"] = r.Key, ["day"] = Json.Str(r.Value!["day"]) }).ToArray()),
+            ["addons"] = addons,
+            ["waiting"] = new JsonArray(waiting.Take(500).Select(w => w!.DeepClone()).ToArray()),
+            ["recent"] = recent,
+            ["trials"] = trials,
+        };
+    }
+}
+
+/// <summary>
 /// The main folders (lower-cased) of add-ons players sent that the catalog doesn't list. A GitHub repo discovery finds with
 /// one of them is a place candidate on that add-on's dossier, never its own entry, so the generator holds it for the
 /// maintainer (generate.cs --held). The list goes only to the generator, in a temporary file: folder names only one or two
@@ -1447,6 +2050,26 @@ static class Contested
 /// </summary>
 static class Held
 {
+    /// <summary>
+    /// The generator's held repos ({repo, reason}), each kept with the time it was first held (from the last record), for
+    /// the run's state. A repo no longer held leaves the record.
+    /// </summary>
+    public static JsonArray Record(JsonArray now, JsonArray? before, DateTimeOffset at)
+    {
+        var since = (before ?? []).OfType<JsonObject>().Where(r => Json.Str(r["repo"]) is not null)
+            .GroupBy(r => Json.Str(r["repo"])!.ToLowerInvariant(), StringComparer.Ordinal).ToDictionary(g => g.Key, g => Json.Str(g.First()["since"]), StringComparer.Ordinal);
+        var repos = now.OfType<JsonObject>()
+            .Where(r => Json.Str(r["repo"]) is { } repo && Regex.IsMatch(repo, "^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$") && Json.Str(r["reason"]) is { Length: > 0 })
+            .GroupBy(r => Json.Str(r["repo"])!.ToLowerInvariant(), StringComparer.Ordinal).Select(g => g.First())
+            .OrderBy(r => Json.Str(r["repo"]), StringComparer.OrdinalIgnoreCase)
+            .Select(r => (JsonNode)new JsonObject
+            {
+                ["repo"] = Json.Str(r["repo"]), ["reason"] = Json.Str(r["reason"])!.Length > 300 ? Json.Str(r["reason"])![..299] + "…" : Json.Str(r["reason"]),
+                ["since"] = since.GetValueOrDefault(Json.Str(r["repo"])!.ToLowerInvariant()) ?? at.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture),
+            });
+        return new JsonArray(repos.Take(500).ToArray());
+    }
+
     public static List<string> Folders(JsonObject catalog, Store store)
     {
         var listed = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>()
@@ -4570,12 +5193,16 @@ static class Exceptions
         var open = byId.Where(p => openIds.Contains(p.Id)).Select(p => p with { Open = true }).ToList();
         lapsed = openIds.Where(id => !byId.Any(p => p.Id == id)).Order(StringComparer.Ordinal).ToList();
         var waiting = byId.Where(p => !openIds.Contains(p.Id)).OrderByDescending(p => p.Progress).ThenBy(p => p.Key, StringComparer.Ordinal).ToList();
+        HeldBack = Math.Max(0, waiting.Count - newAllowed);
         if (waiting.Count > newAllowed)
         {
             notes.Add($"{Several(waiting.Count - newAllowed)} more wait for a later day: the daily limit on new ones (or the pause) holds them");
         }
         return open.Concat(waiting.Take(newAllowed)).ToList();
     }
+
+    /// <summary>How many the last plan held back for a later day (the daily limit or the pause), for the run's state.</summary>
+    public static int HeldBack { get; private set; }
 
     /// <summary>How far along, in words: never a number.</summary>
     public static string Words(int progress) => progress switch
@@ -5758,6 +6385,86 @@ static class Tests
             ghFinal["frozen"]!.AsArray().Any(f => Json.Str(f)!.StartsWith("gh: contested", StringComparison.Ordinal))
             && !ghFinal["merge"]!.AsArray().Any(k => Json.Str(k) == "gh/curseforge/forever")
             && Proposer.Facts([], contested: ["gh"])["contested"]!.ToJsonString() == """["gh"]""");
+        // The run's state: rule values are never in it, unknowns are null, it's sealed under its own context.
+        var stateKey = RandomNumberGenerator.GetBytes(32);
+        static bool Throws(Func<object?> f)
+        {
+            try { f(); return false; } catch (InvalidDataException) { return true; }
+        }
+        var stateCatalog = Obj("""
+            {"editions":{"forever":{}},"addons":[{"id":"auctionator","name":"Auctionator","folders":["Auctionator"],"added":"2026-11-01","standing":"provisional",
+             "editions":{"forever":{}},"sources":[{"type":"wago","id":"aB3dE6fG"}],"places":[{"site":"wago","state":"current","evidence":"declared"}]}]}
+            """);
+        var stateStore = Store.From(null);
+        stateStore.Reports["r1"] = Obj("""{"addon":"auctionator","source":"wago","edition":"forever","version":"354","sha256":"ab","networks":5,"providers":3,"largestProvider":2,"firstSeen":"2026-11-20T00:00:00Z","lastSeen":"2026-11-28T00:00:00Z","days":{"2026-11-20":2,"2026-11-22":5}}""");
+        stateStore.Suggestions["s1"] = Obj("""{"source":"curseforge","project":"newthing","edition":"forever","folders":["NewThing"],"name":"New Thing","networks":3,"providers":2,"firstSeen":"2026-11-25T00:00:00Z","lastSeen":"2026-11-25T00:00:00Z","days":{"2026-11-25":3}}""");
+        stateStore.Suggestions["s2"] = Obj("""{"source":"wago","project":"Xk72mPqa","edition":"forever","name":"Paged","networks":1,"providers":1,"firstSeen":"2026-11-25T00:00:00Z","lastSeen":"2026-11-25T00:00:00Z"}""");
+        stateStore.RecordShadow(new DateOnly(2026, 11, 28), Obj("""{"auctionator/wago/forever":{"verdict":"merge","unmet":[]},"newthing/new":{"verdict":"wait","unmet":["floor"]}}"""));
+        var stateGh = RunState.GitHub.Read(Obj("""
+            {"auto":true,"pause":null,"mergedToday":1,"mergedRecent":0,"outsideToday":1,"outsideRecent":0,"exceptionsHeld":2,"runUrl":"https://github.com/o/r/actions/runs/1",
+             "prs":[{"number":5,"state":"MERGED","headRefName":"reports/auto","title":"Confirm","createdAt":"2026-11-29T10:00:00Z","mergedAt":"2026-11-29T10:05:00Z","url":"https://github.com/o/r/pull/5",
+                     "body":"| Item | Name | Outcome | Why |\n|---|---|---|---|\n| `auctionator/wago/forever` | Auctionator | merged automatically | rules |\n"}]}
+            """));
+        var stateNow = new DateTimeOffset(2026, 11, 30, 6, 5, 0, TimeSpan.Zero);
+        var seen = RunState.RulesSeen(null, Obj(RulesJson), stateKey, new DateOnly(2026, 11, 30));
+        var state = RunState.Build(stateCatalog, Obj("""{"addons":{"auctionator":{"wago":{"forever":{"version":"354","date":"2026-11-29"}}}}}"""), Obj("""{"rejected":[]}"""),
+            stateStore, new Dictionary<string, JsonObject>(StringComparer.Ordinal), rules, Obj("""{"merge":[],"frozen":[],"volume":false,"capHeld":3,"items":{}}"""),
+            stateGh, null, null, seen, stateNow, out var stateSkipped);
+        if (Environment.GetEnvironmentVariable("RUN_STATE_SAMPLE") is { Length: > 0 } samplePath)
+        {
+            File.WriteAllText(samplePath, Json.Write(state));
+        }
+        var auctionatorState = state["addons"]!.AsArray().OfType<JsonObject>().FirstOrDefault(a => Json.Str(a["key"]) == "auctionator");
+        var newThingState = state["addons"]!.AsArray().OfType<JsonObject>().FirstOrDefault(a => Json.Str(a["key"]) == "newthing");
+        Expect("state: no rule values (limits, the cap's limit, each rule's needs and each bar's value are null), unknowns null, no breaker without the volume rule",
+            state["limits"] is null && state["automatic"]!["cap"]!["limit"] is null && state["automatic"]!["volume"] is null
+            && state["addons"]!.AsArray().SelectMany(a => a!["rules"]!.AsArray()).All(r => r!["needs"] is null)
+            && state["growth"]!["bars"]!.AsArray().All(b => b!["value"] is null && b["setOn"] is null)
+            && state["addons"]!.AsArray().All(a => a!["discounted"] is null) && state["relay"]!["waiting"] is null);
+        Expect("state: a listed add-on from its dossier, with its counts, arrivals, weeks, rules and trial",
+            auctionatorState is { } au && Json.Str(au["id"]) == "auctionator" && Json.Str(au["stage"]) == "provisional" && au["senders"]!.GetValue<long>() == 5
+            && au["providerMix"]!["largest"]!.GetValue<double>() == 0.4 && au["arrivals"]!.ToJsonString() == """[{"day":"2026-11-20","senders":2},{"day":"2026-11-22","senders":3}]"""
+            && au["weeks"]!.AsArray().Count == 3 && au["rules"]!.AsArray().All(r => Json.Str(r!["status"]) == "met")
+            && au["events"]!.AsArray().Any(e => Json.Str(e!["kind"]) == "rulesMet") && au["events"]!.AsArray().Any(e => Json.Str(e!["kind"]) == "listed")
+            && state["trials"]!.AsArray().Any(t => Json.Str(t!["item"]) == "auctionator/wago/forever" && Json.Str(t["actual"]) == "approved")
+            && state["recent"]!.AsArray() is [var recentOne] && Json.Str(recentOne!["addon"]) == "auctionator");
+        Expect("state: a candidate from its suggestion, the trial's unmet rule, a page keyed by a Wago ID left out and counted, the brakes said",
+            newThingState is { } nt && Json.Str(nt["stage"]) == "candidate" && nt["id"] is null && Json.Str(nt["name"]) == "New Thing"
+            && nt["rules"]!.AsArray().Any(r => Json.Str(r!["rule"]) == "floor" && Json.Str(r["status"]) == "unmet")
+            && state["trials"]!.AsArray().Any(t => Json.Str(t!["item"]) == "newthing/new" && Json.Str(t["actual"]) == "waiting" && Json.Str(t["addon"]) == "newthing")
+            && stateSkipped == 1
+            && state["brakes"]!.AsArray().Select(b => $"{Json.Str(b!["name"])}={b["holding"]}").SequenceEqual(["Today's limit on automatic changes=3", "Daily limit on new pull requests for the maintainer=2"])
+            && Json.Str(state["historySince"]) == "2026-11-30" && Json.Str(state["run"]!["next"]) == "2026-11-30T06:10:00Z");
+        var stateLater = RunState.Build(stateCatalog, Obj("""{"addons":{"auctionator":{"wago":{"forever":{"version":"354","date":"2026-11-29"}}}}}"""), Obj("""{"rejected":[]}"""),
+            stateStore, new Dictionary<string, JsonObject>(StringComparer.Ordinal), rules, Obj("""{"merge":[],"frozen":[],"volume":false,"capHeld":3,"items":{}}"""),
+            stateGh, state, null, seen, stateNow.AddMinutes(30), out _);
+        Expect("state: unchanged but for its time is no change; history, brakes' since and held repos carry over",
+            !RunState.Changed(stateLater, state) && Json.Str(stateLater["brakes"]![0]!["since"]) == Json.Str(state["brakes"]![0]!["since"])
+            && Json.Str(stateLater["historySince"]) == "2026-11-30" && RunState.Changed(stateLater.DeepClone().AsObject().With("brakes", new JsonArray()), state));
+        var sealedPath = Path.Combine(Path.GetTempPath(), $"state-{Guid.NewGuid():N}.json");
+        try
+        {
+            File.WriteAllText(sealedPath, RunState.Seal(state, RunState.Envelope, RunState.Context, stateKey));
+            Expect("state: sealed under its own envelope and context; the store's or another key can't open it",
+                JsonNode.DeepEquals(RunState.Open(sealedPath, RunState.Envelope, RunState.Context, stateKey), state)
+                && JsonNode.Parse(File.ReadAllText(sealedPath))!["state"]?.GetValue<string>() == "aes-256-gcm"
+                && Throws(() => RunState.Open(sealedPath, RunState.HeldEnvelope, RunState.HeldContext, stateKey))
+                && Throws(() => RunState.Open(sealedPath, RunState.Envelope, RunState.HeldContext, stateKey))
+                && Throws(() => RunState.Open(sealedPath, RunState.Envelope, RunState.Context, RandomNumberGenerator.GetBytes(32))));
+        }
+        finally
+        {
+            File.Delete(sealedPath);
+        }
+        var seenAgain = RunState.RulesSeen(seen, Obj(RulesJson).With("dailyCap", 3L), stateKey, new DateOnly(2026, 12, 2));
+        Expect("rules seen: a fingerprint per setting, no value; the first sight has no day, a change gets today's, the rest keep theirs",
+            seen.All(s => s.Value!["day"] is null) && Json.Str(seenAgain["dailyCap"]!["day"]) == "2026-12-02" && seenAgain["newVersion.players"]!["day"] is null
+            && Json.Str(seen["dailyCap"]!["fp"])!.Length == 16
+            && Store.From(new JsonObject { ["rulesSeen"] = seen.DeepClone() }).ToJson()["rulesSeen"] is JsonObject seenKept && JsonNode.DeepEquals(seenKept, seen));
+        var heldNow = Held.Record(new JsonArray(Obj("""{"repo":"x/BagnonPlus","reason":"like bagnon"}"""), Obj("""{"repo":"bad repo","reason":"x"}"""), Obj("""{"repo":"y/New","reason":"players have it"}""")),
+            new JsonArray(Obj("""{"repo":"x/bagnonplus","reason":"like bagnon","since":"2026-11-01T00:00:00Z"}"""), Obj("""{"repo":"z/gone","reason":"r","since":"2026-11-01T00:00:00Z"}""")), stateNow);
+        Expect("held record: each held repo with its reason and the time it was first held; odd names and repos no longer held leave",
+            heldNow.Select(r => $"{Json.Str(r!["repo"])}|{Json.Str(r["since"])}").SequenceEqual(["x/BagnonPlus|2026-11-01T00:00:00Z", "y/New|2026-11-30T06:05:00Z"]));
         var heldStore = Store.From(null);
         heldStore.Suggestions["h1"] = Obj("""{"folders":["NewThing"]}""");
         heldStore.Suggestions["h2"] = Obj("""{"folders":["Auctionator"]}""");

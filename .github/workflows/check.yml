@@ -96,7 +96,12 @@ jobs:
             if [ -f data/relay.json ]; then heldstore=data/relay.json; fi
             if dotnet run scripts/reports.cs -- held --store "$heldstore" --out "$RUNNER_TEMP/held.json"; then held=(--held "$RUNNER_TEMP/held.json"); fi
           fi
-          dotnet run scripts/generate.cs -- --candidates data/candidates.json --checks data/checks.json "${held[@]}" --summary "$GITHUB_STEP_SUMMARY"
+          dotnet run scripts/generate.cs -- --candidates data/candidates.json --checks data/checks.json "${held[@]}" --held-out "$RUNNER_TEMP/held-out.json" --summary "$GITHUB_STEP_SUMMARY"
+          # The held repos with their reasons, sealed for the maintainer (reports.cs held-record, held.json on checker).
+          if [ -n "$STORE_KEY" ] && [ -f "$RUNNER_TEMP/held-out.json" ]; then
+            dotnet run scripts/reports.cs -- held-record --in "$RUNNER_TEMP/held-out.json" --out data/held.json \
+              && (cd data && git add held.json && { git diff --cached --quiet || { git commit -q -m "Held $(date -u +%Y-%m-%dT%H:%MZ)" && bash ../.github/push-checker.sh; }; }) || true
+          fi
           dotnet run scripts/details.cs -- --candidates data/candidates.json
           # The wanted list, from the reports kept on checker (encrypted with the STORE_KEY secret) and the rules (a
           # secret: the thresholds aren't published). Without either it isn't rewritten, and the last one stays published.
