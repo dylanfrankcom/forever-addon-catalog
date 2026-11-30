@@ -15,7 +15,7 @@
 //                                              [--rules f] [--only f | --skip f]
 //   ... dotnet run scripts/reports.cs -- review [--facts f] [--answers f]     # needs ANTHROPIC_API_KEY; without it, no answers
 //   ... dotnet run scripts/reports.cs -- decide [--facts f] [--answers f] [--rules f] [--decision f] [--body f]
-//                                             [--auto on|off] [--paused] [--merged-today n]
+//                                             [--auto on|off] [--paused] [--merged-today n] [--merged-recent n]
 //   ... dotnet run scripts/reports.cs -- guard --changed f --base dir [--head dir] --decision f
 //   ... dotnet run scripts/reports.cs -- --self-test                 # offline tests
 // Defaults: --catalog catalog.json, --confirmed confirmed.json, --store relay.json (the waiting reports, kept on the
@@ -43,7 +43,9 @@
 // - decide: the final outcome of each item from its verdict and the review answers: merged automatically ("auto"), left
 //   waiting, or for the maintainer ("human"). Nothing is merged automatically unless --auto on, and nothing while --paused
 //   (an open auto-merge-paused issue) or past the daily cap (the rules', counting --merged-today). Writes the decision
-//   file and, with --body, its table for the pull requests. An anomaly is listed under "trip": it pauses automatic merging.
+//   file and, with --body, its table for the pull requests. An anomaly freezes its add-on (listed under "frozen"): none of
+//   that add-on's items merges by itself this run. Only unusual volume ("volume": true, the rules' volume measure against
+//   --merged-recent, what merged automatically in the days before today) holds back everything.
 // - wanted: writes the wanted list (--out, wanted.json): what the catalog is missing, each item with its progress
 //   (0, 25, 50, 75 or 100) toward a decision, never the counts or the rules. The check workflow publishes it.
 // - links: looks at the GitHub repos players' .toc files name for hand-listed add-ons, and at the links made before, and
@@ -88,6 +90,7 @@ var overridesDir = "overrides";
 var auto = false;
 var paused = false;
 var mergedToday = 0;
+var mergedRecent = 0;
 for (var i = 1; i < args.Length; i++)
 {
     var value = i + 1 < args.Length ? args[i + 1] : null;
@@ -117,6 +120,7 @@ for (var i = 1; i < args.Length; i++)
         case "--auto" when value is "on" or "off": auto = value == "on"; i++; break;
         case "--paused": paused = true; break;
         case "--merged-today" when int.TryParse(value, out var merged) && merged >= 0: mergedToday = merged; i++; break;
+        case "--merged-recent" when int.TryParse(value, out var recent) && recent >= 0: mergedRecent = recent; i++; break;
         default: return Usage();
     }
 }
@@ -201,13 +205,17 @@ try
         {
             var rules = Rules.Read(Read(rulesPath ?? throw new ArgumentException("--rules is required: the thresholds aren't in the repository.")));
             var answers = File.Exists(answersPath) ? Read(answersPath) as JsonObject ?? [] : [];
-            var decision = Decide.Final(Read(factsPath)!.AsObject(), answers, rules, auto, paused, mergedToday);
+            var decision = Decide.Final(Read(factsPath)!.AsObject(), answers, rules, auto, paused, mergedToday, mergedRecent);
             File.WriteAllText(decisionPath, Json.Write(decision));
             File.WriteAllText(bodyPath, Decide.Table(decision));
             Console.WriteLine($"Merge automatically: {decision["merge"]!.AsArray().Count}; for the maintainer: {decision["human"]!.AsArray().Count}; waiting: {decision["wait"]!.AsArray().Count}.");
-            foreach (var trip in decision["trip"]!.AsArray())
+            foreach (var frozen in decision["frozen"]!.AsArray())
             {
-                Console.WriteLine($"  anomaly: {trip}");
+                Console.WriteLine($"  anomaly (its add-on is held): {frozen}");
+            }
+            if (decision["volume"]?.GetValue<bool>() == true)
+            {
+                Console.WriteLine("  far more automatic changes than usual today: automatic merging is paused.");
             }
             return 0;
         }
@@ -405,7 +413,7 @@ catch (Exception e) when (e is IOException or HttpRequestException or TaskCancel
 
 static int Usage()
 {
-    Console.Error.WriteLine("Usage: dotnet run scripts/reports.cs -- collect|done|propose|review|decide|guard|wanted|claims|claim-guard [--closed f] [--open f] [--catalog f] [--confirmed f] [--store f] [--collected f] [--answer f] [--overrides dir] [--body f] [--facts f] [--rules f] [--only f | --skip f] [--answers f] [--decision f] [--auto on|off] [--paused] [--merged-today n] [--out f] [--changed f --base dir [--head dir]] | --self-test");
+    Console.Error.WriteLine("Usage: dotnet run scripts/reports.cs -- collect|done|propose|review|decide|guard|wanted|claims|claim-guard [--closed f] [--open f] [--catalog f] [--confirmed f] [--store f] [--collected f] [--answer f] [--overrides dir] [--body f] [--facts f] [--rules f] [--only f | --skip f] [--answers f] [--decision f] [--auto on|off] [--paused] [--merged-today n] [--merged-recent n] [--out f] [--changed f --base dir [--head dir]] | --self-test");
     return 2;
 }
 
@@ -2010,19 +2018,21 @@ sealed record Threshold(long Players, long Providers, double Days);
 /// The thresholds for deciding proposals by themselves (--rules; the reports workflow writes them from the CATALOG_RULES
 /// secret, since they aren't published), one line of JSON:
 /// {"newVersion":{"players":…,"providers":…,"days":…},"tocDetails":{…},"newAddon":{…},"checksumShare":…,"dailyCap":…,
-///  "burst":{"reports":…,"players":…},"linkAge":{"days":…}}. The rest of this summary: a new version of a listed add-on, new .toc details,
+///  "burst":{"reports":…,"players":…},"linkAge":{"days":…},"volume":{"factor":…,"days":…,"floor":…}}. The rest of this summary: a new version of a listed add-on, new .toc details,
 /// a brand-new add-on (published in the wanted list; suggestions don't become entries here yet), the share of reports
 /// that must agree on the checksum (also the share of players' .toc files that must name a repo before it's linked),
-/// the daily cap on automatic merges, what counts as a burst, and how old a repo and its owner must be before players'
-/// word alone links it.
+/// the daily cap on automatic merges, what counts as a burst, how old a repo and its owner must be before players'
+/// word alone links it, and the volume breaker: automatic merging pauses when today's automatic changes pass the larger
+/// of the floor and the factor times the daily average over the days before today.
 /// </summary>
 sealed record Rules(Threshold NewVersion, Threshold TocDetails, Threshold NewAddon, double ChecksumShare, int DailyCap,
-    long BurstReports, long BurstPlayers, double LinkAgeDays, Threshold? NeedsPage = null)
+    long BurstReports, long BurstPlayers, double LinkAgeDays, Threshold? NeedsPage = null, Volume? Volume = null)
 {
     /// <summary>
     /// Reads the rules strictly: a missing or odd value is an error, never a default. Errors name the field, never its value.
-    /// The one exception is needsPage (the bar a suggestion with no source must pass to be asked about on the wanted list):
-    /// left out, nothing is asked about, so its absence publishes nothing.
+    /// The exceptions are needsPage (the bar a suggestion with no source must pass to be asked about on the wanted list):
+    /// left out, nothing is asked about, so its absence publishes nothing; and volume: left out, there's no breaker, and
+    /// the daily cap alone bounds a day's automatic changes.
     /// </summary>
     public static Rules Read(JsonNode? node)
     {
@@ -2037,9 +2047,14 @@ sealed record Rules(Threshold NewVersion, Threshold TocDetails, Threshold NewAdd
             Number(node?["checksumShare"], "checksumShare", 0.5, 1), (int)Whole(node?["dailyCap"], "dailyCap", 0, 1000),
             Whole((node?["burst"] as JsonObject)?["reports"], "burst.reports", 2, 100_000), Whole((node?["burst"] as JsonObject)?["players"], "burst.players", 1, 1000),
             Number((node?["linkAge"] as JsonObject)?["days"], "linkAge.days", 0, 3650),
-            node?["needsPage"] is null ? null : Row(node["needsPage"], "needsPage"));
+            node?["needsPage"] is null ? null : Row(node["needsPage"], "needsPage"),
+            node?["volume"] is null ? null : node["volume"] is not JsonObject volume ? throw new InvalidDataException("rules: volume must be an object.") : new(
+                Number(volume["factor"], "volume.factor", 1, 100), (int)Whole(volume["days"], "volume.days", 1, 90), (int)Whole(volume["floor"], "volume.floor", 0, 1000)));
     }
 }
+
+/// <summary>The volume breaker (see Rules): a multiple of the recent daily average, over how many days, and a floor.</summary>
+sealed record Volume(double Factor, int Days, int Floor);
 
 /// <summary>
 /// Which of two version strings is newer, compared part by part (numbers as numbers, words must match): 1 when the first
@@ -2099,7 +2114,7 @@ static class VersionOrder
 /// Verdicts: "merge" (every threshold met, newer than what's confirmed), "review" (the thresholds met, but it needs a
 /// reader: .toc details, a version whose order can't be told), "wait" (not enough players, providers or days yet) and
 /// "human" (always the maintainer: a confirmed version reported with another checksum, a version going backwards, a
-/// burst; these are anomalies too, which pause automatic merging).
+/// burst; these are anomalies too, which freeze that add-on's automatic changes for the run).
 /// </summary>
 static class Decide
 {
@@ -2196,26 +2211,41 @@ static class Decide
     /// <summary>
     /// The final outcome of each item in the facts: "auto" (merged automatically), "wait" or "human", with why. A review
     /// item takes Claude's answer; with none it goes to the maintainer. Nothing is "auto" unless automatic merging is on,
-    /// not paused, and under the daily cap (counting what merged today); what's held back waits. Anomalies are listed
-    /// under "trip".
+    /// not paused, and under the daily cap (counting what merged today); what's held back waits. An anomaly freezes its
+    /// add-on (the first part of its key): the anomaly goes to the maintainer, and the add-on's other items wait, keeping
+    /// its last good values, except withdrawing a link, which only makes the entry safer. The add-ons it froze are
+    /// listed under "frozen", and nothing else stops. The freeze lasts as long as the anomaly does: each run decides
+    /// afresh. With the rules' volume breaker, when today's automatic changes (with this run's) would pass the larger of
+    /// its floor and its factor times the daily average of the days before (mergedRecent over its days), nothing is
+    /// merged and "volume" is true.
     /// </summary>
-    public static JsonObject Final(JsonObject facts, JsonObject answers, Rules rules, bool auto, bool paused, int mergedToday)
+    public static JsonObject Final(JsonObject facts, JsonObject answers, Rules rules, bool auto, bool paused, int mergedToday, int mergedRecent = 0)
     {
-        var items = new JsonObject();
-        JsonArray merge = [], wait = [], human = [], trip = [];
+        var all = new List<(string Key, JsonObject Item)>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var item in (facts["proposals"]?.AsArray() ?? []).Concat(facts["updates"]?.AsArray() ?? []).Concat(facts["links"]?.AsArray() ?? []).OfType<JsonObject>())
         {
-            var key = Json.Str(item["key"]);
-            if (key is null || !seen.Add(key))
+            if (Json.Str(item["key"]) is { } key && seen.Add(key))
             {
-                continue;
+                all.Add((key, item));
             }
-            var (verdict, why) = (Json.Str(item["verdict"]) ?? "human", Json.Str(item["why"]) ?? "no verdict");
+        }
+        static string AddOn(string key) => key.Split('/')[0];
+        JsonArray frozen = [];
+        var frozenAddOns = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (key, item) in all)
+        {
             if (item["anomaly"] is JsonValue a && a.TryGetValue<bool>(out var anomaly) && anomaly)
             {
-                trip.Add($"{key}: {why}");
+                frozen.Add($"{key}: {Json.Str(item["why"]) ?? "no verdict"}");
+                frozenAddOns.Add(AddOn(key));
             }
+        }
+        var items = new JsonObject();
+        var autos = 0;
+        foreach (var (key, item) in all)
+        {
+            var (verdict, why) = (Json.Str(item["verdict"]) ?? "human", Json.Str(item["why"]) ?? "no verdict");
             string outcome;
             if (verdict == "review")
             {
@@ -2242,9 +2272,17 @@ static class Decide
                 {
                     (outcome, why) = ("wait", $"{why} (automatic merging is paused)");
                 }
-                else if (mergedToday + merge.Count >= rules.DailyCap)
+                else if (frozenAddOns.Contains(AddOn(key)) && Json.Str(item["action"]) != "unlink")
+                {
+                    (outcome, why) = ("wait", $"{why} (held: something else reported for this add-on doesn't add up)");
+                }
+                else if (mergedToday + autos >= rules.DailyCap)
                 {
                     (outcome, why) = ("wait", $"{why} (today's cap of {rules.DailyCap} is reached)");
+                }
+                else
+                {
+                    autos++;
                 }
             }
             items[key] = new JsonObject { ["name"] = item["name"]?.DeepClone(), ["outcome"] = outcome, ["why"] = why };
@@ -2254,9 +2292,20 @@ static class Decide
                 items[key]!["action"] = item["action"]?.DeepClone();
                 items[key]!["repoId"] = item["repoId"]?.DeepClone();
             }
-            (outcome switch { "auto" => merge, "wait" => wait, _ => human }).Add(key);
         }
-        return new JsonObject { ["merge"] = merge, ["wait"] = wait, ["human"] = human, ["trip"] = trip, ["items"] = items };
+        var volume = rules.Volume is { } v && autos > 0 && mergedToday + autos > Math.Max(v.Floor, v.Factor * mergedRecent / v.Days);
+        JsonArray merge = [], wait = [], human = [];
+        foreach (var (key, node) in items)
+        {
+            var item = node!.AsObject();
+            if (volume && Json.Str(item["outcome"]) == "auto")
+            {
+                item["outcome"] = "wait";
+                item["why"] = $"{Json.Str(item["why"])} (automatic merging is paused: far more changes than usual today)";
+            }
+            (Json.Str(item["outcome"]) switch { "auto" => merge, "wait" => wait, _ => human }).Add(key);
+        }
+        return new JsonObject { ["merge"] = merge, ["wait"] = wait, ["human"] = human, ["frozen"] = frozen, ["volume"] = volume, ["items"] = items };
     }
 
     /// <summary>The decision as a Markdown table for the pull requests. Reasons may quote Claude, so they're escaped.</summary>
@@ -2277,11 +2326,16 @@ static class Decide
             var outcome = Json.Str(item?["outcome"]) switch { "auto" => "merged automatically", "wait" => "waiting", _ => "for the maintainer" };
             b.AppendLine($"| `{key}` | {Proposer.Cell(Json.Str(item?["name"]) ?? "")} | {outcome} | {Proposer.Cell(Json.Str(item?["why"]) ?? "")} |");
         }
-        if (decision["trip"]?.AsArray() is { Count: > 0 } trip)
+        if (decision["volume"]?.GetValue<bool>() == true)
         {
             b.AppendLine();
-            b.AppendLine("Anomalies, which pause automatic merging until the maintainer closes the `auto-merge-paused` issue:");
-            foreach (var t in trip)
+            b.AppendLine("Far more automatic changes than usual today: automatic merging is paused until the maintainer closes the `auto-merge-paused` issue.");
+        }
+        if (decision["frozen"]?.AsArray() is { Count: > 0 } frozen)
+        {
+            b.AppendLine();
+            b.AppendLine("Anomalies, for the maintainer. Each holds automatic changes for its add-on only, until it's gone:");
+            foreach (var t in frozen)
             {
                 b.AppendLine($"- {Proposer.Cell(Json.Str(t) ?? "")}");
             }
@@ -3976,7 +4030,32 @@ static class Tests
             && Outcome(decided, "c/wago/forever") == "wait" && Json.Str(decided["items"]!["c/wago/forever"]!["why"])!.Contains("cap", StringComparison.Ordinal)
             && Outcome(decided, "g/toc") == "wait" && Outcome(decided, "h/toc") == "human" && Outcome(decided, "d/curseforge/forever") == "wait");
         Expect("decide: no answer from Claude goes to the maintainer; each item once", Outcome(decided, "i/toc") == "human" && decided["items"]!.AsObject().Count == 9);
-        Expect("decide: an anomaly is listed to pause automatic merging", decided["trip"]!.AsArray().Count == 1 && Outcome(decided, "e/curseforge/forever") == "human");
+        Expect("decide: an anomaly goes to the maintainer and freezes its add-on only", decided["frozen"]!.AsArray().Count == 1 && Outcome(decided, "e/curseforge/forever") == "human"
+            && decided["volume"]!.GetValue<bool>() == false);
+        var freezeFacts = new JsonObject
+        {
+            ["proposals"] = new JsonArray(Item("e/curseforge/forever", "human", true), Item("e/wago/forever", "merge"), Item("ee/curseforge/forever", "merge"), Item("a/curseforge/forever", "merge")),
+            ["updates"] = new JsonArray(Item("e/toc", "review")),
+            ["links"] = new JsonArray(Item("e/github", "merge").With("repo", "o/e").With("action", "unlink")),
+        };
+        var froze = Decide.Final(freezeFacts, new JsonObject { ["e/toc"] = new JsonObject { ["answer"] = "merge", ["reason"] = "fine" } }, rules with { DailyCap = 10 }, true, false, 0);
+        Expect("decide: a frozen add-on's other items wait, other add-ons merge as usual, and a link's withdrawal still goes",
+            Outcome(froze, "e/wago/forever") == "wait" && Json.Str(froze["items"]!["e/wago/forever"]!["why"])!.Contains("held", StringComparison.Ordinal)
+            && Outcome(froze, "e/toc") == "wait" && Outcome(froze, "ee/curseforge/forever") == "auto" && Outcome(froze, "a/curseforge/forever") == "auto"
+            && Outcome(froze, "e/github") == "auto");
+        Expect("decide: the freeze lifts when the anomaly is gone", Decide.Final(new JsonObject { ["proposals"] = new JsonArray(Item("e/wago/forever", "merge")) },
+            new JsonObject(), rules, true, false, 0)["merge"]!.AsArray().Count == 1);
+        var volumeRules = rules with { DailyCap = 100, Volume = new Volume(3, 7, 2) };
+        var busy = new JsonObject { ["proposals"] = new JsonArray(Item("a/curseforge/forever", "merge"), Item("b/curseforge/forever", "merge"), Item("c/wago/forever", "merge")) };
+        var floorOnly = Decide.Final(busy, new JsonObject(), volumeRules, true, false, 0, mergedRecent: 0);
+        Expect("decide: a usual day's volume merges, by the floor or the recent norm", Decide.Final(busy, new JsonObject(), volumeRules, true, false, 0, mergedRecent: 7)["merge"]!.AsArray().Count == 3
+            && floorOnly["volume"]!.GetValue<bool>()
+            && Decide.Final(busy, new JsonObject(), volumeRules with { Volume = new Volume(3, 7, 3) }, true, false, 0)["merge"]!.AsArray().Count == 3);
+        Expect("decide: far more than the recent norm pauses everything", floorOnly["merge"]!.AsArray().Count == 0
+            && Json.Str(floorOnly["items"]!["a/curseforge/forever"]!["why"])!.Contains("far more", StringComparison.Ordinal)
+            && Decide.Final(busy, new JsonObject(), volumeRules, true, false, 4, mergedRecent: 14)["volume"]!.GetValue<bool>()
+            && Decide.Table(floorOnly).Contains("auto-merge-paused", StringComparison.Ordinal));
+        Expect("decide: without the volume rule there's no breaker", Decide.Final(busy, new JsonObject(), rules with { DailyCap = 100 }, true, false, 50)["merge"]!.AsArray().Count == 3);
         var uncapped = Decide.Final(decideFacts, answers, rules with { DailyCap = 10 }, true, false, 0);
         Expect("decide: Claude's merge is merged", Outcome(uncapped, "f/curseforge/forever") == "auto" && uncapped["merge"]!.AsArray().Count == 4);
         Expect("decide: today's earlier merges count against the cap", Decide.Final(decideFacts, answers, rules, true, false, 2)["merge"]!.AsArray().Count == 0);
