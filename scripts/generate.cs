@@ -90,7 +90,7 @@ try
     }
     // What players have that the catalog doesn't list (reports.cs held): without a readable list, no new GitHub entry.
     // How many add-ons may be listed from their declared pages a day (a rule, passed by the workflow): none without it.
-    inputs = inputs with { Held = Generator.ReadHeld(heldArg), DeclaredCap = declaredCap, DeclaredPerOwner = declaredPerOwner, DeclaredNewAccounts = declaredNewAccounts };
+    inputs = inputs with { Held = Generator.ReadHeld(heldArg), DeclaredCap = declaredCap, DeclaredPerOwner = declaredPerOwner, DeclaredNewAccounts = declaredNewAccounts, DeclaredHour = DateTime.UtcNow.Hour };
     // For finding add-ons: Similar lists (similar.json, kept in the repo) and the download orders (worked out by the run).
     if (File.Exists(similarArg))
     {
@@ -412,7 +412,7 @@ static class Settings
 sealed record Inputs(JsonObject Catalog, Dictionary<string, JsonObject> Candidates, List<JsonObject> Checks,
     Dictionary<string, JsonObject> Overrides, JsonObject CuratedAuthors, List<string> OptOut, JsonObject? Confirmed = null, JsonObject? InferredTags = null,
     Generator.Hold? Held = null, JsonObject? Versions = null, JsonObject? Ids = null, JsonObject? Similar = null, JsonObject? Rankings = null,
-    int DeclaredCap = 0, int? DeclaredPerOwner = null, int? DeclaredNewAccounts = null)
+    int DeclaredCap = 0, int? DeclaredPerOwner = null, int? DeclaredNewAccounts = null, int? DeclaredHour = null)
 {
     /// <summary>
     /// overrides/ laid over listed/ (Listed.Combine), by ID: from here on the generator sees one override per entry, as
@@ -1995,7 +1995,8 @@ static class Generator
     /// get files from it, the edition from the .toc at HEAD, the version from the author's tag (Tagged), the author from the
     /// repo's owner, and the same trust facts and warnings as any entry. Until players' confirmed files name the repo
     /// (Hold.Confirmed; kept once shown), it has no repository or issues link and its author is unconfirmed. Listed by
-    /// itself only when every screen passes, within the day's limits (Inputs.DeclaredCap, a rule, none without it; and,
+    /// itself only when every screen passes, within the day's limits (Inputs.DeclaredCap, a rule, none without it, and
+    /// spread over the day's hours by DeclaredShare; and,
     /// when set, per GitHub account and for new accounts), and only with players' reports checked. Anything that fails a
     /// screen (a page another repo declares or an entry has, a folder an entry has, a near-identical name, a claimed author)
     /// is held for the maintainer. A listed one is withdrawn, and held, when its declaration, owner or repository changes,
@@ -2318,7 +2319,7 @@ static class Generator
         static string OwnerOf(string repo) => repo[..repo.IndexOf('/')];
         static bool NewAccount(JsonObject entry) => Strings(entry["trust"]?["warnings"]).Contains("new-owner");
         var today_ = before.Where(p => Str(p["added"]) == day).ToList();
-        var room = Math.Max(0, inputs.DeclaredCap - today_.Count);
+        var room = Math.Max(0, DeclaredShare(inputs.DeclaredCap, inputs.DeclaredHour) - today_.Count);
         var perOwner = today_.Select(DeclaredRepo).OfType<string>().GroupBy(OwnerOf, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
         var newAccounts = today_.Count(NewAccount);
@@ -2388,6 +2389,13 @@ static class Generator
         : reason.Contains("another owner", StringComparison.Ordinal) ? "owner"
         : reason.Contains("fork", StringComparison.Ordinal) ? "fork"
         : "repo";
+
+    /// <summary>
+    /// How much of the day's limit may be listed by a build in the given hour (UTC, 0-23): a share growing with the hours,
+    /// rounded up, the whole limit in the last hour. Without an hour (tests, a run by hand), the whole limit.
+    /// </summary>
+    public static int DeclaredShare(int cap, int? hour) =>
+        hour is int h && cap > 0 ? (int)Math.Min(cap, ((long)cap * (Math.Clamp(h, 0, 23) + 1) + 23) / 24) : cap;
 
     /// <summary>
     /// The entry a repo listed from its declared pages is near-identical to: any listed one with the same main folder, or an
@@ -4179,6 +4187,14 @@ static class SelfTest
             && HeldFor(taken, "c/Quiet", "a listed entry has its folder, Quiet") && HeldFor(taken, "j/Handy", "near-identical to the entry hand") && Find(taken, "handplus") is not null
             && taken.Declared!["toMaintainer"]!.AsArray().Select(t => $"{t!["repo"]}:{List(t["reasons"])[0]}:{t["with"]}").Order()
                 .SequenceEqual(["a/GatherThing:pageListed:hand", "c/Quiet:folderOverlap:other", "j/Handy:lookAlike:hand"]));
+        var early = Generator.Build(In(sameOwner) with { DeclaredCap = 24, DeclaredHour = 0 }, day);
+        var later = Generator.Build(In(sameOwner) with { DeclaredCap = 24, DeclaredHour = 1 }, day);
+        var noHour = Generator.Build(In(sameOwner) with { DeclaredCap = 24 }, day);
+        Check("declared: the day's limit is spread over its hours, the most starred first; without an hour the whole limit applies",
+            early.Addons.Count == 1 && Find(early, "one") is not null && early.Declared!["waitedForCap"]!.AsArray().Count == 2
+            && Str(early.Declared["cap"]?.ToString()) == "24" && later.Addons.Count == 2 && noHour.Addons.Count == 3
+            && Generator.DeclaredShare(50, 0) == 3 && Generator.DeclaredShare(50, 11) == 25 && Generator.DeclaredShare(50, 23) == 50
+            && Generator.DeclaredShare(5, 0) == 1 && Generator.DeclaredShare(5, null) == 5 && Generator.DeclaredShare(0, 12) == 0);
         Check("declared: near-identical is the same letters, or one letter off from 6 on; a common word inside a name isn't",
             Generator.NearAlike("ElvUI Unhalted", "ElvUI_Unhalted", "x/y", [Obj("""{"id":"elvui","name":"ElvUI","folders":["ElvUI"]}""")]) is null
             && Generator.NearAlike("TipTac", "TipTac", "x/y", [Obj("""{"id":"tiptac","name":"TipTac","folders":["TipTac"]}""")]) == "tiptac"
