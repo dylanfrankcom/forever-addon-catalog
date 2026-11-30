@@ -342,6 +342,7 @@ try
                 store.RulesSeen, now, out var skipped, key);
             // The listings from declared pages (held.json, from the check workflow), as their own group; null until recorded once.
             state["declared"] = heldRecord?["declared"]?.DeepClone() ?? previous?["declared"]?.DeepClone();
+            RunState.LeaveOutSent(state);
             StoreFile.Save(storePath, store.ToJson(catalog), key);
             // A state sealed with the context before is written again with today's, changed or not.
             if (RunState.Changed(state, previous) || oldContext)
@@ -1899,6 +1900,20 @@ static class RunState
         static int? Int(JsonNode? n) => n is JsonValue v && v.TryGetValue<int>(out var x) && x >= 0 ? x : null;
     }
 
+    /// <summary>
+    /// Leaves out of the state's held repos those in its record of what was sent to the maintainer from declared pages, so
+    /// a repo is counted once, in that record.
+    /// </summary>
+    public static void LeaveOutSent(JsonObject state)
+    {
+        var sent = (state["declared"]?["toMaintainer"]?.AsArray() ?? []).OfType<JsonObject>().Select(o => Json.Str(o["repo"])).OfType<string>()
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (sent.Count > 0 && state["held"] is JsonArray held)
+        {
+            state["held"] = new JsonArray(held.Where(h => !(h is JsonObject o && Json.Str(o["repo"]) is { } r && sent.Contains(r))).Select(h => h?.DeepClone()).ToArray());
+        }
+    }
+
     public static string Seal(JsonNode node, string envelope, byte[] context, byte[] key)
     {
         var plain = Encoding.UTF8.GetBytes(Json.Write(node));
@@ -2657,6 +2672,20 @@ static class Held
         };
         foreach (var (name, key, latest) in lists)
         {
+            if (name == "toMaintainer")
+            {
+                // Only what this build still sends to the maintainer (open), each with the time it was first sent: one the
+                // maintainer settled drops out.
+                var sentBefore = (before?[name] as JsonArray ?? []).OfType<JsonObject>().ToList();
+                var open = (now[name] as JsonArray ?? []).OfType<JsonObject>().Select(item =>
+                {
+                    var copy = item.DeepClone().AsObject();
+                    copy["at"] = sentBefore.FirstOrDefault(o => Lower(o["repo"]) == Lower(item["repo"])) is { } was && Json.Str(was["at"]) is { } first ? first : stamp;
+                    return copy;
+                }).GroupBy(o => Lower(o["repo"])).Select(g => g.First());
+                record[name] = new JsonArray(open.OrderByDescending(o => Json.Str(o["at"]), StringComparer.Ordinal).Take(500).Select(o => (JsonNode)o).ToArray());
+                continue;
+            }
             var kept = (before?[name] as JsonArray ?? []).OfType<JsonObject>().Where(o => string.CompareOrdinal(Json.Str(o["at"]) ?? "", cutoff) >= 0)
                 .Select(o => o.DeepClone().AsObject()).ToList();
             foreach (var item in (now[name] as JsonArray ?? []).OfType<JsonObject>())
@@ -8089,6 +8118,15 @@ static class Tests
             Json.Str(rec2["listed"]![0]!["at"]) == "2026-11-30T10:00:00Z" && rec2["listed"]!.AsArray().Count == 1
             && Json.Str(rec2["waitedForCap"]![0]!["at"]) == "2026-11-30T11:00:00Z" && Json.Str(rec2["toMaintainer"]![0]!["at"]) == "2026-11-30T10:00:00Z"
             && rec2["listedToday"]!.GetValue<int>() == 2 && rec2["cap"]!.GetValue<int>() == 5);
+        var settled = Held.RecordDeclared(Obj("""{"day":"2026-11-30","listedToday":1,"cap":5,"toMaintainer":[{"name":"U","repo":"O/U","owner":"o","pages":[{"site":"curseforge","id":"7"}],"reasons":["lookAlike"],"with":"x"}]}"""), rec2, t1.AddHours(2))!;
+        Expect("declared record: only what this build still sends to the maintainer, with the first time; a settled one drops out",
+            settled["toMaintainer"]!.AsArray().Select(o => Json.Str(o!["repo"])).SequenceEqual(["O/U"]) && Json.Str(settled["toMaintainer"]![0]!["at"]) == "2026-11-30T12:00:00Z"
+            && Held.RecordDeclared(declNow, settled, t1.AddHours(3))!["toMaintainer"]!.AsArray().Count == 1
+            && Json.Str(Held.RecordDeclared(declNow.DeepClone().AsObject(), rec2, t1.AddHours(5))!["toMaintainer"]![0]!["at"]) == "2026-11-30T10:00:00Z");
+        var sentState = Obj("""{"held":[{"repo":"o/T","reason":"x"},{"repo":"p/Q","reason":"y"}],"declared":{"toMaintainer":[{"repo":"O/t"}]}}""");
+        RunState.LeaveOutSent(sentState);
+        Expect("state: a repo sent to the maintainer from its declared pages isn't in the held list too",
+            sentState["held"]!.AsArray().Select(h => Json.Str(h!["repo"])).SequenceEqual(["p/Q"]));
         Expect("declared record: without this run's it stays; after 30 days an item is gone",
             JsonNode.DeepEquals(Held.RecordDeclared(null, rec2, t1.AddHours(2)), rec2) && Held.RecordDeclared(null, null, t1) is null
             && Held.RecordDeclared(Obj("""{"day":"2027-01-05","listedToday":0,"cap":null}"""), rec2, t1.AddDays(31))!["listed"]!.AsArray().Count == 0);
