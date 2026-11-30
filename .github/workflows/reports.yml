@@ -356,7 +356,7 @@ jobs:
           done < "$RUNNER_TEMP/changed.txt"
           dotnet run scripts/reports.cs -- guard --changed "$RUNNER_TEMP/changed.txt" --base "$RUNNER_TEMP/base" --decision "$RUNNER_TEMP/decision.json" | tee -a "$GITHUB_STEP_SUMMARY"
           {
-            echo "Merged automatically: the catalog's rules (and, where they left it open, Claude's review) decided these. Revert this pull request to undo them."
+            echo "Merged automatically: the catalog's rules (and, where they left it open, Claude's review) decided these. Revert this pull request to undo them all, or undo one change by its key from the weekly summary."
             echo
             cat "$RUNNER_TEMP/decision.md"
             echo
@@ -367,6 +367,8 @@ jobs:
             echo "<!-- auto-items: $(jq '.merge | length' "$RUNNER_TEMP/decision.json") -->"
             echo "<!-- auto-outside: $(jq '.outside' "$RUNNER_TEMP/decision.json") -->"
             echo "<!-- auto-patch: $(jq -r '.patched | join(",")' "$RUNNER_TEMP/decision.json") -->"
+            # Each change with its undo key (an HMAC under STORE_KEY), the values before and after: nothing the diff doesn't show.
+            dotnet run scripts/reports.cs -- undo-marks --changed "$RUNNER_TEMP/changed.txt" --base "$RUNNER_TEMP/base"
           } > "$RUNNER_TEMP/auto-pr.md"
           git push -f origin reports/auto
           gh pr create --base main --head reports/auto --title "Confirm versions players reported (decided automatically)" --body-file "$RUNNER_TEMP/auto-pr.md"

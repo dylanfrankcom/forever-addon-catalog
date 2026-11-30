@@ -100,7 +100,9 @@ maintainer; it runs nothing and changes nothing. Anything unusual also pauses al
 has looked. Automatic merges are capped per day, can change only `confirmed.json` and add to the `listed/` files of add-ons already
 listed (a guard refuses anything else), and each is a pull request that can be reverted. Everything else waits in
 the confirmation pull request, where the maintainer confirms it by merging, or for more reports. A weekly issue lists
-what was decided automatically.
+what was decided automatically, each change with a key: the repository owner can undo one change by commenting `/undo`
+and its key there. The undo is a pull request of its own that puts back only what that change replaced, records the no
+so it isn't proposed again, and says who asked and when.
 
 **The pages an entry links to.** Version reports say which site a zip came from, so each page gets a state from what
 players actually got there: behind when another page has a newer confirmed version, quiet when no file has been seen from

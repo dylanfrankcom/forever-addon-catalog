@@ -1,0 +1,110 @@
+name: undo
+
+# Undoes one automatic change at the repository owner's request: the owner's comment "/undo <key>" on the weekly summary
+# issue, one key per comment, a key from the list there (each automatic pull request marks its changes with them,
+# scripts/reports.cs undo-marks). It restores only the values the change replaced, records the owner's no in
+# rejected.json so the change isn't proposed again, and merges that as its own pull request from reports/undo-<key>,
+# which names the key, the change, who asked and when. Its guard (reports.cs undo-guard) refuses anything else, and an
+# undo has no key of its own, so it can't be undone in turn. A withdrawn link, or a value changed again since, is left to
+# a pull request by hand; the reply says why.
+#
+# Runs only while the UNDO repository variable is "on" (the maintainer's switch, which no workflow can set), and only
+# for a comment by the repository's owner on an issue this repository's workflows opened with the digest label. The
+# comment's text is passed in a file and an environment variable, never into a command line. Needs STORE_KEY: the keys
+# are HMACs under it, so they can't be guessed or pointed at another change.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: undo
+  cancel-in-progress: false
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+jobs:
+  undo:
+    name: Undo an automatic change
+    if: >-
+      vars.UNDO == 'on' && !github.event.issue.pull_request
+      && github.event.comment.user.login == github.repository_owner && github.event.comment.author_association == 'OWNER'
+      && github.event.issue.user.login == 'github-actions[bot]' && contains(github.event.issue.labels.*.name, 'digest')
+      && startsWith(github.event.comment.body, '/undo ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Read the key
+        id: key
+        env:
+          BODY: ${{ github.event.comment.body }}
+        run: |
+          # Exactly "/undo <key>": one key, nothing else.
+          if [[ "$BODY" =~ ^/undo\ ([a-z]-[0-9a-f]{4,12})[[:space:]]*$ ]]; then
+            echo "key=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          else
+            echo "refused: write exactly /undo and one key from the list." > "$RUNNER_TEMP/reply.md"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.key.outputs.key != ''
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        if: steps.key.outputs.key != ''
+        with:
+          global-json-file: global.json
+      - name: Undo it
+        id: undo
+        if: steps.key.outputs.key != ''
+        env:
+          STORE_KEY: ${{ secrets.STORE_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          KEY: ${{ steps.key.outputs.key }}
+          LOGIN: ${{ github.event.comment.user.login }}
+          ASKED: ${{ github.event.comment.created_at }}
+          COMMENT_URL: ${{ github.event.comment.html_url }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh pr list --state all --limit 1000 --search "head:reports/" --json number,state,headRefName,mergedAt,url,body > "$RUNNER_TEMP/prs.json"
+          set +e
+          dotnet run scripts/reports.cs -- undo --key "$KEY" --prs "$RUNNER_TEMP/prs.json" --login "$LOGIN" --asked "$ASKED" --comment-url "$COMMENT_URL" \
+            --body "$RUNNER_TEMP/undo.md" > "$RUNNER_TEMP/undo.txt"
+          status=$?
+          set -e
+          cat "$RUNNER_TEMP/undo.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ $status -ne 0 ]; then
+            { echo "Not undone: \`$KEY\`"; echo; grep '^refused:' "$RUNNER_TEMP/undo.txt" || echo "refused: the undo failed; the run's log has why."; } > "$RUNNER_TEMP/reply.md"
+            exit 0
+          fi
+          file=$(sed -n 's/^file=//p' "$RUNNER_TEMP/undo.txt")
+          dotnet run scripts/validate.cs -- rejected.json
+          if [ -f "$file" ]; then dotnet run scripts/validate.cs -- "$file"; fi
+          git switch -c "reports/undo-$KEY"
+          git add -A -- confirmed.json listed rejected.json
+          git commit -q -m "Undo the automatic change $KEY"
+          git diff --name-only origin/main HEAD > "$RUNNER_TEMP/changed.txt"
+          mkdir -p "$RUNNER_TEMP/base"
+          while read -r f; do
+            mkdir -p "$RUNNER_TEMP/base/$(dirname "$f")"
+            git show "origin/main:$f" > "$RUNNER_TEMP/base/$f" 2>/dev/null || rm -f "$RUNNER_TEMP/base/$f"
+          done < "$RUNNER_TEMP/changed.txt"
+          dotnet run scripts/reports.cs -- undo-guard --key "$KEY" --prs "$RUNNER_TEMP/prs.json" --changed "$RUNNER_TEMP/changed.txt" --base "$RUNNER_TEMP/base" | tee -a "$GITHUB_STEP_SUMMARY"
+          git push origin "reports/undo-$KEY"
+          url=$(gh pr create --base main --head "reports/undo-$KEY" --title "Undo the automatic change $KEY" --body-file "$RUNNER_TEMP/undo.md")
+          gh pr merge "reports/undo-$KEY" --squash --delete-branch
+          echo "Undone: \`$KEY\`, in $url." > "$RUNNER_TEMP/reply.md"
+      - name: Reply
+        if: always() && steps.key.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          [ -s "$RUNNER_TEMP/reply.md" ] || echo "Not undone: the run failed; its log has why." > "$RUNNER_TEMP/reply.md"
+          gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/reply.md"
