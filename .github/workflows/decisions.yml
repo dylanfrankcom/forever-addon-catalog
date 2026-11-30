@@ -29,6 +29,8 @@ permissions:
 jobs:
   summary:
     name: Weekly summary
+    # Only from main: a run started by hand from another branch would run that branch's copy with the secrets.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

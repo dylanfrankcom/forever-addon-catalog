@@ -32,19 +32,30 @@ env:
 jobs:
   tags:
     name: Choose tags
+    # Only from main: a run started by hand from another branch would run that branch's copy with the secrets.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: Is there a key?
+      # Each run asks Claude, which costs: an open pull request refreshed in the last 20 hours means a run already did
+      # today's work, so a run started again soon after (by hand or by a timer) does nothing.
+      - name: Is there a key, and is a run due?
         id: setup
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          if [ -n "$ANTHROPIC_API_KEY" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
             echo "No ANTHROPIC_API_KEY: nothing to do." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
+          updated=$(gh pr list --head tags/infer --state open --json updatedAt --jq '.[0].updatedAt // empty')
+          if [ -n "$updated" ] && [ $(( $(date -u +%s) - $(date -u -d "$updated" +%s) )) -lt $(( 20 * 3600 )) ]; then
+            echo "The tags pull request was refreshed less than 20 hours ago: nothing to do." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.setup.outputs.ready == 'true'
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0

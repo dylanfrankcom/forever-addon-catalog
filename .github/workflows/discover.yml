@@ -8,6 +8,8 @@ name: discover
 # - stats, daily: every repo's download counts (with a 30-day history of daily totals) and its funding links' answers.
 # Both write candidates.json, so they share the checker-data group and never overlap. By hand (Actions -> discover ->
 # Run workflow): a part, "all" (everything, every repo read again) or "reread" (every repo read again, no search).
+# Started with no inputs (by a timer, since GitHub runs schedules late or not at all), it runs what the schedule would:
+# stats in the 06:00 UTC hour, otherwise search.
 
 on:
   schedule:
@@ -16,10 +18,10 @@ on:
   workflow_dispatch:
     inputs:
       part:
-        description: "search, stats, all, reread (all without the search), or repos (only the repos below)"
+        description: "scheduled (what the schedule runs now: stats in the 06:00 UTC hour, else search), search, stats, all, reread (all without the search), or repos (only the repos below)"
         type: choice
-        options: [search, stats, all, reread, repos]
-        default: search
+        options: [scheduled, search, stats, all, reread, repos]
+        default: scheduled
       repos:
         description: "With repos: the GitHub repos to read now, owner/name, separated by spaces (the reports workflow asks for players' suggestions)"
         type: string
@@ -39,6 +41,8 @@ env:
 jobs:
   discover:
     name: Find add-ons on GitHub
+    # Only from main: a run started by hand from another branch would run that branch's copy with the secrets.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
@@ -58,10 +62,15 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           # A scheduled run's part comes from the line that started it.
-          PART: ${{ github.event_name == 'schedule' && (github.event.schedule == '47 6 * * *' && 'stats' || 'search') || inputs.part }}
+          PART: ${{ github.event_name == 'schedule' && (github.event.schedule == '47 6 * * *' && 'stats' || 'search') || inputs.part || 'scheduled' }}
           REPOS: ${{ inputs.repos }}
         run: |
           set -- --out data/candidates.json --summary "$GITHUB_STEP_SUMMARY" --search-minutes 60
+          # Started with no inputs: the daily stats in their hour, the search otherwise, as the schedule does.
+          if [ "$PART" = scheduled ]; then
+            if [ "$(date -u +%H)" = 06 ]; then PART=stats; else PART=search; fi
+            echo "Started without a part: running $PART." >> "$GITHUB_STEP_SUMMARY"
+          fi
           case "$PART" in
             search|stats) set -- "$@" --part "$PART" ;;
             reread) set -- "$@" --no-search ;;
