@@ -545,9 +545,10 @@ jobs:
           else
             gh pr edit reports/confirm --remove-label needs-maintainer 2>/dev/null || true
           fi
-      # The run's state for the maintainer (reports.cs state): what this run decided, with the counts it used, sealed with
-      # STORE_KEY in state.json on the checker branch. It never carries the rules' values, and it's committed only when
-      # something in it changed. A failure here holds up nothing else.
+      # The run's state for the maintainer (reports.cs state): what this run decided, with the counts and the rules' values
+      # it used, sealed with STORE_KEY in state.json on its own orphan branch, run-state (only this workflow writes it), so
+      # it's apart from the checker's data. It's committed only when something in it changed. A failure here holds up
+      # nothing else.
       - name: Write the run's state
         if: always() && steps.propose.outcome == 'success'
         continue-on-error: true
@@ -576,6 +577,15 @@ jobs:
           held=(); if [ -f data/held.json ]; then held=(--held data/held.json); fi
           # What automatic listing would do (written only while it's in shadow or on), kept with the trial's results.
           autolist=(); if [ -f "$RUNNER_TEMP/exceptions/autolist.json" ]; then autolist=(--autolist "$RUNNER_TEMP/exceptions/autolist.json"); fi
+          if git fetch --no-tags --depth=1 origin run-state:refs/remotes/origin/run-state 2>/dev/null; then
+            git worktree add -B run-state state origin/run-state
+          else
+            git worktree add --orphan -b run-state state
+          fi
+          # The first time, the state carries over from where it was kept before (the checker branch), with its history.
+          if [ ! -f state/state.json ] && [ -f data/state.json ]; then cp data/state.json state/state.json; fi
           dotnet run scripts/reports.cs -- state --store data/relay.json --rules "$RUNNER_TEMP/rules.json" --decision "$RUNNER_TEMP/decision.json" \
-            --github "$RUNNER_TEMP/github.json" "${held[@]}" "${autolist[@]}" --out data/state.json | tee -a "$GITHUB_STEP_SUMMARY"
-          (cd data && git add state.json relay.json && { git diff --cached --quiet || { git commit -q -m "State $(date -u +%Y-%m-%dT%H:%MZ)" && bash ../.github/push-checker.sh; }; })
+            --github "$RUNNER_TEMP/github.json" "${held[@]}" "${autolist[@]}" --out state/state.json | tee -a "$GITHUB_STEP_SUMMARY"
+          # The store's changes stay on checker, where the state no longer is.
+          (cd data && git rm -q --ignore-unmatch state.json && git add relay.json && { git diff --cached --quiet || { git commit -q -m "State $(date -u +%Y-%m-%dT%H:%MZ)" && bash ../.github/push-checker.sh; }; })
+          (cd state && git add state.json && { git diff --cached --quiet || { git commit -q -m "State $(date -u +%Y-%m-%dT%H:%MZ)" && git push -q origin run-state; }; })

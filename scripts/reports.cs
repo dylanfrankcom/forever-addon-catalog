@@ -1723,6 +1723,23 @@ static class RunState
     static readonly Regex KeyPattern = new("^[A-Za-z0-9:#._\\- ]{1,120}$");
     static readonly string[] RuleIds = ["floor", "spread", "mix", "agreement", "page", "lookAlike", "crowd", "dissent", "tenure"];
 
+    static string Percent(double share) => $"{Math.Round(share * 100, 1).ToString(CultureInfo.InvariantCulture)}%";
+
+    /// <summary>What a trial rule needs, worded like the add-on's own figures; null without the trial rules.</summary>
+    public static string? Needs(string rule, Ratios? r) => r is null ? null : rule switch
+    {
+        "floor" => $"{r.FloorPlayers} players, {r.FloorProviders} providers",
+        "spread" => $"{r.SpreadDays} days, {Percent(r.MaxDayShare)} at most",
+        "mix" => $"{Percent(r.MaxProviderShare)} or less",
+        "agreement" => Percent(r.Agreement),
+        "page" => "a page with evidence",
+        "lookAlike" => $"no established name within {r.LookAlikeEdits} letter{(r.LookAlikeEdits == 1 ? "" : "s")}",
+        "crowd" => $"{Percent(r.CrowdShare)} of its usual crowd",
+        "dissent" => $"no other file from more than {Percent(r.DissentShare)} and {r.DissentPlayers} players",
+        "tenure" => $"{r.TenureDays} days, {r.TenureVersions} versions",
+        _ => null,
+    };
+
     /// <summary>What the workflow read from GitHub for the run: the switch, the pause, the pull requests and today's counts.</summary>
     public sealed record GitHub(bool Auto, JsonObject? Pause, List<JsonObject> Prs, int MergedToday, int MergedRecent, int OutsideToday, int OutsideRecent,
         int? ExceptionsHeld, string? RunUrl, int? ExceptionsBelow = null)
@@ -1973,9 +1990,9 @@ static class RunState
                 foreach (var rule in applies)
                 {
                     var failed = unmet.Contains(rule) || (rule == "dissent" && hold == "dissent") || (rule == "lookAlike" && hold == "look-alike");
-                    // The add-on's own figures, worded (never the rule's value, so needs stays null).
+                    // The add-on's own figures, and what the rule needs, worded the same way (the state is sealed).
                     var figure = Json.Str(result?["now"]?[rule]);
-                    ruleList.Add(new JsonObject { ["rule"] = rule, ["status"] = failed ? "unmet" : "met", ["now"] = figure is null ? null : Cut(figure, 80), ["needs"] = null });
+                    ruleList.Add(new JsonObject { ["rule"] = rule, ["status"] = failed ? "unmet" : "met", ["now"] = figure is null ? null : Cut(figure, 80), ["needs"] = Needs(rule, rules.Ratios) });
                 }
             }
 
@@ -2223,11 +2240,29 @@ static class RunState
         Brake("Daily limit on new pull requests for the maintainer", gh.ExceptionsHeld ?? 0);
         Brake("Bar before a new add-on's pull request", gh.ExceptionsBelow ?? 0);
 
-        // The growth panel: weekly upper bounds, and each fixed bar with the day it was last set (never its value).
-        var barFields = new (string Bar, string Field, bool On)[]
+        // The growth panel: weekly upper bounds, and each fixed bar with its number now, the day it was last set and the
+        // add-ons waiting now on it alone. How often each decided (deciding, of) needs a record of the last rule cleared
+        // before each change, which isn't kept yet: null.
+        var barFields = new (string Bar, string Field, bool On, double? Value)[]
         {
-            ("floor", "ratios.floor", rules.Ratios is not null), ("version", "newVersion", true), ("details", "tocDetails", true), ("newAddon", "newAddon", true),
-            ("page", "needsPage", rules.NeedsPage is not null), ("problem", "problemReport", rules.ProblemReport is not null), ("dailyCap", "dailyCap", true),
+            ("floor", "ratios.floor", rules.Ratios is not null, rules.Ratios?.FloorPlayers), ("version", "newVersion", true, rules.NewVersion.Players),
+            ("details", "tocDetails", true, rules.TocDetails.Players), ("newAddon", "newAddon", true, rules.NewAddon.Players),
+            ("page", "needsPage", rules.NeedsPage is not null, rules.NeedsPage?.Players), ("problem", "problemReport", rules.ProblemReport is not null, rules.ProblemReport?.Players),
+            ("dailyCap", "dailyCap", true, rules.DailyCap),
+        };
+        var waitingItems = (decision?["items"] as JsonObject ?? []).Where(i => Json.Str(i.Value?["outcome"]) == "wait")
+            .Select(i => (Key: i.Key, Why: Json.Str(i.Value?["why"]) ?? "")).ToList();
+        int ShortOnly(Func<(string Key, string Why), bool> only) => waitingItems.Where(only).Select(i => i.Key.Split('/')[0]).Distinct(StringComparer.Ordinal).Count();
+        var lastTrial = shadowDays.Count > 0 ? shadowDays[^1].Value : null;
+        int? ShortOn(string bar) => bar switch
+        {
+            // A version or .toc detail waits on its bar alone when that's all it misses: the bar is the last thing it's measured against.
+            "version" when decision is not null => ShortOnly(i => i.Key.Split('/').Length == 3 && i.Why.StartsWith("needs more", StringComparison.Ordinal)),
+            "details" when decision is not null => ShortOnly(i => i.Key.EndsWith("/toc", StringComparison.Ordinal) && i.Why.StartsWith("needs more", StringComparison.Ordinal)),
+            "dailyCap" when decision is not null => ShortOnly(i => i.Why.Contains("today's limit on automatic changes is reached", StringComparison.Ordinal)),
+            "floor" when lastTrial is not null => lastTrial.Where(t => t.Value?["unmet"] is JsonArray { Count: 1 } u && Json.Str(u[0]) == "floor" && t.Value["hold"] is null)
+                .Select(t => IdOfItem(t.Key) ?? t.Key.Split('/')[0]).Distinct(StringComparer.Ordinal).Count(),
+            _ => null,
         };
         string? SetOn(string field) => rulesSeen.Where(r => r.Key == field || r.Key.StartsWith(field + ".", StringComparison.Ordinal))
             .Select(r => Json.Str(r.Value?["day"])).OfType<string>().Max(StringComparer.Ordinal);
@@ -2236,7 +2271,7 @@ static class RunState
             ["overall"] = new JsonArray(weekTotals.TakeLast(60).Select(w => (JsonNode)new JsonObject { ["week"] = w.Key, ["upTo"] = w.Value }).ToArray()),
             ["bars"] = new JsonArray(barFields.Where(b => b.On).Select(b => (JsonNode)new JsonObject
             {
-                ["bar"] = b.Bar, ["value"] = null, ["setOn"] = SetOn(b.Field), ["deciding"] = null, ["of"] = null, ["shortOn"] = null,
+                ["bar"] = b.Bar, ["value"] = b.Value, ["setOn"] = SetOn(b.Field), ["deciding"] = null, ["of"] = null, ["shortOn"] = ShortOn(b.Bar),
             }).ToArray()),
         };
 
@@ -2256,7 +2291,7 @@ static class RunState
         var volume = rules.Volume is { } v ? new JsonObject
         {
             ["today"] = v.PatchAware ? gh.OutsideToday : gh.MergedToday,
-            ["usual"] = Math.Round((v.PatchAware ? gh.OutsideRecent : gh.MergedRecent) / (double)v.Days, 3), ["pauseAt"] = null, ["floor"] = null,
+            ["usual"] = Math.Round((v.PatchAware ? gh.OutsideRecent : gh.MergedRecent) / (double)v.Days, 3), ["pauseAt"] = v.Factor, ["floor"] = v.Floor,
         } : null;
         return new JsonObject
         {
@@ -2272,7 +2307,7 @@ static class RunState
             ["automatic"] = new JsonObject
             {
                 ["enabled"] = gh.Auto,
-                ["cap"] = new JsonObject { ["today"] = gh.MergedToday, ["limit"] = null },
+                ["cap"] = new JsonObject { ["today"] = gh.MergedToday, ["limit"] = decision?["limit"] is JsonValue lv && lv.TryGetValue<int>(out var capLimit) ? capLimit : null },
                 ["volume"] = volume,
                 ["paused"] = paused is null ? null : new JsonObject
                 {
@@ -2285,7 +2320,7 @@ static class RunState
                 },
             },
             ["relay"] = new JsonObject { ["waiting"] = null, ["accepting"] = null, ["asOf"] = null },
-            ["limits"] = null,
+            ["limits"] = rules.Ratios is { } r ? new JsonObject { ["spreadDays"] = r.SpreadDays, ["maxDayShare"] = r.MaxDayShare, ["maxProviderShare"] = r.MaxProviderShare } : null,
             ["ruleDays"] = ruleDays,
             ["growth"] = growth,
             ["historySince"] = DayOf(Json.Str(previous?["historySince"])) ?? todayDay,
@@ -4382,7 +4417,7 @@ static class Decide
         var patchedNow = volume ? [] : patched.Except(patchedToday ?? new HashSet<string>()).Order(StringComparer.Ordinal).ToList();
         return new JsonObject
         {
-            ["merge"] = merge, ["wait"] = wait, ["human"] = human, ["frozen"] = frozen, ["volume"] = volume, ["items"] = items,
+            ["merge"] = merge, ["wait"] = wait, ["human"] = human, ["frozen"] = frozen, ["volume"] = volume, ["limit"] = limit, ["items"] = items,
             // For the automatic pull request's markers and the run's summary: what's merged outside a patch day's shape,
             // the add-ons merged in its shape (both already in its diff), and what each brake holds.
             ["outside"] = volume ? 0 : outside, ["patched"] = new JsonArray(patchedNow.Select(id => (JsonNode)JsonValue.Create(id)!).ToArray()),
@@ -7546,10 +7581,12 @@ static class Tests
         }
         var auctionatorState = state["addons"]!.AsArray().OfType<JsonObject>().FirstOrDefault(a => Json.Str(a["key"]) == "auctionator");
         var newThingState = state["addons"]!.AsArray().OfType<JsonObject>().FirstOrDefault(a => Json.Str(a["key"]) == "newthing");
-        Expect("state: no rule values (limits, the cap's limit, each rule's needs and each bar's value are null), unknowns null, no breaker without the volume rule",
+        Expect("state: each bar's number now; without the trial rules no limits or needs, without the decision's limit none for the cap, unknowns null, no breaker without the volume rule",
             state["limits"] is null && state["automatic"]!["cap"]!["limit"] is null && state["automatic"]!["volume"] is null
             && state["addons"]!.AsArray().SelectMany(a => a!["rules"]!.AsArray()).All(r => r!["needs"] is null)
-            && state["growth"]!["bars"]!.AsArray().All(b => b!["value"] is null && b["setOn"] is null)
+            && state["growth"]!["bars"]!.AsArray().All(b => b!["setOn"] is null && b["deciding"] is null && b["of"] is null)
+            && state["growth"]!["bars"]!.AsArray().OfType<JsonObject>().First(b => Json.Str(b["bar"]) == "version")["value"]!.GetValue<double>() == rules.NewVersion.Players
+            && state["growth"]!["bars"]!.AsArray().OfType<JsonObject>().First(b => Json.Str(b["bar"]) == "dailyCap")["value"]!.GetValue<double>() == rules.DailyCap
             && state["addons"]!.AsArray().All(a => a!["discounted"] is null) && state["relay"]!["waiting"] is null);
         Expect("state: a listed add-on from its dossier, with its counts, arrivals, weeks, rules and trial",
             auctionatorState is { } au && Json.Str(au["id"]) == "auctionator" && Json.Str(au["stage"]) == "provisional" && au["senders"]!.GetValue<long>() == 5
@@ -7568,6 +7605,33 @@ static class Tests
             && state["held"] is null
             && state["brakes"]!.AsArray().Select(b => $"{Json.Str(b!["name"])}={b["holding"]}").SequenceEqual(["Today's limit on automatic changes=3", "Daily limit on new pull requests for the maintainer=2"])
             && Json.Str(state["historySince"]) == "2026-11-30" && Json.Str(state["run"]!["next"]) == "2026-11-30T06:10:00Z");
+        var filledDecision = Obj("""
+            {"merge":[],"frozen":[],"volume":false,"limit":7,"items":{
+              "auctionator/wago/forever":{"outcome":"wait","why":"needs more players"},
+              "other/curseforge/forever":{"outcome":"wait","why":"every threshold met (today's limit on automatic changes is reached)"},
+              "auctionator/toc":{"outcome":"wait","why":"players' copies differ"},
+              "third/wago/forever":{"outcome":"auto","why":"every threshold met"}}}
+            """);
+        var filled = RunState.Build(stateCatalog, Obj("""{"addons":{}}"""), Obj("""{"rejected":[]}"""), stateStore, new Dictionary<string, JsonObject>(StringComparer.Ordinal),
+            listRules with { Volume = new Volume(3, 14, 10) }, filledDecision, stateGh, null, null, seen, stateNow, out _);
+        if (Environment.GetEnvironmentVariable("RUN_STATE_SAMPLE") is { Length: > 0 } filledPath)
+        {
+            File.WriteAllText(filledPath + ".filled.json", Json.Write(filled));
+        }
+        JsonObject Bar(string bar) => filled["growth"]!["bars"]!.AsArray().OfType<JsonObject>().First(b => Json.Str(b["bar"]) == bar);
+        var filledRules = filled["addons"]!.AsArray().OfType<JsonObject>().First(a => Json.Str(a["key"]) == "newthing")["rules"]!.AsArray().OfType<JsonObject>().ToList();
+        Expect("state: the rule values filled: limits, the cap's limit, the breaker's, each rule's needs worded like its figures, and each bar's waiting add-ons",
+            filled["limits"]!["spreadDays"]!.GetValue<int>() == listRules.Ratios!.SpreadDays && filled["limits"]!["maxDayShare"]!.GetValue<double>() == listRules.Ratios.MaxDayShare
+            && filled["limits"]!["maxProviderShare"]!.GetValue<double>() == listRules.Ratios.MaxProviderShare && filled["limits"]!["players"] is null
+            && filled["automatic"]!["cap"]!["limit"]!.GetValue<int>() == 7
+            && filled["automatic"]!["volume"]!["pauseAt"]!.GetValue<double>() == 3 && filled["automatic"]!["volume"]!["floor"]!.GetValue<int>() == 10
+            && Json.Str(filledRules.First(r => Json.Str(r["rule"]) == "floor")["needs"]) == RunState.Needs("floor", listRules.Ratios)
+            && filledRules.All(r => Json.Str(r["needs"]) is not null)
+            && RunState.Needs("mix", listRules.Ratios)!.EndsWith("% or less", StringComparison.Ordinal) && RunState.Needs("page", listRules.Ratios) == "a page with evidence"
+            && RunState.Needs("floor", null) is null
+            && Bar("version")["shortOn"]!.GetValue<int>() == 1 && Bar("details")["shortOn"]!.GetValue<int>() == 0 && Bar("dailyCap")["shortOn"]!.GetValue<int>() == 1
+            && Bar("floor")["shortOn"]!.GetValue<int>() == 1 && Bar("newAddon")["shortOn"] is null && Bar("floor")["deciding"] is null && Bar("floor")["of"] is null
+            && Bar("floor")["value"]!.GetValue<double>() == listRules.Ratios.FloorPlayers);
         var figuresStore = Store.From(stateStore.ToJson(stateCatalog));
         figuresStore.RecordShadow(new DateOnly(2026, 11, 29), Obj("""{"auctionator/wago/forever":{"verdict":"merge","unmet":[],"now":{"floor":"5 players, 3 providers","mix":"largest provider 40%"}}}"""));
         figuresStore.MixSince = "2026-11-29";
