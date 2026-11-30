@@ -381,7 +381,7 @@ try
             {
                 Listed.Write(listedDir, id, updated, rawOverrides.GetValueOrDefault(id));
             }
-            var pruned = store.Prune(catalog, confirmed, today);
+            var pruned = store.Prune(catalog, confirmed, today, rules.Ratios?.CrowdDays ?? 7);
             // Confirmed versions of add-ons the catalog no longer lists go, only in the maintainer's pull request (never --only).
             var unlisted = onlyPath is null ? Proposer.DropUnlisted(catalog, confirmed) : [];
             // Entries for suggested add-ons, also only in the maintainer's pull request: a new entry is never merged automatically.
@@ -389,6 +389,12 @@ try
             var curated = File.Exists(authorsPath) ? Read(authorsPath)!.AsObject() : null;
             var (entries, entryNotes) = onlyPath is null ? NewEntries.Propose(catalog, overrides, curated, confirmed, store, rules, today) : ([], []);
             entries = entries.Where(e => !Rejected.Has(rejected, e.Id, "entry", null)).ToList();
+            // Shadow mode: what the ratio rules would decide, kept in the store only (the first run of a workflow, never
+            // --only or --skip), changing nothing.
+            if (rules.Ratios is { } ratios && onlyPath is null && skipPath is null)
+            {
+                store.RecordShadow(today, Shadow.Run(catalog, store, proposals, updates, entries, ratios, today));
+            }
             if (entries.Any(e => e.AuthorRecord is not null))
             {
                 var text = Json.Write(NewEntries.WithAuthors(curated ?? new JsonObject { ["$schema"] = "../schema/authors.schema.json", ["authors"] = new JsonObject() }, entries));
@@ -677,6 +683,7 @@ static partial class Check
             ["count"] = count, ["networks"] = networks.Networks, ["providers"] = providers.Networks,
             ["firstSeen"] = Stamp(first.Value), ["lastSeen"] = Stamp(last.Value),
         };
+        Capped(r, row);
         // Each distinct .toc players sent with this file, with the count, networks and providers of those who sent exactly
         // it. A .toc without its own counts (from an older relay) counts for nobody, so it's left out.
         if (Variants(r["tocs"], row, v => Toc(v["toc"]) is { } toc ? new JsonObject { ["toc"] = toc } : null) is { Count: > 0 } tocs)
@@ -688,6 +695,20 @@ static partial class Check
 
     /// <summary>The most sets of details kept for one message, as the relay keeps them.</summary>
     public const int MaxVariants = 20;
+
+    /// <summary>
+    /// The relay counts at most so many networks and providers per message, and says when a count reached that cap
+    /// (networksCapped, providersCapped: true, false, or null when nothing was counted). A capped count is read as "at
+    /// least" (capped: true on the row); anything else in those fields is ignored.
+    /// </summary>
+    static void Capped(JsonObject message, JsonObject row)
+    {
+        static bool True(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) && b;
+        if (True(message["networksCapped"]) || True(message["providersCapped"]))
+        {
+            row["capped"] = true;
+        }
+    }
 
     /// <summary>
     /// The sets of details a message carries, each with the count, networks, providers and dates of those who sent exactly
@@ -869,6 +890,7 @@ static partial class Check
             ["source"] = source, ["project"] = project, ["edition"] = edition, ["name"] = name, ["folders"] = folders,
             ["count"] = count, ["networks"] = networks.Networks, ["providers"] = providers.Networks, ["firstSeen"] = Stamp(first.Value), ["lastSeen"] = Stamp(last.Value),
         };
+        Capped(s, row);
         if (target is not null)
         {
             row["target"] = target;
@@ -954,9 +976,29 @@ sealed class Store
     public SortedDictionary<string, JsonObject> Reports { get; } = new(StringComparer.Ordinal);
     public SortedDictionary<string, JsonObject> Suggestions { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>
+    /// Each listed add-on's crowd: for each version confirmed, how many players had sent it by the end of its first days
+    /// (Ratios.CrowdDays), with the day it was confirmed. Kept after its reports go, for the crowd and tenure measures.
+    /// </summary>
+    public SortedDictionary<string, JsonObject> Crowd { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>What the ratio rules would have decided (Shadow), by day, for the weekly summary. Never published.</summary>
+    public SortedDictionary<string, JsonObject> Shadow { get; } = new(StringComparer.Ordinal);
+
+    public const int CrowdVersionsKept = 20;
+    public const int ShadowDaysKept = 56;
+
     public static Store From(JsonNode? node)
     {
         var store = new Store();
+        foreach (var (addon, versions) in node?["crowd"]?.AsObject() ?? [])
+        {
+            store.Crowd[addon] = versions!.AsObject().DeepClone().AsObject();
+        }
+        foreach (var (day, results) in node?["shadow"]?.AsObject() ?? [])
+        {
+            store.Shadow[day] = results!.AsObject().DeepClone().AsObject();
+        }
         foreach (var (_, dossier) in node?["dossiers"]?.AsObject() ?? [])
         {
             foreach (var (key, row) in dossier?["files"]?.AsObject() ?? [])
@@ -984,7 +1026,47 @@ sealed class Store
     }
 
     /// <summary>The store as it's kept: one dossier per add-on (Dossiers.Build), with the catalog to key reports by.</summary>
-    public JsonObject ToJson(JsonObject? catalog = null) => new() { ["dossiers"] = Dossiers.Build(this, catalog) };
+    public JsonObject ToJson(JsonObject? catalog = null)
+    {
+        var json = new JsonObject { ["dossiers"] = Dossiers.Build(this, catalog) };
+        if (Crowd.Count > 0)
+        {
+            json["crowd"] = new JsonObject(Crowd.Select(c => KeyValuePair.Create(c.Key, (JsonNode?)c.Value.DeepClone())));
+        }
+        if (Shadow.Count > 0)
+        {
+            json["shadow"] = new JsonObject(Shadow.Select(s => KeyValuePair.Create(s.Key, (JsonNode?)s.Value.DeepClone())));
+        }
+        return json;
+    }
+
+    /// <summary>Keeps today's shadow results (the latest for each item), and only the last ShadowDaysKept days.</summary>
+    public void RecordShadow(DateOnly today, JsonObject results)
+    {
+        var day = today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var kept = Shadow.TryGetValue(day, out var have) ? have : Shadow[day] = new JsonObject();
+        foreach (var (key, result) in results)
+        {
+            kept[key] = result?.DeepClone();
+        }
+        var oldest = today.AddDays(-ShadowDaysKept).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        foreach (var gone in Shadow.Keys.Where(d => string.CompareOrdinal(d, oldest) < 0).ToList())
+        {
+            Shadow.Remove(gone);
+        }
+    }
+
+    /// <summary>
+    /// How many players had sent a message by the end of its first days: its last day's count (days, the per-day snapshot)
+    /// within that window, or its count now when it has no snapshot.
+    /// </summary>
+    public static long? NetworksWithin(JsonObject row, int days)
+    {
+        var end = Check.Time(row["firstSeen"]) is { } first ? first.AddDays(days).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null;
+        var within = (row["days"] as JsonObject ?? []).Where(d => end is not null && string.CompareOrdinal(d.Key, end) <= 0)
+            .OrderBy(d => d.Key, StringComparer.Ordinal).Select(d => Check.Number(d.Value, 1_000_000)).LastOrDefault();
+        return within ?? Check.Number(row["networks"], 1_000_000);
+    }
 
     public sealed record Collected(JsonObject Ids, int Reports, int Suggestions, List<string> Refused);
 
@@ -1018,7 +1100,19 @@ sealed class Store
                     refused.Add($"{list} {id}: {why}");
                     continue;
                 }
-                into[$"{id}@{Json.Str(row["firstSeen"])}"] = row;
+                // The per-day snapshot of how many players had sent it (days), so the day's growth is that day's new
+                // senders: kept from the row before, with today's count added.
+                var key = $"{id}@{Json.Str(row["firstSeen"])}";
+                var days = into.TryGetValue(key, out var before) && before["days"] is JsonObject kept ? kept.DeepClone().AsObject() : new JsonObject();
+                if (row["networks"] is not null && Json.Str(answer["asOf"]) is { Length: >= 10 } stamp)
+                {
+                    days[stamp[..10]] = row["networks"]!.DeepClone();
+                }
+                if (days.Count > 0)
+                {
+                    row["days"] = days;
+                }
+                into[key] = row;
                 if (list == "reports")
                 {
                     reports++;
@@ -1041,7 +1135,7 @@ sealed class Store
     /// Drops what's settled: reports already confirmed or for a source the catalog no longer lists, suggestions now
     /// listed, and anything not seen for MaxDays. Returns how many went.
     /// </summary>
-    public int Prune(JsonObject catalog, JsonObject confirmed, DateOnly today)
+    public int Prune(JsonObject catalog, JsonObject confirmed, DateOnly today, int crowdDays = 7)
     {
         var cutoff = new DateTimeOffset(today.AddDays(-MaxDays).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
         var entries = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>().ToDictionary(a => Json.Str(a["id"])!, StringComparer.Ordinal);
@@ -1056,8 +1150,22 @@ sealed class Store
         {
             var (addon, source, edition) = (Json.Str(r["addon"])!, Json.Str(r["source"])!, Json.Str(r["edition"])!);
             var done = confirmed["addons"]?[addon]?[source]?[edition];
-            if (Check.Time(r["lastSeen"]) < cutoff || !entries.TryGetValue(addon, out var entry) || !Check.SiteSources(entry).ContainsKey(source)
-                || (done is not null && Json.Str(done["version"]) == Json.Str(r["version"]) && Json.Str(done["sha256"]) == Json.Str(r["sha256"])))
+            var settled = done is not null && Json.Str(done["version"]) == Json.Str(r["version"]) && Json.Str(done["sha256"]) == Json.Str(r["sha256"]);
+            if (settled && entries.ContainsKey(addon) && NetworksWithin(r, crowdDays) is { } crowd)
+            {
+                // A confirmed version's crowd stays when its reports go: the largest of its messages', per version.
+                var versions = Crowd.TryGetValue(addon, out var have) ? have : Crowd[addon] = new JsonObject();
+                var version = Json.Str(r["version"])!;
+                if (Check.Number(versions[version]?["networks"], 1_000_000) is not { } was || was < crowd)
+                {
+                    versions[version] = new JsonObject { ["networks"] = crowd, ["date"] = today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) };
+                }
+                foreach (var old in versions.OrderByDescending(v => Json.Str(v.Value?["date"]), StringComparer.Ordinal).Skip(CrowdVersionsKept).Select(v => v.Key).ToList())
+                {
+                    versions.Remove(old);
+                }
+            }
+            if (Check.Time(r["lastSeen"]) < cutoff || !entries.TryGetValue(addon, out var entry) || !Check.SiteSources(entry).ContainsKey(source) || settled)
             {
                 Reports.Remove(key);
             }
@@ -2285,13 +2393,13 @@ sealed record Threshold(long Players, long Providers, double Days);
 /// of the floor and the factor times the daily average over the days before today.
 /// </summary>
 sealed record Rules(Threshold NewVersion, Threshold TocDetails, Threshold NewAddon, double ChecksumShare, int DailyCap,
-    long BurstReports, long BurstPlayers, double LinkAgeDays, Threshold? NeedsPage = null, Volume? Volume = null)
+    long BurstReports, long BurstPlayers, double LinkAgeDays, Threshold? NeedsPage = null, Volume? Volume = null, Ratios? Ratios = null)
 {
     /// <summary>
     /// Reads the rules strictly: a missing or odd value is an error, never a default. Errors name the field, never its value.
     /// The exceptions are needsPage (the bar a suggestion with no source must pass to be asked about on the wanted list):
     /// left out, nothing is asked about, so its absence publishes nothing; and volume: left out, there's no breaker, and
-    /// the daily cap alone bounds a day's automatic changes.
+    /// the daily cap alone bounds a day's automatic changes; and ratios (Ratios): left out, nothing is decided in shadow.
     /// </summary>
     public static Rules Read(JsonNode? node)
     {
@@ -2308,7 +2416,220 @@ sealed record Rules(Threshold NewVersion, Threshold TocDetails, Threshold NewAdd
             Number((node?["linkAge"] as JsonObject)?["days"], "linkAge.days", 0, 3650),
             node?["needsPage"] is null ? null : Row(node["needsPage"], "needsPage"),
             node?["volume"] is null ? null : node["volume"] is not JsonObject volume ? throw new InvalidDataException("rules: volume must be an object.") : new(
-                Number(volume["factor"], "volume.factor", 1, 100), (int)Whole(volume["days"], "volume.days", 1, 90), (int)Whole(volume["floor"], "volume.floor", 0, 1000)));
+                Number(volume["factor"], "volume.factor", 1, 100), (int)Whole(volume["days"], "volume.days", 1, 90), (int)Whole(volume["floor"], "volume.floor", 0, 1000)),
+            node?["ratios"] is null ? null : node["ratios"] is not JsonObject ratios ? throw new InvalidDataException("rules: ratios must be an object.") : RatiosFrom(ratios));
+
+        static JsonObject Part(JsonObject o, string name) => o[name] as JsonObject ?? throw new InvalidDataException($"rules: ratios.{name} must be an object.");
+        static Ratios RatiosFrom(JsonObject r)
+        {
+            var (floor, spread, mix, crowd, dissent, tenure, look) = (Part(r, "floor"), Part(r, "spread"), Part(r, "mix"), Part(r, "crowd"), Part(r, "dissent"), Part(r, "tenure"), Part(r, "lookAlike"));
+            return new(
+                Whole(floor["players"], "ratios.floor.players", 1, 1000), Whole(floor["providers"], "ratios.floor.providers", 1, 1000),
+                (int)Whole(spread["days"], "ratios.spread.days", 1, 90), Number(spread["maxDayShare"], "ratios.spread.maxDayShare", 0.01, 1),
+                Number(mix["maxProviderShare"], "ratios.mix.maxProviderShare", 0.01, 1),
+                Number(r["agreement"], "ratios.agreement", 0.5, 1),
+                Number(crowd["share"], "ratios.crowd.share", 0.01, 1), (int)Whole(crowd["versions"], "ratios.crowd.versions", 1, 20), (int)Whole(crowd["days"], "ratios.crowd.days", 1, 90),
+                Number(dissent["share"], "ratios.dissent.share", 0, 0.5), Whole(dissent["players"], "ratios.dissent.players", 1, 1000),
+                (int)Whole(tenure["days"], "ratios.tenure.days", 1, 3650), (int)Whole(tenure["versions"], "ratios.tenure.versions", 1, 20),
+                (int)Whole(look["edits"], "ratios.lookAlike.edits", 0, 5));
+        }
+    }
+}
+
+/// <summary>
+/// The rules as ratios that scale with the add-on, with one minimum (Shadow uses them, deciding nothing yet). Rules' JSON
+/// "ratios": {"floor":{"players","providers"},"spread":{"days","maxDayShare"},"mix":{"maxProviderShare"},"agreement",
+/// "crowd":{"share","versions","days"},"dissent":{"share","players"},"tenure":{"days","versions"},"lookAlike":{"edits"}}.
+/// </summary>
+sealed record Ratios(long FloorPlayers, long FloorProviders, int SpreadDays, double MaxDayShare, double MaxProviderShare, double Agreement,
+    double CrowdShare, int CrowdVersions, int CrowdDays, double DissentShare, long DissentPlayers, int TenureDays, int TenureVersions, int LookAlikeEdits);
+
+/// <summary>
+/// Shadow mode: what the ratio rules would decide for each item the current rules decide, recorded in the store (never
+/// published) and changing nothing. Each result is a verdict (merge, wait, or human for a hold) with the measures it
+/// didn't meet and why it's held:
+/// - floor: enough different players and providers, the only absolute number;
+/// - spread: they came over several days, no one day holding too many of them (from the per-day snapshots the store keeps);
+/// - mix: no one provider holds too many of them. The relay doesn't say how players split across providers, so this is
+///   never met yet;
+/// - agreement: nearly all of a version's players sent one file (for a new add-on: named one page, with no files differing);
+/// - crowd: a change to a listed add-on needs a share of its usual crowd (the middle of its last confirmed versions'),
+///   never under the floor;
+/// - dissent (a hold): a competing file held by more than a small share and by more than one player;
+/// - tenure (a provisional entry's promotion): listed long enough, enough versions confirmed, no competing files;
+/// - look-alike (a hold): a new add-on whose name or folder equals, contains or nearly matches an established entry's.
+/// </summary>
+static class Shadow
+{
+    public static JsonObject Run(JsonObject catalog, Store store, List<Proposer.Proposal> proposals, List<TocUpdates.Update> updates,
+        List<NewEntries.Item> entries, Ratios r, DateOnly today)
+    {
+        var results = new JsonObject();
+        foreach (var p in proposals)
+        {
+            var rows = store.Reports.Values.Where(x => Json.Str(x["addon"]) == p.Id && Json.Str(x["source"]) == p.Source && Json.Str(x["edition"]) == p.Edition
+                && Json.Str(x["version"]) == p.Version).ToList();
+            var mine = rows.Where(x => Json.Str(x["sha256"]) == p.Sha256).ToList();
+            var (all, own) = (Proposer.Networks(rows) ?? 0, Proposer.Networks(mine) ?? 0);
+            var unmet = Common(mine, r);
+            if (all == 0 || own < r.Agreement * all)
+            {
+                unmet.Add("agreement");
+            }
+            if (!Crowd(store, p.Id, own, r))
+            {
+                unmet.Add("crowd");
+            }
+            results[Decide.Key(p)] = Result(unmet, Dissent(all, own, r) ? "dissent" : null);
+        }
+        foreach (var g in updates.GroupBy(u => u.Id, StringComparer.Ordinal))
+        {
+            var rows = store.Reports.Values.Where(x => Json.Str(x["addon"]) == g.Key).ToList();
+            var unmet = Common(rows, r);
+            if (!g.All(u => u.Agreed))
+            {
+                unmet.Add("agreement");
+            }
+            results[Decide.TocKey(g.Key)] = Result(unmet, null);
+        }
+        foreach (var e in entries.Where(e => e.IsNew))
+        {
+            var folder = Json.Str(e.Override["folders"]?[0]);
+            var rows = store.Suggestions.Values.Where(s => folder is not null && string.Equals(Json.Str(s["folders"]?[0]), folder, StringComparison.OrdinalIgnoreCase)).ToList();
+            var unmet = Common(rows, r);
+            var pages = rows.GroupBy(s => $"{Json.Str(s["source"])}:{Json.Str(s["project"])}", StringComparer.Ordinal).Select(g => Proposer.Networks(g) ?? 0).ToList();
+            if (pages.Count == 0 || pages.Max() < r.Agreement * pages.Sum() || Wanted.Differs(rows))
+            {
+                unmet.Add("agreement");
+            }
+            results[$"{e.Id}/new"] = Result(unmet, LookAlike(Json.Str(e.Override["name"]), Generator(e.Override["folders"]), catalog, r.LookAlikeEdits) ? "look-alike" : null);
+        }
+        foreach (var entry in (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>().Where(a => Json.Str(a["standing"]) == "provisional"))
+        {
+            var id = Json.Str(entry["id"])!;
+            results[$"{id}/tenure"] = Result(Tenure(entry, store, r, today), null);
+        }
+        return results;
+    }
+
+    static List<string> Generator(JsonNode? folders) => (folders?.AsArray() ?? []).Select(f => Json.Str(f)).OfType<string>().ToList();
+
+    static List<string> Common(List<JsonObject> rows, Ratios r)
+    {
+        var unmet = new List<string>();
+        if (!Floor(rows, r))
+        {
+            unmet.Add("floor");
+        }
+        if (!Spread(rows, r))
+        {
+            unmet.Add("spread");
+        }
+        // Mix needs how players split across providers, which the relay doesn't send: never met yet.
+        unmet.Add("mix");
+        return unmet;
+    }
+
+    static JsonObject Result(List<string> unmet, string? hold)
+    {
+        var result = new JsonObject
+        {
+            ["verdict"] = hold is not null ? "human" : unmet.Count == 0 ? "merge" : "wait",
+            ["unmet"] = new JsonArray(unmet.Select(u => (JsonNode)JsonValue.Create(u)!).ToArray()),
+        };
+        if (hold is not null)
+        {
+            result["hold"] = hold;
+        }
+        return result;
+    }
+
+    public static bool Floor(List<JsonObject> rows, Ratios r) =>
+        Proposer.Networks(rows) is { } players && players >= r.FloorPlayers && Proposer.Counted(rows, "providers") is { } providers && providers >= r.FloorProviders;
+
+    /// <summary>
+    /// New players by day, from the messages' per-day snapshots (a day's growth), added up: met when they came on enough
+    /// different days and no one day holds more than its share. Messages without snapshots say nothing, so with none it's unmet.
+    /// </summary>
+    public static bool Spread(List<JsonObject> rows, Ratios r)
+    {
+        var perDay = new SortedDictionary<string, long>(StringComparer.Ordinal);
+        foreach (var row in rows)
+        {
+            long before = 0;
+            foreach (var (day, value) in (row["days"] as JsonObject ?? []).OrderBy(d => d.Key, StringComparer.Ordinal))
+            {
+                if (Check.Number(value, 1_000_000) is { } now && now > before)
+                {
+                    perDay[day] = perDay.GetValueOrDefault(day) + now - before;
+                    before = now;
+                }
+            }
+        }
+        var total = perDay.Values.Sum();
+        return total > 0 && perDay.Count >= r.SpreadDays && perDay.Values.Max() <= r.MaxDayShare * total;
+    }
+
+    /// <summary>The add-on's usual crowd: the middle of its last confirmed versions'; a change needs a share of it, never under the floor.</summary>
+    public static bool Crowd(Store store, string addon, long players, Ratios r)
+    {
+        var last = (store.Crowd.GetValueOrDefault(addon) ?? []).OrderByDescending(v => Json.Str(v.Value?["date"]), StringComparer.Ordinal)
+            .Take(r.CrowdVersions).Select(v => Check.Number(v.Value?["networks"], 1_000_000) ?? 0).Order().ToList();
+        var usual = last.Count == 0 ? 0 : last[last.Count / 2];
+        return players >= Math.Max(r.FloorPlayers, (long)Math.Ceiling(r.CrowdShare * usual));
+    }
+
+    public static bool Dissent(long all, long own, Ratios r) => all > 0 && all - own > r.DissentShare * all && all - own > r.DissentPlayers;
+
+    /// <summary>Listed long enough, enough of its versions confirmed, and no version with competing files.</summary>
+    public static List<string> Tenure(JsonObject entry, Store store, Ratios r, DateOnly today)
+    {
+        var id = Json.Str(entry["id"])!;
+        var unmet = new List<string>();
+        if (!DateOnly.TryParseExact(Json.Str(entry["added"]), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var added) || added.AddDays(r.TenureDays) > today)
+        {
+            unmet.Add("tenure");
+        }
+        else if ((store.Crowd.GetValueOrDefault(id)?.Count ?? 0) < r.TenureVersions)
+        {
+            unmet.Add("tenure");
+        }
+        if (store.Reports.Values.Where(x => Json.Str(x["addon"]) == id).GroupBy(x => (Json.Str(x["source"]), Json.Str(x["edition"]), Json.Str(x["version"])))
+            .Any(g => g.Select(x => Json.Str(x["sha256"])).Distinct(StringComparer.Ordinal).Count() > 1))
+        {
+            unmet.Add("objection");
+        }
+        return unmet;
+    }
+
+    /// <summary>
+    /// Whether a name or folder equals, contains or is within so many edits of an established entry's name, other names or
+    /// folders (ignoring case). Containing counts only for names of four letters or more, so a short word matches nothing.
+    /// </summary>
+    public static bool LookAlike(string? name, List<string> folders, JsonObject catalog, int edits)
+    {
+        var mine = folders.Prepend(name).OfType<string>().Select(n => n.ToLowerInvariant()).Distinct().ToList();
+        var theirs = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>().Where(a => Json.Str(a["standing"]) != "provisional")
+            .SelectMany(a => Generator(a["folders"]).Concat(Generator(a["otherNames"])).Prepend(Json.Str(a["name"]))).OfType<string>()
+            .Select(n => n.ToLowerInvariant()).Distinct().ToList();
+        return mine.Any(m => theirs.Any(t => m == t || (Math.Min(m.Length, t.Length) >= 4 && (m.Contains(t, StringComparison.Ordinal) || t.Contains(m, StringComparison.Ordinal)))
+            || Edits(m, t) <= edits));
+    }
+
+    public static int Edits(string a, string b)
+    {
+        var row = Enumerable.Range(0, b.Length + 1).ToArray();
+        for (var i = 1; i <= a.Length; i++)
+        {
+            var (diagonal, next) = (row[0], new int[b.Length + 1]);
+            next[0] = i;
+            for (var j = 1; j <= b.Length; j++)
+            {
+                next[j] = Math.Min(Math.Min(next[j - 1], row[j]) + 1, row[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1));
+            }
+            row = next;
+        }
+        return row[b.Length];
     }
 }
 
@@ -4368,6 +4689,97 @@ static class Tests
             && ((Func<bool>)(() => { try { Rules.Read(Obj(RulesJson).With("needsPage", "x")); return false; } catch (InvalidDataException) { return true; } }))());
         Expect("rules: a missing or odd value is an error, never a default", new[] { "checksumShare", "dailyCap", "newVersion", "linkAge" }
             .All(k => { try { Rules.Read(Obj(RulesJson).With(k, "x")); return false; } catch (InvalidDataException) { return true; } }));
+
+        // The rules as ratios, decided in shadow (made-up values).
+        const string RatiosJson = """
+            {"floor":{"players":4,"providers":2},"spread":{"days":3,"maxDayShare":0.5},"mix":{"maxProviderShare":0.6},"agreement":0.9,
+             "crowd":{"share":0.5,"versions":3,"days":7},"dissent":{"share":0.1,"players":1},"tenure":{"days":30,"versions":2},"lookAlike":{"edits":2}}
+            """;
+        var ratios = Rules.Read(Obj(RulesJson).With("ratios", Obj(RatiosJson))).Ratios!;
+        string? RatiosError(Action<JsonObject> change)
+        {
+            var bad = Obj(RatiosJson);
+            change(bad);
+            try { Rules.Read(Obj(RulesJson).With("ratios", bad)); return null; } catch (InvalidDataException e) { return e.Message; }
+        }
+        Expect("ratios: read as written; left out, there are none", rules.Ratios is null && ratios.FloorPlayers == 4 && ratios.SpreadDays == 3
+            && ratios.Agreement == 0.9 && ratios.CrowdVersions == 3 && ratios.DissentPlayers == 1 && ratios.TenureVersions == 2 && ratios.LookAlikeEdits == 2);
+        Expect("ratios: a missing part, a missing value or one out of range is an error naming the field, never the value",
+            RatiosError(r => r.Remove("spread")) is { } noPart && noPart.Contains("ratios.spread", StringComparison.Ordinal)
+            && RatiosError(r => r["floor"]!.AsObject().Remove("players")) is { } noValue && noValue.Contains("ratios.floor.players", StringComparison.Ordinal)
+            && RatiosError(r => r["agreement"] = 0.2) is { } low && low.Contains("ratios.agreement", StringComparison.Ordinal) && !low.Contains("0.2", StringComparison.Ordinal)
+            && RatiosError(r => r["lookAlike"]!["edits"] = 9) is not null && RatiosError(r => r["dissent"]!["share"] = 0.7) is not null
+            && ((Func<bool>)(() => { try { Rules.Read(Obj(RulesJson).With("ratios", 3)); return false; } catch (InvalidDataException) { return true; } }))());
+        Expect("capped: a count the relay capped is marked; false, null or none isn't",
+            Check.Report(Report(80, "1.0", A, 60, "2026-11-22T00:00:00Z").With("networks", 50L).With("networksCapped", true), catalog).Row?["capped"]?.GetValue<bool>() == true
+            && Check.Report(Report(81, "1.0", A, 60, "2026-11-22T00:00:00Z").With("providersCapped", true), catalog).Row?["capped"] is not null
+            && Check.Report(Report(82, "1.0", A, 6, "2026-11-22T00:00:00Z").With("networksCapped", false).With("providersCapped", null), catalog).Row is { } relayUncapped && relayUncapped["capped"] is null
+            && Check.Suggestion(suggestion.With("networksCapped", true), catalog).Row?["capped"] is not null);
+        var daily = Store.From(null);
+        daily.Merge(new JsonObject { ["asOf"] = "2026-11-20T10:00:00.000Z", ["reports"] = new JsonArray(Report(83, "1.3", A, 2, "2026-11-20T00:00:00Z").With("networks", 2L)) }, catalog);
+        daily.Merge(new JsonObject { ["asOf"] = "2026-11-21T10:00:00.000Z", ["reports"] = new JsonArray(Report(83, "1.3", A, 5, "2026-11-21T00:00:00Z").With("networks", 5L)) }, catalog);
+        Expect("merge: each day's count of players is kept, carried over from the row before",
+            daily.Reports.Values.Single()["days"]?.ToJsonString() == """{"2026-11-20":2,"2026-11-21":5}"""
+            && Store.From(daily.ToJson(catalog)).Reports.Values.Single()["days"]?.ToJsonString() == """{"2026-11-20":2,"2026-11-21":5}""");
+        var cappedStore = Store.From(null);
+        cappedStore.Merge(new JsonObject { ["asOf"] = "2026-11-21T10:00:00.000Z", ["reports"] = new JsonArray(Report(89, "1.3", A, 60, "2026-11-21T00:00:00Z").With("networks", 50L).With("networksCapped", true)) }, catalog);
+        Expect("store: a capped count stays marked when written and read back", Store.From(cappedStore.ToJson(catalog)).Reports.Values.Single()["capped"] is not null);
+        JsonObject Daily(string days, long networks = 12, long providers = 3) => Report(84, "1.3", A, networks, "2026-11-22T00:00:00Z")
+            .With("networks", networks).With("providers", providers).With("days", Obj(days));
+        Expect("floor: enough players and enough providers", Shadow.Floor([Daily("{}")], ratios) && !Shadow.Floor([Daily("{}", networks: 3)], ratios)
+            && !Shadow.Floor([Daily("{}", providers: 1)], ratios));
+        Expect("spread: players over enough days, none holding too many; a one-day flood or no snapshots isn't",
+            Shadow.Spread([Daily("""{"2026-11-20":4,"2026-11-21":8,"2026-11-22":12}""")], ratios)
+            && !Shadow.Spread([Daily("""{"2026-11-20":1,"2026-11-21":2,"2026-11-22":12}""")], ratios)
+            && !Shadow.Spread([Daily("""{"2026-11-22":12}""")], ratios) && !Shadow.Spread([Daily("{}")], ratios));
+        var crowdStore = Store.From(null);
+        crowdStore.Crowd["auctionator"] = Obj("""{"1.0":{"networks":100,"date":"2026-10-01"},"1.1":{"networks":80,"date":"2026-10-15"},"1.2":{"networks":120,"date":"2026-11-01"},"0.9":{"networks":2,"date":"2026-09-01"}}""");
+        Expect("crowd: a change needs a share of the add-on's usual crowd, the middle of its last versions'; never under the floor",
+            Shadow.Crowd(crowdStore, "auctionator", 50, ratios) && !Shadow.Crowd(crowdStore, "auctionator", 49, ratios)
+            && Shadow.Crowd(crowdStore, "other", 4, ratios) && !Shadow.Crowd(crowdStore, "other", 3, ratios));
+        Expect("dissent: a competing file with more than a small share and more than one player holds it",
+            Shadow.Dissent(10, 7, ratios) && !Shadow.Dissent(10, 9, ratios) && !Shadow.Dissent(100, 95, ratios) && !Shadow.Dissent(0, 0, ratios));
+        Expect("look-alike: a name or folder equal to, containing or close to an established entry's; others, and provisional entries, aren't",
+            Shadow.LookAlike("Auctionatr", [], catalog, 2) && Shadow.LookAlike("Some Add-on", ["AuctionatorPlus"], catalog, 2)
+            && Shadow.LookAlike("ONLY GIT", [], catalog, 2) && !Shadow.LookAlike("Bagnon", ["Bagnon"], catalog, 2)
+            && !Shadow.LookAlike("Auctionatr", [], Obj("""{"addons":[{"id":"auctionator","name":"Auctionator","standing":"provisional"}]}"""), 2)
+            && Shadow.Edits("kitten", "sitting") == 3);
+        var provisional = Obj("""{"id":"newone","name":"New One","standing":"provisional","added":"2026-11-01"}""");
+        var tenureStore = Store.From(null);
+        tenureStore.Crowd["newone"] = Obj("""{"1.0":{"networks":5,"date":"2026-11-05"},"1.1":{"networks":5,"date":"2026-11-20"}}""");
+        Expect("tenure: listed long enough with enough versions confirmed and no competing files",
+            Shadow.Tenure(provisional, tenureStore, ratios, new DateOnly(2026, 12, 5)).Count == 0
+            && Shadow.Tenure(provisional, tenureStore, ratios, new DateOnly(2026, 11, 20)).SequenceEqual(["tenure"])
+            && Shadow.Tenure(provisional, Store.From(null), ratios, new DateOnly(2026, 12, 5)).SequenceEqual(["tenure"]));
+        tenureStore.Reports["x"] = Report(85, "1.2", A, 3, "2026-11-22T00:00:00Z", addon: "newone");
+        tenureStore.Reports["y"] = Report(86, "1.2", B, 3, "2026-11-22T00:00:00Z", addon: "newone");
+        Expect("tenure: competing files for a version are an objection", Shadow.Tenure(provisional, tenureStore, ratios, new DateOnly(2026, 12, 5)).SequenceEqual(["objection"]));
+        var shadowStore = Store.From(null);
+        shadowStore.Reports["s1"] = Daily("""{"2026-11-20":4,"2026-11-21":8,"2026-11-22":12}""");
+        shadowStore.Reports["s2"] = Report(87, "1.3", B, 3, "2026-11-22T00:00:00Z").With("networks", 3L).With("providers", 2L);
+        var shadowCatalog = Obj(Catalog);
+        shadowCatalog["addons"]!.AsArray().Add(provisional.DeepClone());
+        var shadowed = Shadow.Run(shadowCatalog, shadowStore, [Version(players: 12)], [], [], ratios, new DateOnly(2026, 11, 22));
+        Expect("shadow: each item gets a verdict and what it didn't meet; mix is never met yet, so nothing merges; a competing file holds it",
+            shadowed[Decide.Key(Version())] is JsonObject verdict && Json.Str(verdict["verdict"]) == "human" && Json.Str(verdict["hold"]) == "dissent"
+            && verdict["unmet"]!.AsArray().Select(u => Json.Str(u)).SequenceEqual(["mix", "agreement"])
+            && Json.Str(shadowed["newone/tenure"]?["verdict"]) == "wait");
+        shadowStore.Reports.Remove("s2");
+        Expect("shadow: everything but mix met still waits", Shadow.Run(catalog, shadowStore, [Version(players: 12)], [], [], ratios, new DateOnly(2026, 11, 22))[Decide.Key(Version())] is JsonObject waits
+            && Json.Str(waits["verdict"]) == "wait" && waits["unmet"]!.AsArray().Select(u => Json.Str(u)).SequenceEqual(["mix"]));
+        shadowStore.RecordShadow(new DateOnly(2026, 9, 1), Obj("""{"old/x":{"verdict":"wait"}}"""));
+        shadowStore.RecordShadow(new DateOnly(2026, 11, 22), shadowed);
+        shadowStore.Crowd["auctionator"] = Obj("""{"1.2":{"networks":9,"date":"2026-11-10"}}""");
+        var shadowTrip = Store.From(shadowStore.ToJson(catalog));
+        Expect("store: keeps shadow results only for the last weeks, and reads back its crowd and shadow results",
+            shadowTrip.Shadow.Keys.SequenceEqual(["2026-11-22"]) && shadowTrip.Shadow["2026-11-22"].Count == shadowed.Count
+            && shadowTrip.Crowd["auctionator"]["1.2"]?["networks"]?.GetValue<long>() == 9 && Store.From(null).ToJson()["crowd"] is null && Store.From(null).ToJson()["shadow"] is null);
+        var crowdPrune = Store.From(null);
+        crowdPrune.Reports["c1"] = Report(88, "1.2", A, 30, "2026-11-25T00:00:00Z", first: "2026-11-10T00:00:00Z").With("networks", 30L)
+            .With("days", Obj("""{"2026-11-12":10,"2026-11-16":20,"2026-11-25":30}"""));
+        crowdPrune.Prune(catalog, Obj("""{"addons":{"auctionator":{"curseforge":{"forever":{"version":"1.2","sha256":"SHA"}}}}}""".Replace("SHA", A, StringComparison.Ordinal)), today, 7);
+        Expect("prune: a confirmed version's crowd stays when its reports go, counted over its first days", crowdPrune.Reports.Count == 0
+            && crowdPrune.Crowd["auctionator"]["1.2"]?["networks"]?.GetValue<long>() == 20 && Json.Str(crowdPrune.Crowd["auctionator"]["1.2"]?["date"]) == "2026-11-27");
         Expect("version order: numbers as numbers, words must match", VersionOrder.Compare("1.10", "1.9") == 1 && VersionOrder.Compare("v354", "353") == 1
             && VersionOrder.Compare("11.1.9-forever", "11.2.0-forever") == -1 && VersionOrder.Compare("1.2", "1.2.0") == -1 && VersionOrder.Compare("1.2", "v1.2") == 0
             && VersionOrder.Compare("2.0-beta", "2.0") is null && VersionOrder.Compare("1.0a", "1.0b") is null);

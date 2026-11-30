@@ -86,7 +86,10 @@ version confirmed before with another hash. The next catalog build copies what's
 
 **How a proposal is decided.** A new version is accepted when several players report the same file over at least a day.
 Details and new add-ons need more agreement over a longer time, and a Claude review. Anything unusual goes to the
-maintainer. The exact rules aren't published, and they can change.
+maintainer. The exact rules aren't published, and they can change. Rules that grow with each add-on's usual number of
+players are being tried alongside these, in a trial that decides nothing yet: they look for enough different players
+arriving over time rather than all at once, agreeing on one file, and they hold back a file others dispute or a new add-on
+that looks like one already listed.
 
 Claude (Sonnet) reviews from the checked facts alone, and can only answer merge, wait for more players, or ask the
 maintainer; it runs nothing and changes nothing. Anything unusual also pauses all automatic merging until the maintainer
