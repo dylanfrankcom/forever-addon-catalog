@@ -195,7 +195,7 @@ jobs:
           done
           list reports/dossier/ "$RUNNER_TEMP/dossiers.json"
           list reports/claim/ "$RUNNER_TEMP/claims.json"
-          key='((.body // "") | capture("<!-- (exception|claim): (?<k>[^ ]+) -->") | if .k | test("^(claim|entry|sites|repo):") then .k else "claim:" + .k end)?'
+          key='((.body // "") | capture("<!-- (exception|claim): (?<k>[^ ]+) -->") | if .k | test("^(claim|entry|sites|repo|contested):") then .k else "claim:" + .k end)?'
           jq -r '.[] | select(.state == "OPEN") | .headRefName | select(startswith("reports/dossier/")) | ltrimstr("reports/dossier/")' "$RUNNER_TEMP/dossiers.json" > "$RUNNER_TEMP/exceptions-open.txt"
           jq -r '.[] | select(.state == "OPEN") | .headRefName | select(startswith("reports/claim/")) | split("/")[3]' "$RUNNER_TEMP/claims.json" >> "$RUNNER_TEMP/exceptions-open.txt"
           jq -r --arg cut "$cut" ".[] | select(.state == \"CLOSED\") | select((any(.labels[]; .name == \"not-for-now\") | not) or .closedAt > \$cut) | $key" \
