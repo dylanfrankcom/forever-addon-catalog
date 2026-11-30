@@ -1445,7 +1445,7 @@ static class Generator
             result.Notices.AddRange(HoldContested(entry, result, inputs.Versions));
         }
         result.Addons.Sort((a, b) => string.CompareOrdinal(a["id"]!.GetValue<string>(), b["id"]!.GetValue<string>()));
-        Finding.Apply(result, inputs.Similar, inputs.Rankings, inputs.Catalog["editions"] as JsonObject);
+        Finding.Apply(result, inputs.Similar, inputs.Rankings ?? Ranking.Compute(result.Addons, inputs.Candidates, inputs.Checks), inputs.Catalog["editions"] as JsonObject);
         return result;
     }
 
@@ -2508,6 +2508,118 @@ static class Ids
 /// the download orders (rankings, worked out by the run). Everything is cut to what the format allows: catalog IDs only,
 /// never an entry naming itself, a reason in plain words, and no library trending or picked.
 /// </summary>
+/// <summary>
+/// Popular and Trending, worked out from GitHub's public download counts by arithmetic alone, with the release check's
+/// own downloads (checks.json's "fetched", by day) taken off. Only entries with download counts (one add-on to a repo)
+/// are measured; the rest come after, in the app's order. Published under "all"; players' reports can add an edition's
+/// own orders later.
+/// - Popular: the total, less every download the check recorded making.
+/// - Trending: the gain over the latest reading's week (from discovery's dated readings, downloadHistory), less the
+///   check's downloads in between, per 7 days. An entry trends when that gain is well above the background every
+///   add-on gets (the median over the catalog) in each of the last two weeks, so a jump from nothing is held back a week;
+///   most gained for its size first. Libraries never trend (Finding drops them).
+/// </summary>
+static class Ranking
+{
+    /// <summary>Downloads a week above the background for the latest week, and for the week before it.</summary>
+    public const double MinGain = 15, MinGainBefore = 5;
+    public const int MinDays = 5, MaxTrending = 40;
+
+    public sealed record Measure(string Id, long Popular, double? Gain, double? GainBefore, long Base, string? Day);
+
+    static DateOnly Day(string s) => DateOnly.ParseExact(s, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>The check's downloads by day for a repo, from its checks.json row.</summary>
+    public static Dictionary<DateOnly, long> Fetched(JsonObject? check)
+    {
+        var days = new Dictionary<DateOnly, long>();
+        foreach (var (d, n) in check?["fetched"] as JsonObject ?? [])
+        {
+            if (DateOnly.TryParseExact(d, "yyyy-MM-dd", out var day) && n is JsonValue v && v.TryGetValue<long>(out var count) && count > 0)
+            {
+                days[day] = count;
+            }
+        }
+        return days;
+    }
+
+    /// <summary>
+    /// The gain per 7 days up to reading <paramref name="end"/>, from the latest reading at least MinDays before it, less
+    /// the check's downloads after that reading up to this one; with the index of the reading it started from.
+    /// </summary>
+    public static (double Rate, int From)? Gain(List<(DateOnly Day, long Total)> readings, int end, Dictionary<DateOnly, long> fetched)
+    {
+        for (var j = end - 1; j >= 0; j--)
+        {
+            var days = readings[end].Day.DayNumber - readings[j].Day.DayNumber;
+            if (days >= MinDays)
+            {
+                var ours = fetched.Where(f => f.Key > readings[j].Day && f.Key <= readings[end].Day).Sum(f => f.Value);
+                return (Math.Max(0, readings[end].Total - readings[j].Total - ours) * 7.0 / days, j);
+            }
+        }
+        return null;
+    }
+
+    public static Measure? MeasureOf(JsonObject entry, JsonObject? row, JsonObject? check)
+    {
+        if (entry["downloads"]?["total"] is not JsonValue t || !t.TryGetValue<long>(out var total))
+        {
+            return null;
+        }
+        var fetched = Fetched(check);
+        var readings = (row?["downloadHistory"] as JsonArray ?? []).OfType<JsonObject>()
+            .Where(h => Generator.Str(h["day"]) is not null && h["total"] is JsonValue)
+            .Select(h => (Day: Day(Generator.Str(h["day"])!), Total: h["total"]!.GetValue<long>())).OrderBy(h => h.Day).ToList();
+        // An entry with warning signs (a brand-new owner account, a single release) is measured for Popular but never
+        // trends: that's where scripted downloads would come from.
+        var warned = (entry["trust"]?["warnings"] as JsonArray ?? []).Any(w => Generator.Str(w) is "new-owner" or "single-release");
+        var latest = readings.Count > 0 && !warned ? Gain(readings, readings.Count - 1, fetched) : null;
+        var before = latest is { } l ? Gain(readings, l.From, fetched) : null;
+        return new(Generator.Str(entry["id"])!, Math.Max(0, total - fetched.Values.Sum()), latest?.Rate, before?.Rate,
+            latest is { } from ? readings[from.From].Total : total, readings.Count > 0 ? readings[^1].Day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) : null);
+    }
+
+    /// <summary>The orders from the measures; null when nothing could be measured.</summary>
+    public static JsonObject? Orders(List<Measure> measures, string fallbackDay)
+    {
+        if (measures.Count == 0)
+        {
+            return null;
+        }
+        var gains = measures.Where(m => m.Gain is not null).Select(m => m.Gain!.Value).Order().ToList();
+        var background = gains.Count == 0 ? 0 : gains[gains.Count / 2];
+        var popular = measures.OrderByDescending(m => m.Popular).ThenBy(m => m.Id, StringComparer.Ordinal).Select(m => (JsonNode)m.Id).ToArray();
+        var trending = measures
+            .Where(m => m.Gain - background >= MinGain && m.GainBefore - background >= MinGainBefore)
+            .OrderByDescending(m => (m.Gain!.Value - background) / Math.Sqrt(m.Base + 100)).ThenBy(m => m.Id, StringComparer.Ordinal)
+            .Take(MaxTrending).Select(m => (JsonNode)m.Id).ToArray();
+        var asOf = measures.Select(m => m.Day).OfType<string>().DefaultIfEmpty(fallbackDay).Max(StringComparer.Ordinal)!;
+        return new JsonObject
+        {
+            ["all"] = new JsonObject { ["asOf"] = asOf, ["popular"] = new JsonArray(popular), ["trending"] = new JsonArray(trending), ["newPick"] = new JsonArray() },
+        };
+    }
+
+    public static JsonObject? Compute(List<JsonObject> addons, Dictionary<string, JsonObject> candidates, List<JsonObject> checks)
+    {
+        var checkByRepo = checks.Where(c => Generator.Str(c["repo"]) is not null && c["tagPrefix"] is null)
+            .GroupBy(c => Generator.Str(c["repo"])!, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+        var rowByRepo = new Dictionary<string, JsonObject>(candidates, StringComparer.OrdinalIgnoreCase);
+        var measures = new List<Measure>();
+        foreach (var entry in addons)
+        {
+            var repo = (entry["sources"] as JsonArray ?? []).OfType<JsonObject>().Where(s => Generator.Str(s["type"]) == "github" && s["tagPrefix"] is null)
+                .Select(s => Generator.Str(s["repo"])).FirstOrDefault(r => r is not null);
+            if (repo is not null && MeasureOf(entry, rowByRepo.GetValueOrDefault(repo), checkByRepo.GetValueOrDefault(repo)) is { } m)
+            {
+                measures.Add(m);
+            }
+        }
+        return Orders(measures, DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+    }
+}
+
 static class Finding
 {
     public const int MaxSimilar = 4, MaxReason = 80, MaxPick = 8;
@@ -3665,6 +3777,32 @@ static class SelfTest
         };
         var findRankings = Finding.Rankings(Obj("""{"all":{"asOf":"2026-12-01","popular":["b","a","zz","a"],"trending":["b","a"],"newPick":["a","c","b"]},"forever":{"asOf":"2026-12-01","popular":["b","c","a"],"trending":[],"newPick":[]},"retail":{"asOf":"2026-12-01","popular":["a"],"trending":[],"newPick":[]},"classic":{"asOf":"someday","popular":[],"trending":[],"newPick":[]}}"""),
             findAddons, Obj("""{"forever":{},"classic":{}}"""));
+        // Popular and Trending from dated readings, with the check's own downloads taken off.
+        JsonObject Reads(params (string Day, long Total)[] r) => new() { ["downloadHistory"] = new JsonArray(r.Select(x => (JsonNode)new JsonObject { ["day"] = x.Day, ["total"] = x.Total }).ToArray()) };
+        JsonObject Dl(string id, long total) => new() { ["id"] = id, ["downloads"] = new JsonObject { ["total"] = total } };
+        var steady = Ranking.MeasureOf(Dl("steady", 600), Reads(("2026-11-02", 100), ("2026-11-09", 250), ("2026-11-16", 600)), null)!;
+        var jump = Ranking.MeasureOf(Dl("jump", 3000), Reads(("2026-11-09", 0), ("2026-11-16", 3000)), null)!;
+        var flatThenJump = Ranking.MeasureOf(Dl("flatjump", 3005), Reads(("2026-11-02", 0), ("2026-11-09", 5), ("2026-11-16", 3005)), null)!;
+        var ours = Ranking.MeasureOf(Dl("ours", 1200), Reads(("2026-11-02", 0), ("2026-11-09", 400), ("2026-11-16", 1200)),
+            Obj("""{"fetched":{"2026-11-01":5,"2026-11-05":400,"2026-11-12":800}}"""))!;
+        var quiet = Enumerable.Range(0, 5).Select(i => Ranking.MeasureOf(Dl($"q{i}", 50), Reads(("2026-11-02", 40), ("2026-11-09", 45), ("2026-11-16", 50)), null)!).ToList();
+        var noCounts = Ranking.MeasureOf(Obj("""{"id":"none"}"""), Reads(("2026-11-09", 0), ("2026-11-16", 10)), null);
+        Check("ranking: the gain per 7 days less the check's downloads in between, from readings at least 5 days apart",
+            steady.Gain == 350 && steady.GainBefore == 150 && ours.Gain == 0 && ours.GainBefore == 0 && ours.Popular == 0 && noCounts is null
+            && Ranking.MeasureOf(Dl("close", 10), Reads(("2026-11-14", 0), ("2026-11-16", 10)), null)!.Gain is null);
+        var orders = Ranking.Orders([steady, jump, flatThenJump, ours, .. quiet], "2026-11-30")!["all"]!;
+        Check("ranking: steady growth trends; a jump from nothing, or after a flat week, waits; the check's own downloads never trend",
+            List(orders["trending"]).SequenceEqual(["steady"]));
+        Check("ranking: popular by total less the check's downloads, on the latest reading's day",
+            List(orders["popular"]).Take(3).SequenceEqual(["flatjump", "jump", "steady"]) && List(orders["popular"]).Last() == "ours" && Str(orders["asOf"]) == "2026-11-16"
+            && Ranking.Orders([], "2026-11-30") is null);
+        var libRank = Finding.Rankings(Ranking.Orders([steady with { Id = "lib" }, .. quiet], "2026-11-30"),
+            [Obj("""{"id":"lib","tags":["addon-dev"]}"""), .. quiet.Select(q => Obj($$"""{"id":"{{q.Id}}"}"""))], null)!["all"]!;
+        var warnedEntry = Dl("warned", 600);
+        warnedEntry["trust"] = new JsonObject { ["warnings"] = new JsonArray("new-owner") };
+        Check("ranking: an entry with warning signs is popular but never trends",
+            Ranking.MeasureOf(warnedEntry, Reads(("2026-11-02", 100), ("2026-11-09", 250), ("2026-11-16", 600)), null) is { Gain: null, Popular: 600 });
+        Check("ranking: a library is popular but never trends", List(libRank["trending"]).Count == 0 && List(libRank["popular"]).Contains("lib"));
         Check("finding: rankings keep listed IDs once, an edition's only its entries, no library trending or picked, known keys and days only",
             findRankings!.ToJsonString() == """{"all":{"asOf":"2026-12-01","popular":["b","a"],"trending":["a"],"newPick":["a","c"]},"forever":{"asOf":"2026-12-01","popular":["c","a"],"trending":[],"newPick":[]}}"""
             && Finding.Rankings(null, findAddons, null) is null);
