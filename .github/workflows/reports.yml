@@ -169,13 +169,21 @@ jobs:
       # for now" for four weeks. One left alone for four weeks, or whose dossier no longer qualifies, closes as "not for
       # now". Every one that qualifies gets its pull request; the only brake is the rules' daily cap on new ones (none
       # while automatic merging is paused), and the run's summary says when it holds some. A failure here holds up nothing else.
+      #
+      # Automatic listing has its own switch, the AUTO_LIST variable, which only the maintainer sets: unset or "off", it
+      # does nothing; "shadow" records what it would list and why (the run's state, the weekly summary) and lists nothing;
+      # "on" lists, only while AUTO_MERGE is on too and nothing is paused, else it stays in shadow. Its listings count
+      # against the same daily limit on new pull requests, and the next step opens and merges them (reports/list).
       - name: Exceptions for the maintainer
+        id: exceptions
         if: steps.propose.outcome == 'success'
         continue-on-error: true
         env:
           STORE_KEY: ${{ secrets.STORE_KEY }}
           GH_TOKEN: ${{ github.token }}
           OWNER: ${{ github.repository_owner }}
+          AUTO_LIST: ${{ vars.AUTO_LIST }}
+          AUTO_MERGE: ${{ vars.AUTO_MERGE }}
         run: |
           list() {
             gh pr list --state all --author "app/github-actions" --search "head:$1" --limit 300 \
@@ -216,7 +224,15 @@ jobs:
           opened=$(jq -s --arg d "$(date -u +%Y-%m-%d)" '[.[][] | select(.createdAt | startswith($d))] | length' "$RUNNER_TEMP/dossiers.json" "$RUNNER_TEMP/claims.json")
           paused=(); if [ -n "$(gh issue list --label auto-merge-paused --state open --json number --jq '.[0].number // empty')" ]; then paused=(--paused); fi
           links=(); if [ -s "$RUNNER_TEMP/links.json" ]; then links=(--links "$RUNNER_TEMP/links.json"); fi
+          mode=off; listed=0
+          if [ "$AUTO_LIST" = shadow ] || [ "$AUTO_LIST" = on ]; then mode=shadow; fi
+          if [ "$AUTO_LIST" = on ] && [ "$AUTO_MERGE" = on ]; then mode=on; fi
+          if [ "$mode" = on ]; then
+            listed=$(gh pr list --state merged --author "app/github-actions" --limit 300 --search "head:reports/list merged:>=$(date -u +%Y-%m-%d)" --json body \
+              --jq '[.[].body | capture("<!-- auto-listed: (?<n>[0-9]+) -->")? | .n | tonumber] | add // 0')
+          fi
           dotnet run scripts/reports.cs -- exceptions --store data/relay.json --rules "$RUNNER_TEMP/rules.json" "${links[@]}" "${paused[@]}" --opened-today "$opened" \
+            --auto-list "$mode" --listed-today "$listed" \
             --closed "$RUNNER_TEMP/exceptions-closed.txt" --open "$RUNNER_TEMP/exceptions-open.txt" --out "$RUNNER_TEMP/exceptions" | tee -a "$GITHUB_STEP_SUMMARY"
           # An open one whose dossier no longer qualifies closes as "not for now" at once (only when the links were read,
           # so a failed links step can't close a repo's).
@@ -266,6 +282,52 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/pulls/$number/requested_reviewers" -f "reviewers[]=$OWNER" >/dev/null 2>&1 || true
             git switch -q -f -C main origin/main
           done
+      # Automatic listing, when it's on (above): one pull request adding the listable add-ons' listed/ files, provisional,
+      # checked by the list guard (only new listed/ files, each exactly what the rules make for an add-on that meets every
+      # one now, within today's allowance, recomputed from main and the store), each with an undo key, and merged.
+      - name: List from players automatically
+        if: steps.exceptions.outcome == 'success'
+        continue-on-error: true
+        env:
+          STORE_KEY: ${{ secrets.STORE_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          AUTO_LIST: ${{ vars.AUTO_LIST }}
+          AUTO_MERGE: ${{ vars.AUTO_MERGE }}
+        run: |
+          [ -f "$RUNNER_TEMP/exceptions/list/body.md" ] || exit 0
+          # The switches and the pause, read again here.
+          if [ "$AUTO_LIST" != on ] || [ "$AUTO_MERGE" != on ]; then exit 0; fi
+          if [ -n "$(gh issue list --label auto-merge-paused --state open --json number --jq '.[0].number // empty')" ]; then exit 0; fi
+          today=$(date -u +%Y-%m-%d)
+          opened=$(gh pr list --state all --author "app/github-actions" --search "head:reports/dossier/ created:>=$today" --limit 300 --json number --jq length)
+          claimed=$(gh pr list --state all --author "app/github-actions" --search "head:reports/claim/ created:>=$today" --limit 300 --json number --jq length)
+          listed=$(gh pr list --state merged --author "app/github-actions" --limit 300 --search "head:reports/list merged:>=$today" --json body \
+            --jq '[.[].body | capture("<!-- auto-listed: (?<n>[0-9]+) -->")? | .n | tonumber] | add // 0')
+          trap 'git switch -q -f -C main origin/main; git clean -fdq -- listed' EXIT
+          git fetch --no-tags -q origin main
+          git switch -q -f -C reports/list origin/main
+          cp -R "$RUNNER_TEMP/exceptions/list/files/." .
+          for f in $(git status --porcelain --untracked-files=all -- listed | awk '{print $2}'); do dotnet run scripts/validate.cs -- "$f"; done
+          git add listed
+          git commit -q -m "List add-ons players suggested, decided automatically"
+          git diff --name-only origin/main HEAD > "$RUNNER_TEMP/list-changed.txt"
+          mkdir -p "$RUNNER_TEMP/list-base"
+          while read -r f; do
+            mkdir -p "$RUNNER_TEMP/list-base/$(dirname "$f")"
+            git show "origin/main:$f" > "$RUNNER_TEMP/list-base/$f" 2>/dev/null || rm -f "$RUNNER_TEMP/list-base/$f"
+          done < "$RUNNER_TEMP/list-changed.txt"
+          dotnet run scripts/reports.cs -- list-guard --store data/relay.json --rules "$RUNNER_TEMP/rules.json" --changed "$RUNNER_TEMP/list-changed.txt" \
+            --base "$RUNNER_TEMP/list-base" --opened-today "$((opened + claimed))" --listed-today "$listed" \
+            --open "$RUNNER_TEMP/exceptions-open.txt" --closed "$RUNNER_TEMP/exceptions-closed.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          {
+            cat "$RUNNER_TEMP/exceptions/list/body.md"
+            echo
+            # Each listing with its undo key (an HMAC under STORE_KEY), the entry it adds: nothing the diff doesn't show.
+            dotnet run scripts/reports.cs -- undo-marks --changed "$RUNNER_TEMP/list-changed.txt" --base "$RUNNER_TEMP/list-base"
+          } > "$RUNNER_TEMP/list-pr.md"
+          git push -f origin reports/list
+          gh pr create --base main --head reports/list --title "List add-ons players suggested (decided automatically)" --body-file "$RUNNER_TEMP/list-pr.md"
+          gh pr merge reports/list --squash --delete-branch
       # The rules' verdicts are in facts.json. Claude reviews what they leave open, only when the facts changed since its
       # last review (kept in review.json on checker), so an unchanged proposal isn't asked about every 10 minutes.
       - name: Decide
@@ -512,6 +574,8 @@ jobs:
             '{auto: $auto, pause: $pause[0], prs: $prs[0], mergedToday: ($counts[0].mergedToday + $extra), mergedRecent: $counts[0].mergedRecent,
               outsideToday: ($counts[0].outsideToday + $extraout), outsideRecent: $counts[0].outsideRecent, exceptionsHeld: $exc, exceptionsBelow: $below, runUrl: $run}' > "$RUNNER_TEMP/github.json"
           held=(); if [ -f data/held.json ]; then held=(--held data/held.json); fi
+          # What automatic listing would do (written only while it's in shadow or on), kept with the trial's results.
+          autolist=(); if [ -f "$RUNNER_TEMP/exceptions/autolist.json" ]; then autolist=(--autolist "$RUNNER_TEMP/exceptions/autolist.json"); fi
           dotnet run scripts/reports.cs -- state --store data/relay.json --rules "$RUNNER_TEMP/rules.json" --decision "$RUNNER_TEMP/decision.json" \
-            --github "$RUNNER_TEMP/github.json" "${held[@]}" --out data/state.json | tee -a "$GITHUB_STEP_SUMMARY"
+            --github "$RUNNER_TEMP/github.json" "${held[@]}" "${autolist[@]}" --out data/state.json | tee -a "$GITHUB_STEP_SUMMARY"
           (cd data && git add state.json relay.json && { git diff --cached --quiet || { git commit -q -m "State $(date -u +%Y-%m-%dT%H:%MZ)" && bash ../.github/push-checker.sh; }; })
