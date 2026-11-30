@@ -3291,7 +3291,51 @@ static class NewEntries
         {
             flag = "the .toc's Author looks like a web or email address: check it before it's shown as a name";
         }
+        // A name that claims to speak for the game, this catalog or a site add-ons come from: a person checks it first.
+        if (ReservedWord(name) is { } reserved)
+        {
+            var claim = $"the author's name contains \"{reserved}\", which a name alone can't prove: check who it is before it's listed";
+            flag = flag is null ? claim : $"{flag}; {claim}";
+        }
         return name.Length is > 0 and <= NameMax && Slug(name).Length > 0 ? (name, flag) : (null, null);
+    }
+
+    /// <summary>
+    /// Words a name alone can't claim: the game's publisher and studio, words that claim a role, this app's and catalog's
+    /// names, and the sites add-ons are published on. Each is matched as whole words, ignoring case and punctuation
+    /// (and with the words run together, as in a name written in one word).
+    /// </summary>
+    static readonly string[] Reserved =
+    [
+        "blizzard", "activision", "microsoft", "official", "team", "staff", "admin",
+        "forever add on manager", "forever addon manager", "forever add on catalog", "forever addon catalog",
+        "curseforge", "curse forge", "wago", "wowinterface", "wow interface",
+    ];
+
+    /// <summary>The first reserved word a name contains, or null.</summary>
+    public static string? ReservedWord(string name)
+    {
+        // Words split at punctuation and spaces, and again also where a small letter meets a capital ("BlizzardTeam").
+        static List<string> Words(string text) => Regex.Split(text.ToLowerInvariant(), @"[^\p{L}\p{Nd}]+").Where(w => w.Length > 0).ToList();
+        var splits = new[] { Words(name), Words(Regex.Replace(name, @"(?<=\p{Ll})(?=\p{Lu})", " ")) };
+        foreach (var reserved in Reserved)
+        {
+            var parts = reserved.Split(' ');
+            var squashed = string.Concat(parts);
+            foreach (var words in splits)
+            {
+                for (var i = 0; i < words.Count; i++)
+                {
+                    // A word, or several as words or run together over some of the name's words ("Forever AddonManager").
+                    if (words.Skip(i).Take(parts.Length).SequenceEqual(parts)
+                        || (parts.Length > 1 && Enumerable.Range(1, words.Count - i).Any(n => string.Concat(words.Skip(i).Take(n)) == squashed)))
+                    {
+                        return reserved;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     /// <summary>
@@ -7322,6 +7366,14 @@ static class Tests
                 is ("some-one", not null, { } shownFlag) && shownFlag.Contains("also called \"someone\"", StringComparison.Ordinal));
         Expect("author: a web or email address as the name is flagged", NewEntries.AuthorName("www.example.com").Flag is { } webFlag && webFlag.Contains("address", StringComparison.Ordinal)
             && NewEntries.AuthorName("me@example.org").Flag is not null && NewEntries.AuthorName("Plain Name").Flag is null);
+        Expect("author: a name with a reserved word is flagged, as whole words, ignoring case and punctuation",
+            new[] { "Blizzard", "BLIZZARD Entertainment", "Official Addons", "the-team", "Team", "Staff", "x_admin_x", "BlizzardTeam", "Activision Blizzard",
+                "Forever Add-on Manager", "ForeverAddonManager", "WoWInterface", "Forever AddonManager", "forever.addon.catalog", "Curse Forge", "CurseForge Mods", "Wago", "WoW Interface", "wowinterface", "Microsoft" }
+                .All(n => NewEntries.AuthorName(n).Flag is { } f && f.Contains("can't prove", StringComparison.Ordinal))
+            && new[] { "Steamwheedle", "Teammate", "Wagon Wheel", "Administrator Bob", "Kemayo", "Forever Young", "Offi Cial", "Staffan", "Blizzardly" }
+                .All(n => NewEntries.AuthorName(n).Flag is null)
+            && NewEntries.ReservedWord("Team Rocket") == "team" && NewEntries.ReservedWord("Curse-Forge") == "curse forge"
+            && NewEntries.AuthorName("www.wago.io").Flag is { } webAndWord && webAndWord.Contains("address", StringComparison.Ordinal) && webAndWord.Contains("\"wago\"", StringComparison.Ordinal));
         var withAuthors = NewEntries.WithAuthors(curatedAuthors, one);
         Expect("author: the new record is added to _authors.json, the rest kept, sorted", withAuthors["authors"]!.AsObject().Select(a => a.Key).SequenceEqual(["kemayo", "mikebvs"])
             && Json.Str(withAuthors["authors"]!["kemayo"]!["name"]) == "Kemayo" && curatedAuthors["authors"]!.AsObject().Count == 1);
