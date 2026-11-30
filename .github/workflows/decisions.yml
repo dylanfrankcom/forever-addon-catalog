@@ -4,7 +4,14 @@ name: decisions
 # pull request merged automatically in the last 7 days (each one's text has its decisions and reasons; reverting it
 # undoes them), whether automatic merging is paused, the confirmation pull request waiting for the maintainer, and the
 # add-ons players have with no page that wanted.json asks helpers to find (the top ones, past the bar), and the pages
-# players' problem reports marked reported (listed/).
+# players' problem reports marked reported (listed/). Each automatic change is listed with its undo key (reports.cs
+# undo-list, which needs STORE_KEY to check the keys): the repository owner's comment "/undo <key>" on this issue undoes
+# that one change (the undo workflow, while the UNDO variable is on). The issue has the digest label, which the undo
+# workflow looks for.
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
 
 on:
   schedule:
@@ -25,8 +32,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
       - name: Open the summary issue
         env:
+          STORE_KEY: ${{ secrets.STORE_KEY }}
+          UNDO: ${{ vars.UNDO }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           OWNER: ${{ github.repository_owner }}
@@ -38,6 +50,16 @@ jobs:
             echo "### Merged automatically"
             gh pr list --state merged --search "head:reports/auto merged:>=$since" --limit 200 --json number,title,mergedAt \
               --jq 'if length == 0 then "Nothing." else .[] | "- #\(.number) \(.mergedAt[:10])" end'
+            echo
+            echo "### Each automatic change, with its key"
+            if [ "$UNDO" = "on" ]; then
+              echo "To undo one change, comment \`/undo <key>\` here (the repository owner only, one key per comment)."
+            else
+              echo "Undo is off: a change is undone by reverting its pull request."
+            fi
+            echo
+            gh pr list --state all --limit 1000 --search "head:reports/" --json number,state,headRefName,mergedAt,url,body > "$RUNNER_TEMP/prs.json"
+            dotnet run scripts/reports.cs -- undo-list --prs "$RUNNER_TEMP/prs.json" --since "$since" || echo "Can't be listed this week (the run's log has why)."
             echo
             echo "### Waiting for the maintainer"
             gh pr list --state open --head reports/confirm --json number,labels \
@@ -69,4 +91,5 @@ jobs:
               echo "Not paused."
             fi
           } > "$RUNNER_TEMP/summary.md"
-          gh issue create --title "Automatic decisions, week to $(date -u +%Y-%m-%d)" --body-file "$RUNNER_TEMP/summary.md"
+          gh label create digest --color 0E8A16 --description "The weekly summary of automatic decisions" --force
+          gh issue create --title "Automatic decisions, week to $(date -u +%Y-%m-%d)" --label digest --body-file "$RUNNER_TEMP/summary.md"
