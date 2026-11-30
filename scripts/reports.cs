@@ -449,7 +449,9 @@ try
             // --only or --skip), changing nothing.
             if (rules.Ratios is { } ratios && onlyPath is null && skipPath is null)
             {
-                store.RecordShadow(today, Shadow.Run(catalog, store, proposals, updates, entries, ratios, today));
+                var shadowed = Shadow.Run(catalog, store, proposals, updates, entries, ratios, today);
+                store.RecordShadow(today, shadowed);
+                Console.WriteLine($"Shadow: {shadowed.Count} items recorded");
             }
             // Counts an earlier run kept in confirmed.json go, only in the maintainer's pull request (never --only).
             var counts = onlyPath is null ? Proposer.DropCounts(confirmed) : 0;
@@ -730,6 +732,7 @@ static partial class Check
             ["firstSeen"] = Stamp(first.Value), ["lastSeen"] = Stamp(last.Value),
         };
         Capped(r, row);
+        Largest(r, row);
         // Each distinct .toc players sent with this file, with the count, networks and providers of those who sent exactly
         // it. A .toc without its own counts (from an older relay) counts for nobody, so it's left out.
         if (Variants(r["tocs"], row, v => Toc(v["toc"]) is { } toc ? new JsonObject { ["toc"] = toc } : null) is { Count: > 0 } tocs)
@@ -757,6 +760,31 @@ static partial class Check
     }
 
     /// <summary>
+    /// How many of a message's counted networks came through its most common provider, a network whose provider isn't
+    /// known counted with it (largestProvider): kept on the row only when it fits the networks it's part of (a whole number
+    /// from 0 up to the networks, or above them only when the networks reached the cap). Absent, null or anything else is
+    /// left out, and a row without it never meets the mix.
+    /// </summary>
+    static void Largest(JsonObject message, JsonObject row)
+    {
+        if (LargestProvider(message, row["networks"]) is { } n)
+        {
+            row["largestProvider"] = n;
+        }
+    }
+
+    public static long? LargestProvider(JsonObject message, JsonNode? networks)
+    {
+        static bool True(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) && b;
+        if (message["largestProvider"] is not JsonValue v || !v.TryGetValue<long>(out var n) || n < 0 || n > 1_000_000
+            || networks is not JsonValue nv || !nv.TryGetValue<long>(out var counted))
+        {
+            return null;
+        }
+        return n <= counted || True(message["networksCapped"]) ? n : null;
+    }
+
+    /// <summary>
     /// The sets of details a message carries, each with the count, networks, providers and dates of those who sent exactly
     /// it, largest first. One that fails its checks, or claims more than its message (more reports, networks or providers,
     /// or networks the message didn't count), is left out.
@@ -778,6 +806,10 @@ static partial class Check
             d["count"] = count;
             d["networks"] = networks.Networks;
             d["providers"] = providers.Networks;
+            if (LargestProvider(v, d["networks"]) is { } largest)
+            {
+                d["largestProvider"] = largest;
+            }
             d["firstSeen"] = Stamp(first.Value);
             d["lastSeen"] = Stamp(last.Value);
             kept.Add(d);
@@ -937,6 +969,7 @@ static partial class Check
             ["count"] = count, ["networks"] = networks.Networks, ["providers"] = providers.Networks, ["firstSeen"] = Stamp(first.Value), ["lastSeen"] = Stamp(last.Value),
         };
         Capped(s, row);
+        Largest(s, row);
         if (target is not null)
         {
             row["target"] = target;
@@ -2532,8 +2565,8 @@ sealed record Ratios(long FloorPlayers, long FloorProviders, int SpreadDays, dou
 /// didn't meet and why it's held:
 /// - floor: enough different players and providers, the only absolute number;
 /// - spread: they came over several days, no one day holding too many of them (from the per-day snapshots the store keeps);
-/// - mix: no one provider holds too many of them. The relay doesn't say how players split across providers, so this is
-///   never met yet;
+/// - mix: no one provider holds too many of them (each message's networks through its most common provider, added up,
+///   against its networks added up: never less than the real share). Unmet whenever a row doesn't say, or none were counted;
 /// - agreement: nearly all of a version's players sent one file (for a new add-on: named one page, with no files differing);
 /// - crowd: a change to a listed add-on needs a share of its usual crowd (the middle of its last confirmed versions'),
 ///   never under the floor;
@@ -2607,10 +2640,20 @@ static class Shadow
         {
             unmet.Add("spread");
         }
-        // Mix needs how players split across providers, which the relay doesn't send: never met yet.
-        unmet.Add("mix");
+        if (!Mix(rows, r))
+        {
+            unmet.Add("mix");
+        }
         return unmet;
     }
+
+    /// <summary>
+    /// Met only when every row says how many of its networks came through its most common provider, some networks were
+    /// counted, and those add up to no more than the allowed share of them. Anything missing is unmet (fail-closed).
+    /// </summary>
+    public static bool Mix(List<JsonObject> rows, Ratios r) =>
+        Proposer.Networks(rows) is { } networks && networks > 0 && Proposer.Counted(rows, "largestProvider") is { } largest
+        && largest <= r.MaxProviderShare * networks;
 
     static JsonObject Result(List<string> unmet, string? hold)
     {
@@ -5182,13 +5225,37 @@ static class Tests
         var shadowCatalog = Obj(Catalog);
         shadowCatalog["addons"]!.AsArray().Add(provisional.DeepClone());
         var shadowed = Shadow.Run(shadowCatalog, shadowStore, [Version(players: 12)], [], [], ratios, new DateOnly(2026, 11, 22));
-        Expect("shadow: each item gets a verdict and what it didn't meet; mix is never met yet, so nothing merges; a competing file holds it",
+        Expect("shadow: each item gets a verdict and what it didn't meet; rows that don't say their largest provider miss the mix; a competing file holds it",
             shadowed[Decide.Key(Version())] is JsonObject verdict && Json.Str(verdict["verdict"]) == "human" && Json.Str(verdict["hold"]) == "dissent"
             && verdict["unmet"]!.AsArray().Select(u => Json.Str(u)).SequenceEqual(["mix", "agreement"])
             && Json.Str(shadowed["newone/tenure"]?["verdict"]) == "wait");
         shadowStore.Reports.Remove("s2");
         Expect("shadow: everything but mix met still waits", Shadow.Run(catalog, shadowStore, [Version(players: 12)], [], [], ratios, new DateOnly(2026, 11, 22))[Decide.Key(Version())] is JsonObject waits
             && Json.Str(waits["verdict"]) == "wait" && waits["unmet"]!.AsArray().Select(u => Json.Str(u)).SequenceEqual(["mix"]));
+        var mixStore = Store.From(null);
+        mixStore.Reports["s1"] = shadowStore.Reports["s1"].With("largestProvider", 7L);
+        Expect("shadow: with the mix met too, it merges", Shadow.Run(catalog, mixStore, [Version(players: 12)], [], [], ratios, new DateOnly(2026, 11, 22))[Decide.Key(Version())] is JsonObject merges
+            && Json.Str(merges["verdict"]) == "merge" && merges["unmet"]!.AsArray().Count == 0);
+        JsonObject MixRow(long networks, JsonNode? largest) => Obj("{}").With("networks", networks).With("largestProvider", largest);
+        Expect("mix: met only at or under the share, with every row saying and some networks counted",
+            Shadow.Mix([MixRow(10, 6L)], ratios) && Shadow.Mix([MixRow(10, 0L)], ratios) && !Shadow.Mix([MixRow(10, 7L)], ratios)
+            && !Shadow.Mix([MixRow(10, null)], ratios) && !Shadow.Mix([Obj("{}").With("networks", 10L)], ratios)
+            && !Shadow.Mix([MixRow(0, 0L)], ratios) && !Shadow.Mix([], ratios) && !Shadow.Mix([MixRow(10, 2L), MixRow(10, null)], ratios)
+            && Shadow.Mix([MixRow(10, 6L), MixRow(10, 6L)], ratios) && !Shadow.Mix([MixRow(50, 60L)], ratios));
+        var lpReport = Report(90, "1.0", A, 60, "2026-11-22T00:00:00Z").With("networks", 10L);
+        Expect("largest provider: kept when it fits its networks, above them only when capped; absent, null, negative or too big is left out",
+            Check.Report(lpReport.With("largestProvider", 4L), catalog).Row?["largestProvider"]?.GetValue<long>() == 4
+            && Check.Report(lpReport.With("largestProvider", 10L), catalog).Row?["largestProvider"]?.GetValue<long>() == 10
+            && Check.Report(lpReport.With("largestProvider", 11L), catalog).Row is { } over && over["largestProvider"] is null
+            && Check.Report(lpReport, catalog).Row is { } lpNone && lpNone["largestProvider"] is null
+            && Check.Report(lpReport.With("largestProvider", null), catalog).Row is { } nulled && nulled["largestProvider"] is null
+            && Check.Report(lpReport.With("largestProvider", -1L), catalog).Row is { } negative && negative["largestProvider"] is null
+            && Check.Report(lpReport.With("largestProvider", "4"), catalog).Row is { } lpText && lpText["largestProvider"] is null
+            && Check.Report(lpReport.With("networks", 50L).With("networksCapped", true).With("largestProvider", 60L), catalog).Row?["largestProvider"]?.GetValue<long>() == 60
+            && Check.Report(lpReport.With("networks", null).With("largestProvider", 0L), catalog).Row is { } uncounted && uncounted["largestProvider"] is null
+            && Check.Report(lpReport.With("networks", 0L).With("largestProvider", 0L), catalog).Row?["largestProvider"]?.GetValue<long>() == 0
+            && Check.Suggestion(suggestion.With("networks", 3L).With("largestProvider", 2L), catalog).Row?["largestProvider"]?.GetValue<long>() == 2
+            && Check.Suggestion(suggestion.With("networks", 3L).With("largestProvider", 5L), catalog).Row is { } sOver && sOver["largestProvider"] is null);
         shadowStore.RecordShadow(new DateOnly(2026, 9, 1), Obj("""{"old/x":{"verdict":"wait"}}"""));
         shadowStore.RecordShadow(new DateOnly(2026, 11, 22), shadowed);
         shadowStore.Crowd["auctionator"] = Obj("""{"1.2":{"networks":9,"date":"2026-11-10"}}""");
