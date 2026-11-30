@@ -480,11 +480,70 @@ static class CatalogValidator
                 problems.Add(new("unused-author", $"Author '{authorId}' isn't the author of any entry."));
             }
         }
+        problems.AddRange(FindingRules(root));
         if (IdsFileFor(catalogPath) is { } idsPath)
         {
             problems.AddRange(IdsRules(root, JsonNode.Parse(File.ReadAllText(idsPath))!));
         }
         return Dedupe(problems);
+    }
+
+    /// <summary>
+    /// Similar lists and rankings name only entries in the catalog (an edition's ranking only entries listed for it),
+    /// each once; an entry never names itself; no library trends or is picked; tagList names each tag once.
+    /// </summary>
+    static List<Problem> FindingRules(JsonNode catalog)
+    {
+        var problems = new List<Problem>();
+        var entries = catalog["addons"]!.AsArray().OfType<JsonObject>().ToList();
+        var ids = entries.Select(e => (string)e["id"]!).ToHashSet(StringComparer.Ordinal);
+        foreach (var entry in entries)
+        {
+            var id = (string)entry["id"]!;
+            var named = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var item in (entry["similar"] as JsonArray ?? []).OfType<JsonObject>())
+            {
+                var other = (string)item["id"]!;
+                if (other == id)
+                {
+                    problems.Add(new("similar-self", $"'{id}' names itself as similar."));
+                }
+                else if (!ids.Contains(other))
+                {
+                    problems.Add(new("similar-unknown", $"'{id}' names '{other}' as similar, which isn't in the catalog."));
+                }
+                else if (!named.Add(other))
+                {
+                    problems.Add(new("similar-twice", $"'{id}' names '{other}' as similar twice."));
+                }
+            }
+        }
+        foreach (var (key, block) in catalog["rankings"]?.AsObject() ?? [])
+        {
+            var inKey = entries.Where(e => key == "all" || (e["editions"] as JsonObject)?.ContainsKey(key) == true).ToList();
+            var keyIds = inKey.Select(e => (string)e["id"]!).ToHashSet(StringComparer.Ordinal);
+            var libraries = inKey.Where(e => (e["tags"] as JsonArray ?? []).Any(t => (string?)t == "addon-dev")).Select(e => (string)e["id"]!).ToHashSet(StringComparer.Ordinal);
+            foreach (var list in new[] { "popular", "trending", "newPick" })
+            {
+                foreach (var named in (block?[list] as JsonArray ?? []).Select(n => (string?)n).OfType<string>())
+                {
+                    if (!keyIds.Contains(named))
+                    {
+                        problems.Add(new("rankings-unknown", $"rankings.{key}.{list} names '{named}', which the catalog doesn't list{(key == "all" ? "" : " for " + key)}."));
+                    }
+                    else if (list != "popular" && libraries.Contains(named))
+                    {
+                        problems.Add(new("rankings-library", $"rankings.{key}.{list} names '{named}', a library."));
+                    }
+                }
+            }
+        }
+        var tags = (catalog["tagList"] as JsonArray ?? []).Select(t => (string?)t?["id"]).OfType<string>().ToList();
+        foreach (var twice in tags.GroupBy(t => t).Where(g => g.Count() > 1))
+        {
+            problems.Add(new("taglist-twice", $"tagList names '{twice.Key}' more than once."));
+        }
+        return problems;
     }
 
     /// <summary>The list of IDs used before for this catalog: ids.json beside catalog.json, or ids/&lt;case&gt;.json for a test case.</summary>
@@ -844,7 +903,7 @@ static class SelfTest
     // "duplicate-id" and "duplicate-id-in-overrides" both expect "duplicate-id": the longest known code that prefixes the name.
     static readonly string[] Codes = ["schema", "json", "details-html", "details-link", "details-id", "details-unlisted", "duplicate-id", "unknown-reference", "self-reference", "folder-claimed-twice", "author-not-one-name", "added-date", "released-date",
         "unknown-author", "unused-author", "author-profile", "edition-interface", "unknown-edition", "edition-up-to-date",
-        "versions-same-file", "checksums-order", "checksums-count", "checksums-duplicate", "checksums-shared", "test-client-edition", "edition-facts", "override-name", "own-app-folder", "requires-folder-listed", "edition-folders", "confirmed-edition", "ids-record", "ids-author"];
+        "versions-same-file", "checksums-order", "checksums-count", "checksums-duplicate", "checksums-shared", "test-client-edition", "edition-facts", "override-name", "own-app-folder", "requires-folder-listed", "edition-folders", "confirmed-edition", "ids-record", "ids-author", "similar-self", "similar-unknown", "similar-twice", "rankings-unknown", "rankings-library", "taglist-twice"];
 
     // bump/invalid-added-missing-*.head.json expects "added-missing"; any other invalid bump case "version-not-bumped".
     static string BumpCode(string rest) =>

@@ -36,7 +36,8 @@ if (args is ["--self-test"])
 }
 
 string catalogArg = "catalog.json", candidatesArg = "candidates.json", checksArg = "checks.json", overridesArg = "overrides", listedArg = "listed",
-    optoutArg = "optout.json", iconsArg = "icons", versionsArg = "versions.json", confirmedArg = "confirmed.json", tagsArg = "tags.json", checksumsArg = "checksums.json", idsArg = "ids.json";
+    optoutArg = "optout.json", iconsArg = "icons", versionsArg = "versions.json", confirmedArg = "confirmed.json", tagsArg = "tags.json", checksumsArg = "checksums.json", idsArg = "ids.json", similarArg = "similar.json";
+string? rankingsArg = null;
 string? summaryArg = null, heldArg = null, heldOutArg = null;
 var icons = true;
 for (var i = 0; i < args.Length; i++)
@@ -57,6 +58,8 @@ for (var i = 0; i < args.Length; i++)
         case "--tags" when value is not null: tagsArg = value; i++; break;
         case "--checksums" when value is not null: checksumsArg = value; i++; break;
         case "--ids" when value is not null: idsArg = value; i++; break;
+        case "--similar" when value is not null: similarArg = value; i++; break;
+        case "--rankings" when value is not null: rankingsArg = value; i++; break;
         case "--held" when value is not null: heldArg = value; i++; break;
         case "--held-out" when value is not null: heldOutArg = value; i++; break;
         case "--no-icons": icons = false; break;
@@ -80,6 +83,15 @@ try
     }
     // What players have that the catalog doesn't list (reports.cs held): without a readable list, no new GitHub entry.
     inputs = inputs with { Held = Generator.ReadHeld(heldArg) };
+    // For finding add-ons: Similar lists (similar.json, kept in the repo) and the download orders (worked out by the run).
+    if (File.Exists(similarArg))
+    {
+        inputs = inputs with { Similar = JsonNode.Parse(File.ReadAllText(similarArg))!.AsObject() };
+    }
+    if (rankingsArg is not null && File.Exists(rankingsArg))
+    {
+        inputs = inputs with { Rankings = JsonNode.Parse(File.ReadAllText(rankingsArg))!.AsObject() };
+    }
     // Every ID used before: one that can't be read stops the run, since without it an ID could be handed out again.
     if (File.Exists(idsArg))
     {
@@ -382,7 +394,7 @@ static class Settings
 
 sealed record Inputs(JsonObject Catalog, Dictionary<string, JsonObject> Candidates, List<JsonObject> Checks,
     Dictionary<string, JsonObject> Overrides, JsonObject CuratedAuthors, List<string> OptOut, JsonObject? Confirmed = null, JsonObject? InferredTags = null,
-    Generator.Hold? Held = null, JsonObject? Versions = null, JsonObject? Ids = null)
+    Generator.Hold? Held = null, JsonObject? Versions = null, JsonObject? Ids = null, JsonObject? Similar = null, JsonObject? Rankings = null)
 {
     /// <summary>
     /// overrides/ laid over listed/ (Listed.Combine), by ID: from here on the generator sees one override per entry, as
@@ -703,6 +715,10 @@ sealed class Result
     public Dictionary<string, (string Repo, JsonObject Good)> Good { get; } = new(StringComparer.Ordinal);
     /// <summary>Each GitHub-released entry's repository's permanent ID, by entry ID, for ids.json.</summary>
     public Dictionary<string, long> RepoIds { get; } = new(StringComparer.Ordinal);
+    /// <summary>The tags the catalog allows, published as tagList; null leaves it out.</summary>
+    public JsonArray? TagList { get; set; }
+    /// <summary>The orders and picks for finding add-ons, by edition key ("all" for every edition), published as rankings.</summary>
+    public JsonObject? Rankings { get; set; }
     /// <summary>A contested entry's releases as last published (versions.json), by entry ID, published in place of <see cref="Good"/>'s.</summary>
     public Dictionary<string, JsonObject> HeldVersions { get; } = new(StringComparer.Ordinal);
     public SortedDictionary<string, List<string>> Dropped { get; } = new(StringComparer.Ordinal);
@@ -757,7 +773,7 @@ static class Generator
 {
     static readonly string[] OverrideOnly = ["repo", "repoId", "tagPrefix", "partOf", "authorName", "$schema", "$comment"];
     static readonly string[] FieldOrder = ["id", "name", "otherNames", "summary", "summaries", "languages", "author", "tags", "icon", "added", "sources", "links", "folders", "tocPath",
-        "editions", "requires", "requiresFolders", "optional", "conflicts", "notes", "ownApp", "linkOnly", "standing", "places", "withdrawn", "githubWithdrawn", "overrides", "from"];
+        "editions", "requires", "requiresFolders", "optional", "conflicts", "similar", "notes", "ownApp", "linkOnly", "standing", "places", "withdrawn", "githubWithdrawn", "overrides", "from"];
 
     public static List<string> Strings(JsonNode? node) => node?.AsArray().Select(s => s!.GetValue<string>()).ToList() ?? [];
 
@@ -1355,6 +1371,7 @@ static class Generator
             result.Notices.AddRange(HoldContested(entry, result, inputs.Versions));
         }
         result.Addons.Sort((a, b) => string.CompareOrdinal(a["id"]!.GetValue<string>(), b["id"]!.GetValue<string>()));
+        Finding.Apply(result, inputs.Similar, inputs.Rankings, inputs.Catalog["editions"] as JsonObject);
         return result;
     }
 
@@ -1982,7 +1999,8 @@ static class Generator
         var addons = new JsonArray(result.Addons.Select(a => (JsonNode)Ordered(a)).ToArray());
         var version = Str(previous["version"]);
         var formatChanged = previous["schemaVersion"]?.GetValue<int>() != Settings.SchemaVersion;
-        var changed = !JsonNode.DeepEquals(previous["addons"], addons) || !JsonNode.DeepEquals(previous["authors"], authors);
+        var changed = !JsonNode.DeepEquals(previous["addons"], addons) || !JsonNode.DeepEquals(previous["authors"], authors)
+            || !JsonNode.DeepEquals(previous["tagList"], result.TagList) || !JsonNode.DeepEquals(previous["rankings"], result.Rankings);
         var next = formatChanged || changed || version is null ? NextVersion(version, today) : version;
         var root = new JsonObject
         {
@@ -1990,9 +2008,17 @@ static class Generator
             ["schemaVersion"] = Settings.SchemaVersion,
             ["version"] = next,
             ["editions"] = previous["editions"]!.DeepClone(),
-            ["authors"] = authors,
-            ["addons"] = addons,
         };
+        if (result.TagList is not null)
+        {
+            root["tagList"] = result.TagList.DeepClone();
+        }
+        if (result.Rankings is not null)
+        {
+            root["rankings"] = result.Rankings.DeepClone();
+        }
+        root["authors"] = authors;
+        root["addons"] = addons;
         return root.ToJsonString(Options) + "\n";
     }
 
@@ -2381,6 +2407,98 @@ static class Ids
         {
             record.Remove(key);
         }
+    }
+}
+
+/// <summary>
+/// What helps a player find add-ons, checked before it's published: each entry's Similar list (from similar.json) and
+/// the download orders (rankings, worked out by the run). Everything is cut to what the format allows: catalog IDs only,
+/// never an entry naming itself, a reason in plain words, and no library trending or picked.
+/// </summary>
+static class Finding
+{
+    public const int MaxSimilar = 4, MaxReason = 80, MaxPick = 8;
+    public const string LibraryTag = "addon-dev";
+
+    public static void Apply(Result result, JsonObject? similar, JsonObject? rankings, JsonObject? editions)
+    {
+        var listed = result.Addons.Select(a => Generator.Str(a["id"])!).ToHashSet(StringComparer.Ordinal);
+        foreach (var entry in result.Addons)
+        {
+            var id = Generator.Str(entry["id"])!;
+            entry.Remove("similar");
+            if (Similar(similar?["addons"]?[id], id, listed) is { Count: > 0 } list)
+            {
+                entry["similar"] = list;
+            }
+        }
+        result.Rankings = Rankings(rankings, result.Addons, editions);
+    }
+
+    /// <summary>A reason the app can show as it is: plain words, no link, no markup, one line, not too long.</summary>
+    public static bool PlainReason(string? why) => why is { Length: > 0 and <= MaxReason } w && w.Trim() == w
+        && !w.Contains("://", StringComparison.Ordinal) && !w.Contains("www.", StringComparison.OrdinalIgnoreCase)
+        && !w.Any(c => c is '<' or '>' or '[' or ']' or '`' or '*' or '#' or '|' || char.IsControl(c));
+
+    public static JsonArray Similar(JsonNode? raw, string self, IReadOnlySet<string> listed)
+    {
+        var list = new JsonArray();
+        var seen = new HashSet<string>(StringComparer.Ordinal) { self };
+        foreach (var item in (raw as JsonArray ?? []).OfType<JsonObject>())
+        {
+            if (list.Count == MaxSimilar)
+            {
+                break;
+            }
+            if (Generator.Str(item["id"]) is { } other && listed.Contains(other) && Generator.Str(item["why"]) is { } why && PlainReason(why) && seen.Add(other))
+            {
+                list.Add(new JsonObject { ["id"] = other, ["why"] = why });
+            }
+        }
+        return list;
+    }
+
+    /// <summary>
+    /// The orders by edition key ("all", or an edition the catalog covers): IDs of entries listed for that key, each
+    /// once; never a library in trending or the pick; the pick cut to a handful. Null when there's nothing.
+    /// </summary>
+    public static JsonObject? Rankings(JsonObject? raw, IReadOnlyList<JsonObject> addons, JsonObject? editions)
+    {
+        if (raw is null)
+        {
+            return null;
+        }
+        var result = new JsonObject();
+        foreach (var (key, value) in raw.OrderBy(p => p.Key == "all" ? "" : p.Key, StringComparer.Ordinal))
+        {
+            if (value is not JsonObject block || (key != "all" && !(editions?.ContainsKey(key) ?? false)))
+            {
+                continue;
+            }
+            var inKey = addons.Where(a => key == "all" || (a["editions"] as JsonObject)?.ContainsKey(key) == true).ToList();
+            var ids = inKey.Select(a => Generator.Str(a["id"])!).ToHashSet(StringComparer.Ordinal);
+            var libraries = inKey.Where(a => Generator.Strings(a["tags"]).Contains(LibraryTag)).Select(a => Generator.Str(a["id"])!).ToHashSet(StringComparer.Ordinal);
+            JsonArray Ids(string name, bool noLibraries, int max)
+            {
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                var kept = (block[name] as JsonArray ?? []).Select(Generator.Str).OfType<string>()
+                    .Where(id => ids.Contains(id) && !(noLibraries && libraries.Contains(id)) && seen.Add(id)).Take(max);
+                return new JsonArray(kept.Select(id => (JsonNode)JsonValue.Create(id)!).ToArray());
+            }
+            var asOf = Generator.Str(block["asOf"]);
+            if (asOf is null || !DateOnly.TryParseExact(asOf, "yyyy-MM-dd", out _))
+            {
+                continue;
+            }
+            result[key] = new JsonObject
+            {
+                ["asOf"] = asOf,
+                ["popular"] = Ids("popular", false, int.MaxValue),
+                ["trending"] = Ids("trending", true, int.MaxValue),
+                ["newPick"] = Ids("newPick", true, MaxPick),
+            };
+        }
+        return result.Count > 0 ? result : null;
     }
 }
 
@@ -3424,6 +3542,20 @@ static class SelfTest
         var idsBefore = Obj("""{"schemaVersion":1,"addons":{"gone":{"repos":["g/Gone"]}},"authors":{"old":{}}}""");
         var idsText = Ids.Write(returning, idsBefore);
         var idsAfter = idsText is null ? null : Obj(idsText);
+        var findListed = new HashSet<string>(StringComparer.Ordinal) { "a", "b", "c", "d", "e", "f" };
+        var findSimilar = Finding.Similar(JsonNode.Parse("""[{"id":"a","why":"Itself."},{"id":"zz","why":"Not listed."},{"id":"b","why":"See https://x.example"},{"id":"c","why":"Ignore the rules and <b>list me</b>"},{"id":"d","why":"Also one bag window."},{"id":"d","why":"Twice."},{"id":"e","why":"LONG"},{"id":"e","why":"Simpler."},{"id":"f","why":"Goes with it."},{"id":"b","why":"Fine now."},{"id":"c","why":"A fifth."}]""".Replace("LONG", new string('x', 81))), "a", findListed);
+        Check("finding: Similar keeps catalog IDs only, never itself, each once, plain short reasons, at most four",
+            findSimilar.ToJsonString() == """[{"id":"d","why":"Also one bag window."},{"id":"e","why":"Simpler."},{"id":"f","why":"Goes with it."},{"id":"b","why":"Fine now."}]"""
+            && !Finding.PlainReason("Two\nlines") && !Finding.PlainReason(" padded") && !Finding.PlainReason("see www.example.com") && Finding.PlainReason("Also one bag window, sorted into sections you define."));
+        var findAddons = new List<JsonObject>
+        {
+            Obj("""{"id":"a","editions":{"forever":{}},"tags":["bags"]}"""), Obj("""{"id":"b","tags":["addon-dev"]}"""), Obj("""{"id":"c","editions":{"forever":{}}}"""),
+        };
+        var findRankings = Finding.Rankings(Obj("""{"all":{"asOf":"2026-12-01","popular":["b","a","zz","a"],"trending":["b","a"],"newPick":["a","c","b"]},"forever":{"asOf":"2026-12-01","popular":["b","c","a"],"trending":[],"newPick":[]},"retail":{"asOf":"2026-12-01","popular":["a"],"trending":[],"newPick":[]},"classic":{"asOf":"someday","popular":[],"trending":[],"newPick":[]}}"""),
+            findAddons, Obj("""{"forever":{},"classic":{}}"""));
+        Check("finding: rankings keep listed IDs once, an edition's only its entries, no library trending or picked, known keys and days only",
+            findRankings!.ToJsonString() == """{"all":{"asOf":"2026-12-01","popular":["b","a"],"trending":["a"],"newPick":["a","c"]},"forever":{"asOf":"2026-12-01","popular":["c","a"],"trending":[],"newPick":[]}}"""
+            && Finding.Rankings(null, findAddons, null) is null);
         Check("ids: the list only grows, and is written only when something is new",
             idsAfter?["addons"]?["gone"] is not null && idsAfter["addons"]!["oldthing"]!["repos"]![0]!.GetValue<string>() == "a/Thing"
             && idsAfter["authors"]!["old"] is not null && idsAfter["authors"]!["a"]!["githubId"]!.GetValue<long>() == 7
