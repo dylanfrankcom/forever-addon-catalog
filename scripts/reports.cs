@@ -377,6 +377,20 @@ try
             {
                 changed[l.Id] = Links.Apply(changed.GetValueOrDefault(l.Id) ?? overrides[l.Id], l, today);
             }
+            // The places' states, from where players got their files, only in the maintainer's pull request (never --only).
+            var placeChanges = new List<string>();
+            if (onlyPath is null)
+            {
+                foreach (var (id, entry) in overrides.Where(o => o.Value["places"] is JsonArray && rawOverrides.GetValueOrDefault(o.Key)?["places"] is null))
+                {
+                    var current = changed.GetValueOrDefault(id) ?? entry;
+                    if (PlaceHealth.Update(id, current, confirmed, store) is { } updated)
+                    {
+                        changed[id] = updated.Entry;
+                        placeChanges.AddRange(updated.Changes);
+                    }
+                }
+            }
             foreach (var (id, updated) in changed)
             {
                 Listed.Write(listedDir, id, updated, rawOverrides.GetValueOrDefault(id));
@@ -411,7 +425,7 @@ try
             Proposer.Apply(confirmed, proposals, today);
             File.WriteAllText(confirmedPath, Json.Write(confirmed));
             StoreFile.Save(storePath, store.ToJson(catalog));
-            File.WriteAllText(bodyPath, Proposer.Body(proposals, store, updates, notes, verdicts, rules, links, unlisted) + NewEntries.Body(entries, entryNotes)
+            File.WriteAllText(bodyPath, Proposer.Body(proposals, store, updates, notes, verdicts, rules, links, unlisted) + NewEntries.Body(entries, entryNotes) + PlaceHealth.Body(placeChanges)
                 + (counts > 0 ? "\nMerging this also removes the report counts earlier runs kept in `confirmed.json`, which are no longer published.\n" : ""));
             File.WriteAllText(factsPath, Json.Write(Proposer.Facts(proposals, updates, notes, verdicts, links, unlisted)));
             Console.WriteLine($"{proposals.Count} versions to confirm; {updates.Count} updates to {changed.Count} hand-listed entries; {links.Count} GitHub links; {store.Suggestions.Count} suggestions waiting; dropped {pruned} old or settled messages.");
@@ -985,6 +999,14 @@ sealed class Store
     /// <summary>What the ratio rules would have decided (Shadow), by day, for the weekly summary. Never published.</summary>
     public SortedDictionary<string, JsonObject> Shadow { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>
+    /// Each listed add-on's places: for each site, the versions players got from it (by their reports) and the day each was
+    /// first seen. Kept after the reports go, for the places' states (PlaceHealth).
+    /// </summary>
+    public SortedDictionary<string, JsonObject> Seen { get; } = new(StringComparer.Ordinal);
+
+    public const int SeenVersionsKept = 10;
+
     public const int CrowdVersionsKept = 20;
     public const int ShadowDaysKept = 56;
 
@@ -998,6 +1020,10 @@ sealed class Store
         foreach (var (day, results) in node?["shadow"]?.AsObject() ?? [])
         {
             store.Shadow[day] = results!.AsObject().DeepClone().AsObject();
+        }
+        foreach (var (addon, sites) in node?["seen"]?.AsObject() ?? [])
+        {
+            store.Seen[addon] = sites!.AsObject().DeepClone().AsObject();
         }
         foreach (var (_, dossier) in node?["dossiers"]?.AsObject() ?? [])
         {
@@ -1037,7 +1063,26 @@ sealed class Store
         {
             json["shadow"] = new JsonObject(Shadow.Select(s => KeyValuePair.Create(s.Key, (JsonNode?)s.Value.DeepClone())));
         }
+        if (Seen.Count > 0)
+        {
+            json["seen"] = new JsonObject(Seen.Select(s => KeyValuePair.Create(s.Key, (JsonNode?)s.Value.DeepClone())));
+        }
         return json;
+    }
+
+    /// <summary>Keeps that players got a version from a site, with the first day it was seen, the latest SeenVersionsKept per site.</summary>
+    public void RecordSeen(string addon, string site, string version, string day)
+    {
+        var sites = Seen.TryGetValue(addon, out var have) ? have : Seen[addon] = new JsonObject();
+        var versions = sites[site] as JsonObject ?? (JsonObject)(sites[site] = new JsonObject());
+        if (Json.Str(versions[version]) is not { } was || string.CompareOrdinal(day, was) < 0)
+        {
+            versions[version] = day;
+        }
+        foreach (var old in versions.OrderByDescending(v => Json.Str(v.Value), StringComparer.Ordinal).Skip(SeenVersionsKept).Select(v => v.Key).ToList())
+        {
+            versions.Remove(old);
+        }
     }
 
     /// <summary>Keeps today's shadow results (the latest for each item), and only the last ShadowDaysKept days.</summary>
@@ -1167,6 +1212,11 @@ sealed class Store
             }
             if (Check.Time(r["lastSeen"]) < cutoff || !entries.TryGetValue(addon, out var entry) || !Check.SiteSources(entry).ContainsKey(source) || settled)
             {
+                // Where players got it stays when its reports go, for the places' states.
+                if (entries.ContainsKey(addon) && Json.Str(r["version"]) is { } seenVersion && Json.Str(r["firstSeen"]) is { Length: >= 10 } seenOn)
+                {
+                    RecordSeen(addon, source, seenVersion, seenOn[..10]);
+                }
                 Reports.Remove(key);
             }
         }
@@ -2640,6 +2690,130 @@ sealed record Volume(double Factor, int Days, int Floor);
 /// Which of two version strings is newer, compared part by part (numbers as numbers, words must match): 1 when the first
 /// is newer, -1 when it's older, 0 when they're the same, null when it can't be told (different words, an extra word).
 /// </summary>
+/// <summary>
+/// The state of each place an entry links to, from where players actually got their files (the source of each version
+/// report, and the versions confirmed from each site):
+/// - behind: another place has a newer confirmed version for an edition, and no file at least that new was seen from it;
+/// - quiet: no file was ever seen from it, or none of the last two versions another place had;
+/// - current otherwise, so a file seen from it again makes it current again.
+/// A place marked reported (players' problem reports) is left as it is. Places are kept in order, current first; none is
+/// ever removed.
+/// </summary>
+static class PlaceHealth
+{
+    static readonly string[] StateOrder = ["current", "behind", "quiet", "reported"];
+
+    public sealed record Updated(JsonObject Entry, List<string> Changes);
+
+    /// <summary>The entry with its places' states worked out again, or null when nothing changes.</summary>
+    public static Updated? Update(string id, JsonObject entry, JsonObject confirmed, Store store)
+    {
+        var places = (entry["places"]?.AsArray() ?? []).OfType<JsonObject>().ToList();
+        if (places.Count == 0)
+        {
+            return null;
+        }
+        var seen = Seen(id, confirmed, store);
+        var changes = new List<string>();
+        var next = places.Select(place =>
+        {
+            var site = Json.Str(place["site"]) ?? "";
+            var was = Json.Str(place["state"]);
+            var now = was == "reported" ? was : State(id, site, seen, confirmed);
+            if (now != was)
+            {
+                changes.Add($"`{id}`: its {SiteName(site)} page is now {now} (was {was ?? "unset"}).");
+            }
+            var copy = place.DeepClone().AsObject();
+            copy["state"] = now;
+            return copy;
+        }).OrderBy(p => Array.IndexOf(StateOrder, Json.Str(p["state"])) is var i && i >= 0 ? i : StateOrder.Length).ToList();
+        var array = new JsonArray(next.Select(p => (JsonNode)p).ToArray());
+        if (JsonNode.DeepEquals(array, entry["places"]))
+        {
+            return null;
+        }
+        var updated = entry.DeepClone().AsObject();
+        updated["places"] = array;
+        return new(updated, changes);
+    }
+
+    /// <summary>For each site, the versions players got from it and the first day each was seen (history, reports, confirmed).</summary>
+    static Dictionary<string, Dictionary<string, string>> Seen(string id, JsonObject confirmed, Store store)
+    {
+        var seen = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
+        void Add(string? site, string? version, string? day)
+        {
+            if (site is null || version is null || day is not { Length: >= 10 })
+            {
+                return;
+            }
+            var versions = seen.TryGetValue(site, out var have) ? have : seen[site] = new(StringComparer.Ordinal);
+            if (!versions.TryGetValue(version, out var was) || string.CompareOrdinal(day[..10], was) < 0)
+            {
+                versions[version] = day[..10];
+            }
+        }
+        foreach (var (site, versions) in store.Seen.GetValueOrDefault(id) ?? [])
+        {
+            foreach (var (version, day) in versions as JsonObject ?? [])
+            {
+                Add(site, version, Json.Str(day));
+            }
+        }
+        foreach (var r in store.Reports.Values.Where(r => Json.Str(r["addon"]) == id))
+        {
+            Add(Json.Str(r["source"]), Json.Str(r["version"]), Json.Str(r["firstSeen"]));
+        }
+        foreach (var (site, editions) in confirmed["addons"]?[id]?.AsObject() ?? [])
+        {
+            foreach (var (_, done) in editions as JsonObject ?? [])
+            {
+                Add(site, Json.Str(done?["version"]), Json.Str(done?["date"]));
+            }
+        }
+        return seen;
+    }
+
+    static string State(string id, string site, Dictionary<string, Dictionary<string, string>> seen, JsonObject confirmed)
+    {
+        var mine = seen.GetValueOrDefault(site);
+        if (mine is null || mine.Count == 0)
+        {
+            return "quiet";
+        }
+        // The last two versions the other places had (newest first by the day they were first seen there).
+        var others = seen.Where(s => s.Key != site).SelectMany(s => s.Value).GroupBy(v => v.Key, StringComparer.Ordinal)
+            .Select(g => (Version: g.Key, Day: g.Select(v => v.Value).Min(StringComparer.Ordinal)!))
+            .OrderByDescending(v => v.Day, StringComparer.Ordinal).Take(2).ToList();
+        if (others.Count == 2 && others.All(o => !mine.ContainsKey(o.Version) && !mine.Keys.Any(m => VersionOrder.Compare(m, o.Version) > 0)))
+        {
+            return "quiet";
+        }
+        var editions = confirmed["addons"]?[id]?.AsObject() ?? [];
+        foreach (var (edition, done) in editions[site] as JsonObject ?? [])
+        {
+            var have = Json.Str(done?["version"]);
+            foreach (var (otherSite, otherEditions) in editions.Where(e => e.Key != site))
+            {
+                if (Json.Str(otherEditions?[edition]?["version"]) is { } newer && have is not null && VersionOrder.Compare(newer, have) > 0
+                    && !mine.Keys.Any(m => VersionOrder.Compare(m, newer) >= 0))
+                {
+                    return "behind";
+                }
+            }
+        }
+        return "current";
+    }
+
+    static string SiteName(string site) => site switch { "curseforge" => "CurseForge", "wago" => "Wago", "github" => "GitHub", _ => site };
+
+    /// <summary>The section of the maintainer's pull request naming the places whose state changed.</summary>
+    public static string Body(List<string> changes) => changes.Count == 0 ? ""
+        : "\n### Places\n\nWhere players got their files changed how these pages are shown (current first; nothing is removed):\n\n"
+            + string.Concat(changes.Select(c => $"- {c}\n"));
+}
+
 static class VersionOrder
 {
     static List<string> Parts(string version)
@@ -4780,6 +4954,51 @@ static class Tests
         crowdPrune.Prune(catalog, Obj("""{"addons":{"auctionator":{"curseforge":{"forever":{"version":"1.2","sha256":"SHA"}}}}}""".Replace("SHA", A, StringComparison.Ordinal)), today, 7);
         Expect("prune: a confirmed version's crowd stays when its reports go, counted over its first days", crowdPrune.Reports.Count == 0
             && crowdPrune.Crowd["auctionator"]["1.2"]?["networks"]?.GetValue<long>() == 20 && Json.Str(crowdPrune.Crowd["auctionator"]["1.2"]?["date"]) == "2026-11-27");
+        Expect("prune: where players got a version stays when its reports go", crowdPrune.Seen["auctionator"]["curseforge"]?["1.2"]?.ToString() == "2026-11-10"
+            && Store.From(crowdPrune.ToJson(catalog)).Seen["auctionator"]["curseforge"]?["1.2"]?.ToString() == "2026-11-10" && Store.From(null).ToJson()["seen"] is null);
+
+        // The places' states, from where players got their files.
+        var placed = Obj("""{"id":"auctionator","name":"Auctionator","places":[{"site":"curseforge","state":"current","evidence":"declared"},{"site":"wago","state":"current","evidence":"named"}]}""");
+        string? States(JsonObject entry, JsonObject placeConfirmed, Store placeStore) => PlaceHealth.Update("auctionator", entry, placeConfirmed, placeStore) is { } u
+            ? string.Join(",", u.Entry["places"]!.AsArray().Select(p => $"{Json.Str(p!["site"])}:{Json.Str(p["state"])}")) : null;
+        JsonObject Done(string site, string version, string date = "2026-11-20") => new()
+        {
+            ["addons"] = new JsonObject { ["auctionator"] = new JsonObject { [site] = new JsonObject { ["forever"] = new JsonObject { ["version"] = version, ["date"] = date } } } },
+        };
+        var noneConfirmed = Obj("""{"addons":{}}""");
+        var fromCurse = Store.From(null);
+        fromCurse.Reports["p1"] = Report(90, "1.2", A, 3, "2026-11-22T00:00:00Z");
+        Expect("places: a place no file was ever seen from is quiet, listed after the current ones", States(placed, noneConfirmed, fromCurse) == "curseforge:current,wago:quiet"
+            && States(placed.With("places", JsonNode.Parse("""[{"site":"wago","state":"current","evidence":"named"},{"site":"curseforge","state":"current","evidence":"declared"}]""")), noneConfirmed, fromCurse) == "curseforge:current,wago:quiet");
+        var placeSites = Done("curseforge", "1.2");
+        placeSites["addons"]!["auctionator"]!["wago"] = Obj("""{"forever":{"version":"1.3","date":"2026-11-25"}}""");
+        Expect("places: a place whose confirmed version is older than another place's is behind", States(placed, placeSites, fromCurse) == "wago:current,curseforge:behind");
+        var behindPlaced = PlaceHealth.Update("auctionator", placed, placeSites, fromCurse)!.Entry;
+        Expect("places: nothing changed is no update", PlaceHealth.Update("auctionator", behindPlaced, placeSites, fromCurse) is null);
+        var caughtUp = Store.From(null);
+        caughtUp.Reports["p2"] = Report(91, "1.3", B, 3, "2026-11-26T00:00:00Z", first: "2026-11-26T00:00:00Z");
+        Expect("places: a file at least as new seen from it again makes it current again", States(behindPlaced, placeSites, caughtUp) == "wago:current,curseforge:current");
+        var lagging = Store.From(null);
+        lagging.RecordSeen("auctionator", "wago", "1.0", "2026-10-01");
+        lagging.RecordSeen("auctionator", "curseforge", "1.0", "2026-10-01");
+        lagging.RecordSeen("auctionator", "curseforge", "1.1", "2026-10-20");
+        lagging.RecordSeen("auctionator", "curseforge", "1.2", "2026-11-10");
+        Expect("places: a place with none of the last two versions another place had is quiet; one of them is enough",
+            States(placed, noneConfirmed, lagging) == "curseforge:current,wago:quiet"
+            && ((Func<bool>)(() => { lagging.RecordSeen("auctionator", "wago", "1.1", "2026-10-22"); return States(placed, noneConfirmed, lagging) is null; }))());
+        Expect("places: a place players reported a problem with is left as it is, last",
+            States(placed.With("places", JsonNode.Parse("""[{"site":"curseforge","state":"reported","evidence":"declared"},{"site":"wago","state":"current","evidence":"named"}]""")), noneConfirmed, fromCurse)
+                == "wago:quiet,curseforge:reported");
+        Expect("places: the change is named in the maintainer's pull request", PlaceHealth.Update("auctionator", placed, placeSites, fromCurse)!.Changes is [var change]
+            && change.Contains("CurseForge page is now behind", StringComparison.Ordinal) && PlaceHealth.Body([change]).Contains("### Places", StringComparison.Ordinal) && PlaceHealth.Body([]) == "");
+        var manySeen = Store.From(null);
+        foreach (var n in Enumerable.Range(0, Store.SeenVersionsKept + 3))
+        {
+            manySeen.RecordSeen("auctionator", "wago", $"1.{n}", $"2026-10-{n + 1:D2}");
+        }
+        manySeen.RecordSeen("auctionator", "wago", "1.12", "2026-09-01");
+        Expect("seen: the latest versions per site are kept, each with the first day it was seen", manySeen.Seen["auctionator"]["wago"]!.AsObject().Count == Store.SeenVersionsKept
+            && manySeen.Seen["auctionator"]["wago"]!["1.0"] is null && manySeen.Seen["auctionator"]["wago"]!["1.12"]?.ToString() == "2026-09-01");
         Expect("version order: numbers as numbers, words must match", VersionOrder.Compare("1.10", "1.9") == 1 && VersionOrder.Compare("v354", "353") == 1
             && VersionOrder.Compare("11.1.9-forever", "11.2.0-forever") == -1 && VersionOrder.Compare("1.2", "1.2.0") == -1 && VersionOrder.Compare("1.2", "v1.2") == 0
             && VersionOrder.Compare("2.0-beta", "2.0") is null && VersionOrder.Compare("1.0a", "1.0b") is null);

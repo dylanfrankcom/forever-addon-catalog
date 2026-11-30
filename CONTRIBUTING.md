@@ -98,6 +98,11 @@ listed (a guard refuses anything else), and each is a pull request that can be r
 the confirmation pull request, where the maintainer confirms it by merging, or for more reports. A weekly issue lists
 what was decided automatically.
 
+**The pages an entry links to.** Version reports say which site a zip came from, so each page gets a state from what
+players actually got there: behind when another page has a newer confirmed version, quiet when no file has been seen from
+it lately, and current otherwise. Current pages are listed first, and a file seen from a page again makes it current
+again. Nothing is removed this way; the change goes into the confirmation pull request.
+
 **Linking to GitHub.** When an add-on listed by hand has a `.toc` that names its GitHub repo, the catalog looks at the repo
 itself (never at CurseForge or Wago) and links the entry to it only on proof that someone else couldn't fake: the repo's own
 `.toc` names the add-on's CurseForge project or Wago ID, and either the catalog's own records already name the repo or its
