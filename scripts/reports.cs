@@ -326,8 +326,14 @@ try
             var now = DateTimeOffset.UtcNow;
             store.RulesSeen = RunState.RulesSeen(store.RulesSeen, rulesNode, key, DateOnly.FromDateTime(now.UtcDateTime));
             var rejected = File.Exists(rejectedPath) ? Read(rejectedPath)!.AsObject() : new JsonObject { ["rejected"] = new JsonArray() };
+            var runDecision = File.Exists(decisionPath) ? Read(decisionPath) as JsonObject : null;
+            // Which bar each automatic change cleared last, kept for the state's bars.
+            if (runDecision is not null)
+            {
+                store.RecordDecided(DateOnly.FromDateTime(now.UtcDateTime), runDecision);
+            }
             var state = RunState.Build(catalog, Read(confirmedPath)!.AsObject(), rejected, store, ReadOverrides(overridesDir), rules,
-                File.Exists(decisionPath) ? Read(decisionPath) as JsonObject : null, RunState.GitHub.Read(Read(githubPath)!.AsObject()), previous, heldRepos,
+                runDecision, RunState.GitHub.Read(Read(githubPath)!.AsObject()), previous, heldRepos,
                 store.RulesSeen, now, out var skipped, key);
             StoreFile.Save(storePath, store.ToJson(catalog), key);
             // A state sealed with the context before is written again with today's, changed or not.
@@ -1409,6 +1415,60 @@ sealed class Store
     /// <summary>The players' number the limit last scaled by (DailyPlayers.Used) and the day it was worked out.</summary>
     public (long Value, string Day)? PlayersUsed { get; set; }
 
+    /// <summary>
+    /// Each automatic change, by day: its key and the bar it cleared last before it changed (the one it last waited on),
+    /// or null when it never waited (RecordDecided). Kept ShadowDaysKept days.
+    /// </summary>
+    public SortedDictionary<string, JsonObject> Decided { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>The bar each waiting item last waited on, with the day (RecordDecided): {key: {"bar","day"}}.</summary>
+    public JsonObject LastShort { get; set; } = new();
+
+    /// <summary>The first day automatic changes were recorded (Decided): before it, which bar decided can't be told.</summary>
+    public string? DecidedSince { get; set; }
+
+    /// <summary>
+    /// The bar a waiting item is short on, from its decision's reason, as the state's bars name them: a version or its
+    /// .toc details that need more, or today's limit on automatic changes. Anything else can't be told: null.
+    /// </summary>
+    public static string? ShortBar(string key, string why) =>
+        why.Contains("today's limit on automatic changes is reached", StringComparison.Ordinal) ? "dailyCap"
+        : !why.StartsWith("needs more", StringComparison.Ordinal) ? null
+        : key.EndsWith("/toc", StringComparison.Ordinal) ? "details" : key.Split('/').Length == 3 ? "version" : null;
+
+    /// <summary>
+    /// Records a run's decision: each item that waits notes the bar it's short on (ShortBar), and each automatic change
+    /// is kept for the day with the bar it last waited on, the last one it cleared (null when it never waited).
+    /// </summary>
+    public void RecordDecided(DateOnly today, JsonObject decision)
+    {
+        var day = today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        DecidedSince ??= day;
+        foreach (var (key, item) in decision["items"] as JsonObject ?? [])
+        {
+            var outcome = Json.Str(item?["outcome"]);
+            if (outcome == "auto")
+            {
+                var kept = Decided.TryGetValue(day, out var have) ? have : Decided[day] = new JsonObject();
+                kept[key] = Json.Str(LastShort[key]?["bar"]);
+                LastShort.Remove(key);
+            }
+            else if (outcome == "wait" && ShortBar(key, Json.Str(item?["why"]) ?? "") is { } bar)
+            {
+                LastShort[key] = new JsonObject { ["bar"] = bar, ["day"] = day };
+            }
+        }
+        var oldest = today.AddDays(-ShadowDaysKept).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        foreach (var gone in Decided.Keys.Where(d => string.CompareOrdinal(d, oldest) < 0).ToList())
+        {
+            Decided.Remove(gone);
+        }
+        foreach (var gone in LastShort.Where(s => string.CompareOrdinal(Json.Str(s.Value?["day"]) ?? "", oldest) < 0).Select(s => s.Key).ToList())
+        {
+            LastShort.Remove(gone);
+        }
+    }
+
     /// <summary>Records today as the mix's first day when a message has it and none was seen before.</summary>
     public void NoteMix(DateOnly today)
     {
@@ -1441,6 +1501,18 @@ sealed class Store
             && DateOnly.TryParseExact(puDay, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
         {
             store.PlayersUsed = (puValue, puDay);
+        }
+        foreach (var (day, changes) in node?["decided"]?.AsObject() ?? [])
+        {
+            store.Decided[day] = changes!.AsObject().DeepClone().AsObject();
+        }
+        if (node?["lastShort"] is JsonObject lastShort)
+        {
+            store.LastShort = lastShort.DeepClone().AsObject();
+        }
+        if (Json.Str(node?["decidedSince"]) is { Length: 10 } decidedSince && DateOnly.TryParseExact(decidedSince, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+        {
+            store.DecidedSince = decidedSince;
         }
         foreach (var (day, results) in node?["shadow"]?.AsObject() ?? [])
         {
@@ -1499,6 +1571,18 @@ sealed class Store
         if (PlayersUsed is { } used)
         {
             json["playersUsed"] = new JsonObject { ["value"] = used.Value, ["day"] = used.Day };
+        }
+        if (DecidedSince is not null)
+        {
+            json["decidedSince"] = DecidedSince;
+        }
+        if (Decided.Count > 0)
+        {
+            json["decided"] = new JsonObject(Decided.Select(d => KeyValuePair.Create(d.Key, (JsonNode?)d.Value.DeepClone())));
+        }
+        if (LastShort.Count > 0)
+        {
+            json["lastShort"] = LastShort.DeepClone();
         }
         if (Crowd.Count > 0)
         {
@@ -2271,9 +2355,9 @@ static class RunState
         Brake("Daily limit on new pull requests for the maintainer", gh.ExceptionsHeld ?? 0);
         Brake("Bar before a new add-on's pull request", gh.ExceptionsBelow ?? 0);
 
-        // The growth panel: weekly upper bounds, and each fixed bar with its number now, the day it was last set and the
-        // add-ons waiting now on it alone. How often each decided (deciding, of) needs a record of the last rule cleared
-        // before each change, which isn't kept yet: null.
+        // The growth panel: weekly upper bounds, and each fixed bar with its number now, the day it was last set, the
+        // add-ons waiting now on it alone, and how many of the period's automatic changes it decided (the bar each last
+        // waited on, Store.RecordDecided), of how many. Null before changes were recorded, and for a bar that can't be told.
         var barFields = new (string Bar, string Field, bool On, double? Value)[]
         {
             ("floor", "ratios.floor", rules.Ratios is not null, rules.Ratios?.FloorPlayers), ("version", "newVersion", true, rules.NewVersion.Players),
@@ -2295,6 +2379,9 @@ static class RunState
                 .Select(t => IdOfItem(t.Key) ?? t.Key.Split('/')[0]).Distinct(StringComparer.Ordinal).Count(),
             _ => null,
         };
+        var decidedBars = store.DecidedSince is null ? null : store.Decided.Where(d => string.CompareOrdinal(d.Key, fromDay) >= 0 && string.CompareOrdinal(d.Key, todayDay) <= 0)
+            .SelectMany(d => d.Value).Select(c => Json.Str(c.Value)).ToList();
+        int? Deciding(string bar) => decidedBars is null || bar is not ("version" or "details" or "dailyCap") ? null : decidedBars.Count(b => b == bar);
         string? SetOn(string field) => rulesSeen.Where(r => r.Key == field || r.Key.StartsWith(field + ".", StringComparison.Ordinal))
             .Select(r => Json.Str(r.Value?["day"])).OfType<string>().Max(StringComparer.Ordinal);
         var growth = new JsonObject
@@ -2302,7 +2389,7 @@ static class RunState
             ["overall"] = new JsonArray(weekTotals.TakeLast(60).Select(w => (JsonNode)new JsonObject { ["week"] = w.Key, ["upTo"] = w.Value }).ToArray()),
             ["bars"] = new JsonArray(barFields.Where(b => b.On).Select(b => (JsonNode)new JsonObject
             {
-                ["bar"] = b.Bar, ["value"] = b.Value, ["setOn"] = SetOn(b.Field), ["deciding"] = null, ["of"] = null, ["shortOn"] = ShortOn(b.Bar),
+                ["bar"] = b.Bar, ["value"] = b.Value, ["setOn"] = SetOn(b.Field), ["deciding"] = Deciding(b.Bar), ["of"] = Deciding(b.Bar) is null ? null : decidedBars!.Count, ["shortOn"] = ShortOn(b.Bar),
             }).ToArray()),
         };
 
@@ -7813,12 +7900,29 @@ static class Tests
               "third/wago/forever":{"outcome":"auto","why":"every threshold met"}}}
             """);
         stateStore.DailyNetworks = DailyPlayers.Daily(JsonNode.Parse("""[{"day":"2026-11-23","networks":12},{"day":"2026-11-24","networks":15},{"day":"2026-11-25","networks":11},{"day":"2026-11-26","networks":14},{"day":"2026-11-27","networks":13},{"day":"2026-11-28","networks":16},{"day":"2026-11-29","networks":10}]"""));
+        stateStore.RecordDecided(new DateOnly(2026, 11, 28), Obj("""{"items":{"auctionator/wago/forever":{"outcome":"wait","why":"needs more players"},"auctionator/toc":{"outcome":"wait","why":"needs more time"},"other/curseforge/forever":{"outcome":"wait","why":"every threshold met (today's limit on automatic changes is reached)"},"third/wago/forever":{"outcome":"wait","why":"needs more players"},"held/wago/forever":{"outcome":"human","why":"an older version"}}}"""));
+        stateStore.RecordDecided(new DateOnly(2026, 11, 29), Obj("""{"items":{"third/wago/forever":{"outcome":"wait","why":"every threshold met (today's limit on automatic changes is reached)"}}}"""));
+        stateStore.RecordDecided(new DateOnly(2026, 11, 30), Obj("""{"items":{"auctionator/wago/forever":{"outcome":"auto","why":"every threshold met"},"auctionator/toc":{"outcome":"auto","why":"every threshold met"},"other/curseforge/forever":{"outcome":"auto","why":"every threshold met"},"third/wago/forever":{"outcome":"auto","why":"every threshold met"},"linked/github":{"outcome":"auto","why":"proof"},"fresh/wago/forever":{"outcome":"auto","why":"every threshold met"}}}"""));
+        var decidedKept = Store.From(stateStore.ToJson(stateCatalog));
         stateStore.PlayersUsed = (11, "2026-11-30");
         var filled = RunState.Build(stateCatalog, Obj("""{"addons":{}}"""), Obj("""{"rejected":[]}"""), stateStore, new Dictionary<string, JsonObject>(StringComparer.Ordinal),
             listRules with { Volume = new Volume(3, 14, 10) }, filledDecision, stateGh, null, null, seen, stateNow, out _);
         stateStore.DailyNetworks = DailyPlayers.Daily(JsonNode.Parse("""[{"day":"2026-11-23","networks":null},{"day":"2026-11-24","networks":15},{"day":"2026-11-25","networks":11},{"day":"2026-11-26","networks":14},{"day":"2026-11-27","networks":13},{"day":"2026-11-28","networks":16},{"day":"2026-11-29","networks":10}]"""));
         var playersGap = RunState.Build(stateCatalog, Obj("""{"addons":{}}"""), Obj("""{"rejected":[]}"""), stateStore, new Dictionary<string, JsonObject>(StringComparer.Ordinal),
             rules, filledDecision, stateGh, null, null, seen, stateNow, out _);
+        Expect("state: each bar's share of the period's automatic changes, the bar each last waited on; null where it can't tell",
+            Bar("version")["deciding"]!.GetValue<int>() == 1 && Bar("version")["of"]!.GetValue<int>() == 6
+            && Bar("details")["deciding"]!.GetValue<int>() == 1 && Bar("dailyCap")["deciding"]!.GetValue<int>() == 2 && Bar("dailyCap")["of"]!.GetValue<int>() == 6
+            && Bar("floor")["deciding"] is null && Bar("floor")["of"] is null && Bar("newAddon")["deciding"] is null
+            && decidedKept.DecidedSince == "2026-11-28" && decidedKept.Decided["2026-11-30"].Count == 6 && Json.Str(decidedKept.Decided["2026-11-30"]["fresh/wago/forever"]) is null
+            && Json.Str(decidedKept.Decided["2026-11-30"]["third/wago/forever"]) == "dailyCap" && decidedKept.LastShort.Count == 0
+            && Store.ShortBar("a/toc", "needs more players") == "details" && Store.ShortBar("a/github", "needs more") is null && Store.ShortBar("a/b/c", "players' copies differ") is null);
+        stateStore.Decided.Clear();
+        stateStore.DecidedSince = null;
+        var pruneStore = Store.From(null);
+        pruneStore.RecordDecided(new DateOnly(2026, 9, 1), Obj("""{"items":{"x/wago/forever":{"outcome":"wait","why":"needs more players"},"y/wago/forever":{"outcome":"auto","why":"ok"}}}"""));
+        pruneStore.RecordDecided(new DateOnly(2026, 11, 30), Obj("""{"items":{}}"""));
+        Expect("store: automatic changes and waits are kept for the shadow's days only", pruneStore.Decided.Count == 0 && pruneStore.LastShort.Count == 0 && pruneStore.DecidedSince == "2026-09-01");
         stateStore.DailyNetworks = null;
         var playersNone = RunState.Build(stateCatalog, Obj("""{"addons":{}}"""), Obj("""{"rejected":[]}"""), stateStore, new Dictionary<string, JsonObject>(StringComparer.Ordinal),
             rules, filledDecision, stateGh, null, null, seen, stateNow, out _);
