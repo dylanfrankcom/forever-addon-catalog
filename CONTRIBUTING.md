@@ -131,8 +131,11 @@ so one side's word never joins a CurseForge project and a Wago project into one 
 one: they're joined only when each site's confirmed `.toc` names the other (the Wago project's `X-Curse-Project-ID` and the
 CurseForge project's `X-Wago-ID`). Until then each site is its own proposal, and the pull request notes the claim ("claims to
 also be on wago …"), so the maintainer can join them by hand. It's checked again each run, and if a newer confirmed `.toc` on
-either side stops naming the other, that version goes to the maintainer instead of being confirmed by itself. Its author gets a record too. A new entry is never merged automatically: the maintainer merges it,
-after checking the add-on's page, whenever they're satisfied. One with no Notes waits for the maintainer to write a summary.
+either side stops naming the other, that version goes to the maintainer instead of being confirmed by itself. Its author gets a record too. A new entry is merged automatically only while the maintainer has automatic listing
+switched on, and it's off: then one from CurseForge or Wago (never GitHub) that meets every rule, with nothing for the
+maintainer to check, is listed as provisional ("From players"), and its key in the weekly issue undoes it like any automatic
+change. Otherwise the maintainer merges it, after checking the add-on's page, whenever they're satisfied. One with no Notes
+waits for the maintainer to write a summary.
 
 **What the rules don't decide** goes to the maintainer as one pull request per add-on: a new add-on players suggested, a
 page players named that the add-on's files don't declare, or a GitHub repo players' copies name without full proof that

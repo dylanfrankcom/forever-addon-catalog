@@ -95,7 +95,7 @@ if (args is ["--self-test"])
     return Tests.Run();
 }
 
-if (args.Length == 0 || args[0] is not ("collect" or "done" or "propose" or "review" or "decide" or "guard" or "wanted" or "links" or "requests" or "exceptions" or "dossier-guard" or "claim-guard" or "held" or "state" or "held-record" or "undo-marks" or "undo" or "undo-guard" or "undo-list" or "digest"))
+if (args.Length == 0 || args[0] is not ("collect" or "done" or "propose" or "review" or "decide" or "guard" or "wanted" or "links" or "requests" or "exceptions" or "dossier-guard" or "claim-guard" or "held" or "state" or "held-record" or "undo-marks" or "undo" or "undo-guard" or "undo-list" or "digest" or "list-guard"))
 {
     return Usage();
 }
@@ -109,6 +109,9 @@ string? githubPath = null, heldPath = null, inPath = null;
 string? statePath = null;
 string? undoKey = null, prsPath = null, login = null, asked = null, commentUrl = null, since = null;
 var openedToday = 0;
+var listedToday = 0;
+var autoList = "off";
+string? autoListPath = null;
 var overridesDir = "overrides";
 var listedDir = "listed";
 var rejectedPath = "rejected.json";
@@ -154,6 +157,9 @@ for (var i = 1; i < args.Length; i++)
         case "--declined" when value is not null: declinedPath = value; i++; break;
         case "--id" when value is not null: guardId = value; i++; break;
         case "--opened-today" when int.TryParse(value, out var opened) && opened >= 0: openedToday = opened; i++; break;
+        case "--listed-today" when int.TryParse(value, out var listedNow) && listedNow >= 0: listedToday = listedNow; i++; break;
+        case "--auto-list" when value is "off" or "shadow" or "on": autoList = value; i++; break;
+        case "--autolist" when value is not null: autoListPath = value; i++; break;
         case "--requested" when value is not null: requestedPath = value; i++; break;
         case "--only" when value is not null && skipPath is null: onlyPath = value; i++; break;
         case "--skip" when value is not null && onlyPath is null: skipPath = value; i++; break;
@@ -310,6 +316,11 @@ try
             var rulesNode = Read(rulesPath ?? throw new ArgumentException("--rules is required: the thresholds aren't in the repository."));
             var rules = Rules.Read(rulesNode);
             var store = Store.From(StoreFile.Load(storePath, key));
+            // What automatic listing would do (the exceptions step writes it in shadow or on), kept with the trial's results.
+            if (autoListPath is not null && File.Exists(autoListPath) && Read(autoListPath) is JsonObject autoListed)
+            {
+                store.RecordShadow(DateOnly.FromDateTime(DateTime.UtcNow), autoListed);
+            }
             var previous = RunState.OpenState(outPath, key, out var oldContext) as JsonObject;
             var heldRepos = heldPath is null ? null : RunState.Open(heldPath, RunState.HeldEnvelope, RunState.HeldContext, key)?["repos"] as JsonArray;
             var now = DateTimeOffset.UtcNow;
@@ -393,10 +404,36 @@ try
             var notes = new List<string>();
             var (rawOverrides, listedFiles) = (ReadOverrides(overridesDir), ReadOverrides(listedDir));
             var links = linksPath is not null && File.Exists(linksPath) ? Links.Read(Read(linksPath)) : [];
-            var prs = Exceptions.Plan(catalog, rawOverrides, listedFiles, curated, Read(confirmedPath)!.AsObject(), store, rules,
-                DateOnly.FromDateTime(DateTime.UtcNow), Keys(closedPath), Keys(openPath), links, Rejected.Read(rejectedPath), notes,
-                paused ? 0 : Math.Max(0, rules.ExceptionsLimit - openedToday), out var lapsed);
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
             Directory.CreateDirectory(outPath);
+            // Automatic listing (AutoList): off, nothing; in shadow, what it would list, for the run's state; on (and not
+            // paused), the listable ones too, up to what's left of today's limit on new pull requests for the maintainer.
+            var autoListed = new List<AutoList.Candidate>();
+            if (autoList != "off")
+            {
+                var found = AutoList.Plan(catalog, Listed.View(rawOverrides, listedFiles), curated, Read(confirmedPath)!.AsObject(), store, rules, today,
+                    Keys(openPath), Keys(closedPath), Rejected.Read(rejectedPath));
+                File.WriteAllText(Path.Combine(outPath, "autolist.json"), Json.Write(AutoList.Trial(found)));
+                if (autoList == "on" && !paused)
+                {
+                    autoListed = AutoList.Take(found, rules.ExceptionsLimit - openedToday - listedToday);
+                }
+                if (autoListed.Count > 0)
+                {
+                    var list = Directory.CreateDirectory(Path.Combine(outPath, "list")).FullName;
+                    foreach (var c in autoListed)
+                    {
+                        Directory.CreateDirectory(Path.Combine(list, "files", "listed"));
+                        File.WriteAllText(Path.Combine(list, "files", "listed", $"{c.Item.Id}.json"), AutoList.File(c.Item));
+                    }
+                    File.WriteAllText(Path.Combine(list, "body.md"), AutoList.Body(autoListed));
+                }
+                Console.WriteLine($"Automatic listing ({autoList}): {found.Count(c => c.Listable)} of {found.Count} suggested add-ons meet every rule; {autoListed.Count} to list now.");
+            }
+            var prs = Exceptions.Plan(catalog, rawOverrides, listedFiles, curated, Read(confirmedPath)!.AsObject(), store, rules,
+                today, Keys(closedPath), Keys(openPath), links, Rejected.Read(rejectedPath), notes,
+                paused ? 0 : Math.Max(0, rules.ExceptionsLimit - openedToday - listedToday - autoListed.Count), out var lapsed,
+                autoListed.Select(c => c.Item.Id).ToHashSet(StringComparer.Ordinal));
             File.WriteAllLines(Path.Combine(outPath, "lapsed.txt"), lapsed);
             foreach (var (pr, n) in prs.Select((p, n) => (p, n + 1)))
             {
@@ -540,6 +577,35 @@ try
             }
             Console.Write(Digest.Write(digestState, since));
             return 0;
+        }
+        case "list-guard":
+        {
+            if (changedPath is null || baseDir is null)
+            {
+                return Usage();
+            }
+            var changed = File.ReadAllLines(changedPath).Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
+            JsonNode? Load(string dir, string path) => File.Exists(Path.Combine(dir, path)) ? Read(Path.Combine(dir, path)) : null;
+            static HashSet<string> Lines(string? path) => path is not null && File.Exists(path)
+                ? File.ReadAllLines(path).Select(l => l.Trim()).Where(l => l.Length > 0).ToHashSet(StringComparer.Ordinal) : [];
+            var catalog = Read(catalogPath)!.AsObject();
+            var rules = Rules.Read(Read(rulesPath ?? throw new ArgumentException("--rules is required: the thresholds aren't in the repository.")));
+            var authorsPath = Path.Combine(overridesDir, "_authors.json");
+            // The plan as it was before this pull request: main's files, without the ones it adds.
+            var adding = changed.Select(p => Regex.Match(p, "^listed/([a-z0-9][a-z0-9-]*)\\.json$")).Where(m => m.Success).Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
+            var rawOverrides = ReadOverrides(overridesDir);
+            var listedBefore = ReadOverrides(listedDir).Where(l => !adding.Contains(l.Key)).ToDictionary(l => l.Key, l => l.Value, StringComparer.Ordinal);
+            var view = Listed.View(rawOverrides, listedBefore);
+            var plan = AutoList.Plan(catalog, view, File.Exists(authorsPath) ? Read(authorsPath)!.AsObject() : null, Read(confirmedPath)!.AsObject(),
+                Store.From(StoreFile.Load(storePath)), rules, DateOnly.FromDateTime(DateTime.UtcNow), Lines(openPath), Lines(closedPath), Rejected.Read(rejectedPath));
+            var problems = AutoList.Check(changed, p => Load(baseDir, p), p => Load(headDir, p), catalog, view, plan,
+                paused ? 0 : rules.ExceptionsLimit - openedToday - listedToday);
+            foreach (var problem in problems)
+            {
+                Console.WriteLine($"refused: {problem}");
+            }
+            Console.WriteLine(problems.Count == 0 ? $"List guard: {changed.Count} new entries, all allowed." : "List guard refused the pull request.");
+            return problems.Count == 0 ? 0 : 1;
         }
         case "undo-list":
         {
@@ -1892,16 +1958,16 @@ static class RunState
 
             // The trial rules, from the latest day the trial looked at it.
             var mine = shadowDays.Select(s => (s.Key, Items: s.Value.Where(i => (id is not null && IdOfItem(i.Key) == id)
-                    || (id is null && folder is not null && i.Key == $"{NewEntries.Slug(folder)}/new")).ToList()))
+                    || (id is null && folder is not null && (i.Key == $"{NewEntries.Slug(folder)}/new" || i.Key == $"{NewEntries.Slug(folder)}/list"))).ToList()))
                 .LastOrDefault(s => s.Items.Count > 0);
             var ruleList = new JsonArray();
             if (mine.Items is { Count: > 0 } items)
             {
-                var (itemKey, result) = items.OrderBy(i => i.Key.Split('/').Length == 3 ? 0 : 1).ThenBy(i => i.Key, StringComparer.Ordinal).First();
+                var (itemKey, result) = items.OrderBy(i => i.Key.Split('/').Length == 3 ? 0 : 1).ThenBy(i => i.Key.EndsWith("/list", StringComparison.Ordinal) ? 1 : 0).ThenBy(i => i.Key, StringComparer.Ordinal).First();
                 var unmet = (result?["unmet"]?.AsArray() ?? []).Select(u => Json.Str(u)).OfType<string>().ToHashSet(StringComparer.Ordinal);
                 var hold = Json.Str(result?["hold"]);
                 string[] applies = itemKey.EndsWith("/tenure", StringComparison.Ordinal) ? ["tenure"]
-                    : itemKey.EndsWith("/new", StringComparison.Ordinal) ? ["floor", "spread", "mix", "agreement", "lookAlike"]
+                    : itemKey.EndsWith("/new", StringComparison.Ordinal) || itemKey.EndsWith("/list", StringComparison.Ordinal) ? ["floor", "spread", "mix", "agreement", "lookAlike"]
                     : itemKey.EndsWith("/toc", StringComparison.Ordinal) ? ["floor", "spread", "mix", "agreement"]
                     : ["floor", "spread", "mix", "agreement", "crowd", "dissent"];
                 foreach (var rule in applies)
@@ -2056,7 +2122,7 @@ static class RunState
         var undone = gh.Prs.Where(p => (Json.Str(p["headRefName"]) ?? "").StartsWith("reports/undo-", StringComparison.Ordinal) && Json.Str(p["state"]) == "MERGED")
             .Select(p => (Pr: p, Key: Regex.Match(Json.Str(p["body"]) ?? "", "<!-- undone: ([a-z]-[0-9a-f]{4,12}) -->").Groups[1].Value)).Where(u => u.Key.Length > 0).ToList();
         var rowPattern = new Regex("^\\| `(?<key>[^`]+)` \\| (?<name>.*?) \\| merged automatically \\|", RegexOptions.Multiline);
-        foreach (var p in gh.Prs.Where(p => Json.Str(p["state"]) == "MERGED" && Json.Str(p["headRefName"]) == "reports/auto" && DayOf(Json.Str(p["mergedAt"])) is not null)
+        foreach (var p in gh.Prs.Where(p => Json.Str(p["state"]) == "MERGED" && Json.Str(p["headRefName"]) is "reports/auto" or "reports/list" && DayOf(Json.Str(p["mergedAt"])) is not null)
             .OrderByDescending(p => Json.Str(p["mergedAt"]), StringComparer.Ordinal))
         {
             if ((secret is null ? [] : Undo.Read(Json.Str(p["body"]), secret)) is { Count: > 0 } changes)
@@ -2117,7 +2183,7 @@ static class RunState
                 {
                     actual = DayOf(Json.Str(confirmed["addons"]?[addonId]?[parts[1]]?[parts[2]]?["date"])) is { } on && string.CompareOrdinal(on, day) >= 0 ? "approved" : "waiting";
                 }
-                else if (parts is [_, "new"])
+                else if (parts is [_, "new" or "list"])
                 {
                     actual = entries.ContainsKey(addonId) ? "approved" : noes.Any(n => Json.Str(n["addon"]) == addonId && Json.Str(n["field"]) == "entry") ? "rejected" : "waiting";
                 }
@@ -2125,7 +2191,7 @@ static class RunState
                 {
                     actual = entries.GetValueOrDefault(addonId) is { } e && Json.Str(e["standing"]) != "provisional" ? "approved" : "waiting";
                 }
-                var addonKey = parts is [_, "new"] ? allKeys.FirstOrDefault(k => !k.Contains(':') && !k.Contains('#') && NewEntries.Slug(k) == addonId) ?? addonId : KeyFor(addonId);
+                var addonKey = parts is [_, "new" or "list"] ? allKeys.FirstOrDefault(k => !k.Contains(':') && !k.Contains('#') && NewEntries.Slug(k) == addonId) ?? addonId : KeyFor(addonId);
                 if (actual is null || trials.Count >= 20000 || !KeyPattern.IsMatch(addonKey) || Json.Str(result?["verdict"]) is not ("merge" or "wait" or "human") || item.Length > 200)
                 {
                     continue;
@@ -3639,18 +3705,7 @@ static class Shadow
         }
         foreach (var e in entries.Where(e => e.IsNew))
         {
-            var folder = Json.Str(e.Override["folders"]?[0]);
-            var rows = store.Suggestions.Values.Where(s => folder is not null && string.Equals(Json.Str(s["folders"]?[0]), folder, StringComparison.OrdinalIgnoreCase)).ToList();
-            var unmet = Common(rows, r);
-            var pages = rows.GroupBy(s => $"{Json.Str(s["source"])}:{Json.Str(s["project"])}", StringComparer.Ordinal).Select(g => Proposer.Networks(g) ?? 0).ToList();
-            if (pages.Count == 0 || pages.Max() < r.Agreement * pages.Sum() || Wanted.Differs(rows))
-            {
-                unmet.Add("agreement");
-            }
-            var looksLike = LookAlike(Json.Str(e.Override["name"]), Generator(e.Override["folders"]), catalog, r.LookAlikeEdits);
-            var now = Figures(rows);
-            now["agreement"] = pages.Count == 0 ? null : $"{Percent(pages.Max(), pages.Sum())} on one page" + (Wanted.Differs(rows) ? ", files differ" : "");
-            now["lookAlike"] = looksLike ? "looks like a listed add-on" : "like no listed add-on";
+            var (unmet, looksLike, now) = NewEntry(e, catalog, store, r);
             results[$"{e.Id}/new"] = Result(unmet, looksLike ? "look-alike" : null, now);
         }
         foreach (var entry in (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>().Where(a => Json.Str(a["standing"]) == "provisional"))
@@ -3665,6 +3720,30 @@ static class Shadow
             results[$"{id}/tenure"] = Result(Tenure(entry, store, r, today), null, tenureNow);
         }
         return results;
+    }
+
+    /// <summary>Every suggestion with a new add-on's main folder, whichever page it names.</summary>
+    public static List<JsonObject> Rows(NewEntries.Item e, Store store)
+    {
+        var folder = Json.Str(e.Override["folders"]?[0]);
+        return store.Suggestions.Values.Where(s => folder is not null && string.Equals(Json.Str(s["folders"]?[0]), folder, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+
+    /// <summary>A suggested new add-on's measures: the rules it doesn't meet (look-alike apart), whether it looks like a listed add-on, its figures in words.</summary>
+    public static (List<string> Unmet, bool LookAlike, JsonObject Now) NewEntry(NewEntries.Item e, JsonObject catalog, Store store, Ratios r)
+    {
+        var rows = Rows(e, store);
+        var unmet = Common(rows, r);
+        var pages = rows.GroupBy(s => $"{Json.Str(s["source"])}:{Json.Str(s["project"])}", StringComparer.Ordinal).Select(g => Proposer.Networks(g) ?? 0).ToList();
+        if (pages.Count == 0 || pages.Max() < r.Agreement * pages.Sum() || Wanted.Differs(rows))
+        {
+            unmet.Add("agreement");
+        }
+        var looksLike = LookAlike(Json.Str(e.Override["name"]), Generator(e.Override["folders"]), catalog, r.LookAlikeEdits);
+        var now = Figures(rows);
+        now["agreement"] = pages.Count == 0 ? null : $"{Percent(pages.Max(), pages.Sum())} on one page" + (Wanted.Differs(rows) ? ", files differ" : "");
+        now["lookAlike"] = looksLike ? "looks like a listed add-on" : "like no listed add-on";
+        return (unmet, looksLike, now);
     }
 
     static List<string> Generator(JsonNode? folders) => (folders?.AsArray() ?? []).Select(f => Json.Str(f)).OfType<string>().ToList();
@@ -5291,7 +5370,7 @@ static class Exceptions
 
     public static List<Pr> Plan(JsonObject catalog, IReadOnlyDictionary<string, JsonObject> rawOverrides, IReadOnlyDictionary<string, JsonObject> listedFiles,
         JsonObject? curated, JsonObject confirmed, Store store, Rules rules, DateOnly today, ISet<string> closed, ISet<string> openIds,
-        List<Links.Item> links, List<Rejected.No> rejected, List<string> notes, int newAllowed, out List<string> lapsed)
+        List<Links.Item> links, List<Rejected.No> rejected, List<string> notes, int newAllowed, out List<string> lapsed, ISet<string>? listedNow = null)
     {
         var overrides = Listed.View(rawOverrides, listedFiles);
         var day = today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
@@ -5321,7 +5400,7 @@ static class Exceptions
         var (entries, entryNotes) = NewEntries.Propose(catalog, overrides, curated, confirmed, store, rules, today);
         notes.AddRange(entryNotes);
         var below = 0;
-        foreach (var e in entries.Where(e => !Rejected.Has(rejected, e.Id, "entry", null)))
+        foreach (var e in entries.Where(e => !Rejected.Has(rejected, e.Id, "entry", null) && !(e.IsNew && listedNow?.Contains(e.Id) == true)))
         {
             if (e.IsNew && !openIds.Contains(e.Id) && !PassesBar(rules.ExceptionBar, e.Rows))
             {
@@ -5727,6 +5806,196 @@ static class Listed
 }
 
 /// <summary>
+/// Listing add-ons players suggested automatically, as provisional ("From players"), behind its own switch: off, it does
+/// nothing; in shadow, it records what it would list and why (the run's state and the weekly summary) and lists nothing;
+/// on (and automatic merging on and not paused), it lists. A suggested new add-on is listable only when every trial rule
+/// is met (floor, spread, mix with its largest provider known, agreement on one page, not a look-alike), its .toc names a
+/// current Interface and an author the catalog already has (NewEntries builds none without both, and a new author waits
+/// for the maintainer), each page it's listed from was declared in players' .toc files or downloaded by them and no other
+/// page is named for its folder, nothing in it needs checking first, it passes the exception bar, its ID and folder are
+/// nobody else's, and the maintainer hasn't said no or got its pull request open or closed. CurseForge and Wago only: a
+/// GitHub source is never listed this way. Each result is kept in the trial as "<id>/list". Listings count against the
+/// daily limit on new pull requests for the maintainer, never the limit on automatic changes; one automatic pull request
+/// (reports/list) adds only their listed/ files, each with an undo key (kind n), and the list guard checks it.
+/// </summary>
+static class AutoList
+{
+    public sealed record Candidate(NewEntries.Item Item, List<string> Unmet, string? Hold, JsonObject Now)
+    {
+        public bool Listable => Unmet.Count == 0 && Hold is null;
+    }
+
+    public static List<Candidate> Plan(JsonObject catalog, IReadOnlyDictionary<string, JsonObject> overrides, JsonObject? curated, JsonObject confirmed,
+        Store store, Rules rules, DateOnly today, ISet<string> openIds, ISet<string> closed, List<Rejected.No> rejected)
+    {
+        var (entries, _) = NewEntries.Propose(catalog, overrides, curated, confirmed, store, rules, today);
+        var taken = overrides.Values.Concat((catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>())
+            .SelectMany(a => (a["folders"]?.AsArray() ?? []).Select(f => Json.Str(f)?.ToLowerInvariant())).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var found = new List<Candidate>();
+        foreach (var e in entries.Where(e => e.IsNew))
+        {
+            var rows = Shadow.Rows(e, store);
+            var (unmet, lookAlike, now) = rules.Ratios is { } r ? Shadow.NewEntry(e, catalog, store, r) : (["floor"], false, new JsonObject());
+            if (lookAlike)
+            {
+                unmet.Add("lookAlike");
+            }
+            bool Mine(JsonObject s) => e.Sources.Any(c => c.Source == Json.Str(s["source"]) && c.Project == Json.Str(s["project"]));
+            var folders = (e.Override["folders"]?.AsArray() ?? []).Select(f => Json.Str(f)?.ToLowerInvariant()).OfType<string>().ToList();
+            string? hold = rules.Ratios is null ? "no trial rules"
+                : e.Sources.Count == 0 || e.Sources.Any(s => s.Source is not ("curseforge" or "wago"))
+                    || (e.Override["sources"]?.AsArray() ?? []).Any(s => Json.Str(s?["type"]) is not ("curseforge" or "wago")) ? "not from CurseForge or Wago"
+                : Rejected.Has(rejected, e.Id, "entry", null) ? "the maintainer said no"
+                : closed.Contains($"entry:{e.Id}") ? "its pull request was closed"
+                : openIds.Contains(e.Id) ? "its pull request is open"
+                : overrides.ContainsKey(e.Id) || folders.Count == 0 || folders.Any(taken.Contains) ? "its ID or folder is taken"
+                : !Exceptions.PassesBar(rules.ExceptionBar, e.Rows) ? "below the bar"
+                : rows.Any(s => !Mine(s)) ? "another page named"
+                : e.Sources.Any(c => !rows.Any(s => Json.Str(s["source"]) == c.Source && Json.Str(s["project"]) == c.Project && Dossiers.Evidence(s) is "declared" or "download"))
+                    ? "a page only named"
+                // An author record is the maintainer's to write, and one whose name only matches a record may not be that person.
+                : e.AuthorRecord is not null || e.AuthorId is not { } author || (curated?["authors"]?[author] is null && catalog["authors"]?[author] is null) ? "a new author"
+                : e.Flags.Count > 0 ? "something to check first"
+                : null;
+            found.Add(new Candidate(e, unmet, hold, now));
+        }
+        return found.OrderByDescending(c => c.Item.Progress).ThenBy(c => c.Item.Id, StringComparer.Ordinal).ToList();
+    }
+
+    /// <summary>Each candidate as a trial result ("<id>/list"): merge when listable, human when held, else wait, with what it didn't meet.</summary>
+    public static JsonObject Trial(List<Candidate> found)
+    {
+        var results = new JsonObject();
+        foreach (var c in found)
+        {
+            var result = new JsonObject
+            {
+                ["verdict"] = c.Listable ? "merge" : c.Hold is not null ? "human" : "wait",
+                ["unmet"] = new JsonArray(c.Unmet.Distinct(StringComparer.Ordinal).Select(u => (JsonNode)JsonValue.Create(u)!).ToArray()),
+                ["now"] = c.Now.DeepClone(),
+            };
+            if (c.Hold is not null)
+            {
+                result["hold"] = c.Hold;
+            }
+            results[$"{c.Item.Id}/list"] = result;
+        }
+        return results;
+    }
+
+    /// <summary>The listable ones, furthest along first, up to what's allowed today.</summary>
+    public static List<Candidate> Take(List<Candidate> found, int allowed) => found.Where(c => c.Listable).Take(Math.Max(0, allowed)).ToList();
+
+    /// <summary>A listing's file: the entry, provisional with its places (Listed.New), as an exception's pull request writes it.</summary>
+    public static string File(NewEntries.Item e) => Json.Write(Listed.Split(Listed.New(e.Override), null));
+
+    public const string CountStart = "<!-- auto-listed: ";
+
+    /// <summary>The automatic listing's pull request text: what it lists and how to undo one. Names are players' text, shown as code.</summary>
+    public static string Body(List<Candidate> listed)
+    {
+        var b = new StringBuilder();
+        b.AppendLine("Listed automatically from players' suggestions, as provisional (\"From players\"): each met every rule for an automatic listing, and the list guard checked that this only adds their `listed/` files. Each is established only after standing long enough. Undo one by its key from the weekly summary, or revert this pull request.");
+        b.AppendLine();
+        foreach (var c in listed)
+        {
+            b.AppendLine($"- `{c.Item.Name.Replace('`', '\'')}` (`{c.Item.Id}`): {string.Join(", ", c.Item.Sources.Select(s => $"{s.Source} {s.Project}"))}");
+        }
+        b.AppendLine();
+        b.AppendLine($"{CountStart}{listed.Count} -->");
+        return b.ToString();
+    }
+
+    static readonly Regex ListedFile = new("^listed/([a-z0-9][a-z0-9-]*)\\.json$");
+
+    /// <summary>
+    /// The list guard: the pull request only adds new listed/ files, no more than today's allowance, each exactly the file
+    /// the plan makes for an add-on it finds listable now (recomputed here, never read from the pull request): provisional,
+    /// CurseForge or Wago sources only, every place declared, nothing a link or the maintainer writes, and an ID and folders
+    /// no listed add-on, override or other listed/ file has. Everything else is refused.
+    /// </summary>
+    public static List<string> Check(List<string> changed, Func<string, JsonNode?> before, Func<string, JsonNode?> after, JsonObject catalog,
+        IReadOnlyDictionary<string, JsonObject> others, List<Candidate> plan, int allowed)
+    {
+        var problems = new List<string>();
+        var listable = plan.Where(c => c.Listable).ToDictionary(c => c.Item.Id, StringComparer.Ordinal);
+        var taken = others.Values.Concat((catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>())
+            .SelectMany(a => (a["folders"]?.AsArray() ?? []).Select(f => Json.Str(f)?.ToLowerInvariant())).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var ids = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>().Select(a => Json.Str(a["id"])).OfType<string>().Concat(others.Keys).ToHashSet(StringComparer.Ordinal);
+        var added = 0;
+        foreach (var path in changed)
+        {
+            if (ListedFile.Match(path) is not { Success: true } m)
+            {
+                problems.Add($"{path} can't change in an automatic listing (only new listed/ files)");
+                continue;
+            }
+            var id = m.Groups[1].Value;
+            if (before(path) is not null)
+            {
+                problems.Add($"{path} exists already: an automatic listing only adds new entries");
+                continue;
+            }
+            if (after(path) is not JsonObject entry)
+            {
+                problems.Add($"{path} isn't an entry");
+                continue;
+            }
+            added++;
+            if (ids.Contains(id))
+            {
+                problems.Add($"{path}: {id} is listed, or has an override or a listed/ file, already");
+            }
+            if (!listable.TryGetValue(id, out var c))
+            {
+                problems.Add($"{path}: {id} doesn't meet every rule for an automatic listing now");
+            }
+            else if (!JsonNode.DeepEquals(entry, JsonNode.Parse(File(c.Item))))
+            {
+                problems.Add($"{path} isn't exactly the entry the plan makes for {id}");
+            }
+            if (Json.Str(entry["standing"]) != "provisional")
+            {
+                problems.Add($"{path} isn't provisional");
+            }
+            var sources = (entry["sources"]?.AsArray() ?? []).OfType<JsonObject>().ToList();
+            if (sources.Count == 0 || sources.Any(s => Json.Str(s["type"]) is not ("curseforge" or "wago") || s["namedBy"] is not null))
+            {
+                problems.Add($"{path}: only CurseForge and Wago pages their .toc files declare are listed this way");
+            }
+            if ((entry["places"]?.AsArray() ?? []) is { Count: 0 } || (entry["places"]?.AsArray() ?? []).Any(p => Json.Str(p?["evidence"]) != "declared"))
+            {
+                problems.Add($"{path}: every place must be declared");
+            }
+            foreach (var field in new[] { "repo", "repoId", "githubWithdrawn", "contested" }.Where(f => entry[f] is not null))
+            {
+                problems.Add($"{path} sets {field}, which an automatic listing never writes");
+            }
+            var folders = (entry["folders"]?.AsArray() ?? []).Select(f => Json.Str(f)?.ToLowerInvariant()).OfType<string>().ToList();
+            if (folders.Count == 0)
+            {
+                problems.Add($"{path} names no folder");
+            }
+            if (folders.FirstOrDefault(taken.Contains) is { } folder)
+            {
+                problems.Add($"{path}: the folder {folder} is taken");
+            }
+            taken.UnionWith(folders);
+            ids.Add(id);
+        }
+        if (added > allowed)
+        {
+            problems.Add("more new entries than today's allowance");
+        }
+        if (added == 0)
+        {
+            problems.Add("nothing to list");
+        }
+        return problems;
+    }
+}
+
+/// <summary>
 /// rejected.json: each change from players' reports the maintainer turned down (an add-on, a field, a value), so it isn't
 /// proposed again. The proposers see a turned-down value as already there (Mask), and it's taken out again before
 /// anything is written (Unmask).
@@ -5850,6 +6119,7 @@ static class Undo
     };
 
     static string KindOf(string file, List<Part> parts) => file == "confirmed.json" ? "v"
+        : parts.Any(p => p.Path is ["standing"] && p.Was is null && Json.Str(p.Now) == "provisional") ? "n"
         : parts.FirstOrDefault(p => p.Path is ["repo"]) is { } repo ? (repo.Now is null ? "w" : "l") : "d";
 
     public static string KeyOf(byte[] secret, string at, string file, bool created, List<Part> parts)
@@ -5874,6 +6144,12 @@ static class Undo
                     groups.Add([new Part(full, was?.DeepClone(), then?.DeepClone())]);
                 }
             }
+        }
+        else if (ListedFile.IsMatch(file) && before is null && Json.Str(after?["standing"]) == "provisional")
+        {
+            // A new add-on listed automatically: the whole entry, one change.
+            groups.Add(after!.AsObject().Where(p => !p.Key.StartsWith('$')).OrderBy(p => p.Key, StringComparer.Ordinal)
+                .Select(p => new Part([p.Key], null, p.Value?.DeepClone())).ToList());
         }
         else if (ListedFile.IsMatch(file))
         {
@@ -5978,6 +6254,7 @@ static class Undo
         string Version(JsonNode? n) => Json.Str(n?["version"]) ?? "?";
         return c.Kind switch
         {
+            "n" => $"{c.Addon}: listed from players (provisional)",
             "v" => $"{c.Addon}: {p.Path[2]} {p.Path[3]} version {Version(p.Now)}" + (p.Was is null ? "" : $" (was {Version(p.Was)})") + (p.Now is null ? " removed" : " confirmed"),
             "l" => $"{c.Addon}: linked to GitHub repo {Json.Str(p.Now) ?? "?"}",
             "w" => $"{c.Addon}: the link to GitHub repo {Json.Str(c.Parts.First(x => x.Path is ["repo"]).Was) ?? "?"} withdrawn",
@@ -6004,6 +6281,7 @@ static class Undo
         {
             "v" when Json.Str(p.Now?["version"]) is { Length: > 0 } v => [No("version", $"{p.Path[2]}/{p.Path[3]}/{v}")],
             "l" when Json.Str(p.Now) is { Length: > 0 } repo => [No("repo", repo)],
+            "n" => [new JsonObject { ["addon"] = c.Addon, ["field"] = "entry", ["date"] = day }],
             "d" => p.Path switch
             {
                 ["editions", var e] when p.Was is null && p.Now is not null => [No("editions", e)],
@@ -6018,6 +6296,13 @@ static class Undo
     /// <summary>The file with the change's values before put back, or why it can't be: a part no longer holds what the change wrote.</summary>
     public static (JsonNode? File, string? Problem) Apply(JsonNode? file, Change c)
     {
+        if (c.Kind == "n")
+        {
+            // A listing goes whole, with what reports added to it since, while it's still the provisional entry it listed.
+            return file is JsonObject listed && Json.Str(listed["standing"]) == "provisional"
+                && c.Parts.Where(p => p.Path is ["sources"] or ["folders"]).All(p => JsonNode.DeepEquals(listed[p.Path[0]], p.Now))
+                ? (null, null) : (null, $"{c.File} isn't the provisional entry it listed any more, so this is left to a pull request by hand");
+        }
         var result = file?.DeepClone() ?? new JsonObject();
         foreach (var p in c.Parts)
         {
@@ -6072,10 +6357,15 @@ static class Undo
         {
             return (null, "that change has already been undone, or its undo is open");
         }
-        foreach (var p in list.Where(p => Json.Str(p["headRefName"]) == "reports/auto" && Json.Str(p["state"]) == "MERGED"))
+        foreach (var p in list.Where(p => Json.Str(p["headRefName"]) is "reports/auto" or "reports/list" && Json.Str(p["state"]) == "MERGED"))
         {
             if (Read(Json.Str(p["body"]), secret).FirstOrDefault(c => c.Key == key) is { } c)
             {
+                // A listing comes only from reports/list, and nothing else from it.
+                if ((c.Kind == "n") != (Json.Str(p["headRefName"]) == "reports/list"))
+                {
+                    return (null, "that change can't be undone this way: undo it by hand");
+                }
                 return c.Kind == "w"
                     ? (null, "a withdrawn link goes back only by hand: it was withdrawn because its proof stopped holding")
                     : Noes(c, DateOnly.FromDateTime(DateTime.UtcNow)) is null ? (null, "that change can't be undone this way: undo it by hand") : (new Found(c, p), null);
@@ -6166,7 +6456,7 @@ static class Undo
             .Select(p => (Pr: p, Key: Regex.Match(Json.Str(p["body"]) ?? "", "<!-- undone: ([a-z]-[0-9a-f]{4,12}) -->").Groups[1].Value)).Where(u => u.Key.Length > 0).ToList();
         var b = new StringBuilder();
         var shown = 0;
-        foreach (var p in list.Where(p => Json.Str(p["headRefName"]) == "reports/auto" && Json.Str(p["state"]) == "MERGED"
+        foreach (var p in list.Where(p => Json.Str(p["headRefName"]) is "reports/auto" or "reports/list" && Json.Str(p["state"]) == "MERGED"
                 && string.CompareOrdinal(Json.Str(p["mergedAt"]) ?? "", since) >= 0)
             .OrderBy(p => Json.Str(p["mergedAt"]), StringComparer.Ordinal))
         {
@@ -6224,6 +6514,12 @@ static class Digest
             .Select(t => Json.Str(t["addon"])).OfType<string>().Distinct(StringComparer.Ordinal)
             .Select(k => addons.FirstOrDefault(a => Json.Str(a["key"]) == k)).OfType<JsonObject>().Where(a => Json.Str(a["stage"]) == "provisional").ToList();
         Section("Would be established (trial)", "The tenure trial was met; nothing changes until it's switched on.", established.Select(a => $"- {Name(a)}"));
+
+        var listable = (state["trials"]?.AsArray() ?? []).OfType<JsonObject>()
+            .Where(t => (Json.Str(t["item"]) ?? "").EndsWith("/list", StringComparison.Ordinal) && Json.Str(t["trial"]) == "merge" && InWeek(Json.Str(t["day"])))
+            .Select(t => Json.Str(t["addon"])).OfType<string>().Distinct(StringComparer.Ordinal)
+            .Select(k => addons.FirstOrDefault(a => Json.Str(a["key"]) == k) is { } a ? Name(a) : $"`{k.Replace('`', '\'')}`").ToList();
+        Section("Met every rule for an automatic listing", "Listed by themselves only while automatic listing is on; in shadow, nothing is listed.", listable.Select(n => $"- {n}"));
 
         var frozen = addons.Where(a => a["frozen"] is JsonValue f && f.TryGetValue<bool>(out var on) && on
             || (a["events"]?.AsArray() ?? []).OfType<JsonObject>().Any(e => Json.Str(e["kind"]) == "frozen" && InWeek(Json.Str(e["at"])))).ToList();
@@ -6944,6 +7240,112 @@ static class Tests
             && !Shadow.Mix([MixRow(10, null)], ratios) && !Shadow.Mix([Obj("{}").With("networks", 10L)], ratios)
             && !Shadow.Mix([MixRow(0, 0L)], ratios) && !Shadow.Mix([], ratios) && !Shadow.Mix([MixRow(10, 2L), MixRow(10, null)], ratios)
             && Shadow.Mix([MixRow(10, 6L), MixRow(10, 6L)], ratios) && !Shadow.Mix([MixRow(50, 60L)], ratios));
+
+        // Automatic listing (AutoList): every rule met, else held or waiting, and the list guard.
+        var listRules = Rules.Read(Obj(RulesJson).With("ratios", Obj(RatiosJson)));
+        JsonObject ListRow(string project = "555", string author = "mikebvs", long? largest = 3) =>
+            Suggest(1, "curseforge", project, "TidyBags", author: author, vouched: true)
+                .With("days", Obj("""{"2026-11-01":3,"2026-11-05":6,"2026-11-10":9}""")).With("largestProvider", largest is null ? null : JsonValue.Create(largest.Value));
+        var noOverrides = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
+        List<AutoList.Candidate> ListPlan(IReadOnlyDictionary<string, JsonObject>? over = null, ISet<string>? open = null, ISet<string>? closedKeys = null,
+            List<Rejected.No>? noes = null, Rules? withRules = null, params JsonObject[] rows)
+        {
+            var s = Store.From(null);
+            foreach (var (row, n) in rows.Select((r, n) => (r, n)))
+            {
+                s.Suggestions[$"l{n}"] = row;
+            }
+            return AutoList.Plan(newCatalog, over ?? noOverrides, curatedAuthors, Obj("""{"addons":{}}"""), s, withRules ?? listRules, today,
+                open ?? new HashSet<string>(), closedKeys ?? new HashSet<string>(), noes ?? []);
+        }
+        string? HoldOf(List<AutoList.Candidate> plan) => plan.SingleOrDefault(c => c.Item.Id == "tidybags")?.Hold;
+        // An author whose name only matches a record is flagged for the maintainer, so the listable one here has its flag cleared.
+        var listPlan = ListPlan(rows: ListRow());
+        var ready = new AutoList.Candidate(listPlan.Single().Item with { Flags = [] }, listPlan.Single().Unmet, null, listPlan.Single().Now);
+        var listable = new List<AutoList.Candidate> { ready };
+        var listTrial = AutoList.Trial(listable);
+        Expect("auto-list: every rule met, but an author whose name only matches a record waits for the maintainer",
+            listPlan.Single() is { Listable: false, Hold: "something to check first", Unmet.Count: 0 } && Json.Str(AutoList.Trial(listPlan)["tidybags/list"]?["verdict"]) == "human");
+        Expect("auto-list: every rule met, a current Interface, a known author, a declared page, nothing to check: listable, and the trial says merge",
+            listable.Single() is { Listable: true, Item.Id: "tidybags" } && Json.Str(listTrial["tidybags/list"]?["verdict"]) == "merge"
+            && listTrial["tidybags/list"]?["unmet"]?.AsArray().Count == 0 && listTrial["tidybags/list"]?["hold"] is null);
+        Expect("auto-list: a provider mix nobody counted never passes", ListPlan(rows: ListRow(largest: null)).Single() is { Listable: false } noMix
+            && noMix.Unmet.SequenceEqual(["mix"]));
+        Expect("auto-list: without the trial rules nothing is listable", HoldOf(ListPlan(withRules: rules, rows: ListRow())) == "no trial rules");
+        Expect("auto-list: a new author waits for the maintainer", HoldOf(ListPlan(rows: ListRow(author: "Kemayo"))) == "a new author");
+        Expect("auto-list: another page named for its folder holds it", HoldOf(ListPlan(rows: [ListRow(), ListRow(project: "556")])) == "another page named");
+        Expect("auto-list: a player's claim of the same page holds nothing; one of another page does",
+            HoldOf(ListPlan(rows: [ListRow(), ListRow().With("claimed", true)])) == "something to check first"
+            && HoldOf(ListPlan(rows: [ListRow(), ListRow(project: "777").With("claimed", true)])) == "another page named");
+        Expect("auto-list: the maintainer's no, a closed or an open pull request holds it",
+            HoldOf(ListPlan(noes: [new("tidybags", "entry", null)], rows: ListRow())) == "the maintainer said no"
+            && HoldOf(ListPlan(closedKeys: new HashSet<string> { "entry:tidybags" }, rows: ListRow())) == "its pull request was closed"
+            && HoldOf(ListPlan(open: new HashSet<string> { "tidybags" }, rows: ListRow())) == "its pull request is open"
+            && Json.Str(AutoList.Trial(ListPlan(open: new HashSet<string> { "tidybags" }, rows: ListRow()))["tidybags/list"]?["verdict"]) == "human");
+        var folderTaken = new Dictionary<string, JsonObject>(StringComparer.Ordinal) { ["other"] = Obj("""{"name":"Other","folders":["TidyBags"]}""") };
+        Expect("auto-list: a folder an override or a listed/ file already names holds it", HoldOf(ListPlan(over: folderTaken, rows: ListRow())) == "its ID or folder is taken");
+        Expect("auto-list: below the exception bar holds it",
+            HoldOf(ListPlan(withRules: Rules.Read(Obj(RulesJson).With("ratios", Obj(RatiosJson)).With("exceptionBar", Obj("""{"players":50,"providers":1,"days":0}"""))), rows: ListRow())) == "below the bar");
+        Expect("auto-list: only what's left of today's allowance is taken, none when it's spent", AutoList.Take(listable, 1).Count == 1 && AutoList.Take(listable, 0).Count == 0
+            && AutoList.Take(listable, -2).Count == 0 && AutoList.Take(ListPlan(rows: ListRow(largest: null)), 5).Count == 0);
+        var listFile = JsonNode.Parse(AutoList.File(listable.Single().Item))!.AsObject();
+        Expect("auto-list: the file is the provisional entry with declared places, no repo, and the pull request text counts it",
+            Json.Str(listFile["standing"]) == "provisional" && listFile["places"]!.AsArray().All(p => Json.Str(p?["evidence"]) == "declared") && listFile["repo"] is null
+            && Json.Str(listFile["$schema"]) == "../schema/listed.schema.json" && AutoList.Body(listable).Contains("<!-- auto-listed: 1 -->", StringComparison.Ordinal)
+            && AutoList.Body(listable).Contains("`tidybags`", StringComparison.Ordinal));
+        List<string> ListGuard(List<string> changed, Func<string, JsonNode?> head, int allowed = 2, Func<string, JsonNode?>? baseFile = null) =>
+            AutoList.Check(changed, baseFile ?? (_ => null), head, newCatalog, noOverrides, listable, allowed);
+        Expect("list guard: the planned new file passes", ListGuard(["listed/tidybags.json"], _ => listFile.DeepClone()).Count == 0);
+        Expect("list guard: anything but a new listed/ file is refused",
+            ListGuard(["listed/tidybags.json", "overrides/tidybags.json"], _ => listFile.DeepClone()).Any(p => p.StartsWith("overrides/tidybags.json can't change", StringComparison.Ordinal))
+            && ListGuard(["confirmed.json"], _ => Obj("{}")).Count > 0
+            && ListGuard(["listed/tidybags.json"], _ => listFile.DeepClone(), baseFile: _ => Obj("{}")).Any(p => p.Contains("exists already", StringComparison.Ordinal)));
+        Expect("list guard: a file the plan didn't make, or changed from it, is refused",
+            ListGuard(["listed/tidybags.json"], _ => listFile.DeepClone().AsObject().With("repo", "o/x")).Any(p => p.Contains("isn't exactly", StringComparison.Ordinal))
+            && ListGuard(["listed/tidybags.json"], _ => listFile.DeepClone().AsObject().With("repo", "o/x")).Any(p => p.Contains("sets repo", StringComparison.Ordinal))
+            && ListGuard(["listed/someone-else.json"], _ => listFile.DeepClone()).Any(p => p.Contains("doesn't meet every rule", StringComparison.Ordinal))
+            && ListGuard(["listed/tidybags.json"], _ => listFile.DeepClone().AsObject().With("standing", "established")).Any(p => p.Contains("isn't provisional", StringComparison.Ordinal))
+            && ListGuard(["listed/tidybags.json"], _ => listFile.DeepClone().AsObject().With("sources", JsonNode.Parse("""[{"type":"github","repo":"o/x"}]"""))).Any(p => p.Contains("only CurseForge and Wago", StringComparison.Ordinal))
+            && ListGuard(["listed/tidybags.json"], _ => listFile.DeepClone().AsObject().With("places", JsonNode.Parse("""[{"site":"curseforge","state":"current","evidence":"named"}]"""))).Any(p => p.Contains("every place must be declared", StringComparison.Ordinal)));
+        Expect("list guard: past today's allowance, or nothing at all, is refused",
+            ListGuard(["listed/tidybags.json"], _ => listFile.DeepClone(), allowed: 0).Any(p => p.Contains("allowance", StringComparison.Ordinal))
+            && ListGuard([], _ => null).Contains("nothing to list"));
+        Expect("list guard: an ID or folder already taken is refused",
+            AutoList.Check(["listed/tidybags.json"], _ => null, _ => listFile.DeepClone(), newCatalog, folderTaken, listable, 2).Any(p => p.Contains("folder tidybags is taken", StringComparison.Ordinal))
+            && AutoList.Check(["listed/tidybags.json"], _ => null, _ => listFile.DeepClone(), newCatalog,
+                new Dictionary<string, JsonObject>(StringComparer.Ordinal) { ["tidybags"] = Obj("{}") }, listable, 2).Any(p => p.Contains("already", StringComparison.Ordinal)));
+        var skipped = Exceptions.Plan(newCatalog, handListed, new Dictionary<string, JsonObject>(StringComparer.Ordinal), curatedAuthors, Obj("""{"addons":{}}"""),
+            ((Func<Store>)(() => { var s = Store.From(null); s.Suggestions["l0"] = ListRow(); return s; }))(), listRules, today, new HashSet<string>(), new HashSet<string>(), [], [], [], 100, out _,
+            new HashSet<string> { "tidybags" });
+        var notSkipped = Exceptions.Plan(newCatalog, handListed, new Dictionary<string, JsonObject>(StringComparer.Ordinal), curatedAuthors, Obj("""{"addons":{}}"""),
+            ((Func<Store>)(() => { var s = Store.From(null); s.Suggestions["l0"] = ListRow(); return s; }))(), listRules, today, new HashSet<string>(), new HashSet<string>(), [], [], [], 100, out _);
+        Expect("auto-list: an add-on listed automatically gets no exception's pull request as well", skipped.All(p => p.Id != "tidybags") && notSkipped.Any(p => p.Id == "tidybags"));
+
+        // A listing's undo key (kind n): the whole entry, undone whole, only from reports/list.
+        var listKey = RandomNumberGenerator.GetBytes(32);
+        var listChange = Undo.Changes(listKey, "2026-12-01T10:00:00Z", "listed/tidybags.json", null, listFile).Single();
+        var listPr = Obj("""{"number":30,"state":"MERGED","headRefName":"reports/list","mergedAt":"2026-12-01T10:01:00Z","url":"https://github.com/o/r/pull/30"}""")
+            .With("body", AutoList.Body(listable) + Undo.Marker(listChange));
+        Expect("undo: a listing is one change of kind n, described, and its no is the entry",
+            listChange.Kind == "n" && listChange.Addon == "tidybags" && listChange.Parts.All(p => p.Was is null) && listChange.Parts.Count == listFile.Count(p => !p.Key.StartsWith('$'))
+            && Undo.Describe(listChange) == "tidybags: listed from players (provisional)"
+            && Undo.Noes(listChange, today) is [var entryNo] && Json.Str(entryNo["field"]) == "entry" && entryNo["value"] is null
+            && Rejected.Has([new("tidybags", "entry", null)], "tidybags", "entry", null));
+        var grown = listFile.DeepClone().AsObject().With("languages", new JsonArray("deDE"));
+        Expect("undo: a listing goes whole, with what reports added since, while it's still the provisional entry it listed",
+            Undo.Apply(listFile, listChange) is (null, null) && Undo.Apply(grown, listChange) is (null, null)
+            && Undo.Apply(grown.DeepClone().AsObject().With("standing", "established"), listChange).Problem is not null
+            && Undo.Apply(null, listChange).Problem is not null);
+        Expect("undo: a listing's key is found only in a merged reports/list pull request, and listed in the summary",
+            Undo.Find(listChange.Key, new JsonArray(listPr.DeepClone()), listKey).Found is not null
+            && Undo.Find(listChange.Key, new JsonArray(listPr.DeepClone().AsObject().With("headRefName", "reports/auto")), listKey).Found is null
+            && Undo.List(new JsonArray(listPr.DeepClone()), listKey, "2026-11-30").Contains(listChange.Key, StringComparison.Ordinal));
+        var listRejected = Obj("""{"$schema":"schema/rejected.schema.json","rejected":[]}""");
+        Expect("undo guard: removing the listing and recording the no is exactly its undo",
+            Undo.Check(["listed/tidybags.json", "rejected.json"], p => p == "rejected.json" ? listRejected : listFile, p => p == "rejected.json" ? Undo.WithNoes(listRejected, listChange, today) : null,
+                listChange, today).Count == 0
+            && Undo.Check(["listed/tidybags.json", "rejected.json"], p => p == "rejected.json" ? listRejected : listFile, p => p == "rejected.json" ? listRejected : null,
+                listChange, today).Count > 0);
         var lpReport = Report(90, "1.0", A, 60, "2026-11-22T00:00:00Z").With("networks", 10L);
         Expect("largest provider: kept when it fits its networks, above them only when capped; absent, null, negative or too big is left out",
             Check.Report(lpReport.With("largestProvider", 4L), catalog).Row?["largestProvider"]?.GetValue<long>() == 4
@@ -7111,7 +7513,7 @@ static class Tests
         stateStore.Reports["r1"] = Obj("""{"addon":"auctionator","source":"wago","edition":"forever","version":"354","sha256":"ab","networks":5,"providers":3,"largestProvider":2,"firstSeen":"2026-11-20T00:00:00Z","lastSeen":"2026-11-28T00:00:00Z","days":{"2026-11-20":2,"2026-11-22":5}}""");
         stateStore.Suggestions["s1"] = Obj("""{"source":"curseforge","project":"newthing","edition":"forever","folders":["NewThing"],"name":"New Thing","networks":3,"providers":2,"firstSeen":"2026-11-25T00:00:00Z","lastSeen":"2026-11-25T00:00:00Z","days":{"2026-11-25":3}}""");
         stateStore.Suggestions["s2"] = Obj("""{"source":"wago","project":"Xk72mPqa","edition":"forever","name":"Paged","networks":1,"providers":1,"firstSeen":"2026-11-25T00:00:00Z","lastSeen":"2026-11-25T00:00:00Z"}""");
-        stateStore.RecordShadow(new DateOnly(2026, 11, 28), Obj("""{"auctionator/wago/forever":{"verdict":"merge","unmet":[]},"newthing/new":{"verdict":"wait","unmet":["floor"]}}"""));
+        stateStore.RecordShadow(new DateOnly(2026, 11, 28), Obj("""{"auctionator/wago/forever":{"verdict":"merge","unmet":[]},"newthing/new":{"verdict":"wait","unmet":["floor"]},"newthing/list":{"verdict":"human","unmet":[],"hold":"a new author"}}"""));
         var stateGh = RunState.GitHub.Read(Obj("""
             {"auto":true,"pause":null,"mergedToday":1,"mergedRecent":0,"outsideToday":1,"outsideRecent":0,"exceptionsHeld":2,"runUrl":"https://github.com/o/r/actions/runs/1",
              "prs":[{"number":5,"state":"MERGED","headRefName":"reports/auto","title":"Confirm","createdAt":"2026-11-29T10:00:00Z","mergedAt":"2026-11-29T10:05:00Z","url":"https://github.com/o/r/pull/5",
@@ -7144,6 +7546,8 @@ static class Tests
             newThingState is { } nt && Json.Str(nt["stage"]) == "candidate" && nt["id"] is null && Json.Str(nt["name"]) == "New Thing"
             && nt["rules"]!.AsArray().Any(r => Json.Str(r!["rule"]) == "floor" && Json.Str(r["status"]) == "unmet")
             && state["trials"]!.AsArray().Any(t => Json.Str(t!["item"]) == "newthing/new" && Json.Str(t["actual"]) == "waiting" && Json.Str(t["addon"]) == "newthing")
+            && state["trials"]!.AsArray().Any(t => Json.Str(t!["item"]) == "newthing/list" && Json.Str(t["actual"]) == "waiting" && Json.Str(t["trial"]) == "human"
+                && Json.Str(t["hold"]) == "a new author" && Json.Str(t["addon"]) == "newthing")
             && stateSkipped == 0 && state["addons"]!.AsArray().Any(a => (Json.Str(a!["key"]) ?? "").Contains("Xk72mPqa", StringComparison.Ordinal))
             && state["held"] is null
             && state["brakes"]!.AsArray().Select(b => $"{Json.Str(b!["name"])}={b["holding"]}").SequenceEqual(["Today's limit on automatic changes=3", "Daily limit on new pull requests for the maintainer=2"])
@@ -7219,10 +7623,15 @@ static class Tests
               {"key":"old","name":"Old","stage":"provisional","firstSeen":"2026-09-01","listed":"2026-10-01","frozen":true,"events":[],"places":[]},
               {"key":"est","name":"Est","stage":"established","firstSeen":"2026-09-01","listed":"2026-09-02","frozen":false,
                "events":[{"at":"2026-11-28T00:00:00Z","kind":"frozen"}],"places":[{"site":"wago","state":"reported"}]}],
-             "trials":[{"addon":"old","item":"old/tenure","day":"2026-11-27","trial":"merge"},{"addon":"slow","item":"slow/tenure","day":"2026-11-01","trial":"merge"}]}
+             "trials":[{"addon":"old","item":"old/tenure","day":"2026-11-27","trial":"merge"},{"addon":"slow","item":"slow/tenure","day":"2026-11-01","trial":"merge"},
+               {"addon":"tidy","item":"tidy/list","day":"2026-11-28","trial":"merge"},{"addon":"held","item":"held/list","day":"2026-11-28","trial":"human"},
+               {"addon":"gone","item":"gone/list","day":"2026-11-01","trial":"merge"}]}
             """);
         var digestText = Digest.Write(digestState, "2026-11-24");
         string DigestSection(string title) => digestText.Split("### ").First(s => s.StartsWith(title, StringComparison.Ordinal));
+        Expect("digest: what met every rule for an automatic listing this week, by its key when it isn't in the state's add-ons; not one held or from before",
+            DigestSection("Met every rule").Contains("- `tidy`", StringComparison.Ordinal) && !DigestSection("Met every rule").Contains("`held`", StringComparison.Ordinal)
+            && !DigestSection("Met every rule").Contains("`gone`", StringComparison.Ordinal));
         Expect("digest: listed this week, the tenure trial, frozen, step-back in shadow for provisional entries only, speed in words, no counts",
             DigestSection("Listed from players").Contains("- `New 'One'` (2026-11-26)", StringComparison.Ordinal) && DigestSection("Listed from players").Contains("`Slow`", StringComparison.Ordinal)
             && !DigestSection("Listed from players").Contains("`Old`", StringComparison.Ordinal)
