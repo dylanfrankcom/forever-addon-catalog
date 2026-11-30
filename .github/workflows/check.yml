@@ -13,7 +13,7 @@ name: check
 # workflows write different files on `checker`, and a refused push is rebased and tried again (.github/push-checker.sh).
 #
 # It fails loudly rather than passing without building: when there's no discovery data yet, and when the catalog is
-# stale, meaning a generator input (scripts, overrides/, optout.json, confirmed.json, tags.json, schema/) changed on main
+# stale, meaning a generator input (scripts, overrides/, listed/, optout.json, confirmed.json, tags.json, schema/) changed on main
 # more than 3 hours after the last successful build (.github/catalog-current.sh; each build records the main commit it
 # was made from in built.json on `checker`).
 

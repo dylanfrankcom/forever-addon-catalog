@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dylanfrankcom/forever-addon-catalog/schema/rejected.schema.json",
+  "title": "Forever Add-on Catalog: what the maintainer said no to",
+  "description": "rejected.json: each change from players' reports the maintainer turned down, so the reports workflow doesn't propose it again. Only the maintainer adds to it. Never read by the app.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["rejected"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "$comment": { "type": "string" },
+    "rejected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["addon", "field"],
+        "properties": {
+          "addon": { "description": "The entry's ID (or the ID a new entry would have).", "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+          "field": { "description": "entry: listing the add-on at all. repo: linking it to this GitHub repo. The rest: adding this value to the field.", "enum": ["entry", "repo", "editions", "languages", "optional", "summary"] },
+          "value": { "description": "What was turned down: an edition ID, a language, an optional add-on's ID, the summary's text or owner/name. Left out for entry.", "type": "string", "minLength": 1, "maxLength": 400 },
+          "date": { "description": "The day it was turned down (YYYY-MM-DD).", "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+        },
+        "if": { "properties": { "field": { "const": "entry" } } },
+        "then": { "not": { "required": ["value"] } },
+        "else": { "required": ["value"] }
+      }
+    }
+  }
+}

@@ -65,7 +65,7 @@ Nobody writes entries by hand. Four scripts build the catalog, each with its own
 
 1. **Discovery** searches public GitHub repositories for `.toc` files that list a current WoW Interface.
 2. **The release check** downloads each add-on's latest stable release and inspects it. A new release waits 6 hours before it's checked.
-3. **The generator** lists every add-on whose release passed for WoW Forever, taking its details from what the author published. A value the author didn't publish is left out, never guessed. Hand corrections live in [`overrides/`](overrides), and the never-add list in [`optout.json`](optout.json).
+3. **The generator** lists every add-on whose release passed for WoW Forever, taking its details from what the author published. A value the author didn't publish is left out, never guessed. What players' reports add is in [`listed/`](listed), written by the reports workflow; hand corrections live in [`overrides/`](overrides) and always win; the never-add list is in [`optout.json`](optout.json).
 4. **Details** writes each add-on's details file.
 
 Every change is checked by the validator on its pull request. Versions players report for CurseForge and Wago add-ons are confirmed through pull requests: the clear cases by the catalog's rules and a review by Claude, the rest by the maintainer ([`confirmed.json`](confirmed.json), see [CONTRIBUTING.md](CONTRIBUTING.md#version-reports-from-the-app)).

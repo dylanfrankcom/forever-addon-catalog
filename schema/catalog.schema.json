@@ -421,6 +421,25 @@
           "required": ["name", "url"],
           "additionalProperties": false
         },
+        "standing": {
+          "description": "Only for an entry listed from players' reports (listed/): provisional while it's new (the app marks it From players), established once it has stood long enough. Left out, the entry is established.",
+          "enum": ["provisional", "established"]
+        },
+        "places": {
+          "description": "Only for an entry listed from players' reports: every page it's on, in the order the app lists them (current ones first). The page's address is in links.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["site", "state", "evidence"],
+            "properties": {
+              "site": { "enum": ["curseforge", "wago", "github"] },
+              "state": { "description": "current: players get files from it. behind: another page has a newer version. quiet: no file seen from it lately. reported: players report a problem with it.", "enum": ["current", "behind", "quiet", "reported"] },
+              "evidence": { "description": "How the catalog knows the page: read (the catalog read the add-on's own files there), declared (the add-on's files name it), download (players' downloads came from it) or named (players named it).", "enum": ["read", "declared", "download", "named"] }
+            }
+          }
+        },
         "withdrawn": { "type": "array", "items": { "$ref": "#/$defs/withdrawn" } },
         "overrides": { "type": "array", "items": { "$ref": "#/$defs/override" } },
         "from": { "$ref": "#/$defs/from" }

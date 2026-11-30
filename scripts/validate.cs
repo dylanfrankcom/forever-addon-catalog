@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Validates catalog.json: the schema, plus the rules a schema can't express. With no file named, also versions.json,
-// optout.json, overrides/ and the detail files in addons/ (summed up in one line).
+// optout.json, overrides/, listed/, rejected.json and the detail files in addons/ (summed up in one line).
 //
 // Run it through the app repo's dev.ps1, so NuGet stays in Documents\Developer\.tools:
 //   powershell -ExecutionPolicy Bypass -File ..\ForeverAddonManager\dev.ps1 dotnet run scripts/validate.cs                 # ./catalog.json
@@ -45,8 +45,8 @@ for (var i = 0; i < args.Length; i++)
 // With no file named: catalog.json, and versions.json too once the release check writes one.
 var paths = catalogArg is not null
     ? new List<string> { Path.GetFullPath(catalogArg) }
-    : new[] { "catalog.json", "versions.json", "optout.json", "confirmed.json", "tags.json", "wanted.json", "checksums.json" }.Select(Path.GetFullPath).Where((p, i) => i == 0 || File.Exists(p))
-        .Concat(Directory.Exists("overrides") ? Directory.GetFiles("overrides", "*.json").Order(StringComparer.Ordinal).Select(Path.GetFullPath) : []).ToList();
+    : new[] { "catalog.json", "versions.json", "optout.json", "confirmed.json", "tags.json", "wanted.json", "checksums.json", "rejected.json" }.Select(Path.GetFullPath).Where((p, i) => i == 0 || File.Exists(p))
+        .Concat(new[] { "overrides", "listed" }.Where(Directory.Exists).SelectMany(d => Directory.GetFiles(d, "*.json").Order(StringComparer.Ordinal)).Select(Path.GetFullPath)).ToList();
 var exit = 0;
 if (catalogArg is null && Directory.Exists("addons"))
 {
@@ -214,8 +214,13 @@ static class CatalogValidator
         }
         if (kind != "catalog")
         {
-            // The other schemas refer to catalog.schema.json's definitions, so that one is loaded first.
+            // The other schemas refer to catalog.schema.json's definitions, so that one is loaded first (and a listed/
+            // file's to the override's).
             LoadSchema(Path.Combine(Path.GetDirectoryName(schemaPath)!, "catalog.schema.json"));
+            if (kind == "listed")
+            {
+                LoadSchema(Path.Combine(Path.GetDirectoryName(schemaPath)!, "override.schema.json"));
+            }
         }
 
         JsonNode? root;
@@ -265,11 +270,12 @@ static class CatalogValidator
         }
         if (kind != "catalog")
         {
-            // An override's file name is the ID of the entry it corrects.
+            // An override's (or a listed/ file's) name is the ID of the entry it's about.
             var name = Path.GetFileNameWithoutExtension(catalogPath);
-            if (kind == "override" && Path.GetFileName(Path.GetDirectoryName(catalogPath)) == "overrides" && !System.Text.RegularExpressions.Regex.IsMatch(name, "^[a-z0-9]+(-[a-z0-9]+)*$"))
+            var dir = Path.GetFileName(Path.GetDirectoryName(catalogPath));
+            if ((kind, dir) is ("override", "overrides") or ("listed", "listed") && !System.Text.RegularExpressions.Regex.IsMatch(name, "^[a-z0-9]+(-[a-z0-9]+)*$"))
             {
-                problems.Add(new("override-name", $"overrides/{name}.json: the file name must be the entry's ID."));
+                problems.Add(new("override-name", $"{dir}/{name}.json: the file name must be the entry's ID."));
             }
             return problems;
         }
@@ -529,13 +535,16 @@ static class CatalogValidator
 
     /// <summary>
     /// Which file this is, by its name: versions.json, optout.json, overrides/_authors.json, an override (in overrides/,
-    /// or a test case with "override" in its name) or catalog.json.
+    /// or a test case with "override" in its name), a bot-written entry (in listed/, or "listed-file"), rejected.json or
+    /// catalog.json.
     /// </summary>
     public static string KindOf(string path)
     {
         var name = Path.GetFileName(path);
         var inOverrides = Path.GetFileName(Path.GetDirectoryName(path)) == "overrides";
         return Path.GetFileName(Path.GetDirectoryName(path)) == "addons" || name.Contains("details-file", StringComparison.OrdinalIgnoreCase) ? "details"
+            : Path.GetFileName(Path.GetDirectoryName(path)) == "listed" || name.Contains("listed-file", StringComparison.OrdinalIgnoreCase) ? "listed"
+            : name == "rejected.json" || name.Contains("rejected-file", StringComparison.OrdinalIgnoreCase) ? "rejected"
             : name.Contains("checksums", StringComparison.OrdinalIgnoreCase) ? "checksums"
             : name.Contains("versions", StringComparison.OrdinalIgnoreCase) ? "versions"
             : name.Contains("optout", StringComparison.OrdinalIgnoreCase) ? "optout"
