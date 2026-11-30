@@ -4317,7 +4317,7 @@ static class ProblemReports
 /// </summary>
 static class PlaceHealth
 {
-    static readonly string[] StateOrder = ["current", "behind", "quiet", "reported"];
+    static readonly string[] StateOrder = ["current", "behind", "unseen", "quiet", "reported"];
 
     public sealed record Updated(JsonObject Entry, List<string> Changes);
 
@@ -4405,7 +4405,8 @@ static class PlaceHealth
         var mine = seen.GetValueOrDefault(site);
         if (mine is null || mine.Count == 0)
         {
-            return "quiet";
+            // Never a file from it: the author (or the maintainer) names it, and nobody has used it yet.
+            return "unseen";
         }
         // The last two versions the other places had (newest first by the day they were first seen there).
         var others = seen.Where(s => s.Key != site).SelectMany(s => s.Value).GroupBy(v => v.Key, StringComparer.Ordinal)
@@ -6096,14 +6097,19 @@ static class Listed
         return listed;
     }
 
-    /// <summary>A new entry from players' reports: provisional, with a place for each of its pages, current until the reports say otherwise.</summary>
+    /// <summary>
+    /// A new entry from players' reports: provisional, with a place for each of its pages. A page players named is where
+    /// they got their files, so it starts current; one only the add-on's files declare starts unseen. The reports run
+    /// works them out again from there.
+    /// </summary>
     public static JsonObject New(JsonObject entry)
     {
         var made = entry.DeepClone().AsObject();
         made["standing"] = "provisional";
         made["places"] = new JsonArray((made["sources"]?.AsArray() ?? []).OfType<JsonObject>().Select(s => (JsonNode)new JsonObject
         {
-            ["site"] = Json.Str(s["type"]), ["state"] = "current", ["evidence"] = Json.Str(s["namedBy"]) == "players" ? "named" : "declared",
+            ["site"] = Json.Str(s["type"]), ["state"] = Json.Str(s["namedBy"]) == "players" ? "current" : "unseen",
+            ["evidence"] = Json.Str(s["namedBy"]) == "players" ? "named" : "declared",
         }).ToArray());
         return made;
     }
@@ -7744,8 +7750,11 @@ static class Tests
         var noneConfirmed = Obj("""{"addons":{}}""");
         var fromCurse = Store.From(null);
         fromCurse.Reports["p1"] = Report(90, "1.2", A, 3, "2026-11-22T00:00:00Z");
-        Expect("places: a place no file was ever seen from is quiet, listed after the current ones", States(placed, noneConfirmed, fromCurse) == "curseforge:current,wago:quiet"
-            && States(placed.With("places", JsonNode.Parse("""[{"site":"wago","state":"current","evidence":"named"},{"site":"curseforge","state":"current","evidence":"declared"}]""")), noneConfirmed, fromCurse) == "curseforge:current,wago:quiet");
+        Expect("places: a place no file was ever seen from is unseen, listed after the current ones", States(placed, noneConfirmed, fromCurse) == "curseforge:current,wago:unseen"
+            && States(placed.With("places", JsonNode.Parse("""[{"site":"wago","state":"current","evidence":"named"},{"site":"curseforge","state":"current","evidence":"declared"}]""")), noneConfirmed, fromCurse) == "curseforge:current,wago:unseen");
+        Expect("places: a new entry's declared page starts unseen, a page players named current",
+            Listed.New(Obj("""{"sources":[{"type":"wago","id":"Xk72mPqa"},{"type":"curseforge","projectId":9,"namedBy":"players"}]}"""))["places"]!.ToJsonString()
+                == """[{"site":"wago","state":"unseen","evidence":"declared"},{"site":"curseforge","state":"current","evidence":"named"}]""");
         var placeSites = Done("curseforge", "1.2");
         placeSites["addons"]!["auctionator"]!["wago"] = Obj("""{"forever":{"version":"1.3","date":"2026-11-25"}}""");
         Expect("places: a place whose confirmed version is older than another place's is behind", States(placed, placeSites, fromCurse) == "wago:current,curseforge:behind");
@@ -7765,9 +7774,9 @@ static class Tests
         var wasReported = placed.With("places", JsonNode.Parse("""[{"site":"curseforge","state":"reported","evidence":"declared"},{"site":"wago","state":"current","evidence":"named"}]"""));
         Expect("places: a place past the problem-report bar is reported, last; once it isn't, its state is worked out again",
             PlaceHealth.Update("auctionator", placed, noneConfirmed, fromCurse, new HashSet<string> { "curseforge" }) is { } nowReported
-            && string.Join(",", nowReported.Entry["places"]!.AsArray().Select(p => $"{Json.Str(p!["site"])}:{Json.Str(p["state"])}")) == "wago:quiet,curseforge:reported"
+            && string.Join(",", nowReported.Entry["places"]!.AsArray().Select(p => $"{Json.Str(p!["site"])}:{Json.Str(p["state"])}")) == "wago:unseen,curseforge:reported"
             && nowReported.Changes.Any(c => c.Contains("CurseForge page is now reported", StringComparison.Ordinal))
-            && States(wasReported, noneConfirmed, fromCurse) == "curseforge:current,wago:quiet");
+            && States(wasReported, noneConfirmed, fromCurse) == "curseforge:current,wago:unseen");
         Expect("places: the change is named in the maintainer's pull request", PlaceHealth.Update("auctionator", placed, placeSites, fromCurse)!.Changes is [var change]
             && change.Contains("CurseForge page is now behind", StringComparison.Ordinal) && PlaceHealth.Body([change]).Contains("### Places", StringComparison.Ordinal) && PlaceHealth.Body([]) == "");
         // Problem reports.
