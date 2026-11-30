@@ -687,7 +687,7 @@ try
             var rejected = Rejected.Read(rejectedPath);
             // A version the maintainer undid isn't proposed again.
             proposals = proposals.Where(p => !Rejected.Has(rejected, p.Id, "version", $"{p.Source}/{p.Edition}/{p.Version}")).ToList();
-            var (updates, notes, changed) = TocUpdates.Propose(catalog, Rejected.Mask(overrides, rejected), store, rules.ChecksumShare);
+            var (updates, notes, changed) = TocUpdates.Propose(catalog, Rejected.Mask(overrides, rejected), store, rules.ChecksumShare, rules.TocDetails);
             changed = changed.ToDictionary(c => c.Key, c => Rejected.Unmask(c.Value, overrides[c.Key], rejected, c.Key), StringComparer.Ordinal);
             var verdicts = Decide.Judge(proposals, updates, rules, DateTimeOffset.UtcNow);
             // A link the rules leave to a person is an exception of its own (Exceptions), never in these pull requests.
@@ -2660,7 +2660,9 @@ static class Held
                 .Select(e => Json.Str(e.Value?["sha256"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
             var naming = Details.Of(store.Reports.Values.Where(r => Json.Str(r["addon"]) == id && shas.Contains(Json.Str(r["sha256"]) ?? "")).ToList())
                 .Where(v => string.Equals(Json.Str(v["toc"]?["github"]), repo, StringComparison.OrdinalIgnoreCase)).ToList();
-            if (Passes(bar, naming))
+            // A player whose copy is reported for several editions counts once: one edition's reports must pass by themselves.
+            if (Proposer.Networks(naming) is not null && Proposer.Counted(naming, "providers") is not null
+                && naming.GroupBy(v => Json.Str(v["edition"]) ?? "", StringComparer.Ordinal).Any(e => Passes(bar, e.ToList())))
             {
                 repos.Add(repo);
             }
@@ -3849,10 +3851,26 @@ static class TocUpdates
         long? Providers = null, string FirstSeen = "", string LastSeen = "", bool Agreed = true);
     public sealed record Note(string Id, string Name, string Text);
 
+    /// <summary>
+    /// The figures of the rows' edition furthest along (toward the bar, when given): a player whose copy is reported for
+    /// several editions counts once, never once per edition. Unknown when any row's count is unknown.
+    /// </summary>
+    public static (long? Players, long? Providers, long Reports, string First, string Last) Furthest(List<JsonObject> rows, Threshold? bar)
+    {
+        var (anyPlayers, anyProviders) = (Proposer.Networks(rows), Proposer.Counted(rows, "providers"));
+        var each = rows.GroupBy(r => Json.Str(r["edition"]) ?? "", StringComparer.Ordinal)
+            .Select(e => (Players: Proposer.Networks(e), Providers: Proposer.Counted(e, "providers"), Reports: e.Sum(r => (long)r["count"]!),
+                First: e.Min(r => Json.Str(r["firstSeen"])!)!, Last: e.Max(r => Json.Str(r["lastSeen"])!)!))
+            .OrderByDescending(e => bar is null ? 0 : Decide.Progress(bar, e.Players, e.Providers, Decide.Span(e.First, e.Last)))
+            .ThenByDescending(e => e.Players ?? 0).ThenByDescending(e => e.Providers ?? 0).ThenByDescending(e => Decide.Span(e.First, e.Last))
+            .ThenBy(e => e.First, StringComparer.Ordinal).First();
+        return (anyPlayers is null ? null : each.Players, anyProviders is null ? null : each.Providers, each.Reports, each.First, each.Last);
+    }
+
     static readonly string[] Locales = ["enUS", "deDE", "esES", "esMX", "frFR", "itIT", "koKR", "ptBR", "ruRU", "zhCN", "zhTW"];
 
     public static (List<Update> Updates, List<Note> Notes, Dictionary<string, JsonObject> Changed) Propose(
-        JsonObject catalog, IReadOnlyDictionary<string, JsonObject> overrides, Store store, double share = 1)
+        JsonObject catalog, IReadOnlyDictionary<string, JsonObject> overrides, Store store, double share = 1, Threshold? bar = null)
     {
         var updates = new List<Update>();
         var notes = new List<Note>();
@@ -3881,9 +3899,9 @@ static class TocUpdates
                 .Select(s => (Rows: s.ToList(), Players: Proposer.Networks(s), Reports: s.Sum(r => (long)r["count"]!), Last: s.Max(r => Json.Str(r["lastSeen"])!)!,
                     Providers: Proposer.Counted(s, "providers"), First: s.Min(r => Json.Str(r["firstSeen"])!)!))
                 .OrderByDescending(s => s.Players ?? 0).ThenByDescending(s => s.Reports).ThenByDescending(s => s.Last, StringComparer.Ordinal).ToList();
-            var best = sets[0];
-            var toc = best.Rows[0]["toc"]!.AsObject();
-            var agreed = sets.Count == 1 || Details.Holds(best.Rows, variants, share);
+            var best = Furthest(sets[0].Rows, bar);
+            var toc = sets[0].Rows[0]["toc"]!.AsObject();
+            var agreed = sets.Count == 1 || Details.Holds(sets[0].Rows, variants, share);
             var flags = new List<string>();
             if (best.Players == 1)
             {
@@ -5120,7 +5138,7 @@ static class Wanted
 
         // Hand-listed entries (CurseForge or Wago only): details, then a version per source and edition.
         var proposals = Proposer.Propose(catalog, confirmed, store, today, rules.ChecksumShare).ToDictionary(p => (p.Id, p.Source, p.Edition));
-        var (updates, _, _) = TocUpdates.Propose(catalog, overrides, store, rules.ChecksumShare);
+        var (updates, _, _) = TocUpdates.Propose(catalog, overrides, store, rules.ChecksumShare, rules.TocDetails);
         foreach (var entry in addons.Where(a => Check.SiteSources(a).Count > 0
             && !(a["sources"]?.AsArray() ?? []).Any(s => Json.Str(s?["type"]) == "github")))
         {
@@ -8133,6 +8151,9 @@ static class Tests
             && Held.Confirmed(declCatalog, Obj("""{"addons":{}}"""), ownRepo, probBar).Count == 0
             && Held.Confirmed(declCatalog, declConfirmed, DeclStore(("r", Naming("gl", "w/GL", 1), false)), probBar).Count == 0
             && Held.Confirmed(declCatalog, declConfirmed, otherRepo, probBar).Count == 0
+            && Held.Confirmed(declCatalog, declConfirmed, DeclStore(("r", Naming("gl", "w/GL", 1), false), ("s", Naming("gl", "w/GL", 1).With("edition", "retail"), false),
+                ("t", Naming("gl", "w/GL", 1).With("edition", "classic"), false)), probBar).Count == 0
+            && Held.Confirmed(declCatalog, declConfirmed, DeclStore(("r", Naming("gl", "w/GL", 3), false), ("s", Naming("gl", "w/GL", 1).With("edition", "retail"), false)), probBar) is ["w/GL"]
             && Held.DeclaredRepo(Obj("""{"from":{"entry":"declared","repository":"a/B"}}""")) == "a/B" && Held.DeclaredRepo(Obj("""{"from":{"entry":"override","repository":"a/B"}}""")) is null);
         var declNow = Obj("""{"day":"2026-11-30","listedToday":1,"cap":5,"listed":[{"addon":"a","name":"A","repo":"o/a","owner":"o","pages":[{"site":"wago","id":"Abcdef12"}],"warnings":["newAccount"]}],"waitedForCap":[{"name":"W","repo":"o/w","owner":"o","pages":[{"site":"curseforge","id":"9"}]}],"toMaintainer":[{"name":"T","repo":"o/t","owner":"o","pages":[{"site":"curseforge","id":"8"}],"reasons":["pageTwice"],"with":"x/t"}],"withdrawn":[],"moved":[]}""");
         var t1 = new DateTimeOffset(2026, 11, 30, 10, 0, 0, TimeSpan.Zero);
@@ -9082,6 +9103,25 @@ static class Tests
         var (evenTocs, _, _) = TocUpdates.Propose(tocCatalog, tocOverrides, Declarations(SentRow(tocCatalog, 61, "354", A, 10, (Retail, 5), (Ptr, 5))), rules.ChecksumShare);
         Expect("toc updates: when no .toc is the rules' share of the players, they wait", evenTocs.Count > 0
             && evenTocs.All(u => !u.Agreed && Decide.ForToc(u, rules) is { Result: "wait", Why: "players' copies differ" }));
+        // One player's copy reported for three editions, with one .toc shared by them or a .toc each.
+        JsonObject InEdition(JsonObject row, string edition) => row.DeepClone().AsObject().With("edition", edition);
+        var shared = SentRow(tocCatalog, 62, "354", A, 1, (Retail, 1));
+        var (sharedTocs, _, _) = TocUpdates.Propose(tocCatalog, tocOverrides,
+            Declarations(InEdition(shared, "forever"), InEdition(shared, "retail"), InEdition(shared, "classic")), rules.ChecksumShare, rules.TocDetails);
+        Expect("toc updates: one player across several editions with a shared .toc counts once, flagged as one player",
+            sharedTocs.Count > 0 && sharedTocs.All(u => u.Players == 1 && u.Providers == 1 && u.Reports == 1 && u.Flags.Contains("one player only (estimated)")
+                && Decide.ForToc(u, rules).Result != "merge"));
+        var (eachTocs, _, _) = TocUpdates.Propose(tocCatalog, tocOverrides,
+            Declarations(InEdition(SentRow(tocCatalog, 63, "354", A, 1, (Retail, 1)), "forever"), InEdition(SentRow(tocCatalog, 64, "354", A, 1, (Ptr, 1)), "retail")),
+            rules.ChecksumShare, rules.TocDetails);
+        Expect("toc updates: one player across several editions with a .toc each counts once and isn't agreed",
+            eachTocs.Count > 0 && eachTocs.All(u => u.Players == 1 && !u.Agreed && Decide.ForToc(u, rules).Result != "merge"));
+        var manyRow = SentRow(tocCatalog, 65, "354", A, 9, (Retail, 9));
+        var (furthest, _, _) = TocUpdates.Propose(tocCatalog, tocOverrides,
+            Declarations(InEdition(manyRow, "forever"), InEdition(SentRow(tocCatalog, 66, "354", A, 2, (Retail, 2)), "retail")), rules.ChecksumShare, rules.TocDetails);
+        Expect("toc updates: the edition furthest along gives the figures, never a sum over editions",
+            furthest.Count > 0 && furthest.All(u => u.Players == 9 && u.Reports == 9 && u.Agreed)
+            && TocUpdates.Furthest([InEdition(manyRow, "forever"), InEdition(manyRow, "retail").With("networks", null)], null).Players is null);
 
         var (fewJoin, _) = ProposeFrom(SuggestSets(newCatalog, 8, "curseforge", "555", ("Kemayo", NamesWago, 9), ("Someone Else", ""","wago":"wg2abc" """, 1)),
             Suggest(9, "wago", "wg1abc", "OtherFolder", declared: NamesCurseForge, vouched: true));
