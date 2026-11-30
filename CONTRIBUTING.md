@@ -64,7 +64,10 @@ keeps them until the catalog collects them. The relay never writes to GitHub.
 - **Daily shares:** so that one sender can't use up a daily limit for everyone, each network and each provider has a small
   share of each day's new suggestions and of each add-on's new versions. The relay keeps, for the day only, a count under a one-way value made the same way from the network (or
   provider), the UTC day and what's counted. It isn't linked to any message, can't be matched with another day or another
-  count, and is deleted in the next daily clean-up. The catalog gets none of it.
+  count, and is deleted in the next daily clean-up. The catalog gets none of it. A new version is counted once for each
+  file (add-on, site, version and checksum) a network reports in a day, whatever editions it covers. For that, the relay
+  keeps two more values made the same way, for the day only: one saying that file was counted for that network, and one
+  for each edition of it taken since. They're linked to no message and deleted in the same daily clean-up.
 - **Networks per day:** so the catalog can scale its daily limits to how many players are sending, the relay counts how many
   different networks sent a message it took each UTC day (not from hosting services, and not refused messages). Each day
   has its own random key, kept only for that day. A network is kept once for the day as a one-way value made from the
