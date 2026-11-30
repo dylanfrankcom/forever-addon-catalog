@@ -112,6 +112,17 @@ if (onlyRepos.Count > 0)
         results[repo] = entry; // a partial run keeps everything it didn't check
     }
 }
+// The catalog's own downloads, by row: GitHub counts every file the check downloads, so the download orders take them off.
+var fetched = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+Func<string, Task<Download>> Counted(string key) => async url =>
+{
+    var got = await github.DownloadAsync(url);
+    if (got.Bytes is not null)
+    {
+        fetched[key] = fetched.GetValueOrDefault(key) + 1;
+    }
+    return got;
+};
 var split = inScope.Where(c => prefixes.ContainsKey(c["repo"]!.GetValue<string>())).ToList();
 inScope = inScope.Except(split).ToList();
 Console.Error.WriteLine($"Checking {inScope.Count} repos, and {split.Count} that release several add-ons (scope {scope}) ...");
@@ -130,7 +141,7 @@ for (var start = 0; start < inScope.Count; start += Releases.BatchSize)
             before["rules"] = null;
         }
         results[repo] = await Pins.CheckAsync(repo, repoIds.GetValueOrDefault(repo), release is not null, before, pinned, now,
-            () => Checker.CheckAsync(new(candidate, release, problem, before, editions, rules, now, hold), github.DownloadAsync, github.BuiltByAsync));
+            () => Checker.CheckAsync(new(candidate, release, problem, before, editions, rules, now, hold), Counted(repo), github.BuiltByAsync));
     }
     if ((start / Releases.BatchSize) % 10 == 0)
     {
@@ -153,8 +164,12 @@ foreach (var candidate in split)
         }
         var release = problem is null ? Releases.Newest(list, prefix) : null;
         results[key] = Checks.Prefixed(await Pins.CheckAsync(repo, repoId, release is not null, before, pinned, now,
-            () => Checker.CheckAsync(new(candidate, release, problem, before, editions, rules, now, hold), github.DownloadAsync, github.BuiltByAsync)), prefix);
+            () => Checker.CheckAsync(new(candidate, release, problem, before, editions, rules, now, hold), Counted(key), github.BuiltByAsync)), prefix);
     }
+}
+foreach (var (key, row) in results)
+{
+    Fetched.Set(row, previous.GetValueOrDefault(key)?["fetched"], now, fetched.GetValueOrDefault(key));
 }
 File.WriteAllText(outArg, Checks.Write(now, scope, results.Values));
 
@@ -659,6 +674,38 @@ sealed record CheckInput(JsonObject Candidate, JsonNode? Release, string? Releas
 
 /// <summary>A downloaded file, or null with the reason it couldn't be downloaded.</summary>
 sealed record Download(byte[]? Bytes, string? Problem);
+
+/// <summary>
+/// The files the check downloaded from a repo each day ("fetched", day to count, the newest <see cref="Days"/> days):
+/// GitHub counts them in the repo's download totals, so whatever ranks add-ons by downloads takes them off.
+/// </summary>
+static class Fetched
+{
+    public const int Days = 60;
+
+    public static void Set(JsonObject row, JsonNode? before, DateTimeOffset now, int today)
+    {
+        var day = now.UtcDateTime.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var since = now.UtcDateTime.AddDays(-(Days - 1)).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var counts = new SortedDictionary<string, long>(StringComparer.Ordinal);
+        foreach (var (d, n) in before as JsonObject ?? [])
+        {
+            if (string.CompareOrdinal(d, since) >= 0 && n is JsonValue v && v.TryGetValue<long>(out var count) && count > 0)
+            {
+                counts[d] = count;
+            }
+        }
+        if (today > 0)
+        {
+            counts[day] = counts.GetValueOrDefault(day) + today;
+        }
+        row.Remove("fetched");
+        if (counts.Count > 0)
+        {
+            row["fetched"] = new JsonObject(counts.Select(c => KeyValuePair.Create(c.Key, (JsonNode?)c.Value)));
+        }
+    }
+}
 
 static partial class Checker
 {
@@ -1837,6 +1884,12 @@ static class SelfTest
         Check("pacing: none left again and again, exponentially longer", Pacing.AfterRefusal(null, "0", "1800000030", now, 3) == TimeSpan.FromMinutes(2));
         Check("pacing: neither, a minute doubling", Pacing.AfterRefusal(null, "3", null, now, 0) == TimeSpan.FromMinutes(1)
             && Pacing.AfterRefusal(null, null, null, now, Pacing.Attempts - 1) == TimeSpan.FromMinutes(32));
+        var fetchedRow = new JsonObject();
+        Fetched.Set(fetchedRow, JsonNode.Parse("""{"2026-09-01":4,"2026-11-29":2,"2026-11-30":1}"""), new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero), 3);
+        var quiet = new JsonObject { ["fetched"] = JsonNode.Parse("""{"2026-09-01":4}""") };
+        Fetched.Set(quiet, quiet["fetched"], new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero), 0);
+        Check("fetched: today's downloads added, older than 60 days dropped, none left means no field",
+            fetchedRow["fetched"]!.ToJsonString() == """{"2026-11-29":2,"2026-11-30":4}""" && quiet["fetched"] is null);
         Check("pacing: a 429 is a rate limit; a 403 only when it says so", Pacing.IsRateLimit(429, "5", false, "") && Pacing.IsRateLimit(403, "0", false, "")
             && Pacing.IsRateLimit(403, "5", true, "") && Pacing.IsRateLimit(403, "5", false, "You have exceeded a secondary rate limit")
             && !Pacing.IsRateLimit(403, "5", false, "Resource not accessible by integration") && !Pacing.IsRateLimit(500, "0", true, "rate limit"));

@@ -1123,6 +1123,10 @@ sealed class GitHub : IDisposable
             row["downloadHistory"] = tally.Done && row["downloads"]?["total"] is { } total
                 ? Stats.History(history, now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), total.GetValue<long>())
                 : history?.DeepClone();
+            var weeks = previous.GetValueOrDefault(tally.Repo)?["downloadWeeks"] as JsonArray;
+            row["downloadWeeks"] = tally.Done && row["downloads"]?["total"] is { } weekTotal
+                ? Stats.Weeks(weeks, DateOnly.FromDateTime(now), weekTotal.GetValue<long>())
+                : weeks?.DeepClone();
         }
     }
 
@@ -1210,9 +1214,9 @@ static class Refresh
 }
 
 /// <summary>What only the stats part writes, and the history of daily download totals.</summary>
-static class Stats
+static partial class Stats
 {
-    public const int HistoryDays = 30;
+    public const int HistoryDays = 30, HistoryWeeks = 26;
 
     /// <summary>A freshly read row keeps the previous row's download counts, history and funding links' answers.</summary>
     public static void Carry(JsonObject row, JsonObject? before)
@@ -1221,7 +1225,7 @@ static class Stats
         {
             return;
         }
-        foreach (var key in new[] { "releases", "downloads", "downloadHistory" })
+        foreach (var key in new[] { "releases", "downloads", "downloadHistory", "downloadWeeks" })
         {
             row[key] = before[key]?.DeepClone();
         }
@@ -1252,6 +1256,24 @@ static class Stats
             .Append((Day: day, Total: total))
             .OrderBy(d => d.Day, StringComparer.Ordinal).TakeLast(HistoryDays);
         return new JsonArray(days.Select(d => (JsonNode)new JsonObject { ["day"] = d.Day, ["total"] = d.Total }).ToArray());
+    }
+}
+
+static partial class Stats
+{
+    /// <summary>
+    /// The weekly totals with today's: one per week (the week's Monday, UTC), its latest total, the newest
+    /// <see cref="HistoryWeeks"/>, oldest first. Kept longer than the daily ones, so a week can be compared with the weeks before.
+    /// </summary>
+    public static JsonArray Weeks(JsonArray? before, DateOnly day, long total)
+    {
+        var week = day.AddDays(-(((int)day.DayOfWeek + 6) % 7)).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var weeks = (before ?? []).OfType<JsonObject>()
+            .Where(w => w["week"]?.GetValue<string>() is { } at && at != week)
+            .Select(w => (Week: w["week"]!.GetValue<string>(), Total: w["total"]!.GetValue<long>()))
+            .Append((Week: week, Total: total))
+            .OrderBy(w => w.Week, StringComparer.Ordinal).TakeLast(HistoryWeeks);
+        return new JsonArray(weeks.Select(w => (JsonNode)new JsonObject { ["week"] = w.Week, ["total"] = w.Total }).ToArray());
     }
 }
 
@@ -1839,6 +1861,12 @@ static class SelfTest
         var history = Stats.History(JsonNode.Parse("""[{"day":"2026-11-27","total":9},{"day":"2026-11-28","total":10}]""")!.AsArray(), "2026-11-28", 12);
         Check("parts: one total a day, today's replacing an earlier one", history.Count == 2 && history[1]!["total"]!.GetValue<long>() == 12);
         var month = Stats.History(new JsonArray(Enumerable.Range(1, 30).Select(i => (JsonNode)new JsonObject { ["day"] = $"2026-10-{i:00}", ["total"] = (long)i }).ToArray()), "2026-11-01", 31);
+        var weeks = Stats.Weeks(JsonNode.Parse("""[{"week":"2026-11-16","total":5},{"week":"2026-11-23","total":8}]""")!.AsArray(), new DateOnly(2026, 11, 29), 9);
+        var nextWeek = Stats.Weeks(weeks, new DateOnly(2026, 11, 30), 11);
+        Check("parts: weekly totals by the week's Monday, the latest of the week kept, a new week added",
+            weeks.Count == 2 && weeks[1]!["week"]!.GetValue<string>() == "2026-11-23" && weeks[1]!["total"]!.GetValue<long>() == 9
+            && nextWeek.Count == 3 && nextWeek[2]!["week"]!.GetValue<string>() == "2026-11-30"
+            && Stats.Weeks(new JsonArray(Enumerable.Range(0, 26).Select(i => (JsonNode)new JsonObject { ["week"] = new DateOnly(2026, 1, 5).AddDays(7 * i).ToString("yyyy-MM-dd"), ["total"] = (long)i }).ToArray()), new DateOnly(2026, 7, 6), 99).Count == Stats.HistoryWeeks);
         Check("parts: the newest 30 days, oldest first", month.Count == Stats.HistoryDays && month[0]!["day"]!.GetValue<string>() == "2026-10-02" && month[^1]!["day"]!.GetValue<string>() == "2026-11-01");
 
         // Pacing.
