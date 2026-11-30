@@ -5,6 +5,12 @@
   "about": "# Endless Map\n\n**[Download on CurseForge](https://www.curseforge.com/wow/addons/endless-map)** · **[Watch the video](https://www.youtube.com/watch?v=KgaUoFabvK0)** · [Report a bug](https://github.com/rhadlock/EndlessMap/issues/new?template=bug_report.yml)\n\n[![The Map Blizzard Should Have Made | WoW Forever Endless Map - watch it on YouTube](https://img.youtube.com/vi/KgaUoFabvK0/maxresdefault.jpg)](https://www.youtube.com/watch?v=KgaUoFabvK0)\n\nA seamless world map for World of Warcraft - retail and WoW Forever: one smooth zoom from the whole world to every\nzone, city and cave, every portal and boat with where it goes, real minimap terrain, and a map that follows you and\nyour party.\n\nThe CurseForge app installs it and keeps it up to date. The zips are also under\n[Releases](https://github.com/rhadlock/EndlessMap/releases).\n\n## Which download\n\n| Game | File | Its folder in `Interface\\AddOns` |\n|---|---|---|\n| WoW Forever, Classic Era | `EndlessMap-Forever-<version>.zip` | `AzerothUnrolled` |\n| Retail | `EndlessMap-Retail-<version>.zip` | `EndlessMap` |\n\n## Found a bug?\n\nIn the game (from 1.6.1): map menu > **Report a bug**. Copy the report and the form link, open the link and paste the\nreport - the game and the add-on's version are already filled in. Or open the\n[bug form](https://github.com/rhadlock/EndlessMap/issues/new?template=bug_report.yml) here.\n\n## This repository\n\n`AzerothUnrolled/` is the add-on's source: one folder for both games - the retail download is made from it. It keeps\nthe add-on's first name, Azeroth Unrolled, because the game names your saved settings after that folder. Each version\nis one commit, tagged. What changed: [CHANGELOG.md](https://github.com/HardR1176/EndlessMap/blob/main/AzerothUnrolled/CHANGELOG.md) (WoW Forever and Classic Era) and\n[CHANGELOG_Retail.md](https://github.com/HardR1176/EndlessMap/blob/main/AzerothUnrolled/CHANGELOG_Retail.md) (retail).\n\n## Licence\n\nGPL-3.0-or-later ([LICENSE](https://github.com/HardR1176/EndlessMap/blob/main/LICENSE)). World of Warcraft's art and data belong to Blizzard Entertainment - what the\nadd-on uses of them: [NOTICE.md](https://github.com/HardR1176/EndlessMap/blob/main/AzerothUnrolled/NOTICE.md). Endless Map is not affiliated with or endorsed by Blizzard.",
   "releases": [
     {
+      "tag": "v1.8.3",
+      "name": "Endless Map 1.8.3",
+      "published": "2026-11-30",
+      "notes": "## WoW Forever\n\n**The minimap imagery stays sharp while it loads.**\n\n- Zooming in and out with the minimap imagery on, a player saw the map turn into big grey squares. When the game took longer than 2 seconds to load the sharper pictures for a zoom, Endless Map let go of the pictures it was showing, and only its coarsest layer, grey under the fog of war, was left until the new ones came in. It now keeps what it shows until the sharper pictures have loaded, however long that takes. The zoom readout (`/unroll zoom`) says how many pictures are still loading."
+    },
+    {
       "tag": "v1.8.2",
       "name": "Endless Map 1.8.2",
       "published": "2026-11-23",
@@ -27,20 +33,15 @@
       "name": "Endless Map 1.7.0",
       "published": "2026-11-16",
       "notes": "## WoW Forever\n\n**Move and size the map window.**\n\n- Drag the map's title bar to move the window, and the grip at its lower right corner to change its width and height, like any window. The map fills the window; its text and buttons keep their size.\n- It stays where you put it: after closing the map, after a /reload, and in combat too. The full map stays full size.\n- The map menu's \"Reset the map window\" (or /unroll window reset) gives the game's place and size back. Untick \"Move and size the map window\" if another add-on moves your map.\n- With the game's Gamepad UI on, Endless Map leaves the window to the game, as it does the map.\n\n## Retail\n\n**Move and size the map window.**\n\n- Drag the map's title bar to move the window, and the grip at its lower right corner to change its width and height, like any window. The map fills the window; its text and buttons keep their size.\n- It stays where you put it: after closing the map, after a /reload, and in combat too. The full map stays full size.\n- The map menu's \"Reset the map window\" (or /emap window reset) gives the game's place and size back. Untick \"Move and size the map window\" if another add-on moves your map.\n\n**Ready for the game's Gamepad UI (retail's 12.1.7 brings it).**\n\n- While the Gamepad UI is on, Endless Map leaves the world map to the game and comes back when you turn it off. Its map changes would otherwise run into the controller's own code and stop the controller from talking to an NPC."
-    },
-    {
-      "tag": "v1.6.4",
-      "name": "Endless Map 1.6.4",
-      "published": "2026-11-16",
-      "notes": "## WoW Forever\n\n**With the game's Gamepad UI on, the map is the game's own.**\n\n- With the Gamepad UI on, opening and closing the map could leave your controller unable to talk to an NPC, with \"ADDON_ACTION_FORBIDDEN ... SetPreferredGamepadInteractTarget()\" errors: Endless Map's map changes ran into the controller's own code.\n- While the Gamepad UI is on, Endless Map now leaves the world map to the game: the game's own map and quest icons, none of Endless Map's buttons. Turn the Gamepad UI off and Endless Map is back.\n- If you turn the Gamepad UI on after using the map in the same session, Endless Map says once to /reload: only that clears what the map already did."
     }
   ],
   "stats": {
     "stars": 1,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-11-23",
+    "lastRelease": "2026-11-30",
     "releaseDates": [
+      "2026-11-30",
       "2026-11-23",
       "2026-11-22",
       "2026-11-17",

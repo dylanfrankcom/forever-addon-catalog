@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "simplethreat",
+  "repo": "danielgospodinow/simple-threat",
+  "about": "# SimpleThreat\n\nA tiny **World of Warcraft: Forever** addon that shows your threat on enemy nameplates.\n\n![SimpleThreat on a Vicious Gray Bear: the green 100 under the health bar is your threat](https://raw.githubusercontent.com/danielgospodinow/simple-threat/main/docs/screenshot.webp)\n\nEach enemy you're in combat with gets a number under the bottom-left of its health bar: your threat as a percentage of what it takes to pull the mob. The color says where you stand:\n\n| Color | Meaning |\n|---|---|\n| Green | The mob is on you. |\n| Yellow | At risk: you're about to pull it, or you're tanking it but someone is close to taking it. |\n| Red | The mob is on someone else. |\n\nThe number disappears when you're not on the mob's threat list, so out of combat nothing shows. There are no settings.\n\n### Forever's hidden threat values\n\nWoW: Forever sometimes hides threat from addons, for example in combat or in instances. An addon can still display the hidden number, but can't compare it, so it can't tell \"at risk\" apart from the other states. While threat is hidden, the color is only **green** (you're tanking) or **red** (you're not), never yellow.\n\nIf you want the yellow warning there too, Blizzard's own nameplates can show it: **Options → Nameplates → Threat Display → Health Bar Color**. It works alongside SimpleThreat.\n\n## Install\n\nThe addon is for the **WoW: Forever** client (interface `16001`). Its folder must end up as `Interface/AddOns/SimpleThreat` inside the `_forever_` game folder:\n\n| OS | AddOns folder |\n|---|---|\n| macOS | `/Applications/World of Warcraft/_forever_/Interface/AddOns` |\n| Windows | `C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Interface\\AddOns` |\n\n### Option 1: download a release (players)\n\n1. Open the [latest release](https://github.com/danielgospodinow/simple-threat/releases/latest) and download `SimpleThreat-<version>.zip`.\n2. Unzip it into your AddOns folder, so you end up with `AddOns/SimpleThreat/SimpleThreat.toc`.\n3. Restart the game completely. The game only finds new addons at startup; `/reload` isn't enough the first time.\n\n**To update:** delete the old `SimpleThreat` folder, unzip the new release, and `/reload`.\n\n### Option 2: symlink a clone (developers)\n\nThis links the AddOns folder to a git clone, so your edits show up in-game after a `/reload`.\n\nmacOS, from the clone's folder:\n```bash\nln -s \"$PWD/SimpleThreat\" \"/Applications/World of Warcraft/_forever_/Interface/AddOns/SimpleThreat\"\n```\n\nWindows, in a Command Prompt run as administrator, from the clone's folder:\n```bat\nmklink /D \"C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Interface\\AddOns\\SimpleThreat\" \"%CD%\\SimpleThreat\"\n```\n\nThen restart the game completely.\n\n## Releasing\n\nEvery change under `SimpleThreat/` must raise `VERSION` (`MAJOR.MINOR.PATCH`); CI fails the pull request otherwise. When it reaches `main`, the release workflow builds `SimpleThreat-<version>.zip` and publishes it as a GitHub release.",
+  "releases": [
+    {
+      "tag": "v0.1.0",
+      "name": "0.1.0",
+      "published": "2026-11-29",
+      "notes": "**Full Changelog**: https://github.com/danielgospodinow/simple-threat/commits/v0.1.0"
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/danielgospodinow/simple-threat/main/docs/screenshot.webp"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-29",
+    "releaseDates": [
+      "2026-11-29"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "SimpleThreat"
+    ],
+    "editions": [
+      "forever"
+    ]
+  }
+}

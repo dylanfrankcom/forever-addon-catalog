@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "id": "maputils",
+  "repo": "d4kir92/MapUtils",
+  "about": "# MapUtils\n\nMapUtils extends the World of Warcraft world map, zone map, and minimap with dungeon and raid maps, travel and flight point icons, zone information, and map window options.\n\n## Features\n\n- Adds dungeon and raid maps to the world map, including a level selector for multi-level instances.\n- Shows dungeon and raid entrances on the world map and minimap; clicking an entrance on the world map opens its dungeon map.\n- Shows piers, zeppelins, and the tram on the world map and minimap, with a tooltip that names the destination.\n- Shows flight points on the world map and minimap.\n- Shows the level range of a zone when hovering it on the world map.\n- Shows the minimum fishing skill of a zone on the world map.\n- Shows unexplored areas on the world map and zone map, with a selectable tint (blue, gray, darkened, faded, gold, green, red, purple, or original colors).\n- Lets you move the world map by dragging its border and scale it with the grip in the bottom-right corner (50% - 200%). When MoveAny is loaded, MoveAny moves and scales the world map instead.\n- Lets you scale the zone map (Shift+M) with the grip in the bottom-right corner (50% - 300%) while it is unlocked.\n- Fades the world map and zone map while you move, with an adjustable visibility; the map becomes fully visible again on mouseover.\n- Clicking a pier or flight point icon sets it as your waypoint; the waypoint pin stays visible while a navigation target exists.\n\n## Supported clients\n\n- Classic Era\n- WoW Forever\n- The Burning Crusade Classic\n\n## Installation\n\n1. Copy the `MapUtils` folder into your World of Warcraft `Interface/AddOns` directory.\n2. Enable **MapUtils** in the character-selection add-on list.\n3. Log in or reload the user interface.\n\n## Configuration\n\nEnter `/maputils` in chat or left-click the minimap button to open the settings window. Right-click the minimap button to hide it; it can be shown again in the **General** category.\n\nThe settings are grouped into collapsible categories:\n\n- **General:** minimap button.\n- **World map:** map window (move, scale), fade while moving, dungeon and raid maps, map labels (zone levels, fishing skill), and unexplored areas.\n- **Zone map (Shift+M):** map window (scale) and fade while moving.\n- **Map icons:** piers, zeppelins and tram, dungeon and raid entrances, and flight points, each separately for the world map and the minimap.\n\nA search box at the top filters the settings. New settings are marked with a **[NEW]** badge for 14 days.\n\n`/maputils map` shows or hides the dungeon map of the instance you are in.\n\nSettings are saved account-wide.\n\n## Localization\n\nMapUtils includes translations for all World of Warcraft client locales:\n\n`deDE`, `enUS`, `esES`, `esMX`, `frFR`, `itIT`, `koKR`, `ptBR`, `ruRU`, `zhCN`, and `zhTW`.\n\n## Credits\n\n- Combat pin handling (`CombatPins` in `mapframe.lua`) adapted from [OpenMap](https://github.com/openmap-world/openmap) (MIT, © 2026 OpenMap contributors). See `THIRD_PARTY_LICENSES.md`.\n- Quest giver and quest turn-in data derived from [QuestieDB](https://github.com/Questie/QuestieDB) and [Questie](https://github.com/Questie/Questie) (GPLv3). See `THIRD_PARTY_LICENSES.md`.\n- WoW Forever dungeon maps (City of Dalaran, Excavation Site: Wetlands, Ruins of Lordaeron, Hall of the Thanes, The Drowned City, Krol'dok Stronghold, Alcaz Prison, Shaper's Terrace) by [Santiago Reyes - Atlas de Azeroth: Forever](https://asguevara433.wixsite.com/srmaps/post/proyecto-atlas-de-azeroth-forever), used with the author's general permission for addons. Watermarks and credits are kept in the art.\n\n## License\n\nMapUtils is licensed under the GNU General Public License v3, see `LICENSE`.\n\n## Author\n\nD4KiR",
+  "releases": [
+    {
+      "tag": "v1.9.7",
+      "published": "2026-11-29",
+      "notes": "# MapUtils by D4KiR\n\n## [v1.9.7](https://github.com/d4kir92/MapUtils/tree/v1.9.7) (2026-11-29)\n[Full Changelog](https://github.com/d4kir92/MapUtils/compare/v1.9.6...v1.9.7) [Previous Releases](https://github.com/d4kir92/MapUtils/releases)\n\n- v1.9.7  \n- Add Opportunistic Education quest pin to Dalaran Sewers  \n    - Added quest start pin for Opportunistic Education in the Dalaran Sewers  \n    - Refreshed missing boss models in shared instance pin info"
+    },
+    {
+      "tag": "v1.9.6",
+      "published": "2026-11-29",
+      "notes": "# MapUtils by D4KiR\n\n## [v1.9.6](https://github.com/d4kir92/MapUtils/tree/v1.9.6) (2026-11-29)\n[Full Changelog](https://github.com/d4kir92/MapUtils/compare/v1.9.5...v1.9.6) [Previous Releases](https://github.com/d4kir92/MapUtils/releases)\n\n- v1.9.6  \n- Reduce CPU spikes from guild roster updates  \n    - Guild roster updates on the map are bundled and cheaper per member  \n- Mention GuildHelper in group position setting  \n    - Group members setting description now lists GuildHelper as a supported addon  \n- Add in-game calibration for dungeon map positions  \n    - Add `/maputils instcal` to calibrate dungeon maps without position data by Shift+Left-clicking your spot  \n    - Apply calibrated bounds live so the player arrow and group members appear on those maps  \n    - Save calibration points per map for later inclusion"
+    },
+    {
+      "tag": "v1.9.5",
+      "published": "2026-11-29",
+      "notes": "# MapUtils by D4KiR\n\n## [v1.9.5](https://github.com/d4kir92/MapUtils/tree/v1.9.5) (2026-11-29)\n[Full Changelog](https://github.com/d4kir92/MapUtils/compare/v1.9.4...v1.9.5) [Previous Releases](https://github.com/d4kir92/MapUtils/releases)\n\n- v1.9.5  \n- Reduce MapUtils CPU and garbage in per-frame hooks and map culling  \n    - Waypoint arrow visibility check runs at most 4 times per second instead of every frame  \n    - Minimap pins only restyle when their content changes instead of on every movement tick  \n    - Less memory churn while zooming, panning and switching maps on the One Map  \n- d4"
+    },
+    {
+      "tag": "v1.9.4",
+      "published": "2026-11-29",
+      "notes": "# MapUtils by D4KiR\n\n## [v1.9.4](https://github.com/d4kir92/MapUtils/tree/v1.9.4) (2026-11-29)\n[Full Changelog](https://github.com/d4kir92/MapUtils/compare/v1.9.3...v1.9.4) [Previous Releases](https://github.com/d4kir92/MapUtils/releases)\n\n- v1.9.4  \n- Skip per-texture culling for fully visible zones  \n    - Zone art culling checks whole zones first and only tests individual textures for zones crossing the view edge  \n- Keep culling position cache across map layout changes  \n    - Zone art culling keeps cached texture positions when the map is resized or rezoomed, only rebuilding them after the art is redrawn  \n- Reuse quest giver cluster tables  \n    - Quest giver pin clustering reuses pooled cluster tables instead of allocating new ones on every layout  \n- Cut garbage from minimap layers and pin clustering  \n    - Minimap terrain layer reuses its working tables instead of allocating new ones on every view change  \n    - Map pin clustering reuses its lookup grid instead of building nested tables per call  \n- Prewarm quest giver availability in the background  \n    - Quest giver availability no longer expires every 30 seconds while nothing changed  \n    - Quest giver availability is precomputed in small steps while the map is closed  \n    - Learning a new spell refreshes quest giver availability  \n- Spread transport decoding and idle map hover work  \n    - Transport routes decode one per frame after login instead of all at once  \n    - Zone hover highlight only updates when the cursor or map view changes  \n    - Zone info text skips its full refresh while cursor, map and label are unchanged  \n- Shorten zoom animation tail  \n    - Map zoom animation snaps to its target slightly earlier, cutting redundant rescale frames per wheel step  \n- Keep zone art culled while the map is hidden  \n    - Map art culling no longer unhides every texture while the map is closed, removing the cull spike on each open  \n- Skip idle per-frame work while the map is open  \n    - Zone art fading and minimap terrain layers only update when the map view changes  \n    - Coordinates widget updates at 20 Hz instead of every frame  \n- Cache zone art positions for culling  \n    - Map art culling reuses cached texture positions instead of querying every texture on each open or pan  \n    - Library book states no longer recheck on every quest log update  \n- Cut map open and close overhead  \n    - Size grip layering no longer walks the whole map frame tree on every open  \n    - Library book states are only rechecked after bag, bank or quest changes  \n    - Zone art culling only installs show/hide hooks on textures it actually hides  \n- Prewarm map art after login and profile addon messages  \n    - Map art textures preload in small steps shortly after login instead of on first map open  \n    - Addon message handlers for sync, friends, convergences and guild map show up in the profiler  \n    - Zone art culling and fading show up as separate profiler entries  \n- Lower idle minimap cost and extend profiler report  \n    - Minimap transport icons update less often while no vessel is nearby  \n    - Transport sync data lookup is cached  \n    - Profiler report lists top functions while the map is closed  \n    - Profiler report estimates its own overhead and the addon cost without it  \n- Spread map open work across frames to avoid hitches  \n    - First map open no longer scans all globals in a single frame  \n    - Map pin layers update with a per-frame time budget after opening or switching maps  \n    - Pin updates stop early when the map is closed again quickly  \n- Skip work for world map pins outside the visible area  \n    - Offscreen world map pins defer their size and position until they scroll into view  \n    - Transport pins are only drawn inside the visible map area  \n- Speed up D4Lib secret checks, atlas lookups and translations  \n    - Atlas existence checks are cached per name instead of allocating on every call  \n    - Secret value checks skip work when the client has no secret value API  \n    - Guild roster updates check secret values in one pass  \n    - Translations use a fast lookup for existing keys without format arguments  \n- Reduce transport pin update cost on world map and minimap  \n    - Transport pins only re-layout, re-texture and re-rotate when something changed  \n    - Transport pin frame levels are only set when they differ  \n- Add chat messages for profiler start and stop  \n    - Profiler window Start/Stop button now prints a chat message  \n    - Profiler stop command now confirms in chat before opening the report  \n- profiler  \n- Use shared D4Lib profiler in MapUtils  \n    - MapUtils profiler now runs on the shared D4Lib profiler with load, spike and memory analysis  \n    - Added /maputils profile start|stop|report|reset and /maputils layers  \n    - Every D4Lib addon can be profiled with /d4profile   \n    - Removes a ~30 ms stutter about 2 seconds after login  \n    - Lowers memory use on Forever by dropping unused realm data  \n    - Asks for confirmation before hiding the What's New window for good"
+    },
+    {
+      "tag": "v1.9.3",
+      "published": "2026-11-28",
+      "notes": "# MapUtils by D4KiR\n\n## [v1.9.3](https://github.com/d4kir92/MapUtils/tree/v1.9.3) (2026-11-28)\n[Full Changelog](https://github.com/d4kir92/MapUtils/compare/v1.9.2...v1.9.3) [Previous Releases](https://github.com/d4kir92/MapUtils/releases)\n\n- v1.9.3  \n    - Show up to 4 party members on the world map as larger round class-colored portrait markers with race/gender icons, faction flight mount icons while flying, a red cross when dead, a grayed-out portrait as a ghost, and a leader crown  \n    - Display the same party pin next to each member name in the left-side Party widget and its Edit Mode preview  \n    - Use the same round portrait markers with leader crown, red dead cross, grayed-out ghost portrait, taxi icon, and outer movement pointer for both the player and group members on dungeon and raid maps  \n    - Add One Map cross-zone projection, stacked hover tooltips, and a party pins setting and world map toggle across all 11 locales"
+    }
+  ],
+  "stats": {
+    "stars": 3,
+    "openIssues": 3,
+    "contributors": 2,
+    "lastRelease": "2026-11-29",
+    "releaseDates": [
+      "2026-11-29",
+      "2026-11-29",
+      "2026-11-29",
+      "2026-11-29",
+      "2026-11-28",
+      "2026-11-28",
+      "2026-11-28",
+      "2026-11-27",
+      "2026-11-27",
+      "2026-11-27",
+      "2026-11-27",
+      "2026-11-26",
+      "2026-11-26",
+      "2026-11-26",
+      "2026-11-25",
+      "2026-11-25",
+      "2026-11-24",
+      "2026-11-24",
+      "2026-11-24",
+      "2026-11-24",
+      "2026-11-24",
+      "2026-11-23",
+      "2026-11-23",
+      "2026-11-22",
+      "2026-11-22",
+      "2026-11-22",
+      "2026-11-22",
+      "2026-11-22",
+      "2026-11-21",
+      "2026-11-21",
+      "2026-11-20",
+      "2026-11-20",
+      "2026-11-20",
+      "2026-11-20",
+      "2026-11-20",
+      "2026-11-20",
+      "2026-11-19",
+      "2026-11-19",
+      "2026-11-19",
+      "2026-11-18",
+      "2026-11-18",
+      "2026-11-18",
+      "2026-11-17",
+      "2026-11-17",
+      "2026-11-16",
+      "2026-11-15",
+      "2026-11-15",
+      "2026-11-15",
+      "2026-11-15",
+      "2026-11-14"
+    ]
+  },
+  "languages": [
+    "deDE",
+    "esES",
+    "esMX",
+    "frFR",
+    "itIT",
+    "koKR",
+    "ptBR",
+    "ruRU",
+    "zhCN",
+    "zhTW"
+  ],
+  "technical": {
+    "folders": [
+      "MapUtils"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era",
+      "forever"
+    ],
+    "optional": [
+      "AzerothCompendium"
+    ],
+    "savedVariables": [
+      "MAUTTAB"
+    ],
+    "savedVariablesPerCharacter": [
+      "MAUTTABPC"
+    ]
+  }
+}

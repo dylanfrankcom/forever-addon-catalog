@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "id": "trainerspells",
+  "repo": "d4kir92/TrainerSpells",
+  "about": "# TrainerSpells\n\nTrainerSpells shows what you can learn from class, pet, weapon, and profession trainers, without visiting every trainer first. Its lists sit right in your spellbook and profession window.\n\n## Features\n\n### Class spells\n\n- Adds a TrainerSpells tab to the spellbook with every trainer spell for your class, sorted into Available Now, Not Yet Available, Already Learned, and Missing Required Talents.\n- Category headers show the number of spells and the total training cost. The total turns red when you cannot afford it.\n- Shows the normal price next to the price with your best capital-city reputation discount.\n- Marks quest-taught class spells and names the quest. Left-clicking one sets a waypoint to the quest giver, if its location is known.\n- Lets you ignore single spells, or a spell rank and every rank above it, so they no longer show up as missing.\n- **Spoiler-free:** hides spells more than 2 levels above your level, and all quest spells.\n- **Train All:** learns every spell the open trainer can teach after a confirmation with the number of spells and the total cost. On WoW Forever you have to turn it on in the settings first, and it is not available in the Gamepad UI, which keeps the game's own trainer list.\n- Shift-click a spell to link it in chat.\n\n### Pets\n\n- Hunter and warlock pet abilities in their own list. Warlock spells are grouped by demon.\n- **Beast Taming (hunter):** tameable pets, their abilities, and where to find them, including rare pets. A filter shows only pets you can tame at your level.\n\n### Trainer locations (WoW Forever)\n\n- Lists every class trainer and pet trainer for your class and faction, grouped by zone and searchable, with NPC portraits.\n- A button selects the nearest trainer on your continent; every row can set a waypoint.\n- Starter-area trainers are marked and can be hidden.\n\n### Weapon skills (WoW Forever)\n\n- Shows every weapon skill, its weapon master, city, required level, and cost, grouped by weapon or by location.\n- Clicking a city icon sets a waypoint to the weapon master and opens the city map.\n- Already learned weapon skills can be hidden.\n\n### Professions\n\n- Adds a TrainerSpells tab to the profession window with three views: **From Trainer**, **Other Recipes** (with drop, vendor, and quest sources), and **Find Trainer**.\n- A dropdown switches between your own and all other professions.\n- Vendor recipes name the vendor and zone; map icons set a waypoint (TomTom as fallback).\n- Recipe item tooltips list your characters with that profession who have not learned the recipe yet.\n- Profession ignores are saved account-wide; a separate Spoiler-free option hides recipes more than 5 skill points above your skill.\n\n### More\n\n- Adjustable row height for every list.\n- Works together with **AzerothCompendium**: class and profession lists can also be shown as tabs inside the Compendium.\n- Supports the **Classic UI** spellbook layout on WoW Forever.\n\n## Supported clients\n\n- WoW Forever\n- Classic Era\n- The Burning Crusade Classic\n- Wrath of the Lich King Classic / Titan\n- Cataclysm Classic\n- Mists of Pandaria Classic\n\n## Installation\n\n1. Copy the `TrainerSpells` folder into your World of Warcraft `Interface/AddOns` directory.\n2. Enable **TrainerSpells** in the character-selection add-on list.\n3. Log in or reload the user interface.\n\n## Usage\n\nOpen your spellbook or a profession window and select the TrainerSpells tab.\n\nData that is not bundled with the addon is recorded automatically whenever you open a trainer.\n\n## Configuration\n\nEnter `/ts` or `/trainerspells` in chat, or left-click the minimap button, to open the settings window.\n\nThe settings are grouped into **General**, **Spellbook**, and **Professions**. You can turn the minimap button and every addon tab on or off per character. Changes are applied with **Save & Reload**.\n\n## Localization\n\nTrainerSpells includes translations for all World of Warcraft client locales:\n\n`deDE`, `enUS`, `esES`, `esMX`, `frFR`, `itIT`, `koKR`, `ptBR`, `ruRU`, `zhCN`, and `zhTW`.\n\n## Credits\n\n- Spell, recipe, trainer, and vendor data: [Wowhead](https://www.wowhead.com/) and [wago.tools](https://wago.tools/).\n- Part of the WoW Forever class trainer locations: [QuestieDB](https://github.com/Questie/QuestieDB).\n\n## License\n\nAll Rights Reserved, see `LICENSE`.\n\n## Author\n\nD4KiR",
+  "releases": [
+    {
+      "tag": "v1.1.39",
+      "published": "2026-11-29",
+      "notes": "# TrainerSpells by D4KiR\n\n## [v1.1.39](https://github.com/d4kir92/TrainerSpells/tree/v1.1.39) (2026-11-29)\n[Full Changelog](https://github.com/d4kir92/TrainerSpells/compare/v1.1.38...v1.1.39) [Previous Releases](https://github.com/d4kir92/TrainerSpells/releases)\n\n- v1.1.39  \n- Fix learned profession ranks shown as available  \n    - Profession ranks replaced by a higher rank (e.g. Journeyman First Aid after learning Expert) now show as already known"
+    },
+    {
+      "tag": "v1.1.38",
+      "published": "2026-11-29",
+      "notes": "# TrainerSpells by D4KiR\n\n## [v1.1.38](https://github.com/d4kir92/TrainerSpells/tree/v1.1.38) (2026-11-29)\n[Full Changelog](https://github.com/d4kir92/TrainerSpells/compare/v1.1.37...v1.1.38) [Previous Releases](https://github.com/d4kir92/TrainerSpells/releases)\n\n- v1.1.38  \n- Fix quest-learned spells shown as available  \n    - Spells already in the spellbook (e.g. Druid Rip/Claw rank 1 from the Cat Form quest) are now listed as learned  \n- d4"
+    },
+    {
+      "tag": "v1.1.37",
+      "published": "2026-11-28",
+      "notes": "# TrainerSpells by D4KiR\n\n## [v1.1.37](https://github.com/d4kir92/TrainerSpells/tree/v1.1.37) (2026-11-28)\n[Full Changelog](https://github.com/d4kir92/TrainerSpells/compare/v1.1.36...v1.1.37) [Previous Releases](https://github.com/d4kir92/TrainerSpells/releases)\n\n- v1.1.37  \n- Fix restricted region Lua errors and missing ProfessionsFrame tab  \n    - Skip restricted and forbidden frames when scanning for foreign ProfessionsFrame and SpellBookFrame side tabs  \n    - Guard anchor, point count, visibility, and geometry lookups against FrameMeasurement errors, nil limits, and secret values  \n    - Resolve foreign tab anchors before clearing own tab points so ProfessionsFrame tabs remain visible even if a foreign frame fails inspection"
+    },
+    {
+      "tag": "v1.1.36",
+      "published": "2026-11-28",
+      "notes": "# TrainerSpells by D4KiR\n\n## [v1.1.36](https://github.com/d4kir92/TrainerSpells/tree/v1.1.36) (2026-11-28)\n[Full Changelog](https://github.com/d4kir92/TrainerSpells/compare/v1.1.35...v1.1.36) [Previous Releases](https://github.com/d4kir92/TrainerSpells/releases)\n\n- v1.1.36  \n- Place professions side tab after other addons on Forever  \n    - Detect foreign profession side tabs on UIParent, ProfessionsFrame containers, and ProfessionsFrameTabSideBar and anchor TrainerSpells below them  \n    - Reposition automatically when other addons show or hide profession tabs after ProfessionsFrame opens  \n    - Close TrainerSpells and Archivist profession views cleanly when switching between them"
+    },
+    {
+      "tag": "v1.1.35",
+      "published": "2026-11-27",
+      "notes": "# TrainerSpells by D4KiR\n\n## [v1.1.35](https://github.com/d4kir92/TrainerSpells/tree/v1.1.35) (2026-11-27)\n[Full Changelog](https://github.com/d4kir92/TrainerSpells/compare/v1.1.34...v1.1.35) [Previous Releases](https://github.com/d4kir92/TrainerSpells/releases)\n\n- v1.1.35  \n- Add DaylightUI companion button and window for Forever  \n    - Add a top-right toggle button beside DaylightUI's spellbook and professions windows on WoW Forever  \n    - Open a DaylightUI-styled side window hosting TrainerSpells' class and profession views with live profession and theme sync"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 4,
+    "contributors": 1,
+    "lastRelease": "2026-11-29",
+    "releaseDates": [
+      "2026-11-29",
+      "2026-11-29",
+      "2026-11-28",
+      "2026-11-28",
+      "2026-11-27",
+      "2026-11-27",
+      "2026-11-27",
+      "2026-11-26",
+      "2026-11-26",
+      "2026-11-25",
+      "2026-11-24",
+      "2026-11-24",
+      "2026-11-24",
+      "2026-11-22",
+      "2026-11-21",
+      "2026-11-21",
+      "2026-11-20",
+      "2026-11-20",
+      "2026-11-19",
+      "2026-11-19",
+      "2026-11-16",
+      "2026-11-16",
+      "2026-11-16",
+      "2026-11-16",
+      "2026-11-15",
+      "2026-11-15",
+      "2026-11-14",
+      "2026-11-13",
+      "2026-11-13",
+      "2026-11-12",
+      "2026-11-12",
+      "2026-11-11",
+      "2026-11-11",
+      "2026-11-11",
+      "2026-11-11",
+      "2026-11-10",
+      "2026-11-10",
+      "2026-11-09",
+      "2026-11-08",
+      "2026-11-07",
+      "2026-11-07",
+      "2026-11-05",
+      "2026-11-05",
+      "2026-11-05",
+      "2026-11-05",
+      "2026-11-05",
+      "2026-11-04",
+      "2026-11-04",
+      "2026-10-29",
+      "2026-10-22"
+    ]
+  },
+  "languages": [
+    "deDE",
+    "esES",
+    "esMX",
+    "frFR",
+    "itIT",
+    "koKR",
+    "ptBR",
+    "ruRU",
+    "zhCN",
+    "zhTW"
+  ],
+  "technical": {
+    "folders": [
+      "TrainerSpells"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era",
+      "forever"
+    ],
+    "optional": [
+      "AzerothCompendium"
+    ],
+    "savedVariables": [
+      "TrainerSpells_Global",
+      "TrainerSpells_Data",
+      "TrainerSpells_PetData",
+      "TrainerSpells_PetTrainerData",
+      "TrainerSpells_ProfessionData",
+      "TrainerSpells_IgnoredProfessions"
+    ],
+    "savedVariablesPerCharacter": [
+      "TrainerSpells_Character",
+      "TrainerSpells_Ignored",
+      "TrainerSpells_IgnoredNames"
+    ]
+  }
+}

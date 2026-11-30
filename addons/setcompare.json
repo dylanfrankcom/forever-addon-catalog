@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "setcompare",
+  "repo": "hilman2/SetCompare",
+  "about": "![](https://raw.githubusercontent.com/hilman2/SetCompare/main/assets/icon.svg)\n\n# Set Compare\n\nAn addon for World of Warcraft: Forever. The game compares an item only with\nwhat you have equipped. Set Compare adds a small table below the item's\ntooltip. It shows how your stats change against the items in your equipment\nsets. You see at a glance whether a drop is an upgrade for your tank set, your\nhealing set or your PvP set, without swapping sets.\n\n## Installing\n\nWith [WowUp](https://wowup.io/): select your Forever installation, open\n\"Get Addons\", choose \"Install from URL\" and paste the address of this\nrepository.\n\nBy hand: download the zip from the\n[latest release](https://github.com/hilman2/SetCompare/releases/latest) and\nextract it into `World of Warcraft\\_forever_\\Interface\\AddOns\\`. Then restart\nthe game or type `/reload`.\n\n## Showing the comparison\n\nThe comparison window appears together with the game's own comparison: hover an\nitem you can equip and hold the compare key, Shift by default. To see the\ncomparison without a key, turn it on permanently, for example with\n`/console alwaysCompareItems 1`.\n\nThis works wherever the game itself compares: in your bags, in the loot window,\nat a vendor and in the window of a chat link you clicked.\n\nThe window hangs below the item's tooltip. Near the bottom of the screen it\nmoves above the tooltip.\n\n## Reading the comparison\n\n```\n              Equipped\n              Tank\n              PvP           Heal\n              [Old Helm]    [Healer Helm]\nArmor            +20           -15\nStamina          +12            +3\nStrength          +8\nIntellect         -5           -20\n```\n\nEach column stands for one item that the new item would replace. Above the item\nare the sets that hold it. \"Equipped\" stands for what your character is wearing\nright now. Sets that hold the same item share a column.\n\nEach row is a stat. The number says how the stat changes if the new item\nreplaces the item of that column: green for a gain, red for a loss. An empty\ncell means the stat stays the same. The game calculates these numbers, exactly\nas in its own comparison.\n\n- Rings and trinkets get one column per slot.\n- For a two-handed weapon, a column shows main hand and off hand together. The\n  numbers cover both.\n- A one-handed weapon is compared with the off hand only if a weapon is held\n  there as well.\n\nA set is missing from the table if it ignores the slot or already contains the\nitem.\n\nInstead of an item, a column can show a note:\n\n- **Empty slot**: The slot is left empty.\n- **Loading...**: The game does not know the set's item yet. Hover the item\n  again and the column is filled.\n\nAn item marked with `*` is neither equipped nor in your bags, for example\nbecause it is in the bank. The numbers then refer to the item in its base form.\n\n## Choosing the sets\n\nType `/setcompare`, or open the game's settings and pick \"Set Compare\" under\nAddOns. The page lists the equipment sets of your character. Items are compared\nwith the sets you check. Until you change something, the top three sets in the\nequipment manager are checked.\n\nThe choice is saved per character.\n\n## Hiding the game's tooltip\n\nThe table already has a column for your equipped item. To hide the game's own\n\"Equipped\" tooltip, check **Hide the game's \"Equipped\" tooltip while the\ncomparison window is shown** at the top of the settings page.\n\nIf the table has no column for an item, there is no window, and the game's\ntooltip stays. Otherwise you would see no comparison at all.\n\nThis setting applies to all your characters.\n\n## Building from source\n\n`just fast` runs the linter and the smoke test. `just package` builds\n`dist/SetCompare-<version>-forever.zip`. Both need `lua5.1`, `luacheck`, `zip`\nand [just](https://github.com/casey/just).",
+  "releases": [
+    {
+      "tag": "v0.5.0",
+      "name": "Set Compare 0.5.0",
+      "published": "2026-11-29",
+      "notes": "The set tooltips are replaced by one small comparison table below the item's tooltip.\n\n```\n              Equipped\n              Tank\n              PvP           Heal\n              [Old Helm]    [Healer Helm]\nArmor            +20           -15\nStamina          +12            +3\nIntellect         -5           -20\n```\n\n- Each column is an item the new item would replace. Above it are the sets that hold it. \"Equipped\" stands for what your character is wearing.\n- Each row is a stat: green for a gain, red for a loss. An empty cell means no change.\n- Near the bottom of the screen the window moves above the tooltip. The fixed row in the lower third from 0.4.0 is gone.\n- The setting \"Hide the game's \"Equipped\" tooltip\" still works. The table has its own column for the equipped item.\n\nFor WoW Forever 1.60.1 (Interface 16001)."
+    },
+    {
+      "tag": "v0.4.0",
+      "name": "Set Compare 0.4.0",
+      "published": "2026-11-29",
+      "notes": "The comparison moved to the lower third of the screen.\n\n- All comparison tooltips form one centered row there: the game's \"Equipped\" tooltip first, then one column per set. Next to the item's tooltip, the row covered the window you were looking at, such as the auction house or a vendor. If the item's tooltip is in the lower third itself, the row moves beside it.\n- New setting: hide the game's \"Equipped\" tooltip while set tooltips are shown. Type `/setcompare` and check the box at the top of the page. If no set has a tooltip for an item, the game's tooltip stays. The setting applies to all your characters.\n\nFor WoW Forever 1.60.1 (Interface 16001)."
+    },
+    {
+      "tag": "v0.3.0",
+      "name": "0.3.0",
+      "published": "2026-11-29",
+      "notes": "The addon is now called Set Compare.\n\n- Choose the sets to compare with: type `/setcompare` or open the game's settings and pick \"Set Compare\" under AddOns. Until you change something, the top three sets are checked. The choice is saved per character.\n- The addon has its own icon in the addon list.\n\nThe addon folder changed from `ForeverCompareStats` to `SetCompare`. Delete the old folder, or remove the old entry in WowUp and install again from this repository.\n\nFor WoW Forever 1.60.1 (Interface 16001)."
+    },
+    {
+      "tag": "v0.2.0",
+      "name": "0.2.0",
+      "published": "2026-11-29",
+      "notes": "First version.\n\nNext to the game's comparison with the equipped item, the addon shows the items of the first three sets from the equipment manager, each one as a full item tooltip.\n\nInstall: extract the zip into `World of Warcraft\\_forever_\\Interface\\AddOns\\`, then `/reload`.\n\nFor WoW Forever 1.60.1 (Interface 16001)."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-29",
+    "releaseDates": [
+      "2026-11-29",
+      "2026-11-29",
+      "2026-11-29",
+      "2026-11-29"
+    ]
+  },
+  "languages": [
+    "deDE"
+  ],
+  "technical": {
+    "folders": [
+      "SetCompare"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "SetCompareDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "SetCompareCharDB"
+    ]
+  }
+}

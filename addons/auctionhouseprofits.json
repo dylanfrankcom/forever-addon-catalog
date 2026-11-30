@@ -5,6 +5,12 @@
   "about": "# Auction House Profits: WoW Forever add-on\n\nSource for the `AuctionHouseProfits` add-on. The folder players install is\n[`AuctionHouseProfits/`](https://github.com/MattieTK/AuctionHouseProfits/blob/main/AuctionHouseProfits/README.md), which also has the\nplayer-facing description.\n\n## Layout\n\n| Path | What it is |\n| --- | --- |\n| `AuctionHouseProfits/` | The add-on, exactly as it ships. TOC load order is authoritative. |\n| `AuctionHouseProfits/Snipe.lua`, `SnipePanel.lua` | Vendor sniper: full scan, live checks, one-press buying (protected calls run only from the Buy button or key bindings in `Bindings.xml`). |\n| `AuctionHouseProfits/Earnings.lua` | What the add-on has made you, from the per-day ledger in `Data.lua` (`ledger`, kept for good). |\n| `AuctionHouseProfits/Libs/SomethingNeedDoing/` | Vendored framework, pinned by `UPSTREAM.json`. Don't edit; update from upstream. |\n| `tests/model_test.lua` | Pure math tests. |\n| `tests/runtime_test.lua` | Loads the whole add-on against a WoW mock and drives merchant, window, AH tab and price-check flows. |\n| `tests/snd_wow.lua` | WoW boundary mock from SomethingNeedDoing v0.5.2, extended in `runtime_test.lua`. |\n| `tools/check.sh` | Syntax check, tests, then package. |\n| `media/logo.png` | CurseForge project logo (source: `media/logo.svg.html`). |\n| `tools/package.py` | Verifies versions and pinned hashes, builds `dist/AuctionHouseProfits-<version>.zip`. |\n\n## Develop\n\n```sh\nLUA=/path/to/lua5.1 LUAC=/path/to/luac5.1 sh tools/check.sh\n```\n\nTo try it in game, copy or symlink `AuctionHouseProfits/` into the WoW: Forever\n`Interface/AddOns/` folder and restart the client. A `/reload` isn't enough for a\nnewly added add-on.\n\nThe mock tests prove wiring and math, not rendering, taint or exact layout. Check those in game.\n\n## Release\n\nReleases are automatic from an annotated tag on `main`:\n\n1. Bump `## Version` in the TOC and `VERSION` in `Core.lua`, and add a matching `## x.y.z` section to `CHANGELOG.md`.\n2. Merge to `main`, then tag and push:\n   ```sh\n   git tag -a v0.1.1 -m \"Auction House Profits 0.1.1\"\n   git push origin v0.1.1\n   ```\n3. **Release addon** runs the tests and builds the zip. It publishes a GitHub Release, then uploads\n   the same zip to CurseForge for WoW Forever 1.60.1. `vX.Y.Z-alpha.N` and `-beta.N` tags upload as\n   alpha and beta files.\n\nCurseForge project: [Auction House Profits (1801565)](https://authors.curseforge.com/#/projects/1801565/files).\nUploads need `## X-Curse-Project-ID` in the TOC and the `CF_API_TOKEN` repository secret\n(CurseForge → Author Settings → API Tokens). If either is missing, the\nGitHub Release still publishes and the workflow warns that CurseForge was skipped. After fixing\nit, re-run **Release addon** with the same tag.\n\nA `curseforge-upload-pending.json` asset on a GitHub Release means an upload started but wasn't\nconfirmed. Check the project's files on CurseForge before deleting that asset and retrying. This\nstops a re-run from uploading the same version twice. The upload API only confirms CurseForge\naccepted the file; moderation approval shows on the author dashboard.",
   "releases": [
     {
+      "tag": "v0.5.1",
+      "name": "Auction House Profits v0.5.1",
+      "published": "2026-11-29",
+      "notes": "- **Buy more than a stack from a merchant.** Shift-click an item at a merchant and type any amount, such as 200 Fine Thread: it buys a stack at a time until it has them all. The box shows the total first, **Max** fills in all you can afford, your bags take and the merchant has, and the chat says what it bought. It stops if your bags fill up, the merchant closes or the game refuses a purchase. Items sold for tokens keep the game's box. Turn it off under Options → Prices → Merchants."
+    },
+    {
       "tag": "v0.5.0",
       "name": "Auction House Profits v0.5.0",
       "published": "2026-11-27",
@@ -27,20 +33,15 @@
       "name": "Auction House Profits v0.4.7",
       "published": "2026-11-25",
       "notes": "- **Buy under your price, in one press.** On a trade good's page in the Profits tab, set the most you'll pay each in the boxes at the top right. The **Buy** button beside **Scan AH** then says what one press gets (\"Buy 37 for 1g 11s\"): every unit listed at your price or less that you can afford, cheapest first, with no quantity to pick and no confirm step. Scan, buy, scan again, with the two buttons side by side. The game quotes the total before anything is paid. If cheaper units have gone and it comes to more than your price for all of them, the purchase is cancelled. The listings are searched again after each buy. Your price lasts until you log out or reload. Trade goods only: gear is bought one auction at a time.\n- **Post moved under \"Your price\",** the price it lists at, with a shorter **Reset** beside it, to make room for the Buy row."
-    },
-    {
-      "tag": "v0.4.6",
-      "name": "Auction House Profits v0.4.6",
-      "published": "2026-11-20",
-      "notes": "- **Items vendors refuse are left out, whatever sell price they show.** Some items show a vendor price on their tooltip, but every vendor answers \"The merchant doesn't want that item.\" The sniper no longer lists them as deals or rechecks them, and on the Profits tab unsold stacks of them aren't counted as sold to a vendor. The first is Instant Poison (Rank 1). More get added as they're reported."
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-11-27",
+    "lastRelease": "2026-11-29",
     "releaseDates": [
+      "2026-11-29",
       "2026-11-27",
       "2026-11-26",
       "2026-11-25",

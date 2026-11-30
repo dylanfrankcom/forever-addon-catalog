@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "glass-whisperinfo",
+  "repo": "T3rr0rS0ck3/Glass_WhisperInfo",
+  "about": "![Glass Forever - Whisper Info](https://raw.githubusercontent.com/T3rr0rS0ck3/Glass_WhisperInfo/main/Media/logo.png)\n\n# Glass Forever - Whisper Info\n\nA plugin for **Glass Forever** that turns its whisper windows into something like **WIM**: you see **who you're talking to** (class, level, race, guild, zone) and get **buttons to invite them, add them as a friend, look them up, ignore them and copy their name**.\n\n## Features\n\n- **Info bar under the name**: level (in the difficulty color), race, class (in the class color), guild and zone, plus \"offline\" when that's known\n- **Class icon** in front of the name in the window's title\n- **Detailed tooltip** on the bar: guild rank, guild note, friend, guild member, in your group, ignored, and where the information came from\n- **Buttons** in the Glass look (gold icons with a dark outline):\n  - Invite to group (also Battle.net friends who are playing WoW)\n  - Add friend\n  - Who (`/who`): fetches level, guild and zone\n  - Ignore (click again to stop ignoring)\n  - Copy name (Glass' copy window)\n- **Loads the information by itself** when someone whispers you: the `/who` goes out with your next key press or click (the game only allows `/who` from addons after one of yours), and its chat lines are hidden\n- **Uses every source it can**: your guild roster, your friends list, Battle.net friends' games, `/who`, your target, mouseover and your group, and the whisper itself\n- **Remembers** what it learned (60 days by default, adjustable)\n- **Info on its own line or in the title**, class left out of the text while the class icon shows it\n- **Adjustable sizes**: class icon, title font, info font, buttons (buttons sit in a column on the right and never cover text)\n- **Settings page** in the game's Options, under Glass Forever → Whisper Info\n- **English and German**, following the game client's language\n- **No changes to Glass**: the plugin finds Glass' whisper windows and adds to them, so updating Glass doesn't break it\n\n## Requirements\n\n- **Glass Forever** with whisper windows on (Glass Options → Messages → Whisper windows)\n\n## Installation\n\n1. Download the latest release zip (or the CurseForge file).\n2. Extract it into `World of Warcraft\\_forever_\\Interface\\AddOns\\`, so the folder structure is:\n   ```\n   Interface\\AddOns\\Glass_WhisperInfo\\Glass_WhisperInfo.toc\n   ```\n3. Restart the game or type `/reload`.\n\nTo install from source, clone the repository into a folder named exactly `Glass_WhisperInfo`. WoW only loads the addon if the folder name matches the `.toc` file.\n\n## Usage\n\nOpen a whisper window in Glass; the bar appears under the name.\n\n| Command | Description |\n|---|---|\n| `/gwi` | Open the settings |\n| `/gwi bar` | Info line under the name on/off (German: `leiste`) |\n| `/gwi title` | Info in the title, after the name (German: `titel`) |\n| `/gwi icon` | Class icon on/off |\n| `/gwi auto` | Automatic `/who` for whispers on/off |\n| `/gwi reset` | Delete the stored player information |\n\n## Settings\n\nOptions → AddOns → Glass Forever → **Whisper Info**:\n\n- Where the info is shown (own line, in the title, off), the class icon, the class as text, text size\n- Button size\n- Each button on its own\n- Automatic `/who` for whispers, and hiding its chat lines\n- How long player information is kept, and deleting it\n\n## Notes\n\n- There is no \"Target\" button on purpose: a secure button in Glass' window would block Glass from showing and hiding it in combat.\n- In dungeons the game hides the text of messages from addons; whispers there don't trigger an automatic `/who`.\n\n## Releasing\n\nPush a tag like `v1.0.0`. The GitHub workflow builds the package with the BigWigs packager, creates a GitHub release and uploads it to CurseForge (needs `## X-Curse-Project-ID` in the `.toc` and the `CF_API_KEY` secret).",
+  "releases": [
+    {
+      "tag": "v1.0.0",
+      "published": "2026-11-29",
+      "notes": "# Glass Forever - Whisper Info\n\n## [v1.0.0](https://github.com/T3rr0rS0ck3/Glass_WhisperInfo/tree/v1.0.0) (2026-11-29)\n[Full Changelog](https://github.com/T3rr0rS0ck3/Glass_WhisperInfo/commits/v1.0.0) [Previous Releases](https://github.com/T3rr0rS0ck3/Glass_WhisperInfo/releases)\n\n- Add CurseForge media images and Glass Forever dependency  \n    - Images: a real screenshot (name and guild replaced) and two overview  \n      images for the CurseForge media tab, left out of the package  \n    - .pkgmeta: Glass Forever as required dependency on CurseForge  \n    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  \n- Initial commit: Glass Forever whisper info plugin  \n    Adds class, level, race, guild and zone to Glass' whisper windows, with  \n    WIM-style buttons (invite, add friend, /who, ignore, copy name), an  \n    automatic /who for whispers, a settings page and English/German texts.  \n    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-29",
+    "releaseDates": [
+      "2026-11-29"
+    ]
+  },
+  "languages": [
+    "deDE"
+  ],
+  "technical": {
+    "folders": [
+      "Glass_WhisperInfo"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "requires": [
+      "Glass"
+    ],
+    "savedVariables": [
+      "GlassWhisperInfoDB"
+    ]
+  }
+}
