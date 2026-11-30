@@ -195,7 +195,7 @@ Writes `catalog.json`, `versions.json`, `checksums.json` (the checksum history, 
 - the held list can't be read, or no `--held` is given (a local run included). Then no new GitHub entry is added that run, existing entries are unchanged, and a notice says so;
 - its name or main folder equals or contains an established entry's (lower-case letters and digits, at least 4 of them), or its main folder is exactly any listed entry's, provisional ones too (never for an entry from the repo's own GitHub owner). Near misses are left to the reports workflow's look-alike measure.
 
-The report names each held repo and why. Holding never removes or changes an existing listing. Run it after `check.cs`, then validate:
+The report gives only the number held, the same for every reason ("held for the maintainer to review"): it never names which repos or why, so a hold doesn't tell anyone what players have. Holding never removes or changes an existing listing. Run it after `check.cs`, then validate:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File ..\app\dev.ps1 dotnet run scripts/generate.cs                     # catalog.json and icons/
