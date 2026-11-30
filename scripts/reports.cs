@@ -456,8 +456,11 @@ try
                 File.WriteAllText(Path.Combine(dir, "comment.json"), new JsonObject { ["body"] = pr.Evidence }.ToJsonString());
                 if (pr.Open)
                 {
+                    // An open one gets its evidence again, and what a new one would be now: the workflow rewrites its
+                    // branch and text with these only while every commit on it is the workflow's and the maintainer
+                    // hasn't reviewed or commented, under the same key.
                     File.WriteAllText(Path.Combine(dir, "open"), "");
-                    continue; // written once: an open one gets only its evidence again
+                    File.WriteAllText(Path.Combine(dir, "update.json"), new JsonObject { ["title"] = pr.Title, ["body"] = pr.Body }.ToJsonString());
                 }
                 foreach (var (path, text) in pr.Files)
                 {
@@ -5697,9 +5700,10 @@ static class Claims
 /// (reports/dossier/<id>), never merged automatically. It's a new add-on players suggested (until listing is automatic),
 /// a page players named that its files don't declare (Claims), or a GitHub repo players' copies name that the link rules
 /// couldn't prove. The pull request changes that add-on's bot file (listed/<id>.json), which names a new author by name
-/// only (authorName). It's written once and never pushed over, so the maintainer can edit it (a value set in
-/// overrides/<id>.json on the branch pins it); new evidence goes in one comment the workflow edits in place, as progress,
-/// never counts. Merging is yes; closing is no (remembered by its key, then in rejected.json once the maintainer closed
+/// only (authorName). While it's only the workflow's (every commit the workflow's, no review or comment by the
+/// maintainer) it's rewritten to what a new one would be now, under the same key; once the maintainer has touched it,
+/// it's never pushed over, so the maintainer can edit it (a value set in overrides/<id>.json on the branch pins it). New
+/// evidence goes in one comment the workflow edits in place, as progress, never counts. Merging is yes; closing is no (remembered by its key, then in rejected.json once the maintainer closed
 /// it); left alone for StaleDays, or as soon as its dossier no longer qualifies, it's closed as "not for now", which
 /// isn't remembered beyond another StaleDays. Every one that qualifies gets its pull request, the furthest along first;
 /// the only brake is the rules' daily cap on new ones (none while automatic merging is paused), and what it holds is said
