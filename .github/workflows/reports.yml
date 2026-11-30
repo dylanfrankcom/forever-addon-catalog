@@ -161,11 +161,15 @@ jobs:
             git commit -q -m "Relay reports pruned $(date -u +%Y-%m-%dT%H:%MZ)"
             bash ../.github/push-checker.sh
           fi
-      # Players naming where an add-on is published (a CurseForge or Wago page its files don't declare): a pull request per
-      # add-on and site for the maintainer, never merged automatically (scripts/reports.cs claims). At most a few are open
-      # at once; a closed one is remembered by the key in its text (only this workflow's own pull requests are read), and
-      # an existing branch is never pushed over. A failure here holds up nothing else.
-      - name: Claims for the maintainer
+      # What the rules don't decide (a new add-on, a page players named, a GitHub repo without full proof): one pull request
+      # per add-on for the maintainer (reports/dossier/<id>, scripts/reports.cs exceptions), never merged automatically.
+      # It's written once and never pushed over, so the maintainer can edit it; new evidence edits one comment in place.
+      # A closed one is remembered by the key in its text (only this workflow's own pull requests are read): closed as no
+      # for good (only when the maintainer closed it: the maintainer's pull request records it in rejected.json), as "not
+      # for now" for four weeks. One left alone for four weeks, or whose dossier no longer qualifies, closes as "not for
+      # now". Every one that qualifies gets its pull request; the only brake is the rules' daily cap on new ones (none
+      # while automatic merging is paused), and the run's summary says when it holds some. A failure here holds up nothing else.
+      - name: Exceptions for the maintainer
         if: steps.propose.outcome == 'success'
         continue-on-error: true
         env:
@@ -173,30 +177,82 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           OWNER: ${{ github.repository_owner }}
         run: |
-          keys() {
-            gh pr list --state "$1" --author "app/github-actions" --search "head:reports/claim/" --limit 300 --json headRefName,body \
-              --jq '.[] | select(.headRefName | startswith("reports/claim/")) | (.body // "") | capture("<!-- claim: (?<k>[^ ]+) -->").k'
+          list() {
+            gh pr list --state all --author "app/github-actions" --search "head:$1" --limit 300 \
+              --json number,state,headRefName,body,labels,closedAt,createdAt,comments,reviews,commits > "$2"
           }
-          keys closed > "$RUNNER_TEMP/claims-closed.txt"
-          keys open > "$RUNNER_TEMP/claims-open.txt"
-          dotnet run scripts/reports.cs -- claims --store data/relay.json --rules "$RUNNER_TEMP/rules.json" \
-            --closed "$RUNNER_TEMP/claims-closed.txt" --open "$RUNNER_TEMP/claims-open.txt" --out "$RUNNER_TEMP/claims" | tee -a "$GITHUB_STEP_SUMMARY"
+          gh label create exception --color C5DEF5 --description "What the rules don't decide: for the maintainer" 2>/dev/null || true
+          gh label create not-for-now --color EDEDED --description "Closed by itself after four weeks untouched; may be proposed again" 2>/dev/null || true
+          cut=$(date -u -d '28 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          list reports/dossier/ "$RUNNER_TEMP/dossiers.json"
+          # Left alone for four weeks (no comment, review or commit by the maintainer; anyone can comment, so only theirs
+          # counts): closed as "not for now".
+          jq -r --arg cut "$cut" --arg owner "$OWNER" '.[] | select(.state == "OPEN" and .createdAt < $cut and (.headRefName | startswith("reports/dossier/")))
+            | select([.comments[].author.login, .reviews[].author.login, .commits[].authors[].login] | map(select(. == $owner)) | length == 0)
+            | .number' "$RUNNER_TEMP/dossiers.json" | while read -r n; do
+            gh pr edit "$n" --add-label not-for-now >/dev/null || true
+            gh pr close "$n" --delete-branch --comment "Closed as not for now: four weeks without a decision. It isn't remembered as a no, and it may be proposed again later." >/dev/null || true
+          done
+          list reports/dossier/ "$RUNNER_TEMP/dossiers.json"
+          list reports/claim/ "$RUNNER_TEMP/claims.json"
+          key='((.body // "") | capture("<!-- (exception|claim): (?<k>[^ ]+) -->") | if .k | test("^(claim|entry|sites|repo):") then .k else "claim:" + .k end)?'
+          jq -r '.[] | select(.state == "OPEN") | .headRefName | select(startswith("reports/dossier/")) | ltrimstr("reports/dossier/")' "$RUNNER_TEMP/dossiers.json" > "$RUNNER_TEMP/exceptions-open.txt"
+          jq -r '.[] | select(.state == "OPEN") | .headRefName | select(startswith("reports/claim/")) | split("/")[3]' "$RUNNER_TEMP/claims.json" >> "$RUNNER_TEMP/exceptions-open.txt"
+          jq -r --arg cut "$cut" ".[] | select(.state == \"CLOSED\") | select((any(.labels[]; .name == \"not-for-now\") | not) or .closedAt > \$cut) | $key" \
+            "$RUNNER_TEMP/dossiers.json" "$RUNNER_TEMP/claims.json" > "$RUNNER_TEMP/exceptions-closed.txt"
+          # Closed as no, only by the maintainer (who closed it, not just that it's closed): the maintainer's pull request
+          # records them in rejected.json (Propose the rest).
+          jq -r '.[] | select(.state == "CLOSED" and (any(.labels[]; .name == "not-for-now") | not)) | .number' "$RUNNER_TEMP/dossiers.json" | while read -r n; do
+            if [ "$(gh api "repos/$GITHUB_REPOSITORY/issues/$n" --jq '.closed_by.login // ""')" = "$OWNER" ]; then
+              jq -r --argjson n "$n" ".[] | select(.number == \$n) | $key" "$RUNNER_TEMP/dossiers.json"
+            fi
+          done > "$RUNNER_TEMP/declined.txt"
+          # The day's new ones count against the rules' daily cap; none while automatic merging is paused.
+          opened=$(jq --arg d "$(date -u +%Y-%m-%d)" '[.[] | select(.createdAt | startswith($d))] | length' "$RUNNER_TEMP/dossiers.json")
+          paused=(); if [ -n "$(gh issue list --label auto-merge-paused --state open --json number --jq '.[0].number // empty')" ]; then paused=(--paused); fi
+          links=(); if [ -s "$RUNNER_TEMP/links.json" ]; then links=(--links "$RUNNER_TEMP/links.json"); fi
+          dotnet run scripts/reports.cs -- exceptions --store data/relay.json --rules "$RUNNER_TEMP/rules.json" "${links[@]}" "${paused[@]}" --opened-today "$opened" \
+            --closed "$RUNNER_TEMP/exceptions-closed.txt" --open "$RUNNER_TEMP/exceptions-open.txt" --out "$RUNNER_TEMP/exceptions" | tee -a "$GITHUB_STEP_SUMMARY"
+          # An open one whose dossier no longer qualifies closes as "not for now" at once (only when the links were read,
+          # so a failed links step can't close a repo's).
+          if [ -f "$RUNNER_TEMP/links.json" ]; then
+            while read -r id; do
+              [ -n "$id" ] || continue
+              n=$(jq -r --arg b "reports/dossier/$id" '.[] | select(.state == "OPEN" and .headRefName == $b) | .number' "$RUNNER_TEMP/dossiers.json" | head -1)
+              [ -n "$n" ] || continue
+              gh pr edit "$n" --add-label not-for-now >/dev/null || true
+              gh pr close "$n" --delete-branch --comment "Closed as not for now. It isn't remembered as a no, and it may be proposed again later." >/dev/null || true
+            done < "$RUNNER_TEMP/exceptions/lapsed.txt"
+          fi
           trap 'git switch -q -f -C main origin/main; git clean -fdq -- overrides listed' EXIT
-          gh label create claim --color C5DEF5 --description "Players named where an add-on is published: for the maintainer to check" 2>/dev/null || true
-          for dir in "$RUNNER_TEMP"/claims/*/; do
+          for dir in "$RUNNER_TEMP"/exceptions/*/; do
             [ -f "$dir/branch" ] || continue
             branch=$(cat "$dir/branch")
+            if [ -f "$dir/open" ]; then
+              # Written once: an open one gets only its evidence comment edited.
+              number=$(jq -r --arg b "$branch" '.[] | select(.state == "OPEN" and .headRefName == $b) | .number' "$RUNNER_TEMP/dossiers.json" | head -1)
+              [ -n "$number" ] || continue
+              comment=$(gh api "repos/$GITHUB_REPOSITORY/issues/$number/comments" --paginate \
+                --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- exception-evidence -->"))) | .id' | head -1)
+              if [ -z "$comment" ]; then
+                gh api "repos/$GITHUB_REPOSITORY/issues/$number/comments" --input "$dir/comment.json" >/dev/null || true
+              elif [ "$(gh api "repos/$GITHUB_REPOSITORY/issues/comments/$comment" --jq .body)" != "$(jq -r .body "$dir/comment.json")" ]; then
+                gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment" --input "$dir/comment.json" >/dev/null || true
+              fi
+              continue
+            fi
             if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then continue; fi
             ok=true
             while IFS= read -r -d '' file; do dotnet run scripts/validate.cs -- "$file" >/dev/null || ok=false; done < <(find "$dir/files" -type f -name '*.json' -print0)
-            if [ "$ok" != true ]; then echo "::warning::A claim's files didn't pass validation; not opened."; continue; fi
+            if [ "$ok" != true ]; then echo "::warning::An exception's files didn't pass validation; not opened."; continue; fi
             git switch -q -f -C "$branch" origin/main
             cp -R "$dir/files/." .
             git add overrides listed
             git commit -q -F "$dir/title"
             git push -q origin "$branch"
             number=$(gh api "repos/$GITHUB_REPOSITORY/pulls" --input "$dir/pr.json" --jq .number)
-            gh api "repos/$GITHUB_REPOSITORY/issues/$number/labels" -f "labels[]=claim" >/dev/null || true
+            gh api "repos/$GITHUB_REPOSITORY/issues/$number/labels" -f "labels[]=exception" >/dev/null || true
+            gh api "repos/$GITHUB_REPOSITORY/issues/$number/comments" --input "$dir/comment.json" >/dev/null || true
             gh api "repos/$GITHUB_REPOSITORY/pulls/$number/requested_reviewers" -f "reviewers[]=$OWNER" >/dev/null 2>&1 || true
             git switch -q -f -C main origin/main
           done
@@ -303,20 +359,22 @@ jobs:
           skip=()
           if [ -f "$RUNNER_TEMP/decision.json" ]; then skip=(--skip "$RUNNER_TEMP/decision.json"); fi
           links=(); if [ -s "$RUNNER_TEMP/links.json" ]; then links=(--links "$RUNNER_TEMP/links.json"); fi
-          dotnet run scripts/reports.cs -- propose --store data/relay.json --rules "$RUNNER_TEMP/rules.json" "${links[@]}" "${skip[@]}" --body "$RUNNER_TEMP/body.md" --facts "$RUNNER_TEMP/facts.json" > /dev/null
+          declined=(); if [ -s "$RUNNER_TEMP/declined.txt" ]; then declined=(--declined "$RUNNER_TEMP/declined.txt"); fi
+          dotnet run scripts/reports.cs -- propose --store data/relay.json --rules "$RUNNER_TEMP/rules.json" "${links[@]}" "${skip[@]}" "${declined[@]}" --body "$RUNNER_TEMP/body.md" --facts "$RUNNER_TEMP/facts.json" > /dev/null
           # New entries are new files: marked so git diff (and the checks below) see them.
           git add -N -- overrides listed
           dotnet run scripts/validate.cs -- confirmed.json
+          dotnet run scripts/validate.cs -- rejected.json
           for f in $(git diff --name-only -- overrides listed); do dotnet run scripts/validate.cs -- "$f"; done
           # changed: something to propose against main. same: the open pull request proposes exactly that already.
           pr=$(gh pr list --head reports/confirm --state open --json number --jq '.[0].number // empty')
           echo "pr=$pr" >> "$GITHUB_OUTPUT"
-          if git diff --quiet -- confirmed.json overrides listed; then
+          if git diff --quiet -- confirmed.json overrides listed rejected.json; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
             if [ -n "$pr" ] && git fetch --no-tags --depth=1 -q origin reports/confirm:refs/remotes/origin/reports/confirm \
-              && git diff --quiet origin/reports/confirm -- confirmed.json overrides listed; then
+              && git diff --quiet origin/reports/confirm -- confirmed.json overrides listed rejected.json; then
               echo "same=true" >> "$GITHUB_OUTPUT"
               echo "The open pull request #$pr already proposes this: left as it is." | tee -a "$GITHUB_STEP_SUMMARY"
             fi
@@ -384,7 +442,7 @@ jobs:
             fi
           } > "$RUNNER_TEMP/pr.md"
           git switch -c reports/confirm
-          git add confirmed.json overrides listed
+          git add confirmed.json overrides listed rejected.json
           git commit -q -m "Confirm versions players reported"
           git push -f origin reports/confirm
           if [ -n "$pr" ]; then

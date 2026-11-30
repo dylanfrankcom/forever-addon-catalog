@@ -48,8 +48,32 @@ jobs:
         run: dotnet run scripts/reports-e2e.cs
       - name: Self-test the catalog freshness check
         run: bash .github/catalog-current.sh --self-test
-      # A claim's pull request (players naming where an add-on is published, opened by the reports workflow for the
-      # maintainer) may change only the CurseForge Project ID the maintainer fills in, and only once it's filled in.
+      # An exception's pull request (what the rules don't decide, opened by the reports workflow for the maintainer) may
+      # change only that add-on's files and the author records, and the bot's file only by the CurseForge Project ID the
+      # maintainer fills in, once it's filled in.
+      - name: Dossier guard
+        if: startsWith(github.head_ref, 'reports/dossier/')
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          first=$(git rev-list --reverse "origin/$BASE_REF..$HEAD_SHA" | head -1)
+          if [ "$(git log -1 --format=%ae "$first")" != "41898282+github-actions[bot]@users.noreply.github.com" ]; then
+            echo "::error::An exception's pull request starts with the reports workflow's own commit."
+            exit 1
+          fi
+          id="${HEAD_REF#reports/dossier/}"
+          if ! [[ "$id" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then echo "::error::Not an add-on ID: $id"; exit 1; fi
+          git diff --name-only "origin/$BASE_REF...$HEAD_SHA" > "$RUNNER_TEMP/changed.txt"
+          mkdir -p "$RUNNER_TEMP/written"
+          while IFS= read -r path; do
+            mkdir -p "$RUNNER_TEMP/written/$(dirname "$path")"
+            git show "$first:$path" > "$RUNNER_TEMP/written/$path" 2>/dev/null || rm -f "$RUNNER_TEMP/written/$path"
+          done < "$RUNNER_TEMP/changed.txt"
+          dotnet run scripts/reports.cs -- dossier-guard --id "$id" --changed "$RUNNER_TEMP/changed.txt" --base "$RUNNER_TEMP/written" --head .
+      # A claim's pull request from before exceptions (players naming where an add-on is published) may change only the
+      # CurseForge Project ID the maintainer fills in, and only once it's filled in.
       - name: Claim guard
         if: startsWith(github.head_ref, 'reports/claim/')
         env:

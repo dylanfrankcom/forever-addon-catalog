@@ -134,13 +134,28 @@ try
     Expect("propose: what an entry can't hold is named in the text", body.Contains("Second Person", StringComparison.Ordinal)
         && body.Contains("NotInCatalog", StringComparison.Ordinal));
 
-    var suggested = JsonNode.Parse(File.ReadAllText(P("listed/madeupnew.json")));
-    Expect("propose: a suggested add-on is written to listed/, provisional, with its page as a place", !File.Exists(P("overrides/madeupnew.json"))
-        && suggested?["standing"]?.GetValue<string>() == "provisional" && suggested["places"]?.AsArray().Count == 1);
-    Expect("propose: a suggested add-on becomes a proposed entry with its summary; the site its .toc only claims is noted, not added", suggested?["summary"]?.GetValue<string>() == "A suggested add-on that exists only in this test."
-        && suggested["author"]?.GetValue<string>() == "new-author" && suggested["sources"]?.AsArray().Count == 1 && body.Contains("claims to also be on wago madeupnew", StringComparison.Ordinal) && suggested["editions"]?["forever"] is not null
-        && body.Contains("### New add-ons players suggested", StringComparison.Ordinal) && body.Contains("`madeupnew` (new)", StringComparison.Ordinal));
-    Expect("propose: its author gets a record, beside the ones written by hand", JsonNode.Parse(File.ReadAllText(P("overrides/_authors.json")))?["authors"] is JsonObject authorRecords
+    Expect("propose: a suggested add-on isn't in the shared pull request: it's an exception of its own", !File.Exists(P("listed/madeupnew.json"))
+        && !body.Contains("New add-ons players suggested", StringComparison.Ordinal));
+
+    // 3b. Exceptions: one pull request per add-on for the maintainer, the furthest along first.
+    string[] exceptions = ["exceptions", "--catalog", P("catalog.json"), "--confirmed", P("confirmed.json"), "--store", P("relay.json"), "--overrides", P("overrides"),
+        "--listed", P("listed"), "--rules", P("rules.json"), "--rejected", P("rejected.json")];
+    var exceptionsOut = Run("reports.cs", [.. exceptions, "--out", P("exceptions")]);
+    string? Pr(string root, string id) => Directory.Exists(root)
+        ? Directory.GetDirectories(root).FirstOrDefault(d => File.ReadAllText(Path.Combine(d, "branch")) == $"reports/dossier/{id}") : null;
+    var newPr = Pr(P("exceptions"), "madeupnew");
+    var suggested = newPr is null ? null : JsonNode.Parse(File.ReadAllText(Path.Combine(newPr, "files/listed/madeupnew.json")));
+    Expect("exceptions: a suggested add-on gets its own pull request, writing its bot file, provisional, with its page as a place",
+        Directory.GetDirectories(P("exceptions")).Length == 3 && suggested?["standing"]?.GetValue<string>() == "provisional" && suggested["places"]?.AsArray().Count == 1
+        && !File.Exists(Path.Combine(newPr!, "files/overrides/madeupnew.json")));
+    Expect("exceptions: the entry has its summary; the site its .toc only claims is noted, not added", suggested?["summary"]?.GetValue<string>() == "A suggested add-on that exists only in this test."
+        && suggested["author"]?.GetValue<string>() == "new-author" && suggested["sources"]?.AsArray().Count == 1 && exceptionsOut.Contains("claims to also be on wago madeupnew", StringComparison.Ordinal)
+        && suggested["editions"]?["forever"] is not null && File.ReadAllText(Path.Combine(newPr!, "body.md")).Contains("<!-- exception: entry:madeupnew -->", StringComparison.Ordinal));
+    var evidence = File.ReadAllText(Path.Combine(newPr!, "evidence.md"));
+    Expect("exceptions: the evidence is a comment of its own, as progress, never counts", evidence.StartsWith("<!-- exception-evidence -->", StringComparison.Ordinal)
+        && evidence.Contains("How far along", StringComparison.Ordinal) && !evidence.Contains("%", StringComparison.Ordinal) && !evidence.Contains("players)", StringComparison.Ordinal));
+    var newAuthors = JsonNode.Parse(File.ReadAllText(Path.Combine(newPr!, "files/overrides/_authors.json")));
+    Expect("exceptions: its author gets a record, beside the ones written by hand", newAuthors?["authors"] is JsonObject authorRecords
         && authorRecords["new-author"]?["name"]?.GetValue<string>() == "New Author" && authorRecords["madeup-author"] is not null);
     // The validator reads the schemas above the file it checks.
     Directory.CreateDirectory(P("schema"));
@@ -148,8 +163,11 @@ try
     {
         File.Copy(schema, Path.Combine(P("schema"), Path.GetFileName(schema)), true);
     }
-    Expect("propose: the proposed files pass validation", Code("validate.cs", [P("listed/madeupnew.json")]) == 0 && Code("validate.cs", [P("listed/madeup-addon.json")]) == 0
-        && Code("validate.cs", [P("overrides/_authors.json")]) == 0);
+    Expect("exceptions and propose: the files pass validation", Code("validate.cs", [Path.Combine(newPr!, "files/listed/madeupnew.json")]) == 0
+        && Code("validate.cs", [P("listed/madeup-addon.json")]) == 0 && Code("validate.cs", [Path.Combine(newPr!, "files/overrides/_authors.json")]) == 0);
+    // Merged by the maintainer: its files land.
+    File.Copy(Path.Combine(newPr!, "files/listed/madeupnew.json"), P("listed/madeupnew.json"), true);
+    File.Copy(Path.Combine(newPr!, "files/overrides/_authors.json"), P("overrides/_authors.json"), true);
 
     // 4. Decided: with Claude's recorded answer and automatic merging on, both merge; only they are written, and the
     // guard lets them through.
@@ -191,33 +209,46 @@ try
     Expect("generate: the proposed entry, once merged, is listed with its author", listedNew?["addons"]?.AsArray().Any(a => a?["id"]?.GetValue<string>() == "madeupnew") == true
         && listedNew["authors"]?["new-author"]?["name"]?.GetValue<string>() == "New Author");
 
-    // 6. Claims: players naming where an add-on is published become pull requests for the maintainer, never entries by
+    // 6. Claims: players naming where an add-on is published become exceptions for the maintainer, never entries by
     // themselves.
     Expect("propose: a claim never becomes an entry by itself", !File.Exists(P("listed/claimedaddon.json")) && !File.Exists(P("listed/cfclaimed.json")));
-    string[] claims = ["claims", "--catalog", P("catalog.json"), "--confirmed", P("confirmed.json"), "--store", P("relay.json"), "--overrides", P("overrides"), "--listed", P("listed"), "--rules", P("rules.json")];
-    Run("reports.cs", [.. claims, "--out", P("claims")]);
-    var wagoPr = P("claims/1");
-    var cfPr = P("claims/2");
-    Expect("claims: one pull request per add-on and site, the furthest along first", Directory.GetDirectories(P("claims")).Length == 2
-        && File.ReadAllText(Path.Combine(wagoPr, "branch")) == "reports/claim/wago/claimedaddon/Xk72mPqa" && File.ReadAllText(Path.Combine(cfPr, "branch")) == "reports/claim/curseforge/cfclaimed/unnamed");
+    var wagoPr = Pr(P("exceptions"), "claimedaddon")!;
+    var cfPr = Pr(P("exceptions"), "cfclaimed")!;
     var wagoEntry = JsonNode.Parse(File.ReadAllText(Path.Combine(wagoPr, "files/listed/claimedaddon.json")));
-    Expect("claims: the Wago page players named is on the new entry, marked as theirs", wagoEntry?["sources"]?[0]?["id"]?.GetValue<string>() == "Xk72mPqa"
-        && wagoEntry["sources"]![0]!["namedBy"]?.GetValue<string>() == "players" && File.ReadAllText(Path.Combine(wagoPr, "body.md")).Contains("<!-- claim: wago/claimedaddon/Xk72mPqa -->", StringComparison.Ordinal));
-    Expect("claims: their files pass validation", Code("validate.cs", [Path.Combine(wagoPr, "files/listed/claimedaddon.json")]) == 0
+    Expect("exceptions: the Wago page players named is on the new entry, marked as theirs", wagoEntry?["sources"]?[0]?["id"]?.GetValue<string>() == "Xk72mPqa"
+        && wagoEntry["sources"]![0]!["namedBy"]?.GetValue<string>() == "players"
+        && File.ReadAllText(Path.Combine(wagoPr, "body.md")).Contains("<!-- exception: claim:wago/claimedaddon/Xk72mPqa -->", StringComparison.Ordinal));
+    Expect("exceptions: the claims' files pass validation", Code("validate.cs", [Path.Combine(wagoPr, "files/listed/claimedaddon.json")]) == 0
         && Code("validate.cs", [Path.Combine(wagoPr, "files/overrides/_authors.json")]) == 0 && Code("validate.cs", [Path.Combine(cfPr, "files/listed/cfclaimed.json")]) == 0);
     File.WriteAllText(P("closed.txt"), File.ReadAllText(Path.Combine(cfPr, "key")) + "\n");
-    Run("reports.cs", [.. claims, "--out", P("claims-closed"), "--closed", P("closed.txt")]);
-    Expect("claims: one the maintainer closed isn't proposed again", Directory.GetDirectories(P("claims-closed")).Length == 1);
+    File.WriteAllText(P("open.txt"), "claimedaddon\n");
+    Run("reports.cs", [.. exceptions, "--out", P("exceptions-later"), "--closed", P("closed.txt"), "--open", P("open.txt")]);
+    var stillOpen = Pr(P("exceptions-later"), "claimedaddon");
+    Expect("exceptions: one the maintainer closed isn't proposed again; an open one gets only its evidence, never its branch again",
+        Pr(P("exceptions-later"), "cfclaimed") is null && stillOpen is not null && File.Exists(Path.Combine(stillOpen, "open"))
+        && !Directory.Exists(Path.Combine(stillOpen, "files")) && File.Exists(Path.Combine(stillOpen, "comment.json")));
 
-    // The claim guard: the CurseForge one merges only once the maintainer fills in the Project ID, and with nothing else changed.
+    // The dossier guard: the CurseForge one merges only once the maintainer fills in the Project ID; nothing outside its add-on changes.
     File.WriteAllLines(P("claim-changed.txt"), ["listed/cfclaimed.json"]);
     var filled = Directory.CreateDirectory(P("claim-head/listed")).Parent!.FullName;
     var cfEntry = JsonNode.Parse(File.ReadAllText(Path.Combine(cfPr, "files/listed/cfclaimed.json")))!;
-    Expect("claim guard: refused while the Project ID is missing", cfEntry["sources"]?[0]?["projectId"] is null
-        && Code("reports.cs", ["claim-guard", "--changed", P("claim-changed.txt"), "--base", Path.Combine(cfPr, "files"), "--head", Path.Combine(cfPr, "files")]) == 1);
+    string[] Guarded(string head) => ["dossier-guard", "--id", "cfclaimed", "--changed", P("claim-changed.txt"), "--base", Path.Combine(cfPr, "files"), "--head", head];
+    Expect("dossier guard: refused while the Project ID is missing", cfEntry["sources"]?[0]?["projectId"] is null && Code("reports.cs", Guarded(Path.Combine(cfPr, "files"))) == 1);
     cfEntry["sources"]![0]!["projectId"] = 999999903;
     File.WriteAllText(Path.Combine(filled, "listed/cfclaimed.json"), cfEntry.ToJsonString());
-    Expect("claim guard: passes once it's filled in", Code("reports.cs", ["claim-guard", "--changed", P("claim-changed.txt"), "--base", Path.Combine(cfPr, "files"), "--head", filled]) == 0);
+    Expect("dossier guard: passes once it's filled in", Code("reports.cs", Guarded(filled)) == 0);
+    File.WriteAllLines(P("claim-changed.txt"), ["listed/cfclaimed.json", "listed/madeup-addon.json"]);
+    Expect("dossier guard: another add-on's file is refused", Code("reports.cs", Guarded(filled)) == 1);
+
+    // Closed as no: the maintainer's pull request records it in rejected.json.
+    File.WriteAllText(P("rejected.json"), """{"$schema":"schema/rejected.schema.json","rejected":[]}""");
+    File.WriteAllText(P("declined.txt"), "entry:madeupnew\nrepo:madeup-addon/someone/madeup-addon\nclaim:wago/x/y\n");
+    File.Copy(P("confirmed.before.json"), P("confirmed.json"), true);
+    Run("reports.cs", [.. propose, "--rejected", P("rejected.json"), "--declined", P("declined.txt")]);
+    var noes = JsonNode.Parse(File.ReadAllText(P("rejected.json")))?["rejected"]?.AsArray();
+    Expect("propose --declined: a closed new add-on and repo are recorded in rejected.json, once", noes?.Count == 2
+        && noes[0]?["field"]?.GetValue<string>() == "entry" && noes[1]?["value"]?.GetValue<string>() == "someone/madeup-addon"
+        && Code("validate.cs", [P("rejected.json")]) == 0 && File.ReadAllText(P("body.md")).Contains("rejected.json", StringComparison.Ordinal));
 
     // Merged: the Wago one is listed with the mark; the CurseForge one, still without its Project ID, isn't.
     File.Copy(Path.Combine(wagoPr, "files/listed/claimedaddon.json"), P("listed/claimedaddon.json"), true);
