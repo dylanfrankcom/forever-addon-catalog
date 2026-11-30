@@ -5139,7 +5139,9 @@ static class Wanted
             {
                 needs.Add("toc");
             }
-            if (needs.Count > 0)
+            // Languages alone aren't asked for: most add-ons' files don't list theirs, so a zip rarely settles them. They
+            // still fill in from any .toc that lists them, and they're named beside a summary or .toc details waiting.
+            if (needs.Count > 0 && !needs.SequenceEqual(["languages"]))
             {
                 items.Add(new JsonObject
                 {
@@ -8640,6 +8642,12 @@ static class Tests
         Expect("wanted: a version reported but short of players shows its progress; a confirmed one with nothing newer is left out",
             wantItems.Where(i => (string)i["kind"]! == "version").ToList() is [var wantVersion]
             && (string)wantVersion["source"]! == "curseforge" && (string)wantVersion["needs"]![0]! == "version" && wantVersion["progress"]!.GetValue<int>() == 50);
+        var summed = catalog.DeepClone().AsObject();
+        summed["addons"]!.AsArray().OfType<JsonObject>().First(a => Json.Str(a["id"]) == "auctionator")["summary"] = "Auction house tools.";
+        var summedItems = Wanted.Build(summed, Obj("{'addons':{'auctionator':{'wago':{'forever':{'version':'1.2','sha256':'BB','date':'2026-11-10','reports':3}}}}}".Replace('\'', '"').Replace("BB", B)),
+            wantStore, new Dictionary<string, JsonObject>(StringComparer.Ordinal), rules, today)["items"]!.AsArray().Select(i => i!.AsObject()).ToList();
+        Expect("wanted: no details item for languages alone; its version is still wanted",
+            !summedItems.Any(i => (string)i["kind"]! == "details") && summedItems.Count(i => (string)i["kind"]! == "version") == 1);
         // Suggestions with no source.
         JsonObject NoneRow(string folder, long networks, long providers) => Check.Suggestion(Obj(SuggestionJson).With("source", "none")
             .With("project", folder.ToLowerInvariant()).With("target", folder.ToLowerInvariant()).With("folders", new JsonArray(folder, folder + "_Options"))
