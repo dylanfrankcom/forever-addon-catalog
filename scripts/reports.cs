@@ -724,12 +724,18 @@ try
             var counts = onlyPath is null ? Proposer.DropCounts(confirmed) : 0;
             Proposer.Apply(confirmed, proposals, today);
             File.WriteAllText(confirmedPath, Json.Write(confirmed));
+            // The players the limit scales by today, kept for tomorrow's growth (never printed: it sets a rule's value).
+            var playersUsed = DailyPlayers.Used(store.DailyNetworks, rules.Players, store.PlayersUsed, today);
+            if (playersUsed is { } usedToday)
+            {
+                store.PlayersUsed = (usedToday, today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+            }
             StoreFile.Save(storePath, store.ToJson(catalog));
             File.WriteAllText(bodyPath, Proposer.Body(proposals, store, updates, notes, verdicts, rules, links, unlisted) + PlaceHealth.Body(placeChanges)
                 + (declined > 0 ? $"\nMerging this also records in `rejected.json` the {declined} exceptions the maintainer closed, so they aren't proposed again.\n" : "")
                 + (counts > 0 ? "\nMerging this also removes the report counts earlier runs kept in `confirmed.json`, which are no longer published.\n" : ""));
             File.WriteAllText(factsPath, Json.Write(Proposer.Facts(proposals, updates, notes, verdicts, links, unlisted,
-                overrides.Where(o => Contested.Marked(o.Value)).Select(o => o.Key).Order(StringComparer.Ordinal).ToList(), Proposer.Established(catalog, confirmed))));
+                overrides.Where(o => Contested.Marked(o.Value)).Select(o => o.Key).Order(StringComparer.Ordinal).ToList(), Proposer.Established(catalog, confirmed), playersUsed)));
             Console.WriteLine($"{proposals.Count} versions to confirm; {updates.Count} updates to {changed.Count} hand-listed entries; {links.Count} GitHub links; {store.Suggestions.Count} suggestions waiting; dropped {pruned} old or settled messages.");
             foreach (var line in Proposer.Unlisted(catalog, store))
             {
@@ -1394,6 +1400,15 @@ sealed class Store
     /// <summary>The day the provider mix (largestProvider) was first seen in a message, so the mix rule's days count from then.</summary>
     public string? MixSince { get; set; }
 
+    /// <summary>
+    /// The relay's count of distinct networks for each of the last seven completed UTC days (DailyPlayers.Daily), oldest first,
+    /// or null when the relay didn't give it or it couldn't be read. Replaced at every collect.
+    /// </summary>
+    public JsonArray? DailyNetworks { get; set; }
+
+    /// <summary>The players' number the limit last scaled by (DailyPlayers.Used) and the day it was worked out.</summary>
+    public (long Value, string Day)? PlayersUsed { get; set; }
+
     /// <summary>Records today as the mix's first day when a message has it and none was seen before.</summary>
     public void NoteMix(DateOnly today)
     {
@@ -1420,6 +1435,12 @@ sealed class Store
         if (Json.Str(node?["mixSince"]) is { Length: 10 } mixSince && DateOnly.TryParseExact(mixSince, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
         {
             store.MixSince = mixSince;
+        }
+        store.DailyNetworks = DailyPlayers.Daily(node?["dailyNetworks"]);
+        if (node?["playersUsed"] is JsonObject pu && Check.Number(pu["value"], 10_000_000) is { } puValue && Json.Str(pu["day"]) is { Length: 10 } puDay
+            && DateOnly.TryParseExact(puDay, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+        {
+            store.PlayersUsed = (puValue, puDay);
         }
         foreach (var (day, results) in node?["shadow"]?.AsObject() ?? [])
         {
@@ -1470,6 +1491,14 @@ sealed class Store
         if (MixSince is not null)
         {
             json["mixSince"] = MixSince;
+        }
+        if (DailyNetworks is not null)
+        {
+            json["dailyNetworks"] = DailyNetworks.DeepClone();
+        }
+        if (PlayersUsed is { } used)
+        {
+            json["playersUsed"] = new JsonObject { ["value"] = used.Value, ["day"] = used.Day };
         }
         if (Crowd.Count > 0)
         {
@@ -1537,6 +1566,8 @@ sealed class Store
     /// </summary>
     public Collected Merge(JsonObject answer, JsonObject catalog)
     {
+        // Missing, null or unreadable, it's unknown, and the limit keeps scaling as it did without it.
+        DailyNetworks = DailyPlayers.Daily(answer["dailyNetworks"]);
         var refused = new List<string>();
         var reportIds = new JsonArray();
         var suggestionIds = new JsonArray();
@@ -2320,7 +2351,11 @@ static class RunState
                 },
             },
             ["relay"] = new JsonObject { ["waiting"] = null, ["accepting"] = null, ["asOf"] = null },
-            ["limits"] = rules.Ratios is { } r ? new JsonObject { ["spreadDays"] = r.SpreadDays, ["maxDayShare"] = r.MaxDayShare, ["maxProviderShare"] = r.MaxProviderShare } : null,
+            ["limits"] = rules.Ratios is null && DailyPlayers.State(store, today) is null ? null : new JsonObject
+            {
+                ["spreadDays"] = rules.Ratios?.SpreadDays, ["maxDayShare"] = rules.Ratios?.MaxDayShare, ["maxProviderShare"] = rules.Ratios?.MaxProviderShare,
+                ["players"] = DailyPlayers.State(store, today),
+            },
             ["ruleDays"] = ruleDays,
             ["growth"] = growth,
             ["historySince"] = DayOf(Json.Str(previous?["historySince"])) ?? todayDay,
@@ -2736,10 +2771,12 @@ static class Proposer
     /// <summary>Only checked fields: IDs and names from the catalog, versions and hashes that passed their patterns, counts and dates.</summary>
     public static JsonObject Facts(List<Proposal> proposals, List<TocUpdates.Update>? updates = null, List<TocUpdates.Note>? notes = null,
         IReadOnlyDictionary<string, Decide.Verdict>? verdicts = null, List<Links.Item>? links = null, List<string>? unlisted = null,
-        List<string>? contested = null, IReadOnlySet<string>? established = null) => new()
+        List<string>? contested = null, IReadOnlySet<string>? established = null, long? playersUsed = null) => new()
     {
         // How many listed add-ons have versions confirmed from players' reports: the daily limit can grow with them.
         ["listedConfirmed"] = established?.Count ?? 0,
+        // The players counted (DailyPlayers.Used), when the rules scale by them: in place of the listed add-ons.
+        ["playersUsed"] = playersUsed,
         // Entries the maintainer marked contested: frozen in the decision.
         ["contested"] = new JsonArray((contested ?? []).Select(id => (JsonNode)JsonValue.Create(id)!).ToArray()),
         // Add-ons the catalog no longer lists, whose confirmed versions the pull request removes: without them, a run that
@@ -3633,13 +3670,21 @@ sealed record Threshold(long Players, long Providers, double Days);
 /// </summary>
 sealed record Rules(Threshold NewVersion, Threshold TocDetails, Threshold NewAddon, double ChecksumShare, int DailyCap,
     long BurstReports, long BurstPlayers, double LinkAgeDays, Threshold? NeedsPage = null, Volume? Volume = null, Ratios? Ratios = null,
-    Threshold? ProblemReport = null, double? DailyPerListed = null, int? ExceptionsCap = null, Threshold? ExceptionBar = null)
+    Threshold? ProblemReport = null, double? DailyPerListed = null, int? ExceptionsCap = null, Threshold? ExceptionBar = null,
+    PlayersRule? Players = null)
 {
     /// <summary>
     /// Today's limit on automatic changes to listed add-ons: dailyCap, or dailyPerListed for each listed add-on with
     /// versions confirmed from players' reports when that's more. It grows only with listings already merged.
     /// </summary>
     public int Limit(int listedConfirmed) => DailyPerListed is { } per ? Math.Max(DailyCap, (int)Math.Min(100_000, Math.Floor(per * Math.Max(0, listedConfirmed)))) : DailyCap;
+
+    /// <summary>
+    /// The same with the players' number (DailyPlayers.Used): with the players rule and a number worked out, the limit is
+    /// dailyCap, or perPlayer for each of them when that's more, in place of the listed add-ons. Otherwise as before.
+    /// </summary>
+    public int Limit(int listedConfirmed, long? playersUsed) => Players is { } p && playersUsed is { } used
+        ? Math.Max(DailyCap, (int)Math.Min(100_000, Math.Floor(p.PerPlayer * Math.Max(0, used)))) : Limit(listedConfirmed);
 
     /// <summary>Today's limit on new exceptions' pull requests (new entries, claims, links): exceptionsCap, else dailyCap, counted apart.</summary>
     public int ExceptionsLimit => ExceptionsCap ?? DailyCap;
@@ -3675,7 +3720,15 @@ sealed record Rules(Threshold NewVersion, Threshold TocDetails, Threshold NewAdd
             node?["problemReport"] is null ? null : Row(node["problemReport"], "problemReport"),
             node?["dailyPerListed"] is null ? null : Number(node["dailyPerListed"], "dailyPerListed", 0.01, 100),
             node?["exceptionsCap"] is null ? null : (int)Whole(node["exceptionsCap"], "exceptionsCap", 0, 1000),
-            node?["exceptionBar"] is null ? null : Row(node["exceptionBar"], "exceptionBar"));
+            node?["exceptionBar"] is null ? null : Row(node["exceptionBar"], "exceptionBar"),
+            node?["players"] is null ? null : node["players"] is not JsonObject players ? throw new InvalidDataException("rules: players must be an object.") : PlayersFrom(players));
+
+        static PlayersRule PlayersFrom(JsonObject p)
+        {
+            var floor = Whole(p["floor"], "players.floor", 1, 1_000_000);
+            return new(Number(p["perPlayer"], "players.perPlayer", 0.0001, 100), floor, Whole(p["ceiling"], "players.ceiling", floor, 10_000_000),
+                p["weeklyGrowth"] is null ? 0.25 : Number(p["weeklyGrowth"], "players.weeklyGrowth", 0.01, 1));
+        }
 
         static JsonObject Part(JsonObject o, string name) => o[name] as JsonObject ?? throw new InvalidDataException($"rules: ratios.{name} must be an object.");
         static Ratios RatiosFrom(JsonObject r)
@@ -3960,6 +4013,100 @@ static class Shadow
 
 /// <summary>The volume breaker (see Rules): a multiple of the recent daily average, over how many days, and a floor.</summary>
 sealed record Volume(double Factor, int Days, int Floor, bool PatchAware = false, double? OutsideShare = null);
+
+/// <summary>
+/// The players rule (Rules' JSON "players": {"perPlayer","floor","ceiling","weeklyGrowth"}): how many automatic changes a
+/// day for each player counted, and the bounds on the number counted (DailyPlayers.Used). Left out, the limit scales as before.
+/// </summary>
+sealed record PlayersRule(double PerPlayer, long Floor, long Ceiling, double WeeklyGrowth = 0.25);
+
+/// <summary>
+/// The players the limit scales by, from the relay's distinct networks per day (its dailyNetworks), fail-closed: the
+/// median of the known days (with fewer than MinKnown known, none), never more than the last number used grown by
+/// weeklyGrowth a week (from the floor the first time), at once lower when the median falls, and always within the
+/// rule's floor and ceiling. A count that's missing, malformed or stale gives no number, and the limit is as before.
+/// </summary>
+static class DailyPlayers
+{
+    public const int Days = 7;
+    public const int MinKnown = 4;
+    /// <summary>Days after its last day the count is still used: older, the relay's stopped answering, so it's unknown.</summary>
+    public const int StaleAfter = 2;
+
+    /// <summary>Exactly seven consecutive days, oldest first, each {"day","networks": a whole number or null}; anything else is null.</summary>
+    public static JsonArray? Daily(JsonNode? node)
+    {
+        if (node is not JsonArray days || days.Count != Days)
+        {
+            return null;
+        }
+        var result = new JsonArray();
+        DateOnly? before = null;
+        foreach (var d in days)
+        {
+            if (d is not JsonObject o || o.Count != 2 || Json.Str(o["day"]) is not { Length: 10 } text
+                || !DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
+                || (before is { } b && day != b.AddDays(1)) || !o.ContainsKey("networks"))
+            {
+                return null;
+            }
+            long? networks = null;
+            if (o["networks"] is not null)
+            {
+                if (o["networks"] is not JsonValue nv || !nv.TryGetValue<long>(out var n) || n < 0 || n > 10_000_000)
+                {
+                    return null;
+                }
+                networks = n;
+            }
+            result.Add(new JsonObject { ["day"] = text, ["networks"] = networks });
+            before = day;
+        }
+        return result;
+    }
+
+    /// <summary>The median of the known days (the lower middle of an even count), or null with fewer than MinKnown.</summary>
+    public static long? Median(JsonArray? daily)
+    {
+        var known = (daily ?? []).Select(d => d?["networks"] is JsonValue v && v.TryGetValue<long>(out var n) ? n : (long?)null).OfType<long>().Order().ToList();
+        return known.Count < MinKnown ? null : known[(known.Count - 1) / 2];
+    }
+
+    /// <summary>The last day the count covers, if it's recent enough to use today.</summary>
+    public static string? AsOf(JsonArray? daily, DateOnly today) =>
+        daily is { Count: Days } && Json.Str(daily[^1]?["day"]) is { } last && DateOnly.ParseExact(last, "yyyy-MM-dd", CultureInfo.InvariantCulture) is var lastDay
+            && lastDay <= today && lastDay >= today.AddDays(-StaleAfter) ? last : null;
+
+    /// <summary>Today's number (null when there's no rule or no usable count), from the last one used and its day.</summary>
+    public static long? Used(JsonArray? daily, PlayersRule? rule, (long Value, string Day)? last, DateOnly today)
+    {
+        if (rule is null || AsOf(daily, today) is null || Median(daily) is not { } median)
+        {
+            return null;
+        }
+        // Growth counts at most a week since the last number, so a long gap never lets it jump.
+        var days = last is { } l ? Math.Clamp(today.DayNumber - DateOnly.ParseExact(l.Day, "yyyy-MM-dd", CultureInfo.InvariantCulture).DayNumber, 0, 7) : 0;
+        var start = last?.Value ?? rule.Floor;
+        var grown = (long)Math.Floor(start * Math.Pow(1 + rule.WeeklyGrowth, days / 7.0));
+        return Math.Clamp(Math.Min(median, Math.Max(grown, start)), rule.Floor, rule.Ceiling);
+    }
+
+    /// <summary>For the run's state: the seven counts, their median and the number used, when all of them are known.</summary>
+    public static JsonObject? State(Store store, DateOnly today)
+    {
+        var daily = store.DailyNetworks;
+        if (AsOf(daily, today) is not { } asOf || Median(daily) is not { } median || store.PlayersUsed is not { } used
+            || daily!.Any(d => d?["networks"] is null))
+        {
+            return null;
+        }
+        return new JsonObject
+        {
+            ["daily"] = new JsonArray(daily.Select(d => (JsonNode?)d!["networks"]!.DeepClone()).ToArray()),
+            ["median"] = median, ["used"] = used.Value, ["asOf"] = asOf,
+        };
+    }
+}
 
 /// <summary>
 /// Which of two version strings is newer, compared part by part (numbers as numbers, words must match): 1 when the first
@@ -4307,7 +4454,8 @@ static class Decide
     public static JsonObject Final(JsonObject facts, JsonObject answers, Rules rules, bool auto, bool paused, int mergedToday, int mergedRecent = 0,
         int outsideToday = 0, int outsideRecent = 0, IReadOnlySet<string>? patchedToday = null)
     {
-        var limit = rules.Limit(facts["listedConfirmed"] is JsonValue lc && lc.TryGetValue<int>(out var listedConfirmed) ? listedConfirmed : 0);
+        var limit = rules.Limit(facts["listedConfirmed"] is JsonValue lc && lc.TryGetValue<int>(out var listedConfirmed) ? listedConfirmed : 0,
+            facts["playersUsed"] is JsonValue pu && pu.TryGetValue<long>(out var playersUsed) ? playersUsed : null);
         var patched = new HashSet<string>(patchedToday ?? new HashSet<string>(), StringComparer.Ordinal);
         var (outside, capHeld) = (0, 0);
         var all = new List<(string Key, JsonObject Item)>();
@@ -7612,8 +7760,21 @@ static class Tests
               "auctionator/toc":{"outcome":"wait","why":"players' copies differ"},
               "third/wago/forever":{"outcome":"auto","why":"every threshold met"}}}
             """);
+        stateStore.DailyNetworks = DailyPlayers.Daily(JsonNode.Parse("""[{"day":"2026-11-23","networks":12},{"day":"2026-11-24","networks":15},{"day":"2026-11-25","networks":11},{"day":"2026-11-26","networks":14},{"day":"2026-11-27","networks":13},{"day":"2026-11-28","networks":16},{"day":"2026-11-29","networks":10}]"""));
+        stateStore.PlayersUsed = (11, "2026-11-30");
         var filled = RunState.Build(stateCatalog, Obj("""{"addons":{}}"""), Obj("""{"rejected":[]}"""), stateStore, new Dictionary<string, JsonObject>(StringComparer.Ordinal),
             listRules with { Volume = new Volume(3, 14, 10) }, filledDecision, stateGh, null, null, seen, stateNow, out _);
+        stateStore.DailyNetworks = DailyPlayers.Daily(JsonNode.Parse("""[{"day":"2026-11-23","networks":null},{"day":"2026-11-24","networks":15},{"day":"2026-11-25","networks":11},{"day":"2026-11-26","networks":14},{"day":"2026-11-27","networks":13},{"day":"2026-11-28","networks":16},{"day":"2026-11-29","networks":10}]"""));
+        var playersGap = RunState.Build(stateCatalog, Obj("""{"addons":{}}"""), Obj("""{"rejected":[]}"""), stateStore, new Dictionary<string, JsonObject>(StringComparer.Ordinal),
+            rules, filledDecision, stateGh, null, null, seen, stateNow, out _);
+        stateStore.DailyNetworks = null;
+        var playersNone = RunState.Build(stateCatalog, Obj("""{"addons":{}}"""), Obj("""{"rejected":[]}"""), stateStore, new Dictionary<string, JsonObject>(StringComparer.Ordinal),
+            rules, filledDecision, stateGh, null, null, seen, stateNow, out _);
+        stateStore.PlayersUsed = null;
+        Expect("state: the seven daily counts, their median and the number used; none with a day unknown or no count",
+            filled["limits"]!["players"] is JsonObject fp && fp["daily"]!.AsArray().Select(n => n!.GetValue<long>()).SequenceEqual([12L, 15, 11, 14, 13, 16, 10])
+            && fp["median"]!.GetValue<long>() == 13 && fp["used"]!.GetValue<long>() == 11 && Json.Str(fp["asOf"]) == "2026-11-29"
+            && playersGap["limits"] is null && playersNone["limits"] is null);
         if (Environment.GetEnvironmentVariable("RUN_STATE_SAMPLE") is { Length: > 0 } filledPath)
         {
             File.WriteAllText(filledPath + ".filled.json", Json.Write(filled));
@@ -7622,7 +7783,7 @@ static class Tests
         var filledRules = filled["addons"]!.AsArray().OfType<JsonObject>().First(a => Json.Str(a["key"]) == "newthing")["rules"]!.AsArray().OfType<JsonObject>().ToList();
         Expect("state: the rule values filled: limits, the cap's limit, the breaker's, each rule's needs worded like its figures, and each bar's waiting add-ons",
             filled["limits"]!["spreadDays"]!.GetValue<int>() == listRules.Ratios!.SpreadDays && filled["limits"]!["maxDayShare"]!.GetValue<double>() == listRules.Ratios.MaxDayShare
-            && filled["limits"]!["maxProviderShare"]!.GetValue<double>() == listRules.Ratios.MaxProviderShare && filled["limits"]!["players"] is null
+            && filled["limits"]!["maxProviderShare"]!.GetValue<double>() == listRules.Ratios.MaxProviderShare
             && filled["automatic"]!["cap"]!["limit"]!.GetValue<int>() == 7
             && filled["automatic"]!["volume"]!["pauseAt"]!.GetValue<double>() == 3 && filled["automatic"]!["volume"]!["floor"]!.GetValue<int>() == 10
             && Json.Str(filledRules.First(r => Json.Str(r["rule"]) == "floor")["needs"]) == RunState.Needs("floor", listRules.Ratios)
@@ -8207,6 +8368,64 @@ static class Tests
             Rules.Read(Obj(RulesJson).With("dailyPerListed", 0.5).With("exceptionsCap", 4L)) is { DailyPerListed: 0.5, ExceptionsCap: 4 }
             && Rules.Read(Obj(RulesJson)) is { DailyPerListed: null, ExceptionsCap: null }
             && new[] { "dailyPerListed", "exceptionsCap" }.All(k => { try { Rules.Read(Obj(RulesJson).With(k, -1L)); return false; } catch (InvalidDataException) { return true; } }));
+        {
+            static bool Refuses(string players) { try { Rules.Read(Obj(RulesJson).With("players", JsonNode.Parse(players))); return false; } catch (InvalidDataException) { return true; } }
+            Expect("rules: players is optional, read strictly, its growth a quarter a week unless set",
+                Rules.Read(Obj(RulesJson)).Players is null
+                && Rules.Read(Obj(RulesJson).With("players", JsonNode.Parse("""{"perPlayer":0.5,"floor":10,"ceiling":1000}"""))).Players == new PlayersRule(0.5, 10, 1000, 0.25)
+                && Rules.Read(Obj(RulesJson).With("players", JsonNode.Parse("""{"perPlayer":0.5,"floor":10,"ceiling":1000,"weeklyGrowth":0.1}"""))).Players!.WeeklyGrowth == 0.1
+                && Refuses("""{"perPlayer":0.5,"floor":10}""") && Refuses("""{"perPlayer":0.5,"floor":10,"ceiling":5}""") && Refuses("""{"perPlayer":0,"floor":10,"ceiling":50}""")
+                && Refuses("""{"perPlayer":0.5,"floor":10,"ceiling":50,"weeklyGrowth":3}""") && Refuses("[]"));
+            JsonArray Week(params long?[] counts) => new(counts.Select((c, i) => (JsonNode)new JsonObject { ["day"] = new DateOnly(2026, 11, 23).AddDays(i).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), ["networks"] = c }).ToArray());
+            var week = Week(100, 120, 110, 130, 90, 140, 105);
+            JsonArray Edited(Action<JsonArray> change) { var a = week.DeepClone().AsArray(); change(a); return a; }
+            Expect("players: the relay's seven days read strictly; anything else is unknown",
+                DailyPlayers.Daily(week) is { Count: 7 } && DailyPlayers.Daily(Week(null, 1, 2, 3, null, 5, 6)) is { Count: 7 }
+                && DailyPlayers.Daily(null) is null && DailyPlayers.Daily(Week(1, 2, 3, 4, 5, 6)) is null && DailyPlayers.Daily(Week(1, 2, 3, 4, 5, 6, 7, 8)) is null
+                && DailyPlayers.Daily(Edited(a => a[3]!["networks"] = -1)) is null
+                && DailyPlayers.Daily(Edited(a => a[3]!["networks"] = "12")) is null
+                && DailyPlayers.Daily(Edited(a => a[3]!["networks"] = 1.5)) is null
+                && DailyPlayers.Daily(Edited(a => a[3]!["day"] = "2026-11-27")) is null
+                && DailyPlayers.Daily(Edited(a => a[3]!.AsObject().Remove("networks"))) is null
+                && DailyPlayers.Daily(Edited(a => a[3]!["extra"] = 1)) is null
+                && DailyPlayers.Daily(JsonNode.Parse("""{"day":"2026-11-23"}""")) is null);
+            Expect("players: the median of the known days, the lower middle; none with fewer than four known",
+                DailyPlayers.Median(week) == 110 && DailyPlayers.Median(Week(null, 10, 40, 20, null, 30, null)) == 20 && DailyPlayers.Median(Week(null, 10, 40, null, null, 30, null)) is null);
+            var rule = new PlayersRule(0.5, 50, 125, 0.25);
+            var playersDay = new DateOnly(2026, 11, 30);
+            Expect("players: starts from the floor, grows at most a quarter a week, drops at once, stays within the floor and ceiling",
+                DailyPlayers.Used(week, rule, null, playersDay) == 50
+                && DailyPlayers.Used(week, rule, (80, "2026-11-23"), playersDay) == 100
+                && DailyPlayers.Used(week, rule, (80, "2026-11-29"), playersDay) == 82
+                && DailyPlayers.Used(week, rule, (80, "2026-11-30"), playersDay) == 80
+                && DailyPlayers.Used(week, rule, (80, "2026-10-01"), playersDay) == 100
+                && DailyPlayers.Used(Week(30, 30, 30, 30, 30, 30, 30), rule, (100, "2026-11-29"), playersDay) == 50
+                && DailyPlayers.Used(Week(60, 60, 60, 60, 60, 60, 60), rule, (100, "2026-11-29"), playersDay) == 60
+                && DailyPlayers.Used(Week(900, 900, 900, 900, 900, 900, 900), rule, (120, "2026-11-23"), playersDay) == 125);
+            Expect("players: no number without the rule, a usable count, or a recent one",
+                DailyPlayers.Used(week, null, (80, "2026-11-29"), playersDay) is null && DailyPlayers.Used(null, rule, (80, "2026-11-29"), playersDay) is null
+                && DailyPlayers.Used(Week(null, null, null, 10, 10, 10, null), rule, (80, "2026-11-29"), playersDay) is null
+                && DailyPlayers.Used(week, rule, (80, "2026-11-29"), playersDay.AddDays(3)) is null && DailyPlayers.Used(week, rule, null, new DateOnly(2026, 11, 28)) is null);
+            var playersRules = rules with { DailyCap = 2, DailyPerListed = 0.5, Players = rule };
+            Expect("players: the limit scales by them in place of the listed add-ons, else as before",
+                playersRules.Limit(1000, 100) == 50 && playersRules.Limit(1000, null) == 500 && playersRules.Limit(0, 1) == 2
+                && (rules with { DailyCap = 2, DailyPerListed = 0.5 }).Limit(1000, 100) == 500
+                && (playersRules with { Players = rule with { PerPlayer = 100 } }).Limit(0, 10_000_000) == 100_000
+                && Decide.Final(ceilingFacts.With("playersUsed", 6L), new JsonObject(), playersRules, true, false, 0)["merge"]!.AsArray().Count == 3
+                && Decide.Final(ceilingFacts, new JsonObject(), playersRules, true, false, 0)["merge"]!.AsArray().Count == 10
+                && Proposer.Facts([], playersUsed: 7)["playersUsed"]!.GetValue<long>() == 7 && Proposer.Facts([])["playersUsed"] is null);
+            var collectStore = Store.From(null);
+            collectStore.Merge(new JsonObject { ["dailyNetworks"] = week.DeepClone() }, new JsonObject { ["addons"] = new JsonArray() });
+            collectStore.PlayersUsed = (80, "2026-11-29");
+            var keptPlayers = Store.From(collectStore.ToJson());
+            collectStore.Merge(new JsonObject { ["dailyNetworks"] = Week(1, 2) }, new JsonObject { ["addons"] = new JsonArray() });
+            var bad = collectStore.DailyNetworks;
+            collectStore.Merge(new JsonObject { ["dailyNetworks"] = week.DeepClone() }, new JsonObject { ["addons"] = new JsonArray() });
+            collectStore.Merge(new JsonObject(), new JsonObject { ["addons"] = new JsonArray() });
+            Expect("store: the daily counts are replaced at each collect, unknown when missing or unreadable, and kept with the number used",
+                keptPlayers.DailyNetworks is { Count: 7 } && keptPlayers.PlayersUsed == (80, "2026-11-29") && bad is null && collectStore.DailyNetworks is null
+                && Store.From(new JsonObject { ["playersUsed"] = new JsonObject { ["value"] = -3, ["day"] = "2026-11-29" } }).PlayersUsed is null);
+        }
         var uncapped = Decide.Final(decideFacts, answers, rules with { DailyCap = 10 }, true, false, 0);
         Expect("decide: Claude's merge is merged", Outcome(uncapped, "f/curseforge/forever") == "auto" && uncapped["merge"]!.AsArray().Count == 4);
         Expect("decide: today's earlier merges count against the cap", Decide.Final(decideFacts, answers, rules, true, false, 2)["merge"]!.AsArray().Count == 0);
