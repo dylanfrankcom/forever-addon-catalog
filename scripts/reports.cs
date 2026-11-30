@@ -166,7 +166,7 @@ try
             var collected = store.Merge(answer.AsObject(), catalog);
             StoreFile.Save(storePath, store.ToJson(catalog));
             File.WriteAllText(collectedPath, Json.Write(collected.Ids));
-            Console.WriteLine($"Collected {collected.Reports} reports and {collected.Suggestions} suggestions; refused {collected.Refused.Count}.");
+            Console.WriteLine($"Collected {collected.Reports} reports, {collected.Suggestions} suggestions and {collected.Problems} problem reports; refused {collected.Refused.Count}.");
             foreach (var refused in collected.Refused.Take(20))
             {
                 Console.WriteLine($"  refused: {refused}");
@@ -176,7 +176,7 @@ try
         case "done":
         {
             var collected = Read(collectedPath)!.AsObject();
-            if ((collected["reports"]?.AsArray().Count ?? 0) + (collected["suggestions"]?.AsArray().Count ?? 0) == 0)
+            if ((collected["reports"]?.AsArray().Count ?? 0) + (collected["suggestions"]?.AsArray().Count ?? 0) + (collected["listings"]?.AsArray().Count ?? 0) == 0)
             {
                 Console.WriteLine("Nothing to mark as collected.");
                 return 0;
@@ -423,11 +423,13 @@ try
                 foreach (var (id, entry) in overrides.Where(o => o.Value["places"] is JsonArray && rawOverrides.GetValueOrDefault(o.Key)?["places"] is null))
                 {
                     var current = changed.GetValueOrDefault(id) ?? entry;
-                    if (PlaceHealth.Update(id, current, confirmed, store) is { } updated)
+                    var reported = ProblemReports.ReportedSites(id, current, store, rules.ProblemReport);
+                    if (PlaceHealth.Update(id, current, confirmed, store, reported) is { } updated)
                     {
                         changed[id] = updated.Entry;
                         placeChanges.AddRange(updated.Changes);
                     }
+                    placeChanges.AddRange(PlaceHealth.DifferentAddon(id, current, store, reported));
                 }
             }
             foreach (var (id, updated) in changed)
@@ -739,6 +741,52 @@ static partial class Check
         {
             row["variants"] = tocs;
         }
+        return (row, null);
+    }
+
+    /// <summary>
+    /// A problem report about a page the catalog lists (the relay's listings) as the store keeps it, or why it's refused: an
+    /// add-on and page the catalog lists now (the page's project kept, so its reports reset when it changes), an edition,
+    /// one of the three problems the app offers, and the counts. Nothing in it is free text.
+    /// </summary>
+    public static (JsonObject? Row, string? Why) Listing(JsonNode? node, JsonObject catalog)
+    {
+        if (node is not JsonObject l)
+        {
+            return (null, "not an object");
+        }
+        var (addon, source, edition, problem) = (Json.Str(l["addon"]), Json.Str(l["source"]), Json.Str(l["edition"]), Json.Str(l["problem"]));
+        var (count, first, last) = (Number(l["count"], 1_000_000), Time(l["firstSeen"]), Time(l["lastSeen"]));
+        var (networks, providers) = (Networks(l["networks"]), Networks(l["providers"]));
+        if (addon is null || !Id().IsMatch(addon) || source is not ("curseforge" or "wago"))
+        {
+            return (null, "bad add-on or source");
+        }
+        var entry = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>().FirstOrDefault(a => Json.Str(a["id"]) == addon);
+        if (entry is null || !SiteSources(entry).TryGetValue(source, out var project))
+        {
+            return (null, $"{addon} has no {source} source in the catalog");
+        }
+        if (edition is null || catalog["editions"]?[edition] is null)
+        {
+            return (null, $"{addon}: unknown edition");
+        }
+        if (problem is not ("no-download" or "gone" or "different-addon"))
+        {
+            return (null, $"{addon}: unknown problem");
+        }
+        if (count is null || first is null || last is null || last < first || !networks.Ok || !providers.Ok)
+        {
+            return (null, $"{addon}: bad count, networks, providers or dates");
+        }
+        var row = new JsonObject
+        {
+            ["addon"] = addon, ["source"] = source, ["project"] = project, ["edition"] = edition, ["problem"] = problem,
+            ["count"] = count, ["networks"] = networks.Networks, ["providers"] = providers.Networks,
+            ["firstSeen"] = Stamp(first.Value), ["lastSeen"] = Stamp(last.Value),
+        };
+        Capped(l, row);
+        Largest(l, row);
         return (row, null);
     }
 
@@ -1055,6 +1103,9 @@ sealed class Store
     public SortedDictionary<string, JsonObject> Reports { get; } = new(StringComparer.Ordinal);
     public SortedDictionary<string, JsonObject> Suggestions { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>Players' problem reports about a listed page, by message (ProblemReports).</summary>
+    public SortedDictionary<string, JsonObject> Problems { get; } = new(StringComparer.Ordinal);
+
     /// <summary>
     /// Each listed add-on's crowd: for each version confirmed, how many players had sent it by the end of its first days
     /// (Ratios.CrowdDays), with the day it was confirmed. Kept after its reports go, for the crowd and tenure measures.
@@ -1103,6 +1154,10 @@ sealed class Store
             foreach (var (key, row) in dossier?["sightings"]?.AsObject() ?? [])
             {
                 store.Suggestions[key] = row!.AsObject().DeepClone().AsObject();
+            }
+            foreach (var (key, row) in dossier?["problems"]?.AsObject() ?? [])
+            {
+                store.Problems[key] = row!.AsObject().DeepClone().AsObject();
             }
         }
         foreach (var (key, row) in node?["reports"]?.AsObject() ?? [])
@@ -1178,7 +1233,7 @@ sealed class Store
         return within ?? Check.Number(row["networks"], 1_000_000);
     }
 
-    public sealed record Collected(JsonObject Ids, int Reports, int Suggestions, List<string> Refused);
+    public sealed record Collected(JsonObject Ids, int Reports, int Suggestions, List<string> Refused, int Problems = 0);
 
     /// <summary>
     /// Keeps the good messages from a collect answer. Every message the relay sent is marked as collected, refused ones too,
@@ -1189,11 +1244,13 @@ sealed class Store
         var refused = new List<string>();
         var reportIds = new JsonArray();
         var suggestionIds = new JsonArray();
-        int reports = 0, suggestions = 0;
+        var listingIds = new JsonArray();
+        int reports = 0, suggestions = 0, problems = 0;
         foreach (var (list, ids, check, into) in new[]
         {
             ("reports", reportIds, (Func<JsonNode?, JsonObject, (JsonObject?, string?)>)Check.Report, Reports),
             ("suggestions", suggestionIds, Check.Suggestion, Suggestions),
+            ("listings", listingIds, Check.Listing, Problems),
         })
         {
             foreach (var message in answer[list]?.AsArray() ?? [])
@@ -1223,22 +1280,20 @@ sealed class Store
                     row["days"] = days;
                 }
                 into[key] = row;
-                if (list == "reports")
+                switch (list)
                 {
-                    reports++;
-                }
-                else
-                {
-                    suggestions++;
+                    case "reports": reports++; break;
+                    case "suggestions": suggestions++; break;
+                    default: problems++; break;
                 }
             }
         }
         var asOf = Check.Time(answer["asOf"]) is not null ? Json.Str(answer["asOf"]) : null;
-        if (asOf is null && reportIds.Count + suggestionIds.Count > 0)
+        if (asOf is null && reportIds.Count + suggestionIds.Count + listingIds.Count > 0)
         {
             throw new InvalidDataException("The relay's answer has no asOf time.");
         }
-        return new(new JsonObject { ["asOf"] = asOf, ["reports"] = reportIds, ["suggestions"] = suggestionIds }, reports, suggestions, refused);
+        return new(new JsonObject { ["asOf"] = asOf, ["reports"] = reportIds, ["suggestions"] = suggestionIds, ["listings"] = listingIds }, reports, suggestions, refused, problems);
     }
 
     /// <summary>
@@ -1255,7 +1310,7 @@ sealed class Store
             .Concat(entries.Values.SelectMany(e => (e["sources"]?.AsArray() ?? []).OfType<JsonObject>()).Where(s => Json.Str(s["type"]) == "github")
                 .Select(s => $"github:{Json.Str(s["repo"])}".ToLowerInvariant())).ToHashSet();
         var listedFolders = Check.ListedFolders(catalog);
-        var before = Reports.Count + Suggestions.Count;
+        var before = Reports.Count + Suggestions.Count + Problems.Count;
         foreach (var (key, r) in Reports.ToList())
         {
             var (addon, source, edition) = (Json.Str(r["addon"])!, Json.Str(r["source"])!, Json.Str(r["edition"])!);
@@ -1293,7 +1348,19 @@ sealed class Store
                 Suggestions.Remove(key);
             }
         }
-        return before - Reports.Count - Suggestions.Count;
+        // Problem reports go when they expire, when the entry no longer lists that page (it changed: they reset), and when
+        // files arriving from it since cancel them.
+        foreach (var (key, p) in Problems.ToList())
+        {
+            var (addon, source) = (Json.Str(p["addon"]) ?? "", Json.Str(p["source"]) ?? "");
+            var page = entries.TryGetValue(addon, out var listedEntry) && Check.SiteSources(listedEntry).TryGetValue(source, out var project) ? project : null;
+            var samePage = page is not null && (source == "wago" ? page == Json.Str(p["project"]) : string.Equals(page, Json.Str(p["project"]), StringComparison.OrdinalIgnoreCase));
+            if (Check.Time(p["lastSeen"]) < cutoff || !samePage || ProblemReports.Cancelled(p, this))
+            {
+                Problems.Remove(key);
+            }
+        }
+        return before - Reports.Count - Suggestions.Count - Problems.Count;
     }
 
     public const int MaxDays = 90;
@@ -1306,8 +1373,9 @@ sealed class Store
 /// - places: every page named for it, by message, each with its evidence: "declared" (the add-on's .toc names that
 ///   project), "download" (a claim whose download note says the file came from it) or "named" (a claim a player made);
 /// - sightings: suggestions with no source (files that don't say where they're published);
-/// - objections: competing values, worked out from the rest: another checksum for the same version ("checksum") and
-///   another page on the same site ("page").
+/// - problems: players' problem reports about a page the catalog lists, by message (only when there are any);
+/// - objections: competing values, worked out from the rest: another checksum for the same version ("checksum"),
+///   another page on the same site ("page") and a problem players reported with a listed page ("problem").
 /// A listed add-on's dossier says which entry it is ("listed"), and its reports land there. A suggestion whose main folder
 /// belongs to a listed add-on but names another page is never merged into it: it gets a dossier of its own, flagged
 /// "clash" with that entry. One with no folder is keyed by its page. Building dossiers changes nothing that's decided.
@@ -1401,6 +1469,15 @@ static class Dossiers
                 dossier["places"]![key] = new JsonObject { ["evidence"] = Evidence(s), ["message"] = s.DeepClone() };
             }
         }
+        foreach (var (key, problem) in store.Problems)
+        {
+            var dossier = Dossier(ReportKey(problem, folderOf));
+            if (Json.Str(problem["addon"]) is { } addon && folderOf.ContainsKey(addon))
+            {
+                dossier["listed"] = addon;
+            }
+            (dossier["problems"] ??= new JsonObject())[key] = problem.DeepClone();
+        }
         var result = new JsonObject();
         foreach (var (key, dossier) in dossiers)
         {
@@ -1433,6 +1510,12 @@ static class Dossiers
             {
                 objections.Add(new JsonObject { ["kind"] = "page", ["source"] = g.Key, ["projects"] = new JsonArray(projects.Select(x => (JsonNode)JsonValue.Create(x)!).ToArray()) });
             }
+        }
+        foreach (var key in (dossier["problems"]?.AsObject() ?? []).Select(p => p.Value).OfType<JsonObject>()
+            .Select(p => (Source: Json.Str(p["source"]) ?? "", Problem: Json.Str(p["problem"]) ?? "")).Distinct()
+            .OrderBy(k => k.Source, StringComparer.Ordinal).ThenBy(k => k.Problem, StringComparer.Ordinal))
+        {
+            objections.Add(new JsonObject { ["kind"] = "problem", ["source"] = key.Source, ["problem"] = key.Problem });
         }
         return objections;
     }
@@ -2508,13 +2591,15 @@ sealed record Threshold(long Players, long Providers, double Days);
 /// of the floor and the factor times the daily average over the days before today.
 /// </summary>
 sealed record Rules(Threshold NewVersion, Threshold TocDetails, Threshold NewAddon, double ChecksumShare, int DailyCap,
-    long BurstReports, long BurstPlayers, double LinkAgeDays, Threshold? NeedsPage = null, Volume? Volume = null, Ratios? Ratios = null)
+    long BurstReports, long BurstPlayers, double LinkAgeDays, Threshold? NeedsPage = null, Volume? Volume = null, Ratios? Ratios = null,
+    Threshold? ProblemReport = null)
 {
     /// <summary>
     /// Reads the rules strictly: a missing or odd value is an error, never a default. Errors name the field, never its value.
     /// The exceptions are needsPage (the bar a suggestion with no source must pass to be asked about on the wanted list):
     /// left out, nothing is asked about, so its absence publishes nothing; and volume: left out, there's no breaker, and
-    /// the daily cap alone bounds a day's automatic changes; and ratios (Ratios): left out, nothing is decided in shadow.
+    /// the daily cap alone bounds a day's automatic changes; ratios (Ratios): left out, nothing is decided in shadow; and
+    /// problemReport (the bar players' problem reports about a page must pass to mark it reported): left out, none is marked.
     /// </summary>
     public static Rules Read(JsonNode? node)
     {
@@ -2532,7 +2617,8 @@ sealed record Rules(Threshold NewVersion, Threshold TocDetails, Threshold NewAdd
             node?["needsPage"] is null ? null : Row(node["needsPage"], "needsPage"),
             node?["volume"] is null ? null : node["volume"] is not JsonObject volume ? throw new InvalidDataException("rules: volume must be an object.") : new(
                 Number(volume["factor"], "volume.factor", 1, 100), (int)Whole(volume["days"], "volume.days", 1, 90), (int)Whole(volume["floor"], "volume.floor", 0, 1000)),
-            node?["ratios"] is null ? null : node["ratios"] is not JsonObject ratios ? throw new InvalidDataException("rules: ratios must be an object.") : RatiosFrom(ratios));
+            node?["ratios"] is null ? null : node["ratios"] is not JsonObject ratios ? throw new InvalidDataException("rules: ratios must be an object.") : RatiosFrom(ratios),
+            node?["problemReport"] is null ? null : Row(node["problemReport"], "problemReport"));
 
         static JsonObject Part(JsonObject o, string name) => o[name] as JsonObject ?? throw new InvalidDataException($"rules: ratios.{name} must be an object.");
         static Ratios RatiosFrom(JsonObject r)
@@ -2766,12 +2852,59 @@ sealed record Volume(double Factor, int Days, int Floor);
 /// is newer, -1 when it's older, 0 when they're the same, null when it can't be told (different words, an extra word).
 /// </summary>
 /// <summary>
+/// Players' problem reports about a page the catalog lists (no download, the page is gone, a different add-on), acted on
+/// softly: past the rules' bar (problemReport) the place is marked reported and listed last, and nothing is removed.
+/// Files still arriving from that page after the reports began cancel them; they expire like other messages and reset
+/// when the entry's page on that site changes (Store.Prune). Without the bar, none is marked.
+/// </summary>
+static class ProblemReports
+{
+    /// <summary>Whether files players got from that page arrived after the problem was first reported.</summary>
+    public static bool Cancelled(JsonObject problem, Store store)
+    {
+        var (addon, source) = (Json.Str(problem["addon"]) ?? "", Json.Str(problem["source"]) ?? "");
+        if (Check.Time(problem["firstSeen"]) is not { } since)
+        {
+            return true;
+        }
+        if (store.Reports.Values.Any(r => Json.Str(r["addon"]) == addon && Json.Str(r["source"]) == source && Check.Time(r["lastSeen"]) is { } last && last > since))
+        {
+            return true;
+        }
+        var day = since.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        return (store.Seen.GetValueOrDefault(addon)?[source] as JsonObject ?? []).Any(v => string.CompareOrdinal(Json.Str(v.Value), day) > 0);
+    }
+
+    /// <summary>The problem reports about an add-on's page on a site that still stand (not cancelled).</summary>
+    public static List<JsonObject> Standing(string id, string site, Store store) =>
+        store.Problems.Values.Where(p => Json.Str(p["addon"]) == id && Json.Str(p["source"]) == site && !Cancelled(p, store)).ToList();
+
+    /// <summary>Whether the standing reports about a page pass the bar, all problems together. Unknown counts never do.</summary>
+    public static bool Reported(string id, string site, Store store, Threshold? bar)
+    {
+        if (bar is null || Standing(id, site, store) is not { Count: > 0 } rows)
+        {
+            return false;
+        }
+        var first = rows.Select(r => Json.Str(r["firstSeen"]) ?? "").Min(StringComparer.Ordinal)!;
+        var last = rows.Select(r => Json.Str(r["lastSeen"]) ?? "").Max(StringComparer.Ordinal)!;
+        return Decide.Missing(bar, Proposer.Networks(rows), Proposer.Counted(rows, "providers"), Decide.Span(first, last)) is null;
+    }
+
+    /// <summary>The sites of an entry's places that players' problem reports mark reported.</summary>
+    public static IReadOnlySet<string> ReportedSites(string id, JsonObject entry, Store store, Threshold? bar) =>
+        (entry["places"]?.AsArray() ?? []).OfType<JsonObject>().Select(p => Json.Str(p["site"])).OfType<string>()
+            .Where(site => Reported(id, site, store, bar)).ToHashSet(StringComparer.Ordinal);
+}
+
+/// <summary>
 /// The state of each place an entry links to, from where players actually got their files (the source of each version
 /// report, and the versions confirmed from each site):
 /// - behind: another place has a newer confirmed version for an edition, and no file at least that new was seen from it;
 /// - quiet: no file was ever seen from it, or none of the last two versions another place had;
-/// - current otherwise, so a file seen from it again makes it current again.
-/// A place marked reported (players' problem reports) is left as it is. Places are kept in order, current first; none is
+/// - current otherwise, so a file seen from it again makes it current again;
+/// - reported, before all of these, while players' problem reports about it pass the bar (ProblemReports); once they
+///   don't, its state is worked out again. Places are kept in order, current first; none is
 /// ever removed.
 /// </summary>
 static class PlaceHealth
@@ -2781,7 +2914,7 @@ static class PlaceHealth
     public sealed record Updated(JsonObject Entry, List<string> Changes);
 
     /// <summary>The entry with its places' states worked out again, or null when nothing changes.</summary>
-    public static Updated? Update(string id, JsonObject entry, JsonObject confirmed, Store store)
+    public static Updated? Update(string id, JsonObject entry, JsonObject confirmed, Store store, IReadOnlySet<string>? reported = null)
     {
         var places = (entry["places"]?.AsArray() ?? []).OfType<JsonObject>().ToList();
         if (places.Count == 0)
@@ -2794,7 +2927,7 @@ static class PlaceHealth
         {
             var site = Json.Str(place["site"]) ?? "";
             var was = Json.Str(place["state"]);
-            var now = was == "reported" ? was : State(id, site, seen, confirmed);
+            var now = reported?.Contains(site) == true ? "reported" : State(id, site, seen, confirmed);
             if (now != was)
             {
                 changes.Add($"`{id}`: its {SiteName(site)} page is now {now} (was {was ?? "unset"}).");
@@ -2812,6 +2945,15 @@ static class PlaceHealth
         updated["places"] = array;
         return new(updated, changes);
     }
+
+    /// <summary>
+    /// For an established entry (not provisional), each reported place that players say gives a different add-on, named
+    /// for the maintainer.
+    /// </summary>
+    public static List<string> DifferentAddon(string id, JsonObject entry, Store store, IReadOnlySet<string> reported) =>
+        Json.Str(entry["standing"]) == "provisional" ? [] : reported.Order(StringComparer.Ordinal)
+            .Where(site => ProblemReports.Standing(id, site, store).Any(p => Json.Str(p["problem"]) == "different-addon"))
+            .Select(site => $"`{id}`: players say its {SiteName(site)} page gives a different add-on. Check that it's still the add-on's page.").ToList();
 
     /// <summary>For each site, the versions players got from it and the first day each was seen (history, reports, confirmed).</summary>
     static Dictionary<string, Dictionary<string, string>> Seen(string id, JsonObject confirmed, Store store)
@@ -5301,11 +5443,64 @@ static class Tests
         Expect("places: a place with none of the last two versions another place had is quiet; one of them is enough",
             States(placed, noneConfirmed, lagging) == "curseforge:current,wago:quiet"
             && ((Func<bool>)(() => { lagging.RecordSeen("auctionator", "wago", "1.1", "2026-10-22"); return States(placed, noneConfirmed, lagging) is null; }))());
-        Expect("places: a place players reported a problem with is left as it is, last",
-            States(placed.With("places", JsonNode.Parse("""[{"site":"curseforge","state":"reported","evidence":"declared"},{"site":"wago","state":"current","evidence":"named"}]""")), noneConfirmed, fromCurse)
-                == "wago:quiet,curseforge:reported");
+        var wasReported = placed.With("places", JsonNode.Parse("""[{"site":"curseforge","state":"reported","evidence":"declared"},{"site":"wago","state":"current","evidence":"named"}]"""));
+        Expect("places: a place past the problem-report bar is reported, last; once it isn't, its state is worked out again",
+            PlaceHealth.Update("auctionator", placed, noneConfirmed, fromCurse, new HashSet<string> { "curseforge" }) is { } nowReported
+            && string.Join(",", nowReported.Entry["places"]!.AsArray().Select(p => $"{Json.Str(p!["site"])}:{Json.Str(p["state"])}")) == "wago:quiet,curseforge:reported"
+            && nowReported.Changes.Any(c => c.Contains("CurseForge page is now reported", StringComparison.Ordinal))
+            && States(wasReported, noneConfirmed, fromCurse) == "curseforge:current,wago:quiet");
         Expect("places: the change is named in the maintainer's pull request", PlaceHealth.Update("auctionator", placed, placeSites, fromCurse)!.Changes is [var change]
             && change.Contains("CurseForge page is now behind", StringComparison.Ordinal) && PlaceHealth.Body([change]).Contains("### Places", StringComparison.Ordinal) && PlaceHealth.Body([]) == "");
+        // Problem reports.
+        JsonObject Problem(long id, string problem, long networks, long providers, string first, string last, string addon = "auctionator", string source = "curseforge") => Obj($$"""
+            {"id":{{id}},"addon":"{{addon}}","source":"{{source}}","edition":"forever","problem":"{{problem}}","count":{{networks}},"networks":{{networks}},"providers":{{providers}},"firstSeen":"{{first}}","lastSeen":"{{last}}"}
+            """);
+        var probGood = Problem(1, "gone", 3, 2, "2026-11-20T00:00:00Z", "2026-11-22T00:00:00Z");
+        Expect("problem report: kept with the page it's about; an unknown problem, an unlisted page or edition, or bad counts are refused",
+            Check.Listing(probGood, catalog).Row is { } probRow && Json.Str(probRow["problem"]) == "gone" && Json.Str(probRow["project"]) is { Length: > 0 }
+            && Check.Listing(probGood.With("problem", "other"), catalog).Row is null && Check.Listing(probGood.With("addon", "onlygit"), catalog).Row is null
+            && Check.Listing(probGood.With("edition", "classic"), catalog).Row is null && Check.Listing(probGood.With("networks", 51L), catalog).Row is null
+            && Check.Listing(probGood.With("note", "typed text"), catalog).Row is { } probExtra && probExtra["note"] is null);
+        var probStore = Store.From(null);
+        var probCollected = probStore.Merge(new JsonObject { ["asOf"] = "2026-11-22T10:00:00.000Z", ["listings"] = new JsonArray(probGood.DeepClone(), Problem(2, "bogus", 3, 2, "2026-11-20T00:00:00Z", "2026-11-22T00:00:00Z")) }, catalog);
+        var probBack = Store.From(probStore.ToJson(catalog));
+        Expect("problem reports: collected and marked collected (refused ones too), kept in the dossier as objections",
+            probCollected.Problems == 1 && probCollected.Ids["listings"]!.AsArray().Count == 2 && probStore.Problems.Count == 1 && probBack.Problems.Count == 1
+            && Dossiers.Build(probStore, catalog).Select(d => d.Value!["objections"]!.AsArray()).Any(o => o.Any(x => Json.Str(x!["kind"]) == "problem" && Json.Str(x["problem"]) == "gone")));
+        var probBar = new Threshold(3, 2, 1);
+        Expect("problem reports: a page is reported only past the bar (players, providers and time), never without one",
+            ProblemReports.Reported("auctionator", "curseforge", probStore, probBar) && !ProblemReports.Reported("auctionator", "curseforge", probStore, null)
+            && !ProblemReports.Reported("auctionator", "wago", probStore, probBar) && !ProblemReports.Reported("auctionator", "curseforge", probStore, new Threshold(4, 2, 1))
+            && !ProblemReports.Reported("auctionator", "curseforge", probStore, new Threshold(3, 2, 5))
+            && ProblemReports.ReportedSites("auctionator", placed, probStore, probBar).SequenceEqual(["curseforge"]));
+        var probBefore = Store.From(probStore.ToJson(catalog));
+        probBefore.Reports["r1"] = Report(95, "1.2", A, 3, "2026-11-19T00:00:00Z", first: "2026-11-18T00:00:00Z");
+        var probAfter = Store.From(probStore.ToJson(catalog));
+        probAfter.Reports["r1"] = Report(95, "1.2", A, 3, "2026-11-21T00:00:00Z", first: "2026-11-18T00:00:00Z");
+        var probSeen = Store.From(probStore.ToJson(catalog));
+        probSeen.RecordSeen("auctionator", "curseforge", "1.3", "2026-11-25");
+        Expect("problem reports: files still arriving from that page after they began cancel them; files from before don't",
+            ProblemReports.Reported("auctionator", "curseforge", probBefore, probBar) && !ProblemReports.Reported("auctionator", "curseforge", probAfter, probBar)
+            && !ProblemReports.Reported("auctionator", "curseforge", probSeen, probBar));
+        var probPrune = Store.From(probStore.ToJson(catalog));
+        var probOld = Check.Listing(Problem(3, "no-download", 3, 2, "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z"), catalog).Row!;
+        probPrune.Problems["old"] = probOld;
+        probPrune.Problems["moved"] = Check.Listing(probGood, catalog).Row!.With("project", "99");
+        probPrune.Problems["cancelled"] = Check.Listing(Problem(4, "gone", 3, 2, "2026-11-20T00:00:00Z", "2026-11-22T00:00:00Z", source: "wago"), catalog).Row!;
+        probPrune.Reports["w1"] = Report(96, "1.2", A, 3, "2026-11-23T00:00:00Z", source: "wago", first: "2026-11-23T00:00:00Z");
+        probPrune.Prune(catalog, Obj("""{"addons":{}}"""), new DateOnly(2026, 11, 30));
+        Expect("problem reports: they expire, reset when the entry's page changes, and go once cancelled",
+            probPrune.Problems.Count == 1 && !probPrune.Problems.ContainsKey("old") && !probPrune.Problems.ContainsKey("moved") && !probPrune.Problems.ContainsKey("cancelled"));
+        var probDifferent = Store.From(null);
+        probDifferent.Problems["d"] = Check.Listing(Problem(5, "different-addon", 3, 2, "2026-11-20T00:00:00Z", "2026-11-22T00:00:00Z"), catalog).Row!;
+        var probSites = new HashSet<string> { "curseforge" };
+        Expect("problem reports: a different add-on on an established entry's reported page goes to the maintainer; on a provisional one it doesn't",
+            PlaceHealth.DifferentAddon("auctionator", placed, probDifferent, probSites) is [var probNote] && probNote.Contains("different add-on", StringComparison.Ordinal)
+            && PlaceHealth.DifferentAddon("auctionator", placed.With("standing", "provisional"), probDifferent, probSites).Count == 0
+            && PlaceHealth.DifferentAddon("auctionator", placed, probStore, probSites).Count == 0);
+        Expect("rules: problemReport is optional, read like the other bars",
+            Rules.Read(Obj(RulesJson)).ProblemReport is null
+            && Rules.Read(Obj(RulesJson).With("problemReport", Obj("""{"players":3,"providers":2,"days":1}"""))).ProblemReport == new Threshold(3, 2, 1));
         var manySeen = Store.From(null);
         foreach (var n in Enumerable.Range(0, Store.SeenVersionsKept + 3))
         {

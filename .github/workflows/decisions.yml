@@ -3,7 +3,8 @@ name: decisions
 # Once a week, an issue summing up what the reports workflow decided by itself, for the maintainer to spot-check: every
 # pull request merged automatically in the last 7 days (each one's text has its decisions and reasons; reverting it
 # undoes them), whether automatic merging is paused, the confirmation pull request waiting for the maintainer, and the
-# add-ons players have with no page that wanted.json asks helpers to find (the top ones, past the bar).
+# add-ons players have with no page that wanted.json asks helpers to find (the top ones, past the bar), and the pages
+# players' problem reports marked reported (listed/).
 
 on:
   schedule:
@@ -21,6 +22,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Open the summary issue
         env:
           GH_TOKEN: ${{ github.token }}
@@ -49,6 +53,14 @@ jobs:
               --jq '[.items[]? | select(.kind == "page")] | sort_by(-.progress, .key) | .[:10]
                 | if length == 0 then "Nothing." else .[] | "- `\(.name)`: `\(.key)`, \(.progress)% toward listing" end' 2>/dev/null \
               || echo "Nothing (no wanted.json)."
+            echo
+            echo "### Pages players reported"
+            echo "Past the bar for problem reports, so listed last (nothing is removed)."
+            reported=$(for f in listed/*.json; do
+              [ -e "$f" ] || continue
+              jq -r --arg id "$(basename "$f" .json)" '.places[]? | select(.state == "reported") | "- `\($id)`: its \(.site) page"' "$f"
+            done)
+            echo "${reported:-Nothing.}"
             echo
             echo "### Automatic merging"
             if [ -n "$(gh issue list --label auto-merge-paused --state open --json number --jq '.[0].number // empty')" ]; then
