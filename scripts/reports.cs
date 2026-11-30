@@ -2361,21 +2361,32 @@ static class Wanted
         var addons = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>().OrderBy(a => Json.Str(a["id"]), StringComparer.Ordinal).ToList();
         var listed = addons.SelectMany(a => Check.SiteSources(a)).Select(s => (s.Key, s.Value)).ToHashSet();
 
-        // Not listed yet: suggestions, by source and project.
-        foreach (var g in store.Suggestions.Values.Where(Check.Usable).GroupBy(s => (Source: Json.Str(s["source"])!, Project: Json.Str(s["project"])!))
-            .Where(g => g.Key.Source != "github" && !listed.Contains((g.Key.Source, g.Key.Project)))
-            .OrderBy(g => g.Key.Source, StringComparer.Ordinal).ThenBy(g => g.Key.Project, StringComparer.Ordinal))
+        // Not listed yet: suggestions, one row per site and add-on (its main folder; a suggestion without one stands
+        // alone, by its page). None for an add-on whose page on that site is listed already.
+        foreach (var g in store.Suggestions.Values.Where(Check.Usable).Where(s => Json.Str(s["source"]) != "github")
+            .GroupBy(s => (Source: Json.Str(s["source"])!, Folder: Json.Str(s["folders"]?[0])?.ToLowerInvariant() is { Length: > 0 } f ? f : "page:" + Json.Str(s["project"])))
+            .Where(g => !g.Any(s => listed.Contains((g.Key.Source, Json.Str(s["project"])!))))
+            .OrderBy(g => g.Key.Source, StringComparer.Ordinal).ThenBy(g => g.Key.Folder, StringComparer.Ordinal))
         {
             var rows = g.ToList();
-            items.Add(new JsonObject
+            var (page, agreed, progress) = Page(rows, rules);
+            var item = new JsonObject
             {
-                ["kind"] = "addon", ["source"] = g.Key.Source, ["project"] = g.Key.Project,
+                ["kind"] = "addon", ["source"] = g.Key.Source,
                 ["name"] = rows.GroupBy(r => Json.Str(r["name"])!, StringComparer.Ordinal).OrderByDescending(n => n.Count()).ThenBy(n => n.Key, StringComparer.Ordinal).First().Key,
                 ["editions"] = Strings(rows.Select(r => Json.Str(r["edition"])!)),
                 ["needs"] = Strings(["listing"]),
-                ["progress"] = Decide.Progress(rules.NewAddon, Proposer.Networks(rows), Proposer.Counted(rows, "providers"),
-                    Decide.Span(rows.Select(r => Json.Str(r["firstSeen"])!).Min(StringComparer.Ordinal)!, rows.Select(r => Json.Str(r["lastSeen"])!).Max(StringComparer.Ordinal)!)),
-            });
+                ["progress"] = progress,
+            };
+            if (!g.Key.Folder.StartsWith("page:", StringComparison.Ordinal))
+            {
+                item["folder"] = Json.Str(rows[0]["folders"]![0]);
+            }
+            if (agreed)
+            {
+                item["project"] = page;
+            }
+            items.Add(item);
         }
 
         // No source: an add-on whose .toc doesn't say where it's published, by edition and main folder. Past the needsPage
@@ -2458,6 +2469,25 @@ static class Wanted
             }
         }
         return new JsonObject { ["schemaVersion"] = 1, ["items"] = items };
+    }
+
+    /// <summary>
+    /// The page an unlisted add-on's row may give, from its suggestions on one site: the one the most players named, with
+    /// its progress toward the new-add-on bar. It's agreed (given) only past that bar, named by the rules' checksum share
+    /// of everyone who suggested the add-on there, and with no other page named from more than one network. Otherwise the
+    /// row has no page, so helpers are never sent to a page one sender chose, and a disagreement shows none.
+    /// </summary>
+    public static (string Page, bool Agreed, int Progress) Page(List<JsonObject> rows, Rules rules)
+    {
+        var pages = rows.GroupBy(r => Json.Str(r["project"])!, StringComparer.Ordinal)
+            .Select(p => (Project: p.Key, Rows: p.ToList(), Networks: Proposer.Networks(p) ?? 0))
+            .OrderByDescending(p => p.Networks).ThenByDescending(p => p.Rows.Count).ThenBy(p => p.Project, StringComparer.Ordinal).ToList();
+        var top = pages[0];
+        var progress = Decide.Progress(rules.NewAddon, Proposer.Networks(top.Rows), Proposer.Counted(top.Rows, "providers"),
+            Decide.Span(top.Rows.Select(r => Json.Str(r["firstSeen"])!).Min(StringComparer.Ordinal)!, top.Rows.Select(r => Json.Str(r["lastSeen"])!).Max(StringComparer.Ordinal)!));
+        var everyone = pages.Sum(p => p.Networks);
+        var agreed = progress == 100 && everyone > 0 && top.Networks >= rules.ChecksumShare * everyone && pages.Skip(1).All(p => p.Networks <= 1);
+        return (top.Project, agreed, progress);
     }
 
     static JsonArray Strings(IEnumerable<string> values) =>
@@ -3871,6 +3901,30 @@ static class Tests
         prunePages.Prune(pageCatalog, Obj("""{"addons":{}}"""), today);
         Expect("prune: a suggestion with no source goes once an entry lists its folder for the edition", prunePages.Suggestions.Count == 3
             && !prunePages.Suggestions.ContainsKey("n4"));
+        JsonObject Want(string id, string project, long networks, string folder = "SomeAddon", string source = "curseforge") =>
+            Check.Suggestion(Obj(SuggestionJson.Replace("SomeAddon", folder, StringComparison.Ordinal)).With("id", long.Parse(id[1..], CultureInfo.InvariantCulture)).With("source", source).With("project", project)
+                .With("networks", networks).With("providers", networks).With("lastSeen", "2026-11-05T00:00:00Z"), catalog) is var wantCheck && wantCheck.Row is { } wantRow ? wantRow.With("claimed", false) : throw new InvalidDataException($"test suggestion refused: {wantCheck.Why}");
+        List<JsonObject> AddonRows(params JsonObject[] rows)
+        {
+            var s = Store.From(null);
+            for (var n = 0; n < rows.Length; n++)
+            {
+                s.Suggestions[$"w{n}"] = rows[n];
+            }
+            return Wanted.Build(catalog, Obj("{\"addons\":{}}"), s, new Dictionary<string, JsonObject>(StringComparer.Ordinal), rules, today)["items"]!.AsArray()
+                .Select(i => i!.AsObject()).Where(i => (string)i["kind"]! == "addon").ToList();
+        }
+        Expect("wanted: one sender's page isn't shown; the row has no page until players agree", AddonRows(Want("w1", "555", 1)) is [var loneRow]
+            && loneRow["project"] is null && (string)loneRow["folder"]! == "SomeAddon" && loneRow["progress"]!.GetValue<int>() < 100);
+        Expect("wanted: a page past the bar with no other named is shown", AddonRows(Want("w1", "555", 5)) is [var agreedRow] && (string)agreedRow["project"]! == "555");
+        Expect("wanted: a competing page from more than one network hides the page; one from a single network doesn't",
+            AddonRows(Want("w1", "555", 20), Want("w2", "666", 2)) is [var splitRow] && splitRow["project"] is null
+            && AddonRows(Want("w1", "555", 20), Want("w2", "666", 1)) is [var outvotedRow] && (string)outvotedRow["project"]! == "555");
+        Expect("wanted: a page short of the share of the add-on's senders isn't shown", AddonRows(Want("w1", "555", 5), Want("w2", "666", 1), Want("w3", "777", 1), Want("w4", "888", 1)) is [var thinRow]
+            && thinRow["project"] is null);
+        Expect("wanted: two add-ons (by main folder) get a row each, and pages on two sites don't compete",
+            AddonRows(Want("w1", "555", 5), Want("w2", "666", 5, "OtherAddon")).Count == 2
+            && AddonRows(Want("w1", "555", 5), Want("w2", "abcdefgh", 5, source: "wago")).All(r => r["project"] is not null));
         Expect("wanted: a GitHub add-on isn't listed, and no counts are published", !wantItems.Any(i => (string?)i["id"] == "onlygit")
             && !wanted.ToJsonString().Contains("\"count\"", StringComparison.Ordinal) && !wanted.ToJsonString().Contains("players", StringComparison.Ordinal));
 
