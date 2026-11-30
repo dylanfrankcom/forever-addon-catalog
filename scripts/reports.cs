@@ -2382,7 +2382,7 @@ static class Decide
 
     /// <summary>
     /// What's still missing for a threshold, or null when it's met. Unknown counts are never enough. The text is public,
-    /// so it says only "players" or "time": never the counts, and too few providers is too few players.
+    /// so it says only "players" or "time": never the counts, and too few different players is too few players.
     /// </summary>
     public static string? Missing(Threshold t, long? players, long? providers, TimeSpan span)
     {
