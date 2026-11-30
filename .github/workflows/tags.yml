@@ -1,10 +1,14 @@
 name: tags
 
-# Chooses tags for entries whose author set none (scripts/tags.cs): new entries, and ones whose name, summary or folders
-# changed since their tags were chosen. Claude (Haiku 5.5) picks from the fixed list only, from each entry's name, summary,
+# Chooses tags from the closed list (scripts/tags.cs): for new entries, and ones whose name, summary or folders changed
+# since their tags were chosen. Claude (Haiku 5.5) picks from the closed list only, from each entry's name, summary,
 # folders and the start of its README; anything else in the answer is thrown away. The result goes into tags.json through
 # one pull request, from the `tags/infer` branch, for the maintainer to review; the generator uses the file once it's
 # merged. Daily, or by hand (Actions -> tags -> Run workflow).
+#
+# When the list changes, the daily run does nothing until every entry is tagged again: that re-tag is started by hand
+# with "Tag every entry again" ticked, a trial first with a limit (say 50), then without one (several runs, 500 entries
+# each). A run started that way skips the 20-hour wait.
 #
 # Needs the secret ANTHROPIC_API_KEY; without it, it does nothing. Actions must be allowed to create pull requests. A pull
 # request made with this workflow's token doesn't start other workflows, so this one validates tags.json itself.
@@ -16,6 +20,15 @@ on:
   schedule:
     - cron: "23 8 * * *"
   workflow_dispatch:
+    inputs:
+      retag:
+        description: "Tag every entry again against the current list (costs: about one call per 50 entries)"
+        type: boolean
+        default: false
+      limit:
+        description: "At most this many entries this run (empty: the usual 500)"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -45,9 +58,14 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          RETAG: ${{ inputs.retag == true }}
         run: |
           if [ -z "$ANTHROPIC_API_KEY" ]; then
             echo "No ANTHROPIC_API_KEY: nothing to do." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "$RETAG" = "true" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           updated=$(gh pr list --head tags/infer --state open --json updatedAt --jq '.[0].updatedAt // empty')
@@ -68,8 +86,13 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GH_TOKEN: ${{ github.token }}
+          RETAG: ${{ inputs.retag == true }}
+          LIMIT: ${{ inputs.limit }}
         run: |
-          dotnet run scripts/tags.cs -- --summary "$GITHUB_STEP_SUMMARY" | tee "$RUNNER_TEMP/body.md"
+          extra=()
+          if [ "$RETAG" = "true" ]; then extra+=(--retag); fi
+          if [[ "$LIMIT" =~ ^[1-9][0-9]{0,4}$ ]]; then extra+=(--limit "$LIMIT"); fi
+          dotnet run scripts/tags.cs -- "${extra[@]}" --summary "$GITHUB_STEP_SUMMARY" | tee "$RUNNER_TEMP/body.md"
           dotnet run scripts/validate.cs -- tags.json
           pr=$(gh pr list --head tags/infer --state open --json number --jq '.[0].number // empty')
           echo "pr=$pr" >> "$GITHUB_OUTPUT"
@@ -85,7 +108,7 @@ jobs:
           pr: ${{ steps.infer.outputs.pr }}
         run: |
           {
-            echo "Tags chosen by Claude for entries whose author set none (new, or changed since their tags were chosen), from the fixed list only. Merging puts them in tags.json; the next catalog build uses them, marked \`from.tags: \"inferred\"\`. Check the diff for tags that don't fit the add-on."
+            echo "Tags chosen by Claude from the closed list only, for entries that are new, changed since their tags were chosen, or tagged against an earlier list. Merging puts them in tags.json; the next catalog build puts the author's own tags first and fills up to 3 from these (marked \`from.tags: \"inferred\"\` when the author set none). Check the diff for tags that don't fit the add-on."
             echo
             cat "$RUNNER_TEMP/body.md"
           } > "$RUNNER_TEMP/pr.md"
@@ -93,10 +116,10 @@ jobs:
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c tags/infer
           git add tags.json
-          git commit -q -m "Tags for entries whose author set none"
+          git commit -q -m "Tags from the closed list"
           git push -f origin tags/infer
           if [ -n "$pr" ]; then
-            gh pr edit "$pr" --body-file "$RUNNER_TEMP/pr.md"
+            gh pr edit "$pr" --title "Tags from the closed list" --body-file "$RUNNER_TEMP/pr.md"
           else
-            gh pr create --base main --head tags/infer --title "Tags for entries whose author set none" --body-file "$RUNNER_TEMP/pr.md"
+            gh pr create --base main --head tags/infer --title "Tags from the closed list" --body-file "$RUNNER_TEMP/pr.md"
           fi
