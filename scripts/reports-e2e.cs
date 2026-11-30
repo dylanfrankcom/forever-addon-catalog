@@ -222,9 +222,12 @@ try
     File.WriteAllText(P("open.txt"), "claimedaddon\n");
     Run("reports.cs", [.. exceptions, "--out", P("exceptions-later"), "--closed", P("closed.txt"), "--open", P("open.txt")]);
     var stillOpen = Pr(P("exceptions-later"), "claimedaddon");
-    Expect("exceptions: one the maintainer closed isn't proposed again; an open one gets only its evidence, never its branch again",
+    Expect("exceptions: one the maintainer closed isn't proposed again; an open one gets its evidence, and its files and text as a new one would be, for the workflow to refresh while it's untouched",
         Pr(P("exceptions-later"), "cfclaimed") is null && stillOpen is not null && File.Exists(Path.Combine(stillOpen, "open"))
-        && !Directory.Exists(Path.Combine(stillOpen, "files")) && File.Exists(Path.Combine(stillOpen, "comment.json")));
+        && File.Exists(Path.Combine(stillOpen, "comment.json"))
+        && File.ReadAllText(Path.Combine(stillOpen, "files/listed/claimedaddon.json")) == File.ReadAllText(Path.Combine(wagoPr, "files/listed/claimedaddon.json"))
+        && JsonNode.Parse(File.ReadAllText(Path.Combine(stillOpen, "update.json")))!["title"]!.GetValue<string>() == File.ReadAllText(Path.Combine(stillOpen, "title"))
+        && File.ReadAllText(Path.Combine(stillOpen, "key")) == File.ReadAllText(Path.Combine(wagoPr, "key")));
 
     // The dossier guard: the CurseForge one merges only once the maintainer fills in the Project ID; nothing outside its add-on changes.
     File.WriteAllLines(P("claim-changed.txt"), ["listed/cfclaimed.json"]);

@@ -165,7 +165,9 @@ jobs:
           fi
       # What the rules don't decide (a new add-on, a page players named, a GitHub repo without full proof): one pull request
       # per add-on for the maintainer (reports/dossier/<id>, scripts/reports.cs exceptions), never merged automatically.
-      # It's written once and never pushed over, so the maintainer can edit it; new evidence edits one comment in place.
+      # It's kept current while it's only the workflow's (every commit the workflow's, no review or comment by the
+      # maintainer): rewritten on today's main under the same key, never closed. Once the maintainer has touched it, it's
+      # never pushed over, so the maintainer can edit it. New evidence edits one comment in place.
       # A closed one is remembered by the key in its text (only this workflow's own pull requests are read): closed as no
       # for good (only when the maintainer closed it: the maintainer's pull request records it in rejected.json), as "not
       # for now" for four weeks. One left alone for four weeks, or whose dossier no longer qualifies, closes as "not for
@@ -252,9 +254,41 @@ jobs:
             [ -f "$dir/branch" ] || continue
             branch=$(cat "$dir/branch")
             if [ -f "$dir/open" ]; then
-              # Written once: an open one gets only its evidence comment edited.
               number=$(jq -r --arg b "$branch" '.[] | select(.state == "OPEN" and .headRefName == $b) | .number' "$RUNNER_TEMP/dossiers.json" | head -1)
               [ -n "$number" ] || continue
+              # Kept current while it's only the workflow's: the same key, no review or comment by the maintainer, and
+              # every commit the workflow's (an unreadable list counts as touched). Rewritten on today's main as one
+              # workflow commit, pushed only over the commit read here, and its title and text replaced; never closed.
+              samekey=$(jq -r --arg b "$branch" --arg k "<!-- exception: $(cat "$dir/key") -->" '.[] | select(.state == "OPEN" and .headRefName == $b) | (.body // "") | contains($k)' "$RUNNER_TEMP/dossiers.json" | head -1)
+              theirs=$(jq -r --arg b "$branch" --arg owner "$OWNER" '.[] | select(.state == "OPEN" and .headRefName == $b) | [.comments[].author.login, .reviews[].author.login] | map(select(. == $owner)) | length' "$RUNNER_TEMP/dossiers.json" | head -1)
+              emails=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number/commits" --paginate --jq '.[].commit.author.email') || emails=unreadable
+              head=$(git ls-remote --heads origin "$branch" | cut -f1)
+              if [ "$samekey" = true ] && [ "$theirs" = 0 ] && [ -n "$head" ] && [ -d "$dir/files" ] && [ -n "$emails" ] \
+                && ! printf '%s\n' "$emails" | grep -vqx '41898282+github-actions\[bot\]@users.noreply.github.com'; then
+                git fetch -q origin "$branch"
+                git switch -q -f -C "$branch" origin/main
+                cp -R "$dir/files/." .
+                ok=true
+                while IFS= read -r -d '' file; do dotnet run scripts/validate.cs -- "$file" >/dev/null || ok=false; done < <(cd "$dir/files" && find . -type f -name '*.json' -print0)
+                git add overrides listed
+                # Only when its own files would change: the paths it changed before and the ones it would write now.
+                paths=$( { git diff --name-only "$(git merge-base origin/main "$head")" "$head"; git diff --cached --name-only origin/main; } | sort -u)
+                same=true
+                while IFS= read -r p; do
+                  [ -n "$p" ] || continue
+                  if [ "$(git show "$head:$p" 2>/dev/null)" != "$(git show ":$p" 2>/dev/null)" ]; then same=false; fi
+                done <<< "$paths"
+                if [ "$ok" = true ] && [ "$same" != true ]; then
+                  git commit -q -F "$dir/title"
+                  if git push -q --force-with-lease="$branch:$head" origin "$branch"; then
+                    gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$number" --input "$dir/update.json" >/dev/null || true
+                    echo "Refreshed $branch to today's main."
+                  fi
+                elif [ "$ok" != true ]; then
+                  echo "::warning::An open exception's new files didn't pass validation; left as it was."
+                fi
+                git reset -q --hard; git clean -fdq -- overrides listed; git switch -q -f -C main origin/main
+              fi
               comment=$(gh api "repos/$GITHUB_REPOSITORY/issues/$number/comments" --paginate \
                 --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- exception-evidence -->"))) | .id' | head -1)
               if [ -z "$comment" ]; then
