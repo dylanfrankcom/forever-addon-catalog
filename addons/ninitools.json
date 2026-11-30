@@ -5,6 +5,12 @@
   "about": "# NiniTools\n\nWoW 애드온 NiniTools · 차단 알림(NiniKick) · 브리핑 · 골드 장부 · 계정 달력 · NSRT 메모 가져오기 · 사운드 모듈 통합판.\n\n## 설치\n1. Releases에서 최신 `NiniTools_x.y.z.zip`을 받습니다.\n2. 게임을 끄고 `World of Warcraft\\_retail_\\Interface\\AddOns\\NiniTools` 폴더를 통째로 교체합니다.\n3. 기존 설정(`WTF` 폴더의 NiniToolsDB)은 지우지 마세요.\n\n## 폴더\n- `NiniTools/` : 애드온 폴더 그대로 (AddOns 밑에 이 폴더를 넣으면 됨)\n- 버전별 변경 내역: `NiniTools/CHANGELOG_x.y.z.txt` (2.8.3 이전은 `docs/changelog/`) · 태그 `vx.y.z`\n\n## 버전 기록\n2.5.4부터 2.6.8까지 배포한 zip을 버전마다 커밋 하나로 옮겨 왔습니다 (`git log`, 태그로 버전별 비교 가능).\n\n> 기본 차단 소리 파일은 `Media/Sounds/Kick.ogg`입니다. 저장소의 예전 버전 커밋(v2.5.4~v2.6.8)도 이 이름으로 맞춰 두었고,\n> 그때 배포한 zip과는 이 파일 이름과 경로 두 줄(`Modules/Kick/Core.lua`, `Modules/Media/Media.lua`)만 다릅니다.",
   "releases": [
     {
+      "tag": "v2.8.24",
+      "name": "NiniTools 2.8.24",
+      "published": "2026-11-30",
+      "notes": "[쐐기 격노 → 독칼 알림] (본섭 · EXBoss 필요)\n- 몹 이름표 위(중요몹 「!」 오른쪽)에 배경 없는 단검 그림 (글자 없음)\n  - 격노 시전 중: 노란 단검 · 천천히 깜빡\n  - 시전이 끝나 격노가 걸리면: 빨간 단검이 빠르게 깜빡 · 살짝 커졌다 작아짐 + 음성 「독칼」\n  - 끊기면 · 내가 독칼(달래기 · 평정의 사격)을 쓰면 · 10초 지나면 · 이름표가 사라지면 꺼짐\n  - 위치는 중요몹 「!」 의 X · Y 설정을 같이 따름 · 이름표를 못 찾을 때만 화면 가운데 글자\n- 대상: EXBoss 데이터에서 「激怒(격노)」로 표시된 잡몹 시전 (EXBoss v26.11.28 기준 3개)\n  - 죽음의 골목 Shivan Punisher 「Demonic Frenzy」\n  - 왕들의 안식처 Shadow-Borne Champion 「Ancestral Fury」\n  - 세스랄리스 사원 1293464\n  - 게임 안에서 EXBoss 데이터를 읽어 「激怒」 항목을 더 찾으므로 EXBoss가 늘리면 따라감\n- 독칼(도적) · 달래기(드루이드) · 평정의 사격(사냥꾼)을 가진 사람만 뜸\n- 못 잡는 것 (EXBoss 데이터에 없음 · 한밤에서는 적 버프 · 시전 주문을 애드온이 직접 못 읽음):\n  죽음의 골목 Fel Rage · 날로라크의 소굴 Bestial Wrath · 어미 곰 Mother's Wrath · 게걸스러운 후손 Ravenous Claws\n- 설정: Interrupt & M+ → 생존기 알림 → 「쐐기 격노 알림」 · 「격노 알림 테스트」 버튼\n- 명령: /nini shiv (상태) · /nini shiv test · /nini shiv on|off\n  - /nini shiv debug : EXBoss가 알아본 잡몹 시전 번호를 채팅에 적음\n\n---\n**설치**: 아래 `NiniTools_2.8.24.zip` 을 받아 게임 종료 후 `Interface\\AddOns` 에 `NiniTools` 폴더를 넣기 (WTF 는 지우지 마세요) · 본섭 · 포에버 같은 ZIP"
+    },
+    {
       "tag": "v2.8.23",
       "name": "NiniTools 2.8.23",
       "published": "2026-11-29",
@@ -26,20 +32,15 @@
       "name": "NiniTools 2.8.20",
       "published": "2026-11-22",
       "notes": "### 마우스 Navi · 포에버\n- 포에버: 「보호된 함수 UNKNOWN() 호출」 오류(ADDON_ACTION_FORBIDDEN) 고침\n  - 포에버도 이제 애드온이 전투 기록을 받을 수 없고, 전투 중 공격 속도 같은 숫자도 「비밀 값」으로 옴\n  - 그래서 포에버 근접 자동공격 링은 뺌 (원거리 자동 사격 · 마법봉 링은 그대로, 비밀 값이면 그 발은 안 그림)\n  - 시전 링도 비밀 값이 오면 오류 없이 건너뜀\n\n---\n**설치**: 아래 `NiniTools_2.8.20.zip` 을 받아 게임 종료 후 `Interface\\AddOns` 에 `NiniTools` 폴더를 넣기 (WTF 는 지우지 마세요) · 본섭 · 포에버 같은 ZIP"
-    },
-    {
-      "tag": "v2.8.19",
-      "name": "NiniTools 2.8.19",
-      "published": "2026-11-22",
-      "notes": "### 마우스 Navi\n- 죽었을 때 분홍 모습: 가운데가 하얗게 번져 Navi(요정)가 안 보이던 것 고침\n  - 포에버 Navi 위크오라의 죽은 모습과 같은 순서로 겹침: 신성 보호막 → 흰 공 → 분홍 원(덮는 색) → 요정 → 분홍 가운데 빛\n  - 분홍 원이 밝은 가운데를 덮어서, 바깥쪽 링과 맨 위의 요정이 보임\n  - 원본처럼 죽으면 요정이 커서 둘레를 8자로 날아다님 (6초에 한 바퀴)\n\n---\n**설치**: 아래 `NiniTools_2.8.19.zip` 을 받아 게임 종료 후 `Interface\\AddOns` 에 `NiniTools` 폴더를 넣기 (WTF 는 지우지 마세요) · 본섭 · 포에버 같은 ZIP"
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-11-29",
+    "lastRelease": "2026-11-30",
     "releaseDates": [
+      "2026-11-30",
       "2026-11-29",
       "2026-11-29",
       "2026-11-24",
