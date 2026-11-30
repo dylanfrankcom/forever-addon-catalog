@@ -7,7 +7,10 @@ name: decisions
 # players' problem reports marked reported (listed/). Each automatic change is listed with its undo key (reports.cs
 # undo-list, which needs STORE_KEY to check the keys): the repository owner's comment "/undo <key>" on this issue undoes
 # that one change (the undo workflow, while the UNDO variable is on). The issue has the digest label, which the undo
-# workflow looks for.
+# workflow looks for. Its other sections come from the run's state (state.json on checker, reports.cs digest): the
+# add-ons newly listed from players, those the tenure trial would establish, what's frozen, how quickly add-ons reached
+# the listing bar (in words), and step-back in shadow (the provisional entries players' problem reports would step back,
+# with nothing done yet).
 
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
@@ -69,6 +72,13 @@ jobs:
             gh pr list --state open --search "head:reports/dossier/" --json number,title,createdAt \
               --jq 'if length == 0 then "Nothing." else .[] | "- #\(.number) \(.title) (since \(.createdAt[:10]))" end'
             echo
+            # From the run's state, sealed on checker: what the reports runs decided this week.
+            if git fetch -q --no-tags --depth=1 origin checker 2>/dev/null && git show FETCH_HEAD:state.json > "$RUNNER_TEMP/state.json" 2>/dev/null; then
+              dotnet run scripts/reports.cs -- digest --state "$RUNNER_TEMP/state.json" --since "$since" || echo "The run's state can't be read this week (the run's log has why)."
+            else
+              echo "No run's state yet."
+              echo
+            fi
             echo "### Add-ons with no page"
             echo "Players have these and their files don't say where they're published (wanted.json; names are players' text)."
             gh api "repos/$GH_REPO/contents/wanted.json" -H "Accept: application/vnd.github.raw" \
