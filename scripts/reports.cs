@@ -105,7 +105,7 @@ string? answerPath = null, onlyPath = null, skipPath = null, changedPath = null,
 var headDir = ".";
 string? rulesPath = null; string answersPath = "answers.json", decisionPath = "decision.json", outPath = "wanted.json";
 string? linksPath = null, requestedPath = null, closedPath = null, openPath = null, declinedPath = null, guardId = null;
-string? githubPath = null, heldPath = null, inPath = null;
+string? githubPath = null, heldPath = null, inPath = null, candidatesPath = null;
 string? statePath = null;
 string? undoKey = null, prsPath = null, login = null, asked = null, commentUrl = null, since = null;
 var openedToday = 0;
@@ -144,6 +144,7 @@ for (var i = 1; i < args.Length; i++)
         case "--github" when value is not null: githubPath = value; i++; break;
         case "--held" when value is not null: heldPath = value; i++; break;
         case "--in" when value is not null: inPath = value; i++; break;
+        case "--candidates" when value is not null: candidatesPath = value; i++; break;
         case "--key" when value is not null: undoKey = value.Trim(); i++; break;
         case "--prs" when value is not null: prsPath = value; i++; break;
         case "--login" when value is not null: login = value; i++; break;
@@ -380,8 +381,18 @@ try
             }
             var catalog = Read(catalogPath)!.AsObject();
             var store = Store.From(StoreFile.Load(storePath));
-            File.WriteAllText(outPath, Json.Write(new JsonObject { ["folders"] = new JsonArray(Held.Folders(catalog, store).Select(f => (JsonNode)JsonValue.Create(f)!).ToArray()) }));
-            Console.WriteLine("Held list written.");
+            // The entries listed from their declared pages that players' reports withdraw (with --rules, for the bar), and
+            // those withdrawn before (the sealed record, --in), which stay withdrawn.
+            var bar = rulesPath is not null ? Rules.Read(Read(rulesPath)).ProblemReport : null;
+            var record = inPath is not null ? RunState.Open(inPath, RunState.HeldEnvelope, RunState.HeldContext, StoreFile.Key()) : null;
+            var withdraw = Held.Withdraw(catalog, store, bar, record?["repos"] as JsonArray);
+            File.WriteAllText(outPath, Json.Write(new JsonObject
+            {
+                ["folders"] = new JsonArray(Held.Folders(catalog, store).Select(f => (JsonNode)JsonValue.Create(f)!).ToArray()),
+                ["withdraw"] = new JsonArray(withdraw.Select(w => (JsonNode)new JsonObject { ["repo"] = w.Repo, ["reason"] = w.Reason }).ToArray()),
+                ["checked"] = bar is not null,
+            }));
+            Console.WriteLine($"Held list written ({withdraw.Count} withdrawn).");
             return 0;
         }
         case "wanted":
@@ -405,6 +416,9 @@ try
             var catalog = Read(catalogPath)!.AsObject();
             var store = Store.From(StoreFile.Load(storePath));
             var rules = Rules.Read(Read(rulesPath ?? throw new ArgumentException("--rules is required: the thresholds aren't in the repository.")));
+            // Discovery's repos (candidates.json on checker), for a new add-on's other page its GitHub repo declares.
+            NewEntries.Repos = candidatesPath is not null && File.Exists(candidatesPath)
+                ? (Read(candidatesPath)!["candidates"] as JsonArray ?? []).OfType<JsonObject>().ToList() : null;
             var authorsPath = Path.Combine(overridesDir, "_authors.json");
             var curated = File.Exists(authorsPath) ? Read(authorsPath)!.AsObject() : null;
             static HashSet<string> Keys(string? path) => path is not null && File.Exists(path)
@@ -2493,6 +2507,55 @@ static class Held
         return new JsonArray(repos.Take(500).ToArray());
     }
 
+    /// <summary>The start of a withdrawal's reason (generate.cs WithdrawnPrefix): those in the record are carried forward.</summary>
+    public const string WithdrawnPrefix = "withdrawn: ";
+
+    /// <summary>
+    /// The repos of entries listed from their declared pages (from.entry "declared") that players' reports withdraw, with
+    /// why: players report past the problem-report bar that one of its pages gives a different add-on, or players' files from
+    /// its pages name another GitHub repository than the entry's, past the same bar. Without the bar, none newly. Every
+    /// withdrawal in the record (the generator's held repos, sealed) stays, so a withdrawn entry, gone from the catalog,
+    /// doesn't come back by itself: the maintainer lists it by hand, or not.
+    /// </summary>
+    public static List<(string Repo, string Reason)> Withdraw(JsonObject catalog, Store store, Threshold? bar, JsonArray? record)
+    {
+        var withdraw = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var r in (record ?? []).OfType<JsonObject>())
+        {
+            if (Json.Str(r["repo"]) is { } repo && Json.Str(r["reason"]) is { } reason && reason.StartsWith(WithdrawnPrefix, StringComparison.Ordinal))
+            {
+                withdraw.TryAdd(repo, reason);
+            }
+        }
+        if (bar is not null)
+        {
+            foreach (var entry in (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>().Where(a => Json.Str(a["from"]?["entry"]) == "declared"))
+            {
+                const string GitHub = "https://github.com/";
+                if (Json.Str(entry["id"]) is not { } id || Json.Str(entry["links"]?["repository"]) is not { } link || !link.StartsWith(GitHub, StringComparison.Ordinal)
+                    || link[GitHub.Length..] is not { } repo || !Regex.IsMatch(repo, "^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$") || withdraw.ContainsKey(repo))
+                {
+                    continue;
+                }
+                bool Passes(List<JsonObject> rows) => rows.Count > 0 && Decide.Missing(bar, Proposer.Networks(rows), Proposer.Counted(rows, "providers"),
+                    Decide.Span(rows.Select(r => Json.Str(r["firstSeen"]) ?? "").Min(StringComparer.Ordinal)!, rows.Select(r => Json.Str(r["lastSeen"]) ?? "").Max(StringComparer.Ordinal)!)) is null;
+                if (new[] { "curseforge", "wago" }.FirstOrDefault(site => Passes(ProblemReports.Standing(id, site, store)
+                    .Where(p => Json.Str(p["problem"]) == "different-addon").ToList())) is { } reported)
+                {
+                    withdraw[repo] = $"{WithdrawnPrefix}players report its {(reported == "curseforge" ? "CurseForge" : "Wago")} page gives a different add-on";
+                    continue;
+                }
+                var naming = Details.Of(store.Reports.Values.Where(r => Json.Str(r["addon"]) == id).ToList())
+                    .Where(v => Json.Str(v["toc"]?["github"]) is { } g && !string.Equals(g, repo, StringComparison.OrdinalIgnoreCase)).ToList();
+                if (Passes(naming))
+                {
+                    withdraw[repo] = $"{WithdrawnPrefix}players' files from its pages name another GitHub repository ({Json.Str(naming[0]["toc"]?["github"])})";
+                }
+            }
+        }
+        return withdraw.OrderBy(w => w.Key, StringComparer.OrdinalIgnoreCase).Select(w => (w.Key, w.Value)).ToList();
+    }
+
     public static List<string> Folders(JsonObject catalog, Store store)
     {
         var listed = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>()
@@ -3049,6 +3112,12 @@ static class NewEntries
 {
     public const int SummaryLength = 120, NameMax = 60;
 
+    /// <summary>
+    /// Discovery's repos (candidates.json), when the run has them: a new add-on's other page, the one the GitHub repo whose
+    /// .toc declares the suggested page also declares, is added to its proposal, flagged, for the maintainer to check.
+    /// </summary>
+    public static List<JsonObject>? Repos { get; set; }
+
     public sealed record Item(string Id, string Name, JsonObject Override, bool IsNew, List<(string Source, string Project)> Sources, int Progress,
         List<string> Editions, List<string> Flags, string? AuthorId = null, JsonObject? AuthorRecord = null, List<JsonObject>? Rows = null);
 
@@ -3209,6 +3278,21 @@ static class NewEntries
                 continue;
             }
 
+            // One page suggested, and one GitHub repo (not a fork) whose .toc declares it: the other page that .toc declares is
+            // proposed too, on the repo's word only, so it's flagged for the maintainer and never listed by itself.
+            if (chosen.Count == 1 && Repos is { } repos)
+            {
+                var (site, project) = chosen[0];
+                var other = site == "curseforge" ? "wago" : "curseforge";
+                var declaring = repos.Where(r => !(r["fork"] is JsonValue f && f.TryGetValue<bool>(out var fork) && fork)
+                    && Json.Str(r["toc"]?[site])?.Trim() == project).ToList();
+                if (declaring.Count == 1 && Json.Str(declaring[0]["toc"]?[other])?.Trim() is { } otherProject
+                    && Regex.IsMatch(otherProject, other == "curseforge" ? "^[1-9][0-9]{0,8}$" : "^[A-Za-z0-9]{6,12}$") && !bySite.ContainsKey(other + ":" + otherProject))
+                {
+                    chosen = [.. chosen, (other, otherProject)];
+                    flags.Add($"its {(other == "curseforge" ? "CurseForge" : "Wago")} page ({otherProject}) is added because the GitHub repository {Json.Str(declaring[0]["repo"])}, whose .toc declares the suggested page, declares it too: check it's the same add-on");
+                }
+            }
             if (Build(id, main, rows, sent, new JsonArray(chosen.Select(c => (JsonNode)Source(c.Source, c.Project)).ToArray()), catalog, curatedAuthors,
                 newAuthors, store, today, flags, notes) is not { } built)
             {
@@ -5093,7 +5177,8 @@ static partial class Links
         var list = new List<Candidate>();
         foreach (var (id, o) in overrides.OrderBy(o => o.Key, StringComparer.Ordinal))
         {
-            if (!entries.TryGetValue(id, out var entry))
+            // One listed from its declared pages is already its repo's, and never linked: a link would end that listing.
+            if (!entries.TryGetValue(id, out var entry) || Json.Str(entry["from"]?["entry"]) == "declared")
             {
                 continue;
             }
@@ -7403,6 +7488,18 @@ static class Tests
 
         var (one, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon"));
         var proposed = one.Single();
+        // The other page the GitHub repo declaring the suggested page declares (discovery's repos, --candidates).
+        NewEntries.Repos = [Obj("""{"repo":"w/Some","toc":{"curseforge":"555","wago":"Wg1234ab"}}"""), Obj("""{"repo":"f/Fork","fork":true,"toc":{"curseforge":"556","wago":"Zz9999zz"}}""")];
+        var tied = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon")).Items.Single();
+        var forked = ProposeFrom(Suggest(1, "curseforge", "556", "SomeAddon")).Items.Single();
+        NewEntries.Repos = [.. NewEntries.Repos, Obj("""{"repo":"x/Also","toc":{"curseforge":"555","wago":"Other999"}}""")];
+        var twoRepos = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon")).Items.Single();
+        NewEntries.Repos = null;
+        Expect("new entry: the other page that the one GitHub repo declaring the suggested page declares is added, flagged; not a fork's, not when two repos declare it",
+            tied.Override["sources"]!.ToJsonString() == """[{"type":"curseforge","projectId":555},{"type":"wago","id":"Wg1234ab"}]"""
+            && tied.Flags.Any(f => f.Contains("GitHub repository w/Some", StringComparison.Ordinal)) && tied.Sources.Count == 2
+            && NewEntries.Body([tied], []).Contains("Wg1234ab", StringComparison.Ordinal)
+            && forked.Override["sources"]!.AsArray().Count == 1 && twoRepos.Override["sources"]!.AsArray().Count == 1 && proposed.Sources.Count == 1);
         Expect("new entry: proposed straight away, with its progress (below the bar), never counts", proposed.IsNew && proposed.Id == "someaddon" && proposed.Progress < 100
             && NewEntries.Body(one, []).Contains(Exceptions.Words(proposed.Progress), StringComparison.Ordinal) && !NewEntries.Body(one, []).Contains("1 report", StringComparison.Ordinal));
         Expect("new entry: only checked fields, the summary from the .toc's Notes, no repo",
@@ -7817,6 +7914,34 @@ static class Tests
             probCollected.Problems == 1 && probCollected.Ids["listings"]!.AsArray().Count == 2 && probStore.Problems.Count == 1 && probBack.Problems.Count == 1
             && Dossiers.Build(probStore, catalog).Select(d => d.Value!["objections"]!.AsArray()).Any(o => o.Any(x => Json.Str(x!["kind"]) == "problem" && Json.Str(x["problem"]) == "gone")));
         var probBar = new Threshold(3, 2, 1);
+        // Entries listed from their declared pages, withdrawn on players' reports (Held.Withdraw, for the generator).
+        var declCatalog = Obj("""{"editions":{"forever":{}},"addons":[{"id":"gl","name":"GL","folders":["GL"],"links":{"repository":"https://github.com/w/GL"},"sources":[{"type":"curseforge","projectId":7}],"places":[{"site":"curseforge","state":"unseen","evidence":"declared"}],"from":{"entry":"declared"}},{"id":"hand","name":"Hand","folders":["Hand"],"links":{"repository":"https://github.com/w/Hand"},"sources":[{"type":"curseforge","projectId":8}]}]}""");
+        Store DeclStore(params (string Key, JsonObject Row, bool Problem)[] rows)
+        {
+            var s = Store.From(null);
+            foreach (var (key, row, problem) in rows)
+            {
+                (problem ? s.Problems : s.Reports)[key] = row;
+            }
+            return s;
+        }
+        JsonObject Naming(string addon, string github, long networks) => Report(1, "1.0", B, networks, "2026-11-22T00:00:00Z", addon: addon, first: "2026-11-20T00:00:00Z")
+            .With("variants", JsonNode.Parse($$"""[{"toc":{"github":"{{github}}"},"count":{{networks}},"networks":{{networks}},"providers":{{networks}},"firstSeen":"2026-11-20T00:00:00Z","lastSeen":"2026-11-22T00:00:00Z"}]"""));
+        var different = DeclStore(("p", Problem(1, "different-addon", 3, 2, "2026-11-20T00:00:00Z", "2026-11-22T00:00:00Z", addon: "gl"), true),
+            ("q", Problem(2, "different-addon", 3, 2, "2026-11-20T00:00:00Z", "2026-11-22T00:00:00Z", addon: "hand"), true));
+        var differentFew = DeclStore(("p", Problem(1, "different-addon", 1, 1, "2026-11-20T00:00:00Z", "2026-11-22T00:00:00Z", addon: "gl"), true));
+        var goneOnly = DeclStore(("p", Problem(1, "gone", 3, 2, "2026-11-20T00:00:00Z", "2026-11-22T00:00:00Z", addon: "gl"), true));
+        var otherRepo = DeclStore(("r", Naming("gl", "x/Other", 3), false));
+        var ownRepo = DeclStore(("r", Naming("gl", "W/gl", 3), false));
+        var record = JsonNode.Parse("""[{"repo":"w/Old","reason":"withdrawn: players' files from its pages name another GitHub repository (x/y)"},{"repo":"w/Kept","reason":"a listed entry has its folder, Kept"}]""")!.AsArray();
+        Expect("withdraw: an entry listed from its declared pages is withdrawn when players report past the bar that a page gives a different add-on, or their files name another repo",
+            Held.Withdraw(declCatalog, different, probBar, null) is [("w/GL", "withdrawn: players report its CurseForge page gives a different add-on")]
+            && Held.Withdraw(declCatalog, otherRepo, probBar, null) is [("w/GL", "withdrawn: players' files from its pages name another GitHub repository (x/Other)")]);
+        Expect("withdraw: not below the bar, without one, for another problem, or for files naming its own repo",
+            Held.Withdraw(declCatalog, differentFew, probBar, null).Count == 0 && Held.Withdraw(declCatalog, different, null, null).Count == 0
+            && Held.Withdraw(declCatalog, goneOnly, probBar, null).Count == 0 && Held.Withdraw(declCatalog, ownRepo, probBar, null).Count == 0);
+        Expect("withdraw: a withdrawal in the sealed record stays, even without the bar; another hold doesn't",
+            Held.Withdraw(declCatalog, Store.From(null), null, record) is [("w/Old", _)]);
         Expect("problem reports: a page is reported only past the bar (players, providers and time), never without one",
             ProblemReports.Reported("auctionator", "curseforge", probStore, probBar) && !ProblemReports.Reported("auctionator", "curseforge", probStore, null)
             && !ProblemReports.Reported("auctionator", "wago", probStore, probBar) && !ProblemReports.Reported("auctionator", "curseforge", probStore, new Threshold(4, 2, 1))

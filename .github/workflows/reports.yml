@@ -235,7 +235,9 @@ jobs:
             listed=$(gh pr list --state merged --author "app/github-actions" --limit 300 --search "head:reports/list merged:>=$(date -u +%Y-%m-%d)" --json body \
               --jq '[.[].body | capture("<!-- auto-listed: (?<n>[0-9]+) -->")? | .n | tonumber] | add // 0')
           fi
-          dotnet run scripts/reports.cs -- exceptions --store data/relay.json --rules "$RUNNER_TEMP/rules.json" "${links[@]}" "${paused[@]}" --opened-today "$opened" \
+          # Discovery's repos, for a new add-on's other page its GitHub repo declares.
+          cands=(); if [ -f data/candidates.json ]; then cands=(--candidates data/candidates.json); fi
+          dotnet run scripts/reports.cs -- exceptions --store data/relay.json --rules "$RUNNER_TEMP/rules.json" "${links[@]}" "${paused[@]}" "${cands[@]}" --opened-today "$opened" \
             --auto-list "$mode" --listed-today "$listed" \
             --closed "$RUNNER_TEMP/exceptions-closed.txt" --open "$RUNNER_TEMP/exceptions-open.txt" --out "$RUNNER_TEMP/exceptions" | tee -a "$GITHUB_STEP_SUMMARY"
           # An open one whose dossier no longer qualifies closes as "not for now" at once (only when the links were read,
