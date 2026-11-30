@@ -1890,12 +1890,14 @@ static class RunState
 
     /// <summary>What the workflow read from GitHub for the run: the switch, the pause, the pull requests and today's counts.</summary>
     public sealed record GitHub(bool Auto, JsonObject? Pause, List<JsonObject> Prs, int MergedToday, int MergedRecent, int OutsideToday, int OutsideRecent,
-        int? ExceptionsHeld, string? RunUrl, int? ExceptionsBelow = null)
+        int? ExceptionsHeld, string? RunUrl, int? ExceptionsBelow = null, string? Failed = null)
     {
+        /// <summary>The workflow's facts; failed is the name of this run's first failed step, empty when none failed.</summary>
         public static GitHub Read(JsonObject o) => new(
             o["auto"] is JsonValue a && a.TryGetValue<bool>(out var auto) && auto, o["pause"] as JsonObject,
             (o["prs"]?.AsArray() ?? []).OfType<JsonObject>().ToList(), Int(o["mergedToday"]) ?? 0, Int(o["mergedRecent"]) ?? 0,
-            Int(o["outsideToday"]) ?? 0, Int(o["outsideRecent"]) ?? 0, Int(o["exceptionsHeld"]), Json.Str(o["runUrl"]), Int(o["exceptionsBelow"]));
+            Int(o["outsideToday"]) ?? 0, Int(o["outsideRecent"]) ?? 0, Int(o["exceptionsHeld"]), Json.Str(o["runUrl"]), Int(o["exceptionsBelow"]),
+            Json.Str(o["failed"]) is { Length: > 0 } f ? f.Trim() : null);
         static int? Int(JsonNode? n) => n is JsonValue v && v.TryGetValue<int>(out var x) && x >= 0 ? x : null;
     }
 
@@ -1970,12 +1972,31 @@ static class RunState
             var copy = s.DeepClone().AsObject();
             copy.Remove("generated");
             copy.Remove("run");
+            // A failure recorded, or one that has lapsed, is a change.
+            copy["lastFailure"] = s["run"]?["lastFailure"]?.DeepClone();
             return copy;
         }
         return !JsonNode.DeepEquals(Strip(now), Strip(before));
     }
 
     static string Time(DateTimeOffset t) => t.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+
+    /// <summary>How long the last failed step stays in the state after it failed.</summary>
+    public static readonly TimeSpan FailureKept = TimeSpan.FromHours(24);
+
+    /// <summary>
+    /// The last failure: this run's first failed step, with when and the run's address; else the one the state had, until
+    /// FailureKept after it; else null.
+    /// </summary>
+    public static JsonObject? LastFailure(GitHub gh, JsonObject? previous, DateTimeOffset now)
+    {
+        if (gh.Failed is { } step && Url(gh.RunUrl) is { Length: <= 300 } url)
+        {
+            return new JsonObject { ["at"] = Time(now), ["step"] = Cut(step, 100), ["url"] = url };
+        }
+        return previous?["run"]?["lastFailure"] is JsonObject was && DateTimeOffset.TryParse(Json.Str(was["at"]), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var at)
+            && now - at < FailureKept ? was.DeepClone().AsObject() : null;
+    }
     static string Day(DateOnly d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     static string Cut(string text, int max) => text.Length <= max ? text : text[..(max - 1)] + "…";
     static string? Url(string? u) => u is not null && u.StartsWith("https://github.com/", StringComparison.Ordinal) ? u : null;
@@ -2458,6 +2479,7 @@ static class RunState
                 // The schedule is every ten minutes (GitHub may start it later).
                 ["next"] = Time(new DateTimeOffset(now.UtcDateTime.Ticks - now.UtcDateTime.Ticks % TimeSpan.FromMinutes(10).Ticks, TimeSpan.Zero).AddMinutes(10)),
                 ["url"] = Url(gh.RunUrl),
+                ["lastFailure"] = LastFailure(gh, previous, now),
             },
             ["period"] = new JsonObject { ["from"] = fromDay, ["to"] = todayDay },
             ["automatic"] = new JsonObject
@@ -8188,6 +8210,20 @@ static class Tests
             stateStore, new Dictionary<string, JsonObject>(StringComparer.Ordinal), rules, Obj("""{"merge":[],"frozen":[],"volume":false,"capHeld":3,"items":{}}"""),
             stateGh, null, null, seen, stateNow, out _);
         static JsonObject? NextOf(JsonObject s) => (s["addons"]!.AsArray().OfType<JsonObject>().FirstOrDefault(a => Json.Str(a["id"]) == "auctionator"))?["next"] as JsonObject;
+        var failedGh = stateGh with { Failed = "Propose the rest" };
+        var failedNow = RunState.LastFailure(failedGh, null, stateNow);
+        static JsonObject WithFailure(JsonObject f) => new() { ["run"] = new JsonObject { ["lastFailure"] = f.DeepClone() } };
+        var carried = RunState.LastFailure(stateGh, WithFailure(failedNow!), stateNow.AddHours(23));
+        Expect("state: a failed step is kept a day, the newest winning, then gone; none without one",
+            Json.Str(failedNow["step"]) == "Propose the rest" && Json.Str(failedNow["at"]) == "2026-11-30T06:05:00Z" && Json.Str(failedNow["url"]) == "https://github.com/o/r/actions/runs/1"
+            && JsonNode.DeepEquals(carried, failedNow)
+            && RunState.LastFailure(stateGh, WithFailure(failedNow), stateNow.AddHours(25)) is null
+            && Json.Str(RunState.LastFailure(stateGh with { Failed = "Decide" }, WithFailure(failedNow), stateNow.AddHours(1))!["step"]) == "Decide"
+            && RunState.LastFailure(stateGh, null, stateNow) is null && state["run"]!["lastFailure"] is null
+            && RunState.GitHub.Read(Obj("""{"failed":""}""")).Failed is null && RunState.GitHub.Read(Obj("""{"failed":"Decide"}""")).Failed == "Decide");
+        var failedState = state.DeepClone().AsObject();
+        failedState["run"]!["lastFailure"] = failedNow.DeepClone();
+        Expect("state: a failure recorded is a change to write", RunState.Changed(failedState, state) && !RunState.Changed(state.DeepClone().AsObject(), state));
         Expect("state: one listed from its author's pages has nothing next; one listed from players waits to become established",
             NextOf(declaredState) is { } dn && Json.Str(dn["action"]) == "none" && Json.Str(dn["text"]) == "Listed from its author's pages."
             && NextOf(state) is { } pn && Json.Str(pn["action"]) == "establish");

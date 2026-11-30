@@ -115,6 +115,7 @@ jobs:
       # The GitHub repos players' .toc files name for hand-listed add-ons, and the links made before, checked on GitHub
       # (never CurseForge or Wago) and decided with everything else. A failed check links and withdraws nothing this run.
       - name: Check GitHub links
+        id: links
         if: steps.setup.outputs.ready == 'true'
         continue-on-error: true
         env:
@@ -128,6 +129,7 @@ jobs:
       # A GitHub add-on players suggested that the catalog doesn't list: discover reads that repo now, by its usual rules,
       # instead of waiting to find it. Each repo is asked about at most once a week (requested.json on checker).
       - name: Ask discover about suggested GitHub repos
+        id: discover
         if: steps.setup.outputs.ready == 'true'
         continue-on-error: true
         env:
@@ -324,6 +326,7 @@ jobs:
       # checked by the list guard (only new listed/ files, each exactly what the rules make for an add-on that meets every
       # one now, within today's allowance, recomputed from main and the store), each with an undo key, and merged.
       - name: List from players automatically
+        id: autolist
         if: steps.exceptions.outcome == 'success'
         continue-on-error: true
         env:
@@ -419,6 +422,7 @@ jobs:
       # Far more automatic changes than usual pauses automatic merging until the maintainer closes the issue. An anomaly
       # doesn't: it holds only its own add-on, and the confirmation pull request lists it.
       - name: Pause automatic merging
+        id: pause
         if: steps.decide.outputs.volume == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -507,6 +511,7 @@ jobs:
             fi
           fi
       - name: Summary by Claude
+        id: summary
         if: steps.rest.outputs.changed == 'true' && steps.rest.outputs.same != 'true'
         continue-on-error: true
         env:
@@ -535,6 +540,7 @@ jobs:
             echo "Claude stopped with \"$stop\": the pull request has the table only."
           fi
       - name: Open or update the pull request
+        id: open
         if: steps.setup.outputs.ready == 'true' && steps.rest.outputs.same != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -595,6 +601,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           AUTO_MERGE: ${{ vars.AUTO_MERGE }}
           MERGED: ${{ steps.merge.outcome }}
+          # This run's first failed step, kept in the state for a day (run.lastFailure); empty when none failed.
+          FAILED: ${{ (steps.links.outcome == 'failure' && 'Check GitHub links') || (steps.discover.outcome == 'failure' && 'Ask discover about suggested GitHub repos') || (steps.exceptions.outcome == 'failure' && 'Exceptions for the maintainer') || (steps.autolist.outcome == 'failure' && 'List from players automatically') || (steps.decide.outcome == 'failure' && 'Decide') || (steps.pause.outcome == 'failure' && 'Pause automatic merging') || (steps.merge.outcome == 'failure' && 'Merge what''s decided') || (steps.rest.outcome == 'failure' && 'Propose the rest') || (steps.summary.outcome == 'failure' && 'Summary by Claude') || (steps.open.outcome == 'failure' && 'Open or update the pull request') || '' }}
         run: |
           auto=false; if [ "$AUTO_MERGE" = "on" ]; then auto=true; fi
           gh issue list --label auto-merge-paused --state open --json url,createdAt,author \
@@ -609,9 +617,9 @@ jobs:
           exc=null; if [ -f "$RUNNER_TEMP/exceptions/held.txt" ]; then exc=$(cat "$RUNNER_TEMP/exceptions/held.txt"); fi
           below=null; if [ -f "$RUNNER_TEMP/exceptions/below.txt" ]; then below=$(cat "$RUNNER_TEMP/exceptions/below.txt"); fi
           jq -n --argjson auto "$auto" --slurpfile pause "$RUNNER_TEMP/pause.json" --slurpfile prs "$RUNNER_TEMP/prs.json" --slurpfile counts "$RUNNER_TEMP/counts.json" \
-            --argjson extra "$extra" --argjson extraout "$extraout" --argjson exc "$exc" --argjson below "$below" --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --argjson extra "$extra" --argjson extraout "$extraout" --argjson exc "$exc" --argjson below "$below" --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --arg failed "$FAILED" \
             '{auto: $auto, pause: $pause[0], prs: $prs[0], mergedToday: ($counts[0].mergedToday + $extra), mergedRecent: $counts[0].mergedRecent,
-              outsideToday: ($counts[0].outsideToday + $extraout), outsideRecent: $counts[0].outsideRecent, exceptionsHeld: $exc, exceptionsBelow: $below, runUrl: $run}' > "$RUNNER_TEMP/github.json"
+              outsideToday: ($counts[0].outsideToday + $extraout), outsideRecent: $counts[0].outsideRecent, exceptionsHeld: $exc, exceptionsBelow: $below, runUrl: $run, failed: $failed}' > "$RUNNER_TEMP/github.json"
           held=(); if [ -f data/held.json ]; then held=(--held data/held.json); fi
           # What automatic listing would do (written only while it's in shadow or on), kept with the trial's results.
           autolist=(); if [ -f "$RUNNER_TEMP/exceptions/autolist.json" ]; then autolist=(--autolist "$RUNNER_TEMP/exceptions/autolist.json"); fi
