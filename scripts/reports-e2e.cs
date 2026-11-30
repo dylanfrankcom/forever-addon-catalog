@@ -154,9 +154,8 @@ try
     var evidence = File.ReadAllText(Path.Combine(newPr!, "evidence.md"));
     Expect("exceptions: the evidence is a comment of its own, as progress, never counts", evidence.StartsWith("<!-- exception-evidence -->", StringComparison.Ordinal)
         && evidence.Contains("How far along", StringComparison.Ordinal) && !evidence.Contains("%", StringComparison.Ordinal) && !evidence.Contains("players)", StringComparison.Ordinal));
-    var newAuthors = JsonNode.Parse(File.ReadAllText(Path.Combine(newPr!, "files/overrides/_authors.json")));
-    Expect("exceptions: its author gets a record, beside the ones written by hand", newAuthors?["authors"] is JsonObject authorRecords
-        && authorRecords["new-author"]?["name"]?.GetValue<string>() == "New Author" && authorRecords["madeup-author"] is not null);
+    Expect("exceptions: a new author is name-only: the bot's file carries the name, and nothing writes _authors.json",
+        suggested["authorName"]?.GetValue<string>() == "New Author" && !File.Exists(Path.Combine(newPr!, "files/overrides/_authors.json")));
     // The validator reads the schemas above the file it checks.
     Directory.CreateDirectory(P("schema"));
     foreach (var schema in Directory.GetFiles(Path.Combine(root, "schema"), "*.json"))
@@ -164,10 +163,9 @@ try
         File.Copy(schema, Path.Combine(P("schema"), Path.GetFileName(schema)), true);
     }
     Expect("exceptions and propose: the files pass validation", Code("validate.cs", [Path.Combine(newPr!, "files/listed/madeupnew.json")]) == 0
-        && Code("validate.cs", [P("listed/madeup-addon.json")]) == 0 && Code("validate.cs", [Path.Combine(newPr!, "files/overrides/_authors.json")]) == 0);
+        && Code("validate.cs", [P("listed/madeup-addon.json")]) == 0);
     // Merged by the maintainer: its files land.
     File.Copy(Path.Combine(newPr!, "files/listed/madeupnew.json"), P("listed/madeupnew.json"), true);
-    File.Copy(Path.Combine(newPr!, "files/overrides/_authors.json"), P("overrides/_authors.json"), true);
 
     // 4. Decided: with Claude's recorded answer and automatic merging on, both merge; only they are written, and the
     // guard lets them through.
@@ -219,7 +217,7 @@ try
         && wagoEntry["sources"]![0]!["namedBy"]?.GetValue<string>() == "players"
         && File.ReadAllText(Path.Combine(wagoPr, "body.md")).Contains("<!-- exception: claim:wago/claimedaddon/Xk72mPqa -->", StringComparison.Ordinal));
     Expect("exceptions: the claims' files pass validation", Code("validate.cs", [Path.Combine(wagoPr, "files/listed/claimedaddon.json")]) == 0
-        && Code("validate.cs", [Path.Combine(wagoPr, "files/overrides/_authors.json")]) == 0 && Code("validate.cs", [Path.Combine(cfPr, "files/listed/cfclaimed.json")]) == 0);
+        && !File.Exists(Path.Combine(wagoPr, "files/overrides/_authors.json")) && Code("validate.cs", [Path.Combine(cfPr, "files/listed/cfclaimed.json")]) == 0);
     File.WriteAllText(P("closed.txt"), File.ReadAllText(Path.Combine(cfPr, "key")) + "\n");
     File.WriteAllText(P("open.txt"), "claimedaddon\n");
     Run("reports.cs", [.. exceptions, "--out", P("exceptions-later"), "--closed", P("closed.txt"), "--open", P("open.txt")]);
@@ -252,7 +250,6 @@ try
 
     // Merged: the Wago one is listed with the mark; the CurseForge one, still without its Project ID, isn't.
     File.Copy(Path.Combine(wagoPr, "files/listed/claimedaddon.json"), P("listed/claimedaddon.json"), true);
-    File.Copy(Path.Combine(wagoPr, "files/overrides/_authors.json"), P("overrides/_authors.json"), true);
     File.Copy(Path.Combine(cfPr, "files/listed/cfclaimed.json"), P("listed/cfclaimed.json"), true);
     Run("generate.cs", generate);
     var withClaims = JsonNode.Parse(File.ReadAllText(P("catalog.json")))?["addons"]?.AsArray().OfType<JsonObject>().ToList() ?? [];

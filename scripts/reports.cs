@@ -2877,7 +2877,8 @@ static class Proposer
 /// (the suggested ones, and the IDs the author declared in the .toc), the main folder as the ID, the folders, the .toc's
 /// title, notes (the summary) and author, and the editions whose current Interface the .toc names. Suggestions are matched
 /// to one add-on by the declared IDs first, then by main folder; a site's suggestion for an add-on already listed by hand
-/// adds that site to its override. The author gets a record in overrides/_authors.json, from the .toc's Author.
+/// adds that site to its override. A new author is name-only: the entry carries the .toc's Author (authorName) and the
+/// generator makes the author from it. Nothing here writes overrides/_authors.json, and a name never joins an author.
 /// </summary>
 static class NewEntries
 {
@@ -3116,6 +3117,10 @@ static class NewEntries
             entry["summary"] = summary;
         }
         entry["author"] = authorId;
+        if (record is not null)
+        {
+            entry["authorName"] = authorName;
+        }
         entry["added"] = today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         entry["sources"] = sources;
         entry["folders"] = new JsonArray(folders.Select(f => (JsonNode)JsonValue.Create(f)!).ToArray());
@@ -3209,14 +3214,20 @@ static class NewEntries
             name = name[..cut].Trim();
             flag = $"the .toc's Author names several people; the first, \"{name}\", is used";
         }
+        // Shown as the author's name: one that is a web or email address is for the maintainer to look at first.
+        if (Regex.IsMatch(name, @"://|\bwww\.|[\w.+-]+@[\w-]+\.[\w.-]+|\.(com|net|org|io|gg)\b", RegexOptions.IgnoreCase))
+        {
+            flag = "the .toc's Author looks like a web or email address: check it before it's shown as a name";
+        }
         return name.Length is > 0 and <= NameMax && Slug(name).Length > 0 ? (name, flag) : (null, null);
     }
 
     /// <summary>
-    /// The author's ID and, for a new one, the record to add to overrides/_authors.json. A record written by hand with that
-    /// ID is reused, flagged for the maintainer to check it's the same person. An ID the generator gave a GitHub account
-    /// is never taken over (a record written by hand would replace that account's for all its add-ons): a numbered ID is
-    /// used, flagged. An ID that differs from another only by punctuation is flagged too.
+    /// The author's ID and, for a new one, its name-only record (the entry carries the name as authorName; the generator
+    /// makes the author from it). A record written by hand with that ID is reused, flagged for the maintainer to check it's
+    /// the same person. An ID the catalog already gives another author (a GitHub account's, or a name-only one) is never
+    /// taken over: a numbered ID is used, flagged. Two new add-ons in one run with the same Author text get separate
+    /// authors too, numbered: a name alone never joins them. An ID that differs from another only by punctuation is flagged.
     /// </summary>
     public static (string Id, JsonObject? Record, string? Flag) AuthorFor(string name, JsonObject? curated, JsonObject? generated,
         Dictionary<string, JsonObject> newAuthors)
@@ -3227,19 +3238,19 @@ static class NewEntries
         {
             return (id, null, $"the author's ID `{id}` is an existing record (\"{Json.Str(existing["name"])}\"): check it's the same person");
         }
-        if (newAuthors.TryGetValue(id, out var proposed))
-        {
-            return (id, null, null);
-        }
         string? flag = null;
-        if (generated?[id] is not null)
+        bool Taken(string k) => generated?[k] is not null || hand?[k] is not null || newAuthors.ContainsKey(k);
+        if (generated?[id] is not null || newAuthors.ContainsKey(id))
         {
             var n = 2;
-            while (generated[$"{id}-{n}"] is not null || hand?[$"{id}-{n}"] is not null)
+            while (Taken($"{id}-{n}"))
             {
                 n++;
             }
-            flag = $"`{id}` is a GitHub account's author ID, so this author is `{id}-{n}`: if it's the same person, use `{id}` and give it a record by hand";
+            if (generated?[id] is not null)
+            {
+                flag = $"`{id}` is another author's ID in the catalog, so this author is `{id}-{n}`: if it's the same person, the maintainer joins them in its override";
+            }
             id = $"{id}-{n}";
         }
         else
@@ -3251,6 +3262,13 @@ static class NewEntries
             {
                 flag = $"the author's ID `{id}` differs from `{near}` only by punctuation: check they're different people";
             }
+        }
+        // A name alone proves nothing: one the catalog already shows for another author (any ID) is for the maintainer to check.
+        static string Bare(string? s) => new((s ?? "").Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
+        if (flag is null && (hand?.Select(a => Json.Str(a.Value?["name"])) ?? []).Concat(generated?.Select(a => Json.Str(a.Value?["name"])) ?? [])
+            .Concat(newAuthors.Values.Select(r => Json.Str(r["name"]))).FirstOrDefault(n => n is not null && Bare(n) == Bare(name)) is { } same)
+        {
+            flag = $"another author is also called \"{same}\": a name alone proves nothing, so check they're different people (the maintainer joins them in the override if not)";
         }
         var record = new JsonObject { ["name"] = name };
         newAuthors[id] = record;
@@ -3277,7 +3295,7 @@ static class NewEntries
         return merged;
     }
 
-    /// <summary>overrides/_authors.json with the new records added, sorted by ID.</summary>
+    /// <summary>overrides/_authors.json with the new records added, sorted by ID. Only for the self-tests' guard cases: nothing writes it.</summary>
     public static JsonObject WithAuthors(JsonObject curated, IEnumerable<Item> items)
     {
         var updated = curated.DeepClone().AsObject();
@@ -5236,12 +5254,6 @@ static class Claims
                     continue;
                 }
                 files[$"overrides/{id}.json"] = Json.Write(built.Override);
-                if (built.Record is not null)
-                {
-                    var authors = curatedAuthors ?? new JsonObject { ["$schema"] = "../schema/authors.schema.json", ["authors"] = new JsonObject() };
-                    files["overrides/_authors.json"] = Json.Write(NewEntries.WithAuthors(authors,
-                        [new NewEntries.Item(id, "", built.Override, true, [], 0, built.Editions, flags, built.AuthorId, built.Record)]));
-                }
                 (name, editions) = (Json.Str(built.Override["name"])!, built.Editions);
             }
             var siteName = site == "curseforge" ? "CurseForge" : "Wago";
@@ -5345,8 +5357,8 @@ static class Claims
 /// The exception lane: what the rules don't decide goes to the maintainer as one pull request per add-on
 /// (reports/dossier/<id>), never merged automatically. It's a new add-on players suggested (until listing is automatic),
 /// a page players named that its files don't declare (Claims), or a GitHub repo players' copies name that the link rules
-/// couldn't prove. The pull request changes that add-on's bot file (listed/<id>.json) and, for a new author, adds the
-/// author's record. It's written once and never pushed over, so the maintainer can edit it (a value set in
+/// couldn't prove. The pull request changes that add-on's bot file (listed/<id>.json), which names a new author by name
+/// only (authorName). It's written once and never pushed over, so the maintainer can edit it (a value set in
 /// overrides/<id>.json on the branch pins it); new evidence goes in one comment the workflow edits in place, as progress,
 /// never counts. Merging is yes; closing is no (remembered by its key, then in rejected.json once the maintainer closed
 /// it); left alone for StaleDays, or as soon as its dossier no longer qualifies, it's closed as "not for now", which
@@ -5421,10 +5433,6 @@ static class Exceptions
             var current = overrides.GetValueOrDefault(e.Id);
             var entry = current is null ? e.Override : NewEntries.WithSources(current, e.Override);
             var files = new Dictionary<string, string>(StringComparer.Ordinal) { [$"listed/{e.Id}.json"] = Bot(e.Id, e.IsNew ? Listed.New(entry) : entry) };
-            if (e.AuthorRecord is not null)
-            {
-                files["overrides/_authors.json"] = Json.Write(NewEntries.WithAuthors(curated ?? new JsonObject { ["$schema"] = "../schema/authors.schema.json", ["authors"] = new JsonObject() }, [item]));
-            }
             var body = new StringBuilder(NewEntries.Body([item], []).TrimStart());
             body.AppendLine();
             body.AppendLine("Merging this lists it (or adds the site). Closing it is a no, remembered so it isn't proposed again. Left alone for four weeks, it's closed as \"not for now\", which isn't remembered.");
@@ -5853,8 +5861,8 @@ static class AutoList
                 : rows.Any(s => !Mine(s)) ? "another page named"
                 : e.Sources.Any(c => !rows.Any(s => Json.Str(s["source"]) == c.Source && Json.Str(s["project"]) == c.Project && Dossiers.Evidence(s) is "declared" or "download"))
                     ? "a page only named"
-                // An author record is the maintainer's to write, and one whose name only matches a record may not be that person.
-                : e.AuthorRecord is not null || e.AuthorId is not { } author || (curated?["authors"]?[author] is null && catalog["authors"]?[author] is null) ? "a new author"
+                // A new author is name-only (the generator makes it from the file); one whose name only matches a record is a flag.
+                : e.AuthorId is null ? "no author"
                 : e.Flags.Count > 0 ? "something to check first"
                 : null;
             found.Add(new Candidate(e, unmet, hold, now));
@@ -7050,7 +7058,8 @@ static class Tests
         Expect("new entry: proposed straight away, with its progress (below the bar), never counts", proposed.IsNew && proposed.Id == "someaddon" && proposed.Progress < 100
             && NewEntries.Body(one, []).Contains(Exceptions.Words(proposed.Progress), StringComparison.Ordinal) && !NewEntries.Body(one, []).Contains("1 report", StringComparison.Ordinal));
         Expect("new entry: only checked fields, the summary from the .toc's Notes, no repo",
-            proposed.Override.Select(p => p.Key).SequenceEqual(["$schema", "name", "summary", "author", "added", "sources", "folders", "editions"])
+            proposed.Override.Select(p => p.Key).SequenceEqual(["$schema", "name", "summary", "author", "authorName", "added", "sources", "folders", "editions"])
+            && Json.Str(proposed.Override["authorName"]) == "Kemayo"
             && Json.Str(proposed.Override["name"]) == "Some Add-on" && Json.Str(proposed.Override["summary"]) == "Does useful things."
             && Json.Str(proposed.Override["author"]) == "kemayo" && Json.Str(proposed.AuthorRecord?["name"]) == "Kemayo"
             && proposed.Override["sources"]!.ToJsonString() == """[{"type":"curseforge","projectId":555}]"""
@@ -7119,11 +7128,17 @@ static class Tests
         Expect("author: a record written by hand is reused, flagged", NewEntries.AuthorFor("MikeBVS", curatedAuthors, newCatalog["authors"] as JsonObject, fresh)
             is ("mikebvs", null, { } sameFlag) && sameFlag.Contains("same person", StringComparison.Ordinal) && fresh.Count == 0);
         Expect("author: a GitHub account's ID is never taken over", NewEntries.AuthorFor("ghuser", curatedAuthors, newCatalog["authors"] as JsonObject, fresh)
-            is ("ghuser-2", { } ghRecord, { } ghFlag) && Json.Str(ghRecord["name"]) == "ghuser" && ghFlag.Contains("GitHub", StringComparison.Ordinal));
+            is ("ghuser-2", { } ghRecord, { } ghFlag) && Json.Str(ghRecord["name"]) == "ghuser" && ghFlag.Contains("another author's ID", StringComparison.Ordinal));
         Expect("author: an ID that differs only by punctuation is flagged", NewEntries.AuthorFor("SomeOne", curatedAuthors, newCatalog["authors"] as JsonObject, fresh)
             is ("someone", not null, { } nearFlag) && nearFlag.Contains("some-one", StringComparison.Ordinal));
-        Expect("author: two new entries by one new author share one record", NewEntries.AuthorFor("SomeOne", curatedAuthors, newCatalog["authors"] as JsonObject, fresh)
-            is ("someone", null, null));
+        Expect("author: two new entries with the same Author text in one run get separate authors, never joined by name",
+            NewEntries.AuthorFor("SomeOne", curatedAuthors, newCatalog["authors"] as JsonObject, fresh) is ("someone-2", { } secondRecord, { } sameNameFlag) && Json.Str(secondRecord["name"]) == "SomeOne"
+            && sameNameFlag.Contains("also called", StringComparison.Ordinal) && fresh.ContainsKey("someone") && fresh.ContainsKey("someone-2"));
+        Expect("author: a name the catalog already shows for another author, under another ID, is flagged",
+            NewEntries.AuthorFor("Some  One!", curatedAuthors, Obj("""{"other-id":{"name":"someone"}}"""), new Dictionary<string, JsonObject>(StringComparer.Ordinal))
+                is ("some-one", not null, { } shownFlag) && shownFlag.Contains("also called \"someone\"", StringComparison.Ordinal));
+        Expect("author: a web or email address as the name is flagged", NewEntries.AuthorName("www.example.com").Flag is { } webFlag && webFlag.Contains("address", StringComparison.Ordinal)
+            && NewEntries.AuthorName("me@example.org").Flag is not null && NewEntries.AuthorName("Plain Name").Flag is null);
         var withAuthors = NewEntries.WithAuthors(curatedAuthors, one);
         Expect("author: the new record is added to _authors.json, the rest kept, sorted", withAuthors["authors"]!.AsObject().Select(a => a.Key).SequenceEqual(["kemayo", "mikebvs"])
             && Json.Str(withAuthors["authors"]!["kemayo"]!["name"]) == "Kemayo" && curatedAuthors["authors"]!.AsObject().Count == 1);
@@ -7272,7 +7287,8 @@ static class Tests
         Expect("auto-list: a provider mix nobody counted never passes", ListPlan(rows: ListRow(largest: null)).Single() is { Listable: false } noMix
             && noMix.Unmet.SequenceEqual(["mix"]));
         Expect("auto-list: without the trial rules nothing is listable", HoldOf(ListPlan(withRules: rules, rows: ListRow())) == "no trial rules");
-        Expect("auto-list: a new author waits for the maintainer", HoldOf(ListPlan(rows: ListRow(author: "Kemayo"))) == "a new author");
+        Expect("auto-list: a new author is name-only and doesn't hold it; the listing carries the name", ListPlan(rows: ListRow(author: "Kemayo")).Single() is { Hold: null } newAuthorPlan
+            && Json.Str(JsonNode.Parse(AutoList.File(newAuthorPlan.Item))!["authorName"]) == "Kemayo");
         Expect("auto-list: another page named for its folder holds it", HoldOf(ListPlan(rows: [ListRow(), ListRow(project: "556")])) == "another page named");
         Expect("auto-list: a player's claim of the same page holds nothing; one of another page does",
             HoldOf(ListPlan(rows: [ListRow(), ListRow().With("claimed", true)])) == "something to check first"
@@ -8218,7 +8234,7 @@ static class Tests
             wagoPlan is [var wp] && wp.Branch == "reports/claim/wago/needroll/Xk72mPqa" && wp.Key == "wago/needroll/Xk72mPqa" && !wp.Flagged
             && wp.Title == "Add Need Roll's Wago page (named by players)"
             && JsonNode.Parse(wp.Files["overrides/needroll.json"])!["sources"]!.ToJsonString() == """[{"type":"wago","id":"Xk72mPqa","namedBy":"players","checked":"2026-11-27"}]"""
-            && wp.Files.ContainsKey("overrides/_authors.json") && wp.Body.Contains("https://addons.wago.io/addons/Xk72mPqa", StringComparison.Ordinal)
+            && !wp.Files.ContainsKey("overrides/_authors.json") && JsonNode.Parse(wp.Files["overrides/needroll.json"])!["authorName"] is not null && wp.Body.Contains("https://addons.wago.io/addons/Xk72mPqa", StringComparison.Ordinal)
             && wp.Body.Contains("`NeedRoll-1.4.zip`, 52 KB", StringComparison.Ordinal) && wp.Body.Contains("**From downloads:** most", StringComparison.Ordinal)
             && wp.Body.Contains("created before 2026-11-01", StringComparison.Ordinal) && wp.Body.Contains("Nothing to fill in", StringComparison.Ordinal)
             && wp.Body.EndsWith(Claims.Marker(wp.Key) + Environment.NewLine, StringComparison.Ordinal) && !wp.Body.Contains("networks", StringComparison.Ordinal));
@@ -8280,7 +8296,7 @@ static class Tests
         var claimException = ExceptionsFrom([ClaimRow("wago", "Xk72mPqa", "NeedRoll", 9)]);
         Expect("exceptions: a claim is one pull request for its add-on, writing its bot file, with its key and its evidence apart",
             claimException is [var ce] && ce.Branch == "reports/dossier/needroll" && ce.Key == "claim:wago/needroll/Xk72mPqa" && !ce.Open
-            && ce.Files.ContainsKey("listed/needroll.json") && !ce.Files.ContainsKey("overrides/needroll.json") && ce.Files.ContainsKey("overrides/_authors.json")
+            && ce.Files.ContainsKey("listed/needroll.json") && !ce.Files.ContainsKey("overrides/needroll.json") && !ce.Files.ContainsKey("overrides/_authors.json") && JsonNode.Parse(ce.Files["listed/needroll.json"])!["authorName"] is not null
             && ce.Body.Contains(Exceptions.Marker(ce.Key), StringComparison.Ordinal) && !ce.Body.Contains("<!-- claim:", StringComparison.Ordinal)
             && ce.Evidence.StartsWith(Exceptions.EvidenceMarker, StringComparison.Ordinal) && ce.Evidence.Contains("ready for the maintainer", StringComparison.Ordinal)
             && !ce.Evidence.Contains('%') && ce.Body.Contains(Exceptions.PinLine("needroll"), StringComparison.Ordinal));
