@@ -36,7 +36,7 @@ if (args is ["--self-test"])
 }
 
 string catalogArg = "catalog.json", candidatesArg = "candidates.json", checksArg = "checks.json", overridesArg = "overrides", listedArg = "listed",
-    optoutArg = "optout.json", iconsArg = "icons", versionsArg = "versions.json", confirmedArg = "confirmed.json", tagsArg = "tags.json", checksumsArg = "checksums.json";
+    optoutArg = "optout.json", iconsArg = "icons", versionsArg = "versions.json", confirmedArg = "confirmed.json", tagsArg = "tags.json", checksumsArg = "checksums.json", idsArg = "ids.json";
 string? summaryArg = null, heldArg = null, heldOutArg = null;
 var icons = true;
 for (var i = 0; i < args.Length; i++)
@@ -56,6 +56,7 @@ for (var i = 0; i < args.Length; i++)
         case "--confirmed" when value is not null: confirmedArg = value; i++; break;
         case "--tags" when value is not null: tagsArg = value; i++; break;
         case "--checksums" when value is not null: checksumsArg = value; i++; break;
+        case "--ids" when value is not null: idsArg = value; i++; break;
         case "--held" when value is not null: heldArg = value; i++; break;
         case "--held-out" when value is not null: heldOutArg = value; i++; break;
         case "--no-icons": icons = false; break;
@@ -79,6 +80,11 @@ try
     }
     // What players have that the catalog doesn't list (reports.cs held): without a readable list, no new GitHub entry.
     inputs = inputs with { Held = Generator.ReadHeld(heldArg) };
+    // Every ID used before: one that can't be read stops the run, since without it an ID could be handed out again.
+    if (File.Exists(idsArg))
+    {
+        inputs = inputs with { Ids = JsonNode.Parse(File.ReadAllText(idsArg))!.AsObject() };
+    }
     // The versions last published, for a contested entry to stay at (unreadable: nothing to hold, as Versions.Write treats it).
     if (File.Exists(versionsArg))
     {
@@ -119,6 +125,10 @@ var previousVersions = File.Exists(versionsArg) ? File.ReadAllText(versionsArg) 
 if (Versions.Write(result, inputs.Catalog, previousVersions, DateTime.UtcNow) is { } versions)
 {
     File.WriteAllText(versionsArg, versions);
+}
+if (Ids.Write(result, inputs.Ids) is { } idsText)
+{
+    File.WriteAllText(idsArg, idsText);
 }
 var previousChecksums = File.Exists(checksumsArg) ? File.ReadAllText(checksumsArg) : null;
 if (Checksums.Write(result, inputs.Catalog, previousChecksums, today) is { } checksums)
@@ -372,7 +382,7 @@ static class Settings
 
 sealed record Inputs(JsonObject Catalog, Dictionary<string, JsonObject> Candidates, List<JsonObject> Checks,
     Dictionary<string, JsonObject> Overrides, JsonObject CuratedAuthors, List<string> OptOut, JsonObject? Confirmed = null, JsonObject? InferredTags = null,
-    Generator.Hold? Held = null, JsonObject? Versions = null)
+    Generator.Hold? Held = null, JsonObject? Versions = null, JsonObject? Ids = null)
 {
     /// <summary>
     /// overrides/ laid over listed/ (Listed.Combine), by ID: from here on the generator sees one override per entry, as
@@ -766,7 +776,7 @@ static class Generator
     static int? CurseForgeId(JsonObject row) => int.TryParse(Str(row["toc"]?["curseforge"]), out var id) && id > 0 ? id : null;
 
     /// <summary>The GitHub repos, CurseForge IDs and folders an entry (previous or override) is known by.</summary>
-    static (List<string> Repos, List<int> CurseForge, List<string> Folders) Keys(JsonObject entry)
+    public static (List<string> Repos, List<int> CurseForge, List<string> Folders) Keys(JsonObject entry)
     {
         var sources = entry["sources"]?.AsArray().Select(s => s!.AsObject()).ToList() ?? [];
         var repos = sources.Where(s => Str(s["type"]) == "github").Select(s => Str(s["repo"])!).ToList();
@@ -1055,6 +1065,15 @@ static class Generator
             }
         }
         var reserved = previous.Select(p => Str(p["id"])!).Concat(inputs.Overrides.Keys).ToHashSet(StringComparer.Ordinal);
+        // An add-on that comes back gets the ID it had (ids.json); any other ID used before is never handed out again.
+        foreach (var l in kept.Where(l => !ids.ContainsKey(l)))
+        {
+            if (Ids.Before(inputs.Ids, l) is { } back && !reserved.Contains(back) && used.Add(back))
+            {
+                ids[l] = back;
+            }
+        }
+        reserved.UnionWith(Ids.AddonIds(inputs.Ids));
         foreach (var l in kept.Where(l => !ids.ContainsKey(l)))
         {
             var stem = Text.Slug(l.MainFolder) is { Length: > 0 } s ? s : Text.Slug(l.Repo[(l.Repo.IndexOf('/') + 1)..]);
@@ -1073,8 +1092,13 @@ static class Generator
 
         // 4. The entries. A name-only author's ID (a bot's file with the .toc's Author, no record) is never a GitHub account's:
         // an account whose ID it would be gets a numbered one, so a name alone never joins them.
+        // A gone author ID with no GitHub account recorded goes back only to the login it was made from.
         var authors = new Authors(inputs.Overrides.Values.Where(o => NameOnly(o, inputs.CuratedAuthors) is not null)
-            .Select(o => Str(o["author"])!).ToHashSet(StringComparer.Ordinal), Authors.Bound(inputs.Catalog["authors"] as JsonObject, inputs.CuratedAuthors));
+            .Select(o => Str(o["author"])!).ToHashSet(StringComparer.Ordinal),
+            Authors.Bound(inputs.Ids?["authors"] as JsonObject, inputs.Catalog["authors"] as JsonObject, inputs.CuratedAuthors))
+        {
+            Retired = Ids.UnboundAuthors(inputs.Ids, inputs.Catalog["authors"] as JsonObject, inputs.CuratedAuthors).ToHashSet(StringComparer.Ordinal),
+        };
         var deps = new Dictionary<JsonObject, (List<string> Required, List<string> Optional)>();
         var reposOf = new Dictionary<string, List<JsonObject>>(StringComparer.Ordinal);
         // Parts of another entry (an override's "partOf"): checked like any release, but their folders join that entry.
@@ -1382,6 +1406,9 @@ static class Generator
     {
         readonly Dictionary<string, (string Owner, string Name, long? Account)> byId = new(StringComparer.Ordinal);
 
+        /// <summary>Gone author IDs with no account recorded (ids.json): each only for the login it was made from.</summary>
+        public IReadOnlySet<string> Retired { get; init; } = new HashSet<string>(StringComparer.Ordinal);
+
         // The account each author was made from, as the catalog last published it, and the other way round.
         readonly Dictionary<string, long> accountOf = (before ?? []).Select(a => (a.Key, Id: a.Value?["githubId"] is JsonValue v && v.TryGetValue<long>(out var id) && id > 0 ? id : (long?)null))
             .Where(a => a.Id is not null).ToDictionary(a => a.Key, a => a.Id!.Value, StringComparer.Ordinal);
@@ -1394,10 +1421,10 @@ static class Generator
         /// The accounts authors follow: the catalog's last published, with a hand-written record's own githubId, which
         /// wins and holds even while the author has no entry listed.
         /// </summary>
-        public static JsonObject Bound(JsonObject? published, JsonObject? curated)
+        public static JsonObject Bound(JsonObject? kept, JsonObject? published, JsonObject? curated)
         {
             var bound = new JsonObject();
-            foreach (var (id, record) in (published ?? []).Concat(curated ?? []))
+            foreach (var (id, record) in (kept ?? []).Concat(published ?? []).Concat(curated ?? []))
             {
                 if (record?["githubId"] is JsonValue v && v.TryGetValue<long>(out var account) && account > 0)
                 {
@@ -1454,6 +1481,7 @@ static class Generator
         bool Taken(string id, string owner, long? account) =>
             (byId.TryGetValue(id, out var other) && (!other.Owner.Equals(owner, StringComparison.OrdinalIgnoreCase) || (other.Account is { } o && account is { } c && o != c)))
             || (reserved?.Contains(id) ?? false)
+            || (Retired.Contains(id) && id != Text.Slug(owner))
             || (accountOf.TryGetValue(id, out var bound) && bound != account);
 
         void Add(string id, string owner, long? account, string? tocAuthor)
@@ -2228,6 +2256,86 @@ static class Versions
 /// MaxPerSource files, none older than MaxDays. An add-on no longer listed goes. A checksum listed under two add-ons is
 /// marked shared, so a reader treats it as no exact match.
 /// </summary>
+/// <summary>
+/// ids.json, written by the generator and only ever added to: every add-on and author ID the catalog has published, with
+/// what it belonged to, kept after the entry or author is gone, so an ID is never reused. An add-on: its GitHub repos,
+/// CurseForge projects and main folder; the same add-on coming back from one of its repos or projects gets its ID again. An author:
+/// the GitHub account it was made from, when it was.
+/// </summary>
+static class Ids
+{
+    public const int SchemaVersion = 1;
+
+    public static IEnumerable<string> AddonIds(JsonObject? ids) => (ids?["addons"] as JsonObject ?? []).Select(a => a.Key);
+
+    /// <summary>
+    /// The ID a listing's add-on had before: the first whose GitHub repos or CurseForge projects it shares. A folder alone
+    /// is never enough: anyone can name a folder, and players' libraries follow the ID.
+    /// </summary>
+    public static string? Before(JsonObject? ids, Listing l) => (ids?["addons"] as JsonObject ?? []).OrderBy(a => a.Key, StringComparer.Ordinal)
+        .FirstOrDefault(a => Strings(a.Value?["repos"]).Contains(l.Repo, StringComparer.OrdinalIgnoreCase)
+            || (l.CurseForge is { } cf && (a.Value?["curseforge"] as JsonArray ?? []).Any(n => n is JsonValue v && v.TryGetValue<int>(out var p) && p == cf))).Key;
+
+    /// <summary>
+    /// Author IDs used before with no GitHub account recorded, gone from the catalog and with no hand-written record:
+    /// only the login each was made from may take it back.
+    /// </summary>
+    public static IEnumerable<string> UnboundAuthors(JsonObject? ids, JsonObject? published, JsonObject? curated) =>
+        (ids?["authors"] as JsonObject ?? []).Where(a => a.Value?["githubId"] is null && !(published?.ContainsKey(a.Key) ?? false)
+            && !(curated?.ContainsKey(a.Key) ?? false)).Select(a => a.Key);
+
+    static List<string> Strings(JsonNode? node) => (node as JsonArray ?? []).Select(n => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : null).OfType<string>().ToList();
+
+    /// <summary>The list with this run's IDs added (never one removed or changed), or null when nothing is new.</summary>
+    public static string? Write(Result result, JsonObject? before)
+    {
+        var addons = (before?["addons"] as JsonObject)?.DeepClone().AsObject() ?? new JsonObject();
+        foreach (var entry in result.Addons)
+        {
+            var id = Generator.Str(entry["id"])!;
+            var record = addons[id] as JsonObject ?? (JsonObject)(addons[id] = new JsonObject());
+            var (repos, cf, folders) = Generator.Keys(entry);
+            Add(record, "repos", repos.Select(r => (JsonNode)JsonValue.Create(r)!), (a, b) => string.Equals(a.GetValue<string>(), b.GetValue<string>(), StringComparison.OrdinalIgnoreCase));
+            Add(record, "curseforge", cf.Select(p => (JsonNode)JsonValue.Create(p)!), (a, b) => a.GetValue<int>() == b.GetValue<int>());
+            Add(record, "folders", folders.Take(1).Select(f => (JsonNode)JsonValue.Create(f)!), (a, b) => string.Equals(a.GetValue<string>(), b.GetValue<string>(), StringComparison.OrdinalIgnoreCase));
+        }
+        var authors = (before?["authors"] as JsonObject)?.DeepClone().AsObject() ?? new JsonObject();
+        foreach (var (id, author) in result.Authors)
+        {
+            var record = authors[id] as JsonObject ?? (JsonObject)(authors[id] = new JsonObject());
+            if (record["githubId"] is null && author?["githubId"] is JsonValue g && g.TryGetValue<long>(out var account))
+            {
+                record["githubId"] = account;
+            }
+        }
+        static JsonObject Sorted(JsonObject o) => new(o.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())));
+        var (sortedAddons, sortedAuthors) = (Sorted(addons), Sorted(authors));
+        if (before?["schemaVersion"] is JsonValue sv && sv.TryGetValue<int>(out var version) && version == SchemaVersion
+            && JsonNode.DeepEquals(before["addons"], sortedAddons) && JsonNode.DeepEquals(before["authors"], sortedAuthors))
+        {
+            return null;
+        }
+        var root = new JsonObject { ["$schema"] = "./schema/ids.schema.json", ["schemaVersion"] = SchemaVersion, ["addons"] = sortedAddons, ["authors"] = sortedAuthors };
+        return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true, IndentSize = 2, NewLine = "\n", Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }) + "\n";
+    }
+
+    static void Add(JsonObject record, string key, IEnumerable<JsonNode> values, Func<JsonNode, JsonNode, bool> same)
+    {
+        var list = record[key] as JsonArray ?? (JsonArray)(record[key] = new JsonArray());
+        foreach (var value in values)
+        {
+            if (!list.Any(v => v is not null && same(v, value)))
+            {
+                list.Add(value);
+            }
+        }
+        if (list.Count == 0)
+        {
+            record.Remove(key);
+        }
+    }
+}
+
 static class Checksums
 {
     public const int SchemaVersion = 1, MaxPerSource = 10, MaxDays = 365;
@@ -3230,7 +3338,33 @@ static class SelfTest
         var noAccount = Generator.Build(Owned("c/Thing", null, "{}"), ownedDay);
         var pinned = Generator.Build(Owned("a/Thing", 8, "{}") is var pi ? pi with { CuratedAuthors = Obj("""{"a":{"name":"A","profiles":["https://github.com/a"],"githubId":7}}""") } : pi, ownedDay);
         Check("authors: a hand-written record's githubId holds even with none of its entries listed",
-            pinned.Addons.Count == 0 && pinned.Held == 1 && Generator.Authors.Bound(Obj("""{"a":{"githubId":7},"b":{"name":"B"}}"""), Obj("""{"a":{"githubId":9}}""")).ToJsonString() == """{"a":{"githubId":9}}""");
+            pinned.Addons.Count == 0 && pinned.Held == 1 && Generator.Authors.Bound(null, Obj("""{"a":{"githubId":7},"b":{"name":"B"}}"""), Obj("""{"a":{"githubId":9}}""")).ToJsonString() == """{"a":{"githubId":9}}""");
+        // ids.json: every ID used before, kept after its entry or author is gone, so none is handed out again.
+        Inputs WithIds(Inputs i, string ids) => i with { Ids = Obj(ids) };
+        var returning = Generator.Build(WithIds(Owned("a/Thing", 7, "{}"), """{"addons":{"oldthing":{"repos":["A/Thing"]}},"authors":{}}"""), ownedDay);
+        var stranger = Generator.Build(WithIds(Owned("a/Thing", 7, "{}"), """{"addons":{"thing":{"repos":["z/Other"],"folders":["Thing"]}},"authors":{}}"""), ownedDay);
+        var retiredBound = Generator.Build(WithIds(Owned("a/Thing", 8, "{}"), """{"addons":{},"authors":{"a":{"githubId":7}}}"""), ownedDay);
+        var retiredName = Generator.Build(WithIds(Owned("ab/Thing", 8, "{}"), """{"addons":{},"authors":{"ab":{},"ab-2":{}}}"""), ownedDay);
+        var retiredOther = Generator.Build(WithIds(Owned("ab-2/Thing", 8, "{}"), """{"addons":{},"authors":{"ab":{},"ab-2":{}}}"""), ownedDay);
+        var retiredOwn = Generator.Build(WithIds(Owned("a/Thing", 7, "{}"), """{"addons":{},"authors":{"a":{"githubId":7}}}"""), ownedDay);
+        Check("ids: an add-on that comes back gets the ID it had",
+            returning.Addons is [var ret] && Str(ret["id"]) == "oldthing");
+        Check("ids: another add-on never gets an ID used before, even with the same folder",
+            stranger.Addons is [var st] && Str(st["id"]) != "thing");
+        Check("ids: a gone author's ID made from one account is never given to another; its own account gets it back",
+            retiredBound.Addons.Count == 0 && retiredBound.Held == 1 && retiredOwn.Addons is [var ro] && Str(ro["author"]) == "a");
+        Check("ids: a gone author's ID with no account goes back only to the login it was made from",
+            retiredName.Addons is [var rn2] && Str(rn2["author"]) == "ab" && retiredOther.Addons is [var ro2] && Str(ro2["author"]) == "ab-2"
+            && new Generator.Authors { Retired = new HashSet<string>(StringComparer.Ordinal) { "x", "x-2" } }.IdFor("X", 3, null) == "x"
+            && new Generator.Authors(null, Obj("""{"x":{"githubId":9}}""")) { Retired = new HashSet<string>(StringComparer.Ordinal) { "x-2" } }.IdFor("X", 3, null) == "x-3"
+            && Ids.UnboundAuthors(Obj("""{"authors":{"a":{},"b":{"githubId":1},"c":{},"d":{}}}"""), Obj("""{"c":{}}"""), Obj("""{"d":{}}""")).SequenceEqual(["a"]));
+        var idsBefore = Obj("""{"schemaVersion":1,"addons":{"gone":{"repos":["g/Gone"]}},"authors":{"old":{}}}""");
+        var idsText = Ids.Write(returning, idsBefore);
+        var idsAfter = idsText is null ? null : Obj(idsText);
+        Check("ids: the list only grows, and is written only when something is new",
+            idsAfter?["addons"]?["gone"] is not null && idsAfter["addons"]!["oldthing"]!["repos"]![0]!.GetValue<string>() == "a/Thing"
+            && idsAfter["authors"]!["old"] is not null && idsAfter["authors"]!["a"]!["githubId"]!.GetValue<long>() == 7
+            && Ids.Write(returning, idsAfter) is null && Ids.Write(Generator.Build(Owned("a/Thing", 7, "{}"), ownedDay), null) is { } fresh && Obj(fresh)["addons"]!["thing"] is not null);
         var renamedBefore = Generator.Build(Owned("new/Thing", 5, """{"old":{"name":"Old","profiles":["https://github.com/old"]}}""",
             """[{"id":"thing","name":"Thing","author":"old","summary":"x","folders":["Thing"],"sources":[{"type":"github","repo":"new/Thing"}]}]"""), ownedDay);
         Check("authors: an entry whose login changed before its account was recorded keeps its author, now with the account",
