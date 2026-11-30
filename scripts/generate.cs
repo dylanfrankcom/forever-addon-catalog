@@ -1074,7 +1074,7 @@ static class Generator
         // 4. The entries. A name-only author's ID (a bot's file with the .toc's Author, no record) is never a GitHub account's:
         // an account whose ID it would be gets a numbered one, so a name alone never joins them.
         var authors = new Authors(inputs.Overrides.Values.Where(o => NameOnly(o, inputs.CuratedAuthors) is not null)
-            .Select(o => Str(o["author"])!).ToHashSet(StringComparer.Ordinal), inputs.Catalog["authors"] as JsonObject);
+            .Select(o => Str(o["author"])!).ToHashSet(StringComparer.Ordinal), Authors.Bound(inputs.Catalog["authors"] as JsonObject, inputs.CuratedAuthors));
         var deps = new Dictionary<JsonObject, (List<string> Required, List<string> Optional)>();
         var reposOf = new Dictionary<string, List<JsonObject>>(StringComparer.Ordinal);
         // Parts of another entry (an override's "partOf"): checked like any release, but their folders join that entry.
@@ -1389,6 +1389,23 @@ static class Generator
 
         /// <summary>Whether a GitHub account has this ID this run.</summary>
         public bool Owns(string id) => byId.ContainsKey(id);
+
+        /// <summary>
+        /// The accounts authors follow: the catalog's last published, with a hand-written record's own githubId, which
+        /// wins and holds even while the author has no entry listed.
+        /// </summary>
+        public static JsonObject Bound(JsonObject? published, JsonObject? curated)
+        {
+            var bound = new JsonObject();
+            foreach (var (id, record) in (published ?? []).Concat(curated ?? []))
+            {
+                if (record?["githubId"] is JsonValue v && v.TryGetValue<long>(out var account) && account > 0)
+                {
+                    bound[id] = new JsonObject { ["githubId"] = account };
+                }
+            }
+            return bound;
+        }
 
         /// <summary>The account an author follows: this run's, else the one the catalog last published.</summary>
         public long? AccountOf(string id) => byId.TryGetValue(id, out var a) && a.Account is { } now ? now : accountOf.TryGetValue(id, out var was) ? was : null;
@@ -3211,6 +3228,9 @@ static class SelfTest
         var untold = Generator.Build(Owned("a/Thing", null, """{"a":{"name":"A","profiles":["https://github.com/a"],"githubId":7}}"""), ownedDay);
         var another = Generator.Build(Owned("c/Thing", 8, """{"a":{"name":"A","profiles":["https://github.com/a"],"githubId":7}}"""), ownedDay);
         var noAccount = Generator.Build(Owned("c/Thing", null, "{}"), ownedDay);
+        var pinned = Generator.Build(Owned("a/Thing", 8, "{}") is var pi ? pi with { CuratedAuthors = Obj("""{"a":{"name":"A","profiles":["https://github.com/a"],"githubId":7}}""") } : pi, ownedDay);
+        Check("authors: a hand-written record's githubId holds even with none of its entries listed",
+            pinned.Addons.Count == 0 && pinned.Held == 1 && Generator.Authors.Bound(Obj("""{"a":{"githubId":7},"b":{"name":"B"}}"""), Obj("""{"a":{"githubId":9}}""")).ToJsonString() == """{"a":{"githubId":9}}""");
         var renamedBefore = Generator.Build(Owned("new/Thing", 5, """{"old":{"name":"Old","profiles":["https://github.com/old"]}}""",
             """[{"id":"thing","name":"Thing","author":"old","summary":"x","folders":["Thing"],"sources":[{"type":"github","repo":"new/Thing"}]}]"""), ownedDay);
         Check("authors: an entry whose login changed before its account was recorded keeps its author, now with the account",
