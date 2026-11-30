@@ -79,6 +79,17 @@ try
     }
     // What players have that the catalog doesn't list (reports.cs held): without a readable list, no new GitHub entry.
     inputs = inputs with { Held = Generator.ReadHeld(heldArg) };
+    // The versions last published, for a contested entry to stay at (unreadable: nothing to hold, as Versions.Write treats it).
+    if (File.Exists(versionsArg))
+    {
+        try
+        {
+            inputs = inputs with { Versions = JsonNode.Parse(File.ReadAllText(versionsArg)) as JsonObject };
+        }
+        catch (JsonException)
+        {
+        }
+    }
 }
 catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or NullReferenceException or FormatException or KeyNotFoundException)
 {
@@ -361,7 +372,7 @@ static class Settings
 
 sealed record Inputs(JsonObject Catalog, Dictionary<string, JsonObject> Candidates, List<JsonObject> Checks,
     Dictionary<string, JsonObject> Overrides, JsonObject CuratedAuthors, List<string> OptOut, JsonObject? Confirmed = null, JsonObject? InferredTags = null,
-    Generator.Hold? Held = null)
+    Generator.Hold? Held = null, JsonObject? Versions = null)
 {
     /// <summary>
     /// overrides/ laid over listed/ (Listed.Combine), by ID: from here on the generator sees one override per entry, as
@@ -680,6 +691,8 @@ sealed class Result
     public JsonObject Authors { get; } = new();
     /// <summary>Each GitHub-released entry's last good release per edition, from the release check, by entry ID.</summary>
     public Dictionary<string, (string Repo, JsonObject Good)> Good { get; } = new(StringComparer.Ordinal);
+    /// <summary>A contested entry's releases as last published (versions.json), by entry ID, published in place of <see cref="Good"/>'s.</summary>
+    public Dictionary<string, JsonObject> HeldVersions { get; } = new(StringComparer.Ordinal);
     public SortedDictionary<string, List<string>> Dropped { get; } = new(StringComparer.Ordinal);
     public List<string> Notices { get; } = [];
     /// <summary>
@@ -1257,9 +1270,55 @@ static class Generator
                 trust["careful"] = true;
             }
             result.Notices.Add($"{Str(entry["id"])}: contested in its override (players' copies come from another page), shown as careful.");
+            result.Notices.AddRange(HoldContested(entry, result, inputs.Versions));
         }
         result.Addons.Sort((a, b) => string.CompareOrdinal(a["id"]!.GetValue<string>(), b["id"]!.GetValue<string>()));
         return result;
+    }
+
+    /// <summary>
+    /// A contested entry stays at the release it was last published at, per edition (versions.json), while the mark stays:
+    /// its repo's newer release waits until the maintainer removes the mark. Its editions are listed as that release's. One
+    /// never published has nothing to hold and follows its repo's release, with a notice.
+    /// </summary>
+    public static List<string> HoldContested(JsonObject entry, Result result, JsonObject? versions)
+    {
+        var id = Str(entry["id"])!;
+        if (!result.Good.TryGetValue(id, out var current))
+        {
+            return [];
+        }
+        if (versions?["addons"]?[id] is not JsonObject last || !last.Any(p => p.Value is JsonObject))
+        {
+            return [$"{id}: contested, but it has no published version to hold, so it follows its repo's release."];
+        }
+        var held = new JsonObject();
+        var editions = new JsonObject();
+        foreach (var (edition, node) in last)
+        {
+            if (node is not JsonObject row)
+            {
+                continue;
+            }
+            held[edition] = row.DeepClone();
+            var listed = new JsonObject { ["interface"] = Str(row["interface"]), ["upToDate"] = row["upToDate"]?.GetValue<bool>() ?? false };
+            if (row["folders"] is JsonArray folders)
+            {
+                listed["folders"] = folders.DeepClone();
+            }
+            if (Released(Str(row["published"])) is { } released)
+            {
+                listed["released"] = released;
+            }
+            editions[edition] = listed;
+        }
+        result.HeldVersions[id] = held;
+        entry["editions"] = editions;
+        var waiting = current.Good.Where(g => Str(g.Value?["release"]) is { } r && Str(last[g.Key]?["release"]) != r)
+            .Select(g => $"{Str(g.Value!["release"])} ({g.Key})").ToList();
+        return [waiting.Count == 0
+            ? $"{id}: contested, held at its last published version."
+            : $"{id}: contested, held at its last published version; the repo's {string.Join(", ", waiting)} waits until the mark is removed."];
     }
 
     /// <summary>Authors made from GitHub accounts: an ID per account, named as the first add-on's .toc names them (one name only).</summary>
@@ -1957,6 +2016,12 @@ static class Versions
             }
             if (source is null || !string.Equals(Generator.Str(source["repo"]), repo, StringComparison.OrdinalIgnoreCase))
             {
+                continue;
+            }
+            // A contested entry's releases as last published, unchanged (Generator.HoldContested).
+            if (result.HeldVersions.TryGetValue(id, out var held))
+            {
+                addons[id] = held.DeepClone();
                 continue;
             }
             var editions = new JsonObject();
@@ -3016,6 +3081,25 @@ static class SelfTest
             contestedResult.Addons is [var contestedEntry] && contestedEntry["trust"]?["careful"]?.GetValue<bool>() == true && contestedEntry["contested"] is null
             && contestedResult.Notices.Any(n => n.Contains("contested in its override", StringComparison.Ordinal))
             && Generator.Build(contestedInputs, new DateOnly(2026, 11, 26)).Addons is [var plainEntry] && plainEntry["trust"]?["careful"]?.GetValue<bool>() == false);
+        // Held at its last version: versions.json last published v0 for "other"; the check now finds v1.
+        var lastVersions = Obj("""{"schemaVersion":1,"addons":{"other":{"forever":{"release":"v0","file":"old.zip","url":"https://github.com/n/Other/releases/download/v0/old.zip","sha256":"""
+            + "\"" + new string('b', 64) + "\"" + ""","interface":"11508","upToDate":false,"folders":["Other"],"published":"2026-10-01"}}}}""");
+        var contestedMark = new Dictionary<string, JsonObject>(StringComparer.Ordinal) { ["other"] = Obj("""{"repo":"n/Other","contested":true}""") };
+        var heldContested = Generator.Build(contestedInputs with { Overrides = contestedMark, Versions = lastVersions }, new DateOnly(2026, 11, 26));
+        var heldVersions = Versions.Addons(heldContested, contestedInputs.Catalog);
+        Check("contested: held at its last published version per edition, its editions listed as that release's, and the repo's newer release named as waiting",
+            heldVersions["other"]?["forever"] is JsonObject heldRow && JsonNode.DeepEquals(heldRow, lastVersions["addons"]!["other"]!["forever"])
+            && heldContested.Addons is [var heldEntry] && Str(heldEntry["editions"]?["forever"]?["interface"]) == "11508"
+            && heldEntry["editions"]?["forever"]?["upToDate"]?.GetValue<bool>() == false && Str(heldEntry["editions"]?["forever"]?["released"]) == "2026-10-01"
+            && heldEntry["trust"]?["careful"]?.GetValue<bool>() == true
+            && heldContested.Notices.Any(n => n.Contains("held at its last published version; the repo's v1 (forever) waits", StringComparison.Ordinal)));
+        var unmarked = Generator.Build(contestedInputs with { Versions = lastVersions }, new DateOnly(2026, 11, 26));
+        var neverPublished = Generator.Build(contestedInputs with { Overrides = contestedMark, Versions = Obj("""{"schemaVersion":1,"addons":{}}""") }, new DateOnly(2026, 11, 26));
+        Check("contested: with the mark removed it follows the repo's release again; never published, it has nothing to hold and says so",
+            Str(Versions.Addons(unmarked, contestedInputs.Catalog)["other"]?["forever"]?["release"]) == "v1" && unmarked.HeldVersions.Count == 0
+            && Str(unmarked.Addons[0]["editions"]?["forever"]?["interface"]) == "16001"
+            && Str(Versions.Addons(neverPublished, contestedInputs.Catalog)["other"]?["forever"]?["release"]) == "v1"
+            && neverPublished.Notices.Any(n => n.Contains("no published version to hold", StringComparison.Ordinal)));
         var heldOut = Generator.Build(Alone("n/NewOne", "NewOne", "[]", heldSet), new DateOnly(2026, 11, 26));
         var heldUnread = Generator.Build(Alone("n/NewOne", "NewOne", "[]", new Generator.Hold(false, new HashSet<string>())), new DateOnly(2026, 11, 26));
         var heldOther = Generator.Build(Alone("n/Other", "Other", "[]", heldSet), new DateOnly(2026, 11, 26));
