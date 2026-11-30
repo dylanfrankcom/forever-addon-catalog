@@ -2474,7 +2474,7 @@ static class Wanted
     /// <summary>
     /// The page an unlisted add-on's row may give, from its suggestions on one site: the one the most players named, with
     /// its progress toward the new-add-on bar. It's agreed (given) only past that bar, named by the rules' checksum share
-    /// of everyone who suggested the add-on there, and with no other page named from more than one network. Otherwise the
+    /// of everyone who suggested the add-on there, and with no other page named by more than one player. Otherwise the
     /// row has no page, so helpers are never sent to a page one sender chose, and a disagreement shows none.
     /// </summary>
     public static (string Page, bool Agreed, int Progress) Page(List<JsonObject> rows, Rules rules)
@@ -3917,7 +3917,7 @@ static class Tests
         Expect("wanted: one sender's page isn't shown; the row has no page until players agree", AddonRows(Want("w1", "555", 1)) is [var loneRow]
             && loneRow["project"] is null && (string)loneRow["folder"]! == "SomeAddon" && loneRow["progress"]!.GetValue<int>() < 100);
         Expect("wanted: a page past the bar with no other named is shown", AddonRows(Want("w1", "555", 5)) is [var agreedRow] && (string)agreedRow["project"]! == "555");
-        Expect("wanted: a competing page from more than one network hides the page; one from a single network doesn't",
+        Expect("wanted: a competing page from more than one network hides the page; one from a single player doesn't",
             AddonRows(Want("w1", "555", 20), Want("w2", "666", 2)) is [var splitRow] && splitRow["project"] is null
             && AddonRows(Want("w1", "555", 20), Want("w2", "666", 1)) is [var outvotedRow] && (string)outvotedRow["project"]! == "555");
         Expect("wanted: a page short of the share of the add-on's senders isn't shown", AddonRows(Want("w1", "555", 5), Want("w2", "666", 1), Want("w3", "777", 1), Want("w4", "888", 1)) is [var thinRow]
