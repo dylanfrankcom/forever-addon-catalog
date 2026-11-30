@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Generates catalog.json from the add-ons whose releases passed the release check (checks.json), the repos discovery
-// found (candidates.json) and the hand corrections in overrides/. Nobody writes an entry by hand any more. It also writes
+// found (candidates.json), what the reports workflow wrote from players' reports (listed/) and the hand corrections in
+// overrides/, laid over it. Nobody writes an entry by hand any more. It also writes
 // versions.json: each listed add-on's latest checked release for each edition, so the app finds updates without asking
 // GitHub. A file whose content didn't change isn't rewritten, so its ETag stays valid.
 //
@@ -34,7 +35,7 @@ if (args is ["--self-test"])
     return await SelfTest.Run();
 }
 
-string catalogArg = "catalog.json", candidatesArg = "candidates.json", checksArg = "checks.json", overridesArg = "overrides",
+string catalogArg = "catalog.json", candidatesArg = "candidates.json", checksArg = "checks.json", overridesArg = "overrides", listedArg = "listed",
     optoutArg = "optout.json", iconsArg = "icons", versionsArg = "versions.json", confirmedArg = "confirmed.json", tagsArg = "tags.json", checksumsArg = "checksums.json";
 string? summaryArg = null;
 var icons = true;
@@ -47,6 +48,7 @@ for (var i = 0; i < args.Length; i++)
         case "--candidates" when value is not null: candidatesArg = value; i++; break;
         case "--checks" when value is not null: checksArg = value; i++; break;
         case "--overrides" when value is not null: overridesArg = value; i++; break;
+        case "--listed" when value is not null: listedArg = value; i++; break;
         case "--optout" when value is not null: optoutArg = value; i++; break;
         case "--icons" when value is not null: iconsArg = value; i++; break;
         case "--summary" when value is not null: summaryArg = value; i++; break;
@@ -56,7 +58,7 @@ for (var i = 0; i < args.Length; i++)
         case "--checksums" when value is not null: checksumsArg = value; i++; break;
         case "--no-icons": icons = false; break;
         default:
-            Console.Error.WriteLine("Usage: dotnet run scripts/generate.cs [--catalog <file>] [--candidates <file>] [--checks <file>] [--overrides <dir>] [--optout <file>] [--icons <dir>] [--no-icons] [--versions <file>] [--confirmed <file>] [--tags <file>] [--checksums <file>] [--summary <file>] | --self-test");
+            Console.Error.WriteLine("Usage: dotnet run scripts/generate.cs [--catalog <file>] [--candidates <file>] [--checks <file>] [--overrides <dir>] [--listed <dir>] [--optout <file>] [--icons <dir>] [--no-icons] [--versions <file>] [--confirmed <file>] [--tags <file>] [--checksums <file>] [--summary <file>] | --self-test");
             return 2;
     }
 }
@@ -64,7 +66,7 @@ for (var i = 0; i < args.Length; i++)
 Inputs inputs;
 try
 {
-    inputs = Inputs.Read(catalogArg, candidatesArg, checksArg, overridesArg, optoutArg);
+    inputs = Inputs.Read(catalogArg, candidatesArg, checksArg, overridesArg, optoutArg, listedArg);
     if (File.Exists(confirmedArg))
     {
         inputs = inputs with { Confirmed = JsonNode.Parse(File.ReadAllText(confirmedArg))!.AsObject() };
@@ -351,7 +353,11 @@ static class Settings
 sealed record Inputs(JsonObject Catalog, Dictionary<string, JsonObject> Candidates, List<JsonObject> Checks,
     Dictionary<string, JsonObject> Overrides, JsonObject CuratedAuthors, List<string> OptOut, JsonObject? Confirmed = null, JsonObject? InferredTags = null)
 {
-    public static Inputs Read(string catalog, string candidates, string checks, string overrides, string optout)
+    /// <summary>
+    /// overrides/ laid over listed/ (Listed.Combine), by ID: from here on the generator sees one override per entry, as
+    /// before the bot's files moved apart from the maintainer's.
+    /// </summary>
+    public static Inputs Read(string catalog, string candidates, string checks, string overrides, string optout, string? listed = null)
     {
         var cat = JsonNode.Parse(File.ReadAllText(catalog))!.AsObject();
         var rows = JsonNode.Parse(File.ReadAllText(candidates))!["candidates"]!.AsArray()
@@ -373,6 +379,14 @@ sealed record Inputs(JsonObject Catalog, Dictionary<string, JsonObject> Candidat
                 {
                     overrideFiles[name] = node;
                 }
+            }
+        }
+        if (listed is not null && Directory.Exists(listed))
+        {
+            foreach (var file in Directory.GetFiles(listed, "*.json").Order(StringComparer.Ordinal))
+            {
+                var name = Path.GetFileNameWithoutExtension(file);
+                overrideFiles[name] = Listed.Combine(JsonNode.Parse(File.ReadAllText(file))!.AsObject(), overrideFiles.GetValueOrDefault(name));
             }
         }
         var opt = File.Exists(optout)
@@ -690,7 +704,7 @@ static class Generator
 {
     static readonly string[] OverrideOnly = ["repo", "repoId", "tagPrefix", "partOf", "$schema", "$comment"];
     static readonly string[] FieldOrder = ["id", "name", "otherNames", "summary", "summaries", "languages", "author", "tags", "icon", "added", "sources", "links", "folders", "tocPath",
-        "editions", "requires", "requiresFolders", "optional", "conflicts", "notes", "ownApp", "linkOnly", "withdrawn", "githubWithdrawn", "overrides", "from"];
+        "editions", "requires", "requiresFolders", "optional", "conflicts", "notes", "ownApp", "linkOnly", "standing", "places", "withdrawn", "githubWithdrawn", "overrides", "from"];
 
     public static List<string> Strings(JsonNode? node) => node?.AsArray().Select(s => s!.GetValue<string>()).ToList() ?? [];
 
@@ -1103,6 +1117,7 @@ static class Generator
         }
         result.Notices.AddRange(Support.Changes(inputs.Catalog["authors"] as JsonObject, result.Authors));
         result.Notices.AddRange(SiteLinks.Settle(result.Addons, inputs.Overrides, inputs.Catalog));
+        result.Notices.AddRange(Listed.Places(result.Addons));
         result.Notices.AddRange(Confirmed.NamedByPlayers(result.Addons, inputs.Confirmed));
         result.Notices.AddRange(Confirmed.Apply(result.Addons, inputs.Confirmed));
         result.Notices.AddRange(InferredTags.Apply(result.Addons, inputs.InferredTags));
@@ -2407,6 +2422,68 @@ static class Icons
     }
 }
 
+/// <summary>
+/// The bot's file (listed/<id>.json) under the maintainer's (overrides/<id>.json). A field the override sets is the
+/// override's, and the bot's value is ignored. Editions, languages, optional add-ons and sources merge: the override's
+/// first, then the bot's additions, the override's winning for the same edition or site. scripts/reports.cs has the
+/// same rule (its Listed class), and splits what it writes back out with it.
+/// </summary>
+static class Listed
+{
+    public static JsonObject Combine(JsonObject? listed, JsonObject? over)
+    {
+        var combined = listed?.DeepClone().AsObject() ?? new JsonObject();
+        foreach (var (key, value) in over ?? [])
+        {
+            combined[key] = (key, value, combined[key]) switch
+            {
+                ("editions", JsonObject mine, JsonObject bots) => new JsonObject(mine.Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))
+                    .Concat(bots.Where(p => !mine.ContainsKey(p.Key)).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())))),
+                ("languages" or "optional", JsonArray mine, JsonArray bots) => new JsonArray(mine.Concat(bots.Where(b => !mine.Any(m => JsonNode.DeepEquals(m, b))))
+                    .Select(n => n?.DeepClone()).ToArray()),
+                ("sources", JsonArray mine, JsonArray bots) => new JsonArray(mine.Concat(bots.Where(b => !mine.Any(m => Generator.Str(m?["type"]) == Generator.Str(b?["type"]))))
+                    .Select(n => n?.DeepClone()).ToArray()),
+                _ => value?.DeepClone(),
+            };
+        }
+        return combined;
+    }
+
+    static readonly string[] StateOrder = ["current", "behind", "quiet", "reported"];
+
+    /// <summary>
+    /// An entry's places, in the order the app lists them (current first, reported last), each only while the entry has
+    /// a link to that page: a place never brings a page the entry's links don't have.
+    /// </summary>
+    public static List<string> Places(IEnumerable<JsonObject> addons)
+    {
+        var notices = new List<string>();
+        foreach (var entry in addons.Where(a => a["places"] is JsonArray))
+        {
+            var links = entry["links"] as JsonObject;
+            bool HasPage(string? site) => site == "github"
+                ? links?["repository"] is not null || (entry["sources"]?.AsArray() ?? []).Any(s => Generator.Str(s?["type"]) == "github")
+                : site is not null && links?[site] is not null;
+            var all = entry["places"]!.AsArray().OfType<JsonObject>().ToList();
+            var kept = all.Where(p => HasPage(Generator.Str(p["site"]))).GroupBy(p => Generator.Str(p["site"])).Select(g => g.First())
+                .OrderBy(p => Array.IndexOf(StateOrder, Generator.Str(p["state"]))).ToList();
+            foreach (var p in all.Except(kept))
+            {
+                notices.Add($"{entry["id"]}: its {p["site"]} place has no page in its links, so it's left out");
+            }
+            if (kept.Count > 0)
+            {
+                entry["places"] = new JsonArray(kept.Select(p => (JsonNode)p.DeepClone()).ToArray());
+            }
+            else
+            {
+                entry.Remove("places");
+            }
+        }
+        return notices;
+    }
+}
+
 static class SelfTest
 {
     static int failures;
@@ -2763,6 +2840,31 @@ static class SelfTest
         var result = Generator.Build(inputs, new DateOnly(2026, 11, 26));
         var byId = result.Addons.ToDictionary(a => a["id"]!.GetValue<string>());
         var qt = byId["questie"]["trust"]!;
+        var combinedCf = Listed.Combine(Obj("""{"summary":"The bot's summary.","languages":["enUS","deDE"],"editions":{"forever":{"interface":"1"},"retail":{"interface":"120105"}},"sources":[{"type":"curseforge","projectId":99},{"type":"wago","id":"Wg12abcd"}]}"""),
+            Obj("""{"summary":"Mine.","languages":["enUS"],"editions":{"forever":{"interface":"16001"}},"sources":[{"type":"curseforge","projectId":5}]}"""));
+        Check("listed: a field the override sets pins it; editions, languages and sources add the bot's, the override's winning",
+            Str(combinedCf["summary"]) == "Mine." && List(combinedCf["languages"]).SequenceEqual(["enUS", "deDE"])
+            && combinedCf["editions"]!.ToJsonString() == """{"forever":{"interface":"16001"},"retail":{"interface":"120105"}}"""
+            && combinedCf["sources"]!.ToJsonString() == """[{"type":"curseforge","projectId":5},{"type":"wago","id":"Wg12abcd"}]""");
+        Check("listed: with no override it's the bot's file as it is, and with no bot's file the override",
+            Listed.Combine(Obj("""{"name":"A"}"""), null).ToJsonString() == """{"name":"A"}""" && Listed.Combine(null, Obj("""{"name":"B"}""")).ToJsonString() == """{"name":"B"}""");
+        var withListed = inputs with
+        {
+            Overrides = new Dictionary<string, JsonObject>(inputs.Overrides, StringComparer.Ordinal)
+            {
+                ["fromplayers"] = Listed.Combine(Obj("""{"name":"From Players","summary":"Listed from players.","author":"x","sources":[{"type":"wago","id":"Xk72mPqa"},{"type":"curseforge","projectId":9}],"folders":["FromPlayers"],"editions":{"forever":{"interface":"16001"}},"standing":"provisional","places":[{"site":"curseforge","state":"quiet","evidence":"named"},{"site":"wago","state":"current","evidence":"declared"},{"site":"github","state":"current","evidence":"named"}]}"""), null),
+                ["cfonly"] = Listed.Combine(Obj("""{"summary":"The bot's summary.","languages":["deDE"]}"""), inputs.Overrides["cfonly"]),
+            },
+        };
+        var listedResult = Generator.Build(withListed, new DateOnly(2026, 11, 26));
+        var fromPlayers = listedResult.Addons.Single(a => Str(a["id"]) == "fromplayers");
+        var cfWithListed = listedResult.Addons.Single(a => Str(a["id"]) == "cfonly");
+        Check("listed: an entry from players' reports publishes its standing, and its places current first, only for pages it links",
+            Str(fromPlayers["standing"]) == "provisional"
+            && fromPlayers["places"]!.ToJsonString() == """[{"site":"wago","state":"current","evidence":"declared"},{"site":"curseforge","state":"quiet","evidence":"named"}]"""
+            && listedResult.Notices.Any(n => n.Contains("fromplayers: its github place", StringComparison.Ordinal)));
+        Check("listed: the maintainer's summary wins over the bot's, and the bot's language is added",
+            Str(cfWithListed["summary"]) == "Only on CurseForge." && List(cfWithListed["languages"]).Contains("deDE") && cfWithListed["standing"] is null);
         Check("author: a .toc's no keeps it out", !byId.ContainsKey("nothanks")
             && result.Dropped.TryGetValue("the author asked not to be listed (X-Forever-Catalog: no)", out var said) && said.SequenceEqual(["l/NoThanks"]));
         Check("author: the wow-forever topic alone is no marker", byId["libfoo"]["trust"]?["marker"] is null);

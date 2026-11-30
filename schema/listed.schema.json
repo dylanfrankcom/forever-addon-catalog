@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dylanfrankcom/forever-addon-catalog/schema/listed.schema.json",
+  "title": "Forever Add-on Catalog: a bot-written entry",
+  "description": "listed/<id>.json: what the reports workflow writes about the entry with this ID, from players' reports. Never edited by hand: a correction goes in overrides/<id>.json, which always wins. The generator lays the override over this file: a field the override sets is the override's (the bot's value is ignored), except editions, languages, optional add-ons and sources, where the override's entries come first and this file's are added (the override's wins for the same edition or site). It can say less than an override: no web addresses of its own, no GitHub download source (a GitHub repo only through repo, the link rule), and no notes. Never read by the app.",
+  "type": "object",
+  "additionalProperties": false,
+  "dependentRequired": { "repoId": ["repo"] },
+  "properties": {
+    "$schema": { "type": "string" },
+    "$comment": { "type": "string" },
+    "repo": { "$ref": "override.schema.json#/properties/repo" },
+    "repoId": { "$ref": "override.schema.json#/properties/repoId" },
+    "githubWithdrawn": { "$ref": "catalog.schema.json#/$defs/addon/properties/githubWithdrawn" },
+    "name": { "$ref": "catalog.schema.json#/$defs/addon/properties/name" },
+    "summary": { "$ref": "catalog.schema.json#/$defs/addon/properties/summary" },
+    "author": { "$ref": "catalog.schema.json#/$defs/addon/properties/author" },
+    "tags": { "$ref": "catalog.schema.json#/$defs/addon/properties/tags" },
+    "added": { "$ref": "catalog.schema.json#/$defs/addon/properties/added" },
+    "sources": {
+      "description": "CurseForge and Wago sources only.",
+      "allOf": [
+        { "$ref": "catalog.schema.json#/$defs/addon/properties/sources" },
+        { "items": { "properties": { "type": { "enum": ["curseforge", "wago"] } } } }
+      ]
+    },
+    "folders": { "$ref": "catalog.schema.json#/$defs/addon/properties/folders" },
+    "editions": { "$ref": "override.schema.json#/properties/editions" },
+    "languages": { "$ref": "catalog.schema.json#/$defs/addon/properties/languages" },
+    "optional": { "$ref": "catalog.schema.json#/$defs/addon/properties/optional" },
+    "standing": { "$ref": "catalog.schema.json#/$defs/addon/properties/standing" },
+    "places": { "$ref": "catalog.schema.json#/$defs/addon/properties/places" }
+  }
+}

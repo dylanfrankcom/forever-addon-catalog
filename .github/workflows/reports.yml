@@ -2,9 +2,9 @@ name: reports
 
 # Collects players' version reports and add-on suggestions from the relay (scripts/reports.cs), keeps them on the
 # `checker` branch (relay.json), and proposes the reported versions for confirmed.json, and what players' .toc details
-# add to add-ons listed by hand (overrides/). Each proposal is decided against the catalog's rules: what they
+# add to add-ons listed by hand (into listed/, the bot's files, never overrides/, the maintainer's). Each proposal is decided against the catalog's rules: what they
 # settle is merged automatically, through a pull request from `reports/auto` that a guard limits to confirmed.json and
-# additions to overrides/; what they leave open is reviewed by Claude (Sonnet, from the checked facts only, answering
+# additions to listed/ files of add-ons already listed; what they leave open is reviewed by Claude (Sonnet, from the checked facts only, answering
 # merge, wait or ask-human); the rest goes into one pull request from `reports/confirm` for the maintainer, who confirms
 # anything there by merging it (a brand-new add-on from one player, say). The next catalog build copies what's merged
 # into catalog.json.
@@ -148,13 +148,13 @@ jobs:
           printf '%s' "$CATALOG_RULES" > "$RUNNER_TEMP/rules.json"
           links=(); if [ -s "$RUNNER_TEMP/links.json" ]; then links=(--links "$RUNNER_TEMP/links.json"); fi
           dotnet run scripts/reports.cs -- propose --store data/relay.json --rules "$RUNNER_TEMP/rules.json" "${links[@]}" --body "$RUNNER_TEMP/body.md" --facts "$RUNNER_TEMP/facts.json" | tee -a "$GITHUB_STEP_SUMMARY"
-          if git diff --quiet -- confirmed.json overrides; then
+          if git diff --quiet -- confirmed.json overrides listed; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
-          git checkout -- confirmed.json overrides
-          git clean -fq -- overrides
+          git checkout -- confirmed.json overrides listed
+          git clean -fq -- overrides listed
           cd data
           git add relay.json
           if ! git diff --cached --quiet; then
@@ -181,7 +181,7 @@ jobs:
           keys open > "$RUNNER_TEMP/claims-open.txt"
           dotnet run scripts/reports.cs -- claims --store data/relay.json --rules "$RUNNER_TEMP/rules.json" \
             --closed "$RUNNER_TEMP/claims-closed.txt" --open "$RUNNER_TEMP/claims-open.txt" --out "$RUNNER_TEMP/claims" | tee -a "$GITHUB_STEP_SUMMARY"
-          trap 'git switch -q -f -C main origin/main; git clean -fdq -- overrides' EXIT
+          trap 'git switch -q -f -C main origin/main; git clean -fdq -- overrides listed' EXIT
           gh label create claim --color C5DEF5 --description "Players named where an add-on is published: for the maintainer to check" 2>/dev/null || true
           for dir in "$RUNNER_TEMP"/claims/*/; do
             [ -f "$dir/branch" ] || continue
@@ -192,7 +192,7 @@ jobs:
             if [ "$ok" != true ]; then echo "::warning::A claim's files didn't pass validation; not opened."; continue; fi
             git switch -q -f -C "$branch" origin/main
             cp -R "$dir/files/." .
-            git add overrides
+            git add overrides listed
             git commit -q -F "$dir/title"
             git push -q origin "$branch"
             number=$(gh api "repos/$GITHUB_REPOSITORY/pulls" --input "$dir/pr.json" --jq .number)
@@ -265,9 +265,9 @@ jobs:
           links=(); if [ -s "$RUNNER_TEMP/links.json" ]; then links=(--links "$RUNNER_TEMP/links.json"); fi
           dotnet run scripts/reports.cs -- propose --store data/relay.json --rules "$RUNNER_TEMP/rules.json" "${links[@]}" --only "$RUNNER_TEMP/decision.json" --body "$RUNNER_TEMP/auto.md" --facts "$RUNNER_TEMP/auto-facts.json"
           dotnet run scripts/validate.cs -- confirmed.json
-          for f in $(git diff --name-only -- overrides); do dotnet run scripts/validate.cs -- "$f"; done
+          for f in $(git diff --name-only -- overrides listed); do dotnet run scripts/validate.cs -- "$f"; done
           git switch -c reports/auto
-          git add confirmed.json overrides
+          git add confirmed.json overrides listed
           git commit -q -m "Confirm versions players reported, decided automatically"
           git diff --name-only origin/main HEAD > "$RUNNER_TEMP/changed.txt"
           mkdir -p "$RUNNER_TEMP/base"
@@ -305,18 +305,18 @@ jobs:
           links=(); if [ -s "$RUNNER_TEMP/links.json" ]; then links=(--links "$RUNNER_TEMP/links.json"); fi
           dotnet run scripts/reports.cs -- propose --store data/relay.json --rules "$RUNNER_TEMP/rules.json" "${links[@]}" "${skip[@]}" --body "$RUNNER_TEMP/body.md" --facts "$RUNNER_TEMP/facts.json" > /dev/null
           # New entries are new files: marked so git diff (and the checks below) see them.
-          git add -N -- overrides
+          git add -N -- overrides listed
           dotnet run scripts/validate.cs -- confirmed.json
-          for f in $(git diff --name-only -- overrides); do dotnet run scripts/validate.cs -- "$f"; done
+          for f in $(git diff --name-only -- overrides listed); do dotnet run scripts/validate.cs -- "$f"; done
           # changed: something to propose against main. same: the open pull request proposes exactly that already.
           pr=$(gh pr list --head reports/confirm --state open --json number --jq '.[0].number // empty')
           echo "pr=$pr" >> "$GITHUB_OUTPUT"
-          if git diff --quiet -- confirmed.json overrides; then
+          if git diff --quiet -- confirmed.json overrides listed; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
             if [ -n "$pr" ] && git fetch --no-tags --depth=1 -q origin reports/confirm:refs/remotes/origin/reports/confirm \
-              && git diff --quiet origin/reports/confirm -- confirmed.json overrides; then
+              && git diff --quiet origin/reports/confirm -- confirmed.json overrides listed; then
               echo "same=true" >> "$GITHUB_OUTPUT"
               echo "The open pull request #$pr already proposes this: left as it is." | tee -a "$GITHUB_STEP_SUMMARY"
             fi
@@ -384,7 +384,7 @@ jobs:
             fi
           } > "$RUNNER_TEMP/pr.md"
           git switch -c reports/confirm
-          git add confirmed.json overrides
+          git add confirmed.json overrides listed
           git commit -q -m "Confirm versions players reported"
           git push -f origin reports/confirm
           if [ -n "$pr" ]; then

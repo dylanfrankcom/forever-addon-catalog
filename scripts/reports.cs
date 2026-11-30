@@ -32,8 +32,9 @@
 //   hash, unless confirmed.json already has them. Writes them into confirmed.json, the pull request's text to --body, and
 //   the checked facts (and only those) to --facts for the summary. Drops from the store what's already confirmed, what's
 //   no longer listed and anything not seen for 90 days. For add-ons listed by hand (an override, no GitHub release), it
-//   also adds to overrides/<id>.json what players' .toc details add (editions, languages, optional add-ons, a missing
-//   summary), never replacing what's there, and names in the text what an entry can't hold (another author, an
+//   also adds to listed/<id>.json (the bot's file, under the maintainer's overrides/<id>.json, --listed) what players'
+//   .toc details add (editions, languages, optional add-ons, a missing summary), never replacing what's there, never
+//   what the maintainer turned down (rejected.json, --rejected), and names in the text what an entry can't hold (another author, an
 //   optional add-on the catalog doesn't list). Each item gets a verdict from the rules (--rules): "merge"
 //   (every threshold met, newer than what's confirmed), "review" (the thresholds met, but something only a reader can
 //   judge: .toc details, a version whose order can't be told), "wait" (not enough players, providers or days yet) or
@@ -53,8 +54,8 @@
 //   writes what to link or withdraw (--out, links.json), with GITHUB_TOKEN; propose --links takes it in.
 // - requests: prints the GitHub repos players suggested that discover should read now (--requested keeps what was
 //   asked, so each is asked at most once a week).
-// - guard: refuses an automatic pull request that changes anything but confirmed.json and existing files in overrides/,
-//   changes an item the decision didn't merge, or replaces anything an override already says (--changed: the changed
+// - guard: refuses an automatic pull request that changes anything but confirmed.json and listed/ files of add-ons
+//   already listed, changes an item the decision didn't merge, or replaces anything an entry already says (--changed: the changed
 //   paths, one per line; --base: the files as they are on main).
 // - claims: players' claims about where an add-on is published, as pull requests for the maintainer (one per add-on and
 //   site, never merged automatically): writes each into a numbered folder of --out (branch, title, key, body.md, pr.json
@@ -89,6 +90,8 @@ var headDir = ".";
 string? rulesPath = null; string answersPath = "answers.json", decisionPath = "decision.json", outPath = "wanted.json";
 string? linksPath = null, requestedPath = null, closedPath = null, openPath = null;
 var overridesDir = "overrides";
+var listedDir = "listed";
+var rejectedPath = "rejected.json";
 var auto = false;
 var paused = false;
 var mergedToday = 0;
@@ -106,6 +109,8 @@ for (var i = 1; i < args.Length; i++)
         case "--facts" when value is not null: factsPath = value; i++; break;
         case "--answer" when value is not null && command == "collect": answerPath = value; i++; break;
         case "--overrides" when value is not null: overridesDir = value; i++; break;
+        case "--listed" when value is not null: listedDir = value; i++; break;
+        case "--rejected" when value is not null: rejectedPath = value; i++; break;
         case "--rules" when value is not null: rulesPath = value; i++; break;
         case "--answers" when value is not null: answersPath = value; i++; break;
         case "--decision" when value is not null: decisionPath = value; i++; break;
@@ -226,7 +231,7 @@ try
             var catalog = Read(catalogPath)!.AsObject();
             var store = Store.From(StoreFile.Load(storePath));
             var rules = Rules.Read(Read(rulesPath ?? throw new ArgumentException("--rules is required: the thresholds aren't in the repository.")));
-            var items = await Links.RunAsync(catalog, Read(confirmedPath)!.AsObject(), store, ReadOverrides(overridesDir), rules);
+            var items = await Links.RunAsync(catalog, Read(confirmedPath)!.AsObject(), store, Listed.View(ReadOverrides(overridesDir), ReadOverrides(listedDir)), rules);
             File.WriteAllText(outPath, Json.Write(Links.ToJson(items)));
             Console.WriteLine($"Links: {items.Count(i => i.Action == "link")} to make, {items.Count(i => i.Action == "unlink")} to withdraw.");
             return 0;
@@ -248,10 +253,7 @@ try
             var catalog = Read(catalogPath)!.AsObject();
             var store = Store.From(StoreFile.Load(storePath));
             var rules = Rules.Read(Read(rulesPath ?? throw new ArgumentException("--rules is required: the thresholds aren't in the repository.")));
-            var overrides = Directory.Exists(overridesDir)
-                ? Directory.GetFiles(overridesDir, "*.json").Where(f => !Path.GetFileName(f).StartsWith('_'))
-                    .ToDictionary(f => Path.GetFileNameWithoutExtension(f), f => Read(f)!.AsObject(), StringComparer.Ordinal)
-                : new Dictionary<string, JsonObject>(StringComparer.Ordinal);
+            var overrides = Listed.View(ReadOverrides(overridesDir), ReadOverrides(listedDir));
             var wanted = Wanted.Build(catalog, Read(confirmedPath)!.AsObject(), store, overrides, rules, DateOnly.FromDateTime(DateTime.UtcNow));
             File.WriteAllText(outPath, Json.Write(wanted));
             Console.WriteLine($"Wanted: {wanted["items"]!.AsArray().Count} items.");
@@ -272,7 +274,8 @@ try
             static HashSet<string> Keys(string? path) => path is not null && File.Exists(path)
                 ? File.ReadAllLines(path).Select(l => l.Trim()).Where(l => l.Length > 0).ToHashSet(StringComparer.Ordinal) : [];
             var notes = new List<string>();
-            var prs = Claims.Plan(catalog, ReadOverrides(overridesDir), curated, Read(confirmedPath)!.AsObject(), store, rules,
+            var (rawOverrides, listedFiles) = (ReadOverrides(overridesDir), ReadOverrides(listedDir));
+            var prs = Claims.Plan(catalog, Listed.View(rawOverrides, listedFiles), curated, Read(confirmedPath)!.AsObject(), store, rules,
                 DateOnly.FromDateTime(DateTime.UtcNow), Keys(closedPath), Keys(openPath), notes);
             foreach (var (pr, n) in prs.Select((p, n) => (p, n + 1)))
             {
@@ -283,7 +286,7 @@ try
                 File.WriteAllText(Path.Combine(dir, "body.md"), pr.Body);
                 // For the GitHub API as it is, so nothing players sent goes into a command line.
                 File.WriteAllText(Path.Combine(dir, "pr.json"), new JsonObject { ["title"] = pr.Title, ["head"] = pr.Branch, ["base"] = "main", ["body"] = pr.Body }.ToJsonString());
-                foreach (var (path, text) in pr.Files)
+                foreach (var (path, text) in Listed.Files(pr.Files, rawOverrides, listedFiles))
                 {
                     var file = Path.Combine(dir, "files", path);
                     Directory.CreateDirectory(Path.GetDirectoryName(file)!);
@@ -321,7 +324,9 @@ try
             }
             var changed = File.ReadAllLines(changedPath).Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
             JsonNode? Load(string dir, string path) => File.Exists(Path.Combine(dir, path)) ? Read(Path.Combine(dir, path)) : null;
-            var problems = Guard.Check(changed, p => Load(baseDir, p), p => Load(headDir, p), Read(decisionPath)!.AsObject());
+            // The maintainer's overrides as they are: an automatic pull request that changes one is refused anyway.
+            var problems = Guard.Check(changed, p => Load(baseDir, p), p => Load(headDir, p), Read(decisionPath)!.AsObject(),
+                id => Load(headDir, $"overrides/{id}.json") as JsonObject);
             foreach (var problem in problems)
             {
                 Console.WriteLine($"refused: {problem}");
@@ -337,13 +342,15 @@ try
             var today = DateOnly.FromDateTime(DateTime.UtcNow);
             var rules = Rules.Read(Read(rulesPath ?? throw new ArgumentException("--rules is required: the thresholds aren't in the repository.")));
             var proposals = Proposer.Propose(catalog, confirmed, store, today, rules.ChecksumShare);
-            var overrides = Directory.Exists(overridesDir)
-                ? Directory.GetFiles(overridesDir, "*.json").Where(f => !Path.GetFileName(f).StartsWith('_'))
-                    .ToDictionary(f => Path.GetFileNameWithoutExtension(f), f => Read(f)!.AsObject(), StringComparer.Ordinal)
-                : new Dictionary<string, JsonObject>(StringComparer.Ordinal);
-            var (updates, notes, changed) = TocUpdates.Propose(catalog, overrides, store, rules.ChecksumShare);
+            // Every proposer reads the maintainer's overrides laid over the bot's files; what's written is split back out.
+            var rawOverrides = ReadOverrides(overridesDir);
+            var overrides = Listed.View(rawOverrides, ReadOverrides(listedDir));
+            var rejected = Rejected.Read(rejectedPath);
+            var (updates, notes, changed) = TocUpdates.Propose(catalog, Rejected.Mask(overrides, rejected), store, rules.ChecksumShare);
+            changed = changed.ToDictionary(c => c.Key, c => Rejected.Unmask(c.Value, overrides[c.Key], rejected, c.Key), StringComparer.Ordinal);
             var verdicts = Decide.Judge(proposals, updates, rules, DateTimeOffset.UtcNow);
-            var links = linksPath is not null && File.Exists(linksPath) ? Links.Read(Read(linksPath)) : [];
+            var links = (linksPath is not null && File.Exists(linksPath) ? Links.Read(Read(linksPath)) : [])
+                .Where(l => l.Action != "link" || !Rejected.Has(rejected, l.Id, "repo", l.Repo)).ToList();
             foreach (var l in links)
             {
                 verdicts[Links.Key(l.Id)] = new(l.Verdict, l.Why);
@@ -362,17 +369,17 @@ try
                     notes = [];
                 }
             }
-            // A link adds the repo to a hand-listed override; withdrawing one removes it from an override a link made.
-            links = links.Where(l => overrides.TryGetValue(l.Id, out var o) && (l.Action == "link" ? o["repo"] is null : Links.LinkedHere(o))).ToList();
+            // A link adds the repo to a hand-listed entry; withdrawing one removes it from an entry a link made (never one the
+            // maintainer's override names).
+            links = links.Where(l => overrides.TryGetValue(l.Id, out var o)
+                && (l.Action == "link" ? o["repo"] is null : Links.LinkedHere(o) && rawOverrides.GetValueOrDefault(l.Id)?["repo"] is null)).ToList();
             foreach (var l in links)
             {
                 changed[l.Id] = Links.Apply(changed.GetValueOrDefault(l.Id) ?? overrides[l.Id], l, today);
             }
             foreach (var (id, updated) in changed)
             {
-                var path = Path.Combine(overridesDir, $"{id}.json");
-                var text = Json.Write(updated);
-                File.WriteAllText(path, File.ReadAllText(path).Contains("\r\n", StringComparison.Ordinal) ? text.Replace("\n", "\r\n", StringComparison.Ordinal) : text);
+                Listed.Write(listedDir, id, updated, rawOverrides.GetValueOrDefault(id));
             }
             var pruned = store.Prune(catalog, confirmed, today);
             // Confirmed versions of add-ons the catalog no longer lists go, only in the maintainer's pull request (never --only).
@@ -381,6 +388,7 @@ try
             var authorsPath = Path.Combine(overridesDir, "_authors.json");
             var curated = File.Exists(authorsPath) ? Read(authorsPath)!.AsObject() : null;
             var (entries, entryNotes) = onlyPath is null ? NewEntries.Propose(catalog, overrides, curated, confirmed, store, rules, today) : ([], []);
+            entries = entries.Where(e => !Rejected.Has(rejected, e.Id, "entry", null)).ToList();
             if (entries.Any(e => e.AuthorRecord is not null))
             {
                 var text = Json.Write(NewEntries.WithAuthors(curated ?? new JsonObject { ["$schema"] = "../schema/authors.schema.json", ["authors"] = new JsonObject() }, entries));
@@ -388,10 +396,9 @@ try
             }
             foreach (var e in entries)
             {
-                var path = Path.Combine(overridesDir, $"{e.Id}.json");
                 var current = changed.GetValueOrDefault(e.Id);
-                var text = Json.Write(current is null ? e.Override : NewEntries.WithSources(current, e.Override));
-                File.WriteAllText(path, File.Exists(path) && File.ReadAllText(path).Contains("\r\n", StringComparison.Ordinal) ? text.Replace("\n", "\r\n", StringComparison.Ordinal) : text);
+                var entry = current is null ? e.Override : NewEntries.WithSources(current, e.Override);
+                Listed.Write(listedDir, e.Id, e.IsNew ? Listed.New(entry) : entry, rawOverrides.GetValueOrDefault(e.Id));
             }
             // Counts an earlier run kept in confirmed.json go, only in the maintainer's pull request (never --only).
             var counts = onlyPath is null ? Proposer.DropCounts(confirmed) : 0;
@@ -418,7 +425,7 @@ catch (Exception e) when (e is IOException or HttpRequestException or TaskCancel
 
 static int Usage()
 {
-    Console.Error.WriteLine("Usage: dotnet run scripts/reports.cs -- collect|done|propose|review|decide|guard|wanted|claims|claim-guard [--closed f] [--open f] [--catalog f] [--confirmed f] [--store f] [--collected f] [--answer f] [--overrides dir] [--body f] [--facts f] [--rules f] [--only f | --skip f] [--answers f] [--decision f] [--auto on|off] [--paused] [--merged-today n] [--merged-recent n] [--out f] [--changed f --base dir [--head dir]] | --self-test");
+    Console.Error.WriteLine("Usage: dotnet run scripts/reports.cs -- collect|done|propose|review|decide|guard|wanted|claims|claim-guard [--closed f] [--open f] [--catalog f] [--confirmed f] [--store f] [--collected f] [--answer f] [--overrides dir] [--listed dir] [--rejected f] [--body f] [--facts f] [--rules f] [--only f | --skip f] [--answers f] [--decision f] [--auto on|off] [--paused] [--merged-today n] [--merged-recent n] [--out f] [--changed f --base dir [--head dir]] | --self-test");
     return 2;
 }
 
@@ -1479,7 +1486,7 @@ static class Proposer
             b.AppendLine();
             b.AppendLine("### Updates to add-ons listed by hand");
             b.AppendLine();
-            b.AppendLine("From the `.toc` files players' downloads carry. Merging adds them to the add-on's file in `overrides/`; nothing already there is replaced. Check each against the add-on's page.");
+            b.AppendLine("From the `.toc` files players' downloads carry. Merging adds them to the add-on's file in `listed/`; nothing already there is replaced. Check each against the add-on's page.");
             b.AppendLine();
             b.AppendLine("| Add-on | Adds | Progress | Check | Rules |");
             b.AppendLine("|---|---|---|---|---|");
@@ -3491,7 +3498,7 @@ static class Claims
         b.AppendLine("### To merge");
         b.AppendLine();
         b.AppendLine(site == "curseforge"
-            ? $"Edit `overrides/{id}.json` on this pull request's branch and replace `null` (the CurseForge source's `projectId`) with the Project ID shown on the page. Nothing else may change: the check refuses the merge while it's `null`, or with any other edit. Nothing is listed until it's filled in."
+            ? $"Edit `listed/{id}.json` on this pull request's branch and replace `null` (the CurseForge source's `projectId`) with the Project ID shown on the page. Nothing else may change: the check refuses the merge while it's `null`, or with any other edit. Nothing is listed until it's filled in."
             : "Nothing to fill in: the Project ID came from players' downloads. Merge if the checks hold.");
         b.AppendLine();
         b.AppendLine("Merged, the source is marked as named by players and checked by the maintainer; the mark goes once the author declares the same ID. This pull request is never merged automatically. If the page is wrong, close it: that's remembered, and the same claim isn't proposed again.");
@@ -3549,11 +3556,215 @@ static class ClaimGuard
     }
 }
 
+/// <summary>
+/// The bot's files (listed/<id>.json) apart from the maintainer's (overrides/<id>.json). The proposers read the override
+/// laid over the bot's file (Combine), as the generator does (its Listed class has the same rule): a field the override
+/// sets is the override's, and the bot's value is ignored and not proposed again; editions, languages, optional add-ons
+/// and sources merge, the override's first and winning for the same edition or site. What's written goes back to the
+/// bot's file without anything the override already says (Split).
+/// </summary>
+static class Listed
+{
+    public static JsonObject Combine(JsonObject? listed, JsonObject? over)
+    {
+        var combined = listed?.DeepClone().AsObject() ?? new JsonObject();
+        foreach (var (key, value) in over ?? [])
+        {
+            combined[key] = (key, value, combined[key]) switch
+            {
+                ("editions", JsonObject mine, JsonObject bots) => new JsonObject(mine.Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))
+                    .Concat(bots.Where(p => !mine.ContainsKey(p.Key)).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())))),
+                ("languages" or "optional", JsonArray mine, JsonArray bots) => new JsonArray(mine.Concat(bots.Where(b => !mine.Any(m => JsonNode.DeepEquals(m, b))))
+                    .Select(n => n?.DeepClone()).ToArray()),
+                ("sources", JsonArray mine, JsonArray bots) => new JsonArray(mine.Concat(bots.Where(b => !mine.Any(m => Json.Str(m?["type"]) == Json.Str(b?["type"]))))
+                    .Select(n => n?.DeepClone()).ToArray()),
+                _ => value?.DeepClone(),
+            };
+        }
+        return combined;
+    }
+
+    /// <summary>Every entry with an override or a bot's file, the override laid over it.</summary>
+    public static Dictionary<string, JsonObject> View(IReadOnlyDictionary<string, JsonObject> overrides, IReadOnlyDictionary<string, JsonObject> listed) =>
+        overrides.Keys.Union(listed.Keys).ToDictionary(id => id, id => Combine(listed.GetValueOrDefault(id), overrides.GetValueOrDefault(id)), StringComparer.Ordinal);
+
+    /// <summary>The bot's file for an entry as the proposers left it: everything the maintainer's override doesn't already say.</summary>
+    public static JsonObject Split(JsonObject combined, JsonObject? over)
+    {
+        var listed = new JsonObject { ["$schema"] = "../schema/listed.schema.json" };
+        foreach (var (key, value) in combined)
+        {
+            if (key is "$schema" or "$comment")
+            {
+                continue;
+            }
+            if (over is null || !over.ContainsKey(key))
+            {
+                listed[key] = value?.DeepClone();
+                continue;
+            }
+            JsonNode? extra = (key, value, over[key]) switch
+            {
+                ("editions", JsonObject all, JsonObject mine) when all.Any(p => !mine.ContainsKey(p.Key)) =>
+                    new JsonObject(all.Where(p => !mine.ContainsKey(p.Key)).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))),
+                ("languages" or "optional", JsonArray all, JsonArray mine) when all.Any(a => !mine.Any(m => JsonNode.DeepEquals(m, a))) =>
+                    new JsonArray(all.Where(a => !mine.Any(m => JsonNode.DeepEquals(m, a))).Select(n => n?.DeepClone()).ToArray()),
+                ("sources", JsonArray all, JsonArray mine) when all.Any(a => !mine.Any(m => Json.Str(m?["type"]) == Json.Str(a?["type"]))) =>
+                    new JsonArray(all.Where(a => !mine.Any(m => Json.Str(m?["type"]) == Json.Str(a?["type"]))).Select(n => n?.DeepClone()).ToArray()),
+                _ => null,
+            };
+            if (extra is not null)
+            {
+                listed[key] = extra;
+            }
+        }
+        return listed;
+    }
+
+    /// <summary>A new entry from players' reports: provisional, with a place for each of its pages, current until the reports say otherwise.</summary>
+    public static JsonObject New(JsonObject entry)
+    {
+        var made = entry.DeepClone().AsObject();
+        made["standing"] = "provisional";
+        made["places"] = new JsonArray((made["sources"]?.AsArray() ?? []).OfType<JsonObject>().Select(s => (JsonNode)new JsonObject
+        {
+            ["site"] = Json.Str(s["type"]), ["state"] = "current", ["evidence"] = Json.Str(s["namedBy"]) == "players" ? "named" : "declared",
+        }).ToArray());
+        return made;
+    }
+
+    /// <summary>Writes the bot's file for an entry (removed when there's nothing left the override doesn't say), keeping its line endings.</summary>
+    public static void Write(string dir, string id, JsonObject combined, JsonObject? over)
+    {
+        var path = Path.Combine(dir, $"{id}.json");
+        var listed = Split(combined, over);
+        if (listed.Count <= 1)
+        {
+            File.Delete(path);
+            return;
+        }
+        Directory.CreateDirectory(dir);
+        var text = Json.Write(listed);
+        File.WriteAllText(path, File.Exists(path) && File.ReadAllText(path).Contains("\r\n", StringComparison.Ordinal) ? text.Replace("\n", "\r\n", StringComparison.Ordinal) : text);
+    }
+
+    /// <summary>A claim's files with each entry (overrides/<id>.json as the planner writes it) moved to listed/ (Split); the author records stay.</summary>
+    public static Dictionary<string, string> Files(IReadOnlyDictionary<string, string> files, IReadOnlyDictionary<string, JsonObject> overrides, IReadOnlyDictionary<string, JsonObject> listed)
+    {
+        var moved = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (path, text) in files)
+        {
+            if (System.Text.RegularExpressions.Regex.Match(path, "^overrides/([a-z0-9][a-z0-9-]*)\\.json$") is not { Success: true } m)
+            {
+                moved[path] = text;
+                continue;
+            }
+            var id = m.Groups[1].Value;
+            var entry = JsonNode.Parse(text)!.AsObject();
+            var over = overrides.GetValueOrDefault(id);
+            moved[$"listed/{id}.json"] = Json.Write(Split(over is null && !listed.ContainsKey(id) ? New(entry) : entry, over));
+        }
+        return moved;
+    }
+}
+
+/// <summary>
+/// rejected.json: each change from players' reports the maintainer turned down (an add-on, a field, a value), so it isn't
+/// proposed again. The proposers see a turned-down value as already there (Mask), and it's taken out again before
+/// anything is written (Unmask).
+/// </summary>
+static class Rejected
+{
+    public sealed record No(string Addon, string Field, string? Value);
+
+    public static List<No> Read(string path) => File.Exists(path)
+        ? (JsonNode.Parse(File.ReadAllText(path))?["rejected"] as JsonArray ?? []).OfType<JsonObject>()
+            .Select(r => new No(Json.Str(r["addon"]) ?? "", Json.Str(r["field"]) ?? "", Json.Str(r["value"]))).ToList()
+        : [];
+
+    public static bool Has(List<No> noes, string addon, string field, string? value) => noes.Any(n => n.Addon == addon && n.Field == field
+        && (n.Value is null || string.Equals(n.Value, value, field == "repo" ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)));
+
+    public static Dictionary<string, JsonObject> Mask(IReadOnlyDictionary<string, JsonObject> view, List<No> noes)
+    {
+        var masked = view.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
+        foreach (var group in noes.Where(n => n.Value is not null && view.ContainsKey(n.Addon)).GroupBy(n => n.Addon))
+        {
+            var o = view[group.Key].DeepClone().AsObject();
+            foreach (var n in group)
+            {
+                switch (n.Field)
+                {
+                    case "editions":
+                        var editions = o["editions"] as JsonObject ?? (JsonObject)(o["editions"] = new JsonObject());
+                        editions[n.Value!] ??= new JsonObject();
+                        break;
+                    case "languages" or "optional":
+                        var list = o[n.Field] as JsonArray ?? (JsonArray)(o[n.Field] = new JsonArray());
+                        if (!list.Any(x => Json.Str(x) == n.Value))
+                        {
+                            list.Add(n.Value);
+                        }
+                        break;
+                    case "summary":
+                        o["summary"] ??= n.Value;
+                        break;
+                }
+            }
+            masked[group.Key] = o;
+        }
+        return masked;
+    }
+
+    /// <summary>The proposed entry without what Mask added: turned-down values the real entry (real) doesn't have.</summary>
+    public static JsonObject Unmask(JsonObject proposed, JsonObject real, List<No> noes, string id)
+    {
+        var o = proposed.DeepClone().AsObject();
+        if (o["editions"] is JsonObject editions)
+        {
+            foreach (var key in editions.Select(p => p.Key).Where(k => Has(noes, id, "editions", k) && real["editions"]?[k] is null).ToList())
+            {
+                editions.Remove(key);
+            }
+            if (editions.Count == 0 && real["editions"] is null)
+            {
+                o.Remove("editions");
+            }
+        }
+        foreach (var field in new[] { "languages", "optional" })
+        {
+            if (o[field] is JsonArray list)
+            {
+                var have = real[field] as JsonArray ?? [];
+                var kept = list.Where(x => !Has(noes, id, field, Json.Str(x)) || have.Any(h => JsonNode.DeepEquals(h, x))).Select(x => x?.DeepClone()).ToArray();
+                if (kept.Length == 0 && real[field] is null)
+                {
+                    o.Remove(field);
+                }
+                else
+                {
+                    o[field] = new JsonArray(kept);
+                }
+            }
+        }
+        if (real["summary"] is null && Has(noes, id, "summary", Json.Str(o["summary"])))
+        {
+            o.Remove("summary");
+        }
+        return o;
+    }
+}
+
 static class Guard
 {
-    static readonly Regex Override = new("^overrides/([a-z0-9][a-z0-9-]*)\\.json$");
+    static readonly Regex ListedFile = new("^listed/([a-z0-9][a-z0-9-]*)\\.json$");
 
-    public static List<string> Check(List<string> changed, Func<string, JsonNode?> before, Func<string, JsonNode?> after, JsonObject decision)
+    /// <summary>
+    /// The changed paths, as they are on main (before) and in the pull request (after). A listed/ file is judged laid
+    /// under the maintainer's override (maintainers: the override with that ID, or null), as the generator reads it.
+    /// </summary>
+    public static List<string> Check(List<string> changed, Func<string, JsonNode?> before, Func<string, JsonNode?> after, JsonObject decision,
+        Func<string, JsonObject?>? maintainers = null)
     {
         var problems = new List<string>();
         var merge = (decision["merge"]?.AsArray() ?? []).Select(k => Json.Str(k)).ToHashSet(StringComparer.Ordinal);
@@ -3570,15 +3781,17 @@ static class Guard
                     }
                 }
             }
-            else if (Override.Match(path) is { Success: true } m && m.Groups[1].Value != "_authors")
+            else if (ListedFile.Match(path) is { Success: true } m)
             {
                 var id = m.Groups[1].Value;
-                if (before(path) is not JsonObject old)
+                var over = maintainers?.Invoke(id);
+                if (before(path) is not JsonObject oldListed && over is null)
                 {
-                    problems.Add($"{path} is a new file: an automatic pull request only adds to existing overrides");
+                    problems.Add($"{path} is a new entry: an automatic pull request only adds to entries already listed");
                     continue;
                 }
-                var now = after(path) as JsonObject;
+                var old = Listed.Combine(before(path) as JsonObject, over);
+                var now = after(path) is JsonObject n ? Listed.Combine(n, over) : over?.DeepClone().AsObject();
                 var (oldRepo, newRepo) = (Json.Str(old["repo"]), Json.Str(now?["repo"]));
                 if (oldRepo != newRepo)
                 {
@@ -3604,7 +3817,8 @@ static class Guard
                 {
                     problems.Add($"{path} changes a withdrawal record or a repo ID without a link or withdrawal");
                 }
-                var (oldRest, nowRest) = (Without(old, "repo", "repoId", "githubWithdrawn"), now is null ? null : Without(now, "repo", "repoId", "githubWithdrawn"));
+                string[] apart = ["repo", "repoId", "githubWithdrawn", "$schema", "$comment"];
+                var (oldRest, nowRest) = (Without(old, apart), now is null ? null : Without(now, apart));
                 if (!JsonNode.DeepEquals(oldRest, nowRest))
                 {
                     if (!merge.Contains(Decide.TocKey(id)))
@@ -3624,7 +3838,7 @@ static class Guard
             }
             else
             {
-                problems.Add($"{path} can't change in an automatic pull request (only confirmed.json and overrides/)");
+                problems.Add($"{path} can't change in an automatic pull request (only confirmed.json and listed/)");
             }
         }
         return problems;
@@ -3876,6 +4090,46 @@ static class Tests
             && newAuctionator["optional"]!.AsArray().Select(o => (string)o!).SequenceEqual(["onlygit"]));
         Expect("toc updates: what's written is never replaced", Json.Str(newAuctionator?["summary"]) == "Kept as written."
             && tocOverrides["auctionator"]["editions"]!.AsObject().Count == 1);
+        var noes = new List<Rejected.No> { new("auctionator", "languages", "deDE"), new("auctionator", "editions", "retail"), new("auctionator", "summary", "Anything") };
+        var (_, _, rejChanged) = TocUpdates.Propose(tocCatalog, Rejected.Mask(tocOverrides, noes), tocStore);
+        var rejAuctionator = Rejected.Unmask(rejChanged["auctionator"], tocOverrides["auctionator"], noes, "auctionator");
+        Expect("rejected: what the maintainer turned down isn't proposed again, and nothing of it is written",
+            rejAuctionator["languages"]!.AsArray().Select(l => (string)l!).SequenceEqual(["enUS"]) && rejAuctionator["editions"]!["retail"] is null
+            && rejAuctionator["optional"]!.AsArray().Select(o => (string)o!).SequenceEqual(["onlygit"]) && Json.Str(rejAuctionator["summary"]) == "Kept as written."
+            && Rejected.Has(noes, "auctionator", "languages", "deDE") && !Rejected.Has(noes, "auctionator", "languages", "frFR"));
+        var auctionatorOver = tocOverrides["auctionator"];
+        var asListed = Listed.Split(newAuctionator!, auctionatorOver);
+        var laidBack = Listed.Combine(asListed, auctionatorOver);
+        laidBack.Remove("$schema");
+        Expect("listed: the bot writes only what it adds to the maintainer's override, and laid back over it that's the same entry",
+            asListed["languages"]!.AsArray().Select(l => (string)l!).SequenceEqual(["deDE"]) && asListed["editions"]!.AsObject().Select(p => p.Key).SequenceEqual(["retail"])
+            && asListed["summary"] is null && asListed["name"] is null && JsonNode.DeepEquals(laidBack, newAuctionator));
+        Expect("listed: a field the override sets pins it, and sources merge by site",
+            Json.Str(Listed.Combine(Obj("""{"summary":"Bot's.","sources":[{"type":"curseforge","projectId":1},{"type":"wago","id":"Wg12abcd"}]}"""),
+                Obj("""{"summary":"Mine.","sources":[{"type":"curseforge","projectId":5}]}"""))["summary"]) == "Mine."
+            && Listed.Combine(Obj("""{"sources":[{"type":"curseforge","projectId":1},{"type":"wago","id":"Wg12abcd"}]}"""), Obj("""{"sources":[{"type":"curseforge","projectId":5}]}"""))["sources"]!.ToJsonString()
+                == """[{"type":"curseforge","projectId":5},{"type":"wago","id":"Wg12abcd"}]""");
+        Func<string, JsonObject?> maintainer = id => id == "auctionator" ? auctionatorOver : null;
+        var tocDecision = Obj($$"""{"merge":["{{Decide.TocKey("auctionator")}}"]}""");
+        Expect("guard: a .toc merge's first listed/ file under the maintainer's override passes",
+            Guard.Check(["listed/auctionator.json"], _ => null, _ => asListed, tocDecision, maintainer).Count == 0);
+        Expect("guard: a listed/ file for an add-on not listed, one changing its standing or places, or the maintainer's override, is refused",
+            Guard.Check(["listed/someaddon.json"], _ => null, _ => asListed, Obj("""{"merge":["someaddon/toc"]}"""), maintainer).Count == 1
+            && Guard.Check(["listed/auctionator.json"], _ => null, _ => asListed.DeepClone().AsObject().With("standing", "established"), tocDecision, maintainer).Count > 0
+            && Guard.Check(["listed/auctionator.json"], _ => null, _ => asListed.DeepClone().AsObject().With("places", JsonNode.Parse("""[{"site":"curseforge","state":"reported","evidence":"declared"}]""")), tocDecision, maintainer).Count > 0
+            && Guard.Check(["overrides/auctionator.json"], _ => auctionatorOver, _ => newAuctionator, tocDecision, maintainer).Count == 1);
+        var claimFiles = Listed.Files(new Dictionary<string, string>
+            {
+                ["overrides/auctionator.json"] = Json.Write(auctionatorOver.DeepClone().AsObject().With("sources", JsonNode.Parse("""[{"type":"wago","id":"Xk72mPqa","namedBy":"players","checked":"2026-11-27"}]"""))),
+                ["overrides/_authors.json"] = "{}",
+                ["overrides/newone.json"] = Json.Write(Obj("""{"name":"New One","sources":[{"type":"curseforge","projectId":7,"namedBy":"players","checked":"2026-11-27"}]}""")),
+            }, new Dictionary<string, JsonObject>(StringComparer.Ordinal) { ["auctionator"] = auctionatorOver.DeepClone().AsObject().With("sources", JsonNode.Parse("""[{"type":"curseforge","projectId":12}]""")) },
+            new Dictionary<string, JsonObject>(StringComparer.Ordinal));
+        var claimNew = claimFiles.TryGetValue("listed/newone.json", out var newText) ? JsonNode.Parse(newText)!.AsObject() : null;
+        Expect("listed: a claim's files go to listed/, only what it adds, and a new entry is provisional with its places",
+            claimFiles.Keys.Order(StringComparer.Ordinal).SequenceEqual(["listed/auctionator.json", "listed/newone.json", "overrides/_authors.json"])
+            && JsonNode.Parse(claimFiles["listed/auctionator.json"])!.AsObject().Select(p => p.Key).SequenceEqual(["$schema", "sources"])
+            && Json.Str(claimNew?["standing"]) == "provisional" && claimNew?["places"]?.ToJsonString() == """[{"site":"curseforge","state":"current","evidence":"named"}]""");
         Expect("toc updates: what an entry can't hold is named, not proposed", tocNotes.Any(n => n.Text.Contains("Borjamacare", StringComparison.Ordinal))
             && tocNotes.Any(n => n.Text.Contains("LibAHTab", StringComparison.Ordinal)) && !tocNotes.Any(n => n.Text.Contains("plusmouse as", StringComparison.Ordinal)));
         Expect("toc updates: an add-on released on GitHub is left alone", !tocChanged.ContainsKey("onlygit") && tocUpdates.All(u => u.Id == "auctionator"));
@@ -4080,9 +4334,9 @@ static class Tests
             .Select(n => Suggest(100 + n, "curseforge", (1000 + n).ToString(CultureInfo.InvariantCulture), $"Flood{n:D2}")).ToArray();
         var (capped, capNotes) = ProposeFrom(flood);
         Expect("new entry: at most a capped number at once", capped.Count == NewEntries.MaxNew && capNotes.Any(n => n.StartsWith("5 more", StringComparison.Ordinal)));
-        Expect("guard: a new entry is refused in an automatic merge", Guard.Check(["overrides/someaddon.json"], _ => null, _ => proposed.Override, Obj("""{"merge":["toc:someaddon"]}""")) is [var newFile]
-            && newFile.Contains("new file", StringComparison.Ordinal));
-        Expect("guard: an added site is refused in an automatic merge", Guard.Check(["overrides/auctionator.json"], _ => handListed["auctionator"], _ => added[0].Override,
+        Expect("guard: a new entry is refused in an automatic merge", Guard.Check(["listed/someaddon.json"], _ => null, _ => proposed.Override, Obj("""{"merge":["toc:someaddon"]}""")) is [var newFile]
+            && newFile.Contains("new entry", StringComparison.Ordinal));
+        Expect("guard: an added site is refused in an automatic merge", Guard.Check(["listed/auctionator.json"], _ => handListed["auctionator"], _ => added[0].Override,
             Obj($$"""{"merge":["{{Decide.TocKey("auctionator")}}"]}""")).Count > 0);
         Expect("guard: a new author record is refused in an automatic merge", Guard.Check(["overrides/_authors.json"], _ => curatedAuthors, _ => withAuthors, Obj("""{"merge":[]}""")).Count == 1);
 
@@ -4362,7 +4616,7 @@ static class Tests
             && Links.Candidates(catalog, linkConfirmed, linkStore, new Dictionary<string, JsonObject>(StringComparer.Ordinal) { ["auctionator"] = linkedOverride }, rules) is [{ Linked: true, RepoId: 77 }]);
         var linkDecision = Obj("{\"merge\":[\"auctionator/github\"],\"items\":{\"auctionator/github\":{\"repo\":\"Author/Auctionator\",\"action\":\"link\",\"repoId\":77}}}");
         var unlinkDecision = Obj("{\"merge\":[\"auctionator/github\"],\"items\":{\"auctionator/github\":{\"repo\":\"Author/Auctionator\",\"action\":\"unlink\"}}}");
-        List<string> GuardLink(JsonObject before, JsonObject after, JsonObject decision) => Guard.Check(["overrides/auctionator.json"], _ => before, _ => after, decision);
+        List<string> GuardLink(JsonObject before, JsonObject after, JsonObject decision) => Guard.Check(["listed/auctionator.json"], _ => before, _ => after, decision);
         Expect("guard: a decided link passes, and so does its withdrawal with its record", GuardLink(handOverride, linkedOverride, linkDecision).Count == 0
             && GuardLink(linkedOverride, withdrawn, unlinkDecision).Count == 0);
         Expect("guard: a withdrawal without its record, or a record changed alone, is refused", GuardLink(linkedOverride, handOverride, unlinkDecision).Count > 0
@@ -4463,18 +4717,18 @@ static class Tests
         {
             ["confirmed.json"] = (Obj("""{"addons":{"a":{"curseforge":{"forever":{"version":"1"}}},"b":{"curseforge":{"forever":{"version":"1"}}}}}"""),
                 Obj("""{"addons":{"a":{"curseforge":{"forever":{"version":"2"}}},"b":{"curseforge":{"forever":{"version":"1"}}}}}""")),
-            ["overrides/g.json"] = (Obj("""{"name":"G","languages":["enUS"]}"""), Obj("""{"name":"G","languages":["enUS","deDE"]}""")),
+            ["listed/g.json"] = (Obj("""{"name":"G","languages":["enUS"]}"""), Obj("""{"name":"G","languages":["enUS","deDE"]}""")),
         };
         List<string> Guarded(List<string> changed, Dictionary<string, (JsonNode? Before, JsonNode? After)> f, JsonObject? d = null) =>
             Guard.Check(changed, p => f.GetValueOrDefault(p).Before, p => f.GetValueOrDefault(p).After, d ?? guardDecision);
-        Expect("guard: confirmed.json at merged items and additions to an override pass", Guarded(["confirmed.json", "overrides/g.json"], files).Count == 0);
-        Expect("guard: a path outside confirmed.json and overrides/ is refused", Guarded(["confirmed.json", ".github/workflows/reports.yml"], files).Count == 1
+        Expect("guard: confirmed.json at merged items and additions to an override pass", Guarded(["confirmed.json", "listed/g.json"], files).Count == 0);
+        Expect("guard: a path outside confirmed.json and listed/ is refused", Guarded(["confirmed.json", ".github/workflows/reports.yml"], files).Count == 1
             && Guarded(["scripts/reports.cs"], files).Count == 1 && Guarded(["overrides/_authors.json"], files).Count == 1 && Guarded(["overrides/sub/x.json"], files).Count == 1);
         Expect("guard: an item the decision didn't merge is refused", Guarded(["confirmed.json"], files, Obj("""{"merge":["b/curseforge/forever"]}""")).Count == 1);
-        files["overrides/g.json"] = (Obj("""{"name":"G","languages":["enUS"]}"""), Obj("""{"name":"Other","languages":["deDE"]}"""));
-        files["overrides/new.json"] = (null, Obj("""{"name":"New"}"""));
-        Expect("guard: replacing what an override says, or a new override, is refused", Guarded(["overrides/g.json"], files).Count == 1
-            && Guarded(["overrides/new.json"], files, Obj("""{"merge":["new/toc"]}""")).Count == 1);
+        files["listed/g.json"] = (Obj("""{"name":"G","languages":["enUS"]}"""), Obj("""{"name":"Other","languages":["deDE"]}"""));
+        files["listed/new.json"] = (null, Obj("""{"name":"New"}"""));
+        Expect("guard: replacing what an override says, or a new override, is refused", Guarded(["listed/g.json"], files).Count == 1
+            && Guarded(["listed/new.json"], files, Obj("""{"merge":["new/toc"]}""")).Count == 1);
 
         // Details count only for the players who sent them: each set with its own counts, and a few who send another change nothing.
         var legacyRow = Check.Report(Report(50, "1", A, 3, "2026-11-22T00:00:00Z").With("networks", 3L).With("toc", Obj("""{"title":"T"}""")), catalog).Row;
@@ -4578,7 +4832,7 @@ static class Tests
         const string WagoNamed = """{"sources":[{"type":"wago","id":"Xk72mPqa","namedBy":"players","checked":"2026-11-27"}]}""";
         Expect("claim guard: a Wago page needs nothing filled in", ClaimGuard.Check(["overrides/x.json"], _ => Obj(WagoNamed), _ => Obj(WagoNamed)).Count == 0);
         Expect("guard: an automatic pull request never adds a page players named",
-            Guard.Check(["overrides/auctionator.json"], _ => handListed["auctionator"], _ => handListed["auctionator"].With("sources", JsonNode.Parse("""[{"type":"curseforge","projectId":12},""" + WagoNamed[12..^2] + "]")),
+            Guard.Check(["listed/auctionator.json"], _ => handListed["auctionator"], _ => handListed["auctionator"].With("sources", JsonNode.Parse("""[{"type":"curseforge","projectId":12},""" + WagoNamed[12..^2] + "]")),
                 Obj("""{"merge":["auctionator/toc"]}""")).Count > 0);
         var (fromClaim, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon", vouched: true).With("claimed", true));
         var (fromNone, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon", vouched: true).With("source", "none").With("project", "someaddon"));

@@ -10,7 +10,7 @@ set -u
 
 url=${PUSH_URL:?PUSH_URL is required}
 summary=${GITHUB_STEP_SUMMARY:-/dev/null}
-inputs=(${BUILD_INPUTS:-overrides optout.json confirmed.json schema scripts})
+inputs=(${BUILD_INPUTS:-overrides listed optout.json confirmed.json schema scripts})
 git_() { git -c http.https://github.com/.extraheader= "$@"; }
 note() { echo "$1"; echo "$1" >> "$summary"; }
 

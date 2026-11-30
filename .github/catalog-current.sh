@@ -10,7 +10,7 @@
 
 set -euo pipefail
 
-INPUTS=(scripts/generate.cs scripts/details.cs overrides optout.json confirmed.json tags.json schema)
+INPUTS=(scripts/generate.cs scripts/details.cs overrides listed optout.json confirmed.json tags.json schema)
 
 check() {
   local built_file=$1 limit=${2:-10800} built now waiting oldest when subject

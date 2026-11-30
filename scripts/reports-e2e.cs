@@ -83,7 +83,7 @@ try
              "toc":{"title":"CF Claimed","author":"Claim Author","notes":"An add-on players say is on CurseForge, only in this test.","interface":["{{{forever}}}"],"version":"2.0"}}]}]}
         """)!);
 
-    string[] generate = ["--catalog", P("catalog.json"), "--candidates", P("candidates.json"), "--checks", P("checks.json"), "--overrides", P("overrides"),
+    string[] generate = ["--catalog", P("catalog.json"), "--candidates", P("candidates.json"), "--checks", P("checks.json"), "--overrides", P("overrides"), "--listed", P("listed"),
         "--optout", P("optout.json"), "--no-icons", "--icons", P("icons"), "--versions", P("versions.json"), "--confirmed", P("confirmed.json"), "--tags", P("tags.json"), "--checksums", P("checksums.json")];
 
     // 1. The catalog lists the hand-listed add-on for Forever.
@@ -110,7 +110,7 @@ try
     // The real thresholds aren't in the repository; the test brings its own.
     File.WriteAllText(P("rules.json"), """{"newVersion":{"players":3,"providers":2,"days":1},"tocDetails":{"players":3,"providers":2,"days":1},"newAddon":{"players":5,"providers":3,"days":3},"checksumShare":0.9,"dailyCap":20,"burst":{"reports":20,"players":2},"linkAge":{"days":30}}""");
     string[] propose = ["propose", "--catalog", P("catalog.json"), "--confirmed", P("confirmed.json"), "--store", P("relay.json"),
-        "--overrides", P("overrides"), "--rules", P("rules.json"), "--body", P("body.md"), "--facts", P("facts.json")];
+        "--overrides", P("overrides"), "--listed", P("listed"), "--rules", P("rules.json"), "--body", P("body.md"), "--facts", P("facts.json")];
     var output = Run("reports.cs", propose);
     var confirmed = JsonNode.Parse(File.ReadAllText(P("confirmed.json")));
     var proposed = confirmed?["addons"]?["madeup-addon"]?["curseforge"]?["forever"];
@@ -124,16 +124,19 @@ try
     Expect("propose: the rules merge the version and send the .toc details to review", facts?["proposals"]?[0]?["verdict"]?.GetValue<string>() == "merge"
         && facts["updates"]?.AsArray().All(u => u?["verdict"]?.GetValue<string>() == "review" && u["players"]?.GetValue<long>() == 9) == true);
 
-    var updated = JsonNode.Parse(File.ReadAllText(P("overrides/madeup-addon.json")));
-    Expect("propose: the .toc details add retail and the languages to the override, keeping what was there",
-        updated?["editions"]?["retail"]?["interface"]?.GetValue<string>() == retail && updated["editions"]?["forever"] is not null
-        && updated["languages"]?.AsArray().Count == 2 && updated["summary"]?.GetValue<string>() == "An add-on that exists only in this test.");
+    var updated = JsonNode.Parse(File.ReadAllText(P("listed/madeup-addon.json")));
+    Expect("propose: the .toc details add retail and the languages in the bot's file, beside the override, which is left as it was",
+        updated?["editions"]?["retail"]?["interface"]?.GetValue<string>() == retail && updated["editions"]?["forever"] is null
+        && updated["languages"]?.AsArray().Count == 2 && updated["summary"] is null && updated["name"] is null
+        && File.ReadAllText(P("overrides/madeup-addon.json")) == File.ReadAllText(P("madeup-addon.before.json")));
     Expect("propose: the .toc one extra network sent adds nothing", !updated!.ToJsonString().Contains("frFR", StringComparison.Ordinal)
         && !updated.ToJsonString().Contains("someone/", StringComparison.Ordinal) && !body.Contains("someone/madeup-addon", StringComparison.Ordinal));
     Expect("propose: what an entry can't hold is named in the text", body.Contains("Second Person", StringComparison.Ordinal)
         && body.Contains("NotInCatalog", StringComparison.Ordinal));
 
-    var suggested = JsonNode.Parse(File.ReadAllText(P("overrides/madeupnew.json")));
+    var suggested = JsonNode.Parse(File.ReadAllText(P("listed/madeupnew.json")));
+    Expect("propose: a suggested add-on is written to listed/, provisional, with its page as a place", !File.Exists(P("overrides/madeupnew.json"))
+        && suggested?["standing"]?.GetValue<string>() == "provisional" && suggested["places"]?.AsArray().Count == 1);
     Expect("propose: a suggested add-on becomes a proposed entry with its summary; the site its .toc only claims is noted, not added", suggested?["summary"]?.GetValue<string>() == "A suggested add-on that exists only in this test."
         && suggested["author"]?.GetValue<string>() == "new-author" && suggested["sources"]?.AsArray().Count == 1 && body.Contains("claims to also be on wago madeupnew", StringComparison.Ordinal) && suggested["editions"]?["forever"] is not null
         && body.Contains("### New add-ons players suggested", StringComparison.Ordinal) && body.Contains("`madeupnew` (new)", StringComparison.Ordinal));
@@ -145,7 +148,8 @@ try
     {
         File.Copy(schema, Path.Combine(P("schema"), Path.GetFileName(schema)), true);
     }
-    Expect("propose: the proposed files pass validation", Code("validate.cs", [P("overrides/madeupnew.json")]) == 0 && Code("validate.cs", [P("overrides/_authors.json")]) == 0);
+    Expect("propose: the proposed files pass validation", Code("validate.cs", [P("listed/madeupnew.json")]) == 0 && Code("validate.cs", [P("listed/madeup-addon.json")]) == 0
+        && Code("validate.cs", [P("overrides/_authors.json")]) == 0);
 
     // 4. Decided: with Claude's recorded answer and automatic merging on, both merge; only they are written, and the
     // guard lets them through.
@@ -156,19 +160,23 @@ try
     Expect("decide: the version and the reviewed .toc details merge automatically", decision?["merge"]?.AsArray().Select(k => k!.GetValue<string>())
         .Order(StringComparer.Ordinal).SequenceEqual(["madeup-addon/curseforge/forever", "madeup-addon/toc"]) == true);
     File.Copy(P("confirmed.before.json"), P("confirmed.json"), true);
-    File.Copy(P("madeup-addon.before.json"), P("overrides/madeup-addon.json"), true);
+    File.Delete(P("listed/madeup-addon.json"));
     Run("reports.cs", [.. propose, "--only", P("decision.json")]);
     Expect("propose --only: writes what the decision merged", JsonNode.Parse(File.ReadAllText(P("confirmed.json")))?["addons"]?["madeup-addon"]?["curseforge"]?["forever"]?["version"]?.GetValue<string>() == "1.2.3"
-        && JsonNode.Parse(File.ReadAllText(P("overrides/madeup-addon.json")))?["languages"]?.AsArray().Count == 2);
-    Directory.CreateDirectory(P("base/overrides"));
+        && JsonNode.Parse(File.ReadAllText(P("listed/madeup-addon.json")))?["languages"]?.AsArray().Count == 2);
+    // On main the add-on has the maintainer's override and no bot's file yet: the pull request adds listed/madeup-addon.json.
+    Directory.CreateDirectory(P("base"));
     File.Copy(P("confirmed.before.json"), P("base/confirmed.json"));
-    File.Copy(P("madeup-addon.before.json"), P("base/overrides/madeup-addon.json"));
-    File.WriteAllLines(P("changed.txt"), ["confirmed.json", "overrides/madeup-addon.json"]);
+    File.WriteAllLines(P("changed.txt"), ["confirmed.json", "listed/madeup-addon.json"]);
     var guardRoot = Directory.CreateDirectory(P("head")).FullName;
     Directory.CreateDirectory(Path.Combine(guardRoot, "overrides"));
+    Directory.CreateDirectory(Path.Combine(guardRoot, "listed"));
     File.Copy(P("confirmed.json"), Path.Combine(guardRoot, "confirmed.json"));
     File.Copy(P("overrides/madeup-addon.json"), Path.Combine(guardRoot, "overrides/madeup-addon.json"));
+    File.Copy(P("listed/madeup-addon.json"), Path.Combine(guardRoot, "listed/madeup-addon.json"));
     Expect("guard: the automatic change passes", Code("reports.cs", ["guard", "--changed", P("changed.txt"), "--base", P("base"), "--head", guardRoot, "--decision", P("decision.json")]) == 0);
+    File.WriteAllLines(P("changed.txt"), ["confirmed.json", "overrides/madeup-addon.json"]);
+    Expect("guard: the maintainer's override is refused", Code("reports.cs", ["guard", "--changed", P("changed.txt"), "--base", P("base"), "--head", guardRoot, "--decision", P("decision.json")]) == 1);
     File.WriteAllLines(P("changed.txt"), ["confirmed.json", "scripts/reports.cs"]);
     Expect("guard: a path outside the data is refused", Code("reports.cs", ["guard", "--changed", P("changed.txt"), "--base", P("base"), "--head", guardRoot, "--decision", P("decision.json")]) == 1);
 
@@ -185,36 +193,36 @@ try
 
     // 6. Claims: players naming where an add-on is published become pull requests for the maintainer, never entries by
     // themselves.
-    Expect("propose: a claim never becomes an entry by itself", !File.Exists(P("overrides/claimedaddon.json")) && !File.Exists(P("overrides/cfclaimed.json")));
-    string[] claims = ["claims", "--catalog", P("catalog.json"), "--confirmed", P("confirmed.json"), "--store", P("relay.json"), "--overrides", P("overrides"), "--rules", P("rules.json")];
+    Expect("propose: a claim never becomes an entry by itself", !File.Exists(P("listed/claimedaddon.json")) && !File.Exists(P("listed/cfclaimed.json")));
+    string[] claims = ["claims", "--catalog", P("catalog.json"), "--confirmed", P("confirmed.json"), "--store", P("relay.json"), "--overrides", P("overrides"), "--listed", P("listed"), "--rules", P("rules.json")];
     Run("reports.cs", [.. claims, "--out", P("claims")]);
     var wagoPr = P("claims/1");
     var cfPr = P("claims/2");
     Expect("claims: one pull request per add-on and site, the furthest along first", Directory.GetDirectories(P("claims")).Length == 2
         && File.ReadAllText(Path.Combine(wagoPr, "branch")) == "reports/claim/wago/claimedaddon/Xk72mPqa" && File.ReadAllText(Path.Combine(cfPr, "branch")) == "reports/claim/curseforge/cfclaimed/unnamed");
-    var wagoEntry = JsonNode.Parse(File.ReadAllText(Path.Combine(wagoPr, "files/overrides/claimedaddon.json")));
+    var wagoEntry = JsonNode.Parse(File.ReadAllText(Path.Combine(wagoPr, "files/listed/claimedaddon.json")));
     Expect("claims: the Wago page players named is on the new entry, marked as theirs", wagoEntry?["sources"]?[0]?["id"]?.GetValue<string>() == "Xk72mPqa"
         && wagoEntry["sources"]![0]!["namedBy"]?.GetValue<string>() == "players" && File.ReadAllText(Path.Combine(wagoPr, "body.md")).Contains("<!-- claim: wago/claimedaddon/Xk72mPqa -->", StringComparison.Ordinal));
-    Expect("claims: their files pass validation", Code("validate.cs", [Path.Combine(wagoPr, "files/overrides/claimedaddon.json")]) == 0
-        && Code("validate.cs", [Path.Combine(wagoPr, "files/overrides/_authors.json")]) == 0 && Code("validate.cs", [Path.Combine(cfPr, "files/overrides/cfclaimed.json")]) == 0);
+    Expect("claims: their files pass validation", Code("validate.cs", [Path.Combine(wagoPr, "files/listed/claimedaddon.json")]) == 0
+        && Code("validate.cs", [Path.Combine(wagoPr, "files/overrides/_authors.json")]) == 0 && Code("validate.cs", [Path.Combine(cfPr, "files/listed/cfclaimed.json")]) == 0);
     File.WriteAllText(P("closed.txt"), File.ReadAllText(Path.Combine(cfPr, "key")) + "\n");
     Run("reports.cs", [.. claims, "--out", P("claims-closed"), "--closed", P("closed.txt")]);
     Expect("claims: one the maintainer closed isn't proposed again", Directory.GetDirectories(P("claims-closed")).Length == 1);
 
     // The claim guard: the CurseForge one merges only once the maintainer fills in the Project ID, and with nothing else changed.
-    File.WriteAllLines(P("claim-changed.txt"), ["overrides/cfclaimed.json"]);
-    var filled = Directory.CreateDirectory(P("claim-head/overrides")).Parent!.FullName;
-    var cfEntry = JsonNode.Parse(File.ReadAllText(Path.Combine(cfPr, "files/overrides/cfclaimed.json")))!;
+    File.WriteAllLines(P("claim-changed.txt"), ["listed/cfclaimed.json"]);
+    var filled = Directory.CreateDirectory(P("claim-head/listed")).Parent!.FullName;
+    var cfEntry = JsonNode.Parse(File.ReadAllText(Path.Combine(cfPr, "files/listed/cfclaimed.json")))!;
     Expect("claim guard: refused while the Project ID is missing", cfEntry["sources"]?[0]?["projectId"] is null
         && Code("reports.cs", ["claim-guard", "--changed", P("claim-changed.txt"), "--base", Path.Combine(cfPr, "files"), "--head", Path.Combine(cfPr, "files")]) == 1);
     cfEntry["sources"]![0]!["projectId"] = 999999903;
-    File.WriteAllText(Path.Combine(filled, "overrides/cfclaimed.json"), cfEntry.ToJsonString());
+    File.WriteAllText(Path.Combine(filled, "listed/cfclaimed.json"), cfEntry.ToJsonString());
     Expect("claim guard: passes once it's filled in", Code("reports.cs", ["claim-guard", "--changed", P("claim-changed.txt"), "--base", Path.Combine(cfPr, "files"), "--head", filled]) == 0);
 
     // Merged: the Wago one is listed with the mark; the CurseForge one, still without its Project ID, isn't.
-    File.Copy(Path.Combine(wagoPr, "files/overrides/claimedaddon.json"), P("overrides/claimedaddon.json"), true);
+    File.Copy(Path.Combine(wagoPr, "files/listed/claimedaddon.json"), P("listed/claimedaddon.json"), true);
     File.Copy(Path.Combine(wagoPr, "files/overrides/_authors.json"), P("overrides/_authors.json"), true);
-    File.Copy(Path.Combine(cfPr, "files/overrides/cfclaimed.json"), P("overrides/cfclaimed.json"), true);
+    File.Copy(Path.Combine(cfPr, "files/listed/cfclaimed.json"), P("listed/cfclaimed.json"), true);
     Run("generate.cs", generate);
     var withClaims = JsonNode.Parse(File.ReadAllText(P("catalog.json")))?["addons"]?.AsArray().OfType<JsonObject>().ToList() ?? [];
     Expect("generate: a merged claim is listed with the page marked as named by players, and one without its Project ID isn't",

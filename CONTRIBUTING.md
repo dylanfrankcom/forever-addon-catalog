@@ -33,7 +33,7 @@ keeps them until the catalog collects them. The relay never writes to GitHub.
   its author declared. For a suggestion, the source (CurseForge, Wago or GitHub) and project ID, the edition, the
   add-on's name and folder names, and its `.toc` title, version, interface numbers, author, notes, GitHub repo and the
   CurseForge and Wago IDs it declares. For a problem report about a page an entry links to, the add-on's catalog ID, the
-  page (its site and project), the game edition and one of three fixed problems the app offers, with nothing typed in by
+  page's site, the game edition and one of three fixed problems the app offers, with nothing typed in by
   the player; it's counted like the other messages. A suggestion may also name a CurseForge or Wago page a player says the add-on came from, kept apart as a claim, with the add-on's main folder name, and as evidence a CurseForge file number, the zip's file name (as the site named it) and size, and whether the page came from the zip's download note. A suggestion may also have no source, for an add-on whose files don't say where it's published: then it's keyed by the add-on's main folder name. Any suggestion may carry the SHA-256 of the add-on's zip (a checksum of the file, never the file itself). All of it is about the add-on, never the player. The app asks before sending anything
   and shows exactly what it will send.
 - **Never sent or kept:** files (the zip never leaves the player's PC), file paths, account names, machine details or anything else
@@ -76,8 +76,9 @@ keeps them until the catalog collects them. The relay never writes to GitHub.
 
 A workflow that runs every 10 minutes ([`reports.yml`](.github/workflows/reports.yml), [`scripts/reports.cs`](scripts/README.md#reportscs)) collects
 them, checks every field again and keeps the good ones. For each add-on, source and edition it proposes the version reported most
-recently, with its most-reported hash, in one pull request that changes only [`confirmed.json`](confirmed.json) and, for add-ons listed by hand, their files in
-[`overrides/`](overrides). The pull request
+recently, with its most-reported hash, in one pull request that changes only [`confirmed.json`](confirmed.json) and the workflow's own files in
+[`listed/`](listed) (what players' reports add to an entry; the maintainer's corrections in `overrides/` always win, and
+what the maintainer turns down is kept in `rejected.json` so it isn't proposed again). The pull request
 shows how far each version has come toward what it needs (0, 25, 50, 75 or 100%, never the counts), and flags anything to
 look at first: hashes that disagree, several versions, a single report, several reports that seem to come from one player, or a
 version confirmed before with another hash. The next catalog build copies what's confirmed into the add-on's source in
@@ -89,8 +90,8 @@ maintainer. The exact rules aren't published, and they can change.
 
 Claude (Sonnet) reviews from the checked facts alone, and can only answer merge, wait for more players, or ask the
 maintainer; it runs nothing and changes nothing. Anything unusual also pauses all automatic merging until the maintainer
-has looked. Automatic merges are capped per day, can change only `confirmed.json` and add to existing files in
-`overrides/` (a guard refuses anything else), and each is a pull request that can be reverted. Everything else waits in
+has looked. Automatic merges are capped per day, can change only `confirmed.json` and add to the `listed/` files of add-ons already
+listed (a guard refuses anything else), and each is a pull request that can be reverted. Everything else waits in
 the confirmation pull request, where the maintainer confirms it by merging, or for more reports. A weekly issue lists
 what was decided automatically.
 
