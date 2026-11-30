@@ -506,10 +506,11 @@ jobs:
             extra=$(jq '.merge | length' "$RUNNER_TEMP/decision.json"); extraout=$(jq '.outside // 0' "$RUNNER_TEMP/decision.json")
           fi
           exc=null; if [ -f "$RUNNER_TEMP/exceptions/held.txt" ]; then exc=$(cat "$RUNNER_TEMP/exceptions/held.txt"); fi
+          below=null; if [ -f "$RUNNER_TEMP/exceptions/below.txt" ]; then below=$(cat "$RUNNER_TEMP/exceptions/below.txt"); fi
           jq -n --argjson auto "$auto" --slurpfile pause "$RUNNER_TEMP/pause.json" --slurpfile prs "$RUNNER_TEMP/prs.json" --slurpfile counts "$RUNNER_TEMP/counts.json" \
-            --argjson extra "$extra" --argjson extraout "$extraout" --argjson exc "$exc" --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --argjson extra "$extra" --argjson extraout "$extraout" --argjson exc "$exc" --argjson below "$below" --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             '{auto: $auto, pause: $pause[0], prs: $prs[0], mergedToday: ($counts[0].mergedToday + $extra), mergedRecent: $counts[0].mergedRecent,
-              outsideToday: ($counts[0].outsideToday + $extraout), outsideRecent: $counts[0].outsideRecent, exceptionsHeld: $exc, runUrl: $run}' > "$RUNNER_TEMP/github.json"
+              outsideToday: ($counts[0].outsideToday + $extraout), outsideRecent: $counts[0].outsideRecent, exceptionsHeld: $exc, exceptionsBelow: $below, runUrl: $run}' > "$RUNNER_TEMP/github.json"
           held=(); if [ -f data/held.json ]; then held=(--held data/held.json); fi
           dotnet run scripts/reports.cs -- state --store data/relay.json --rules "$RUNNER_TEMP/rules.json" --decision "$RUNNER_TEMP/decision.json" \
             --github "$RUNNER_TEMP/github.json" "${held[@]}" --out data/state.json | tee -a "$GITHUB_STEP_SUMMARY"

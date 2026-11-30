@@ -421,6 +421,7 @@ try
                 }
             }
             File.WriteAllText(Path.Combine(outPath, "held.txt"), Exceptions.HeldBack.ToString(CultureInfo.InvariantCulture));
+            File.WriteAllText(Path.Combine(outPath, "below.txt"), Exceptions.BelowBar.ToString(CultureInfo.InvariantCulture));
             Console.WriteLine($"Exceptions: {prs.Count(p => !p.Open)} pull requests for the maintainer to open, {prs.Count(p => p.Open)} open ones' evidence, {lapsed.Count} no longer qualifying.");
             foreach (var note in notes)
             {
@@ -1657,12 +1658,12 @@ static class RunState
 
     /// <summary>What the workflow read from GitHub for the run: the switch, the pause, the pull requests and today's counts.</summary>
     public sealed record GitHub(bool Auto, JsonObject? Pause, List<JsonObject> Prs, int MergedToday, int MergedRecent, int OutsideToday, int OutsideRecent,
-        int? ExceptionsHeld, string? RunUrl)
+        int? ExceptionsHeld, string? RunUrl, int? ExceptionsBelow = null)
     {
         public static GitHub Read(JsonObject o) => new(
             o["auto"] is JsonValue a && a.TryGetValue<bool>(out var auto) && auto, o["pause"] as JsonObject,
             (o["prs"]?.AsArray() ?? []).OfType<JsonObject>().ToList(), Int(o["mergedToday"]) ?? 0, Int(o["mergedRecent"]) ?? 0,
-            Int(o["outsideToday"]) ?? 0, Int(o["outsideRecent"]) ?? 0, Int(o["exceptionsHeld"]), Json.Str(o["runUrl"]));
+            Int(o["outsideToday"]) ?? 0, Int(o["outsideRecent"]) ?? 0, Int(o["exceptionsHeld"]), Json.Str(o["runUrl"]), Int(o["exceptionsBelow"]));
         static int? Int(JsonNode? n) => n is JsonValue v && v.TryGetValue<int>(out var x) && x >= 0 ? x : null;
     }
 
@@ -2148,6 +2149,7 @@ static class RunState
         var volumeOn = decision?["volume"] is JsonValue vv && vv.TryGetValue<bool>(out var tripped) && tripped;
         Brake("Volume pause", volumeOn && decision!["outsideHeld"] is JsonValue oh && oh.TryGetValue<int>(out var outsideHeld) ? outsideHeld : 0, Json.Str(paused?["createdAt"]));
         Brake("Daily limit on new pull requests for the maintainer", gh.ExceptionsHeld ?? 0);
+        Brake("Bar before a new add-on's pull request", gh.ExceptionsBelow ?? 0);
 
         // The growth panel: weekly upper bounds, and each fixed bar with the day it was last set (never its value).
         var barFields = new (string Bar, string Field, bool On)[]
@@ -2810,7 +2812,7 @@ static class NewEntries
     public const int SummaryLength = 120, NameMax = 60;
 
     public sealed record Item(string Id, string Name, JsonObject Override, bool IsNew, List<(string Source, string Project)> Sources, int Progress,
-        List<string> Editions, List<string> Flags, string? AuthorId = null, JsonObject? AuthorRecord = null);
+        List<string> Editions, List<string> Flags, string? AuthorId = null, JsonObject? AuthorRecord = null, List<JsonObject>? Rows = null);
 
     sealed record Project(string Source, string Id, List<JsonObject> Rows)
     {
@@ -2974,7 +2976,7 @@ static class NewEntries
             {
                 continue;
             }
-            items.Add(new(id, Json.Str(built.Override["name"])!, built.Override, true, chosen, progress, built.Editions, flags, built.AuthorId, built.Record));
+            items.Add(new(id, Json.Str(built.Override["name"])!, built.Override, true, chosen, progress, built.Editions, flags, built.AuthorId, built.Record, rows));
         }
 
         // Every one: each becomes its own exception's pull request, and how many open in a day is the exceptions' limit,
@@ -3506,7 +3508,7 @@ sealed record Threshold(long Players, long Providers, double Days);
 /// </summary>
 sealed record Rules(Threshold NewVersion, Threshold TocDetails, Threshold NewAddon, double ChecksumShare, int DailyCap,
     long BurstReports, long BurstPlayers, double LinkAgeDays, Threshold? NeedsPage = null, Volume? Volume = null, Ratios? Ratios = null,
-    Threshold? ProblemReport = null, double? DailyPerListed = null, int? ExceptionsCap = null)
+    Threshold? ProblemReport = null, double? DailyPerListed = null, int? ExceptionsCap = null, Threshold? ExceptionBar = null)
 {
     /// <summary>
     /// Today's limit on automatic changes to listed add-ons: dailyCap, or dailyPerListed for each listed add-on with
@@ -3522,7 +3524,9 @@ sealed record Rules(Threshold NewVersion, Threshold TocDetails, Threshold NewAdd
     /// The exceptions are needsPage (the bar a suggestion with no source must pass to be asked about on the wanted list):
     /// left out, nothing is asked about, so its absence publishes nothing; and volume: left out, there's no breaker, and
     /// the daily cap alone bounds a day's automatic changes; ratios (Ratios): left out, nothing is decided in shadow; and
-    /// problemReport (the bar players' problem reports about a page must pass to mark it reported): left out, none is marked.
+    /// problemReport (the bar players' problem reports about a page must pass to mark it reported): left out, none is marked;
+    /// and exceptionBar (the bar a suggested new add-on must pass before its exception's pull request opens): left out, every
+    /// usable one is proposed.
     /// </summary>
     public static Rules Read(JsonNode? node)
     {
@@ -3545,7 +3549,8 @@ sealed record Rules(Threshold NewVersion, Threshold TocDetails, Threshold NewAdd
             node?["ratios"] is null ? null : node["ratios"] is not JsonObject ratios ? throw new InvalidDataException("rules: ratios must be an object.") : RatiosFrom(ratios),
             node?["problemReport"] is null ? null : Row(node["problemReport"], "problemReport"),
             node?["dailyPerListed"] is null ? null : Number(node["dailyPerListed"], "dailyPerListed", 0.01, 100),
-            node?["exceptionsCap"] is null ? null : (int)Whole(node["exceptionsCap"], "exceptionsCap", 0, 1000));
+            node?["exceptionsCap"] is null ? null : (int)Whole(node["exceptionsCap"], "exceptionsCap", 0, 1000),
+            node?["exceptionBar"] is null ? null : Row(node["exceptionBar"], "exceptionBar"));
 
         static JsonObject Part(JsonObject o, string name) => o[name] as JsonObject ?? throw new InvalidDataException($"rules: ratios.{name} must be an object.");
         static Ratios RatiosFrom(JsonObject r)
@@ -5309,8 +5314,14 @@ static class Exceptions
         // Add-ons players suggested, and sites added to an entry listed by hand.
         var (entries, entryNotes) = NewEntries.Propose(catalog, overrides, curated, confirmed, store, rules, today);
         notes.AddRange(entryNotes);
+        var below = 0;
         foreach (var e in entries.Where(e => !Rejected.Has(rejected, e.Id, "entry", null)))
         {
+            if (e.IsNew && !openIds.Contains(e.Id) && !PassesBar(rules.ExceptionBar, e.Rows))
+            {
+                below++;
+                continue;
+            }
             var key = $"{(e.IsNew ? "entry" : "sites")}:{e.Id}";
             if (Closed(key, $"`{e.Id}`"))
             {
@@ -5424,6 +5435,11 @@ static class Exceptions
         lapsed = openIds.Where(id => !byId.Any(p => p.Id == id)).Order(StringComparer.Ordinal).ToList();
         var waiting = byId.Where(p => !openIds.Contains(p.Id)).OrderByDescending(p => p.Progress).ThenBy(p => p.Key, StringComparer.Ordinal).ToList();
         HeldBack = Math.Max(0, waiting.Count - newAllowed);
+        BelowBar = below;
+        if (below > 0)
+        {
+            notes.Add($"{Several(below)} new add-ons wait in their dossiers: an add-on needs more than one player's word before it's proposed");
+        }
         if (waiting.Count > newAllowed)
         {
             notes.Add($"{Several(waiting.Count - newAllowed)} more wait for a later day: the daily limit on new ones (or the pause) holds them");
@@ -5433,6 +5449,17 @@ static class Exceptions
 
     /// <summary>How many the last plan held back for a later day (the daily limit or the pause), for the run's state.</summary>
     public static int HeldBack { get; private set; }
+
+    /// <summary>How many new add-ons the last plan left in their dossiers below the rules' exceptionBar, for the run's state.</summary>
+    public static int BelowBar { get; private set; }
+
+    /// <summary>
+    /// Whether a new add-on's rows pass the optional bar before its pull request opens: always without one, never with
+    /// unknown counts or no rows (fail-closed).
+    /// </summary>
+    public static bool PassesBar(Threshold? bar, List<JsonObject>? rows) => bar is null || (rows is { Count: > 0 }
+        && Decide.Missing(bar, Proposer.Networks(rows), Proposer.Counted(rows, "providers"),
+            Decide.Span(rows.Select(r => Json.Str(r["firstSeen"]) ?? "").Min(StringComparer.Ordinal)!, rows.Select(r => Json.Str(r["lastSeen"]) ?? "").Max(StringComparer.Ordinal)!)) is null);
 
     /// <summary>How far along, in words: never a number.</summary>
     public static string Words(int progress) => progress switch
@@ -7822,14 +7849,14 @@ static class Tests
         // Exceptions: one pull request per add-on for the maintainer.
         List<string> lapsedIds = [];
         List<Exceptions.Pr> ExceptionsFrom(JsonObject[] rows, ISet<string>? closed = null, ISet<string>? open = null, List<Links.Item>? links = null, List<string>? notes = null,
-            int newAllowed = 100)
+            int newAllowed = 100, Rules? withRules = null)
         {
             var s = Store.From(null);
             foreach (var (row, n) in rows.Select((r, n) => (r, n)))
             {
                 s.Suggestions[$"x{n}"] = row;
             }
-            return Exceptions.Plan(newCatalog, handListed, new Dictionary<string, JsonObject>(StringComparer.Ordinal), null, Obj("""{"addons":{}}"""), s, rules, today,
+            return Exceptions.Plan(newCatalog, handListed, new Dictionary<string, JsonObject>(StringComparer.Ordinal), null, Obj("""{"addons":{}}"""), s, withRules ?? rules, today,
                 closed ?? new HashSet<string>(), open ?? new HashSet<string>(), links ?? [], [], notes ?? [], newAllowed, out lapsedIds);
         }
         var claimException = ExceptionsFrom([ClaimRow("wago", "Xk72mPqa", "NeedRoll", 9)]);
@@ -7856,6 +7883,20 @@ static class Tests
             suggestedException is [var se] && se.Key == "entry:someaddon" && se.Title == "List Some Add-on (suggested by players)" && se.Progress < 100
             && JsonNode.Parse(se.Files["listed/someaddon.json"]) is JsonObject seFile && Json.Str(seFile["standing"]) == "provisional" && seFile["places"] is JsonArray
             && se.Evidence.Contains(Exceptions.Words(se.Progress), StringComparison.Ordinal) && !se.Evidence.Contains("look", StringComparison.Ordinal) && !se.Body.Contains('%'));
+        var barNotes = new List<string>();
+        var oneBar = rules with { ExceptionBar = new Threshold(2, 1, 0) };
+        var belowBar = ExceptionsFrom([Suggest(1, "curseforge", "555", "SomeAddon")], notes: barNotes, withRules: oneBar);
+        var belowCount = Exceptions.BelowBar;
+        var atBar = ExceptionsFrom([Suggest(1, "curseforge", "555", "SomeAddon", vouched: true)], withRules: oneBar);
+        var keptOpen = ExceptionsFrom([Suggest(1, "curseforge", "555", "SomeAddon")], open: new HashSet<string> { "someaddon" }, withRules: oneBar);
+        ExceptionsFrom([Suggest(1, "curseforge", "555", "SomeAddon")]);
+        Expect("exceptions: below the optional bar a new add-on waits in its dossier, counted and said in words; at it, or without one, it's proposed; an open one keeps its pull request",
+            belowBar.Count == 0 && belowCount == 1 && barNotes.Any(n => n.Contains("needs more than one player's word", StringComparison.Ordinal)) && !barNotes.Any(n => n.Any(char.IsDigit))
+            && atBar is [{ Key: "entry:someaddon" }] && keptOpen is [{ Open: true }] && Exceptions.BelowBar == 0
+            && Exceptions.PassesBar(null, null) && !Exceptions.PassesBar(new Threshold(1, 1, 0), null) && !Exceptions.PassesBar(new Threshold(1, 1, 0), [])
+            && Rules.Read(Obj(RulesJson)).ExceptionBar is null
+            && Rules.Read(Obj(RulesJson).With("exceptionBar", Obj("""{"players":2,"providers":1,"days":0}"""))).ExceptionBar == new Threshold(2, 1, 0)
+            && Throws(() => Rules.Read(Obj(RulesJson).With("exceptionBar", Obj("""{"players":0,"providers":1,"days":0}""")))));
         Expect("exceptions: a new add-on that looks like an established one is flagged",
             ExceptionsFrom([Suggest(1, "curseforge", "556", "Auctionatr")]) is [var lookAlike] && lookAlike.Evidence.Contains("looks like an established entry's", StringComparison.Ordinal));
         var humanLink = new Links.Item("auctionator", "Auctionator", "author/auctionator", "link", "human", "the repo is younger than the file", RepoId: 77);
