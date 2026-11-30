@@ -153,7 +153,7 @@ try
         && suggested["editions"]?["forever"] is not null && File.ReadAllText(Path.Combine(newPr!, "body.md")).Contains("<!-- exception: entry:madeupnew -->", StringComparison.Ordinal));
     var evidence = File.ReadAllText(Path.Combine(newPr!, "evidence.md"));
     Expect("exceptions: the evidence is a comment of its own, as progress, never counts", evidence.StartsWith("<!-- exception-evidence -->", StringComparison.Ordinal)
-        && evidence.Contains("Progress toward the bar", StringComparison.Ordinal) && !evidence.Contains("players)", StringComparison.Ordinal));
+        && evidence.Contains("How far along", StringComparison.Ordinal) && !evidence.Contains("%", StringComparison.Ordinal) && !evidence.Contains("players)", StringComparison.Ordinal));
     var newAuthors = JsonNode.Parse(File.ReadAllText(Path.Combine(newPr!, "files/overrides/_authors.json")));
     Expect("exceptions: its author gets a record, beside the ones written by hand", newAuthors?["authors"] is JsonObject authorRecords
         && authorRecords["new-author"]?["name"]?.GetValue<string>() == "New Author" && authorRecords["madeup-author"] is not null);

@@ -59,8 +59,9 @@
 //   paths, one per line; --base: the files as they are on main).
 // - exceptions: what the rules don't decide (a new add-on, a page players named, a GitHub repo without full proof), as one
 //   pull request per add-on for the maintainer (reports/dossier/<id>, never merged automatically): writes each into a
-//   numbered folder of --out (branch, title, key, body.md, evidence.md, pr.json, open and its files), at most a few open
-//   at once, the furthest along first. --open lists the IDs with an open one (only their evidence is written again);
+//   numbered folder of --out (branch, title, key, body.md, evidence.md, pr.json, open and its files), the furthest along
+//   first, new ones only up to the rules' daily cap (--opened-today: how many opened today; none while --paused). --open
+//   lists the IDs with an open one (only their evidence is written again; lapsed.txt names those that no longer qualify);
 //   --closed the keys not to propose (closed as no, or as "not for now" lately).
 // - dossier-guard: refuses an exception's pull request that changes anything but that add-on's files and new author
 //   records, or changes the bot's file other than by the CurseForge Project ID the maintainer fills in (--changed, --base
@@ -95,6 +96,7 @@ string? answerPath = null, onlyPath = null, skipPath = null, changedPath = null,
 var headDir = ".";
 string? rulesPath = null; string answersPath = "answers.json", decisionPath = "decision.json", outPath = "wanted.json";
 string? linksPath = null, requestedPath = null, closedPath = null, openPath = null, declinedPath = null, guardId = null;
+var openedToday = 0;
 var overridesDir = "overrides";
 var listedDir = "listed";
 var rejectedPath = "rejected.json";
@@ -126,6 +128,7 @@ for (var i = 1; i < args.Length; i++)
         case "--open" when value is not null: openPath = value; i++; break;
         case "--declined" when value is not null: declinedPath = value; i++; break;
         case "--id" when value is not null: guardId = value; i++; break;
+        case "--opened-today" when int.TryParse(value, out var opened) && opened >= 0: openedToday = opened; i++; break;
         case "--requested" when value is not null: requestedPath = value; i++; break;
         case "--only" when value is not null && skipPath is null: onlyPath = value; i++; break;
         case "--skip" when value is not null && onlyPath is null: skipPath = value; i++; break;
@@ -285,7 +288,10 @@ try
             var (rawOverrides, listedFiles) = (ReadOverrides(overridesDir), ReadOverrides(listedDir));
             var links = linksPath is not null && File.Exists(linksPath) ? Links.Read(Read(linksPath)) : [];
             var prs = Exceptions.Plan(catalog, rawOverrides, listedFiles, curated, Read(confirmedPath)!.AsObject(), store, rules,
-                DateOnly.FromDateTime(DateTime.UtcNow), Keys(closedPath), Keys(openPath), links, Rejected.Read(rejectedPath), notes);
+                DateOnly.FromDateTime(DateTime.UtcNow), Keys(closedPath), Keys(openPath), links, Rejected.Read(rejectedPath), notes,
+                paused ? 0 : Math.Max(0, rules.DailyCap - openedToday), out var lapsed);
+            Directory.CreateDirectory(outPath);
+            File.WriteAllLines(Path.Combine(outPath, "lapsed.txt"), lapsed);
             foreach (var (pr, n) in prs.Select((p, n) => (p, n + 1)))
             {
                 var dir = Directory.CreateDirectory(Path.Combine(outPath, n.ToString(CultureInfo.InvariantCulture))).FullName;
@@ -309,7 +315,7 @@ try
                     File.WriteAllText(file, text);
                 }
             }
-            Console.WriteLine($"Exceptions: {prs.Count(p => !p.Open)} pull requests for the maintainer to open, {prs.Count(p => p.Open)} open ones' evidence.");
+            Console.WriteLine($"Exceptions: {prs.Count(p => !p.Open)} pull requests for the maintainer to open, {prs.Count(p => p.Open)} open ones' evidence, {lapsed.Count} no longer qualifying.");
             foreach (var note in notes)
             {
                 Console.WriteLine($"  {note}");
@@ -2220,7 +2226,7 @@ static class NewEntries
             foreach (var i in items)
             {
                 var sites = string.Join(", ", i.Sources.Select(s => $"[{s.Source} {Proposer.Cell(s.Project)}]({Proposer.Page(s.Source, s.Project)})"));
-                b.AppendLine($"| `{Proposer.Cell(i.Id)}`{(i.IsNew ? " (new)" : " (adds a site)")} | {Proposer.Cell(i.Name)} | {sites} | {string.Join(", ", i.Editions)} | {i.Progress}% | {Proposer.Cell(string.Join("; ", i.Flags))} |");
+                b.AppendLine($"| `{Proposer.Cell(i.Id)}`{(i.IsNew ? " (new)" : " (adds a site)")} | {Proposer.Cell(i.Name)} | {sites} | {string.Join(", ", i.Editions)} | {Exceptions.Words(i.Progress)} | {Proposer.Cell(string.Join("; ", i.Flags))} |");
             }
         }
         if (notes.Count > 0)
@@ -3816,12 +3822,10 @@ static partial class Links
 /// add-on on the other site only ("Also on") gets the source added, unless its author already declared that site. The
 /// source is marked namedBy "players" with the day it was proposed: a Wago one carries its Project ID, a CurseForge one a
 /// null projectId that the maintainer fills in on the branch (claim-guard refuses a merge until then, and any other
-/// edit). A closed pull request is remembered by its key, so the same claim isn't proposed again; at most MaxOpen are open.
+/// edit). A closed pull request is remembered by its key, so the same claim isn't proposed again.
 /// </summary>
 static class Claims
 {
-    public const int MaxOpen = 3;
-
     public sealed record Pr(string Key, string Branch, string Title, string Body, Dictionary<string, string> Files, bool Flagged, long Networks);
 
     /// <summary>A claim's key: the site, the main folder and the page ("" for a CurseForge page nobody named), escaped.</summary>
@@ -3838,7 +3842,7 @@ static class Claims
         rows.Select(r => Json.Str(r["firstSeen"])!).Min(StringComparer.Ordinal)!, rows.Select(r => Json.Str(r["lastSeen"])!).Max(StringComparer.Ordinal)!);
 
     public static List<Pr> Plan(JsonObject catalog, IReadOnlyDictionary<string, JsonObject> overrides, JsonObject? curatedAuthors,
-        JsonObject confirmed, Store store, Rules rules, DateOnly today, ISet<string> closed, ISet<string> open, List<string> notes, int maxOpen = MaxOpen)
+        JsonObject confirmed, Store store, Rules rules, DateOnly today, ISet<string> closed, ISet<string> open, List<string> notes)
     {
         var addons = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>().ToList();
         var openGroups = open.Where(k => k.LastIndexOf('/') > 0).Select(k => k[..k.LastIndexOf('/')]).ToHashSet(StringComparer.Ordinal);
@@ -3953,12 +3957,7 @@ static class Claims
             ready.Add(new(key, $"reports/claim/{site}/{id}/{(project.Length == 0 ? "unnamed" : project)}", $"Add {name}'s {siteName} page (named by players)",
                 Body(site, project, id, name, editions, existingId is not null, sent, flags, rules, key), files, pages.Count > 1, networks ?? 0));
         }
-        var room = Math.Max(0, maxOpen - openGroups.Count);
-        if (ready.Count > room)
-        {
-            notes.Add($"{ready.Count - room} more claims wait: at most {maxOpen} of their pull requests are open at once");
-        }
-        return ready.OrderByDescending(p => p.Networks).ThenBy(p => p.Key, StringComparer.Ordinal).Take(room).ToList();
+        return ready.OrderByDescending(p => p.Networks).ThenBy(p => p.Key, StringComparer.Ordinal).ToList();
     }
 
     static string Kb(long size) => $"{(size + 1023) / 1024} KB";
@@ -3998,7 +3997,7 @@ static class Claims
         b.AppendLine();
         b.AppendLine("### Their copies");
         b.AppendLine();
-        b.AppendLine("Each distinct copy players sent, with its progress toward the new-add-on bar. The counts aren't published.");
+        b.AppendLine("Each distinct copy players sent, with how far along it is. The counts aren't published.");
         b.AppendLine();
         b.AppendLine(site == "curseforge" ? "| File number | File | Size | Version | Title | Author | First seen | Progress |" : "| File | Size | Version | Title | Author | First seen | Progress |");
         b.AppendLine(site == "curseforge" ? "|---|---|---|---|---|---|---|---|" : "|---|---|---|---|---|---|---|");
@@ -4011,7 +4010,7 @@ static class Claims
             var progress = Decide.Progress(rules.NewAddon, Proposer.Networks(c.Rows), Proposer.Counted(c.Rows, "providers"), Decide.Span(first, last));
             string Top(Func<JsonObject, string?> value) => Proposer.Cell(Details.Top(c.Rows, value));
             var size = long.TryParse(c.Key.Size, out var bytes) ? Kb(bytes) : "";
-            var cells = $"{(c.Key.FileName.Length > 0 ? $"`{c.Key.FileName}`" : "")} | {size} | {Top(r => Json.Str(r["toc"]?["version"]))} | {Top(r => Json.Str(r["toc"]?["title"]))} | {Top(r => Json.Str(r["toc"]?["author"]))} | {first[..10]} | {progress}% |";
+            var cells = $"{(c.Key.FileName.Length > 0 ? $"`{c.Key.FileName}`" : "")} | {size} | {Top(r => Json.Str(r["toc"]?["version"]))} | {Top(r => Json.Str(r["toc"]?["title"]))} | {Top(r => Json.Str(r["toc"]?["author"]))} | {first[..10]} | {Exceptions.Words(progress)} |";
             b.AppendLine(site == "curseforge" ? $"| {c.Key.FileId} | {cells}" : $"| {cells}");
         }
         b.AppendLine();
@@ -4044,6 +4043,8 @@ static class Claims
         b.AppendLine();
         b.AppendLine("Merged, the source is marked as named by players and checked by the maintainer; the mark goes once the author declares the same ID. This pull request is never merged automatically. If the page is wrong, close it: that's remembered, and the same claim isn't proposed again.");
         b.AppendLine();
+        b.AppendLine(Exceptions.PinLine(id));
+        b.AppendLine();
         b.AppendLine(Marker(key));
         return b.ToString();
     }
@@ -4056,13 +4057,15 @@ static class Claims
 /// couldn't prove. The pull request changes that add-on's bot file (listed/<id>.json) and, for a new author, adds the
 /// author's record. It's written once and never pushed over, so the maintainer can edit it (a value set in
 /// overrides/<id>.json on the branch pins it); new evidence goes in one comment the workflow edits in place, as progress,
-/// never counts. Merging is yes; closing is no (remembered by its key, then in rejected.json); left alone for StaleDays
-/// it's closed as "not for now", which isn't remembered beyond another StaleDays. At most MaxOpen are open, the furthest
-/// along first; an add-on with one open waits for it.
+/// never counts. Merging is yes; closing is no (remembered by its key, then in rejected.json once the maintainer closed
+/// it); left alone for StaleDays, or as soon as its dossier no longer qualifies, it's closed as "not for now", which
+/// isn't remembered beyond another StaleDays. Every one that qualifies gets its pull request, the furthest along first;
+/// the only brake is the rules' daily cap on new ones (none while automatic merging is paused), and what it holds is said
+/// in words. An add-on with one open waits for it.
 /// </summary>
 static class Exceptions
 {
-    public const int MaxOpen = 3, StaleDays = 28;
+    public const int StaleDays = 28;
 
     public sealed record Pr(string Id, string Key, string Branch, string Title, string Body, string Evidence, Dictionary<string, string> Files, int Progress, bool Open);
 
@@ -4076,7 +4079,7 @@ static class Exceptions
 
     public static List<Pr> Plan(JsonObject catalog, IReadOnlyDictionary<string, JsonObject> rawOverrides, IReadOnlyDictionary<string, JsonObject> listedFiles,
         JsonObject? curated, JsonObject confirmed, Store store, Rules rules, DateOnly today, ISet<string> closed, ISet<string> openIds,
-        List<Links.Item> links, List<Rejected.No> rejected, List<string> notes)
+        List<Links.Item> links, List<Rejected.No> rejected, List<string> notes, int newAllowed, out List<string> lapsed)
     {
         var overrides = Listed.View(rawOverrides, listedFiles);
         var day = today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
@@ -4094,7 +4097,7 @@ static class Exceptions
 
         // Pages players named (Claims), each moved to its bot file.
         var claimClosed = closed.Where(k => k.StartsWith("claim:", StringComparison.Ordinal)).Select(k => k[6..]).ToHashSet(StringComparer.Ordinal);
-        foreach (var c in Claims.Plan(catalog, overrides, curated, confirmed, store, rules, today, claimClosed, new HashSet<string>(), notes, int.MaxValue))
+        foreach (var c in Claims.Plan(catalog, overrides, curated, confirmed, store, rules, today, claimClosed, new HashSet<string>(), notes))
         {
             var id = c.Files.Keys.Select(k => System.Text.RegularExpressions.Regex.Match(k, "^overrides/([a-z0-9-]+)\\.json$")).First(m => m.Success && m.Groups[1].Value != "_authors").Groups[1].Value;
             var key = $"claim:{c.Key}";
@@ -4127,7 +4130,9 @@ static class Exceptions
             }
             var body = new StringBuilder(NewEntries.Body([item], []).TrimStart());
             body.AppendLine();
-            body.AppendLine("Merging this lists it (or adds the site). Closing it is a no, remembered so it isn't proposed again. Edit the branch to correct anything first: a value set in `overrides/" + e.Id + ".json` pins it. Left alone for four weeks, it's closed as \"not for now\", which isn't remembered.");
+            body.AppendLine("Merging this lists it (or adds the site). Closing it is a no, remembered so it isn't proposed again. Left alone for four weeks, it's closed as \"not for now\", which isn't remembered.");
+            body.AppendLine();
+            body.AppendLine(PinLine(e.Id));
             body.AppendLine();
             body.AppendLine(Marker(key));
             all.Add(new(e.Id, key, Branch(e.Id), e.IsNew ? $"List {e.Name} (suggested by players)" : $"Add {e.Name}'s other site (from players)",
@@ -4143,26 +4148,46 @@ static class Exceptions
                 continue;
             }
             var body = new StringBuilder();
-            body.AppendLine($"Players' copies of `{Proposer.Cell(l.Name)}` (`{l.Id}`), listed by hand, name the GitHub repo [{l.Repo}](https://github.com/{l.Repo}). The rules couldn't prove it's the add-on's own: {Proposer.Cell(l.Why)}.");
+            body.AppendLine($"Players' copies of {Proposer.Cell(l.Name)} (`{l.Id}`), listed by hand, name the GitHub repo `{l.Repo}`. It isn't proven to be the add-on's own yet.");
             body.AppendLine();
             body.AppendLine("Merging this makes it the entry's download source (its releases are then checked like any other). Check first that the repo is the author's, not a fork or a re-upload, and that its releases are the add-on. Closing it is a no, remembered in `rejected.json`.");
             body.AppendLine();
+            body.AppendLine(PinLine(l.Id));
+            body.AppendLine();
             body.AppendLine(Marker(key));
-            all.Add(new(l.Id, key, Branch(l.Id), $"Download {l.Name} from {l.Repo}? (from players)", body.ToString(), Evidence(100, [l.Why], day),
+            all.Add(new(l.Id, key, Branch(l.Id), $"Download {l.Name} from {l.Repo}? (from players)", body.ToString(), Evidence(100, [], day),
                 new(StringComparer.Ordinal) { [$"listed/{l.Id}.json"] = Bot(l.Id, Links.Apply(hand, l, today)) }, 100, false));
         }
 
-        // One per add-on: an add-on with one open gets only its evidence; the rest, furthest along first, up to the cap.
+        // One per add-on: an add-on with one open gets only its evidence, and an open one that no longer qualifies lapses;
+        // every other, furthest along first, as many as the day's cap on new ones allows.
         var byId = all.GroupBy(p => p.Id, StringComparer.Ordinal).Select(g => g.OrderByDescending(p => p.Progress).ThenBy(p => p.Key, StringComparer.Ordinal).First()).ToList();
         var open = byId.Where(p => openIds.Contains(p.Id)).Select(p => p with { Open = true }).ToList();
+        lapsed = openIds.Where(id => !byId.Any(p => p.Id == id)).Order(StringComparer.Ordinal).ToList();
         var waiting = byId.Where(p => !openIds.Contains(p.Id)).OrderByDescending(p => p.Progress).ThenBy(p => p.Key, StringComparer.Ordinal).ToList();
-        var room = Math.Max(0, MaxOpen - openIds.Count);
-        if (waiting.Count > room)
+        if (waiting.Count > newAllowed)
         {
-            notes.Add($"{waiting.Count - room} more exceptions wait: at most {MaxOpen} of their pull requests are open at once");
+            notes.Add($"{Several(waiting.Count - newAllowed)} more wait for a later day: the daily limit on new ones (or the pause) holds them");
         }
-        return open.Concat(waiting.Take(room)).ToList();
+        return open.Concat(waiting.Take(newAllowed)).ToList();
     }
+
+    /// <summary>How far along, in words: never a number.</summary>
+    public static string Words(int progress) => progress switch
+    {
+        >= 100 => "ready for the maintainer",
+        >= 75 => "nearly there",
+        >= 50 => "halfway",
+        >= 25 => "on its way",
+        _ => "just suggested",
+    };
+
+    /// <summary>How many, in words.</summary>
+    public static string Several(int n) => n switch { 1 => "One", <= 3 => "A few", <= 9 => "Several", _ => "Many" };
+
+    /// <summary>The one plain line every exception's text has on correcting it.</summary>
+    public static string PinLine(string id) =>
+        $"To correct anything before merging, edit `overrides/{id}.json` on this branch: a value set there is what pins it.";
 
     /// <summary>The evidence comment: progress toward the bar and what to check, never counts.</summary>
     public static string Evidence(int progress, List<string> flags, string day)
@@ -4171,7 +4196,7 @@ static class Exceptions
         b.AppendLine(EvidenceMarker);
         b.AppendLine($"### Evidence, as of {day}");
         b.AppendLine();
-        b.AppendLine($"- **Progress toward the bar:** {progress}%");
+        b.AppendLine($"- **How far along:** {Words(progress)}");
         foreach (var flag in flags)
         {
             b.AppendLine($"- {Proposer.Cell(flag)}");
@@ -4988,7 +5013,7 @@ static class Tests
         var (one, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon"));
         var proposed = one.Single();
         Expect("new entry: proposed straight away, with its progress (below the bar), never counts", proposed.IsNew && proposed.Id == "someaddon" && proposed.Progress < 100
-            && NewEntries.Body(one, []).Contains($"{proposed.Progress}%", StringComparison.Ordinal) && !NewEntries.Body(one, []).Contains("1 report", StringComparison.Ordinal));
+            && NewEntries.Body(one, []).Contains(Exceptions.Words(proposed.Progress), StringComparison.Ordinal) && !NewEntries.Body(one, []).Contains("1 report", StringComparison.Ordinal));
         Expect("new entry: only checked fields, the summary from the .toc's Notes, no repo",
             proposed.Override.Select(p => p.Key).SequenceEqual(["$schema", "name", "summary", "author", "added", "sources", "folders", "editions"])
             && Json.Str(proposed.Override["name"]) == "Some Add-on" && Json.Str(proposed.Override["summary"]) == "Does useful things."
@@ -5691,7 +5716,7 @@ static class Tests
             && PlanFrom([ClaimRow("wago", "Xk72mPqa", "NeedRoll", 9)], open: new HashSet<string> { "wago/needroll/Other123" }).Count == 0);
         var many = PlanFrom(new[] { "AddonOne", "AddonTwo", "AddonThree", "AddonFour" }.Select((f, n) => ClaimRow("wago", $"Proj{n}abc", f, 9 - n)).ToArray(),
             open: new HashSet<string> { "wago/elsewhere/Proj9abc" });
-        Expect("claim: only a few open at once, the furthest along first", many.Count == Claims.MaxOpen - 1 && many[0].Key == "wago/addonone/Proj0abc");
+        Expect("claim: every one that qualifies, the furthest along first", many.Count == 4 && many[0].Key == "wago/addonone/Proj0abc");
         var alsoOn = PlanFrom([ClaimRow("wago", "Auct1234", "Auctionator", 9)]);
         Expect("claim: a listed add-on on one site only gets the other site added to its override",
             alsoOn is [var ao] && JsonNode.Parse(ao.Files["overrides/auctionator.json"])!["sources"]!.AsArray().Count == 2 && !ao.Files.ContainsKey("overrides/_authors.json")
@@ -5716,7 +5741,9 @@ static class Tests
         Expect("claim guard: a Wago page needs nothing filled in", ClaimGuard.Check(["overrides/x.json"], _ => Obj(WagoNamed), _ => Obj(WagoNamed)).Count == 0);
 
         // Exceptions: one pull request per add-on for the maintainer.
-        List<Exceptions.Pr> ExceptionsFrom(JsonObject[] rows, ISet<string>? closed = null, ISet<string>? open = null, List<Links.Item>? links = null, List<string>? notes = null)
+        List<string> lapsedIds = [];
+        List<Exceptions.Pr> ExceptionsFrom(JsonObject[] rows, ISet<string>? closed = null, ISet<string>? open = null, List<Links.Item>? links = null, List<string>? notes = null,
+            int newAllowed = 100)
         {
             var s = Store.From(null);
             foreach (var (row, n) in rows.Select((r, n) => (r, n)))
@@ -5724,31 +5751,39 @@ static class Tests
                 s.Suggestions[$"x{n}"] = row;
             }
             return Exceptions.Plan(newCatalog, handListed, new Dictionary<string, JsonObject>(StringComparer.Ordinal), null, Obj("""{"addons":{}}"""), s, rules, today,
-                closed ?? new HashSet<string>(), open ?? new HashSet<string>(), links ?? [], [], notes ?? []);
+                closed ?? new HashSet<string>(), open ?? new HashSet<string>(), links ?? [], [], notes ?? [], newAllowed, out lapsedIds);
         }
         var claimException = ExceptionsFrom([ClaimRow("wago", "Xk72mPqa", "NeedRoll", 9)]);
         Expect("exceptions: a claim is one pull request for its add-on, writing its bot file, with its key and its evidence apart",
             claimException is [var ce] && ce.Branch == "reports/dossier/needroll" && ce.Key == "claim:wago/needroll/Xk72mPqa" && !ce.Open
             && ce.Files.ContainsKey("listed/needroll.json") && !ce.Files.ContainsKey("overrides/needroll.json") && ce.Files.ContainsKey("overrides/_authors.json")
             && ce.Body.Contains(Exceptions.Marker(ce.Key), StringComparison.Ordinal) && !ce.Body.Contains("<!-- claim:", StringComparison.Ordinal)
-            && ce.Evidence.StartsWith(Exceptions.EvidenceMarker, StringComparison.Ordinal) && ce.Evidence.Contains("100%", StringComparison.Ordinal));
+            && ce.Evidence.StartsWith(Exceptions.EvidenceMarker, StringComparison.Ordinal) && ce.Evidence.Contains("ready for the maintainer", StringComparison.Ordinal)
+            && !ce.Evidence.Contains('%') && ce.Body.Contains(Exceptions.PinLine("needroll"), StringComparison.Ordinal));
         Expect("exceptions: closed isn't proposed again; open gets only its evidence",
             ExceptionsFrom([ClaimRow("wago", "Xk72mPqa", "NeedRoll", 9)], closed: new HashSet<string> { "claim:wago/needroll/Xk72mPqa" }).Count == 0
-            && ExceptionsFrom([ClaimRow("wago", "Xk72mPqa", "NeedRoll", 9)], open: new HashSet<string> { "needroll" }) is [{ Open: true }]);
-        var cappedExceptions = ExceptionsFrom(new[] { "AddonOne", "AddonTwo", "AddonThree", "AddonFour" }.Select((f, n) => ClaimRow("wago", $"Proj{n}abc", f, 9 - n)).ToArray(),
-            open: new HashSet<string> { "elsewhere" }, notes: new List<string>());
-        Expect("exceptions: only a few open at once, counting those open", cappedExceptions.Count == Exceptions.MaxOpen - 1 && cappedExceptions.All(p => !p.Open));
+            && ExceptionsFrom([ClaimRow("wago", "Xk72mPqa", "NeedRoll", 9)], open: new HashSet<string> { "needroll" }) is [{ Open: true }] && lapsedIds.Count == 0);
+        Expect("exceptions: an open one whose dossier no longer qualifies lapses",
+            ExceptionsFrom([ClaimRow("wago", "Xk72mPqa", "NeedRoll", 2, 2)], open: new HashSet<string> { "needroll" }).Count == 0 && lapsedIds.SequenceEqual(["needroll"]));
+        var heldNotes = new List<string>();
+        var fourClaims = new[] { "AddonOne", "AddonTwo", "AddonThree", "AddonFour" }.Select((f, n) => ClaimRow("wago", $"Proj{n}abc", f, 9 - n)).ToArray();
+        var dayLimited = ExceptionsFrom(fourClaims, open: new HashSet<string> { "elsewhere" }, notes: heldNotes, newAllowed: 2);
+        Expect("exceptions: every one that qualifies, with no cap; only the day's limit on new ones holds some, said in words",
+            ExceptionsFrom(fourClaims, open: new HashSet<string> { "elsewhere" }).Count == 4 && dayLimited.Count == 2 && dayLimited.All(p => !p.Open)
+            && heldNotes.Any(n => n.StartsWith("A few more wait", StringComparison.Ordinal)) && !heldNotes.Any(n => n.Any(char.IsDigit))
+            && lapsedIds.SequenceEqual(["elsewhere"]));
         var suggestedException = ExceptionsFrom([Suggest(1, "curseforge", "555", "SomeAddon")]);
         Expect("exceptions: a suggested add-on is one, provisional with its places in its bot file, with its progress",
             suggestedException is [var se] && se.Key == "entry:someaddon" && se.Title == "List Some Add-on (suggested by players)" && se.Progress < 100
             && JsonNode.Parse(se.Files["listed/someaddon.json"]) is JsonObject seFile && Json.Str(seFile["standing"]) == "provisional" && seFile["places"] is JsonArray
-            && se.Evidence.Contains($"{se.Progress}%", StringComparison.Ordinal) && !se.Evidence.Contains("look", StringComparison.Ordinal));
+            && se.Evidence.Contains(Exceptions.Words(se.Progress), StringComparison.Ordinal) && !se.Evidence.Contains("look", StringComparison.Ordinal) && !se.Body.Contains('%'));
         Expect("exceptions: a new add-on that looks like an established one is flagged",
             ExceptionsFrom([Suggest(1, "curseforge", "556", "Auctionatr")]) is [var lookAlike] && lookAlike.Evidence.Contains("looks like an established entry's", StringComparison.Ordinal));
         var humanLink = new Links.Item("auctionator", "Auctionator", "author/auctionator", "link", "human", "the repo is younger than the file", RepoId: 77);
         Expect("exceptions: a GitHub repo the link rules leave to a person is one, adding the repo to the bot file; a merged-by-rules one isn't",
             ExceptionsFrom([], links: [humanLink, humanLink with { Id = "other", Verdict = "merge" }]) is [var le] && le.Key == "repo:auctionator/author/auctionator"
-            && Json.Str(JsonNode.Parse(le.Files["listed/auctionator.json"])!["repo"]) == "author/auctionator" && le.Body.Contains("younger than the file", StringComparison.Ordinal));
+            && Json.Str(JsonNode.Parse(le.Files["listed/auctionator.json"])!["repo"]) == "author/auctionator" && le.Body.Contains("`author/auctionator`", StringComparison.Ordinal)
+            && !le.Body.Contains("](", StringComparison.Ordinal) && !le.Body.Contains("younger than the file", StringComparison.Ordinal));
         var rejectedFile = Path.Combine(Path.GetTempPath(), $"rejected-{Guid.NewGuid():N}.json");
         try
         {

@@ -131,7 +131,8 @@ after checking the add-on's page, whenever they're satisfied. One with no Notes 
 page players named that the add-on's files don't declare, or a GitHub repo players' copies name without full proof that
 it's the add-on's own. It's written once and never overwritten, so the maintainer can correct it before merging; new
 evidence is added as a comment, as progress, never counts. Merging is yes. Closing is no, and it isn't proposed again.
-One left alone for four weeks closes itself as "not for now", which isn't held against it. Only a few are open at once.
+One left alone for four weeks, or that no longer has what opened it, closes itself as "not for now", which isn't held against it.
+How many new ones open in a day is limited.
 
 ## Other ways to help
 - **Something wrong in an entry** (a moved repo, a wrong folder): open an issue with the **Task** form.

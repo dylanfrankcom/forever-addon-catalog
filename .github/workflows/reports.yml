@@ -165,8 +165,10 @@ jobs:
       # per add-on for the maintainer (reports/dossier/<id>, scripts/reports.cs exceptions), never merged automatically.
       # It's written once and never pushed over, so the maintainer can edit it; new evidence edits one comment in place.
       # A closed one is remembered by the key in its text (only this workflow's own pull requests are read): closed as no
-      # for good (the maintainer's pull request records it in rejected.json), as "not for now" for four weeks. One left
-      # alone for four weeks closes as "not for now". At most a few are open at once. A failure here holds up nothing else.
+      # for good (only when the maintainer closed it: the maintainer's pull request records it in rejected.json), as "not
+      # for now" for four weeks. One left alone for four weeks, or whose dossier no longer qualifies, closes as "not for
+      # now". Every one that qualifies gets its pull request; the only brake is the rules' daily cap on new ones (none
+      # while automatic merging is paused), and the run's summary says when it holds some. A failure here holds up nothing else.
       - name: Exceptions for the maintainer
         if: steps.propose.outcome == 'success'
         continue-on-error: true
@@ -198,11 +200,30 @@ jobs:
           jq -r '.[] | select(.state == "OPEN") | .headRefName | select(startswith("reports/claim/")) | split("/")[3]' "$RUNNER_TEMP/claims.json" >> "$RUNNER_TEMP/exceptions-open.txt"
           jq -r --arg cut "$cut" ".[] | select(.state == \"CLOSED\") | select((any(.labels[]; .name == \"not-for-now\") | not) or .closedAt > \$cut) | $key" \
             "$RUNNER_TEMP/dossiers.json" "$RUNNER_TEMP/claims.json" > "$RUNNER_TEMP/exceptions-closed.txt"
-          # Closed as no: the maintainer's pull request records them in rejected.json (Propose the rest).
-          jq -r ".[] | select(.state == \"CLOSED\" and (any(.labels[]; .name == \"not-for-now\") | not)) | $key" "$RUNNER_TEMP/dossiers.json" > "$RUNNER_TEMP/declined.txt"
+          # Closed as no, only by the maintainer (who closed it, not just that it's closed): the maintainer's pull request
+          # records them in rejected.json (Propose the rest).
+          jq -r '.[] | select(.state == "CLOSED" and (any(.labels[]; .name == "not-for-now") | not)) | .number' "$RUNNER_TEMP/dossiers.json" | while read -r n; do
+            if [ "$(gh api "repos/$GITHUB_REPOSITORY/issues/$n" --jq '.closed_by.login // ""')" = "$OWNER" ]; then
+              jq -r --argjson n "$n" ".[] | select(.number == \$n) | $key" "$RUNNER_TEMP/dossiers.json"
+            fi
+          done > "$RUNNER_TEMP/declined.txt"
+          # The day's new ones count against the rules' daily cap; none while automatic merging is paused.
+          opened=$(jq --arg d "$(date -u +%Y-%m-%d)" '[.[] | select(.createdAt | startswith($d))] | length' "$RUNNER_TEMP/dossiers.json")
+          paused=(); if [ -n "$(gh issue list --label auto-merge-paused --state open --json number --jq '.[0].number // empty')" ]; then paused=(--paused); fi
           links=(); if [ -s "$RUNNER_TEMP/links.json" ]; then links=(--links "$RUNNER_TEMP/links.json"); fi
-          dotnet run scripts/reports.cs -- exceptions --store data/relay.json --rules "$RUNNER_TEMP/rules.json" "${links[@]}" \
+          dotnet run scripts/reports.cs -- exceptions --store data/relay.json --rules "$RUNNER_TEMP/rules.json" "${links[@]}" "${paused[@]}" --opened-today "$opened" \
             --closed "$RUNNER_TEMP/exceptions-closed.txt" --open "$RUNNER_TEMP/exceptions-open.txt" --out "$RUNNER_TEMP/exceptions" | tee -a "$GITHUB_STEP_SUMMARY"
+          # An open one whose dossier no longer qualifies closes as "not for now" at once (only when the links were read,
+          # so a failed links step can't close a repo's).
+          if [ -f "$RUNNER_TEMP/links.json" ]; then
+            while read -r id; do
+              [ -n "$id" ] || continue
+              n=$(jq -r --arg b "reports/dossier/$id" '.[] | select(.state == "OPEN" and .headRefName == $b) | .number' "$RUNNER_TEMP/dossiers.json" | head -1)
+              [ -n "$n" ] || continue
+              gh pr edit "$n" --add-label not-for-now >/dev/null || true
+              gh pr close "$n" --delete-branch --comment "Closed as not for now. It isn't remembered as a no, and it may be proposed again later." >/dev/null || true
+            done < "$RUNNER_TEMP/exceptions/lapsed.txt"
+          fi
           trap 'git switch -q -f -C main origin/main; git clean -fdq -- overrides listed' EXIT
           for dir in "$RUNNER_TEMP"/exceptions/*/; do
             [ -f "$dir/branch" ] || continue
