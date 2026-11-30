@@ -676,6 +676,11 @@ sealed class Result
     public Dictionary<string, (string Repo, JsonObject Good)> Good { get; } = new(StringComparer.Ordinal);
     public SortedDictionary<string, List<string>> Dropped { get; } = new(StringComparer.Ordinal);
     public List<string> Notices { get; } = [];
+    /// <summary>
+    /// New GitHub repos held for the maintainer to review. The report gives the number only: which repos and why stay out of
+    /// public text, so a hold never tells anyone what players have.
+    /// </summary>
+    public int Held { get; set; }
     /// <summary>Icons to fetch: an entry, the release file and the image's path inside it.</summary>
     public List<(JsonObject Entry, string ZipUrl, string Path)> IconJobs { get; } = [];
 
@@ -695,6 +700,10 @@ sealed class Result
         foreach (var (reason, list) in Dropped)
         {
             md.AppendLine($"- Not listed, {reason}: {list.Count}" + (list.Count <= 10 ? $" ({string.Join(", ", list)})" : ""));
+        }
+        if (Held > 0)
+        {
+            md.AppendLine($"- Held for the maintainer to review: {Held} new GitHub repo{(Held == 1 ? "" : "s")}");
         }
         foreach (var notice in Notices)
         {
@@ -935,20 +944,16 @@ static class Generator
                 && !inputs.Overrides.Values.Any(o => string.Equals(Str(o["repo"]), repo, StringComparison.OrdinalIgnoreCase));
             if (isNew && inputs.Held is { } hold)
             {
-                if (!hold.Readable)
+                // Every hold reads the same in public, whatever the reason (only a count).
+                if (!hold.Readable || hold.Folders.Contains(mainFolder.ToLowerInvariant()))
                 {
-                    result.Drop("held: new GitHub entries wait while the list of add-ons players have can't be read", repo);
-                    continue;
-                }
-                if (hold.Folders.Contains(mainFolder.ToLowerInvariant()))
-                {
-                    result.Drop("held for the maintainer: players have this add-on from another page, so the repo is a place candidate for it", $"{repo} ({mainFolder})");
+                    result.Held++;
                     continue;
                 }
             }
-            if (isNew && LookAlike(Text.Untag(Text.Clean(Str(OwnToc(row, mainFolder)["title"]), dropVersions: true)), mainFolder, repo, previous) is { } like)
+            if (isNew && LookAlike(Text.Untag(Text.Clean(Str(OwnToc(row, mainFolder)["title"]), dropVersions: true)), mainFolder, repo, previous) is not null)
             {
-                result.Drop("held for the maintainer: its name or main folder is like an established entry's", $"{repo} (like {like})");
+                result.Held++;
                 continue;
             }
             // The repo's .toc names one CurseForge project: with several add-ons, it can't be told whose.
@@ -2996,14 +3001,16 @@ static class SelfTest
         var heldOther = Generator.Build(Alone("n/Other", "Other", "[]", heldSet), new DateOnly(2026, 11, 26));
         var heldListed = Generator.Build(Alone("n/NewOne", "NewOne", """[{"id":"newone","name":"NewOne","sources":[{"type":"github","repo":"n/NewOne"}],"folders":["NewOne"]}]""", heldSet), new DateOnly(2026, 11, 26));
         Check("held: a new repo whose folder players have from another page waits for the maintainer; unread, every new one waits; others and existing listings don't",
-            heldOut.Addons.Count == 0 && heldOut.Dropped.Any(d => d.Key.Contains("place candidate", StringComparison.Ordinal) && d.Value.SequenceEqual(["n/NewOne (NewOne)"]))
-            && heldUnread.Addons.Count == 0 && heldUnread.Dropped.Any(d => d.Key.Contains("can't be read", StringComparison.Ordinal))
+            heldOut.Addons.Count == 0 && heldOut.Held == 1 && heldOut.Dropped.Count == 0
+            && heldOut.Report().Contains("Held for the maintainer to review: 1 new GitHub repo" + Environment.NewLine, StringComparison.Ordinal)
+            && !heldOut.Report().Contains("NewOne", StringComparison.OrdinalIgnoreCase)
+            && heldUnread.Addons.Count == 0 && heldUnread.Held == 1 && heldUnread.Dropped.Count == 0 && heldOther.Held == 0
             && heldUnread.Notices.Any(n => n.Contains("couldn't be read", StringComparison.Ordinal))
             && heldOther.Addons.Count == 1 && heldListed.Addons.Count == 1);
         const string Established = """[{"id":"bagnon","name":"Bagnon","sources":[{"type":"curseforge","projectId":1}],"folders":["Bagnon"]}]""";
         var likeHeld = Generator.Build(Alone("x/BagnonPlus", "BagnonPlus", Established, heldSet), new DateOnly(2026, 11, 26));
         Check("look-alike: a new repo whose name or folder contains an established entry's is held; a provisional one's, the same owner's, or a short name isn't",
-            likeHeld.Addons.Count == 0 && likeHeld.Dropped.Any(d => d.Key.Contains("like an established entry", StringComparison.Ordinal) && d.Value.SequenceEqual(["x/BagnonPlus (like bagnon)"]))
+            likeHeld.Addons.Count == 0 && likeHeld.Held == 1 && likeHeld.Dropped.Count == 0 && !likeHeld.Report().Contains("bagnon", StringComparison.OrdinalIgnoreCase)
             && Generator.Build(Alone("x/BagnonPlus", "BagnonPlus", Established.Replace("\"folders\"", "\"standing\":\"provisional\",\"folders\""), heldSet), new DateOnly(2026, 11, 26)).Addons.Count == 1
             && Generator.LookAlike("Bagnon Plus", "BagnonPlus", "x/BagnonPlus", [Obj("""{"id":"bagnon","name":"Bagnon","sources":[{"type":"github","repo":"x/Bagnon"}],"folders":["Bagnon"]}""")]) is null
             && Generator.LookAlike("Tidy", "TidyBar", "y/TidyBar", [Obj("""{"id":"ui","name":"UI","folders":["UI"]}""")]) is null
