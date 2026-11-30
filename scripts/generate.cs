@@ -547,23 +547,96 @@ static partial class Text
     private static partial Regex Hyphens();
 }
 
-/// <summary>The catalog's fixed tags, from the .toc's Category and the repository's topics.</summary>
+/// <summary>The catalog's closed tag list, and the author's own tags from the .toc's Category and the repository's topics.</summary>
 static class Tags
 {
-    // Most specific first: "Bags & Inventory" is bags, not ui.
+    /// <summary>The list tags.json rows are chosen against (their "list"); a row from an earlier one is used only for an untagged entry.</summary>
+    public const int ListVersion = 2;
+
+    /// <summary>The closed list in display order, as published in tagList. The schema's enum names the same IDs.</summary>
+    /// <summary>Tags of the earlier list the schema still accepts until the catalog published before the change is rebuilt; never generated.</summary>
+    public static readonly string[] Retired = ["ui", "map", "dungeons"];
+
+    public static readonly (string Id, string Name, string Group, bool Discover)[] List =
+    [
+        ("interface-suites", "Interface suites", "interface", true),
+        ("unit-frames", "Unit frames", "interface", true),
+        ("action-bars", "Action bars", "interface", true),
+        ("nameplates", "Nameplates", "interface", true),
+        ("tooltips", "Tooltips", "interface", true),
+        ("keybinds-macros", "Keybinds and macros", "interface", true),
+        ("controller", "Controller", "interface", true),
+        ("info-bars", "Info bars", "interface", true),
+        ("skins-fonts", "Skins and fonts", "interface", true),
+        ("interface-tweaks", "Interface tweaks", "interface", true),
+        ("combat", "Combat", "playing", true),
+        ("dungeons-raids", "Dungeons and raids", "playing", true),
+        ("class", "Class", "playing", true),
+        ("pvp", "PvP", "playing", true),
+        ("quests", "Quests", "playing", true),
+        ("leveling", "Leveling", "playing", true),
+        ("map-travel", "Map and travel", "playing", true),
+        ("bags", "Bags", "items", true),
+        ("gear", "Gear", "items", true),
+        ("loot", "Loot", "items", true),
+        ("professions", "Professions", "items", true),
+        ("auction-house", "Auction house", "items", true),
+        ("gold-trade", "Gold and trade", "items", true),
+        ("collections", "Collections", "items", true),
+        ("chat", "Chat", "people", true),
+        ("social-guild", "Social and guild", "people", true),
+        ("roleplay", "Roleplay", "people", true),
+        ("sound-music", "Sound and music", "other", true),
+        ("alts-records", "Alts and records", "other", true),
+        ("games", "Games", "other", true),
+        ("settings-performance", "Settings and performance", "other", true),
+        ("addon-dev", "For add-on authors", "other", false),
+        ("other", "Other", "other", true),
+    ];
+
+    public static JsonArray ListJson() => new(List.Select(t =>
+    {
+        var o = new JsonObject { ["id"] = t.Id, ["name"] = t.Name, ["group"] = t.Group };
+        if (!t.Discover)
+        {
+            o["discover"] = false;
+        }
+        return (JsonNode)o;
+    }).ToArray());
+
+    // The author's Category and topics, most specific first ("Bags & Inventory" is bags). A key of 3 letters or fewer, or
+    // ending in '.', is a whole word ("class." isn't "classic"); a longer one is the start of a word ("quests").
     static readonly (string Tag, string[] Words)[] Map =
     [
-        ("auction-house", ["auction", "economy", "gold"]),
-        ("bags", ["bag", "inventory", "bank"]),
-        ("professions", ["profession", "crafting", "tradeskill", "gathering", "herbalism", "mining", "fishing", "cooking"]),
-        ("quests", ["quest", "leveling", "level-up"]),
-        ("map", ["map", "minimap", "navigation", "coordinates", "waypoint"]),
-        ("dungeons", ["dungeon", "raid", "boss", "group finder", "lfg", "dbm"]),
+        ("auction-house", ["auction"]),
+        ("bags", ["bag", "bags.", "inventory", "bank"]),
+        ("professions", ["profession", "crafting", "tradeskill", "gathering", "herbalism", "mining", "fishing", "cooking", "enchanting", "alchemy"]),
+        ("quests", ["quest"]),
+        ("leveling", ["leveling", "levelling", "level-up"]),
+        ("map-travel", ["map", "maps.", "minimap", "navigation", "coordinates", "waypoint", "travel", "flight path"]),
+        ("dungeons-raids", ["dungeon", "raid", "boss", "group finder", "lfg", "dbm", "mythic"]),
+        ("pvp", ["pvp", "arena", "battleground"]),
         ("loot", ["loot"]),
+        ("gold-trade", ["gold", "economy", "vendor", "mailbox"]),
+        ("collections", ["collection", "transmog", "mounts.", "pet", "pets.", "toys.", "achievement"]),
+        ("gear", ["gear", "equipment", "item level"]),
         ("chat", ["chat", "whisper", "communication"]),
-        ("class", ["class", "rotation", "hunter", "warlock", "rogue", "druid", "paladin", "priest", "mage", "shaman", "warrior"]),
-        ("combat", ["combat", "damage", "dps", "threat", "cooldown", "buff", "debuff", "pvp", "healing"]),
-        ("ui", ["user interface", "ui", "unit frame", "unit-frame", "action bar", "action-bar", "tooltip", "nameplate", "hud", "interface enhancement", "masque", "elvui"]),
+        ("social-guild", ["guild", "social", "friends."]),
+        ("roleplay", ["roleplay", "role play", "role-play", "rp"]),
+        ("class", ["class.", "classes.", "rotation", "hunter", "warlock", "rogue", "druid", "paladin", "priest", "mage", "shaman", "warrior"]),
+        ("combat", ["combat", "damage", "dps", "threat", "cooldown", "buff", "debuff", "healing", "aura"]),
+        ("unit-frames", ["unit frame", "unit-frame", "unitframe", "raid frame"]),
+        ("action-bars", ["action bar", "action-bar", "actionbar"]),
+        ("nameplates", ["nameplate", "name plate"]),
+        ("tooltips", ["tooltip"]),
+        ("keybinds-macros", ["keybind", "key binding", "macro"]),
+        ("controller", ["controller", "gamepad", "consoleport"]),
+        ("info-bars", ["databroker", "data broker", "ldb", "info bar"]),
+        ("skins-fonts", ["skin.", "skins.", "reskin", "font", "masque", "theme"]),
+        ("sound-music", ["sound", "music", "audio"]),
+        ("settings-performance", ["performance", "fps.", "cvar"]),
+        ("addon-dev", ["library", "libraries", "developer", "development", "dev tool"]),
+        ("interface-tweaks", ["user interface", "ui", "hud", "interface enhancement"]),
     ];
 
     public static List<string> From(string? category, IEnumerable<string> topics)
@@ -584,8 +657,8 @@ static class Tags
     }
 
     // "ui" as a word, not inside "guild"; longer keys as a prefix of a word ("quests", "professions").
-    static bool Matches(string words, string key) => key.Length <= 3
-        ? Regex.IsMatch(words, $@"(?<![a-z]){Regex.Escape(key)}(?![a-z])")
+    static bool Matches(string words, string key) => key.Length <= 3 || key.EndsWith('.')
+        ? Regex.IsMatch(words, $@"(?<![a-z]){Regex.Escape(key.TrimEnd('.'))}(?![a-z])")
         : Regex.IsMatch(words, $@"(?<![a-z]){Regex.Escape(key)}");
 }
 
@@ -1354,6 +1427,7 @@ static class Generator
         result.Notices.AddRange(Confirmed.NamedByPlayers(result.Addons, inputs.Confirmed));
         result.Notices.AddRange(Confirmed.Apply(result.Addons, inputs.Confirmed));
         result.Notices.AddRange(InferredTags.Apply(result.Addons, inputs.InferredTags));
+        result.TagList = Tags.ListJson();
         result.Notices.AddRange(Trust.Settle(result.Addons));
         // An entry the maintainer marked contested in its override (players' copies come from another page): careful. The
         // mark itself is the maintainer's note to the reports workflow, never published.
@@ -2046,10 +2120,12 @@ static class Generator
 /// dropped.
 /// </summary>
 /// <summary>
-/// tags.json (schema/tags.schema.json): tags chosen for entries whose author set none, from the add-on's name, summary,
-/// folders and README. Used only for an entry with no tags from its .toc, its topics or an override, marked
-/// from.tags "inferred". Each row keeps a fingerprint of what its tags were chosen from, so they can be chosen again when
-/// it changes.
+/// tags.json (schema/tags.schema.json): tags chosen for every entry from the add-on's name, summary, folders and README.
+/// The author's own (its .toc and topics) come first and the row fills up to 3; an override's tags are never touched. An
+/// entry with none of its author's is marked from.tags "inferred". "other" is used only when nothing else is. A row
+/// chosen against an earlier list (no "list", or an older one) is used only for an entry with no tags of its own, until
+/// the re-tag replaces it. Each row keeps a fingerprint of what its tags were chosen from, so they can be chosen again
+/// when it changes.
 /// </summary>
 static class InferredTags
 {
@@ -2071,21 +2147,27 @@ static class InferredTags
         {
             var id = entry["id"]!.GetValue<string>();
             ids.Add(id);
-            if (entry["tags"] is not null || rows[id] is not JsonObject row)
+            if (Generator.Str(entry["from"]?["tags"]) == "override" || rows[id] is not JsonObject row)
             {
                 continue;
             }
-            var tags = (row["tags"]?.AsArray() ?? []).Select(t => Generator.Str(t)).OfType<string>().ToList();
+            var own = Generator.Strings(entry["tags"]);
+            var current = row["list"] is JsonValue v && v.TryGetValue<int>(out var list) && list == Tags.ListVersion;
+            if (own.Count > 0 && !current)
+            {
+                continue;
+            }
             if (Generator.Str(row["fingerprint"]) != Fingerprint(entry))
             {
                 changed++;
             }
-            if (tags.Count == 0)
+            var tags = Merge(own, Generator.Strings(row["tags"]));
+            if (tags.Count == 0 || tags.SequenceEqual(own))
             {
                 continue;
             }
             entry["tags"] = new JsonArray(tags.Select(t => (JsonNode)JsonValue.Create(t)!).ToArray());
-            if (entry["from"] is JsonObject from)
+            if (own.Count == 0 && entry["from"] is JsonObject from)
             {
                 from["tags"] = "inferred";
             }
@@ -2096,6 +2178,17 @@ static class InferredTags
         }
         notices.AddRange(rows.Where(r => !ids.Contains(r.Key)).Select(r => $"tags.json: {r.Key} isn't listed in the catalog; left out"));
         return notices;
+    }
+
+    /// <summary>The author's tags first, then the chosen ones, each once, at most 3; "other" only when nothing else is.</summary>
+    public static List<string> Merge(List<string> own, List<string> chosen)
+    {
+        var tags = own.Concat(chosen).Where(t => Tags.List.Any(l => l.Id == t)).Distinct().ToList();
+        if (tags.Any(t => t != "other"))
+        {
+            tags.Remove("other");
+        }
+        return tags.Take(3).ToList();
     }
 }
 
@@ -3224,17 +3317,30 @@ static class SelfTest
         var untagged = Obj("""{"id":"u","name":"U","summary":"S","folders":["U"],"from":{"name":"folder"}}""");
         var authorTagged = Obj("""{"id":"a","name":"A","tags":["quests"],"from":{"tags":"topics"}}""");
         var noneFit = Obj("""{"id":"n","name":"N","folders":["N"],"from":{}}""");
+        var filled = Obj("""{"id":"f","name":"F","tags":["quests","map-travel"],"from":{"tags":"toc-category"}}""");
+        var tagPinned = Obj("""{"id":"p","name":"P","tags":["bags"],"from":{"tags":"override"}}""");
+        var otherOnly = Obj("""{"id":"o","name":"O","from":{}}""");
         var tagsFile = new JsonObject { ["addons"] = new JsonObject
         {
-            ["u"] = new JsonObject { ["tags"] = new JsonArray("map", "quests"), ["fingerprint"] = InferredTags.Fingerprint(untagged) },
+            ["u"] = new JsonObject { ["tags"] = new JsonArray("map-travel", "quests"), ["fingerprint"] = InferredTags.Fingerprint(untagged) },
             ["a"] = new JsonObject { ["tags"] = new JsonArray("bags"), ["fingerprint"] = "0000000000000000" },
             ["n"] = new JsonObject { ["tags"] = new JsonArray(), ["fingerprint"] = "0000000000000000" },
-            ["gone"] = new JsonObject { ["tags"] = new JsonArray("map"), ["fingerprint"] = "0000000000000000" },
+            ["f"] = new JsonObject { ["tags"] = new JsonArray("leveling", "map-travel", "gear", "other"), ["fingerprint"] = InferredTags.Fingerprint(filled), ["list"] = 2 },
+            ["p"] = new JsonObject { ["tags"] = new JsonArray("chat"), ["fingerprint"] = InferredTags.Fingerprint(tagPinned), ["list"] = 2 },
+            ["o"] = new JsonObject { ["tags"] = new JsonArray("other"), ["fingerprint"] = InferredTags.Fingerprint(otherOnly), ["list"] = 2 },
+            ["gone"] = new JsonObject { ["tags"] = new JsonArray("map-travel"), ["fingerprint"] = "0000000000000000" },
         } };
-        var tagNotices = InferredTags.Apply([untagged, authorTagged, noneFit], tagsFile);
-        Check("inferred tags: used for an untagged entry, marked inferred", List(untagged["tags"]).SequenceEqual(["map", "quests"]) && Str(untagged["from"]!["tags"]) == "inferred");
-        Check("inferred tags: never over the author's", List(authorTagged["tags"]).SequenceEqual(["quests"]) && Str(authorTagged["from"]!["tags"]) == "topics");
+        var tagNotices = InferredTags.Apply([untagged, authorTagged, noneFit, filled, tagPinned, otherOnly], tagsFile);
+        Check("inferred tags: used for an untagged entry, marked inferred", List(untagged["tags"]).SequenceEqual(["map-travel", "quests"]) && Str(untagged["from"]!["tags"]) == "inferred");
+        Check("inferred tags: a row from an earlier list never adds to the author's", List(authorTagged["tags"]).SequenceEqual(["quests"]) && Str(authorTagged["from"]!["tags"]) == "topics");
         Check("inferred tags: none fit leaves none", noneFit["tags"] is null && noneFit["from"]!["tags"] is null);
+        Check("inferred tags: the author's first, filled to 3 from the current list, never other beside a tag", List(filled["tags"]).SequenceEqual(["quests", "map-travel", "leveling"])
+            && Str(filled["from"]!["tags"]) == "toc-category");
+        Check("inferred tags: an override's tags are never touched", List(tagPinned["tags"]).SequenceEqual(["bags"]));
+        Check("inferred tags: other when nothing else fits", List(otherOnly["tags"]).SequenceEqual(["other"]) && Str(otherOnly["from"]!["tags"]) == "inferred");
+        Check("tags: the closed list matches the schema's, in display order, with add-on authors' tools left out of Discover",
+            JsonNode.Parse(File.ReadAllText(Path.Combine("schema", "catalog.schema.json")))!["$defs"]!["tag"]!["enum"]!.AsArray().Select(t => (string)t!).SequenceEqual(Tags.List.Select(t => t.Id).Concat(Tags.Retired))
+            && Tags.ListJson().OfType<JsonObject>().Count(t => t["discover"] is not null) == 1 && Tags.ListJson()[31]!["discover"]!.GetValue<bool>() == false);
         Check("inferred tags: a changed entry and an unlisted row are reported", tagNotices.Contains("tags.json: 1 entries changed since their tags were chosen")
             && tagNotices.Contains("tags.json: gone isn't listed in the catalog; left out"));
         Check("inferred tags: the fingerprint follows the name, summary and folders", InferredTags.Fingerprint(untagged).Length == 16
@@ -3349,8 +3455,10 @@ static class SelfTest
         var long_ = Text.Summary(string.Join(" ", Enumerable.Repeat("word", 60)));
         Check("summary: cut at a word", long_.Length <= Settings.SummaryLength && long_.EndsWith("word…", StringComparison.Ordinal));
         Check("slug", Text.Slug("WeakAuras") == "weakauras" && Text.Slug("DBM-Core") == "dbm-core" && Text.Slug("!BugGrabber") == "buggrabber" && Text.Slug("__") == "");
-        Check("tags: category", Tags.From("Bags & Inventory", []).SequenceEqual(["bags"]));
-        Check("tags: whole words", Tags.From("Guild", ["wow-addon"]).Count == 0 && Tags.From(null, ["quests", "ui"]).SequenceEqual(["quests", "ui"]));
+        Check("tags: category", Tags.From("Bags & Inventory", []).SequenceEqual(["bags"]) && Tags.From("Unit Frames", []).SequenceEqual(["unit-frames"]));
+        Check("tags: whole words", Tags.From("Guild", ["wow-addon"]).SequenceEqual(["social-guild"]) && Tags.From(null, ["quests", "ui"]).SequenceEqual(["quests", "interface-tweaks"])
+            && Tags.From(null, ["wow-classic", "classic-era"]).Count == 0 && Tags.From(null, ["skinning"]).Count == 0 && Tags.From("Class", []).SequenceEqual(["class"]));
+        Check("tags: every mapped tag is on the list", Tags.From("Auction PvP Raid Library Tooltip Macro Sound Transmog Roleplay Data Broker Font Gear", []).All(t => Tags.List.Any(l => l.Id == t)));
         Check("icon: own folder", Generator.IconPath("Interface\\AddOns\\Foo\\media\\icon", ["Foo"]) == "Foo/media/icon");
         Check("icon: game art and others", Generator.IconPath("Interface\\Icons\\INV_Misc", ["Foo"]) is null && Generator.IconPath("Interface/AddOns/Bar/i", ["Foo"]) is null
             && Generator.IconPath("Interface\\AddOns\\Foo\\..\\x", ["Foo"]) is null);

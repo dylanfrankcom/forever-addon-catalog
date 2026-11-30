@@ -211,7 +211,7 @@ Authors written by hand (`overrides/_authors.json`) keep their own list, which c
 | `editions` | | The editions it supports and what its latest checked release lists for each (see [Editions](#editions)): its `interface`, whether that's `upToDate`, `released`, the day (UTC) the release was published, left out when it isn't known, and `folders`, the ones the edition installs when some of the entry's are [made for other editions](#how-an-edition-reads-an-add-on) (left out, it's all of `folders`). Written by the generator; for an add-on that isn't released on GitHub, from the editions its override lists, which the maintainer checked by hand (`upToDate` is still worked out from the edition's current Interface). |
 | `tocPath` | | The `.toc` to read the Interface from, relative to the zip's top level (`Questie_Forever.toc`, `OpenMap/OpenMap.toc`). Without it, the app looks for `<Folder>_Forever.toc`, `<Folder>-Forever.toc`, `<Folder>_Camelot.toc`, `<Folder>-Camelot.toc`, then `<Folder>.toc` in the first folder (Camelot is the Forever client's own name). |
 | `author` | yes | The author's ID in `authors` (`plusmouse`). The author's name, links and support pages live in their record, once for all their add-ons. A curated record (`overrides/_authors.json`) when there is one, else one made from the repo's GitHub owner, else, for an add-on listed from players' reports, a name-only one (the name from its `.toc`, no links). |
-| `tags` | | From the [fixed list](#tags), main tag first (see below): the `.toc`'s Category, then the repo's topics, at most 3. When the author set neither (and no override does), from [`tags.json`](../tags.json): chosen from the add-on's name, summary, folders and README, marked `from.tags: "inferred"`. |
+| `tags` | | From the [closed list](#tags), main tag first (see below), at most 3: the author's own first (the `.toc`'s Category, then the repo's topics), filled from [`tags.json`](../tags.json), chosen from the add-on's name, summary, folders and README. An entry whose author set none is marked `from.tags: "inferred"`; an override's tags win over both. |
 | `icon` | | A small square PNG: the main `.toc`'s IconTexture when it's one of the add-on's own files (never game art), converted to PNG and kept in this repo's `icons/`. Left out otherwise; the app shows its main tag's icon. |
 | `added` | for new entries | The day the entry joined the catalog, `YYYY-MM-DD` (`2026-11-20`). The app sorts by it. Optional in the format, but on a PR the validator requires it on every new entry. |
 | `links` | | The add-on's own pages: `homepage` (only when it isn't the default: the app's default is the `repository`, else the first source's page), `repository` (the public GitHub or GitLab repo with its code) and `issues` (where players report problems). All `https://`. The generator fills `repository` and `issues` from the GitHub repo. Also `curseforge`, `wago` and `wowinterface`: the add-on's pages on those sites, from its main `.toc`'s `X-Curse-Project-ID`, `X-Wago-ID` and `X-WoWI-ID`. Those IDs are taken as the author states them (`from` says `toc`), never confirmed with the sites, which can't be asked automatically. Instead: none is taken from a fork, and an ID two listed add-ons both claim stays on the one that already had it in the previous catalog and was listed before the other (the newer claim is dropped and named in the generator's report), and otherwise goes to neither, unless an override confirms the right one (`from` then says `override`). The CurseForge and Wago sources an override lists (every add-on listed by hand) give the entry those links (`from` says `source`), in place of its `.toc`'s, and count as claims a `.toc` can't share. An override sets a link, or removes one with `null` (a player's "Wrong link" report). Nothing in the catalog asks CurseForge, Wago or WoWInterface anything: a link that no longer leads anywhere is reported by players. |
@@ -251,23 +251,47 @@ Cross-references count too: the `.toc`'s CurseForge, Wago and WoWInterface pages
 ## Tags
 `tags` come from this list, and the validator refuses any other. **The first tag is the add-on's main one:** the app shows its icon on the add-on's cards when the add-on has no `icon` of its own, and suggests add-ons that share it as related, so put first what the add-on is mainly for. Add more only when they help someone find it (Questie: `quests`, `map`).
 
-**Inferred tags.** Most add-ons set no Category or topics, so [`tags.json`](../tags.json) ([`tags.schema.json`](tags.schema.json)) keeps tags chosen for them by reading what each add-on is, not by matching words ("Accountant" isn't `class`). The generator uses a row only for an entry with no tags from its author or an override, so the author's own always win, and marks them `from.tags: "inferred"`. Each row keeps a `fingerprint` of the name, summary and folders they were chosen from (the first 16 hex digits of their SHA-256, one per line), so they're chosen again when those change; an empty list means none fit. The **tags** workflow (`scripts/tags.cs`) chooses them for new and changed entries and proposes them in a pull request the maintainer reviews.
+**Chosen tags.** Most add-ons set no Category or topics, and those that do rarely say enough, so [`tags.json`](../tags.json) ([`tags.schema.json`](tags.schema.json)) keeps tags chosen for every entry by reading what each add-on is, not by matching words ("Accountant" isn't `class`). The generator puts the author's own first and fills up to 3 from a row, so the author's always win; `other` is used only when nothing else is. An override's tags are never touched. Each row keeps a `fingerprint` of the name, summary and folders they were chosen from (the first 16 hex digits of their SHA-256, one per line), so they're chosen again when those change, and the `list` it was chosen against: a row from an earlier list is used only for an entry its author tagged nothing, until the re-tag replaces it. The **tags** workflow (`scripts/tags.cs`) chooses them for new and changed entries and proposes them in a pull request the maintainer reviews.
 
-| Tag | For add-ons about |
-|---|---|
-| `auction-house` | Buying, selling and pricing at the auction house. |
-| `bags` | Bags, the bank and items across characters. |
-| `chat` | Chat windows, whispers and messages. |
-| `class` | Your class: its spells and abilities, trainers and talents. |
-| `combat` | Fights: damage and threat meters, cooldowns, combat text. |
-| `dungeons` | Dungeons and raids: their bosses, abilities and groups. |
-| `loot` | Loot tables, drops and rolling for loot. |
-| `map` | The world map and the minimap. |
-| `professions` | Professions and gathering: recipes, skill-ups, herb and ore nodes. |
-| `quests` | Quests, objectives and quest givers. |
-| `ui` | The game's own interface: moving, hiding and arranging its windows, bars and buttons. |
+The list, in display order (the catalog's `tagList` names and groups them for the app):
 
-Adding a tag is a schema change, made in a PR with the app's icon for it.
+| Tag | Group | For add-ons about |
+|---|---|---|
+| `interface-suites` | interface | A whole replacement interface, or a plugin for one. |
+| `unit-frames` | interface | Player, target, party and raid frames. |
+| `action-bars` | interface | Action bars and their buttons. |
+| `nameplates` | interface | Nameplates. |
+| `tooltips` | interface | Tooltips and what they show. |
+| `keybinds-macros` | interface | Key bindings, click casting and macros. |
+| `controller` | interface | Playing with a gamepad or controller. |
+| `info-bars` | interface | Data bars and broker displays. |
+| `skins-fonts` | interface | Skins, textures, fonts and themes. |
+| `interface-tweaks` | interface | Moving, hiding, scaling and fixing the game's own windows, bars and buttons. |
+| `combat` | playing | Damage and threat meters, cooldowns, auras, combat text. |
+| `dungeons-raids` | playing | Boss mods, timers, group finders, Mythic+. |
+| `class` | playing | One class's or spec's helpers. |
+| `pvp` | playing | Battlegrounds, arenas and world PvP. |
+| `quests` | playing | Quests, objectives and quest givers. |
+| `leveling` | playing | Leveling guides and experience. |
+| `map-travel` | playing | The world map and minimap, waypoints, routes and travel. |
+| `bags` | items | Bags, the bank and items across characters. |
+| `gear` | items | Equipment sets, item level, stats, upgrades, repairs. |
+| `loot` | items | Loot tables, drops and rolling for loot. |
+| `professions` | items | Professions and gathering. |
+| `auction-house` | items | Buying, selling and pricing at the auction house. |
+| `gold-trade` | items | Gold, vendoring, mail and trading with players. |
+| `collections` | items | Mounts, pets, toys, appearances, achievements, reputations. |
+| `chat` | people | Chat windows, whispers and messages. |
+| `social-guild` | people | Friends, guilds, groups and other players. |
+| `roleplay` | people | Character profiles, emotes, immersion. |
+| `sound-music` | other | Sounds, music and voice. |
+| `alts-records` | other | Your characters at a glance: played time, records, statistics. |
+| `games` | other | Mini-games and fun. |
+| `settings-performance` | other | The game's settings, profiles and performance. |
+| `addon-dev` | other | Libraries and tools for add-on authors (`discover: false`: left out of Discover and Trending). |
+| `other` | other | Nothing above fits. |
+
+The schema still accepts the retired `ui`, `map` and `dungeons` until the catalog built before the change is replaced; nothing generates them. Changing the list is the maintainer's: a schema change (the enum), the generator's `tagList` and `tags.cs`'s descriptions together, made with the app's side.
 
 ## Sources
 | `type` | Fields |
