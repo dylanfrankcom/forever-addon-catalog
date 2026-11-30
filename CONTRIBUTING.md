@@ -56,7 +56,9 @@ keeps them until the catalog collects them. The relay never writes to GitHub.
 - **Internet provider:** Cloudflare tells the relay which provider's network a message came through (its autonomous system
   number, shared by all of that provider's customers). The relay keeps, in the same way and with the same limits, a one-way
   value made from that number, the message and the secret key, so it can count how many different providers sent the same
-  message. The number itself isn't kept, and the catalog gets only the count.
+  message. The number itself isn't kept, and the catalog gets only the count. With each count of networks the relay also
+  sends one more number: how many of those networks came through the single most common provider (a network whose
+  provider isn't known is counted with it). It never says which provider that is.
 - **Daily shares:** so that one sender can't use up a daily limit for everyone, each network and each provider has a small
   share of each day's new suggestions and of each add-on's new versions. The relay keeps, for the day only, a count under a one-way value made the same way from the network (or
   provider), the UTC day and what's counted. It isn't linked to any message, can't be matched with another day or another
