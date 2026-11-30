@@ -3316,7 +3316,7 @@ static class Listed
         return combined;
     }
 
-    static readonly string[] StateOrder = ["current", "behind", "quiet", "reported"];
+    static readonly string[] StateOrder = ["current", "behind", "unseen", "quiet", "reported"];
 
     /// <summary>
     /// An entry's places, in the order the app lists them (current first, reported last), each only while the entry has
