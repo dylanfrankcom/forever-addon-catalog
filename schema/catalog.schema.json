@@ -27,6 +27,17 @@
       "additionalProperties": { "$ref": "#/$defs/edition" },
       "minProperties": 1
     },
+    "tagList": {
+      "description": "The tags the catalog allows, in display order, so the app can name a tag it doesn't know yet. Optional: an app treats a missing list as its own.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/tagInfo" }
+    },
+    "rankings": {
+      "description": "Orders and picks for finding add-ons, keyed by edition ID, or \"all\" for every edition. An app uses its edition's when there is one, else \"all\". Orders and membership only, never a count.",
+      "type": "object",
+      "propertyNames": { "anyOf": [ { "const": "all" }, { "$ref": "#/$defs/editionId" } ] },
+      "additionalProperties": { "$ref": "#/$defs/rankings" }
+    },
     "authors": {
       "description": "Every author an entry names, keyed by a stable author ID (the same rules as add-on IDs).",
       "type": "object",
@@ -261,6 +272,37 @@
         { "$ref": "#/$defs/wagoSource" }
       ]
     },
+    "tagInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "group"],
+      "properties": {
+        "id": { "$ref": "#/$defs/tag" },
+        "name": { "description": "The tag in words, sentence case and safe to lowercase.", "type": "string", "minLength": 1, "maxLength": 40 },
+        "group": { "description": "Where it sits in the tag box.", "enum": ["interface", "playing", "items", "people", "other"] },
+        "discover": { "description": "false: left out of Discover and of Trending (libraries and developer tools).", "const": false }
+      }
+    },
+    "rankings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asOf", "popular", "trending", "newPick"],
+      "properties": {
+        "asOf": { "description": "The UTC day the orders were worked out.", "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "popular": { "description": "Every add-on the catalog can measure, most popular first. Ones left out come after, by name.", "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
+        "trending": { "description": "Add-ons growing now, most first. Being here is the Trending mark. Never a library.", "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
+        "newPick": { "description": "Discover's New this month: a handful of new add-ons, in order, changed weekly. Never a library.", "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true, "maxItems": 8 }
+      }
+    },
+    "similar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "why"],
+      "properties": {
+        "id": { "description": "Another add-on in the catalog.", "$ref": "#/$defs/id" },
+        "why": { "description": "A few plain words saying why: no links, no markup, one line.", "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^(?!.*(://|www\\.))[^<>\\[\\]`*#|\\r\\n]+$" }
+      }
+    },
     "withdrawn": {
       "description": "A release the app never offers.",
       "type": "object",
@@ -442,6 +484,7 @@
           }
         },
         "withdrawn": { "type": "array", "items": { "$ref": "#/$defs/withdrawn" } },
+        "similar": { "description": "Up to four other add-ons that do the same job or go well with this one, each with a few words saying why.", "type": "array", "maxItems": 4, "items": { "$ref": "#/$defs/similar" } },
         "overrides": { "type": "array", "items": { "$ref": "#/$defs/override" } },
         "from": { "$ref": "#/$defs/from" }
       }
