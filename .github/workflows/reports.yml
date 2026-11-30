@@ -18,10 +18,10 @@ name: reports
 # the author could give (scripts/reports.cs links), and withdraws such a link automatically when it stops holding,
 # publishing the withdrawal on the entry. The rules (the thresholds) are the CATALOG_RULES secret, not a file or a variable, so that they
 # never show in the repository or in a public log (a variable's value is printed in each step's header); without it,
-# or with an invalid one, nothing is proposed and the run fails. Every 10 minutes, or by hand (Actions -> reports -> Run workflow). A run whose
+# or with an invalid one, nothing is proposed and the run fails. Every 15 minutes from a timer outside GitHub (GitHub runs schedules late or skips them), hourly on its own schedule as the fallback, or by hand (Actions -> reports -> Run workflow). A run whose
 # proposal is the open pull request's already changes nothing there, and the relay stores the index only when it changed.
 #
-# It has its own concurrency group: in a shared one, a pending run every 10 minutes would cancel the check workflow's
+# It has its own concurrency group: in a shared one, a pending run every few minutes would cancel the check workflow's
 # pending run. The workflows write different files on `checker`, so each retries a refused push (.github/push-checker.sh).
 #
 # Needs the repository variable RELAY_URL and the secret RELAY_KEY; without them it does nothing. The store on `checker`
@@ -36,7 +36,7 @@ name: reports
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "5 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -331,7 +331,7 @@ jobs:
           gh pr create --base main --head reports/list --title "List add-ons players suggested (decided automatically)" --body-file "$RUNNER_TEMP/list-pr.md"
           gh pr merge reports/list --squash --delete-branch
       # The rules' verdicts are in facts.json. Claude reviews what they leave open, only when the facts changed since its
-      # last review (kept in review.json on checker), so an unchanged proposal isn't asked about every 10 minutes.
+      # last review (kept in review.json on checker), so an unchanged proposal isn't asked about at every run.
       - name: Decide
         if: steps.propose.outputs.changed == 'true'
         id: decide

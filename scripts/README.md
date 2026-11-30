@@ -152,7 +152,7 @@ powershell -ExecutionPolicy Bypass -File ..\app\dev.ps1 dotnet run scripts/detai
 - **Re-running:** a file is rewritten only when its content changed, so its ETag stays valid. A repo that can't be read keeps its last file. A file whose add-on is no longer listed is removed (not with `--only`).
 
 ## reports.cs
-Version reports and add-on suggestions that players send through the relay (see [CONTRIBUTING.md](../CONTRIBUTING.md#version-reports-from-the-app)). The **reports** workflow runs it every 10 minutes: `collect`, then `done` once the store is saved on the `checker` branch (`relay.json`), then `propose`, and opens or updates one pull request from `reports/confirm`.
+Version reports and add-on suggestions that players send through the relay (see [CONTRIBUTING.md](../CONTRIBUTING.md#version-reports-from-the-app)). The **reports** workflow runs it every 15 minutes, started by a timer outside GitHub, and hourly on its own schedule as the fallback: `collect`, then `done` once the store is saved on the `checker` branch (`relay.json`), then `propose`, and opens or updates one pull request from `reports/confirm`.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File ..\app\dev.ps1 dotnet run scripts/reports.cs -- propose --store <relay.json>
