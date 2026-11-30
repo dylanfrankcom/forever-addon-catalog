@@ -45,7 +45,7 @@ for (var i = 0; i < args.Length; i++)
 // With no file named: catalog.json, and versions.json too once the release check writes one.
 var paths = catalogArg is not null
     ? new List<string> { Path.GetFullPath(catalogArg) }
-    : new[] { "catalog.json", "versions.json", "optout.json", "confirmed.json", "tags.json", "wanted.json", "checksums.json", "rejected.json" }.Select(Path.GetFullPath).Where((p, i) => i == 0 || File.Exists(p))
+    : new[] { "catalog.json", "versions.json", "optout.json", "confirmed.json", "tags.json", "wanted.json", "checksums.json", "rejected.json", "ids.json" }.Select(Path.GetFullPath).Where((p, i) => i == 0 || File.Exists(p))
         .Concat(new[] { "overrides", "listed" }.Where(Directory.Exists).SelectMany(d => Directory.GetFiles(d, "*.json").Order(StringComparer.Ordinal)).Select(Path.GetFullPath)).ToList();
 var exit = 0;
 if (catalogArg is null && Directory.Exists("addons"))
@@ -480,7 +480,59 @@ static class CatalogValidator
                 problems.Add(new("unused-author", $"Author '{authorId}' isn't the author of any entry."));
             }
         }
+        if (IdsFileFor(catalogPath) is { } idsPath)
+        {
+            problems.AddRange(IdsRules(root, JsonNode.Parse(File.ReadAllText(idsPath))!));
+        }
         return Dedupe(problems);
+    }
+
+    /// <summary>The list of IDs used before for this catalog: ids.json beside catalog.json, or ids/&lt;case&gt;.json for a test case.</summary>
+    static string? IdsFileFor(string catalogPath)
+    {
+        var dir = Path.GetDirectoryName(catalogPath)!;
+        var path = Path.GetFileName(catalogPath) == "catalog.json" ? Path.Combine(dir, "ids.json") : Path.Combine(dir, "ids", Path.GetFileName(catalogPath));
+        return File.Exists(path) ? path : null;
+    }
+
+    /// <summary>
+    /// IDs are never reused: every entry's ID is recorded in ids.json with its GitHub repos, CurseForge projects and main
+    /// folder (an ID recorded for another add-on isn't), and every author's with the GitHub account it was made from.
+    /// </summary>
+    static List<Problem> IdsRules(JsonNode catalog, JsonNode ids)
+    {
+        var problems = new List<Problem>();
+        static HashSet<string> Strings(JsonNode? n) =>
+            (n as JsonArray ?? []).Select(v => v?.GetValue<string>()).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in catalog["addons"]!.AsArray())
+        {
+            var id = (string)entry!["id"]!;
+            var record = ids["addons"]?[id];
+            var sources = entry["sources"] as JsonArray ?? [];
+            var repos = sources.Where(s => (string?)s!["type"] == "github").Select(s => (string)s!["repo"]!).ToList();
+            if ((string?)entry["repo"] is { } repo)
+            {
+                repos.Add(repo);
+            }
+            var projects = sources.Where(s => (string?)s!["type"] == "curseforge").Select(s => (int)s!["projectId"]!);
+            var main = (entry["folders"] as JsonArray)?.FirstOrDefault()?.GetValue<string>();
+            var recordedProjects = (record?["curseforge"] as JsonArray ?? []).Select(v => v!.GetValue<int>()).ToHashSet();
+            if (record is null || !repos.All(Strings(record["repos"]).Contains) || !projects.All(recordedProjects.Contains)
+                || (main is not null && !Strings(record["folders"]).Contains(main)))
+            {
+                problems.Add(new("ids-record", $"'{id}' isn't in ids.json with its repos, CurseForge projects and main folder: an ID is never reused for another add-on."));
+            }
+        }
+        foreach (var (authorId, author) in catalog["authors"]?.AsObject() ?? [])
+        {
+            var record = ids["authors"]?[authorId];
+            var account = author?["githubId"]?.GetValue<long>();
+            if (record is null || (account is not null && record["githubId"]?.GetValue<long>() != account))
+            {
+                problems.Add(new("ids-author", $"Author '{authorId}' isn't in ids.json with its GitHub account: an author ID is never reused for another."));
+            }
+        }
+        return problems;
     }
 
     /// <summary>
@@ -545,6 +597,7 @@ static class CatalogValidator
         return Path.GetFileName(Path.GetDirectoryName(path)) == "addons" || name.Contains("details-file", StringComparison.OrdinalIgnoreCase) ? "details"
             : Path.GetFileName(Path.GetDirectoryName(path)) == "listed" || name.Contains("listed-file", StringComparison.OrdinalIgnoreCase) ? "listed"
             : name == "rejected.json" || name.Contains("rejected-file", StringComparison.OrdinalIgnoreCase) ? "rejected"
+            : name == "ids.json" || name.Contains("ids-file", StringComparison.OrdinalIgnoreCase) || Path.GetFileName(Path.GetDirectoryName(path)) == "ids" ? "ids"
             : name.Contains("checksums", StringComparison.OrdinalIgnoreCase) ? "checksums"
             : name.Contains("versions", StringComparison.OrdinalIgnoreCase) ? "versions"
             : name.Contains("optout", StringComparison.OrdinalIgnoreCase) ? "optout"
@@ -791,7 +844,7 @@ static class SelfTest
     // "duplicate-id" and "duplicate-id-in-overrides" both expect "duplicate-id": the longest known code that prefixes the name.
     static readonly string[] Codes = ["schema", "json", "details-html", "details-link", "details-id", "details-unlisted", "duplicate-id", "unknown-reference", "self-reference", "folder-claimed-twice", "author-not-one-name", "added-date", "released-date",
         "unknown-author", "unused-author", "author-profile", "edition-interface", "unknown-edition", "edition-up-to-date",
-        "versions-same-file", "checksums-order", "checksums-count", "checksums-duplicate", "checksums-shared", "test-client-edition", "edition-facts", "override-name", "own-app-folder", "requires-folder-listed", "edition-folders", "confirmed-edition"];
+        "versions-same-file", "checksums-order", "checksums-count", "checksums-duplicate", "checksums-shared", "test-client-edition", "edition-facts", "override-name", "own-app-folder", "requires-folder-listed", "edition-folders", "confirmed-edition", "ids-record", "ids-author"];
 
     // bump/invalid-added-missing-*.head.json expects "added-missing"; any other invalid bump case "version-not-bumped".
     static string BumpCode(string rest) =>

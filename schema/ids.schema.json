@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dylanfrankcom/forever-addon-catalog/schema/ids.schema.json",
+  "title": "Forever Add-on Catalog: IDs used",
+  "description": "ids.json, written by the catalog's generator and only ever added to: every add-on and author ID the catalog has published, kept after the entry or author is gone, so an ID is never reused. Rules the schema can't express are checked by scripts/validate.cs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "addons", "authors"],
+  "properties": {
+    "$schema": {
+      "description": "Optional link to this schema, for editors.",
+      "type": "string"
+    },
+    "schemaVersion": {
+      "description": "The format version. A reader refuses a file whose schemaVersion it doesn't know.",
+      "const": 1
+    },
+    "addons": {
+      "description": "Keyed by add-on ID: what the add-on was known by. The same add-on coming back from one of its repos or CurseForge projects gets its ID again; no other add-on ever gets it.",
+      "type": "object",
+      "propertyNames": { "$ref": "catalog.schema.json#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repos": { "description": "Its GitHub repos, owner/name.", "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$" } },
+          "curseforge": { "description": "Its CurseForge project IDs.", "type": "array", "items": { "type": "integer", "minimum": 1 } },
+          "folders": { "description": "Its main folder.", "type": "array", "items": { "type": "string", "minLength": 1 } }
+        }
+      }
+    },
+    "authors": {
+      "description": "Keyed by author ID. One made from a GitHub account keeps that account's permanent ID, and no other account ever gets it.",
+      "type": "object",
+      "propertyNames": { "$ref": "catalog.schema.json#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "githubId": { "description": "The GitHub account's permanent ID.", "type": "integer", "minimum": 1 }
+        }
+      }
+    }
+  }
+}

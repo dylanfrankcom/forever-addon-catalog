@@ -107,6 +107,14 @@ Every item has `kind`, `needs` and `progress`: how far it has come toward a deci
 
 Bounded: the last 10 files per add-on, edition and source, none older than a year. An add-on the catalog no longer lists leaves the history. The validator checks the order, the bound, a file listed once per edition and source, and that `shared` is set exactly when another add-on lists the checksum.
 
+## IDs used: ids.json
+`ids.schema.json` is the format of `ids.json`, which `scripts/generate.cs` writes beside `catalog.json` and only ever adds to: every add-on and author ID the catalog has published, kept after the entry or author is gone, so an ID is never reused. It was started from `catalog.json`'s history.
+
+- **`addons`**, keyed by ID: what the add-on was known by: `repos` (GitHub, `owner/name`), `curseforge` (project IDs) and `folders` (its main folder). An add-on that comes back from the same GitHub repo or CurseForge project gets its ID again; any other add-on never gets it, even one with the same folder.
+- **`authors`**, keyed by ID: `githubId`, the permanent ID of the GitHub account the author was made from, when it was. No other account gets that ID. A gone author with no account recorded and no hand-written record gets its ID back only through the login it was made from, and a new author named in players' reports never gets one used before.
+
+The validator checks that every entry's ID is recorded with its repos, CurseForge projects and main folder, and every author's with its account. A file that can't be read stops the generator.
+
 ## Checked releases: versions.json
 `versions.schema.json` is the format of `versions.json`, which `scripts/generate.cs` writes from the release check, beside `catalog.json`: the latest checked release of each add-on for each edition, so the app finds updates without asking GitHub. `addons` is keyed by catalog ID, then by edition ID.
 

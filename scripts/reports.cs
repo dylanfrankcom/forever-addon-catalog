@@ -183,6 +183,8 @@ for (var i = 1; i < args.Length; i++)
 
 try
 {
+    // Every author ID used before (ids.json, beside the catalog): a new author never gets one of them.
+    NewEntries.UsedAuthorIds = NewEntries.ReadUsedAuthorIds(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(catalogPath))!, "ids.json"));
     switch (command)
     {
         case "collect":
@@ -3432,9 +3434,17 @@ static class NewEntries
     /// taken over: a numbered ID is used, flagged. Two new add-ons in one run with the same Author text get separate
     /// authors too, numbered: a name alone never joins them. An ID that differs from another only by punctuation is flagged.
     /// </summary>
+    /// <summary>Every author ID the catalog has used (ids.json), gone ones too: never given to a new author.</summary>
+    public static IReadOnlySet<string> UsedAuthorIds { get; set; } = new HashSet<string>(StringComparer.Ordinal);
+
+    /// <summary>Reads the author IDs from ids.json, when it's there.</summary>
+    public static IReadOnlySet<string> ReadUsedAuthorIds(string path) => File.Exists(path) && JsonNode.Parse(File.ReadAllText(path))?["authors"] is JsonObject used
+        ? used.Select(a => a.Key).ToHashSet(StringComparer.Ordinal) : new HashSet<string>(StringComparer.Ordinal);
+
     public static (string Id, JsonObject? Record, string? Flag) AuthorFor(string name, JsonObject? curated, JsonObject? generated,
-        Dictionary<string, JsonObject> newAuthors)
+        Dictionary<string, JsonObject> newAuthors, IReadOnlySet<string>? usedBefore = null)
     {
+        usedBefore ??= UsedAuthorIds;
         var id = Slug(name);
         var hand = curated?["authors"] as JsonObject;
         if (hand?[id] is JsonObject existing)
@@ -3442,8 +3452,8 @@ static class NewEntries
             return (id, null, $"the author's ID `{id}` is an existing record (\"{Json.Str(existing["name"])}\"): check it's the same person");
         }
         string? flag = null;
-        bool Taken(string k) => generated?[k] is not null || hand?[k] is not null || newAuthors.ContainsKey(k);
-        if (generated?[id] is not null || newAuthors.ContainsKey(id))
+        bool Taken(string k) => generated?[k] is not null || hand?[k] is not null || newAuthors.ContainsKey(k) || usedBefore.Contains(k);
+        if (generated?[id] is not null || newAuthors.ContainsKey(id) || usedBefore.Contains(id))
         {
             var n = 2;
             while (Taken($"{id}-{n}"))
@@ -3453,6 +3463,10 @@ static class NewEntries
             if (generated?[id] is not null)
             {
                 flag = $"`{id}` is another author's ID in the catalog, so this author is `{id}-{n}`: if it's the same person, the maintainer joins them in its override";
+            }
+            else if (usedBefore.Contains(id))
+            {
+                flag = $"`{id}` was an author's ID before, and IDs are never reused, so this author is `{id}-{n}`: if it's the same person, the maintainer joins them in its override";
             }
             id = $"{id}-{n}";
         }
@@ -7441,6 +7455,9 @@ static class Tests
             && NewEntries.AuthorName("|cff00ff00Kemayo|r") == ("Kemayo", null) && NewEntries.AuthorName("").Name is null
             && NewEntries.AuthorName(new string('x', 61)).Name is null);
         var fresh = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
+        Expect("author: an ID used before (ids.json) is never given to a new author",
+            NewEntries.AuthorFor("Gone", null, null, new Dictionary<string, JsonObject>(StringComparer.Ordinal), new HashSet<string>(StringComparer.Ordinal) { "gone" })
+                is ("gone-2", { } goneRecord, { } goneFlag) && goneFlag.Contains("never reused") && Json.Str(goneRecord["name"]) == "Gone");
         Expect("author: a record written by hand is reused, flagged", NewEntries.AuthorFor("MikeBVS", curatedAuthors, newCatalog["authors"] as JsonObject, fresh)
             is ("mikebvs", null, { } sameFlag) && sameFlag.Contains("same person", StringComparison.Ordinal) && fresh.Count == 0);
         Expect("author: a GitHub account's ID is never taken over", NewEntries.AuthorFor("ghuser", curatedAuthors, newCatalog["authors"] as JsonObject, fresh)
