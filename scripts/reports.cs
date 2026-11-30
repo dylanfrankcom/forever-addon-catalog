@@ -1967,7 +1967,7 @@ static class Proposer
 /// </summary>
 static class NewEntries
 {
-    public const int MaxNew = 20, SummaryLength = 120, NameMax = 60;
+    public const int SummaryLength = 120, NameMax = 60;
 
     public sealed record Item(string Id, string Name, JsonObject Override, bool IsNew, List<(string Source, string Project)> Sources, int Progress,
         List<string> Editions, List<string> Flags, string? AuthorId = null, JsonObject? AuthorRecord = null);
@@ -2137,14 +2137,9 @@ static class NewEntries
             items.Add(new(id, Json.Str(built.Override["name"])!, built.Override, true, chosen, progress, built.Editions, flags, built.AuthorId, built.Record));
         }
 
-        // A cap, so a flood of suggestions can't bury the pull request: the furthest along first.
-        var newOnes = items.Where(i => i.IsNew).OrderByDescending(i => i.Progress).ThenBy(i => i.Id, StringComparer.Ordinal).ToList();
-        var kept = items.Where(i => !i.IsNew).Concat(newOnes.Take(MaxNew)).OrderBy(i => i.Id, StringComparer.Ordinal).ToList();
-        if (newOnes.Count > MaxNew)
-        {
-            notes.Add($"{newOnes.Count - MaxNew} more suggested add-ons wait for a later run (at most {MaxNew} new entries are proposed at once)");
-        }
-        return (kept, notes);
+        // Every one: each becomes its own exception's pull request, and how many open in a day is the exceptions' limit,
+        // said in the run's summary (Exceptions.Plan).
+        return (items.OrderBy(i => i.Id, StringComparer.Ordinal).ToList(), notes);
     }
 
     /// <summary>
@@ -5433,10 +5428,11 @@ static class Tests
         Expect("author: the new record is added to _authors.json, the rest kept, sorted", withAuthors["authors"]!.AsObject().Select(a => a.Key).SequenceEqual(["kemayo", "mikebvs"])
             && Json.Str(withAuthors["authors"]!["kemayo"]!["name"]) == "Kemayo" && curatedAuthors["authors"]!.AsObject().Count == 1);
 
-        var flood = Enumerable.Range(0, NewEntries.MaxNew + 5)
+        var flood = Enumerable.Range(0, 25)
             .Select(n => Suggest(100 + n, "curseforge", (1000 + n).ToString(CultureInfo.InvariantCulture), $"Flood{n:D2}")).ToArray();
-        var (capped, capNotes) = ProposeFrom(flood);
-        Expect("new entry: at most a capped number at once", capped.Count == NewEntries.MaxNew && capNotes.Any(n => n.StartsWith("5 more", StringComparison.Ordinal)));
+        var (uncappedNew, floodNotes) = ProposeFrom(flood);
+        Expect("new entry: no fixed number per run, so none waits unseen (the exceptions' daily limit is what holds them, out loud)",
+            uncappedNew.Count == 25 && !floodNotes.Any(n => n.Contains("more", StringComparison.Ordinal)));
         Expect("guard: a new entry is refused in an automatic merge", Guard.Check(["listed/someaddon.json"], _ => null, _ => proposed.Override, Obj("""{"merge":["toc:someaddon"]}""")) is [var newFile]
             && newFile.Contains("new entry", StringComparison.Ordinal));
         Expect("guard: an added site is refused in an automatic merge", Guard.Check(["listed/auctionator.json"], _ => handListed["auctionator"], _ => added[0].Override,
