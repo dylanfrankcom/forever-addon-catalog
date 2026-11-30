@@ -104,6 +104,9 @@ var auto = false;
 var paused = false;
 var mergedToday = 0;
 var mergedRecent = 0;
+var outsideToday = 0;
+var outsideRecent = 0;
+var patchedToday = new HashSet<string>(StringComparer.Ordinal);
 for (var i = 1; i < args.Length; i++)
 {
     var value = i + 1 < args.Length ? args[i + 1] : null;
@@ -139,6 +142,13 @@ for (var i = 1; i < args.Length; i++)
         case "--paused": paused = true; break;
         case "--merged-today" when int.TryParse(value, out var merged) && merged >= 0: mergedToday = merged; i++; break;
         case "--merged-recent" when int.TryParse(value, out var recent) && recent >= 0: mergedRecent = recent; i++; break;
+        case "--outside-today" when int.TryParse(value, out var outToday) && outToday >= 0: outsideToday = outToday; i++; break;
+        case "--outside-recent" when int.TryParse(value, out var outRecent) && outRecent >= 0: outsideRecent = outRecent; i++; break;
+        case "--patched-today" when value is not null:
+            patchedToday.UnionWith(value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Where(id => System.Text.RegularExpressions.Regex.IsMatch(id, "^[a-z0-9][a-z0-9-]*$")));
+            i++;
+            break;
         default: return Usage();
     }
 }
@@ -223,7 +233,7 @@ try
         {
             var rules = Rules.Read(Read(rulesPath ?? throw new ArgumentException("--rules is required: the thresholds aren't in the repository.")));
             var answers = File.Exists(answersPath) ? Read(answersPath) as JsonObject ?? [] : [];
-            var decision = Decide.Final(Read(factsPath)!.AsObject(), answers, rules, auto, paused, mergedToday, mergedRecent);
+            var decision = Decide.Final(Read(factsPath)!.AsObject(), answers, rules, auto, paused, mergedToday, mergedRecent, outsideToday, outsideRecent, patchedToday);
             File.WriteAllText(decisionPath, Json.Write(decision));
             File.WriteAllText(bodyPath, Decide.Table(decision));
             Console.WriteLine($"Merge automatically: {decision["merge"]!.AsArray().Count}; for the maintainer: {decision["human"]!.AsArray().Count}; waiting: {decision["wait"]!.AsArray().Count}.");
@@ -233,7 +243,11 @@ try
             }
             if (decision["volume"]?.GetValue<bool>() == true)
             {
-                Console.WriteLine("  far more automatic changes than usual today: automatic merging is paused.");
+                Console.WriteLine($"  far more automatic changes than usual today: automatic merging is paused ({decision["outsideHeld"]} outside a patch day's shape).");
+            }
+            if (decision["capHeld"]?.GetValue<int>() is > 0 and var capHeld)
+            {
+                Console.WriteLine($"  held by today's limit on automatic changes: {capHeld}.");
             }
             return 0;
         }
@@ -305,7 +319,7 @@ try
             var links = linksPath is not null && File.Exists(linksPath) ? Links.Read(Read(linksPath)) : [];
             var prs = Exceptions.Plan(catalog, rawOverrides, listedFiles, curated, Read(confirmedPath)!.AsObject(), store, rules,
                 DateOnly.FromDateTime(DateTime.UtcNow), Keys(closedPath), Keys(openPath), links, Rejected.Read(rejectedPath), notes,
-                paused ? 0 : Math.Max(0, rules.DailyCap - openedToday), out var lapsed);
+                paused ? 0 : Math.Max(0, rules.ExceptionsLimit - openedToday), out var lapsed);
             Directory.CreateDirectory(outPath);
             File.WriteAllLines(Path.Combine(outPath, "lapsed.txt"), lapsed);
             foreach (var (pr, n) in prs.Select((p, n) => (p, n + 1)))
@@ -480,7 +494,7 @@ try
                 + (declined > 0 ? $"\nMerging this also records in `rejected.json` the {declined} exceptions the maintainer closed, so they aren't proposed again.\n" : "")
                 + (counts > 0 ? "\nMerging this also removes the report counts earlier runs kept in `confirmed.json`, which are no longer published.\n" : ""));
             File.WriteAllText(factsPath, Json.Write(Proposer.Facts(proposals, updates, notes, verdicts, links, unlisted,
-                overrides.Where(o => Contested.Marked(o.Value)).Select(o => o.Key).Order(StringComparer.Ordinal).ToList())));
+                overrides.Where(o => Contested.Marked(o.Value)).Select(o => o.Key).Order(StringComparer.Ordinal).ToList(), Proposer.Established(catalog, confirmed))));
             Console.WriteLine($"{proposals.Count} versions to confirm; {updates.Count} updates to {changed.Count} hand-listed entries; {links.Count} GitHub links; {store.Suggestions.Count} suggestions waiting; dropped {pruned} old or settled messages.");
             foreach (var line in Proposer.Unlisted(catalog, store))
             {
@@ -1804,8 +1818,10 @@ static class Proposer
     /// <summary>Only checked fields: IDs and names from the catalog, versions and hashes that passed their patterns, counts and dates.</summary>
     public static JsonObject Facts(List<Proposal> proposals, List<TocUpdates.Update>? updates = null, List<TocUpdates.Note>? notes = null,
         IReadOnlyDictionary<string, Decide.Verdict>? verdicts = null, List<Links.Item>? links = null, List<string>? unlisted = null,
-        List<string>? contested = null) => new()
+        List<string>? contested = null, IReadOnlySet<string>? established = null) => new()
     {
+        // How many listed add-ons have versions confirmed from players' reports: the daily limit can grow with them.
+        ["listedConfirmed"] = established?.Count ?? 0,
         // Entries the maintainer marked contested: frozen in the decision.
         ["contested"] = new JsonArray((contested ?? []).Select(id => (JsonNode)JsonValue.Create(id)!).ToArray()),
         // Add-ons the catalog no longer lists, whose confirmed versions the pull request removes: without them, a run that
@@ -1834,8 +1850,23 @@ static class Proposer
             ["key"] = Decide.Key(p), ["providers"] = p.Providers, ["share"] = Math.Round(p.Share, 3),
             ["verdict"] = verdicts?.GetValueOrDefault(Decide.Key(p))?.Result, ["why"] = verdicts?.GetValueOrDefault(Decide.Key(p))?.Why,
             ["anomaly"] = verdicts?.GetValueOrDefault(Decide.Key(p))?.Anomaly ?? false,
+            // A patch day's shape: a newer version for an established entry (Decide.Final adds "first that day").
+            ["patch"] = established is not null && established.Contains(p.Id) && !(contested ?? []).Contains(p.Id)
+                && Json.Str(p.Previous?["version"]) is { } before && VersionOrder.Compare(p.Version, before) == 1,
         }).ToArray()),
     };
+
+    /// <summary>
+    /// Listed entries past the bars (not provisional) with a version confirmed from players' reports: what the daily limit
+    /// grows with, and the only entries a patch day's changes can be for. Only listings already merged count, never traffic.
+    /// </summary>
+    public static HashSet<string> Established(JsonObject catalog, JsonObject confirmed)
+    {
+        var withVersions = (confirmed["addons"] as JsonObject ?? []).Where(a => a.Value is JsonObject { Count: > 0 }).Select(a => a.Key).ToHashSet(StringComparer.Ordinal);
+        return (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>()
+            .Where(a => Json.Str(a["standing"]) != "provisional" && Json.Str(a["id"]) is { } id && withVersions.Contains(id))
+            .Select(a => Json.Str(a["id"])!).ToHashSet(StringComparer.Ordinal);
+    }
 
     /// <summary>The pull request's text: what to check, the proposals, and the suggestions waiting.</summary>
     /// <remarks>
@@ -2666,8 +2697,17 @@ sealed record Threshold(long Players, long Providers, double Days);
 /// </summary>
 sealed record Rules(Threshold NewVersion, Threshold TocDetails, Threshold NewAddon, double ChecksumShare, int DailyCap,
     long BurstReports, long BurstPlayers, double LinkAgeDays, Threshold? NeedsPage = null, Volume? Volume = null, Ratios? Ratios = null,
-    Threshold? ProblemReport = null)
+    Threshold? ProblemReport = null, double? DailyPerListed = null, int? ExceptionsCap = null)
 {
+    /// <summary>
+    /// Today's limit on automatic changes to listed add-ons: dailyCap, or dailyPerListed for each listed add-on with
+    /// versions confirmed from players' reports when that's more. It grows only with listings already merged.
+    /// </summary>
+    public int Limit(int listedConfirmed) => DailyPerListed is { } per ? Math.Max(DailyCap, (int)Math.Min(100_000, Math.Floor(per * Math.Max(0, listedConfirmed)))) : DailyCap;
+
+    /// <summary>Today's limit on new exceptions' pull requests (new entries, claims, links): exceptionsCap, else dailyCap, counted apart.</summary>
+    public int ExceptionsLimit => ExceptionsCap ?? DailyCap;
+
     /// <summary>
     /// Reads the rules strictly: a missing or odd value is an error, never a default. Errors name the field, never its value.
     /// The exceptions are needsPage (the bar a suggestion with no source must pass to be asked about on the wanted list):
@@ -2690,9 +2730,13 @@ sealed record Rules(Threshold NewVersion, Threshold TocDetails, Threshold NewAdd
             Number((node?["linkAge"] as JsonObject)?["days"], "linkAge.days", 0, 3650),
             node?["needsPage"] is null ? null : Row(node["needsPage"], "needsPage"),
             node?["volume"] is null ? null : node["volume"] is not JsonObject volume ? throw new InvalidDataException("rules: volume must be an object.") : new(
-                Number(volume["factor"], "volume.factor", 1, 100), (int)Whole(volume["days"], "volume.days", 1, 90), (int)Whole(volume["floor"], "volume.floor", 0, 1000)),
+                Number(volume["factor"], "volume.factor", 1, 100), (int)Whole(volume["days"], "volume.days", 1, 90), (int)Whole(volume["floor"], "volume.floor", 0, 1000),
+                volume["patchAware"] is null ? false : volume["patchAware"] is JsonValue pa && pa.TryGetValue<bool>(out var aware) ? aware : throw new InvalidDataException("rules: volume.patchAware must be true or false."),
+                volume["outsideShare"] is null ? null : Number(volume["outsideShare"], "volume.outsideShare", 0.01, 1)),
             node?["ratios"] is null ? null : node["ratios"] is not JsonObject ratios ? throw new InvalidDataException("rules: ratios must be an object.") : RatiosFrom(ratios),
-            node?["problemReport"] is null ? null : Row(node["problemReport"], "problemReport"));
+            node?["problemReport"] is null ? null : Row(node["problemReport"], "problemReport"),
+            node?["dailyPerListed"] is null ? null : Number(node["dailyPerListed"], "dailyPerListed", 0.01, 100),
+            node?["exceptionsCap"] is null ? null : (int)Whole(node["exceptionsCap"], "exceptionsCap", 0, 1000));
 
         static JsonObject Part(JsonObject o, string name) => o[name] as JsonObject ?? throw new InvalidDataException($"rules: ratios.{name} must be an object.");
         static Ratios RatiosFrom(JsonObject r)
@@ -2919,7 +2963,7 @@ static class Shadow
 }
 
 /// <summary>The volume breaker (see Rules): a multiple of the recent daily average, over how many days, and a floor.</summary>
-sealed record Volume(double Factor, int Days, int Floor);
+sealed record Volume(double Factor, int Days, int Floor, bool PatchAware = false, double? OutsideShare = null);
 
 /// <summary>
 /// Which of two version strings is newer, compared part by part (numbers as numbers, words must match): 1 when the first
@@ -3264,8 +3308,12 @@ static class Decide
     /// its floor and its factor times the daily average of the days before (mergedRecent over its days), nothing is
     /// merged and "volume" is true.
     /// </summary>
-    public static JsonObject Final(JsonObject facts, JsonObject answers, Rules rules, bool auto, bool paused, int mergedToday, int mergedRecent = 0)
+    public static JsonObject Final(JsonObject facts, JsonObject answers, Rules rules, bool auto, bool paused, int mergedToday, int mergedRecent = 0,
+        int outsideToday = 0, int outsideRecent = 0, IReadOnlySet<string>? patchedToday = null)
     {
+        var limit = rules.Limit(facts["listedConfirmed"] is JsonValue lc && lc.TryGetValue<int>(out var listedConfirmed) ? listedConfirmed : 0);
+        var patched = new HashSet<string>(patchedToday ?? new HashSet<string>(), StringComparer.Ordinal);
+        var (outside, capHeld) = (0, 0);
         var all = new List<(string Key, JsonObject Item)>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var item in (facts["proposals"]?.AsArray() ?? []).Concat(facts["updates"]?.AsArray() ?? []).Concat(facts["links"]?.AsArray() ?? []).OfType<JsonObject>())
@@ -3329,13 +3377,20 @@ static class Decide
                 {
                     (outcome, why) = ("wait", $"{why} (held: something else reported for this add-on doesn't add up)");
                 }
-                else if (mergedToday + autos >= rules.DailyCap)
+                else if (mergedToday + autos >= limit)
                 {
-                    (outcome, why) = ("wait", $"{why} (today's cap of {rules.DailyCap} is reached)");
+                    (outcome, why) = ("wait", $"{why} (today's limit on automatic changes is reached)");
+                    capHeld++;
                 }
                 else
                 {
                     autos++;
+                    // A patch day's shape: a newer version for an established entry, the first for its add-on today.
+                    // Everything else is outside it.
+                    if (!(item["patch"] is JsonValue pv && pv.TryGetValue<bool>(out var patch) && patch && patched.Add(AddOn(key))))
+                    {
+                        outside++;
+                    }
                 }
             }
             items[key] = new JsonObject { ["name"] = item["name"]?.DeepClone(), ["outcome"] = outcome, ["why"] = why };
@@ -3346,7 +3401,12 @@ static class Decide
                 items[key]!["repoId"] = item["repoId"]?.DeepClone();
             }
         }
-        var volume = rules.Volume is { } v && autos > 0 && mergedToday + autos > Math.Max(v.Floor, v.Factor * mergedRecent / v.Days);
+        // The breaker. Patch-aware, it looks only at changes outside a patch day's shape, and also trips when they're more
+        // than the share of the day's changes; the limit above still counts every change.
+        var volume = rules.Volume is { } v && autos > 0 && (v.PatchAware
+            ? outsideToday + outside > Math.Max(v.Floor, v.Factor * outsideRecent / v.Days)
+                || (v.OutsideShare is { } most && mergedToday + autos > v.Floor && outsideToday + outside > most * (mergedToday + autos))
+            : mergedToday + autos > Math.Max(v.Floor, v.Factor * mergedRecent / v.Days));
         JsonArray merge = [], wait = [], human = [];
         foreach (var (key, node) in items)
         {
@@ -3358,7 +3418,15 @@ static class Decide
             }
             (Json.Str(item["outcome"]) switch { "auto" => merge, "wait" => wait, _ => human }).Add(key);
         }
-        return new JsonObject { ["merge"] = merge, ["wait"] = wait, ["human"] = human, ["frozen"] = frozen, ["volume"] = volume, ["items"] = items };
+        var patchedNow = volume ? [] : patched.Except(patchedToday ?? new HashSet<string>()).Order(StringComparer.Ordinal).ToList();
+        return new JsonObject
+        {
+            ["merge"] = merge, ["wait"] = wait, ["human"] = human, ["frozen"] = frozen, ["volume"] = volume, ["items"] = items,
+            // For the automatic pull request's markers and the run's summary: what's merged outside a patch day's shape,
+            // the add-ons merged in its shape (both already in its diff), and what each brake holds.
+            ["outside"] = volume ? 0 : outside, ["patched"] = new JsonArray(patchedNow.Select(id => (JsonNode)JsonValue.Create(id)!).ToArray()),
+            ["capHeld"] = capHeld, ["outsideHeld"] = volume ? outside : 0,
+        };
     }
 
     /// <summary>The decision as a Markdown table for the pull requests. Reasons may quote Claude, so they're escaped.</summary>
@@ -5155,7 +5223,7 @@ static class Tests
         var facts = Proposer.Facts(proposals);
         Expect("facts: only checked fields", facts["proposals"]!.AsArray().All(p => p!.AsObject().Select(k => k.Key)
             .SequenceEqual(["id", "name", "source", "page", "edition", "version", "sha256", "reports", "players", "firstSeen", "lastSeen", "previous", "flags",
-                "key", "providers", "share", "verdict", "why", "anomaly"])));
+                "key", "providers", "share", "verdict", "why", "anomaly", "patch"])));
 
         // .toc details on reports, and what they add to add-ons listed by hand.
         var tocReport = Report(20, "354", A, 2, "2026-11-22T00:00:00Z").With("networks", 2L).WithToc(Obj("""
@@ -6037,7 +6105,7 @@ static class Tests
         var decided = Decide.Final(decideFacts, answers, rules, auto: true, paused: false, mergedToday: 0);
         string Outcome(JsonObject d, string key) => Json.Str(d["items"]![key]!["outcome"])!;
         Expect("decide: the rules' merges and Claude's answers, up to the daily cap", decided["merge"]!.AsArray().Select(k => (string)k!).SequenceEqual(["a/curseforge/forever", "b/curseforge/forever"])
-            && Outcome(decided, "c/wago/forever") == "wait" && Json.Str(decided["items"]!["c/wago/forever"]!["why"])!.Contains("cap", StringComparison.Ordinal)
+            && Outcome(decided, "c/wago/forever") == "wait" && Json.Str(decided["items"]!["c/wago/forever"]!["why"])!.Contains("limit", StringComparison.Ordinal)
             && Outcome(decided, "g/toc") == "wait" && Outcome(decided, "h/toc") == "human" && Outcome(decided, "d/curseforge/forever") == "wait");
         Expect("decide: no answer from Claude goes to the maintainer; each item once", Outcome(decided, "i/toc") == "human" && decided["items"]!.AsObject().Count == 9);
         Expect("decide: an anomaly goes to the maintainer and freezes its add-on only", decided["frozen"]!.AsArray().Count == 1 && Outcome(decided, "e/curseforge/forever") == "human"
@@ -6066,6 +6134,39 @@ static class Tests
             && Decide.Final(busy, new JsonObject(), volumeRules, true, false, 4, mergedRecent: 14)["volume"]!.GetValue<bool>()
             && Decide.Table(floorOnly).Contains("auto-merge-paused", StringComparison.Ordinal));
         Expect("decide: without the volume rule there's no breaker", Decide.Final(busy, new JsonObject(), rules with { DailyCap = 100 }, true, false, 50)["merge"]!.AsArray().Count == 3);
+        JsonObject Patch(string key, bool patch) => Item(key, "merge").With("patch", patch);
+        var patchDay = new JsonObject { ["proposals"] = new JsonArray(Enumerable.Range(0, 30).Select(n => (JsonNode)Patch($"p{n}/curseforge/forever", true)).ToArray()) };
+        var patchRules = rules with { DailyCap = 100, Volume = new Volume(3, 7, 2, PatchAware: true, OutsideShare: 0.5) };
+        var patchDecided = Decide.Final(patchDay, new JsonObject(), patchRules, true, false, 0, outsideRecent: 7);
+        Expect("decide: patch-aware, a patch day (one newer version each for many established add-ons) doesn't pause, and the markers name them",
+            !patchDecided["volume"]!.GetValue<bool>() && patchDecided["merge"]!.AsArray().Count == 30 && patchDecided["outside"]!.GetValue<int>() == 0
+            && patchDecided["patched"]!.AsArray().Count == 30
+            && Decide.Final(patchDay, new JsonObject(), rules with { DailyCap = 100, Volume = new Volume(3, 7, 2) }, true, false, 0, mergedRecent: 7)["volume"]!.GetValue<bool>());
+        var piled = new JsonObject { ["proposals"] = new JsonArray(Patch("q/curseforge/forever", true), Patch("q/curseforge/classic", true), Patch("q/wago/forever", true),
+            Patch("r/curseforge/forever", false), Patch("s/curseforge/forever", false)) };
+        var piledDecided = Decide.Final(piled, new JsonObject(), patchRules with { Volume = new Volume(3, 7, 2, PatchAware: true) }, true, false, 0, outsideRecent: 0);
+        Expect("decide: patch-aware, changes piled on one add-on or outside a new version's shape still pause, and say how many",
+            piledDecided["volume"]!.GetValue<bool>() && piledDecided["merge"]!.AsArray().Count == 0 && piledDecided["outsideHeld"]!.GetValue<int>() == 4
+            && Decide.Final(new JsonObject { ["proposals"] = new JsonArray(Patch("q/curseforge/forever", true)) }, new JsonObject(), patchRules, true, false, 0,
+                patchedToday: new HashSet<string> { "q" })["outside"]!.GetValue<int>() == 1);
+        var mostlyOutside = new JsonObject { ["proposals"] = new JsonArray(Patch("t/curseforge/forever", true), Patch("u/curseforge/forever", false), Patch("w/curseforge/forever", false)) };
+        Expect("decide: patch-aware, more than the outside share of the day's changes pauses even under the usual count",
+            Decide.Final(mostlyOutside, new JsonObject(), patchRules, true, false, 0, outsideRecent: 70)["volume"]!.GetValue<bool>()
+            && !Decide.Final(mostlyOutside, new JsonObject(), patchRules with { Volume = new Volume(3, 7, 2, PatchAware: true) }, true, false, 0, outsideRecent: 70)["volume"]!.GetValue<bool>());
+        var ceilingFacts = new JsonObject { ["proposals"] = new JsonArray(Enumerable.Range(0, 12).Select(n => (JsonNode)Patch($"c{n}/curseforge/forever", true)).ToArray()), ["listedConfirmed"] = 20 };
+        var ceilingRules = rules with { DailyCap = 2, DailyPerListed = 0.5 };
+        var ceilingDecided = Decide.Final(ceilingFacts, new JsonObject(), ceilingRules, true, false, 0);
+        Expect("decide: the daily limit grows with listed add-ons confirmed from reports, never below dailyCap, and counts every change (patch-shaped too)",
+            ceilingDecided["merge"]!.AsArray().Count == 10 && ceilingDecided["capHeld"]!.GetValue<int>() == 2
+            && Decide.Final(ceilingFacts.With("listedConfirmed", 1), new JsonObject(), ceilingRules, true, false, 0)["merge"]!.AsArray().Count == 2
+            && Decide.Final(ceilingFacts, new JsonObject(), rules with { DailyCap = 2 }, true, false, 0)["merge"]!.AsArray().Count == 2
+            && ceilingRules.Limit(1000) == 500 && (rules with { ExceptionsCap = 7 }).ExceptionsLimit == 7 && (rules with { DailyCap = 3 }).ExceptionsLimit == 3);
+        var established = Proposer.Established(Obj("""{"addons":[{"id":"a"},{"id":"b","standing":"provisional"},{"id":"c"}]}"""), Obj("""{"addons":{"a":{"x":{}},"b":{"x":{}}}}"""));
+        Expect("established: listed, past the bars, with confirmed versions; only those count", established.SetEquals(["a"]));
+        Expect("rules: the new fields are optional and read strictly",
+            Rules.Read(Obj(RulesJson).With("dailyPerListed", 0.5).With("exceptionsCap", 4L)) is { DailyPerListed: 0.5, ExceptionsCap: 4 }
+            && Rules.Read(Obj(RulesJson)) is { DailyPerListed: null, ExceptionsCap: null }
+            && new[] { "dailyPerListed", "exceptionsCap" }.All(k => { try { Rules.Read(Obj(RulesJson).With(k, -1L)); return false; } catch (InvalidDataException) { return true; } }));
         var uncapped = Decide.Final(decideFacts, answers, rules with { DailyCap = 10 }, true, false, 0);
         Expect("decide: Claude's merge is merged", Outcome(uncapped, "f/curseforge/forever") == "auto" && uncapped["merge"]!.AsArray().Count == 4);
         Expect("decide: today's earlier merges count against the cap", Decide.Final(decideFacts, answers, rules, true, false, 2)["merge"]!.AsArray().Count == 0);

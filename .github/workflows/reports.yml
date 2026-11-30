@@ -207,8 +207,9 @@ jobs:
               jq -r --argjson n "$n" ".[] | select(.number == \$n) | $key" "$RUNNER_TEMP/dossiers.json"
             fi
           done > "$RUNNER_TEMP/declined.txt"
-          # The day's new ones count against the rules' daily cap; none while automatic merging is paused.
-          opened=$(jq --arg d "$(date -u +%Y-%m-%d)" '[.[] | select(.createdAt | startswith($d))] | length' "$RUNNER_TEMP/dossiers.json")
+          # The day's new ones (dossiers and claims) count against the exceptions' own daily limit, apart from automatic
+          # changes; none while automatic merging is paused.
+          opened=$(jq -s --arg d "$(date -u +%Y-%m-%d)" '[.[][] | select(.createdAt | startswith($d))] | length' "$RUNNER_TEMP/dossiers.json" "$RUNNER_TEMP/claims.json")
           paused=(); if [ -n "$(gh issue list --label auto-merge-paused --state open --json number --jq '.[0].number // empty')" ]; then paused=(--paused); fi
           links=(); if [ -s "$RUNNER_TEMP/links.json" ]; then links=(--links "$RUNNER_TEMP/links.json"); fi
           dotnet run scripts/reports.cs -- exceptions --store data/relay.json --rules "$RUNNER_TEMP/rules.json" "${links[@]}" "${paused[@]}" --opened-today "$opened" \
@@ -276,21 +277,30 @@ jobs:
             (cd data && git add review.json && { git diff --cached --quiet || { git commit -q -m "Review $(date -u +%Y-%m-%dT%H:%MZ)" && bash ../.github/push-checker.sh; }; })
           fi
           # The switch (the AUTO_MERGE variable must be "on"), the pause (an open auto-merge-paused issue), today's merges,
-          # and, when the rules have a volume measure, what merged automatically over its days before today.
+          # and, when the rules have a volume measure, what merged automatically over its days before today. Each automatic
+          # pull request's markers say how many changes it merged, how many were outside a patch day's shape (an older one
+          # without that marker counts as all outside) and which add-ons got one newer version in that shape.
           auto=off
           if [ "$AUTO_MERGE" = "on" ]; then auto=on; fi
           paused=()
           if [ -n "$(gh issue list --label auto-merge-paused --state open --json number --jq '.[0].number // empty')" ]; then paused=(--paused); fi
-          merged=$(gh pr list --state merged --search "head:reports/auto merged:>=$(date -u +%Y-%m-%d)" --json body \
-            --jq '[.[].body | capture("<!-- auto-items: (?<n>[0-9]+) -->").n | tonumber] | add // 0')
+          items='[.[].body | (capture("<!-- auto-items: (?<n>[0-9]+) -->").n // "0") | tonumber] | add // 0'
+          outside='[.[].body | (capture("<!-- auto-outside: (?<n>[0-9]+) -->").n // capture("<!-- auto-items: (?<n>[0-9]+) -->").n // "0") | tonumber] | add // 0'
+          gh pr list --state merged --limit 1000 --search "head:reports/auto merged:>=$(date -u +%Y-%m-%d)" --json body > "$RUNNER_TEMP/auto-today.json"
+          merged=$(jq "$items" "$RUNNER_TEMP/auto-today.json")
+          outtoday=$(jq "$outside" "$RUNNER_TEMP/auto-today.json")
+          patched=$(jq -r '[.[].body | capture("<!-- auto-patch: (?<p>[a-z0-9,-]*) -->").p | split(",")[] | select(length > 0)] | unique | join(",")' "$RUNNER_TEMP/auto-today.json")
           recent=0
+          outrecent=0
           days=$(jq -r '.volume.days // empty' "$RUNNER_TEMP/rules.json")
           if [ -n "$days" ]; then
-            recent=$(gh pr list --state merged --limit 1000 --search "head:reports/auto merged:$(date -u -d "-$days days" +%Y-%m-%d)..$(date -u -d yesterday +%Y-%m-%d)" --json body \
-              --jq '[.[].body | capture("<!-- auto-items: (?<n>[0-9]+) -->").n | tonumber] | add // 0')
+            gh pr list --state merged --limit 1000 --search "head:reports/auto merged:$(date -u -d "-$days days" +%Y-%m-%d)..$(date -u -d yesterday +%Y-%m-%d)" --json body > "$RUNNER_TEMP/auto-recent.json"
+            recent=$(jq "$items" "$RUNNER_TEMP/auto-recent.json")
+            outrecent=$(jq "$outside" "$RUNNER_TEMP/auto-recent.json")
           fi
           dotnet run scripts/reports.cs -- decide --facts "$RUNNER_TEMP/facts.json" --answers "$RUNNER_TEMP/answers.json" --rules "$RUNNER_TEMP/rules.json" \
-            --decision "$RUNNER_TEMP/decision.json" --body "$RUNNER_TEMP/decision.md" --auto "$auto" "${paused[@]}" --merged-today "$merged" --merged-recent "$recent" | tee -a "$GITHUB_STEP_SUMMARY"
+            --decision "$RUNNER_TEMP/decision.json" --body "$RUNNER_TEMP/decision.md" --auto "$auto" "${paused[@]}" --merged-today "$merged" --merged-recent "$recent" \
+            --outside-today "$outtoday" --outside-recent "$outrecent" --patched-today "$patched" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "merge=$(jq '.merge | length' "$RUNNER_TEMP/decision.json")" >> "$GITHUB_OUTPUT"
           echo "human=$(jq '.human | length' "$RUNNER_TEMP/decision.json")" >> "$GITHUB_OUTPUT"
           echo "volume=$(jq '.volume' "$RUNNER_TEMP/decision.json")" >> "$GITHUB_OUTPUT"
@@ -342,6 +352,8 @@ jobs:
             cat "$RUNNER_TEMP/auto.md"
             echo
             echo "<!-- auto-items: $(jq '.merge | length' "$RUNNER_TEMP/decision.json") -->"
+            echo "<!-- auto-outside: $(jq '.outside' "$RUNNER_TEMP/decision.json") -->"
+            echo "<!-- auto-patch: $(jq -r '.patched | join(",")' "$RUNNER_TEMP/decision.json") -->"
           } > "$RUNNER_TEMP/auto-pr.md"
           git push -f origin reports/auto
           gh pr create --base main --head reports/auto --title "Confirm versions players reported (decided automatically)" --body-file "$RUNNER_TEMP/auto-pr.md"
