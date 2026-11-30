@@ -76,6 +76,8 @@
 //   text in --body; refuses (exit 1, the reason printed) when it can't.
 // - undo-guard: refuses an undo's pull request that changes anything but that (--key, --prs, --changed, --base, --head).
 // - undo-list: the automatic changes merged since --since (a day), with their keys and undos, for the weekly summary (--prs).
+// - digest: the weekly summary's sections from the run's state (--state, sealed; STORE_KEY) since --since: listed from
+//   players, the tenure trial, frozen, step-back in shadow, and how quickly add-ons reached the bar, in words (Digest).
 // Exit code 0 on success, 1 when the relay or a file can't be read or guard refuses, 2 for bad arguments.
 
 using System.Globalization;
@@ -93,7 +95,7 @@ if (args is ["--self-test"])
     return Tests.Run();
 }
 
-if (args.Length == 0 || args[0] is not ("collect" or "done" or "propose" or "review" or "decide" or "guard" or "wanted" or "links" or "requests" or "exceptions" or "dossier-guard" or "claim-guard" or "held" or "state" or "held-record" or "undo-marks" or "undo" or "undo-guard" or "undo-list"))
+if (args.Length == 0 || args[0] is not ("collect" or "done" or "propose" or "review" or "decide" or "guard" or "wanted" or "links" or "requests" or "exceptions" or "dossier-guard" or "claim-guard" or "held" or "state" or "held-record" or "undo-marks" or "undo" or "undo-guard" or "undo-list" or "digest"))
 {
     return Usage();
 }
@@ -104,6 +106,7 @@ var headDir = ".";
 string? rulesPath = null; string answersPath = "answers.json", decisionPath = "decision.json", outPath = "wanted.json";
 string? linksPath = null, requestedPath = null, closedPath = null, openPath = null, declinedPath = null, guardId = null;
 string? githubPath = null, heldPath = null, inPath = null;
+string? statePath = null;
 string? undoKey = null, prsPath = null, login = null, asked = null, commentUrl = null, since = null;
 var openedToday = 0;
 var overridesDir = "overrides";
@@ -144,6 +147,7 @@ for (var i = 1; i < args.Length; i++)
         case "--asked" when value is not null: asked = value; i++; break;
         case "--comment-url" when value is not null: commentUrl = value; i++; break;
         case "--since" when value is not null: since = value; i++; break;
+        case "--state" when value is not null: statePath = value; i++; break;
         case "--links" when value is not null: linksPath = value; i++; break;
         case "--closed" when value is not null: closedPath = value; i++; break;
         case "--open" when value is not null: openPath = value; i++; break;
@@ -519,6 +523,20 @@ try
             File.WriteAllText(bodyPath, Undo.Body(found, login!, asked!, commentUrl, today));
             Console.WriteLine($"Undone: {change.Key}, {Undo.Describe(change)}.");
             Console.WriteLine($"file={change.File}");
+            return 0;
+        }
+        case "digest":
+        {
+            if (statePath is null || since is null)
+            {
+                return Usage();
+            }
+            if (RunState.Open(statePath, RunState.Envelope, RunState.Context, StoreFile.Key()) is not JsonObject digestState)
+            {
+                Console.WriteLine("No run's state yet, so these sections wait for the next week.");
+                return 0;
+            }
+            Console.Write(Digest.Write(digestState, since));
             return 0;
         }
         case "undo-list":
@@ -6052,6 +6070,74 @@ static class Undo
     }
 }
 
+/// <summary>
+/// The weekly summary's sections from the run's state (state.json, opened with STORE_KEY), so they agree with what the
+/// runs decided: the add-ons newly listed from players (provisional), those the tenure trial would establish, what's
+/// frozen, how quickly add-ons reached the listing bar (in words, never counts), and step-back in shadow: each
+/// provisional entry players' problem reports would step back off the catalog, the state it held before. Nothing here
+/// changes anything; names are the catalog's or players' text, shown as code.
+/// </summary>
+static class Digest
+{
+    public static string Write(JsonObject state, string since)
+    {
+        var addons = (state["addons"]?.AsArray() ?? []).OfType<JsonObject>().ToList();
+        string Name(JsonObject a) => $"`{(Json.Str(a["name"]) ?? Json.Str(a["key"]) ?? "?").Replace('`', '\'')}`";
+        bool InWeek(string? day) => day is { Length: >= 10 } && string.CompareOrdinal(day[..10], since) >= 0;
+        var b = new StringBuilder();
+        void Section(string title, string? note, IEnumerable<string> lines)
+        {
+            var list = lines.Take(50).ToList();
+            b.AppendLine($"### {title}");
+            if (note is not null)
+            {
+                b.AppendLine(note);
+            }
+            b.AppendLine(list.Count == 0 ? "Nothing." : string.Join("\n", list));
+            b.AppendLine();
+        }
+
+        var listed = addons.Where(a => Json.Str(a["stage"]) == "provisional" && InWeek(Json.Str(a["listed"]))).OrderBy(a => Json.Str(a["listed"]), StringComparer.Ordinal).ToList();
+        Section("Listed from players this week", "Provisional: established once they've stood long enough.", listed.Select(a => $"- {Name(a)} ({Json.Str(a["listed"])})"));
+
+        var established = (state["trials"]?.AsArray() ?? []).OfType<JsonObject>()
+            .Where(t => (Json.Str(t["item"]) ?? "").EndsWith("/tenure", StringComparison.Ordinal) && Json.Str(t["trial"]) == "merge" && InWeek(Json.Str(t["day"])))
+            .Select(t => Json.Str(t["addon"])).OfType<string>().Distinct(StringComparer.Ordinal)
+            .Select(k => addons.FirstOrDefault(a => Json.Str(a["key"]) == k)).OfType<JsonObject>().Where(a => Json.Str(a["stage"]) == "provisional").ToList();
+        Section("Would be established (trial)", "The tenure trial was met; nothing changes until it's switched on.", established.Select(a => $"- {Name(a)}"));
+
+        var frozen = addons.Where(a => a["frozen"] is JsonValue f && f.TryGetValue<bool>(out var on) && on
+            || (a["events"]?.AsArray() ?? []).OfType<JsonObject>().Any(e => Json.Str(e["kind"]) == "frozen" && InWeek(Json.Str(e["at"])))).ToList();
+        Section("Frozen", "Something reported for them didn't add up, so nothing about them merged by itself.",
+            frozen.Select(a => $"- {Name(a)}" + (a["frozen"] is JsonValue f && f.TryGetValue<bool>(out var on) && on ? " (still)" : "")));
+
+        var stepBack = addons.Where(a => Json.Str(a["stage"]) == "provisional"
+            && (a["places"]?.AsArray() ?? []).OfType<JsonObject>().Any(p => Json.Str(p["state"]) == "reported")).ToList();
+        Section("Would step back (shadow)", "Provisional entries with a page players' problem reports marked reported: step-back would take them off the catalog, the state they held before. Nothing is done yet.",
+            stepBack.Select(a => $"- {Name(a)}: its " + string.Join(", ", (a["places"]?.AsArray() ?? []).OfType<JsonObject>()
+                .Where(p => Json.Str(p["state"]) == "reported").Select(p => Json.Str(p["site"]) ?? "?").Distinct(StringComparer.Ordinal)) + " page"));
+
+        b.AppendLine("### How quickly add-ons reached the listing bar");
+        var days = listed.Select(a => (Json.Str(a["firstSeen"]), Json.Str(a["listed"])) is ({ } f, { } l)
+                && DateOnly.TryParseExact(f[..Math.Min(10, f.Length)], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var first)
+                && DateOnly.TryParseExact(l[..Math.Min(10, l.Length)], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var on)
+            ? on.DayNumber - first.DayNumber : (int?)null).OfType<int>().Order().ToList();
+        b.AppendLine(days.Count == 0 ? "None reached it this week."
+            : $"Usually {Words(days[(days.Count - 1) / 2])} after players first sent them" + (Words(days[^1]) != Words(days[(days.Count - 1) / 2]) ? $", the slowest {Words(days[^1])}." : "."));
+        b.AppendLine();
+        return b.ToString();
+    }
+
+    /// <summary>A span of days in words, never a count.</summary>
+    public static string Words(int days) => days switch
+    {
+        <= 1 => "within a day",
+        <= 7 => "within a week",
+        <= 31 => "within a month",
+        _ => "over more than a month",
+    };
+}
+
 static class Guard
 {
     static readonly Regex ListedFile = new("^listed/([a-z0-9][a-z0-9-]*)\\.json$");
@@ -6974,6 +7060,29 @@ static class Tests
         heldStore.Suggestions["h4"] = Obj("""{"folders":["newthing"]}""");
         Expect("held: the main folders players sent that the catalog doesn't list, lower-cased, once each",
             Held.Folders(Obj("""{"addons":[{"id":"auctionator","folders":["Auctionator"]}]}"""), heldStore).SequenceEqual(["newthing"]));
+
+        // The weekly summary's sections from the state.
+        var digestState = Obj("""
+            {"addons":[
+              {"key":"newone","name":"New `One`","stage":"provisional","firstSeen":"2026-11-25","listed":"2026-11-26","frozen":false,"events":[],
+               "places":[{"site":"curseforge","state":"reported"},{"site":"wago","state":"current"}]},
+              {"key":"slow","name":"Slow","stage":"provisional","firstSeen":"2026-10-01","listed":"2026-11-27","frozen":false,"events":[],"places":[]},
+              {"key":"old","name":"Old","stage":"provisional","firstSeen":"2026-09-01","listed":"2026-10-01","frozen":true,"events":[],"places":[]},
+              {"key":"est","name":"Est","stage":"established","firstSeen":"2026-09-01","listed":"2026-09-02","frozen":false,
+               "events":[{"at":"2026-11-28T00:00:00Z","kind":"frozen"}],"places":[{"site":"wago","state":"reported"}]}],
+             "trials":[{"addon":"old","item":"old/tenure","day":"2026-11-27","trial":"merge"},{"addon":"slow","item":"slow/tenure","day":"2026-11-01","trial":"merge"}]}
+            """);
+        var digestText = Digest.Write(digestState, "2026-11-24");
+        string DigestSection(string title) => digestText.Split("### ").First(s => s.StartsWith(title, StringComparison.Ordinal));
+        Expect("digest: listed this week, the tenure trial, frozen, step-back in shadow for provisional entries only, speed in words, no counts",
+            DigestSection("Listed from players").Contains("- `New 'One'` (2026-11-26)", StringComparison.Ordinal) && DigestSection("Listed from players").Contains("`Slow`", StringComparison.Ordinal)
+            && !DigestSection("Listed from players").Contains("`Old`", StringComparison.Ordinal)
+            && DigestSection("Would be established").Contains("`Old`", StringComparison.Ordinal) && !DigestSection("Would be established").Contains("`Slow`", StringComparison.Ordinal)
+            && DigestSection("Frozen").Contains("`Old` (still)", StringComparison.Ordinal) && DigestSection("Frozen").Contains("- `Est`", StringComparison.Ordinal) && !DigestSection("Frozen").Contains("`Est` (still)", StringComparison.Ordinal)
+            && DigestSection("Would step back").Contains("`New 'One'`: its curseforge page", StringComparison.Ordinal) && !DigestSection("Would step back").Contains("`Est`", StringComparison.Ordinal)
+            && DigestSection("How quickly").Contains("Usually within a day after players first sent them, the slowest over more than a month.", StringComparison.Ordinal)
+            && Digest.Write(Obj("""{"addons":[],"trials":[]}"""), "2026-11-24").Contains("None reached it this week.", StringComparison.Ordinal)
+            && Digest.Words(0) == "within a day" && Digest.Words(7) == "within a week" && Digest.Words(40) == "over more than a month");
 
         // Undo: keys and markers for automatic changes, the undo and its guard.
         var undoKey = RandomNumberGenerator.GetBytes(32);
