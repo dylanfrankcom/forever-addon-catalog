@@ -39,6 +39,10 @@ jobs:
             gh pr list --state open --head reports/confirm --json number,labels \
               --jq 'if length == 0 then "Nothing." else .[] | "- #\(.number)" + (if any(.labels[]; .name == "needs-maintainer") then " (needs you)" else "" end) end'
             echo
+            echo "### Exceptions waiting for you"
+            gh pr list --state open --search "head:reports/dossier/" --json number,title,createdAt \
+              --jq 'if length == 0 then "Nothing." else .[] | "- #\(.number) \(.title) (since \(.createdAt[:10]))" end'
+            echo
             echo "### Add-ons with no page"
             echo "Players have these and their files don't say where they're published (wanted.json; names are players' text)."
             gh api "repos/$GH_REPO/contents/wanted.json" -H "Accept: application/vnd.github.raw" \

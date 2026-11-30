@@ -118,7 +118,7 @@ GitHub add-on the catalog doesn't list is looked at by the discovery workflow st
 For an add-on listed by hand, the same pull request
 adds what the `.toc` players' downloads carry says and its entry lacks (editions, languages, optional add-ons the catalog lists),
 never replacing what's there, and names what an entry can't hold, such as a second author. A suggested CurseForge or Wago add-on
-the catalog doesn't list is proposed as an entry in that pull request straight away, with its progress: its site, its main
+the catalog doesn't list is proposed as an entry in a pull request of its own straight away, with its progress: its site, its main
 folder as the ID, and its name, summary, author and editions from what players' `.toc` files say. A `.toc` can declare any ID,
 so one side's word never joins a CurseForge project and a Wago project into one entry, or adds a second site to a listed
 one: they're joined only when each site's confirmed `.toc` names the other (the Wago project's `X-Curse-Project-ID` and the
@@ -126,6 +126,12 @@ CurseForge project's `X-Wago-ID`). Until then each site is its own proposal, and
 also be on wago …"), so the maintainer can join them by hand. It's checked again each run, and if a newer confirmed `.toc` on
 either side stops naming the other, that version goes to the maintainer instead of being confirmed by itself. Its author gets a record too. A new entry is never merged automatically: the maintainer merges it,
 after checking the add-on's page, whenever they're satisfied. One with no Notes waits for the maintainer to write a summary.
+
+**What the rules don't decide** goes to the maintainer as one pull request per add-on: a new add-on players suggested, a
+page players named that the add-on's files don't declare, or a GitHub repo players' copies name without full proof that
+it's the add-on's own. It's written once and never overwritten, so the maintainer can correct it before merging; new
+evidence is added as a comment, as progress, never counts. Merging is yes. Closing is no, and it isn't proposed again.
+One left alone for four weeks closes itself as "not for now", which isn't held against it. Only a few are open at once.
 
 ## Other ways to help
 - **Something wrong in an entry** (a moved repo, a wrong folder): open an issue with the **Task** form.
