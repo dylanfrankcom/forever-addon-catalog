@@ -696,7 +696,8 @@ try
                 {
                     var current = changed.GetValueOrDefault(id) ?? entry;
                     var reported = ProblemReports.ReportedSites(id, current, store, rules.ProblemReport);
-                    if (PlaceHealth.Update(id, current, confirmed, store, reported) is { } updated)
+                    var tagged = (catalog["addons"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(a => Json.Str(a["id"]) == id)?["tagged"] as JsonObject;
+                    if (PlaceHealth.Update(id, current, confirmed, store, reported, tagged) is { } updated)
                     {
                         changed[id] = updated.Entry;
                         placeChanges.AddRange(updated.Changes);
@@ -4322,7 +4323,7 @@ static class PlaceHealth
     public sealed record Updated(JsonObject Entry, List<string> Changes);
 
     /// <summary>The entry with its places' states worked out again, or null when nothing changes.</summary>
-    public static Updated? Update(string id, JsonObject entry, JsonObject confirmed, Store store, IReadOnlySet<string>? reported = null)
+    public static Updated? Update(string id, JsonObject entry, JsonObject confirmed, Store store, IReadOnlySet<string>? reported = null, JsonObject? tagged = null)
     {
         var places = (entry["places"]?.AsArray() ?? []).OfType<JsonObject>().ToList();
         if (places.Count == 0)
@@ -4335,7 +4336,7 @@ static class PlaceHealth
         {
             var site = Json.Str(place["site"]) ?? "";
             var was = Json.Str(place["state"]);
-            var now = reported?.Contains(site) == true ? "reported" : State(id, site, seen, confirmed);
+            var now = reported?.Contains(site) == true ? "reported" : State(id, site, seen, confirmed, tagged);
             if (now != was)
             {
                 changes.Add($"`{id}`: its {SiteName(site)} page is now {now} (was {was ?? "unset"}).");
@@ -4400,13 +4401,20 @@ static class PlaceHealth
         return seen;
     }
 
-    static string State(string id, string site, Dictionary<string, Dictionary<string, string>> seen, JsonObject confirmed)
+    static string State(string id, string site, Dictionary<string, Dictionary<string, string>> seen, JsonObject confirmed, JsonObject? tagged = null)
     {
         var mine = seen.GetValueOrDefault(site);
         if (mine is null || mine.Count == 0)
         {
             // Never a file from it: the author (or the maintainer) names it, and nobody has used it yet.
             return "unseen";
+        }
+        // The author tagged a newer version than any players got from it, after the newest of those was first seen.
+        if (Json.Str(tagged?["version"]) is { } tag && Json.Str(tagged?["date"]) is { Length: >= 10 } tagDay
+            && mine.Keys.All(m => VersionOrder.Compare(tag, m) > 0)
+            && string.CompareOrdinal(tagDay[..10], mine.Values.Max(StringComparer.Ordinal)) > 0)
+        {
+            return "behind";
         }
         // The last two versions the other places had (newest first by the day they were first seen there).
         var others = seen.Where(s => s.Key != site).SelectMany(s => s.Value).GroupBy(v => v.Key, StringComparer.Ordinal)
@@ -7755,6 +7763,15 @@ static class Tests
         Expect("places: a new entry's declared page starts unseen, a page players named current",
             Listed.New(Obj("""{"sources":[{"type":"wago","id":"Xk72mPqa"},{"type":"curseforge","projectId":9,"namedBy":"players"}]}"""))["places"]!.ToJsonString()
                 == """[{"site":"wago","state":"unseen","evidence":"declared"},{"site":"curseforge","state":"current","evidence":"named"}]""");
+        var tag13 = Obj("""{"version":"1.3","date":"2026-11-25"}""");
+        Expect("places: a page players got only an older version from, before the author's newer tag, is behind",
+            PlaceHealth.Update("auctionator", placed, noneConfirmed, fromCurse, null, tag13) is { } tagBehind
+            && string.Join(",", tagBehind.Entry["places"]!.AsArray().Select(p => $"{Json.Str(p!["site"])}:{Json.Str(p["state"])}")) == "curseforge:behind,wago:unseen"
+            && States(placed, noneConfirmed, fromCurse) == "curseforge:current,wago:unseen"
+            && PlaceHealth.Update("auctionator", placed, noneConfirmed, fromCurse, null, Obj("""{"version":"1.3","date":"2026-11-01"}""")) is { } oldTag
+            && oldTag.Entry["places"]![0]!["state"]!.GetValue<string>() == "current"
+            && PlaceHealth.Update("auctionator", placed, noneConfirmed, fromCurse, null, Obj("""{"version":"1.2","date":"2026-11-25"}""")) is { } sameTag
+            && sameTag.Entry["places"]![0]!["state"]!.GetValue<string>() == "current");
         var placeSites = Done("curseforge", "1.2");
         placeSites["addons"]!["auctionator"]!["wago"] = Obj("""{"forever":{"version":"1.3","date":"2026-11-25"}}""");
         Expect("places: a place whose confirmed version is older than another place's is behind", States(placed, placeSites, fromCurse) == "wago:current,curseforge:behind");

@@ -1304,6 +1304,11 @@ static class Generator
             }
             var entry = new JsonObject { ["id"] = id };
             Apply(entry, o);
+            // Tied to a repo with nothing to download there: the version its author tagged, when the tag clearly is it.
+            if (Str(o["repo"]) is { } taggedRepo && Tagged.From(inputs.Candidates.GetValueOrDefault(taggedRepo), o["repoId"]) is { } tagged)
+            {
+                entry["tagged"] = tagged;
+            }
             if (o["editions"] is JsonObject hand)
             {
                 var (editions, unknown) = HandEditions(hand, inputs.Catalog["editions"] as JsonObject ?? []);
@@ -2671,6 +2676,37 @@ static class Ranking
     }
 }
 
+/// <summary>
+/// The version an author tagged on GitHub, for an entry tied to its repo (by the repo's permanent ID) whose releases have
+/// nothing to download. Only where the tag clearly is the version: the packager's .pkgmeta with a main .toc whose Version
+/// is @project-version@ (filled from the tag), or a tag named as the main .toc's Version. Never an alpha or beta tag.
+/// From discovery's row (its newest tags with their dates), so it costs no request of its own. Says what the author
+/// tagged and when, never that a page has it.
+/// </summary>
+static class Tagged
+{
+    public static JsonObject? From(JsonObject? row, JsonNode? repoId, DateTime? now = null)
+    {
+        if (row is null || repoId is not JsonValue v || !long.TryParse(v.ToJsonString(), out var id) || Generator.RepoId(row) != id)
+        {
+            return null;
+        }
+        var tags = (row["tags"] as JsonArray ?? []).OfType<JsonObject>()
+            .Select(t => (Name: Generator.Str(t["name"]), Date: Generator.Str(t["date"])))
+            // A commit's date is the committer's to set: one dated ahead of today is ignored, so it can't pass as the newest.
+            .Where(t => t.Name is not null && t.Date is { Length: >= 10 } && !Regex.IsMatch(t.Name, "alpha|beta", RegexOptions.IgnoreCase)
+                && string.CompareOrdinal(t.Date[..10], (now ?? DateTime.UtcNow).AddDays(1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)) <= 0)
+            .OrderByDescending(t => t.Date, StringComparer.Ordinal).ToList();
+        var version = Generator.Str(row["toc"]?["version"])?.Trim();
+        var packaged = row["pkgmeta"]?.GetValue<bool>() == true && version == "@project-version@";
+        var tag = packaged ? tags.FirstOrDefault() : tags.FirstOrDefault(t => version is not null && Plain(t.Name!) == Plain(version));
+        return tag.Name is null ? null : new JsonObject { ["version"] = Plain(tag.Name), ["date"] = tag.Date![..10] };
+    }
+
+    /// <summary>A tag's version without a leading v ("v1.2" is 1.2).</summary>
+    static string Plain(string name) => name.Length > 1 && name[0] is 'v' or 'V' && char.IsDigit(name[1]) ? name[1..] : name;
+}
+
 static class Finding
 {
     public const int MaxSimilar = 4, MaxReason = 80, MaxPick = 8;
@@ -3504,6 +3540,25 @@ static class SelfTest
             && InferredTags.Merge(["interface-tweaks"], ["interface-suites"]).SequenceEqual(["interface-suites", "interface-tweaks"])
             && InferredTags.Merge(["pvp", "quests"], ["other"]).SequenceEqual(["pvp", "quests"])
             && InferredTags.Merge(["quests", "pvp"], ["leveling", "pvp"]).SequenceEqual(["quests", "pvp", "leveling"]));
+        // Versions from the author's tags.
+        JsonObject TagRow(bool pkgmeta, string? version, long repoId = 7, params (string Name, string Date)[] tags) => new()
+        {
+            ["repoId"] = repoId, ["pkgmeta"] = pkgmeta, ["toc"] = new JsonObject { ["version"] = version },
+            ["tags"] = new JsonArray(tags.Select(t => (JsonNode)new JsonObject { ["name"] = t.Name, ["date"] = t.Date }).ToArray()),
+        };
+        JsonNode Seven = 7;
+        Check("tagged: the packager's tag, newest by date, never alpha or beta",
+            Tagged.From(TagRow(true, "@project-version@", 7, ("8.3.0-beta1", "2026-11-28T00:00:00Z"), ("v8.2.0", "2026-11-20T00:00:00Z"), ("8.1.0", "2026-10-01T00:00:00Z")), Seven)!.ToJsonString()
+                == """{"version":"8.2.0","date":"2026-11-20"}""");
+        Check("tagged: a tag named as the .toc's Version, else nothing",
+            Tagged.From(TagRow(false, "2.1", 7, ("2.2", "2026-11-25T00:00:00Z"), ("2.1", "2026-11-01T00:00:00Z")), Seven)!["version"]!.GetValue<string>() == "2.1"
+            && Tagged.From(TagRow(false, "@project-version@", 7, ("2.2", "2026-11-25T00:00:00Z")), Seven) is null
+            && Tagged.From(TagRow(false, "3.0", 7, ("2.2", "2026-11-25T00:00:00Z")), Seven) is null);
+        Check("tagged: a tag dated ahead of today is ignored",
+            Tagged.From(TagRow(true, "@project-version@", 7, ("99.0", "2027-06-01T00:00:00Z"), ("1.0", "2026-11-25T00:00:00Z")), Seven, new DateTime(2026, 11, 30))!["version"]!.GetValue<string>() == "1.0");
+        Check("tagged: only for the repo the entry was tied to",
+            Tagged.From(TagRow(true, "@project-version@", 8, ("1.0", "2026-11-25T00:00:00Z")), Seven) is null
+            && Tagged.From(TagRow(true, "@project-version@", 7, ("1.0", "2026-11-25T00:00:00Z")), null) is null);
         Check("tags: a topic's theme isn't a skin", Tags.From(null, ["auto-theme", "dark-theme"]).Count == 0);
         Check("inferred tags: the author's first, filled to 3 from the current list, never other beside a tag", List(filled["tags"]).SequenceEqual(["quests", "map-travel", "leveling"])
             && Str(filled["from"]!["tags"]) == "toc-category");
