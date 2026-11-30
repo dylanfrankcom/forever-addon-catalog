@@ -1219,6 +1219,20 @@ static class Generator
         result.Notices.AddRange(Confirmed.Apply(result.Addons, inputs.Confirmed));
         result.Notices.AddRange(InferredTags.Apply(result.Addons, inputs.InferredTags));
         result.Notices.AddRange(Trust.Settle(result.Addons));
+        // An entry the maintainer marked contested in its override (players' copies come from another page): careful. The
+        // mark itself is the maintainer's note to the reports workflow, never published.
+        foreach (var entry in result.Addons)
+        {
+            entry.Remove("contested");
+        }
+        foreach (var entry in result.Addons.Where(a => inputs.Overrides.GetValueOrDefault(Str(a["id"]) ?? "")?["contested"] is JsonValue v && v.TryGetValue<bool>(out var marked) && marked))
+        {
+            if (entry["trust"] is JsonObject trust)
+            {
+                trust["careful"] = true;
+            }
+            result.Notices.Add($"{Str(entry["id"])}: contested in its override (players' copies come from another page), shown as careful.");
+        }
         result.Addons.Sort((a, b) => string.CompareOrdinal(a["id"]!.GetValue<string>(), b["id"]!.GetValue<string>()));
         return result;
     }
@@ -2971,6 +2985,12 @@ static class SelfTest
             new Dictionary<string, JsonObject>(StringComparer.OrdinalIgnoreCase) { [repo] = Row(repo, folder, "The repo's own notes.") },
             [Check_(repo, [folder], "forever")], new Dictionary<string, JsonObject>(StringComparer.Ordinal), Obj("{}"), []) { Held = hold };
         var heldSet = new Generator.Hold(true, new HashSet<string>(StringComparer.Ordinal) { "newone" });
+        var contestedInputs = Alone("n/Other", "Other", "[]", null);
+        var contestedResult = Generator.Build(contestedInputs with { Overrides = new Dictionary<string, JsonObject>(StringComparer.Ordinal) { ["other"] = Obj("""{"repo":"n/Other","contested":true}""") } }, new DateOnly(2026, 11, 26));
+        Check("contested: an entry the maintainer marked contested is careful, the mark itself isn't published, and unmarked ones aren't changed",
+            contestedResult.Addons is [var contestedEntry] && contestedEntry["trust"]?["careful"]?.GetValue<bool>() == true && contestedEntry["contested"] is null
+            && contestedResult.Notices.Any(n => n.Contains("contested in its override", StringComparison.Ordinal))
+            && Generator.Build(contestedInputs, new DateOnly(2026, 11, 26)).Addons is [var plainEntry] && plainEntry["trust"]?["careful"]?.GetValue<bool>() == false);
         var heldOut = Generator.Build(Alone("n/NewOne", "NewOne", "[]", heldSet), new DateOnly(2026, 11, 26));
         var heldUnread = Generator.Build(Alone("n/NewOne", "NewOne", "[]", new Generator.Hold(false, new HashSet<string>())), new DateOnly(2026, 11, 26));
         var heldOther = Generator.Build(Alone("n/Other", "Other", "[]", heldSet), new DateOnly(2026, 11, 26));
