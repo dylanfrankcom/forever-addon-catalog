@@ -163,6 +163,7 @@ One file per listed add-on released on GitHub, written by `scripts/details.cs`, 
 | `homepage` | | The author's own site, `https://` only. Not an add-on's page. |
 | `profiles` | | Full links to the author's own pages on GitHub, Wago and CurseForge, as each site writes them, at most one per site. The app shows them on the author's page, named by site. |
 | `sponsor` | | Every page where the author asks for support, `https://` only, most preferred first. How they're chosen: [Support links](#support-links). |
+| `githubId` | | For an author made from a GitHub account, the account's permanent ID. Author records follow the account, not its name: a renamed account keeps its author ID, and a login now belonging to a different account never gets the author, its profile or its support links; its add-ons wait for the maintainer. Written by the generator; a record written by hand may set it. |
 
 ```json
 "authors": {

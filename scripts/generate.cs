@@ -1074,7 +1074,7 @@ static class Generator
         // 4. The entries. A name-only author's ID (a bot's file with the .toc's Author, no record) is never a GitHub account's:
         // an account whose ID it would be gets a numbered one, so a name alone never joins them.
         var authors = new Authors(inputs.Overrides.Values.Where(o => NameOnly(o, inputs.CuratedAuthors) is not null)
-            .Select(o => Str(o["author"])!).ToHashSet(StringComparer.Ordinal));
+            .Select(o => Str(o["author"])!).ToHashSet(StringComparer.Ordinal), Authors.Bound(inputs.Catalog["authors"] as JsonObject, inputs.CuratedAuthors));
         var deps = new Dictionary<JsonObject, (List<string> Required, List<string> Optional)>();
         var reposOf = new Dictionary<string, List<JsonObject>>(StringComparer.Ordinal);
         // Parts of another entry (an override's "partOf"): checked like any release, but their folders join that entry.
@@ -1084,6 +1084,14 @@ static class Generator
             if (overrideFor.TryGetValue(l, out var partOverride) && Str(inputs.Overrides[partOverride]["partOf"]) is { } into)
             {
                 parts.Add((ids[l], into, l.Folders));
+                continue;
+            }
+            // Author records follow the GitHub account, not its name: a login whose author was made from another account
+            // never gets that author, its profile or its support links. The maintainer checks who it is (an override's
+            // author settles it).
+            if (authors.Claimed(l.Owner, OwnerId(l.Row)) && !(overrideFor.TryGetValue(l, out var authorOverride) && inputs.Overrides[authorOverride]["author"] is not null))
+            {
+                result.Hold(l.Repo, $"its owner's login, {l.Owner}, names an author made from another GitHub account");
                 continue;
             }
             var entry = Entry(l, ids[l], previous, editionIds, today, authors);
@@ -1250,6 +1258,11 @@ static class Generator
             if (inputs.CuratedAuthors[author] is JsonObject curated)
             {
                 result.Authors[author] = curated.DeepClone();
+                // The GitHub account the author follows, kept with the record written by hand.
+                if (curated["githubId"] is null && authors.AccountOf(author) is { } account)
+                {
+                    result.Authors[author]!["githubId"] = account;
+                }
             }
             else if (!authors.Owns(author) && result.Addons.Where(e => Str(e["author"]) == author)
                 .Select(e => NameOnly(inputs.Overrides.GetValueOrDefault(Str(e["id"])!), inputs.CuratedAuthors)).FirstOrDefault(n => n is not null) is { } plainName)
@@ -1357,31 +1370,114 @@ static class Generator
             || (Str(MainToc(l)["wago"])?.Trim() is { Length: > 0 } wago && sources.Any(s => Str(s["type"]) == "wago" && string.Equals(Str(s["id"]), wago, StringComparison.Ordinal)));
     }
 
-    sealed class Authors(IReadOnlySet<string>? reserved = null)
+    /// <summary>The permanent ID of a repo's owner's GitHub account, as discovery read it, or null.</summary>
+    public static long? OwnerId(JsonObject row) => row["ownerId"] is JsonValue v && v.TryGetValue<long>(out var id) && id > 0 ? id : null;
+
+    /// <summary>
+    /// The authors made from GitHub accounts. Each follows its account's permanent ID (githubId), which the catalog keeps
+    /// with the record: a renamed account keeps its author ID, and a login whose author was made from another account
+    /// never gets that ID (Claimed). Authors published before without an ID take their account's now, their IDs unchanged.
+    /// </summary>
+    public sealed class Authors(IReadOnlySet<string>? reserved = null, JsonObject? before = null)
     {
-        readonly Dictionary<string, (string Owner, string Name)> byId = new(StringComparer.Ordinal);
+        readonly Dictionary<string, (string Owner, string Name, long? Account)> byId = new(StringComparer.Ordinal);
+
+        // The account each author was made from, as the catalog last published it, and the other way round.
+        readonly Dictionary<string, long> accountOf = (before ?? []).Select(a => (a.Key, Id: a.Value?["githubId"] is JsonValue v && v.TryGetValue<long>(out var id) && id > 0 ? id : (long?)null))
+            .Where(a => a.Id is not null).ToDictionary(a => a.Key, a => a.Id!.Value, StringComparer.Ordinal);
+        Dictionary<long, string> IdOfAccount => accountOf.GroupBy(a => a.Value).ToDictionary(g => g.Key, g => g.Select(a => a.Key).Min(StringComparer.Ordinal)!);
 
         /// <summary>Whether a GitHub account has this ID this run.</summary>
         public bool Owns(string id) => byId.ContainsKey(id);
 
-        public string IdFor(string owner, string? tocAuthor)
+        /// <summary>
+        /// The accounts authors follow: the catalog's last published, with a hand-written record's own githubId, which
+        /// wins and holds even while the author has no entry listed.
+        /// </summary>
+        public static JsonObject Bound(JsonObject? published, JsonObject? curated)
         {
+            var bound = new JsonObject();
+            foreach (var (id, record) in (published ?? []).Concat(curated ?? []))
+            {
+                if (record?["githubId"] is JsonValue v && v.TryGetValue<long>(out var account) && account > 0)
+                {
+                    bound[id] = new JsonObject { ["githubId"] = account };
+                }
+            }
+            return bound;
+        }
+
+        /// <summary>The account an author follows: this run's, else the one the catalog last published.</summary>
+        public long? AccountOf(string id) => byId.TryGetValue(id, out var a) && a.Account is { } now ? now : accountOf.TryGetValue(id, out var was) ? was : null;
+
+        /// <summary>
+        /// Whether the author ID a login gives is another account's: an author already made from a different account (or
+        /// one that can't be told, with no account ID). An account the catalog already knows is never claimed: it keeps its own.
+        /// </summary>
+        public bool Claimed(string owner, long? account)
+        {
+            if (account is { } known && IdOfAccount.ContainsKey(known))
+            {
+                return false;
+            }
             var id = Text.Slug(owner) is { Length: > 0 } a ? a : "author";
-            for (var n = 2; (byId.TryGetValue(id, out var other) && !other.Owner.Equals(owner, StringComparison.OrdinalIgnoreCase)) || (reserved?.Contains(id) ?? false); n++)
+            return AccountOf(id) is { } bound && bound != account;
+        }
+
+        /// <summary>
+        /// The author ID for a listing's owner: its account's, else the entry's author before (once, while that author has
+        /// no account yet: a login renamed before the account was recorded keeps its author), else one made from the login.
+        /// </summary>
+        public string IdFor(string owner, long? account, string? tocAuthor, string? before = null)
+        {
+            // An account the catalog knows keeps its author ID, whatever its login is now.
+            if (account is { } known && IdOfAccount.TryGetValue(known, out var kept) && !(reserved?.Contains(kept) ?? false))
+            {
+                Add(kept, owner, account, tocAuthor);
+                return kept;
+            }
+            if (account is not null && before is { Length: > 0 } was && !accountOf.ContainsKey(was) && !Taken(was, owner, account))
+            {
+                Add(was, owner, account, tocAuthor);
+                return was;
+            }
+            var id = Text.Slug(owner) is { Length: > 0 } a ? a : "author";
+            for (var n = 2; Taken(id, owner, account); n++)
             {
                 id = $"{Text.Slug(owner)}-{n}";
             }
-            if (!byId.ContainsKey(id))
-            {
-                var name = Text.Author(tocAuthor);
-                byId[id] = (owner, name.Length is > 0 and <= 60 && !NotOneName(name) ? name : owner);
-            }
+            Add(id, owner, account, tocAuthor);
             return id;
         }
 
-        public JsonObject? Record(string id) => byId.TryGetValue(id, out var a)
-            ? new JsonObject { ["name"] = a.Name, ["profiles"] = Array([$"https://github.com/{a.Owner}"]) }
-            : null;
+        // Another login's this run, a name-only author's, or made from another account before.
+        bool Taken(string id, string owner, long? account) =>
+            (byId.TryGetValue(id, out var other) && (!other.Owner.Equals(owner, StringComparison.OrdinalIgnoreCase) || (other.Account is { } o && account is { } c && o != c)))
+            || (reserved?.Contains(id) ?? false)
+            || (accountOf.TryGetValue(id, out var bound) && bound != account);
+
+        void Add(string id, string owner, long? account, string? tocAuthor)
+        {
+            if (!byId.ContainsKey(id))
+            {
+                var name = Text.Author(tocAuthor);
+                byId[id] = (owner, name.Length is > 0 and <= 60 && !NotOneName(name) ? name : owner, account);
+            }
+        }
+
+        public JsonObject? Record(string id)
+        {
+            if (!byId.TryGetValue(id, out var a))
+            {
+                return null;
+            }
+            var record = new JsonObject { ["name"] = a.Name, ["profiles"] = Array([$"https://github.com/{a.Owner}"]) };
+            if (a.Account is { } account)
+            {
+                record["githubId"] = account;
+            }
+            return record;
+        }
     }
 
     /// <summary>
@@ -1593,7 +1689,7 @@ static class Generator
             entry["languages"] = Array(languages);
         }
 
-        entry["author"] = authors.IdFor(l.Owner, Str(toc["author"]));
+        entry["author"] = authors.IdFor(l.Owner, OwnerId(l.Row), Str(toc["author"]), Str(previous.FirstOrDefault(p => Str(p["id"]) == id)?["author"]));
         from["author"] = "repo-owner";
 
         var categoryTags = Tags.From(Str(toc["category"]), []);
@@ -3113,6 +3209,47 @@ static class SelfTest
             new Dictionary<string, JsonObject>(StringComparer.OrdinalIgnoreCase) { [repo] = Row(repo, folder, "The repo's own notes.") },
             [Check_(repo, [folder], "forever")], new Dictionary<string, JsonObject>(StringComparer.Ordinal), Obj("{}"), []) { Held = hold };
         var heldSet = new Generator.Hold(true, new HashSet<string>(StringComparer.Ordinal) { "newone" });
+        // Author records follow the GitHub account (githubId), not its login.
+        Inputs Owned(string repo, long? ownerId, string authorsBefore, string addonsBefore = "[]")
+        {
+            var ownedRow = Row(repo, "Thing", "The repo's own notes.");
+            if (ownerId is { } oid)
+            {
+                ownedRow["ownerId"] = oid;
+            }
+            return new Inputs(Obj("""{"editions":{"forever":{}},"addons":""" + addonsBefore + ""","authors":""" + authorsBefore + "}"),
+                new Dictionary<string, JsonObject>(StringComparer.OrdinalIgnoreCase) { [repo] = ownedRow },
+                [Check_(repo, ["Thing"], "forever")], new Dictionary<string, JsonObject>(StringComparer.Ordinal), Obj("{}"), []) { Held = new Generator.Hold(true, new HashSet<string>(StringComparer.Ordinal)) };
+        }
+        var ownedDay = new DateOnly(2026, 11, 30);
+        var backfilled = Generator.Build(Owned("a/Thing", 7, """{"a":{"name":"A","profiles":["https://github.com/a"]}}"""), ownedDay);
+        var renamed = Generator.Build(Owned("b/Thing", 7, """{"a":{"name":"A","profiles":["https://github.com/a"],"githubId":7}}"""), ownedDay);
+        var reclaimed = Generator.Build(Owned("a/Thing", 8, """{"a":{"name":"A","profiles":["https://github.com/a"],"githubId":7}}"""), ownedDay);
+        var untold = Generator.Build(Owned("a/Thing", null, """{"a":{"name":"A","profiles":["https://github.com/a"],"githubId":7}}"""), ownedDay);
+        var another = Generator.Build(Owned("c/Thing", 8, """{"a":{"name":"A","profiles":["https://github.com/a"],"githubId":7}}"""), ownedDay);
+        var noAccount = Generator.Build(Owned("c/Thing", null, "{}"), ownedDay);
+        var pinned = Generator.Build(Owned("a/Thing", 8, "{}") is var pi ? pi with { CuratedAuthors = Obj("""{"a":{"name":"A","profiles":["https://github.com/a"],"githubId":7}}""") } : pi, ownedDay);
+        Check("authors: a hand-written record's githubId holds even with none of its entries listed",
+            pinned.Addons.Count == 0 && pinned.Held == 1 && Generator.Authors.Bound(Obj("""{"a":{"githubId":7},"b":{"name":"B"}}"""), Obj("""{"a":{"githubId":9}}""")).ToJsonString() == """{"a":{"githubId":9}}""");
+        var renamedBefore = Generator.Build(Owned("new/Thing", 5, """{"old":{"name":"Old","profiles":["https://github.com/old"]}}""",
+            """[{"id":"thing","name":"Thing","author":"old","summary":"x","folders":["Thing"],"sources":[{"type":"github","repo":"new/Thing"}]}]"""), ownedDay);
+        Check("authors: an entry whose login changed before its account was recorded keeps its author, now with the account",
+            renamedBefore.Addons is [var rbe] && Str(rbe["author"]) == "old" && renamedBefore.Authors["old"]!["githubId"]!.GetValue<long>() == 5
+            && Str(renamedBefore.Authors["old"]!["profiles"]![0]) == "https://github.com/new");
+        Check("authors: an author published before takes its account's ID, its own unchanged",
+            backfilled.Addons is [var bf] && Str(bf["author"]) == "a" && backfilled.Authors["a"]!["githubId"]!.GetValue<long>() == 7);
+        Check("authors: a renamed account keeps its author ID, with its new profile",
+            renamed.Addons is [var rn] && Str(rn["author"]) == "a" && Str(renamed.Authors["a"]!["profiles"]![0]) == "https://github.com/b"
+            && renamed.Authors["a"]!["githubId"]!.GetValue<long>() == 7 && renamed.Authors["b"] is null);
+        Check("authors: a login now another account's, or one whose account can't be told, never takes the author: held for the maintainer",
+            reclaimed.Addons.Count == 0 && reclaimed.Held == 1 && reclaimed.Authors.Count == 0 && untold.Addons.Count == 0 && untold.Held == 1);
+        Check("authors: other accounts get their own, and one with no account ID as before",
+            another.Addons is [var an] && Str(an["author"]) == "c" && another.Authors["c"]!["githubId"]!.GetValue<long>() == 8
+            && noAccount.Addons is [var na] && Str(na["author"]) == "c" && noAccount.Authors["c"]!["githubId"] is null);
+        var accounts = new Generator.Authors(null, Obj("""{"a":{"name":"A","githubId":7},"x":{"name":"X"}}"""));
+        Check("authors: an ID made from another account is never given out; a known account keeps its own, whatever its login",
+            accounts.Claimed("a", 8) && accounts.Claimed("a", null) && !accounts.Claimed("b", 7) && !accounts.Claimed("x", 9)
+            && accounts.IdFor("a", 8, null) == "a-2" && accounts.IdFor("b", 7, null) == "a" && accounts.AccountOf("a") == 7 && accounts.IdFor("x", 9, null) == "x");
         var contestedInputs = Alone("n/Other", "Other", "[]", null);
         var contestedResult = Generator.Build(contestedInputs with { Overrides = new Dictionary<string, JsonObject>(StringComparer.Ordinal) { ["other"] = Obj("""{"repo":"n/Other","contested":true}""") } }, new DateOnly(2026, 11, 26));
         Check("contested: an entry the maintainer marked contested is careful, the mark itself isn't published, and unmarked ones aren't changed",
