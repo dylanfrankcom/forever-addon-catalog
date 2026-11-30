@@ -16,12 +16,14 @@
     "source": { "enum": ["curseforge", "wago"] },
     "name": { "type": "string", "minLength": 1, "maxLength": 100 },
     "addon": {
-      "description": "An add-on players suggested that isn't listed, one per add-on (its main folder), with the site furthest along. Its page (project) only once players agree on it.",
+      "description": "An add-on players suggested that isn't listed, one per add-on (its main folder), with the site furthest along, once more than one player has sent it. Its page (project) only once players agree on it.",
       "type": "object",
       "additionalProperties": false,
       "required": ["kind", "source", "name", "editions", "needs", "progress"],
+      "not": { "required": ["state", "project"] },
       "properties": {
         "kind": { "const": "addon" },
+        "state": { "description": "differs: players sent different files under this add-on's name, so no page is given. Left out otherwise.", "const": "differs" },
         "source": { "$ref": "#/$defs/source" },
         "project": { "description": "The CurseForge project ID or the Wago Project ID, only once players agree on that one page.", "type": "string", "pattern": "^[0-9]{1,10}$|^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$" },
         "folder": { "description": "The add-on's main folder, as players' copies name it.", "type": "string", "minLength": 1, "maxLength": 100 },

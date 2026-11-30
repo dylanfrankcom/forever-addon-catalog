@@ -2621,8 +2621,9 @@ static class Wanted
         var listed = addons.SelectMany(a => Check.SiteSources(a)).Select(s => (s.Key, s.Value)).ToHashSet();
 
         // Not listed yet: suggestions, one row per dossier (Dossiers: the add-on's main folder, or its page when it has no
-        // folder). The row gives the site that's furthest along, and its page only once players agree on it. None for an
-        // add-on with a page that's listed already.
+        // folder), only once more than one player has sent it. The row gives the site that's furthest along, and its page
+        // only once players agree on it; none while players' files differ under one version ("state": "differs"). None for
+        // an add-on with a page that's listed already.
         var ownerOf = addons.SelectMany(a => (a["folders"]?.AsArray() ?? []).Select(f => (Folder: Json.Str(f)?.ToLowerInvariant(), Id: Json.Str(a["id"])!)))
                 .Where(f => f.Folder is not null).GroupBy(f => f.Folder!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Id, StringComparer.Ordinal);
         foreach (var g in store.Suggestions.Values.Where(Check.Usable).Where(s => Json.Str(s["source"]) != "github")
@@ -2631,6 +2632,10 @@ static class Wanted
             .OrderBy(g => g.Key, StringComparer.Ordinal))
         {
             var rows = g.ToList();
+            if ((Proposer.Networks(rows) ?? 0) <= 1)
+            {
+                continue;
+            }
             var (source, page, agreed, progress) = rows.GroupBy(r => Json.Str(r["source"])!, StringComparer.Ordinal)
                 .Select(site => (Source: site.Key, Result: Page(site.ToList(), rules)))
                 .OrderByDescending(s => s.Result.Agreed).ThenByDescending(s => s.Result.Progress).ThenBy(s => s.Source, StringComparer.Ordinal)
@@ -2647,7 +2652,11 @@ static class Wanted
             {
                 item["folder"] = Json.Str(rows[0]["folders"]![0]);
             }
-            if (agreed)
+            if (Differs(rows))
+            {
+                item["state"] = "differs";
+            }
+            else if (agreed)
             {
                 item["project"] = page;
             }
@@ -2754,6 +2763,17 @@ static class Wanted
         var agreed = progress == 100 && everyone > 0 && top.Networks >= rules.ChecksumShare * everyone && pages.Skip(1).All(p => p.Networks <= 1);
         return (top.Project, agreed, progress);
     }
+
+    /// <summary>
+    /// Whether players sent different files under one name: two copies of the same version (by their .toc) with different
+    /// checksums. Copies without a version or a checksum say nothing either way.
+    /// </summary>
+    public static bool Differs(IEnumerable<JsonObject> rows) => rows
+        .SelectMany(r => (r["variants"]?.AsArray() ?? []).OfType<JsonObject>().Prepend(r))
+        .Select(c => (Version: Json.Str(c["toc"]?["version"]), Sha: Json.Str(c["sha256"])))
+        .Where(c => c.Version is not null && c.Sha is not null)
+        .GroupBy(c => c.Version!, StringComparer.Ordinal)
+        .Any(g => g.Select(c => c.Sha).Distinct(StringComparer.Ordinal).Count() > 1);
 
     static JsonArray Strings(IEnumerable<string> values) =>
         new(values.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).Select(v => (JsonNode)JsonValue.Create(v)!).ToArray());
@@ -4465,8 +4485,17 @@ static class Tests
             return Wanted.Build(catalog, Obj("{\"addons\":{}}"), s, new Dictionary<string, JsonObject>(StringComparer.Ordinal), rules, today)["items"]!.AsArray()
                 .Select(i => i!.AsObject()).Where(i => (string)i["kind"]! == "addon").ToList();
         }
-        Expect("wanted: one sender's page isn't shown; the row has no page until players agree", AddonRows(Want("w1", "555", 1)) is [var loneRow]
-            && loneRow["project"] is null && (string)loneRow["folder"]! == "SomeAddon" && loneRow["progress"]!.GetValue<int>() < 100);
+        Expect("wanted: an add-on only one player sent gets no row", AddonRows(Want("w1", "555", 1)).Count == 0);
+        Expect("wanted: the row has no page until players agree", AddonRows(Want("w1", "555", 2)) is [var fewRow]
+            && fewRow["project"] is null && (string)fewRow["folder"]! == "SomeAddon" && fewRow["progress"]!.GetValue<int>() < 100 && fewRow["state"] is null);
+        JsonObject Copy(string version, char sha) => new() { ["toc"] = new JsonObject { ["version"] = version }, ["sha256"] = new string(sha, 64) };
+        Expect("wanted: different files under one version mark the row, with no page; other versions, or no checksum, don't",
+            AddonRows(Want("w1", "555", 5).With("variants", new JsonArray(Copy("1.0", 'a'), Copy("1.0", 'b')))) is [var differsRow]
+            && Json.Str(differsRow["state"]) == "differs" && differsRow["project"] is null
+            && AddonRows(Want("w1", "555", 5).With("variants", new JsonArray(Copy("1.0", 'a'), Copy("1.1", 'b')))) is [var versionsRow]
+            && versionsRow["state"] is null && (string)versionsRow["project"]! == "555"
+            && AddonRows(Want("w1", "555", 3).With("variants", new JsonArray(Copy("1.0", 'a'))), Want("w2", "abcdefgh", 3, source: "wago")
+                .With("variants", new JsonArray(Copy("1.0", 'c')))) is [var acrossSites] && Json.Str(acrossSites["state"]) == "differs");
         Expect("wanted: a page past the bar with no other named is shown", AddonRows(Want("w1", "555", 5)) is [var agreedRow] && (string)agreedRow["project"]! == "555");
         Expect("wanted: a competing page from more than one network hides the page; one from a single player doesn't",
             AddonRows(Want("w1", "555", 20), Want("w2", "666", 2)) is [var splitRow] && splitRow["project"] is null
