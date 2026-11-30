@@ -148,7 +148,7 @@ try
                 answer = await relay.SendAsync(HttpMethod.Get, "collect", null) ?? throw new InvalidDataException("The relay sent nothing.");
             }
             var collected = store.Merge(answer.AsObject(), catalog);
-            StoreFile.Save(storePath, store.ToJson());
+            StoreFile.Save(storePath, store.ToJson(catalog));
             File.WriteAllText(collectedPath, Json.Write(collected.Ids));
             Console.WriteLine($"Collected {collected.Reports} reports and {collected.Suggestions} suggestions; refused {collected.Refused.Count}.");
             foreach (var refused in collected.Refused.Take(20))
@@ -397,7 +397,7 @@ try
             var counts = onlyPath is null ? Proposer.DropCounts(confirmed) : 0;
             Proposer.Apply(confirmed, proposals, today);
             File.WriteAllText(confirmedPath, Json.Write(confirmed));
-            StoreFile.Save(storePath, store.ToJson());
+            StoreFile.Save(storePath, store.ToJson(catalog));
             File.WriteAllText(bodyPath, Proposer.Body(proposals, store, updates, notes, verdicts, rules, links, unlisted) + NewEntries.Body(entries, entryNotes)
                 + (counts > 0 ? "\nMerging this also removes the report counts earlier runs kept in `confirmed.json`, which are no longer published.\n" : ""));
             File.WriteAllText(factsPath, Json.Write(Proposer.Facts(proposals, updates, notes, verdicts, links, unlisted)));
@@ -938,7 +938,9 @@ static class Details
 /// <summary>
 /// The waiting reports and suggestions (relay.json on the checker branch), keyed by the relay's message ID and first-seen
 /// time. The relay counts repeats of a message, and one repeated after a collection comes back with its higher count, so a
-/// message collected again replaces what was kept, never adds to it.
+/// message collected again replaces what was kept, never adds to it. On disk the messages are kept one dossier per add-on
+/// (Dossiers); here, as the deciders read them, they're the messages themselves, so what's decided is the same either way.
+/// A store kept as plain lists before is read the same, and written back as dossiers.
 /// </summary>
 sealed class Store
 {
@@ -948,6 +950,21 @@ sealed class Store
     public static Store From(JsonNode? node)
     {
         var store = new Store();
+        foreach (var (_, dossier) in node?["dossiers"]?.AsObject() ?? [])
+        {
+            foreach (var (key, row) in dossier?["files"]?.AsObject() ?? [])
+            {
+                store.Reports[key] = row!.AsObject().DeepClone().AsObject();
+            }
+            foreach (var (key, place) in dossier?["places"]?.AsObject() ?? [])
+            {
+                store.Suggestions[key] = place!["message"]!.AsObject().DeepClone().AsObject();
+            }
+            foreach (var (key, row) in dossier?["sightings"]?.AsObject() ?? [])
+            {
+                store.Suggestions[key] = row!.AsObject().DeepClone().AsObject();
+            }
+        }
         foreach (var (key, row) in node?["reports"]?.AsObject() ?? [])
         {
             store.Reports[key] = row!.AsObject().DeepClone().AsObject();
@@ -959,11 +976,8 @@ sealed class Store
         return store;
     }
 
-    public JsonObject ToJson() => new()
-    {
-        ["reports"] = new JsonObject(Reports.Select(r => KeyValuePair.Create(r.Key, (JsonNode?)r.Value.DeepClone()))),
-        ["suggestions"] = new JsonObject(Suggestions.Select(s => KeyValuePair.Create(s.Key, (JsonNode?)s.Value.DeepClone()))),
-    };
+    /// <summary>The store as it's kept: one dossier per add-on (Dossiers.Build), with the catalog to key reports by.</summary>
+    public JsonObject ToJson(JsonObject? catalog = null) => new() { ["dossiers"] = Dossiers.Build(this, catalog) };
 
     public sealed record Collected(JsonObject Ids, int Reports, int Suggestions, List<string> Refused);
 
@@ -1053,6 +1067,145 @@ sealed class Store
     }
 
     public const int MaxDays = 90;
+}
+
+/// <summary>
+/// One dossier per add-on: everything players sent about it, keyed by its main folder (lower-cased), the one name the game
+/// keeps unique. The key only groups; it's never proof. A dossier holds:
+/// - files: the version reports (each zip seen, its version, edition, checksum, .toc details and who sent it), by message;
+/// - places: every page named for it, by message, each with its evidence: "declared" (the add-on's .toc names that
+///   project), "download" (a claim whose download note says the file came from it) or "named" (a claim a player made);
+/// - sightings: suggestions with no source (files that don't say where they're published);
+/// - objections: competing values, worked out from the rest: another checksum for the same version ("checksum") and
+///   another page on the same site ("page").
+/// A listed add-on's dossier says which entry it is ("listed"), and its reports land there. A suggestion whose main folder
+/// belongs to a listed add-on but names another page is never merged into it: it gets a dossier of its own, flagged
+/// "clash" with that entry. One with no folder is keyed by its page. Building dossiers changes nothing that's decided.
+/// </summary>
+static class Dossiers
+{
+    /// <summary>Each listed entry's main folder (lower-cased) by ID, and each listed folder's entry.</summary>
+    static (Dictionary<string, string> FolderOf, Dictionary<string, string> OwnerOf) Folders(JsonObject? catalog)
+    {
+        var (folderOf, ownerOf) = (new Dictionary<string, string>(StringComparer.Ordinal), new Dictionary<string, string>(StringComparer.Ordinal));
+        foreach (var entry in (catalog?["addons"]?.AsArray() ?? []).OfType<JsonObject>())
+        {
+            if (Json.Str(entry["id"]) is not { } id)
+            {
+                continue;
+            }
+            var folders = (entry["folders"]?.AsArray() ?? []).Select(f => Json.Str(f)?.ToLowerInvariant()).OfType<string>().ToList();
+            if (folders.Count > 0)
+            {
+                folderOf[id] = folders[0];
+            }
+            foreach (var f in folders)
+            {
+                ownerOf.TryAdd(f, id);
+            }
+        }
+        return (folderOf, ownerOf);
+    }
+
+    public static string ReportKey(JsonObject report, IReadOnlyDictionary<string, string> folderOf) =>
+        folderOf.TryGetValue(Json.Str(report["addon"]) ?? "", out var folder) ? folder : $"id:{Json.Str(report["addon"])}";
+
+    public static (string Key, string? Clash) SuggestionKey(JsonObject s, IReadOnlyDictionary<string, string> ownerOf, JsonObject? catalog)
+    {
+        var (source, project) = (Json.Str(s["source"]) ?? "", Json.Str(s["project"]) ?? "");
+        if (Json.Str(s["folders"]?[0])?.ToLowerInvariant() is not { Length: > 0 } folder)
+        {
+            return ($"page:{source}:{project}", null);
+        }
+        if (source != "none" && ownerOf.TryGetValue(folder, out var owner) && !Lists(catalog, owner, source, project))
+        {
+            return ($"{folder}#{source}:{project}", owner);
+        }
+        return (folder, null);
+    }
+
+    static bool Lists(JsonObject? catalog, string id, string source, string project) =>
+        (catalog?["addons"]?.AsArray() ?? []).OfType<JsonObject>().FirstOrDefault(a => Json.Str(a["id"]) == id) is { } entry
+        && (source == "github"
+            ? (entry["sources"]?.AsArray() ?? []).OfType<JsonObject>().Any(x => Json.Str(x["type"]) == "github" && string.Equals(Json.Str(x["repo"]), project, StringComparison.OrdinalIgnoreCase))
+            : Check.SiteSources(entry).TryGetValue(source, out var listed) && (source == "wago" ? listed == project : string.Equals(listed, project, StringComparison.OrdinalIgnoreCase)));
+
+    /// <summary>The evidence a suggestion gives for its page: declared, download or named.</summary>
+    public static string Evidence(JsonObject s) =>
+        !(s["claimed"] is JsonValue c && c.TryGetValue<bool>(out var claimed) && claimed) ? "declared"
+        : (s["variants"]?.AsArray() ?? []).Any(v => v?["fromDownload"] is JsonValue d && d.TryGetValue<bool>(out var fromDownload) && fromDownload) ? "download"
+        : "named";
+
+    public static JsonObject Build(Store store, JsonObject? catalog)
+    {
+        var (folderOf, ownerOf) = Folders(catalog);
+        var dossiers = new SortedDictionary<string, JsonObject>(StringComparer.Ordinal);
+        JsonObject Dossier(string key) => dossiers.TryGetValue(key, out var d) ? d
+            : dossiers[key] = new JsonObject { ["files"] = new JsonObject(), ["places"] = new JsonObject(), ["sightings"] = new JsonObject() };
+        foreach (var (id, folder) in folderOf.Where(f => store.Reports.Values.Any(r => Json.Str(r["addon"]) == f.Key)))
+        {
+            Dossier(folder)["listed"] = id;
+        }
+        foreach (var (key, report) in store.Reports)
+        {
+            Dossier(ReportKey(report, folderOf))["files"]![key] = report.DeepClone();
+        }
+        foreach (var (key, s) in store.Suggestions)
+        {
+            var (dossierKey, clash) = SuggestionKey(s, ownerOf, catalog);
+            var dossier = Dossier(dossierKey);
+            if (clash is not null)
+            {
+                dossier["clash"] = clash;
+            }
+            else if (!dossierKey.StartsWith("page:", StringComparison.Ordinal) && ownerOf.TryGetValue(dossierKey, out var owner))
+            {
+                dossier["listed"] = owner;
+            }
+            if (Json.Str(s["source"]) == "none")
+            {
+                dossier["sightings"]![key] = s.DeepClone();
+            }
+            else
+            {
+                dossier["places"]![key] = new JsonObject { ["evidence"] = Evidence(s), ["message"] = s.DeepClone() };
+            }
+        }
+        var result = new JsonObject();
+        foreach (var (key, dossier) in dossiers)
+        {
+            dossier["objections"] = Objections(dossier);
+            result[key] = dossier;
+        }
+        return result;
+    }
+
+    /// <summary>Competing values in a dossier: another checksum for the same version, another page on the same site.</summary>
+    public static JsonArray Objections(JsonObject dossier)
+    {
+        var objections = new JsonArray();
+        var files = (dossier["files"]?.AsObject() ?? []).Select(f => f.Value).OfType<JsonObject>();
+        foreach (var g in files.GroupBy(f => (Source: Json.Str(f["source"]) ?? "", Edition: Json.Str(f["edition"]) ?? "", Version: Json.Str(f["version"]) ?? ""))
+            .OrderBy(g => g.Key.Source, StringComparer.Ordinal).ThenBy(g => g.Key.Edition, StringComparer.Ordinal).ThenBy(g => g.Key.Version, StringComparer.Ordinal))
+        {
+            var sums = g.Select(f => Json.Str(f["sha256"])).OfType<string>().Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+            if (sums.Count > 1)
+            {
+                objections.Add(new JsonObject { ["kind"] = "checksum", ["source"] = g.Key.Source, ["edition"] = g.Key.Edition, ["version"] = g.Key.Version,
+                    ["sha256"] = new JsonArray(sums.Select(x => (JsonNode)JsonValue.Create(x)!).ToArray()) });
+            }
+        }
+        var places = (dossier["places"]?.AsObject() ?? []).Select(p => p.Value?["message"]).OfType<JsonObject>();
+        foreach (var g in places.GroupBy(p => Json.Str(p["source"]) ?? "").OrderBy(g => g.Key, StringComparer.Ordinal))
+        {
+            var projects = g.Select(p => Json.Str(p["project"])).OfType<string>().Where(p => p.Length > 0).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+            if (projects.Count > 1)
+            {
+                objections.Add(new JsonObject { ["kind"] = "page", ["source"] = g.Key, ["projects"] = new JsonArray(projects.Select(x => (JsonNode)JsonValue.Create(x)!).ToArray()) });
+            }
+        }
+        return objections;
+    }
 }
 
 /// <summary>What the confirmation pull request proposes, from the waiting reports.</summary>
@@ -2229,7 +2382,7 @@ static class Decide
 
     /// <summary>
     /// What's still missing for a threshold, or null when it's met. Unknown counts are never enough. The text is public,
-    /// so it says only "players" or "time": never the counts, and too few providers is too few players.
+    /// so it says only "players" or "time": never the counts, and too few different players is too few players.
     /// </summary>
     public static string? Missing(Threshold t, long? players, long? providers, TimeSpan span)
     {
@@ -2460,24 +2613,30 @@ static class Wanted
         var addons = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>().OrderBy(a => Json.Str(a["id"]), StringComparer.Ordinal).ToList();
         var listed = addons.SelectMany(a => Check.SiteSources(a)).Select(s => (s.Key, s.Value)).ToHashSet();
 
-        // Not listed yet: suggestions, one row per site and add-on (its main folder; a suggestion without one stands
-        // alone, by its page). None for an add-on whose page on that site is listed already.
+        // Not listed yet: suggestions, one row per dossier (Dossiers: the add-on's main folder, or its page when it has no
+        // folder). The row gives the site that's furthest along, and its page only once players agree on it. None for an
+        // add-on with a page that's listed already.
+        var ownerOf = addons.SelectMany(a => (a["folders"]?.AsArray() ?? []).Select(f => (Folder: Json.Str(f)?.ToLowerInvariant(), Id: Json.Str(a["id"])!)))
+                .Where(f => f.Folder is not null).GroupBy(f => f.Folder!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Id, StringComparer.Ordinal);
         foreach (var g in store.Suggestions.Values.Where(Check.Usable).Where(s => Json.Str(s["source"]) != "github")
-            .GroupBy(s => (Source: Json.Str(s["source"])!, Folder: Json.Str(s["folders"]?[0])?.ToLowerInvariant() is { Length: > 0 } f ? f : "page:" + Json.Str(s["project"])))
-            .Where(g => !g.Any(s => listed.Contains((g.Key.Source, Json.Str(s["project"])!))))
-            .OrderBy(g => g.Key.Source, StringComparer.Ordinal).ThenBy(g => g.Key.Folder, StringComparer.Ordinal))
+            .GroupBy(s => Dossiers.SuggestionKey(s, ownerOf, catalog).Key, StringComparer.Ordinal)
+            .Where(g => !g.Any(s => listed.Contains((Json.Str(s["source"])!, Json.Str(s["project"])!))))
+            .OrderBy(g => g.Key, StringComparer.Ordinal))
         {
             var rows = g.ToList();
-            var (page, agreed, progress) = Page(rows, rules);
+            var (source, page, agreed, progress) = rows.GroupBy(r => Json.Str(r["source"])!, StringComparer.Ordinal)
+                .Select(site => (Source: site.Key, Result: Page(site.ToList(), rules)))
+                .OrderByDescending(s => s.Result.Agreed).ThenByDescending(s => s.Result.Progress).ThenBy(s => s.Source, StringComparer.Ordinal)
+                .Select(s => (s.Source, s.Result.Page, s.Result.Agreed, s.Result.Progress)).First();
             var item = new JsonObject
             {
-                ["kind"] = "addon", ["source"] = g.Key.Source,
+                ["kind"] = "addon", ["source"] = source,
                 ["name"] = rows.GroupBy(r => Json.Str(r["name"])!, StringComparer.Ordinal).OrderByDescending(n => n.Count()).ThenBy(n => n.Key, StringComparer.Ordinal).First().Key,
                 ["editions"] = Strings(rows.Select(r => Json.Str(r["edition"])!)),
                 ["needs"] = Strings(["listing"]),
                 ["progress"] = progress,
             };
-            if (!g.Key.Folder.StartsWith("page:", StringComparison.Ordinal))
+            if (!g.Key.StartsWith("page:", StringComparison.Ordinal))
             {
                 item["folder"] = Json.Str(rows[0]["folders"]![0]);
             }
@@ -3988,7 +4147,7 @@ static class Tests
             File.WriteAllText(oldPath, plainStore.ToJsonString());
             StoreFile.Save(oldPath, Store.From(StoreFile.Load(oldPath, key)).ToJson(), key);
             Expect("store: one kept in the clear before is read and written back encrypted", !File.ReadAllText(oldPath).Contains("networks", StringComparison.Ordinal)
-                && StoreFile.Load(oldPath, key)!["reports"]!["k"] is not null);
+                && Store.From(StoreFile.Load(oldPath, key)).Reports.ContainsKey("k"));
             Expect("store: none yet reads as empty", StoreFile.Load(Path.Combine(storeDir, "none.json"), key) is null);
         }
         finally
@@ -4060,9 +4219,43 @@ static class Tests
             && AddonRows(Want("w1", "555", 20), Want("w2", "666", 1)) is [var outvotedRow] && (string)outvotedRow["project"]! == "555");
         Expect("wanted: a page short of the share of the add-on's senders isn't shown", AddonRows(Want("w1", "555", 5), Want("w2", "666", 1), Want("w3", "777", 1), Want("w4", "888", 1)) is [var thinRow]
             && thinRow["project"] is null);
-        Expect("wanted: two add-ons (by main folder) get a row each, and pages on two sites don't compete",
+        Expect("wanted: two add-ons (by main folder) get a row each, and one add-on on two sites one row, with an agreed page",
             AddonRows(Want("w1", "555", 5), Want("w2", "666", 5, "OtherAddon")).Count == 2
-            && AddonRows(Want("w1", "555", 5), Want("w2", "abcdefgh", 5, source: "wago")).All(r => r["project"] is not null));
+            && AddonRows(Want("w1", "555", 1), Want("w2", "abcdefgh", 5, source: "wago")) is [var twoSites]
+            && (string)twoSites["source"]! == "wago" && (string)twoSites["project"]! == "abcdefgh");
+
+        // Dossiers.
+        var dossierStore = Store.From(null);
+        var listedReport = Check.Report(Report(40, "1.3", A, 4, "2026-11-22T00:00:00Z"), catalog).Row!;
+        var otherSum = Check.Report(Report(41, "1.3", B, 2, "2026-11-22T00:00:00Z"), catalog).Row!;
+        dossierStore.Reports["r40"] = listedReport;
+        dossierStore.Reports["r41"] = otherSum;
+        dossierStore.Suggestions["p1"] = Want("w1", "555", 5);
+        dossierStore.Suggestions["p2"] = Want("w2", "666", 2).With("claimed", true)
+            .With("variants", new JsonArray(new JsonObject { ["fromDownload"] = true }));
+        dossierStore.Suggestions["p3"] = Want("w3", "777", 1).With("claimed", true);
+        var folderCatalog = catalog.DeepClone().AsObject();
+        folderCatalog["addons"]!.AsArray().First(a => Json.Str(a!["id"]) == "auctionator")!["folders"] = new JsonArray("Auctionator");
+        var auctionatorFolder = "Auctionator";
+        dossierStore.Suggestions["p4"] = Want("w4", "888", 3, auctionatorFolder);
+        var built = dossierStore.ToJson(folderCatalog)["dossiers"]!.AsObject();
+        var listedDossier = built[auctionatorFolder.ToLowerInvariant()]!.AsObject();
+        var someDossier = built["someaddon"]!.AsObject();
+        Expect("dossiers: a listed add-on's reports land on its dossier, by its main folder, with the competing checksum objected",
+            Json.Str(listedDossier["listed"]) == "auctionator" && listedDossier["files"]!.AsObject().Count == 2
+            && listedDossier["objections"]!.AsArray().Any(o => Json.Str(o!["kind"]) == "checksum" && o["sha256"]!.AsArray().Count == 2));
+        Expect("dossiers: every page for an add-on is a place with its evidence, and pages on one site object",
+            someDossier["places"]!.AsObject().Select(p => Json.Str(p.Value!["evidence"])).Order(StringComparer.Ordinal).SequenceEqual(["declared", "download", "named"])
+            && someDossier["objections"]!.AsArray().Any(o => Json.Str(o!["kind"]) == "page" && o["projects"]!.AsArray().Count == 3));
+        Expect("dossiers: another page under a listed add-on's folder is never merged into it, and is flagged",
+            built.Any(d => Json.Str(d.Value!["clash"]) == "auctionator" && d.Value["places"]!.AsObject().ContainsKey("p4")) && !listedDossier["places"]!.AsObject().ContainsKey("p4"));
+        var dossierRoundTrip = Store.From(dossierStore.ToJson(folderCatalog));
+        Expect("dossiers: read back, the messages are exactly what was kept", dossierRoundTrip.Reports.Count == 2 && dossierRoundTrip.Suggestions.Count == 4
+            && dossierRoundTrip.Reports["r40"].ToJsonString() == listedReport.ToJsonString() && dossierRoundTrip.Suggestions["p2"].ToJsonString() == dossierStore.Suggestions["p2"].ToJsonString());
+        var oldShape = new JsonObject { ["reports"] = new JsonObject { ["r40"] = listedReport.DeepClone() }, ["suggestions"] = new JsonObject { ["p1"] = dossierStore.Suggestions["p1"].DeepClone() } };
+        Expect("dossiers: a store kept as lists before is read the same and written back as dossiers", Store.From(oldShape) is var migrated
+            && migrated.Reports.Count == 1 && migrated.Suggestions.Count == 1 && migrated.ToJson(folderCatalog)["dossiers"]!.AsObject().Count == 2
+            && migrated.ToJson(folderCatalog)["reports"] is null);
         Expect("wanted: a GitHub add-on isn't listed, and no counts are published", !wantItems.Any(i => (string?)i["id"] == "onlygit")
             && !wanted.ToJsonString().Contains("\"count\"", StringComparison.Ordinal) && !wanted.ToJsonString().Contains("players", StringComparison.Ordinal));
 
