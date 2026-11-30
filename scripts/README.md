@@ -201,6 +201,14 @@ powershell -ExecutionPolicy Bypass -File ..\app\dev.ps1 dotnet run scripts/tags.
 powershell -ExecutionPolicy Bypass -File ..\app\dev.ps1 dotnet run scripts/tags.cs -- --self-test
 ```
 
+## authors.cs
+Prints the catalog's authors that look alike, for the maintainer to audit; it writes nothing and joins nothing. Authors are grouped when their names are the same or nearly (ignoring case, spaces and punctuation; one letter apart from 5 letters, two from 10), across records written by hand, authors made from GitHub accounts and name-only authors. Each group lists every author's kind and add-ons, and for each pair either the proof that joins them or that there's none: a record written by hand that names the other's GitHub account, or a GitHub account's own `.toc` (from discovery's `candidates.json`, with `--candidates`) declaring a CurseForge or Wago project the other's add-on is listed from. A name alone is never proof. The maintainer joins two authors by setting `author` in an add-on's override.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File ..\app\dev.ps1 dotnet run scripts/authors.cs -- --candidates <candidates.json from the checker branch>
+powershell -ExecutionPolicy Bypass -File ..\app\dev.ps1 dotnet run scripts/authors.cs -- --self-test
+```
+
 ## generate.cs
 Writes `catalog.json`, `versions.json`, `checksums.json` (the checksum history, schema in `schema/README.md`) and `icons/` from `checks.json`, `candidates.json`, `listed/` (`--listed`) with `overrides/` laid over it, `optout.json`, `confirmed.json` (the confirmed CurseForge and Wago versions, copied onto their sources) and `tags.json` (tags chosen for entries whose author set none). How each field is chosen is in `schema/README.md`, "Where the catalog comes from" and "An entry". A **new GitHub repo** (one not listed before that no override names) is held for the maintainer, never listed, when:
 - players have its add-on from another page (`--held`, the main folders players sent that the catalog doesn't list; the check workflow gets them from the encrypted store with `reports.cs held`, into a temporary file, never published). Such a repo is a place candidate for that add-on, and becomes a download source only through the proof for linking to GitHub;
