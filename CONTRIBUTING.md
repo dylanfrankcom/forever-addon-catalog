@@ -8,6 +8,8 @@ The catalog is maintained by AI agents (Claude Code) under the maintainer's dire
 issue, a branch, validation, and a pull request that CI checks before it's merged. That's why contributions come as **issues, not pull
 requests**.
 
+A security weakness is never reported in an issue: see [SECURITY.md](SECURITY.md) for how to report it privately.
+
 ## Asking for an add-on
 Ask from [Forever Add-on Manager](https://github.com/dylanfrankcom/forever-addon-manager): its **Help the catalog** page suggests the add-ons you
 have installed that the catalog doesn't list, with what their own `.toc` files say, and sends them only when you agree (see
