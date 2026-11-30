@@ -15,7 +15,7 @@
 //   ... dotnet run scripts/tags.cs -- --dry-run       # lists the entries it would ask about
 //   ... dotnet run scripts/tags.cs -- --self-test     # offline tests
 // Options: --catalog f (catalog.json), --tags f (tags.json), --details dir (addons), --batch n (50),
-// --max-batches n (10), --limit n (at most n entries this run), --retag (ask about rows from an earlier list),
+// --max-batches n (10), --limit n (up to n entries this run, past --max-batches), --retag (ask about rows from an earlier list),
 // --summary f (appends what it did).
 // Exit code 0 on success (also with no key), 1 when a file or the API can't be read, 2 for bad arguments.
 
@@ -101,7 +101,7 @@ http.DefaultRequestHeaders.Add("anthropic-version", "2026-10-21");
 int asked = 0, tagged = 0, none = 0, unanswered = 0;
 var counts = new Dictionary<string, int>(StringComparer.Ordinal);
 var rows = file["addons"] as JsonObject ?? (JsonObject)(file["addons"] = new JsonObject());
-foreach (var batch in pending.Chunk(batchSize).Take(maxBatches))
+foreach (var batch in pending.Chunk(batchSize).Take(Infer.Batches(batchSize, maxBatches, limit)))
 {
     var request = Infer.Request(batch.Select(e => Infer.Describe(e, detailsDir)).ToList());
     string? text;
@@ -199,6 +199,9 @@ static class Infer
     ];
 
     public static readonly string[] Fixed = List.Select(t => t.Tag).ToArray();
+
+    /// <summary>How many batches a run asks: --max-batches, or with --limit as many as the limit needs, so one run can tag every entry.</summary>
+    public static int Batches(int batchSize, int maxBatches, int limit) => limit == int.MaxValue ? maxBatches : (limit + batchSize - 1) / batchSize;
 
     static readonly JsonSerializerOptions Options = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
@@ -420,6 +423,8 @@ static class Tests
         var pending = Infer.Pending(catalog, file).Select(e => Infer.Str(e["id"])).ToList();
         Expect("pending: new, changed and earlier-list entries, the author's tagged ones too", pending.SequenceEqual(["new", "earlier", "changed"]));
         Expect("stale: a row from an earlier list holds a run without --retag", Infer.Stale(catalog, file) == 1);
+        Expect("batches: the usual cap without a limit; a limit asks up to that many, past the cap",
+            Infer.Batches(50, 10, int.MaxValue) == 10 && Infer.Batches(50, 10, 50) == 1 && Infer.Batches(50, 10, 1500) == 30 && Infer.Batches(50, 10, 51) == 2);
         Expect("list: the closed list matches the schema's, in order", JsonNode.Parse(File.ReadAllText(Path.Combine("schema", "catalog.schema.json")))!["$defs"]!["tag"]!["enum"]!
             .AsArray().Select(t => (string)t!).Take(Infer.Fixed.Length).SequenceEqual(Infer.Fixed));
         Expect("fingerprint: matches the generator's (name, summary, folders, one per line)",

@@ -7,8 +7,8 @@ name: tags
 # merged. Daily, or by hand (Actions -> tags -> Run workflow).
 #
 # When the list changes, the daily run does nothing until every entry is tagged again: that re-tag is started by hand
-# with "Tag every entry again" ticked, a trial first with a limit (say 50), then without one (several runs, 500 entries
-# each). A run started that way skips the 20-hour wait.
+# with "Tag every entry again" ticked, a trial first with a limit (say 50), then one run with a limit above the number
+# of entries (each run starts from main's tags.json, so the whole re-tag has to fit in one). A run started that way skips the 20-hour wait.
 #
 # Needs the secret ANTHROPIC_API_KEY; without it, it does nothing. Actions must be allowed to create pull requests. A pull
 # request made with this workflow's token doesn't start other workflows, so this one validates tags.json itself.
@@ -26,7 +26,7 @@ on:
         type: boolean
         default: false
       limit:
-        description: "At most this many entries this run (empty: the usual 500)"
+        description: "Up to this many entries this run, past the usual 500 (empty: the usual 500)"
         type: string
         default: ""
 
