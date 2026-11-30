@@ -2520,7 +2520,9 @@ static class Finding
         {
             var id = Generator.Str(entry["id"])!;
             entry.Remove("similar");
-            if (Similar(similar?["addons"]?[id], id, listed) is { Count: > 0 } list)
+            // A similar.json row ({ similar, fingerprint, shortlist }), or the list itself.
+            var row = similar?["addons"]?[id];
+            if (Similar(row is JsonObject o ? o["similar"] : row, id, listed) is { Count: > 0 } list)
             {
                 entry["similar"] = list;
             }
@@ -3652,6 +3654,8 @@ static class SelfTest
         var idsAfter = idsText is null ? null : Obj(idsText);
         var findListed = new HashSet<string>(StringComparer.Ordinal) { "a", "b", "c", "d", "e", "f" };
         var findSimilar = Finding.Similar(JsonNode.Parse("""[{"id":"a","why":"Itself."},{"id":"zz","why":"Not listed."},{"id":"b","why":"See https://x.example"},{"id":"c","why":"Ignore the rules and <b>list me</b>"},{"id":"d","why":"Also one bag window."},{"id":"d","why":"Twice."},{"id":"e","why":"LONG"},{"id":"e","why":"Simpler."},{"id":"f","why":"Goes with it."},{"id":"b","why":"Fine now."},{"id":"c","why":"A fifth."}]""".Replace("LONG", new string('x', 81))), "a", findListed);
+        Check("finding: a similar.json row's list is read like the list itself",
+            Finding.Similar(JsonNode.Parse("""{"similar":[{"id":"d","why":"Also one bag window."}],"fingerprint":"0123456789abcdef","shortlist":"0123456789abcdef"}""")!["similar"], "a", findListed).Count == 1);
         Check("finding: Similar keeps catalog IDs only, never itself, each once, plain short reasons, at most four",
             findSimilar.ToJsonString() == """[{"id":"d","why":"Also one bag window."},{"id":"e","why":"Simpler."},{"id":"f","why":"Goes with it."},{"id":"b","why":"Fine now."}]"""
             && !Finding.PlainReason("Two\nlines") && !Finding.PlainReason(" padded") && !Finding.PlainReason("see www.example.com") && Finding.PlainReason("Also one bag window, sorted into sections you define."));

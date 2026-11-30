@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dylanfrankcom/forever-addon-catalog/schema/similar.schema.json",
+  "title": "Forever Add-on Catalog: Similar lists",
+  "description": "similar.json: each entry's Similar list, by catalog ID, chosen by scripts/similar.cs from a shortlist the script made. The generator publishes each list as the entry's similar, cut again to what the format allows. An empty list means none fit.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "addons"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "$comment": {
+      "type": "string"
+    },
+    "addons": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "catalog.schema.json#/$defs/id"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "similar",
+          "fingerprint",
+          "shortlist"
+        ],
+        "properties": {
+          "similar": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "$ref": "catalog.schema.json#/$defs/similar"
+            }
+          },
+          "fingerprint": {
+            "description": "The first 16 hex digits of the SHA-256 of the entry's name, summary, folders and tags, one per line, when the list was chosen.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          },
+          "shortlist": {
+            "description": "The first 16 hex digits of the SHA-256 of the IDs the list was chosen from, sorted, one per line.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          }
+        }
+      }
+    }
+  }
+}
