@@ -503,8 +503,9 @@ static partial class Text
         {
             return "";
         }
-        // Packager placeholders (@project-version@) are never part of a name or summary.
-        var s = System.Text.RegularExpressions.Regex.Replace(text, "@[A-Za-z0-9_-]+@", "");
+        // Packager placeholders (@project-version@, @localization(locale="enUS", key="TOC_NOTES")@) are never part of a
+        // name or summary.
+        var s = System.Text.RegularExpressions.Regex.Replace(text, "@[A-Za-z0-9_-]+(\\([^()@]*\\))?@", "");
         s = Colour().Replace(s, "");
         s = s.Replace("|r", "", StringComparison.OrdinalIgnoreCase).Replace("|n", " ", StringComparison.OrdinalIgnoreCase);
         s = Texture().Replace(s, "");
@@ -4392,7 +4393,8 @@ static class SelfTest
         var released = Generator.MainToc(scout, Obj("""{"toc":{"title":"Forever Scout from the zip","author":"Zip"}}"""), "ForeverScout");
         Check("main toc: the release's own .toc wins over the repo's", Str(released["title"]) == "Forever Scout from the zip" && Str(released["notes"]) == "Scouts."
             && Str(Generator.MainToc(scout, Obj("{}"), "ForeverScout")["title"]) == "Forever Scout");
-        Check("clean: packager placeholders go", Text.Clean("Carbonite Maps @project-version@", dropVersions: true) == "Carbonite Maps");
+        Check("clean: packager placeholders go, with their arguments too", Text.Clean("Carbonite Maps @project-version@", dropVersions: true) == "Carbonite Maps"
+            && Text.Clean("@localization(locale=\"enUS\", key=\"TOC_NOTES\")@", dropVersions: false) == "");
         Check("author: an email address goes, in brackets, angle brackets or on its own; a name without one stays",
             Text.Author("Antonio W. Lagnada (someone@example.com)") == "Antonio W. Lagnada"
             && Text.Author("Daniel \"Meorawr\" Yates <me@example.net>") == "Daniel \"Meorawr\" Yates"
