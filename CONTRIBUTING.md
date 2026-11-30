@@ -124,7 +124,8 @@ GitHub add-on the catalog doesn't list is looked at by the discovery workflow st
 For an add-on listed by hand, the same pull request
 adds what the `.toc` players' downloads carry says and its entry lacks (editions, languages, optional add-ons the catalog lists),
 never replacing what's there, and names what an entry can't hold, such as a second author. A suggested CurseForge or Wago add-on
-the catalog doesn't list is proposed as an entry in a pull request of its own straight away, with its progress: its site, its main
+the catalog doesn't list is proposed as an entry in a pull request of its own, with its progress, once it has more than one
+player's word (until then it waits, still counted): its site, its main
 folder as the ID, and its name, summary, author and editions from what players' `.toc` files say. A `.toc` can declare any ID,
 so one side's word never joins a CurseForge project and a Wago project into one entry, or adds a second site to a listed
 one: they're joined only when each site's confirmed `.toc` names the other (the Wago project's `X-Curse-Project-ID` and the
