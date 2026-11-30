@@ -65,6 +65,12 @@ keeps them until the catalog collects them. The relay never writes to GitHub.
   share of each day's new suggestions and of each add-on's new versions. The relay keeps, for the day only, a count under a one-way value made the same way from the network (or
   provider), the UTC day and what's counted. It isn't linked to any message, can't be matched with another day or another
   count, and is deleted in the next daily clean-up. The catalog gets none of it.
+- **Networks per day:** so the catalog can scale its daily limits to how many players are sending, the relay counts how many
+  different networks sent a message it took each UTC day (not from hosting services, and not refused messages). Each day
+  has its own random key, kept only for that day. A network is kept once for the day as a one-way value made from the
+  network, the relay's secret key and that day's key together, linked to no message. When the day is over the relay stores
+  only the number of values, then deletes the values and the day's key, so nothing can make or match a value for that day
+  again. The catalog receives only the numbers, which are kept 30 days.
 - **Outcome counts:** for each request the relay writes one count to Cloudflare's Analytics Engine holding only which endpoint
   it was ("other" for an address it doesn't serve) and what became of it (accepted, rejected, slow-down, daily cap, paused or
   error). No address, provider, add-on, version, body or header goes in it.
