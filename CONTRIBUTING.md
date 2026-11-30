@@ -11,7 +11,7 @@ requests**.
 ## Asking for an add-on
 Ask from [Forever Add-on Manager](https://github.com/dylanfrankcom/forever-addon-manager): its **Help the catalog** page suggests the add-ons you
 have installed that the catalog doesn't list, with what their own `.toc` files say, and sends them only when you agree (see
-[what's sent](#privacy)). No GitHub account is needed, and there's no issue form for it. Suggestions from several players are counted.
+[what's sent](#privacy)). No GitHub account is needed, and there's no issue form for it. Suggestions from several players are counted, and an add-on shows on the page for helpers only once more than one player has sent it.
 Before an entry is added, the release is downloaded and its `.toc` read, and every
 source and link is checked. Only add-ons whose current release lists the Forever Interface are listed.
 
