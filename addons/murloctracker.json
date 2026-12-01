@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "murloctracker",
+  "repo": "JoeSwindell/MurlocTracker",
+  "about": "# MurlocTracker\n\nA World of Warcraft: Forever addon that counts every murloc you kill, cracks a joke in chat for\neach one, and lets you yell your total with a click. Mrglglgl!\n\n- `MurlocTracker/`: the addon. Copy or link this folder into `Interface/AddOns`.\n- `CHANGELOG.md`: release notes.\n- `curseforge-description.md`, `curseforge-icon.png`, `UPLOAD.md`: CurseForge project page and\n  upload steps.\n\nSee [MurlocTracker/README.md](https://github.com/JoeSwindell/MurlocTracker/blob/main/MurlocTracker/README.md) for the commands.",
+  "releases": [
+    {
+      "tag": "v0.1.4",
+      "published": "2026-11-30",
+      "notes": "# MurlocTracker 0.1.4\n\n## Fixed\n- The \"blocked from an action only available to the Blizzard UI\" popup at login. WoW: Forever\n  doesn't let addons read the combat log, and MurlocTracker was asking for it. That also meant no\n  kills were counted.\n- Kills are now counted by watching the murlocs you can see: their nameplates, your target, your\n  focus and the mob under your mouse. A murloc counts when it dies after it was fighting you or your\n  group and its name wasn't grey (tapped by someone else).\n\n## Changed\n- **Turn on enemy nameplates** (default key: V) so murlocs you kill without targeting them, for\n  example with area spells, are counted too.\n- Killing blows are no longer counted. The game doesn't tell addons who landed the killing blow\n  without the combat log."
+    },
+    {
+      "tag": "v0.1.3",
+      "published": "2026-11-30",
+      "notes": "# MurlocTracker 0.1.3\n\n## Fixed\n- No more \"blocked from an action only available to the Blizzard UI\" popup over and over. The game\n  doesn't let addons send automatic chat messages on some channels, which the kill saying did.\n  When that happens, MurlocTracker now sends kill sayings on that channel to your own chat window\n  instead and tells you once. Party and guild chat may still work: `/murloc chat party`. Picking a\n  channel with `/murloc chat` tries it again.\n- If the game ever blocks something else, MurlocTracker says what it was in chat."
+    },
+    {
+      "tag": "v0.1.2",
+      "published": "2026-11-30",
+      "notes": "# MurlocTracker 0.1.2\n\n## New\n- **Minimap button** with the murloc icon. Click it to yell your count, right-click to show or\n  hide the counter, and drag it to move it around the minimap. Hover over it for your stats.\n- `/murloc minimap` shows or hides the minimap button."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-30",
+    "releaseDates": [
+      "2026-11-30",
+      "2026-11-30",
+      "2026-11-30"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "MurlocTracker"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "MurlocTrackerDB"
+    ]
+  }
+}
