@@ -2020,6 +2020,7 @@ static class Generator
         {
             return listed;
         }
+        var edition = Str(inputs.Catalog["editions"]?[Settings.Scope]?["shortName"]) ?? Settings.Scope;
         var suffixes = (inputs.Catalog["editions"]?.AsObject() ?? []).SelectMany(e => Strings(e.Value?["tocSuffixes"]))
             .Distinct(StringComparer.OrdinalIgnoreCase).OrderByDescending(s => s.Length).ToList();
         var before = previous.Where(p => Str(p["from"]?["entry"]) == "declared").ToList();
@@ -2145,6 +2146,14 @@ static class Generator
             if (withdraw.TryGetValue(repo, out var why))
             {
                 Hold(WithdrawalKind(why), why);
+                continue;
+            }
+            // A page's files are built from the author's tags: with tags, the edition must be in its .toc at the newest one
+            // too, not only at HEAD (work not released yet). A repo with no tags, or whose tag wasn't read, is read as before.
+            if (row["tagTocs"] is JsonObject atTag && Str(atTag["tag"]) is { } newestTag
+                && !(atTag["tocs"]?.AsArray() ?? []).OfType<JsonObject>().Any(t => Belongs(Str(t["path"]) ?? "", folder, rootCounts: true) && Strings(t["interfaces"]).Contains(iface)))
+            {
+                Hold("untagged", $"{edition} isn't in its newest tagged version ({newestTag})");
                 continue;
             }
             var keys = pages.Select(p => p.Key).ToList();
@@ -2385,7 +2394,8 @@ static class Generator
 
     /// <summary>What a withdrawal's reason says it was, for the maintainer's record: declaration, owner, repo, fork or gap (players' reports).</summary>
     static string WithdrawalKind(string reason) =>
-        reason.Contains("players", StringComparison.Ordinal) ? "gap"
+        reason.Contains("isn't in its newest tagged version", StringComparison.Ordinal) ? "untagged"
+        : reason.Contains("players", StringComparison.Ordinal) ? "gap"
         : reason.Contains("declares other pages", StringComparison.Ordinal) ? "declaration"
         : reason.Contains("another owner", StringComparison.Ordinal) ? "owner"
         : reason.Contains("fork", StringComparison.Ordinal) ? "fork"
@@ -4228,6 +4238,30 @@ static class SelfTest
             && w2.Addons.Count == 0 && HeldFor(w2, "b/GatherThing", "withdrawn: its repository belongs to another owner now")
             && w3.Addons.Count == 0 && HeldFor(w3, "a/GatherThing", "withdrawn: its name is another repository now")
             && w4.Addons.Count == 0 && HeldFor(w4, "a/GatherThing", "withdrawn: players' files") && w5.Addons.Count == 0 && HeldFor(w5, "a/GatherThing", "withdrawn: players' files"));
+
+        // The edition at the newest tag.
+        JsonObject AtTag(JsonObject row, params string[] interfaces)
+        {
+            var copy = row.DeepClone().AsObject();
+            copy["tagTocs"] = new JsonObject { ["tag"] = "1.0", ["tocs"] = interfaces.Length == 0 ? new JsonArray()
+                : new JsonArray(new JsonObject { ["path"] = "GatherThing.toc", ["interfaces"] = Generator.Array(interfaces) }) };
+            return copy;
+        }
+        var tagged = Generator.Build(In([AtTag(gather, "120100", "16001")]), day);
+        var untagged = Generator.Build(In([AtTag(gather, "120100")]), day);
+        var noFile = Generator.Build(In([AtTag(gather)]), day);
+        Check("declared: with tags, listed only when its .toc at the newest tag names the edition too; otherwise held for the maintainer",
+            Find(tagged, "gatherthing") is not null && tagged.Held == 0
+            && untagged.Addons.Count == 0 && HeldFor(untagged, "a/GatherThing", "forever isn't in its newest tagged version (1.0)")
+            && untagged.Declared!["toMaintainer"]![0]!["reasons"]!.ToJsonString() == "[\"untagged\"]" && untagged.Declared["withdrawn"]!.AsArray().Count == 0
+            && noFile.Addons.Count == 0 && HeldFor(noFile, "a/GatherThing", "isn't in its newest tagged version"));
+        var pulledUntagged = Generator.Build(In([AtTag(gather, "120100")], previous: listedBefore, ids: idsBefore), day);
+        var carried = Generator.Build(In([gather], previous: listedBefore, ids: idsBefore, hold: new Generator.Hold(true, new HashSet<string>(StringComparer.Ordinal),
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["a/GatherThing"] = "withdrawn: forever isn't in its newest tagged version (1.0)" }, true)), day);
+        Check("declared: one listed before whose newest tag doesn't name the edition is withdrawn, with its kind, and stays withdrawn",
+            pulledUntagged.Addons.Count == 0 && HeldFor(pulledUntagged, "a/GatherThing", "withdrawn: forever isn't in its newest tagged version (1.0)")
+            && Str(pulledUntagged.Declared!["withdrawn"]![0]!["reason"]) == "untagged" && Str(pulledUntagged.Declared["withdrawn"]![0]!["note"]) == "forever isn't in its newest tagged version (1.0)"
+            && carried.Addons.Count == 0 && Str(carried.Declared!["withdrawn"]![0]!["reason"]) == "untagged");
 
         var released = Check_("a/GatherThing", ["GatherThing"], "forever");
         var zip = Generator.Build(In([gather], previous: listedBefore, ids: idsBefore, checks: [released]), day);

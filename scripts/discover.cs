@@ -200,6 +200,7 @@ Console.Error.WriteLine($"Reading {found.Count} repos ...");
 var reads = await github.ReadReposAsync(found, log);
 var rows = Candidates.Build(found.Keys, reads, previous, editions, optout, log, forks);
 await github.ReadReadmesAsync(rows, previous);
+await github.ReadTagTocsAsync(rows, previous);
 if (part == "search")
 {
     // A repo moved to another owner or name is read under its old name: its stats are under that name.
@@ -1054,6 +1055,32 @@ sealed class GitHub : IDisposable
     }
 
     /// <summary>
+    /// The .toc files at the newest tag of the rows that need them (TagTocs), 10 repos a query. A repo that can't be read
+    /// this time keeps the previous run's, when it was for the same tag.
+    /// </summary>
+    public async Task ReadTagTocsAsync(List<JsonObject> rows, IReadOnlyDictionary<string, JsonObject> previous)
+    {
+        var wanted = rows.Select(r => (Row: r, Tag: TagTocs.Wanted(r) ? TagTocs.Newest(r, DateTime.UtcNow) : null))
+            .Where(w => w.Tag is not null).Select(w => (w.Row, Tag: w.Tag!, Paths: TagTocs.Paths(w.Row))).ToList();
+        for (var start = 0; start < wanted.Count; start += BatchSize)
+        {
+            var chunk = wanted.Skip(start).Take(BatchSize).ToList();
+            var query = TagTocs.Query(chunk.Select(c => (c.Row["repo"]!.GetValue<string>(), c.Tag, c.Paths)).ToList());
+            var json = await SendAsync(() => new HttpRequestMessage(HttpMethod.Post, "graphql")
+            {
+                Content = new StringContent(new JsonObject { ["query"] = query }.ToJsonString(), Encoding.UTF8, "application/json"),
+            }, $"tagged .toc {chunk[0].Row["repo"]} ...");
+            for (var i = 0; i < chunk.Count; i++)
+            {
+                var (row, tag, paths) = chunk[i];
+                var before = previous.GetValueOrDefault(row["repo"]!.GetValue<string>())?["tagTocs"];
+                row["tagTocs"] = json?["data"]?[$"r{i}"] is JsonObject node ? TagTocs.Read(tag, paths, node)
+                    : before?["tag"]?.GetValue<string>() == tag ? before.DeepClone() : null;
+            }
+        }
+    }
+
+    /// <summary>
     /// Every release's download counts and days, a few repos and releases a query: one query that asks for every release's
     /// files of 10 repos at once makes GitHub time out. A repo GitHub doesn't answer 3 times in a row keeps the previous run's counts
     /// and history, or has none: a count is never written short.
@@ -1184,7 +1211,9 @@ static class Refresh
         && n["pushedAt"]?.GetValue<string>() is { } pushed && pushed == before["pushedAt"]?.GetValue<string>()
         && n["latestRelease"]?["tagName"]?.GetValue<string>() == before["latestRelease"]?["tag"]?.GetValue<string>()
         && (before["ownerId"] is not JsonValue b || !b.TryGetValue<long>(out var was) || OwnerId(n) == was)
-        && (before["repoId"] is not JsonValue r || !r.TryGetValue<long>(out var wasRepo) || RepoId(n) == wasRepo);
+        && (before["repoId"] is not JsonValue r || !r.TryGetValue<long>(out var wasRepo) || RepoId(n) == wasRepo)
+        // A row written before its newest tag's .toc files were read is read again once.
+        && !(TagTocs.Wanted(before) && before["tagTocs"] is null);
 
     /// <summary>An unchanged repo's row as it's kept, with its owner's account ID when the row was written without it.</summary>
     public static JsonObject Kept(JsonObject before, JsonNode? now)
@@ -1432,6 +1461,72 @@ static class Funding
     {
         var m = Regex.Match(url ?? "", @"^https://github\.com/(?:sponsors/)?([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))/?$");
         return m.Success ? m.Groups[1].Value : null;
+    }
+}
+
+/// <summary>
+/// The .toc files at a repo's newest tag, for a repo with nothing to download on GitHub whose .toc declares a CurseForge or
+/// Wago page: such a page's files are built from the author's tags, so the generator takes the add-on's edition from them
+/// too. Recorded as tagTocs: the tag, and each .toc found there with its Interface numbers (a file missing there is left out).
+/// </summary>
+static class TagTocs
+{
+    public const int MaxFiles = 20;
+
+    /// <summary>Whether a row needs them: it has tags, a .toc declaring a page, and no .zip in its Latest release.</summary>
+    public static bool Wanted(JsonObject row) =>
+        (row["tags"] as JsonArray ?? []).Count > 0
+        && (row["tocs"] as JsonArray ?? []).OfType<JsonObject>().Any(t => t["curseforge"] is not null || t["wago"] is not null)
+        && !(row["latestRelease"]?["assets"] as JsonArray ?? []).OfType<JsonObject>()
+            .Any(a => (a["name"]?.GetValue<string>() ?? "").EndsWith(".zip", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The newest tag by its commit's date; one dated ahead of today is ignored (a commit's date is the committer's to set).</summary>
+    public static string? Newest(JsonObject row, DateTime now)
+    {
+        var latest = now.AddDays(1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        return (row["tags"] as JsonArray ?? []).OfType<JsonObject>()
+            .Select(t => (Name: t["name"]?.GetValue<string>(), Date: t["date"]?.GetValue<string>()))
+            .Where(t => t.Name is not null && t.Date is { Length: >= 10 } && string.CompareOrdinal(t.Date[..10], latest) <= 0)
+            .OrderByDescending(t => t.Date, StringComparer.Ordinal).Select(t => t.Name).FirstOrDefault();
+    }
+
+    /// <summary>The paths of the .toc files read at HEAD, to read again at the tag.</summary>
+    public static List<string> Paths(JsonObject row) => (row["tocs"] as JsonArray ?? []).OfType<JsonObject>()
+        .Select(t => t["path"]?.GetValue<string>()).OfType<string>().Take(MaxFiles).ToList();
+
+    public static string Query(IReadOnlyList<(string Repo, string Tag, List<string> Paths)> reads)
+    {
+        var q = new StringBuilder("query {\n");
+        for (var i = 0; i < reads.Count; i++)
+        {
+            var (repo, tag, paths) = reads[i];
+            var slash = repo.IndexOf('/');
+            q.Append($"r{i}: repository(owner: {JsonSerializer.Serialize(repo[..slash])}, name: {JsonSerializer.Serialize(repo[(slash + 1)..])}) {{\n");
+            for (var t = 0; t < paths.Count; t++)
+            {
+                q.Append($"t{t}: object(expression: {JsonSerializer.Serialize($"refs/tags/{tag}:{paths[t]}")}) {{ ... on Blob {{ text }} }}\n");
+            }
+            q.Append("}\n");
+        }
+        return q.Append('}').ToString();
+    }
+
+    /// <summary>The record from one repo's node in a <see cref="Query"/> result.</summary>
+    public static JsonObject Read(string tag, List<string> paths, JsonObject node)
+    {
+        var tocs = new JsonArray();
+        for (var t = 0; t < paths.Count; t++)
+        {
+            if (node[$"t{t}"]?["text"]?.GetValue<string>() is { } text)
+            {
+                tocs.Add(new JsonObject
+                {
+                    ["path"] = paths[t],
+                    ["interfaces"] = new JsonArray(Toc.Interfaces(Toc.Parse(text)).Select(i => (JsonNode)i).ToArray()),
+                });
+            }
+        }
+        return new JsonObject { ["tag"] = tag, ["tocs"] = tocs };
     }
 }
 
@@ -1693,6 +1788,28 @@ static class SelfTest
             && longRow["tocs"]![0]!["notes"]!.GetValue<string>().Length == 301 && longRow["tocs"]![0]!["localizedNotes"]!["deDE"]!.GetValue<string>().Length == 301);
         Check("row: release and digest", row["latestRelease"]!["tag"]!.GetValue<string>() == "v2"
             && row["latestRelease"]!["assets"]![0]!["digest"]!.GetValue<string>() == "sha256:00ff" && row["latestRelease"]!["assets"]![0]!["size"]!.GetValue<long>() == 1234);
+        var declaring = JsonNode.Parse("""{"repo":"a/b","tags":[{"name":"1.0","date":"2026-10-01T00:00:00Z"},{"name":"9.9","date":"2099-01-01T00:00:00Z"},{"name":"1.1","date":"2026-11-01T00:00:00Z"}],"tocs":[{"path":"A.toc","curseforge":"12"},{"path":"A_Forever.toc","curseforge":null}],"latestRelease":null}""")!.AsObject();
+        var zipped = declaring.DeepClone().AsObject();
+        zipped["latestRelease"] = JsonNode.Parse("""{"assets":[{"name":"A-1.1.zip"}]}""");
+        var undeclared = declaring.DeepClone().AsObject();
+        undeclared["tocs"] = JsonNode.Parse("""[{"path":"A.toc"}]""");
+        var noTags = declaring.DeepClone().AsObject();
+        noTags["tags"] = new JsonArray();
+        Check("tag tocs: wanted for a repo with tags, a declared page and no .zip; the newest tag, never one dated ahead",
+            TagTocs.Wanted(declaring) && !TagTocs.Wanted(zipped) && !TagTocs.Wanted(undeclared) && !TagTocs.Wanted(noTags)
+            && TagTocs.Newest(declaring, new DateTime(2026, 11, 30)) == "1.1" && TagTocs.Paths(declaring).SequenceEqual(["A.toc", "A_Forever.toc"]));
+        Check("tag tocs: the query reads each .toc at the tag",
+            TagTocs.Query([("a/b", "1.1", ["A.toc", "A_Forever.toc"])]).Contains("t1: object(expression: \"refs/tags/1.1:A_Forever.toc\")"));
+        var atTag = TagTocs.Read("1.1", ["A.toc", "A_Forever.toc"], new JsonObject { ["t0"] = new JsonObject { ["text"] = "﻿## Interface: 120100, 16001\r\n## Title: A" }, ["t1"] = null });
+        Check("tag tocs: each file found at the tag with its Interface numbers, a byte-order mark read like any; a missing one left out",
+            atTag["tag"]!.GetValue<string>() == "1.1" && atTag["tocs"]!.AsArray().Count == 1
+            && atTag["tocs"]![0]!["interfaces"]!.AsArray().Select(i => i!.GetValue<string>()).SequenceEqual(["120100", "16001"]));
+        var keptRow = declaring.DeepClone().AsObject();
+        keptRow["pushedAt"] = "2026-11-20T00:00:00Z";
+        var nowNode = JsonNode.Parse("""{"nameWithOwner":"a/b","pushedAt":"2026-11-20T00:00:00Z","latestRelease":null}""");
+        var keptWith = keptRow.DeepClone().AsObject();
+        keptWith["tagTocs"] = atTag.DeepClone();
+        Check("tag tocs: a row that needs them and has none is read again once", !Refresh.Unchanged(keptRow, nowNode) && Refresh.Unchanged(keptWith, nowNode));
         Check("row: tags, lightweight and annotated", row["tags"]![0]!["date"]!.GetValue<string>() == "2026-11-19T09:00:00Z" && row["tags"]![1]!["date"]!.GetValue<string>() == "2026-10-01T09:00:00Z");
         Check("readme: first sentence", Readme.FirstSentence("# Thing\n[![badge](x)](y)\n\n<img src=x>\nThing **tracks** your [quests](https://x). It also maps.\nMore.\n") == "Thing tracks your quests.");
         Check("readme: none", Readme.FirstSentence("# Title\n\n![shot](a.png)\n```\ncode.\n```\n") is null && Readme.FirstSentence(null) is null);
