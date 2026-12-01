@@ -5,6 +5,11 @@
   "about": "# ThreatPlates\nThreat Plates (TPTP for short) is a addon for customizing your nameplates. It offers a high amount of customization and tweaks\nto how your nameplates react and look. It also offers some unique features that are not available with any other nameplate addon.\nI've spent a considerable amount of time improving this addon and any comments or concerns about this addon are appreciated. I'm\nalways looking for ways to improve this addon.\n\n- Addon Homepage on Curseforge: https://wow.curseforge.com/projects/tidy-plates-threat-plates\n- Sourcecode Repository at Github: https://github.com/Backupiseasy/ThreatPlates\n\n# Development Information\n- Versioning of Releases\n  - Major versions (7.x, 8.x, 9.x, ...) for every WoW expansion.\n  - Minor version for releasing new functionality (8.0, 8.1, 8.2, ...).\n  - Patch levels (8.0.1, 8.0.2, 8.0.3, ...) for bugfix releases.\n\n- Luacheck\n  - Local full scan: `luacheck . --config .luacheckrc`\n  - CI gate (global write checks): `luacheck . --config .luacheckrc.ci`",
   "releases": [
     {
+      "tag": "13.3.12",
+      "published": "2026-12-01",
+      "notes": "# 13.3.12 (2026-12-01)\n\n* Fixed a bug where changes to the size, textures and font of the resource bar were only applied after reloading the UI [PR GH-792 by kirkwor].\n* Fixed a bug where class icons and icons of custom nameplates were shown too large with Masque after reloading the UI until the options were opened [PR GH-792 by kirkwor].\n* Fixed a bug where released versions printed debug messages to the chat and enabled debug commands [PR GH-792 by kirkwor].\n* Fixed a bug where custom nameplates showed a question mark icon instead of the entered icon after enabling and disabling \"Automatic Icon\".\n* Changed the automatic role detection on WoW Forever to detect Shamans with Rockbiter Weapon as tanks [Comment #100002517].\n* Updated TOC version for Patch 12.1.7 for WoW Mainline."
+    },
+    {
       "tag": "13.3.11",
       "published": "2026-11-28",
       "notes": "# 13.3.11 (2026-11-28)\n\n* Fixed a Lua error when opening Blizzard's settings from Threat Plates' options, caused by a change of Blizzard's settings API. The button now opens Blizzard's nameplate settings directly.\n* Fixed a bug on Retail and WoW Forever where debuffs overlapped the name and buffs overlapped debuffs, as aura areas were positioned closer to the healthbar and to each other than in WoW Classic with the same settings. Aura areas with custom positions are now shown about 10 pixels further out and may need to be adjusted."
@@ -23,19 +28,15 @@
       "tag": "13.3.8",
       "published": "2026-11-09",
       "notes": "# 13.3.8 (2026-11-09)\n\n* Fixed a bug where some settings based on WoW's settings were wrong after login until the options dialog was opened, e.g., the interact icon was shown although it was disabled, caused by CVars not yet being loaded.\n* Fixed a bug where crowd control auras (e.g., Mind Soothe) were not shown on nameplates on Retail and WoW Forever, caused by the crowd control settings being applied incorrectly [GH-769]."
-    },
-    {
-      "tag": "13.3.7",
-      "published": "2026-11-08",
-      "notes": "# 13.3.7 (2026-11-08)\n\n* Fixed a Lua error when enabling or disabling the interact icon for the target in the options.\n* Fixed a bug where, after a loading screen, nameplates in headline view of units that were not targeted showed the target highlight of the healthbar view.\n* Fixed a bug where some widgets no longer updated after a profile change or after disabling and enabling them, e.g., the combo points widget only showed the first combo point until switching targets [PR GH-782 by malcyon].\n* Fixed a bug where the combo points widget could show the combo points of another enemy (e.g., the soft target instead of the target) or, on WoW Forever, was not updated when building combo points on a new enemy did not change their number."
     }
   ],
   "stats": {
     "stars": 45,
     "openIssues": 347,
     "contributors": 21,
-    "lastRelease": "2026-11-28",
+    "lastRelease": "2026-12-01",
     "releaseDates": [
+      "2026-12-01",
       "2026-11-28",
       "2026-11-27",
       "2026-11-22",
@@ -75,8 +76,7 @@
       "2026-05-03",
       "2026-04-23",
       "2026-04-17",
-      "2026-04-17",
-      "2026-04-07"
+      "2026-04-17"
     ]
   },
   "technical": {

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "petcommander",
+  "repo": "BlacRyu/PetCommander",
+  "about": "# Pet Commander\n\nRTS-style pet control for World of Warcraft: Forever. Hold a modifier and click the world:\n\n| Under the cursor | Order |\n| --- | --- |\n| An attackable unit | Pet attacks it (optionally also targets it) |\n| A neutral unit, e.g. a critter | Attack, ignore, or move there (your choice; always attack in combat) |\n| Anything else (ground, friendlies) | Pet moves to that spot and stays, in one click |\n\n**Double-tap** the chord (second tap within the time window, cursor not moved, modifier held) to make the\npet follow you; a separate follow chord can be set too. Your own character can't be clicked in the world,\nso \"follow\" can't be a click on yourself.\n\nDefault order chord: **Shift + Left Mouse** (Ctrl clashes with Ctrl+S, which toggles sound, and with\nCtrl+click, which pauses the camera's auto-follow; Shift + right-click is the game's loot modifier on\ncorpses). Prefer right click, as in most RTS games? Set Shift + Right Mouse in the options. While a chord is\nbound, that modifier-drag no longer turns the camera.\n\n> **Status: prototype.** The debug log (off by default) goes to its own `PetCmd` chat tab.\n\n## Options\n\n**Options → AddOns → Pet Commander**, or `/pcmd`:\n\nEverything grays out while *Enable Pet Commander* is off.\n\n- **Bindings:** click a binding button, then press the chord (modifiers plus a key or mouse button); it is\n  confirmed when you release. Esc, or 5 seconds without a press, cancels. Plain left or right click is refused\n  (it would take over ordinary clicking). Each binding has *Clear* and *Default* buttons. *Double-tap to\n  follow* with its time window, and an optional separate *Follow me key*.\n- **Orders:** what clicking a neutral unit does; whether attack orders also target the unit; where the pet\n  goes after a fight (back to its last move spot, or back to you: attack orders then start with a follow).\n- **Feedback:** pings (Attack on the target, On My Way on the move spot; off, only when not in a group, or\n  always), floating order text at the cursor, and just below the pet's nameplate a symbol (the ping wheel's icons\n  in red / green / blue; the animated ping markers; Warcraft III command icons; the pet bar's own icons; or a\n  coloured exclamation mark) and, above the nameplate, optional pet speech (\"Yes Sir!\", \"On my way.\",\n  and now and then \"For the Alliance!\" / \"For the Horde!\" when attacking an enemy player). A checkbox toggles\n  the game's pet nameplates, which the overhead feedback needs.\n- **Debugging:** the debug log and where it is shown.\n\nCommands: `/pcmd status`, `/pcmd log [clear]`, `/pcmd confirm gamepad|rebind`.\n\n## Install\n\nCopy the `PetCommander` folder into `World of Warcraft\\_forever_\\Interface\\AddOns\\`.\n\n## How move orders are placed\n\n`/petmoveto` only starts a pending order that a click on the world has to confirm, and addons can't\nsimulate that click. In `gamepad` mode the same macro taps the interact button of Blizzard's Forever\ngamepad action bar, whose own code confirms a pending move order. If that button can't be reached, the\naddon falls back to `rebind`: the order chord temporarily becomes a normal left click, so the next click\nplaces the order.\n\n## Limitations\n\n- In combat, Blizzard's secure code can only tell \"attackable\" from \"not attackable\", so neutral units are\n  always attacked then.\n- The game allows about 3 pings every 5 seconds. Outside combat Pet Commander leaves out pings that would go\n  over that; in combat it can't (secure code has no clock), so fast clicking may show the game's ping-limit\n  message.\n- The overhead feedback lives on the pet's nameplate, so it disappears when the nameplate does (the game\n  shows nameplates up to `nameplateMaxDistance`, 45 yards here).\n- Nothing can connect the pet to the click on screen: nameplate positions are secret, and anything anchored\n  to a nameplate may not depend on any other frame. So the overhead feedback sits on the nameplate only.\n- Addons can't see where a move order lands, so \"move close to me = follow\" isn't possible; double-tap or\n  use the follow chord.\n- In combat the double-tap time window can't be enforced (no clock in secure code): there a double-tap is any\n  second tap with the modifier held throughout and the cursor not moved more than a few pixels.\n- A follow order can't be sent automatically when combat ends (pet orders need a key press or click); the\n  \"come back to me\" option instead puts a follow in front of every attack order.\n\n## License\n\nMIT (see `LICENSE`). The Warcraft III icons in `textures/` belong to Blizzard Entertainment and are not covered.",
+  "releases": [
+    {
+      "tag": "v1.0.0",
+      "published": "2026-12-01",
+      "notes": "# Pet Commander\n\n## v1.0.0 (2026-11-30)\n\nFirst public release.\n\n- Modifier-click the world to command your pet: attack the enemy under the cursor, or move to the spot in a\n  single click. Default binding: Shift + Left Mouse.\n- Double-tap the binding (or use a separate key) to make the pet follow you.\n- Neutral units: attack, ignore, or move there.\n- Optionally target what the pet attacks, and have the pet come back to you after a fight.\n- Feedback: order text at the cursor, icons above the pet (ping icons, animated ping markers, Warcraft III or\n  pet bar icons), optional pet speech, and optional pings.\n- Options under Options > AddOns > Pet Commander, with key capture for the bindings."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-01",
+    "releaseDates": [
+      "2026-12-01"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "PetCommander"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "PetCommanderDB"
+    ]
+  }
+}
