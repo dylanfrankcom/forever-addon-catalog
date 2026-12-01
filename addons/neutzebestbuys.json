@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "neutzebestbuys",
+  "repo": "neutze/wow-neutze-bestbuys",
+  "about": "# Neutze's Best Buys\n\nThe best and the cheapest consumable you can use at your level, for every Neutze's Pantry macro, priced from Auctionator (auction house) and the vendors you've visited. Needs Neutze's Core. /np best opens the shopping window.\n\nNeeds **Neutze's Core** ([wow-neutze-core](https://github.com/neutze/wow-neutze-core)).\n\nIt reads the game's English item and spell texts, so it needs the English game client.\n\nPart of the Neutze add-ons for WoW Forever. They all come in one download, [Neutze's Pantry](https://github.com/neutze/wow-neutze-pantry) on CurseForge; switch off the ones you don't want in the AddOns list.\n\n## Feedback and wishes\n\nFeedback and wishes are welcome. Leave a comment on the Neutze's Pantry page on CurseForge or open an issue on GitHub. I read every one, and they decide what goes into the next version.",
+  "releases": [
+    {
+      "tag": "v0.1.0",
+      "published": "2026-12-01",
+      "notes": "# Changelog\n\n## v0.1.0 — 2026-11-30\n- Does not open with the auction house unless you switch that on.\n- The price scan waits until you open its options page, instead of running at every login.\n- For WoW Forever only: the TOC lists Interface 16001 (Classic Era's 11509 is gone).\n- Shows below the one **Neutze's** options entry.\n- Every Neutze add-on now sits in one group and one category (**Neutze's**) in the AddOns list.\n- First release as its own add-on (before, part of the Neutze's Pantry download).\n- Best Buys: \"Shopping for\" and \"Spec\" menus at the top. Pick any of your characters (they show once they have logged in with Best Buys) and one of its specs: the list then uses that character's class, professions, bags and targets.\n- Every price shows as gold, silver and copper, each in its coin's colour with its coin icon (Best Buys, Junk, Repair, Restock), never as a bare copper number.\n- Best Buys: only rows that fit your class and spec, even when the macro exists (no Mana or Wizard Oil, mana potions or caster elixirs on a warrior or rogue; no stones or attack power on a mage, priest or warlock). Alchemy bombs only with Alchemy, like explosives only with Engineering.\n- Options open at once: every Neutze page is built in the background a few seconds after login (one every 0.1 s, never in combat), at the width the options window had last time, and kept; button tooltips use the last bag scan instead of scanning again; Best Buys fills its list in place instead of rebuilding.\n- Options open faster: a page waits at most 3 frames for its size (was up to a second), only the page you're looking at is rebuilt when something changes (the others when you next open them; Best Buys used to rebuild every page after its price scan), and the price scan looks at no more than 300 items per frame.\n- Battle Potions: new macro **NPpoBest, Best for my class**: drinks the best battle potion you carry for your class (warriors: Rage, then Strength, Attack Power, Haste, Agility, Free Action, Armor). Best Buys shows it with the same order.\n- Best Buys window: Battle Potions start with \"Best for your class\" (warriors: Rage, then Strength, Attack Power, Haste, ...; rogues and hunters: Agility first; casters: Spell Power) with the next best kind as the alternative. Rage potions only show for warriors and druids.\n- Best Buys window: only rows that fit your class and spec (no mana items for warriors and rogues, poisons only for rogues, stat food and elixirs only for your spec's stats), plus every macro you made. Explosives only show for engineers; plain food and drink don't show (potions and Well Fed food do). Each row shows the best item for you and a cheaper alternative. \"Show what doesn't fit my class\" shows everything.\n- The Best Buys window is a Blizzard portrait window (like the bags or the auction house), with quality borders on the items and the buttons along the bottom.\n- Best Buys has a shopping window: `/np best`, the minimap button (or any LibDataBroker bar such as HidingBar) and, if you like, it opens by itself next to the auction house. One row per Pantry macro: the best item you can use at your level, the cheapest one, their prices, how many you carry against your target and what the rest costs. Click an item to search it at the auction house (Auctionator when installed), Shift-click to link it; \"Search what I'm short of\" searches every missing item at once. `/np best print` still writes the list to chat.\n- **Split into small add-ons, one job each** (each its own CurseForge project): Neutze's Core (the `NeutzePantry` folder, required by all), Neutze's Pantry (the consumable modules), Glow, Restock, Best Buys, Self Buffs, Repair, Hush and a Suite that installs them all. Your settings stay where they are. If an old folder (NeutzePantry_Alerts, _Repair, _BestBuys, _SelfBuffs) is still installed, the add-on that replaces it stays off and tells you which folder to remove.\n- New module **Best Buys**: for every Pantry macro, the best item you can use at your level and the cheapest one, with prices from Auctionator (auction house) and from the vendors you've visited. Page Best Buys in /np, or `/np best`."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 2,
+    "lastRelease": "2026-12-01",
+    "releaseDates": [
+      "2026-12-01"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "NeutzeBestBuys"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "requires": [
+      "NeutzePantry"
+    ],
+    "optional": [
+      "Auctionator",
+      "NeutzePantry_Basics",
+      "NeutzePantry_WellFed",
+      "NeutzePantry_Elixirs",
+      "NeutzePantry_Flasks",
+      "NeutzePantry_Potions",
+      "NeutzePantry_Protection",
+      "NeutzePantry_Scrolls",
+      "NeutzePantry_Juju",
+      "NeutzePantry_Runes",
+      "NeutzePantry_WeaponBuffs",
+      "NeutzePantry_Ammo",
+      "NeutzePantry_Dynamite",
+      "NeutzePantry_Alchemy",
+      "NeutzePantry_PetFood"
+    ]
+  }
+}
