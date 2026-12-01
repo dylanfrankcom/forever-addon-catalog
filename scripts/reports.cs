@@ -7318,7 +7318,7 @@ static class Guard
                     {
                         problems.Add($"{path} replaces or removes what was there: an automatic pull request only adds");
                     }
-                    else if (nowRest!.Select(k => k.Key).Where(k => !JsonNode.DeepEquals(oldRest[k], nowRest[k])).FirstOrDefault(k => !TocFields.Contains(k)) is { } other)
+                    else if (nowRest!.Select(k => k.Key).Where(k => !JsonNode.DeepEquals(oldRest[k], nowRest![k])).FirstOrDefault(k => !TocFields.Contains(k)) is { } other)
                     {
                         // What reports can write never includes an add-on's links or author, which a link's proof relies on.
                         problems.Add($"{path} changes {other}: a .toc merge only adds editions, languages, optional add-ons and a summary");
@@ -8376,7 +8376,7 @@ static class Tests
         static JsonObject WithFailure(JsonObject f) => new() { ["run"] = new JsonObject { ["lastFailure"] = f.DeepClone() } };
         var carried = RunState.LastFailure(stateGh, WithFailure(failedNow!), stateNow.AddHours(23));
         Expect("state: a failed step is kept a day, the newest winning, then gone; none without one",
-            Json.Str(failedNow["step"]) == "Propose the rest" && Json.Str(failedNow["at"]) == "2026-11-30T06:05:00Z" && Json.Str(failedNow["url"]) == "https://github.com/o/r/actions/runs/1"
+            Json.Str(failedNow!["step"]) == "Propose the rest" && Json.Str(failedNow["at"]) == "2026-11-30T06:05:00Z" && Json.Str(failedNow["url"]) == "https://github.com/o/r/actions/runs/1"
             && JsonNode.DeepEquals(carried, failedNow)
             && RunState.LastFailure(stateGh, WithFailure(failedNow), stateNow.AddHours(25)) is null
             && Json.Str(RunState.LastFailure(stateGh with { Failed = "Decide" }, WithFailure(failedNow), stateNow.AddHours(1))!["step"]) == "Decide"
