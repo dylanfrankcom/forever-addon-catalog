@@ -5,6 +5,11 @@
   "about": "# CanOpener\nAdds buttons for items that can be opened, learned, etc. Very small and responsive.\n\n# Features\n- Movable button (hold right click and drag)\n- Automatically adds items as they get looted\n- Hides in combat\n- Per-character settings\n- Lightweight, low memory footprint\n- Suppresses items the character can't yet use (level-gated, quest-gated)\n- Auto-hides lockboxes for characters without Pick Lock (Rogue) or Skeleton Pinkie (Mechagnome)\n- Shift + right click a button to add that item to the ignore list\n- In-game settings panel (Escape → Options → AddOns → CanOpener) with an Ignore List sub-panel\n\n# Supported Game Versions\n- World of Warcraft (retail, 12.x)\n- World of Warcraft: Forever (1.60.x) — same package; retail-only options (e.g. Rousing elements) are hidden automatically\n\n# Chat Commands\nUse `/co` or `/canopener` followed by a command:\n- `rousing` - Toggle showing Rousing elements\n- `levelrestricted` - Toggle showing level-restricted items\n- `lockbox` - Toggle showing lockboxes regardless of class (enable this if you open them another way, e.g. Blacksmithing skeleton keys)\n- `ignore <itemID>` - Add an item to the ignore list\n- `unignore <itemID>` - Remove an item from the ignore list\n- `list` - Show all ignored items\n- `reset` - Reset the addon to the default settings\n\n# Missing Items\nTo request adding any missing items, open an issue or make a Pull Request.\n\n# Planned Upgrades\n- Localizations",
   "releases": [
     {
+      "tag": "v1.2.1",
+      "published": "2026-12-01",
+      "notes": "# Can Opener\n\n## [v1.2.1](https://github.com/Jassade/CanOpener/tree/v1.2.1) (2026-12-01)\n[Full Changelog](https://github.com/Jassade/CanOpener/compare/v1.2.0...v1.2.1) [Previous Releases](https://github.com/Jassade/CanOpener/releases)\n\n- feat: Add patch 12.1.7 openables  \n    Scans the live retail item database (every item ID from 272000 to the  \n    top of the range, tooltip-checked for \"Right Click to Open\", lockbox  \n    markers and profession knowledge text) and adds the 30 containers  \n    introduced in 12.1.7, plus 3 missed in earlier 12.x patches:  \n    - Season 2 caches: 3 Nebulous Voidcache, 4 Venomstone Cache  \n    - Currency containers: Myth/Hero/Champion Mistcrest Pouches, Voidlight  \n      Marl Prism and Crystals  \n    - Vaults of Atal'Utek: Cache of Champion/Heroic/Mythic Treasures  \n    - Packed Alchemy Crate, Outfitter's Crate, Satchel of Unread Stories,  \n      Cache of Dark Iron Treasures  \n    - 2026 Winter Veil gifts  \n    - Earlier 12.x patches: Sha Loot Box, Aqir Research Satchel, Nebulous  \n      Voidcache: Kith'ix  \n    All are plain entries; none of them stack, so no thresholds.  \n    Bumps the TOC to interface 120107 for 12.1.7. Forever stays at 16001  \n    (1.60.1)."
+    },
+    {
       "tag": "v1.2.0",
       "published": "2026-09-20",
       "notes": "# Can Opener\n\n## [v1.2.0](https://github.com/Jassade/CanOpener/tree/v1.2.0) (2026-09-20)\n[Full Changelog](https://github.com/Jassade/CanOpener/compare/v1.1.19...v1.2.0) [Previous Releases](https://github.com/Jassade/CanOpener/releases)\n\n- feat: Add 128 WoW: Forever openables  \n    Sweeps Wowhead's Forever database (all 22,289 items, tooltip-checked  \n    for \"Right Click to Open\" / \"Locked\") and adds every container that  \n    exists only on Forever, i.e. whose ID is missing from the retail  \n    database:  \n    - 30 Forever-new items (Captain Sander's Locker, Pack of Apprentice  \n      through Artisan Supplies, Coin Pouches, Theramore/Darkspear care  \n      packages, Whirleygig's Supply Stash, A Winter Veil Gift)  \n    - 93 Season of Discovery carry-overs present in the Forever client  \n      (rune containers, Otherworldly Treasure, the spec-pick Tier 0.5 set  \n      boxes, Damaged Undermine Supply Crates)  \n    - 5 vanilla-range IDs that only exist or only open on Forever  \n    Six are flagged as lockboxes. Practice Lock, Lucius's Lockbox and  \n    Rogue's Diary share their IDs with retail items that are not lockboxes  \n    there, so they live here instead of the shared Classic.lua.  \n    Skipped QA template kits (\"Level 60 Mining Supplies\" and friends) and  \n    DEPRECATED/[DNT]/[PH] entries.  \n- feat: Separate retail and WoW: Forever openables  \n    Each Openables file now gates itself on the game flavor so retail and  \n    Forever items are never registered on the other flavor:  \n    - BurningCrusade through Midnight return early unless  \n      CanOpenerGlobal.IsRetail.  \n    - New Openables/Forever.lua (loaded after Midnight) holds Forever-only  \n      items and returns early unless CanOpenerGlobal.IsForever.  \n    - Classic.lua stays shared: vanilla-era items exist on both flavors with  \n      the same item IDs, as confirmed by Wowhead's Forever database.  \n- feat: Add WoW: Forever support  \n    One package now loads on both retail (12.1) and WoW: Forever (1.60.x):  \n    - TOC lists interface 120100 and 16001; the BigWigsMods packager maps  \n      16xxx to the Forever game type on CurseForge automatically. The stale  \n      120007 entry is dropped.  \n    - Helpers.lua detects the flavor from the interface number, since Forever  \n      reports WOW\\_PROJECT\\_ID == WOW\\_PROJECT\\_MAINLINE just like retail. Exposes  \n      CanOpenerGlobal.IsRetail / IsForever / InterfaceVersion.  \n    - The Rousing option (settings checkbox, /co rousing, help text) is  \n      retail-only; Rousing elements do not exist on Forever.  \n    - Bag scanning is unchanged: Forever has the reagent bag like retail."
@@ -23,19 +28,15 @@
       "tag": "v1.1.17",
       "published": "2026-08-26",
       "notes": "# Can Opener\n\n## [v1.1.17](https://github.com/Jassade/CanOpener/tree/v1.1.17) (2026-08-26)\n[Full Changelog](https://github.com/Jassade/CanOpener/compare/v1.1.16...v1.1.17) [Previous Releases](https://github.com/Jassade/CanOpener/releases)\n\n- Removed some non-openables"
-    },
-    {
-      "tag": "v1.1.16",
-      "published": "2026-08-18",
-      "notes": "# Can Opener\n\n## [v1.1.16](https://github.com/Jassade/CanOpener/tree/v1.1.16) (2026-08-18)\n[Full Changelog](https://github.com/Jassade/CanOpener/compare/v1.1.15...v1.1.16) [Previous Releases](https://github.com/Jassade/CanOpener/releases)\n\n- feat: Add patch 12.1 openables  \n    Adds 112 openable items introduced in Midnight patch 12.1:  \n    - 99 containers (Preyhunter chests/sacks, Nebulous Voidcaches,  \n      Cache of Void-Touched Armaments, Offerings, Venom/Corrosive line,  \n      Delver's kits, season caches)  \n    - 11 \"Demystifyin'\" profession knowledge items, gated with questId so  \n      the button hides once the weekly study is complete  \n    - Delver's Corroded Pouch of Undercoin and Bag of Totally Legitimate  \n      Amani Goods"
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
     "contributors": 4,
-    "lastRelease": "2026-09-20",
+    "lastRelease": "2026-12-01",
     "releaseDates": [
+      "2026-12-01",
       "2026-09-20",
       "2026-09-05",
       "2026-09-04",
@@ -83,8 +84,7 @@
       "2024-09-18",
       "2024-09-18",
       "2024-09-03",
-      "2024-09-02",
-      "2024-09-01"
+      "2024-09-02"
     ]
   },
   "technical": {
