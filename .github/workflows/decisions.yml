@@ -7,7 +7,7 @@ name: decisions
 # players' problem reports marked reported (listed/). Each automatic change is listed with its undo key (reports.cs
 # undo-list, which needs STORE_KEY to check the keys): the repository owner's comment "/undo <key>" on this issue undoes
 # that one change (the undo workflow, while the UNDO variable is on). The issue has the digest label, which the undo
-# workflow looks for. Its other sections come from the run's state (state.json on checker, reports.cs digest): the
+# workflow looks for. Its other sections come from the run's state (state.json on run-state, reports.cs digest): the
 # add-ons newly listed from players, those the tenure trial would establish, what's frozen, how quickly add-ons reached
 # the listing bar (in words), and step-back in shadow (the provisional entries players' problem reports would step back,
 # with nothing done yet).
@@ -40,10 +40,14 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
+      # Built in a step of its own, so the compiler's output stays in the run's log and never reaches the issue text.
+      - name: Build the script
+        run: dotnet build scripts/reports.cs -v q -nologo
       - name: Open the summary issue
         env:
           STORE_KEY: ${{ secrets.STORE_KEY }}
           UNDO: ${{ vars.UNDO }}
+          AUTO_MERGE: ${{ vars.AUTO_MERGE }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           OWNER: ${{ github.repository_owner }}
@@ -64,7 +68,7 @@ jobs:
             fi
             echo
             gh pr list --state all --limit 1000 --search "head:reports/" --json number,state,headRefName,mergedAt,url,body > "$RUNNER_TEMP/prs.json"
-            dotnet run scripts/reports.cs -- undo-list --prs "$RUNNER_TEMP/prs.json" --since "$since" || echo "Can't be listed this week (the run's log has why)."
+            dotnet run --no-build scripts/reports.cs -- undo-list --prs "$RUNNER_TEMP/prs.json" --since "$since" || echo "Can't be listed this week (the run's log has why)."
             echo
             echo "### Waiting for the maintainer"
             gh pr list --state open --head reports/confirm --json number,labels \
@@ -74,9 +78,9 @@ jobs:
             gh pr list --state open --search "head:reports/dossier/" --json number,title,createdAt \
               --jq 'if length == 0 then "Nothing." else .[] | "- #\(.number) \(.title) (since \(.createdAt[:10]))" end'
             echo
-            # From the run's state, sealed on checker: what the reports runs decided this week.
-            if git fetch -q --no-tags --depth=1 origin checker 2>/dev/null && git show FETCH_HEAD:state.json > "$RUNNER_TEMP/state.json" 2>/dev/null; then
-              dotnet run scripts/reports.cs -- digest --state "$RUNNER_TEMP/state.json" --since "$since" || echo "The run's state can't be read this week (the run's log has why)."
+            # From the run's state, sealed on run-state: what the reports runs decided this week.
+            if git fetch -q --no-tags --depth=1 origin run-state 2>/dev/null && git show FETCH_HEAD:state.json > "$RUNNER_TEMP/state.json" 2>/dev/null; then
+              dotnet run --no-build scripts/reports.cs -- digest --state "$RUNNER_TEMP/state.json" --since "$since" || echo "The run's state can't be read this week (the run's log has why)."
             else
               echo "No run's state yet."
               echo
@@ -97,7 +101,9 @@ jobs:
             echo "${reported:-Nothing.}"
             echo
             echo "### Automatic merging"
-            if [ -n "$(gh issue list --label auto-merge-paused --state open --json number --jq '.[0].number // empty')" ]; then
+            if [ "$AUTO_MERGE" != "on" ]; then
+              echo "Off: the AUTO_MERGE variable isn't \"on\", so nothing merges by itself."
+            elif [ -n "$(gh issue list --label auto-merge-paused --state open --json number --jq '.[0].number // empty')" ]; then
               gh issue list --label auto-merge-paused --state open --json number --jq '.[] | "Paused: #\(.number)"'
             else
               echo "Not paused."
