@@ -4,6 +4,11 @@
   "repo": "Xruptor/BagSync",
   "releases": [
     {
+      "tag": "v20.50",
+      "published": "2026-12-01",
+      "notes": "# BagSync\n\n## [v20.50](https://github.com/Xruptor/BagSync/tree/v20.50) (2026-12-01)\n[Full Changelog](https://github.com/Xruptor/BagSync/compare/v20.41...v20.50) [Previous Releases](https://github.com/Xruptor/BagSync/releases)\n\n- WoW Forever Rulesets, Crafting, Auctions, Mail and Item Count Updates  \n    * Items used for crafting straight from your bank or Warband bank are now updated right away, even when the bank is closed.  Before, those items would still show in your tooltips until you visited the bank again. (Fixes #483)  \n    * WoW Forever: Characters are now grouped by their ruleset (Forever PvE, Forever PvP, Forever RP, Forever RP-PvP and Forever Hardcore) instead of by server, since Forever doesn't use realms.  Your existing characters are moved over automatically when you log in, nothing is lost.  \n    * WoW Forever: Fixed characters being saved without a realm after the latest Forever hotfix, which stopped sharing realm names with addons.  \n    * WoW Forever: Characters are now saved with their full first and last name, and older saved characters are updated to match.  \n    * WoW Forever: A Hardcore character that dies and moves to another ruleset keeps all of its saved data, and no longer shows up twice.  Its Hardcore guild stays with the members that are still there.  \n    * WoW Forever: Mail sent to your characters on other rulesets is now tracked.  \n    * Auctions that expire or get cancelled are now moved to that character's mailbox, the same as in game.  Sold auctions are removed.  \n    * Retail: Your auctions are now saved as soon as you open the auction house, you no longer need to click the Auctions tab.  \n    * Mail now expires in BagSync the same as in game (30 days, 3 days for Cash on Delivery), so old mail no longer sticks around on your other characters.  \n    * Classic Era and Anniversary: Enchanting recipes are now saved and show in the Professions and Recipes windows.  \n    * Removed the \"Show Unique Item Tooltip Totals\" option.  Items are now always counted by item, the same way the game does, so all your characters show matching totals.  Older saved data is converted automatically.  \n    * The Details window now shows the item level of each item, and for Classic random enchant items (\"of the Monkey\") the enchant name.  Hover over a line to see that exact item's stats.  \n    * Currencies are no longer wiped when the currency list hasn't loaded yet at login, and BagSync no longer leaves your currency headers expanded after scanning.  \n    * Changing a currency now only updates that currency instead of rescanning all of them.  \n    * Features your client doesn't support (void storage, guild bank, Warband bank, etc.) are no longer turned off in your saved settings.  Any that were turned off by older versions are reset back to their default.  \n    * Fixed the Recipes window and recipe search failing to show some recipe names, mainly Classic Enchanting.  \n    * Fixed the Sort Order window and the custom tooltip sort sometimes causing an error when new characters were added.  \n    * Fixed the Details window sorting bag slots out of order (slot 10 before slot 2).  \n    * Guild bank tabs that your guild no longer has are now removed from BagSync.  \n    * Your Warband bank items are now included when BagSync loads item info at login.  \n    * Performance: Swapping gear sets, scanning professions, quests and inventory changes, the Warband bank and the currency window all do a lot less work, especially when nothing actually changed.  \n    * The settings window no longer uses Blizzard's deprecated checkbox and slider templates."
+    },
+    {
       "tag": "v20.41",
       "published": "2026-11-17",
       "notes": "# BagSync\n\n## [v20.41](https://github.com/Xruptor/BagSync/tree/v20.41) (2026-11-17)\n[Full Changelog](https://github.com/Xruptor/BagSync/compare/v20.40...v20.41) [Previous Releases](https://github.com/Xruptor/BagSync/releases)\n\n- WoW Forever Bank Fix (part 2)  \n    * Fixed bank items on your other characters still not showing on WoW Forever.  BagSync was only watching for the \"Banker\" interaction to know you were at the bank, but the bank window can also be opened by the Character Banker and Account Banker types.  When that happened BagSync never knew you were at the bank, so nothing in your bank was ever saved.  It now uses the bank window open/close events like other bag addons do. (Fixes #481) (Fixes #482)  \n    * Bags placed in the bank bag slots on WoW Forever are now saved and counted for your other characters.  \n    * Opening the bank at a Warband-only banker will no longer save your character bank, since your character bank can't be viewed there.  \n    * The Warband bank is now only scanned once when the bank opens, instead of once for the bank window and again for the Warband banker.  Several Warband tab changes in a row are also grouped into a single scan.  \n    * Fixed the item type tooltip line leaking a global variable, which could cause taint issues with other addons."
@@ -22,19 +27,15 @@
       "tag": "v20.38",
       "published": "2026-10-13",
       "notes": "# BagSync\n\n## [v20.38](https://github.com/Xruptor/BagSync/tree/v20.38) (2026-10-13)\n[Full Changelog](https://github.com/Xruptor/BagSync/compare/v20.37...v20.38) [Previous Releases](https://github.com/Xruptor/BagSync/releases)\n\n- chore: update TOC interface numbers → v20.38"
-    },
-    {
-      "tag": "v20.37",
-      "published": "2026-09-29",
-      "notes": "# BagSync\n\n## [v20.37](https://github.com/Xruptor/BagSync/tree/v20.37) (2026-09-29)\n[Full Changelog](https://github.com/Xruptor/BagSync/compare/v20.36...v20.37) [Previous Releases](https://github.com/Xruptor/BagSync/releases)\n\n- WoW Forever compatibility + Skyborne race icon support  \n    This is just a small compatibility patch to support WOW Forever.  I will be adding more fixes to ensure it works correctly over time until release.  (Fixes #477) (Fixes #478)  \n    - Added `BSYC.IsForever` flag in core.lua via TOC version check  \n      (Retail API + 5-digit interface number < 100000; no pre-file tricks)  \n    - Added `BSYC.API.GetItemQualityColor` wrapper (C\\_Item fallback)  \n    - Added `BSYC.API.IsEquippableItem` wrapper (C\\_Item fallback)  \n    - Routed modules/search.lua, modules/details.lua, modules/recipes.lua,  \n      modules/professions.lua, and LibItemScout-1.0 through BSYC.API wrappers  \n      (WoW Forever runs 12.x API without deprecated global fallbacks)  \n    - Added `BSYC.BankTabIndex` and `BSYC.WarbandIndex` built at runtime by  \n      enumerating Enum.BagIndex instead of hardcoding ranges  \n    - Forever supports 9 character bank tabs (vs retail's 6) and 8 warband  \n      tabs (vs retail's 5); scanner and tooltip now handle both automatically  \n    - Expansion source tooltip line hidden on Forever (IsForever guard)  \n    - Pandaren/neutral faction icon kept in legend on Forever (still valid)  \n    - Stores C\\_PlayerInfo.GetPlayerCharacterData().createScreenIconAtlas as  \n      race\\_atlas in SavedVariables via unit.lua and data.lua  \n    - GetRaceIcon() falls back to stored atlas when name-based lookup fails,  \n      covering new races like Skyborne whose clientFileString may not yet  \n      be in the FIXED\\_RACE\\_ATLAS table  \n    - Added wago.tools link comment above FIXED\\_RACE\\_ATLAS for future atlas  \n      name lookups"
     }
   ],
   "stats": {
     "stars": 33,
-    "openIssues": 1,
+    "openIssues": 0,
     "contributors": 25,
-    "lastRelease": "2026-11-17",
+    "lastRelease": "2026-12-01",
     "releaseDates": [
+      "2026-12-01",
       "2026-11-17",
       "2026-11-15",
       "2026-11-07",
@@ -83,8 +84,7 @@
       "2025-09-28",
       "2025-09-27",
       "2025-08-17",
-      "2025-08-11",
-      "2025-08-09"
+      "2025-08-11"
     ]
   },
   "languages": [

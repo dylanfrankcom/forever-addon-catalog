@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "raccoon",
+  "repo": "yenst/raccoon",
+  "about": "![Raccoon logo](https://raw.githubusercontent.com/yenst/raccoon/main/assets/raccoon-curseforge.png)\n\n# Raccoon\n\nUltra-minimal target boss loot card for **World of Warcraft: Forever** (`Interface: 16001`).\n\nTarget any dungeon or raid boss before the pull and Raccoon automatically renders a compact, flat-dark drop list (icon, quality-colored item name, slot/type, and drop %) pulled directly from your installed loot addons — no separate database to maintain.\n\n## Supported Data Sources\n\nRaccoon uses a pluggable provider registry ([Providers.lua](https://github.com/yenst/raccoon/blob/main/Providers.lua)) with built-in adapters under `Providers/`:\n\n- **ForeverDungeonJournal** — All WoW Forever custom dungeons and classic dungeons, with instant slot/quality metadata, encounter IDs, baked portraits, and multi-alias boss matching.\n- **DungeonQuestAtlas** — WoW Forever & Classic dungeons and raids (`_G.DungeonQuestAtlas`), including rare bosses, multi-member encounters, creature displayIDs, and drop percentages.\n- **Lootified / LootifiedContinued** — WoW Forever & Classic dungeons (`_G.LootifiedAddon`), with npcIDs, displayIDs, drop percentages, and instant name/slot hints.\n- **AtlasLootClassic & AtlasLoot** — Classic, Forever, and expansion dungeon/raid modules (`AtlasLootClassic_DungeonsAndRaids`, `AtlasLoot_Classic`, `AtlasLoot_BurningCrusade`, etc.) plus drop percentages (`AtlasLoot.Data.Droprate`). Automatically loads LoadOnDemand modules out of combat.\n- **Blizzard Encounter Journal** — Native `EJ_*` / `C_EncounterJournal` boss loot, creature portraits, and encounter IDs whenever populated by the client (no third-party addon required).\n- **AllTheThings** — Traverses ATT's instance/boss database (`GetDatabaseRoot` / `GetDataCache`) for boss drops, `npcID`/`crs`, and `encounterID` links.\n- **LoonBestInSlot** — Groups `LBIS.ItemSources` boss drops by instance and boss name.\n\nWhen multiple sources are installed, Raccoon merges their boss tables in priority order (deduplicated by `itemID`) and enriches items across all sources with drop rates and encounter IDs. External addons can also register custom providers at runtime via `RaccoonAPI.RegisterProvider(spec)`.\n\n## In-Game Usage\n\n- **Dungeon & raid companion:** Automatically opens when you enter any indexed dungeon or raid with a **boss portrait picker bar** under the header (click any boss portrait to view its drops; hover a portrait for its name and drop count; rare bosses display a silver border and dragon badge; defeated bosses dim with a red cross on kill; pulling any boss snaps straight to it on `ENCOUNTER_START`). Multi-wing dungeons (**Scarlet Monastery**, **Dire Maul**, **Blackrock Spire**) show a compact **wing tab switcher** right under the header, and dungeons with trash loot include a dedicated **Trash Drops** bag tile at the end of the portrait bar. Click `-` / `+` (or the header boss portrait, or `/rac min`) to collapse it cleanly **upwards** into a `34px` header bar with `<` / `>` boss stepping and mousewheel cycling.\n- **Open-world bosses:** Targeting any open-world boss automatically pops up its drop card with portrait. Hover any item row for its tooltip; **Shift-click** to link in chat; **Ctrl-click** to preview in the Dressing Room; scroll with mousewheel on long lists.\n- **EllesmereUI & Settings:** Fully movable and resizable (width + max height) inside **EllesmereUI Unlock Mode** (plus native **Options → AddOns → Raccoon** and `/rac settings`). You can also left-drag to move, right-click to lock/unlock, or hold right-click and drag to resize width and max height directly.\n- **Secret Values safe:** All unit/encounter reads are guarded against WoW Forever 16001 Secret Values so combat and instanced targets never error.\n\n## Slash Commands\n\n- `/rac` (or `/raccoon`) — show status and commands\n- `/rac settings` (or `/rac options`) — open Raccoon settings (max height, width, toggles)\n- `/rac show` / `/rac hide` — show or hide the dungeon card\n- `/rac min` — toggle minimized header bar\n- `/rac test [boss|npcID]` — preview any indexed boss with its dungeon portrait bar (run `/rac test` again to close)\n- `/rac lock` — lock/unlock dragging\n- `/rac reset` — reset card position\n- `/rac shared` — toggle ForeverDungeonJournal shared dungeon drops (off by default)\n- `/rac combat` — toggle hiding the card on entering combat (off by default)\n- `/rac toggle` — enable/disable auto-show on target\n- `/rac probe` — print loaded providers, indexed counts, and live target GUID/secret status\n\n## Development\n\n```bash\nlua5.1 tests/run.lua       # Pure Lua 5.1 unit tests\nlua5.1 tests/smoke.lua     # Mocked WoW Forever 16001 smoke tests\ntools/install.sh           # Symlink into WoW Forever Interface/AddOns/Raccoon\ntools/package.sh           # Run tests and build dist/Raccoon-<version>.zip\n```",
+  "releases": [
+    {
+      "tag": "v0.1.1",
+      "published": "2026-11-30",
+      "notes": "# Changelog\n\n## 0.1.1\n\n- Track boss kills reliably for rares and mini-bosses via `LOOT_OPENED` (`GetLootSourceInfo` + unique boss drop fallback) and `UnitIsDead` on target, mouseover, and nameplates.\n- Automatically clear defeated boss crosses on instance reset (`INSTANCE_RESET_SUCCESS`).\n\n## 0.1.0\n\n- Initial WoW Forever (`16001`) release.\n- Ultra-minimal boss loot card on target (icon, quality-colored item name, slot/type, drop %) with collapsible header bar, boss portrait picker, and Settings window (`/rac settings` and Blizzard Options → AddOns → Raccoon).\n- Pluggable provider registry (`Providers.lua`) + runtime `_G.RaccoonAPI` with 7 built-in adapters under `Providers/`:\n  - `ForeverDungeonJournal` (bosses, shared drops, encounter IDs, baked portraits)\n  - `DungeonQuestAtlas` (Forever & Classic dungeons/raids, rare bosses, drop %)\n  - `Lootified` / `LootifiedContinued` (bosses, drop %, packed item/slot hints)\n  - `AtlasLootClassic` & multi-expansion `AtlasLoot` (LoadOnDemand modules + drop rates)\n  - Blizzard native `EncounterJournal` fallback (zero EJ taint when another loot addon is loaded)\n  - `AllTheThings` (`GetDatabaseRoot` / `GetDataCache`)\n  - `LoonBestInSlot` (`LBIS.ItemSources`)\n- Rare boss portrait indicators (silver border, silver dragon corner badge, tooltip tag, plus live `UnitClassification` fallback).\n- Defeated boss portrait tracking (`BOSS_KILL`, `ENCOUNTER_END`, `UNIT_DIED`, `PARTY_KILL`, and `/rac kill`) with diagonal red kill cross overlay and portrait dimming.\n- Multi-wing dungeon tab switcher (Scarlet Monastery, Dire Maul, Blackrock Spire) with auto-detection and one-click manual wing switching.\n- Dedicated **Trash Drops** tile at the end of the portrait bar, aggregating trash loot from `ForeverDungeonJournal`, `AtlasLoot`, `DungeonQuestAtlas`, and `Lootified`.\n- Secret Values safe target/encounter handling and EllesmereUI theme + unlock mode (move & resize) integration."
+    },
+    {
+      "tag": "v0.1.0",
+      "published": "2026-11-30",
+      "notes": "# Changelog\n\n## 0.1.0\n\n- Initial WoW Forever (`16001`) release.\n- Ultra-minimal boss loot card on target (icon, quality-colored item name, slot/type, drop %) with collapsible header bar, boss portrait picker, and Settings window (`/rac settings` and Blizzard Options → AddOns → Raccoon).\n- Pluggable provider registry (`Providers.lua`) + runtime `_G.RaccoonAPI` with 7 built-in adapters under `Providers/`:\n  - `ForeverDungeonJournal` (bosses, shared drops, encounter IDs, baked portraits)\n  - `DungeonQuestAtlas` (Forever & Classic dungeons/raids, rare bosses, drop %)\n  - `Lootified` / `LootifiedContinued` (bosses, drop %, packed item/slot hints)\n  - `AtlasLootClassic` & multi-expansion `AtlasLoot` (LoadOnDemand modules + drop rates)\n  - Blizzard native `EncounterJournal` fallback (zero EJ taint when another loot addon is loaded)\n  - `AllTheThings` (`GetDatabaseRoot` / `GetDataCache`)\n  - `LoonBestInSlot` (`LBIS.ItemSources`)\n- Rare boss portrait indicators (silver border, silver dragon corner badge, tooltip tag, plus live `UnitClassification` fallback).\n- Defeated boss portrait tracking (`BOSS_KILL`, `ENCOUNTER_END`, `UNIT_DIED`, `PARTY_KILL`, and `/rac kill`) with diagonal red kill cross overlay and portrait dimming.\n- Multi-wing dungeon tab switcher (Scarlet Monastery, Dire Maul, Blackrock Spire) with auto-detection and one-click manual wing switching.\n- Dedicated **Trash Drops** tile at the end of the portrait bar, aggregating trash loot from `ForeverDungeonJournal`, `AtlasLoot`, `DungeonQuestAtlas`, and `Lootified`.\n- Secret Values safe target/encounter handling and EllesmereUI theme + unlock mode (move & resize) integration."
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/yenst/raccoon/main/assets/raccoon-curseforge.png"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-30",
+    "releaseDates": [
+      "2026-11-30",
+      "2026-11-30"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Raccoon"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "ForeverDungeonJournal",
+      "DungeonQuestAtlas",
+      "LootifiedContinued",
+      "Lootified",
+      "AtlasLootClassic",
+      "AtlasLootClassic_DungeonsAndRaids",
+      "AtlasLoot",
+      "AllTheThings",
+      "LoonBestInSlot",
+      "EllesmereUI"
+    ],
+    "savedVariables": [
+      "RaccoonDB"
+    ]
+  }
+}

@@ -5,6 +5,11 @@
   "about": "# Overlord Forever\n\nWorld PvP addon for **World of Warcraft Forever**. Capture territory, fight over guild keeps and outposts, and track your faction's weekly campaign with map objectives and player rankings.\n\nSelect **Forever** in WowUp and search for **Overlord Forever**. In game, use `/ov show` to open the panel or `/ov guide` for the guide.\n\n[WowUp](https://wowup.io/addons/2797957) · [CurseForge](https://www.curseforge.com/wow/addons/overlord-forever) · [Download](https://github.com/leliondoc/overlord-forever-addon/releases/latest)",
   "releases": [
     {
+      "tag": "2.8.2",
+      "published": "2026-12-01",
+      "notes": "2.8.2\n\n**Overlord Forever 2.8.2**\n\nGurubashi Arena: every player of a ruleset now sees the same board. Captures travel through the whole network (member list, Battle.net friends), and every client catches up in the background every 10 minutes, asking another neighbour when the first one knew less.\n\nArena board: \"taken ... ago\" and \"held for ...\" now show under one hour too (in minutes; they were blank).\n\nThe arena stays last on the network and never takes anything from the rest: it never uses the channel or the group, it only sends what kills, killing blows and the other tables leave unused, and it backs off on its own when the server refuses a message.\n\nNetwork and sync hardening.\n\nUpdate required to share the same arena board: players still on 2.8.1 keep a board of their own."
+    },
+    {
       "tag": "2.8.1",
       "published": "2026-11-29",
       "notes": "2.8.1\n\n**Overlord Forever 2.8.1**\n\nWar Room (/ov war, or its button in the panel): what to do now. Threats: enemy captures under way, your guild's sites first, then your faction's capitals, sites and points. Openings: allied captures to finish, and quiet fronts (no fighting for 5 minutes) with points to attack. Below, this week's victories on each front: points held by each side, points left before the capital assault, wins and when the next one is allowed. Click a row to show it in the panel and on the map (a site: a waypoint), right-click for PvP Groups.\n\nWatched sites: click the star counter at the top of the War Room (or type /ov watch followed by the site) to pick the keeps, outposts and arena whose capture alerts reach you wherever you are, even when other guilds' site alerts are off (the arena: one line every 30 minutes at most).\n\nMy Guild (/ov myguild): the keeps, outposts or points your guild needs to pass the guild above, and what the guild below needs to pass you; the sites it holds; its top 10 of the week; guild against guild this week (sites taken and lost); and the busy hours of captures, with your guild's losses.\n\nPersonal feats in the Hall of Fame, under Your feats: fronts, Nemesis, capturers spotted, arena, keeps, General slain, mines. They count only what you did yourself, on this character.\n\nGuild rating: captured points, outposts and keeps now count double (100, 150 and 200). Kills are unchanged.\n\nCorner widget: now a square map tile, so it no longer looks like the minimap button.\n\nSmoother large fights: the check of who can capture costs a third of what it did in a 40-player raid.\n\nNetwork and sync hardening.\n\n2.8.0 and 2.8.1 work together, but update to get the War Room and the feats; players still on 2.8.0 see the old guild rating points.\n\nNew files in this version: restart the game completely (a /reload is not enough).\n\nThe tutorial describes the War Room, My Guild and the feats in every language."
@@ -23,19 +28,15 @@
       "tag": "2.6.0",
       "published": "2026-11-18",
       "notes": "2.6.0\n\n**Overlord Forever 2.6.0**\n\nNew front: Tanaris, the eighth front of the campaign. Ten points on two roads across the desert, the Alliance capital at Lost Rigger Cove, the Horde capital in Thistleshrub Valley, and an outpost at the Broken Pillar. Gnome against Goblin. The tutorial describes it in every language.\n\nUpdate required: the map now holds one more front, so players on 2.5.5 or older no longer exchange the map, the capture history or the keep and outpost history with players on 2.6.0, and Tanaris is unknown to them. Live captures of the other fronts and the ranking still pass between versions meanwhile.\n\nSmoothness: a round of fixes against the small stutters some players felt, at the end of a fight, while scrolling the ranking, when an action bar changes, while reading the faction channel's member list, and in dungeons and battlegrounds, where more of Overlord now stops completely.\n\nChat: with a translation addon (Ukrainian for instance), the game's \"no player named ... is currently playing\" lines for Overlord's own whispers were no longer hidden and could repeat for minutes after a player logged off. They are hidden again whatever the language, and that player is no longer whispered.\n\nNetwork and sync hardening."
-    },
-    {
-      "tag": "2.5.5",
-      "published": "2026-11-18",
-      "notes": "2.5.5\n\n**Overlord Forever 2.5.5**\n\nRanking, captures: a player's capture count often stayed behind on the other players' screens, and the best capturers were the most affected. Past about a dozen different captured zones the count was no longer passed on, and captures made while nobody around was exchanging with you never left your client (a second computer then showed an older count). The count now travels whatever the number of zones, each player tells its own count to the players it exchanges with, and the captures are compared at the start of a ranking exchange. Update required for your own captures to be told this way.\n\nRanking, killing blows: the column filled very slowly. In a fight, the very moment killing blows are made, most of them were dropped on the way and never sent again. They now wait and leave once the fight calms down, a player's own killing blows are told like its captures, and they are compared between players even on a busy evening. They still come after the kills: expect them some minutes late after a big fight.\n\nRanking, big fights: with more than about a hundred players fighting, the latest totals of some players were dropped while waiting to be passed on. They now wait their turn instead.\n\nRecent activity and the relay: on a busy evening the messages that give the size of the fights could take half of what a client relays for the others and push other messages out of the queue. They now have a share of their own. On such an evening the Recent activity panel can be later for players behind a very busy client; captures, keeps, outposts and the ranking keep their room.\n\n/ov relay shows what was put aside, if anything, and the new counters of the ranking and of the fight messages.\n\nNetwork and sync hardening."
     }
   ],
   "stats": {
     "stars": 3,
     "openIssues": 2,
     "contributors": 2,
-    "lastRelease": "2026-11-29",
+    "lastRelease": "2026-12-01",
     "releaseDates": [
+      "2026-12-01",
       "2026-11-29",
       "2026-11-26",
       "2026-11-23",
@@ -84,8 +85,7 @@
       "2026-10-04",
       "2026-10-04",
       "2026-10-03",
-      "2026-10-03",
-      "2026-10-02"
+      "2026-10-03"
     ]
   },
   "languages": [
