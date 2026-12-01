@@ -1433,6 +1433,12 @@ sealed class Store
     /// </summary>
     public SortedDictionary<string, JsonObject> Seen { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>
+    /// Each listed add-on's places by edition: for each site and edition, the last day players' files from it arrived for
+    /// that edition. Kept after the reports go, so a "no download" report for an edition is cancelled only by that edition's files.
+    /// </summary>
+    public SortedDictionary<string, JsonObject> SeenIn { get; } = new(StringComparer.Ordinal);
+
     public const int SeenVersionsKept = 10;
 
     /// <summary>Each rules setting's fingerprint and the day it last changed (RunState.RulesSeen): never a value.</summary>
@@ -1556,6 +1562,10 @@ sealed class Store
         {
             store.Seen[addon] = sites!.AsObject().DeepClone().AsObject();
         }
+        foreach (var (addon, sites) in node?["seenIn"]?.AsObject() ?? [])
+        {
+            store.SeenIn[addon] = sites!.AsObject().DeepClone().AsObject();
+        }
         foreach (var (_, dossier) in node?["dossiers"]?.AsObject() ?? [])
         {
             foreach (var (key, row) in dossier?["files"]?.AsObject() ?? [])
@@ -1630,6 +1640,10 @@ sealed class Store
         {
             json["seen"] = new JsonObject(Seen.Select(s => KeyValuePair.Create(s.Key, (JsonNode?)s.Value.DeepClone())));
         }
+        if (SeenIn.Count > 0)
+        {
+            json["seenIn"] = new JsonObject(SeenIn.Select(s => KeyValuePair.Create(s.Key, (JsonNode?)s.Value.DeepClone())));
+        }
         return json;
     }
 
@@ -1645,6 +1659,17 @@ sealed class Store
         foreach (var old in versions.OrderByDescending(v => Json.Str(v.Value), StringComparer.Ordinal).Skip(SeenVersionsKept).Select(v => v.Key).ToList())
         {
             versions.Remove(old);
+        }
+    }
+
+    /// <summary>Keeps the last day players' files from a site arrived for an edition.</summary>
+    public void RecordSeenIn(string addon, string site, string edition, string day)
+    {
+        var sites = SeenIn.TryGetValue(addon, out var have) ? have : SeenIn[addon] = new JsonObject();
+        var editions = sites[site] as JsonObject ?? (JsonObject)(sites[site] = new JsonObject());
+        if (Json.Str(editions[edition]) is not { } was || string.CompareOrdinal(day, was) > 0)
+        {
+            editions[edition] = day;
         }
     }
 
@@ -1781,6 +1806,10 @@ sealed class Store
                 if (entries.ContainsKey(addon) && Json.Str(r["version"]) is { } seenVersion && Json.Str(r["firstSeen"]) is { Length: >= 10 } seenOn)
                 {
                     RecordSeen(addon, source, seenVersion, seenOn[..10]);
+                }
+                if (entries.ContainsKey(addon) && Json.Str(r["edition"]) is { Length: > 0 } seenEdition && Json.Str(r["lastSeen"]) is { Length: >= 10 } lastOn)
+                {
+                    RecordSeenIn(addon, source, seenEdition, lastOn[..10]);
                 }
                 Reports.Remove(key);
             }
@@ -4548,7 +4577,10 @@ static class DailyPlayers
 /// </summary>
 static class ProblemReports
 {
-    /// <summary>Whether files players got from that page arrived after the problem was first reported.</summary>
+    /// <summary>
+    /// Whether files players got from that page arrived after the problem was first reported. For "no download", only
+    /// files for the edition it was reported for count: a page can have files for one edition and none for another.
+    /// </summary>
     public static bool Cancelled(JsonObject problem, Store store)
     {
         var (addon, source) = (Json.Str(problem["addon"]) ?? "", Json.Str(problem["source"]) ?? "");
@@ -4556,22 +4588,42 @@ static class ProblemReports
         {
             return true;
         }
-        if (store.Reports.Values.Any(r => Json.Str(r["addon"]) == addon && Json.Str(r["source"]) == source && Check.Time(r["lastSeen"]) is { } last && last > since))
+        var edition = Json.Str(problem["problem"]) == "no-download" ? Json.Str(problem["edition"]) ?? "" : null;
+        if (store.Reports.Values.Any(r => Json.Str(r["addon"]) == addon && Json.Str(r["source"]) == source && (edition is null || Json.Str(r["edition"]) == edition)
+            && Check.Time(r["lastSeen"]) is { } last && last > since))
         {
             return true;
         }
         var day = since.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        return (store.Seen.GetValueOrDefault(addon)?[source] as JsonObject ?? []).Any(v => string.CompareOrdinal(Json.Str(v.Value), day) > 0);
+        return edition is null
+            ? (store.Seen.GetValueOrDefault(addon)?[source] as JsonObject ?? []).Any(v => string.CompareOrdinal(Json.Str(v.Value), day) > 0)
+            : string.CompareOrdinal(Json.Str(store.SeenIn.GetValueOrDefault(addon)?[source]?[edition]), day) > 0;
     }
 
     /// <summary>The problem reports about an add-on's page on a site that still stand (not cancelled).</summary>
     public static List<JsonObject> Standing(string id, string site, Store store) =>
         store.Problems.Values.Where(p => Json.Str(p["addon"]) == id && Json.Str(p["source"]) == site && !Cancelled(p, store)).ToList();
 
-    /// <summary>Whether the standing reports about a page pass the bar, all problems together. Unknown counts never do.</summary>
-    public static bool Reported(string id, string site, Store store, Threshold? bar)
+    /// <summary>
+    /// Whether the standing reports about a page pass the bar. A page's other problems count together with one edition's
+    /// "no download" reports at a time, never several editions' added up; only the editions given count, when given (the
+    /// entry's). Unknown counts never do.
+    /// </summary>
+    public static bool Reported(string id, string site, Store store, Threshold? bar, IReadOnlyCollection<string>? editions = null)
     {
         if (bar is null || Standing(id, site, store) is not { Count: > 0 } rows)
+        {
+            return false;
+        }
+        var page = rows.Where(r => Json.Str(r["problem"]) != "no-download").ToList();
+        var byEdition = rows.Where(r => Json.Str(r["problem"]) == "no-download" && (editions is null || editions.Contains(Json.Str(r["edition"]) ?? "")))
+            .GroupBy(r => Json.Str(r["edition"]) ?? "", StringComparer.Ordinal).Select(g => page.Concat(g).ToList());
+        return byEdition.Append(page).Any(group => Passes(bar, group));
+    }
+
+    static bool Passes(Threshold bar, List<JsonObject> rows)
+    {
+        if (rows.Count == 0)
         {
             return false;
         }
@@ -4580,10 +4632,13 @@ static class ProblemReports
         return Decide.Missing(bar, Proposer.Networks(rows), Proposer.Counted(rows, "providers"), Decide.Span(first, last)) is null;
     }
 
-    /// <summary>The sites of an entry's places that players' problem reports mark reported.</summary>
-    public static IReadOnlySet<string> ReportedSites(string id, JsonObject entry, Store store, Threshold? bar) =>
-        (entry["places"]?.AsArray() ?? []).OfType<JsonObject>().Select(p => Json.Str(p["site"])).OfType<string>()
-            .Where(site => Reported(id, site, store, bar)).ToHashSet(StringComparer.Ordinal);
+    /// <summary>The sites of an entry's places that players' problem reports mark reported, for the editions it lists.</summary>
+    public static IReadOnlySet<string> ReportedSites(string id, JsonObject entry, Store store, Threshold? bar)
+    {
+        var editions = (entry["editions"] as JsonObject ?? []).Select(e => e.Key).ToList();
+        return (entry["places"]?.AsArray() ?? []).OfType<JsonObject>().Select(p => Json.Str(p["site"])).OfType<string>()
+            .Where(site => Reported(id, site, store, bar, editions)).ToHashSet(StringComparer.Ordinal);
+    }
 }
 
 /// <summary>
@@ -8189,6 +8244,47 @@ static class Tests
         Expect("problem reports: files still arriving from that page after they began cancel them; files from before don't",
             ProblemReports.Reported("auctionator", "curseforge", probBefore, probBar) && !ProblemReports.Reported("auctionator", "curseforge", probAfter, probBar)
             && !ProblemReports.Reported("auctionator", "curseforge", probSeen, probBar));
+        // "No download" by edition.
+        Store NoDownload(params (string Edition, long Networks)[] rows)
+        {
+            var s = Store.From(null);
+            foreach (var (edition, networks) in rows)
+            {
+                s.Problems[$"nd-{edition}"] = Problem(9, "no-download", networks, 2, "2026-11-20T00:00:00Z", "2026-11-22T00:00:00Z").With("edition", edition);
+            }
+            return s;
+        }
+        string[] foreverOnly = ["forever"], twoEditions = ["forever", "retail"];
+        Expect("problem reports: one edition's no download passes by itself, only for an edition the entry lists",
+            ProblemReports.Reported("auctionator", "curseforge", NoDownload(("forever", 3)), probBar, foreverOnly)
+            && !ProblemReports.Reported("auctionator", "curseforge", NoDownload(("forever", 3)), probBar, ["retail"])
+            && ProblemReports.ReportedSites("auctionator", placed.DeepClone().AsObject().With("editions", Obj("""{"forever":{}}""")), NoDownload(("forever", 3)), probBar).SequenceEqual(["curseforge"])
+            && ProblemReports.ReportedSites("auctionator", placed.DeepClone().AsObject().With("editions", Obj("""{"retail":{}}""")), NoDownload(("forever", 3)), probBar).Count == 0);
+        Expect("problem reports: no download for two editions isn't added up; the page's other problems count with each",
+            !ProblemReports.Reported("auctionator", "curseforge", NoDownload(("forever", 2), ("retail", 1)), probBar, twoEditions)
+            && ((Func<bool>)(() =>
+            {
+                var withGone = NoDownload(("forever", 2), ("retail", 1));
+                withGone.Problems["gone"] = Problem(10, "gone", 1, 1, "2026-11-20T00:00:00Z", "2026-11-22T00:00:00Z");
+                return ProblemReports.Reported("auctionator", "curseforge", withGone, probBar, twoEditions);
+            }))());
+        var ndOther = NoDownload(("forever", 3));
+        ndOther.Reports["r"] = Report(96, "1.2", A, 3, "2026-11-23T00:00:00Z", edition: "retail", first: "2026-11-21T00:00:00Z");
+        ndOther.RecordSeenIn("auctionator", "curseforge", "retail", "2026-11-25");
+        var ndSame = NoDownload(("forever", 3));
+        ndSame.Reports["r"] = Report(97, "1.2", A, 3, "2026-11-23T00:00:00Z", first: "2026-11-21T00:00:00Z");
+        var ndSeen = NoDownload(("forever", 3));
+        ndSeen.RecordSeenIn("auctionator", "curseforge", "forever", "2026-11-25");
+        var ndGone = NoDownload();
+        ndGone.Problems["gone"] = Problem(11, "gone", 3, 2, "2026-11-20T00:00:00Z", "2026-11-22T00:00:00Z");
+        ndGone.Reports["r"] = Report(98, "1.2", A, 3, "2026-11-23T00:00:00Z", edition: "retail", first: "2026-11-21T00:00:00Z");
+        Expect("problem reports: no download is cancelled only by that edition's files, now or after their reports are cleared; another problem by any",
+            ProblemReports.Reported("auctionator", "curseforge", ndOther, probBar, foreverOnly)
+            && !ProblemReports.Reported("auctionator", "curseforge", ndSame, probBar, foreverOnly)
+            && !ProblemReports.Reported("auctionator", "curseforge", ndSeen, probBar, foreverOnly)
+            && !ProblemReports.Reported("auctionator", "curseforge", ndGone, probBar, twoEditions)
+            && Json.Str(Store.From(ndSeen.ToJson(catalog)).SeenIn["auctionator"]["curseforge"]?["forever"]) == "2026-11-25"
+            && ((Func<bool>)(() => { ndSeen.RecordSeenIn("auctionator", "curseforge", "forever", "2026-11-24"); return Json.Str(ndSeen.SeenIn["auctionator"]["curseforge"]?["forever"]) == "2026-11-25"; }))());
         var probPrune = Store.From(probStore.ToJson(catalog));
         var probOld = Check.Listing(Problem(3, "no-download", 3, 2, "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z"), catalog).Row!;
         probPrune.Problems["old"] = probOld;
