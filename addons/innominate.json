@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "innominate",
+  "repo": "kss-t1/innominate",
+  "about": "# INNOMINATE\n\nAddon gildii **INNOMINATE** (Zakon Bezimiennych) dla WoW: Forever. Działa\ntylko na postaciach w tej gildii. Interfejs jest po polsku (bez polskich\nliter, których nie ma w czcionkach klienta).\n\nZawiera m.in.: listę członków, Moje postacie i alty, profesje i receptury,\nrankingi, statystyki, ogłoszenia LFG/BG, zapisy na rajdy, grupy rajdowe,\nplaner rajdów, frekwencję, SoftRes, historię łupów, postępy bossów,\nGearScore, rekrutację, kodeks i drzewo rang oraz zarząd gildii.\n\n## Instalacja\n\n1. Pobierz `Innominate-vX.Y.Z.zip` z najnowszego wydania:\n   [Releases](https://github.com/kss-t1/innominate/releases/latest).\n2. Zamknij grę. Usuń stary folder `Interface/AddOns/Innominate`.\n3. Rozpakuj ZIP do folderu `Interface/AddOns` klienta WoW: Forever. Powinien\n   powstać plik `Interface/AddOns/Innominate/Innominate.toc`.\n4. Nie usuwaj `WTF/Account/<KONTO>/SavedVariables/Innominate.lua`: tam są\n   zapisane Twoje postacie, alty i ustawienia.\n\nLista zmian każdej wersji jest w opisie jej wydania.\n\n## Komendy\n\n`/innominate`, `/inno` i `/fg` działają tak samo. `/inno help` wypisuje listę.\n\n| Komenda | |\n|---|---|\n| `/inno` | Otwórz lub zamknij okno |\n| `/inno statistics` | Statystyki Zakonu |\n| `/inno characters` | Moje postacie i alty |\n| `/inno roster` | Lista członków gildii |\n| `/inno altsdiag` | Sprawdź synchronizację altów |\n| `/inno altsrepair` | Ponów publikację powiązania aktywnej postaci |\n| `/inno prof` | Profesje i receptury |\n| `/inno profrefresh` | Ręczne odświeżenie moich profesji (4 min) |\n| `/inno rankingi` | Rankingi Zakonu |\n| `/inno finder` | Ogłoszenia do /g |\n| `/inno bg` | Ogłoszenia PvP / BG |\n| `/inno raids` | Zapisy na rajdy |\n| `/inno groups` | Grupy rajdowe |\n| `/inno builder` | Planer rajdów |\n| `/inno attendance` | Frekwencja |\n| `/inno softres` | SoftRes |\n| `/inno loot` | Historia łupów |\n| `/inno export` | Eksport grup rajdowych na stronę |\n| `/inno gs` | GearScore |\n| `/inno manager` | Zarząd gildii |\n| `/inno optimization` | Optymalizacja |\n| `/inno settings` | Ustawienia |\n| `/inno refresh` | Odśwież roster i synchronizację |\n| `/inno comms` | Diagnostyka komunikacji |\n| `/inno perf [watch 300\\|summary\\|details\\|reset\\|stop]` | Wydajność: pomiar i podsumowanie |\n| `/inno perf export` / `exportfull` | Raport wydajności do skopiowania (skrócony / pełny) |\n| `/inno minimap` | Pokaż/ukryj przycisk przy minimapie |\n\n## Dla deweloperów\n\n- Kod jest w folderach według funkcji: `Core/` (przestrzeń nazw, roster,\n  synchronizacja), `UI/` (okno, skórka, ustawienia, zarząd), `Data/`,\n  `Raids/`, `Loot/`, `Professions/`, `Guild/`, `Finder/`, a do tego\n  `Locales/` i `Assets/`. `Innominate.toc` w katalogu głównym określa\n  kolejność ładowania; nowy plik dopisz do niego, inaczej gra go nie wczyta.\n- Synchronizacja przez kanał GUILD: prefiks `ForeverGuild`, protokół 4,\n  SavedVariables `ForeverGuildDB`. Nazwy zostały po oryginalnym addonie\n  (ForeverGuild+) dla zgodności; nie zmieniaj ich.\n- Teksty widoczne dla gracza idą przez `L[\"English\"]`, polskie tłumaczenia są\n  w `Locales/pl/Polski.lua`. Jak dodać język: nagłówek `Locales/Locale.lua`.\n\n### Wydanie\n\n1. Podnieś `## Version:` w `Innominate.toc` i zrób commit.\n2. Utwórz tag z opisem zmian i wypchnij go:\n\n   ```sh\n   git tag -a v1.12.0 -F notes.md   # treść tagu = lista zmian\n   git push origin v1.12.0\n   ```\n\n3. GitHub Actions (`.github/workflows/release.yml`) sprawdza, czy tag zgadza się\n   z wersją w `.toc`, buduje `Innominate-v1.12.0.zip` z addonem w folderze\n   `Innominate/` i publikuje wydanie z opisem z tagu.\n\nDo paczki nie trafiają pliki oznaczone `export-ignore` w `.gitattributes`.\nLokalny podgląd paczki:\n`git archive --format=zip --prefix=Innominate/ -o test.zip HEAD`.",
+  "releases": [
+    {
+      "tag": "v1.11.15",
+      "name": "INNOMINATE 1.11.15",
+      "published": "2026-12-01",
+      "notes": "## Najważniejsze zmiany\n\n- **Wracają rajdy:** zapisy, grupy, builder, frekwencja, loot, SoftRes i postępy bossów.\n- **Wraca pełna lista członków gildii.**\n- **Szybsze okno:** Rankingi, Lista członków i Statystyki otwierają się od razu.\n- **Profesje odczytują się same** po otwarciu okna profesji.\n\nZaktualizujcie wszyscy: addon działa najlepiej, gdy cała gildia ma tę samą wersję.\n\n## Instalacja\n\n1. Pobierz `Innominate-v1.11.15.zip` z sekcji **Assets** poniżej.\n2. Zamknij grę i usuń stary folder `_forever_/Interface/AddOns/Innominate`.\n3. Rozpakuj ZIP do `_forever_/Interface/AddOns`.\n\nTwoje postacie, alty i ustawienia zostają."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-01",
+    "releaseDates": [
+      "2026-12-01"
+    ]
+  },
+  "languages": [
+    "plPL"
+  ],
+  "technical": {
+    "folders": [
+      "Innominate"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "ForeverGuildDB"
+    ]
+  }
+}
