@@ -808,16 +808,27 @@ static class Support
         : !url.Contains("://", StringComparison.Ordinal) && url.Length > 0 && !url.StartsWith('/') ? "https://" + url
         : url;
 
-    /// <summary>An author's links from all their repos, GitHub Sponsors first, each once (case and a final "/" ignored).</summary>
+    /// <summary>
+    /// An author's links from all their repos, GitHub Sponsors first, each once (case and a final "/" ignored). Then the
+    /// Sponsors listing of each repo's owner (discovery's ownerSponsors), which GitHub ties to the account that owns the
+    /// repo, so it needs no FUNDING.yml: after the FUNDING.yml links, unless one of them is already that listing.
+    /// </summary>
     public static (List<string> Links, List<string> Refused) ForAuthor(IEnumerable<JsonObject> rows)
     {
-        var all = rows.OrderBy(r => r["repo"]?.GetValue<string>(), StringComparer.OrdinalIgnoreCase).Select(FromRow).ToList();
+        var sorted = rows.OrderBy(r => r["repo"]?.GetValue<string>(), StringComparer.OrdinalIgnoreCase).ToList();
+        var all = sorted.Select(FromRow).ToList();
         var links = all.SelectMany(a => a.Links).ToList();
+        var listings = sorted.Where(r => r["ownerSponsors"] is JsonValue v && v.TryGetValue<bool>(out var has) && has)
+            .Select(r => r["repo"]?.GetValue<string>() ?? "").Where(r => r.IndexOf('/') > 0)
+            .Select(r => $"https://github.com/sponsors/{r[..r.IndexOf('/')]}").Where(l => GitHubAccount.IsMatch(l));
         var ordered = links.Where(l => l.StartsWith("https://github.com/sponsors/", StringComparison.Ordinal))
             .Concat(links.Where(l => !l.StartsWith("https://github.com/sponsors/", StringComparison.Ordinal)))
+            .Concat(listings)
             .DistinctBy(l => l.TrimEnd('/').ToLowerInvariant()).ToList();
         return (ordered, all.SelectMany(a => a.Refused).Distinct().ToList());
     }
+
+    static readonly System.Text.RegularExpressions.Regex GitHubAccount = new(@"^https://github\.com/sponsors/[A-Za-z0-9][A-Za-z0-9-]{0,38}$");
 
     /// <summary>Support links that appeared, changed or went away since the previous catalog, for a person to look at.</summary>
     public static List<string> Changes(JsonObject? before, JsonObject after)
@@ -5293,6 +5304,14 @@ static class SelfTest
             && Support.Upgrade("paypal.me/a") == "https://paypal.me/a" && Support.Upgrade("https://x.org") == "https://x.org" && Support.Upgrade("ftp://x") == "ftp://x");
         var (merged, _) = Support.ForAuthor([Fund("a/y", "User", """[{"platform":"KO_FI","url":"https://ko-fi.com/a/"}]"""), Fund("a/x", "User", """[{"platform":"KO_FI","url":"https://ko-fi.com/A"},{"platform":"PATREON","url":"https://patreon.com/a"}]""")]);
         Check("support: an author's links from every repo, once", merged.SequenceEqual(["https://ko-fi.com/A", "https://patreon.com/a"]));
+        static JsonObject WithListing(JsonObject row, bool? has) { if (has is { } h) { row["ownerSponsors"] = h; } return row; }
+        var (withListing, _) = Support.ForAuthor([WithListing(Fund("a/x", "User", """[{"platform":"KO_FI","url":"https://ko-fi.com/a"}]"""), true), WithListing(Fund("a/y", "User", "null"), true)]);
+        Check("support: the owner's Sponsors listing comes after the FUNDING.yml links, once", withListing.SequenceEqual(["https://ko-fi.com/a", "https://github.com/sponsors/a"]));
+        var (already, _) = Support.ForAuthor([WithListing(Fund("A/x", "User", """[{"platform":"GITHUB","url":"https://github.com/a","sponsors":true,"ownerOrMember":true}]"""), true)]);
+        Check("support: a listing FUNDING.yml already names isn't added twice", already.SequenceEqual(["https://github.com/sponsors/a"]));
+        Check("support: no listing, or none read, adds nothing", Support.ForAuthor([WithListing(Fund("a/x", "User", "null"), false), WithListing(Fund("b/x", "User", "null"), null)]).Links.Count == 0);
+        var (orgListing, _) = Support.ForAuthor([WithListing(Fund("team/x", "Organization", "null"), true)]);
+        Check("support: an organisation's listing is the organisation's own", orgListing.SequenceEqual(["https://github.com/sponsors/team"]));
         var changes = Support.Changes(Obj("""{"a":{"name":"A","sponsor":["https://ko-fi.com/a"]},"b":{"name":"B","sponsor":["https://patreon.com/b"]},"c":{"name":"C"}}"""),
             Obj("""{"a":{"name":"A","sponsor":["https://ko-fi.com/a2"]},"b":{"name":"B"},"c":{"name":"C"},"d":{"name":"D","sponsor":["https://patreon.com/d"]}}"""));
         Check("support: changes are reported", changes.Count == 3 && changes.Any(c => c.StartsWith("a: support links changed", StringComparison.Ordinal))

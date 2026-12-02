@@ -968,13 +968,17 @@ sealed class GitHub : IDisposable
     /// <summary>
     /// Settles each GitHub Sponsors link in the rows' funding: whether the account has a Sponsors listing, and whether it
     /// is the repo's owner or a public member of the organisation that owns it. A link that can't be checked this run
-    /// keeps the previous run's answer, else it counts as not checked.
+    /// keeps the previous run's answer, else it counts as not checked. Each row also gets whether its owner's account
+    /// has a Sponsors listing (ownerSponsors), FUNDING.yml or not: GitHub ties that listing to the account itself, so
+    /// the generator can give it to the author with no other proof. An answer that can't be read keeps the previous one.
     /// </summary>
     public async Task CheckSponsorsAsync(List<JsonObject> rows, IReadOnlyDictionary<string, JsonObject> previous)
     {
         var links = rows.SelectMany(r => (r["funding"]?.AsArray() ?? []).OfType<JsonObject>()
             .Where(f => f["platform"]?.GetValue<string>() == "GITHUB").Select(f => (Row: r, Link: f))).ToList();
-        var logins = links.Select(l => Funding.Login(l.Link["url"]?.GetValue<string>())).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var logins = links.Select(l => Funding.Login(l.Link["url"]?.GetValue<string>())).OfType<string>()
+            .Concat(rows.Select(r => Funding.Owner(r["repo"]?.GetValue<string>())).OfType<string>())
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         var listing = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
         for (var start = 0; start < logins.Count; start += 50)
         {
@@ -1016,6 +1020,12 @@ sealed class GitHub : IDisposable
             {
                 link["ownerOrMember"] = false;
             }
+        }
+        foreach (var row in rows)
+        {
+            var owner = Funding.Owner(row["repo"]?.GetValue<string>());
+            row["ownerSponsors"] = owner is not null && listing.TryGetValue(owner, out var has) ? has
+                : previous.GetValueOrDefault(row["repo"]!.GetValue<string>())?["ownerSponsors"]?.DeepClone();
         }
     }
 
@@ -1287,7 +1297,7 @@ static partial class Stats
         {
             return;
         }
-        foreach (var key in new[] { "releases", "downloads", "downloadHistory", "downloadWeeks" })
+        foreach (var key in new[] { "releases", "downloads", "downloadHistory", "downloadWeeks", "ownerSponsors" })
         {
             row[key] = before[key]?.DeepClone();
         }
@@ -1488,6 +1498,10 @@ static class Funding
             }
         }
     }
+
+    /// <summary>The account that owns a repo ("owner/name"), or null when it isn't one.</summary>
+    public static string? Owner(string? repo) =>
+        repo?.IndexOf('/') is > 0 and var slash && System.Text.RegularExpressions.Regex.IsMatch(repo[..slash], "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$") ? repo[..slash] : null;
 
     /// <summary>The account a GITHUB funding link names: https://github.com/&lt;login&gt; or .../sponsors/&lt;login&gt;.</summary>
     public static string? Login(string? url)
@@ -1909,6 +1923,7 @@ static class SelfTest
         Check("graphql: no data, nothing read", !GraphQl.Results(["a/b"], [[]], null).Any());
         Check("funding: GitHub's reading of FUNDING.yml", Funding.FromNode(JsonNode.Parse("""{ "fundingLinks": [ { "platform": "GITHUB", "url": "https://github.com/a" }, { "platform": "KO_FI", "url": "https://ko-fi.com/b" } ] }""")!)!.Count == 2
             && Funding.FromNode(JsonNode.Parse("""{ "fundingLinks": [] }""")!) is null);
+        Check("funding: a repo's owner", Funding.Owner("a-b/c") == "a-b" && Funding.Owner("c") is null && Funding.Owner("/c") is null && Funding.Owner("a b/c") is null && Funding.Owner(null) is null);
         Check("funding: login", Funding.Login("https://github.com/a-b") == "a-b" && Funding.Login("https://github.com/sponsors/x") == "x"
             && Funding.Login("https://github.com/a/b") is null && Funding.Login("https://example.com/a") is null);
         var hops = new Dictionary<string, string?> { ["https://bit.ly/a"] = "https://tinyurl.com/b", ["https://tinyurl.com/b"] = "https://ko-fi.com/me", ["https://bit.ly/loop"] = "https://bit.ly/loop", ["https://bit.ly/http"] = "http://example.com/" };
@@ -2021,6 +2036,9 @@ static class SelfTest
         Check("parts: a re-read row keeps the stats part's fields", fresh["downloads"]!["total"]!.GetValue<int>() == 10 && fresh["releases"]!["count"]!.GetValue<int>() == 3
             && fresh["downloadHistory"]!.AsArray().Count == 1 && fresh["funding"]![0]!["sponsors"]!.GetValue<bool>() && fresh["funding"]![1]!["resolved"]!.GetValue<string>() == "https://ko-fi.com/x"
             && fresh["funding"]![2]!.AsObject().Count == 2);
+        var keptListing = JsonNode.Parse("""{"repo":"a/b"}""")!.AsObject();
+        Stats.Carry(keptListing, JsonNode.Parse("""{"repo":"a/b","ownerSponsors":true}""")!.AsObject());
+        Check("parts: a re-read row keeps its owner's Sponsors listing", keptListing["ownerSponsors"]?.GetValue<bool>() == true);
         var history = Stats.History(JsonNode.Parse("""[{"day":"2026-11-27","total":9},{"day":"2026-11-28","total":10}]""")!.AsArray(), "2026-11-28", 12);
         Check("parts: one total a day, today's replacing an earlier one", history.Count == 2 && history[1]!["total"]!.GetValue<long>() == 12);
         var month = Stats.History(new JsonArray(Enumerable.Range(1, 30).Select(i => (JsonNode)new JsonObject { ["day"] = $"2026-10-{i:00}", ["total"] = (long)i }).ToArray()), "2026-11-01", 31);

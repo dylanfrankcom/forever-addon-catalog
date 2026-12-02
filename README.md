@@ -20,7 +20,7 @@ You don't need anything from this repository: [Forever Add-on Manager](https://g
 
 - **Files that were checked.** Each listed release was downloaded and inspected: nothing outside the add-on's folders, no programs (any scripts it carries, usually the author's build tools, are named so the app can warn you), and a `.toc` that lists your edition's Interface. Its size and SHA-256 are recorded, and the app checks them again when it installs.
 - **Signs you can trust an add-on.** Each entry notes whether the add-on's own repository built its release (GitHub's build record), how long the repository and its author's account have been around, and any warning signs. A warning sign doesn't keep an add-on out; the app takes more care with it instead.
-- **Ways to support the author.** Support links come only from the author's own repositories and are checked before they're listed. The catalog takes no money itself.
+- **Ways to support the author.** Support links come only from the author's own repositories and GitHub account (its GitHub Sponsors listing), and are checked before they're listed. The catalog takes no money itself.
 
 **Missing an add-on?** Ask for it from the app's **Help the catalog** page: see [Asking for an add-on](CONTRIBUTING.md#asking-for-an-add-on).
 
