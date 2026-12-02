@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "arcaneblastbar",
+  "repo": "robhaswell/arcane-blast-bar",
+  "about": "# Arcane Blast Bar\n\nA World of Warcraft: Forever addon that shows a Mage's **Arcane Blast stacks** and their **18-second window** as a\nbar, the way other classes see their resources.\n\n- The fill shows either the time left (18 s from the first stack; later stacks don't extend it) or the stacks (of\n  4, with dividers).\n- One stack shows as 1. The bar never jumps back to full when the game refreshes the aura on the 3rd and 4th\n  stack, because the total is always 18 s from the first stack.\n- Four stack blocks beside the bar (above or below it, left or right when vertical), like a class resource.\n- It works in combat: each Arcane Blast cast adds a stack, and the aura corrects the count whenever the game lets\n  addons read it.\n\n## EllesmereUI\n\nEllesmereUI is optional. With it installed, Arcane Blast Bar:\n\n- adds its own section to the EllesmereUI options with the same options as the Cooldown Manager's **Tracking\n  Bars** (size, texture, text positions and colours, strata, reverse fill, smooth bars, icon, visibility), the\n  Unit Frames **class resource** options for the stack blocks, and a live **preview** above the options;\n- can **copy the look of a Tracking Bar preset, or of one of your Tracking Bars** (Copy Style From, then Apply to\n  Bar). It only reads EllesmereUI's data and never changes it;\n- uses the Tracking Bars' font and EllesmereUI's bar textures;\n- registers with **Unlock Mode**, so you can move it, size it and anchor it to other EllesmereUI elements.\n\nThis is an independent addon, not part of EllesmereUI, and uses only EllesmereUI's public plugin API.\n\n## Without EllesmereUI\n\n`/abb unlock` to drag the bar, `/abb lock` to fix it, `/abb preview` to show a sample, `/abb reset` to restore the\ndefaults.\n\n`/abb debug` turns on a diagnostic log (saved with the addon's settings on /reload or logout) for bug reports;\n`/abb debug clear` empties it.\n\n## Development\n\nPure logic is tested offline with LuaJIT: `luajit tests/run.lua` from the repo root.\n\n## License\n\nMIT, copyright (c) 2026 Rob Haswell. See [LICENSE](https://github.com/robhaswell/arcane-blast-bar/blob/main/LICENSE).",
+  "releases": [
+    {
+      "tag": "v1.0.1",
+      "published": "2026-11-30",
+      "notes": "# Arcane Blast Bar\n\n## 1.0.1\n\n- Fixed: an Arcane Blast that landed in the last moment of the 18-second window could start a new stack 1\n  while the bar counted it as one more stack; the bar then ran a stack behind (and a little late) for the next\n  window.\n- `/abb debug` writes a diagnostic log to the addon's saved variables (off by default), to help with bug\n  reports; `/abb debug clear` empties it.\n\n## 1.0.0\n\nFirst release.\n\n- A bar for a Mage's Arcane Blast stacks and their 18-second window: the fill shows the time left (or the\n  stacks), with name, stack count and timer texts.\n- Never jumps back to full when the game refreshes the aura on later stacks: the window is always 18 s from the\n  first stack.\n- Four stack blocks beside the bar, like a class resource, with their own colours, size, spacing and position.\n- Stack Color: the bar and the blocks change colour at a stack count you choose.\n- Works in combat.\n- EllesmereUI (optional): its own section in the EllesmereUI options with the Tracking Bar and class resource\n  options, a live preview, Copy Style From your Tracking Bar presets and bars, EllesmereUI's textures and font,\n  and Unlock Mode support.\n- Without EllesmereUI: `/abb unlock`, `/abb lock`, `/abb preview`, `/abb reset`."
+    },
+    {
+      "tag": "v1.0.0",
+      "published": "2026-11-24",
+      "notes": "# Arcane Blast Bar\n\n## 1.0.0\n\nFirst release.\n\n- A bar for a Mage's Arcane Blast stacks and their 18-second window: the fill shows the time left (or the\n  stacks), with name, stack count and timer texts.\n- Never jumps back to full when the game refreshes the aura on later stacks: the window is always 18 s from the\n  first stack.\n- Four stack blocks beside the bar, like a class resource, with their own colours, size, spacing and position.\n- Stack Color: the bar and the blocks change colour at a stack count you choose.\n- Works in combat.\n- EllesmereUI (optional): its own section in the EllesmereUI options with the Tracking Bar and class resource\n  options, a live preview, Copy Style From your Tracking Bar presets and bars, EllesmereUI's textures and font,\n  and Unlock Mode support.\n- Without EllesmereUI: `/abb unlock`, `/abb lock`, `/abb preview`, `/abb reset`."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-30",
+    "releaseDates": [
+      "2026-11-30",
+      "2026-11-24"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "ArcaneBlastBar"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "EllesmereUI",
+      "EllesmereUICooldownManager"
+    ],
+    "savedVariables": [
+      "ArcaneBlastBarDB",
+      "ArcaneBlastBarDebug"
+    ]
+  }
+}
