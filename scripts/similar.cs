@@ -19,15 +19,19 @@
 //
 // An entry is asked about when similar.json has no row for it, or the row's fingerprint (its name, summary, folders and
 // tags) or shortlist (the IDs it was shown) changed. While similar.json has no rows at all, a run asks nothing unless
-// given --limit: the first full pass is started by hand, a trial first (--limit 50).
+// given --limit: the first full pass is started by hand, a trial first, and later runs go on from it.
 //
 //   ... dotnet run scripts/similar.cs                   # needs ANTHROPIC_API_KEY; without it, changes nothing
 //   ... dotnet run scripts/similar.cs -- --dry-run      # lists the entries it would ask about, with their shortlists
 //   ... dotnet run scripts/similar.cs -- --self-test    # offline tests
 //   ... dotnet run scripts/similar.cs -- --guard base/similar.json --changed changed.txt   # 0: allowed, 1: refused
-// Options: --catalog f (catalog.json), --similar f (similar.json), --details dir (addons), --batch n (5 entries a
-// call), --limit n (at most n entries this run; default 300), --summary f (appends what it did), --rejected f
-// (rejected.json).
+// Claude is asked through the Message Batches API, one request per entry (the Batch class): a run first collects the
+// batch the previous run submitted, once it has ended, then submits the entries still due as the next. While a batch
+// runs, a run changes nothing. A run asks about at most Pick.MaxPerRun entries: what one pull request's text can carry
+// with their undo keys.
+// Options: --catalog f (catalog.json), --similar f (similar.json), --details dir (addons), --limit n (at most n entries
+// this run, never past Pick.MaxPerRun), --state f (the waiting batch; default similar-batch.json in the temp folder),
+// --summary f (appends what it did), --rejected f (rejected.json).
 // Exit code 0 on success (also with no key), 1 when a file or the API can't be read, 2 for bad arguments.
 
 using System.Net;
@@ -45,7 +49,8 @@ if (args is ["--self-test"])
 
 string catalogPath = "catalog.json", similarPath = "similar.json", detailsDir = "addons", rejectedPath = "rejected.json";
 string? summaryPath = null, guardBase = null, changedPath = null;
-int batchSize = 5, limit = 300;
+var statePath = Path.Combine(Path.GetTempPath(), "similar-batch.json");
+var limit = int.MaxValue;
 bool dryRun = false, limited = false;
 for (var i = 0; i < args.Length; i++)
 {
@@ -59,11 +64,11 @@ for (var i = 0; i < args.Length; i++)
         case "--rejected" when value is not null: rejectedPath = value; i++; break;
         case "--guard" when value is not null: guardBase = value; i++; break;
         case "--changed" when value is not null: changedPath = value; i++; break;
-        case "--batch" when int.TryParse(value, out var b) && b is >= 1 and <= 10: batchSize = b; i++; break;
+        case "--state" when value is not null: statePath = value; i++; break;
         case "--limit" when int.TryParse(value, out var l) && l >= 1: limit = l; limited = true; i++; break;
         case "--dry-run": dryRun = true; break;
         default:
-            Console.Error.WriteLine("Usage: dotnet run scripts/similar.cs [--catalog f] [--similar f] [--details dir] [--batch n] [--limit n] [--summary f] [--rejected f] [--dry-run] | --guard base --changed f | --self-test");
+            Console.Error.WriteLine("Usage: dotnet run scripts/similar.cs [--catalog f] [--similar f] [--details dir] [--limit n] [--state f] [--summary f] [--rejected f] [--dry-run] | --guard base --changed f | --self-test");
             return 2;
     }
 }
@@ -104,9 +109,9 @@ var shortlists = Pick.Shortlists(entries, noes);
 var pending = Pick.Pending(entries, shortlists, file);
 var report = new StringBuilder();
 report.AppendLine($"Entries to ask about: {pending.Count}.");
-if (dryRun || pending.Count == 0)
+if (dryRun)
 {
-    foreach (var entry in pending.Take(100))
+    foreach (var entry in pending.Take(Math.Min(limit, Pick.MaxPerRun)))
     {
         var id = Pick.Str(entry["id"])!;
         report.AppendLine($"- {id}: {string.Join(", ", shortlists[id].Select(c => Pick.Str(c["id"])))}");
@@ -114,12 +119,8 @@ if (dryRun || pending.Count == 0)
     Finish();
     return 0;
 }
-if (!limited && (file["addons"] as JsonObject)?.Count is null or 0)
-{
-    report.AppendLine("similar.json has no rows yet: nothing asked. The first pass is started by hand (--limit, a trial first).");
-    Finish();
-    return 0;
-}
+// While similar.json has no rows, only a run given --limit asks: the first pass is started by hand, a trial first.
+var firstPass = !limited && (file["addons"] as JsonObject)?.Count is null or 0;
 var key = Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY");
 if (string.IsNullOrEmpty(key))
 {
@@ -131,64 +132,71 @@ if (string.IsNullOrEmpty(key))
 using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
 http.DefaultRequestHeaders.Add("x-api-key", key);
 http.DefaultRequestHeaders.Add("anthropic-version", "2026-10-21");
-int asked = 0, withList = 0, empty = 0, unanswered = 0, dropped = 0, failed = 0;
-var rows = file["addons"] as JsonObject ?? (JsonObject)(file["addons"] = new JsonObject());
-// Up to 4 calls at once, so a full pass fits in one run; a batch whose call fails is asked again next run.
-var batches = pending.Take(limit).Chunk(batchSize).ToList();
-var texts = new string?[batches.Count];
-var errors = new bool[batches.Count];
-await Parallel.ForEachAsync(Enumerable.Range(0, batches.Count), new ParallelOptions { MaxDegreeOfParallelism = 4 }, async (i, _) =>
+var state = Batch.Load(statePath);
+// First the batch the previous run submitted, once it has ended. While it runs, nothing changes and nothing more is asked.
+if (Batch.Str(state["batch"]) is { } batchId)
 {
+    var submitted = Batch.Str(state["submitted"]) ?? "an unknown time";
+    string? results = null;
     try
     {
-        texts[i] = await Pick.AskAsync(http, Pick.Request(batches[i].Select(e => Pick.Describe(e, shortlists[Pick.Str(e["id"])!], detailsDir)).ToList()));
+        switch (await Batch.StatusAsync(http, batchId))
+        {
+            case null:
+                report.AppendLine($"The batch submitted at {submitted} is gone: its entries are asked again.");
+                break;
+            case { Status: "ended" } ended:
+                results = await Batch.ResultsAsync(http, ended.Results);
+                break;
+            default:
+                report.AppendLine($"The batch submitted at {submitted} is still running: a later run collects it, and nothing more is asked until then.");
+                Finish();
+                return 0;
+        }
     }
     catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException)
     {
-        Console.Error.WriteLine($"The API couldn't be read: {e.Message}");
-        errors[i] = true;
+        report.AppendLine($"The batch submitted at {submitted} couldn't be read ({e.Message}): a later run collects it.");
+        Finish();
+        return 0;
     }
-});
-for (var b = 0; b < batches.Count; b++)
+    if (results is not null)
+    {
+        var c = Pick.Collect(state["requests"] as JsonObject, Batch.Texts(results), entries, shortlists, file);
+        report.AppendLine($"Collected the batch submitted at {submitted}: {c.Asked} entries, {c.WithList} with a list, {c.Empty} with none that fit, "
+            + $"{c.Unanswered} not answered and {c.Changed} changed since they were asked (both asked again). "
+            + $"Picks dropped (not on the shortlist, repeated, or a reason that isn't plain short words): {c.Dropped}.");
+    }
+    state = new JsonObject();
+}
+// Then the entries still due, as the next batch: one request each.
+pending = Pick.Pending(entries, shortlists, file);
+var ask = firstPass ? new List<JsonObject>() : pending.Take(Math.Min(limit, Pick.MaxPerRun)).ToList();
+if (firstPass)
 {
-    var batch = batches[b];
-    if (errors[b])
+    report.AppendLine("similar.json has no rows yet: nothing asked. The first pass is started by hand (--limit, a trial first).");
+}
+if (ask.Count > 0)
+{
+    var (create, asked) = Pick.Requests(ask, shortlists, detailsDir);
+    try
     {
-        failed += batch.Length;
-        continue;
+        state = new JsonObject { ["batch"] = await Batch.SubmitAsync(http, create), ["submitted"] = Batch.Now(), ["requests"] = asked };
+        report.AppendLine($"Asked about {ask.Count} in a new batch: a later run collects the answers once it has ended.");
     }
-    var text = texts[b];
-    asked += batch.Length;
-    var answers = text is null ? [] : Pick.Answers(text, batch.ToDictionary(e => Pick.Str(e["id"])!, e => shortlists[Pick.Str(e["id"])!].Select(c => Pick.Str(c["id"])!).ToHashSet(StringComparer.Ordinal)));
-    foreach (var entry in batch)
+    catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException)
     {
-        var id = Pick.Str(entry["id"])!;
-        if (!answers.TryGetValue(id, out var answer))
-        {
-            unanswered++; // asked again next run
-            continue;
-        }
-        dropped += answer.Dropped;
-        rows[id] = new JsonObject
-        {
-            ["similar"] = answer.List,
-            ["fingerprint"] = Pick.Fingerprint(entry),
-            ["shortlist"] = Pick.ShortlistHash(shortlists[id]),
-        };
-        if (answer.List.Count > 0) { withList++; } else { empty++; }
+        report.AppendLine($"The batch couldn't be submitted ({e.Message}): its {ask.Count} entries are asked again next run.");
     }
+}
+if (ask.Count > 0 && pending.Count > ask.Count)
+{
+    report.AppendLine($"{pending.Count - ask.Count} left for later runs.");
 }
 var removed = Pick.Prune(file, entries);
 File.WriteAllText(similarPath, Pick.Write(file));
-if (failed > 0)
-{
-    report.AppendLine($"{failed} not asked: the API couldn't be read (asked again next run).");
-}
-report.AppendLine($"Asked about {asked}: {withList} with a list, {empty} with none that fit, {unanswered} not answered (asked again next run). Picks dropped (not on the shortlist, repeated, or a reason that isn't plain short words): {dropped}. Rows for unlisted entries removed: {removed}.");
-if (pending.Count > asked + failed)
-{
-    report.AppendLine($"{pending.Count - asked - failed} left for the next run.");
-}
+Batch.Save(statePath, state);
+report.AppendLine($"Rows for unlisted entries removed: {removed}.");
 Finish();
 return 0;
 
@@ -204,6 +212,12 @@ void Finish()
 static partial class Pick
 {
     public const int MaxSimilar = 4, MaxReason = 80, ShortlistSize = 25;
+
+    /// <summary>
+    /// The most entries one run asks about: its pull request's text carries an undo key for each row it changes, with the
+    /// row before and after (about 950 characters, at most about 1,300), and GitHub refuses a text past 65,536 characters.
+    /// </summary>
+    public const int MaxPerRun = 40;
     public const string LibraryTag = "addon-dev";
 
     static readonly JsonSerializerOptions Options = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
@@ -429,28 +443,52 @@ static partial class Pick
         }),
     };
 
-    public static async Task<string?> AskAsync(HttpClient http, JsonObject request)
+    /// <summary>A batch's requests, one per entry, and what each asked: the entry, and its fingerprint and shortlist then.</summary>
+    public static (JsonObject Create, JsonObject Asked) Requests(List<JsonObject> ask, Dictionary<string, List<JsonObject>> shortlists, string detailsDir)
     {
-        for (var attempt = 1; ; attempt++)
+        var asked = new JsonObject();
+        for (var i = 0; i < ask.Count; i++)
         {
-            using var content = new StringContent(request.ToJsonString(), Encoding.UTF8, "application/json");
-            using var response = await http.PostAsync("https://api.anthropic.com/v1/messages", content);
-            if (response.IsSuccessStatusCode)
-            {
-                // A refusal or a cut-off answer is never used.
-                var body = JsonNode.Parse(await response.Content.ReadAsStringAsync());
-                return Str(body?["stop_reason"]) != "end_turn" ? null
-                    : string.Concat((body?["content"]?.AsArray() ?? []).OfType<JsonObject>().Where(c => Str(c["type"]) == "text").Select(c => Str(c["text"])));
-            }
-            var retry = response.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.InternalServerError or HttpStatusCode.BadGateway
-                or HttpStatusCode.ServiceUnavailable or HttpStatusCode.GatewayTimeout || (int)response.StatusCode == 529;
-            if (!retry || attempt == 4)
-            {
-                throw new HttpRequestException($"{(int)response.StatusCode} from the API");
-            }
-            var wait = response.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(15 * attempt);
-            await Task.Delay(wait < TimeSpan.FromMinutes(5) ? wait : TimeSpan.FromMinutes(5));
+            var id = Str(ask[i]["id"])!;
+            asked[$"e{i}"] = new JsonObject { ["id"] = id, ["fingerprint"] = Fingerprint(ask[i]), ["shortlist"] = ShortlistHash(shortlists[id]) };
         }
+        return (Batch.Create(ask.Select(e => Request([Describe(e, shortlists[Str(e["id"])!], detailsDir)]))), asked);
+    }
+
+    public readonly record struct Collected(int Asked, int WithList, int Empty, int Unanswered, int Changed, int Dropped);
+
+    /// <summary>
+    /// A finished batch's answers, matched by custom ID in any order, into similar.json: only for an entry still listed
+    /// and due, with the fingerprint and shortlist it was asked with. Any other is left to be asked again.
+    /// </summary>
+    public static Collected Collect(JsonObject? asked, Dictionary<string, string?> texts, List<JsonObject> entries, Dictionary<string, List<JsonObject>> shortlists, JsonObject file)
+    {
+        int count = 0, withList = 0, empty = 0, unanswered = 0, changed = 0, dropped = 0;
+        var due = Pending(entries, shortlists, file).ToDictionary(e => Str(e["id"])!, StringComparer.Ordinal);
+        var rows = file["addons"] as JsonObject ?? (JsonObject)(file["addons"] = new JsonObject());
+        foreach (var (customId, node) in asked ?? new JsonObject())
+        {
+            if (node is not JsonObject request || Str(request["id"]) is not { } id)
+            {
+                continue;
+            }
+            count++;
+            if (!due.Remove(id, out var entry) || Str(request["fingerprint"]) != Fingerprint(entry) || Str(request["shortlist"]) != ShortlistHash(shortlists[id]))
+            {
+                changed++;
+                continue;
+            }
+            var listed = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal) { [id] = shortlists[id].Select(c => Str(c["id"])!).ToHashSet(StringComparer.Ordinal) };
+            if (texts.GetValueOrDefault(customId) is not { } text || !Answers(text, listed).TryGetValue(id, out var answer))
+            {
+                unanswered++;
+                continue;
+            }
+            dropped += answer.Dropped;
+            rows[id] = new JsonObject { ["similar"] = answer.List, ["fingerprint"] = Fingerprint(entry), ["shortlist"] = ShortlistHash(shortlists[id]) };
+            if (answer.List.Count > 0) { withList++; } else { empty++; }
+        }
+        return new(count, withList, empty, unanswered, changed, dropped);
     }
 
     /// <summary>A reason the app can show as it is: plain words on one line, no link, no markup, not too long.</summary>
@@ -683,7 +721,165 @@ static class Tests
         var written = Pick.Write(new JsonObject { ["addons"] = new JsonObject { ["b"] = new JsonObject(), ["a"] = new JsonObject() } });
         Expect("write: rows sorted by ID", written.IndexOf("\"a\"", StringComparison.Ordinal) < written.IndexOf("\"b\"", StringComparison.Ordinal));
 
+        // The Batches API: answers by custom ID, in any order; only what finished counts.
+        var results = string.Join("\n",
+            """{"custom_id":"e3","result":{"type":"succeeded","message":{"stop_reason":"max_tokens","content":[{"type":"text","text":"{"}]}}}""",
+            """{"custom_id":"e0","result":{"type":"succeeded","message":{"stop_reason":"end_turn","content":[{"type":"text","text":"{\"bagsort\":[{\"id\":\"onebag\",\"why\":\"Also one bag window.\"}]}"}]}}}""",
+            """{"custom_id":"e2","result":{"type":"errored","error":{"type":"server_error"}}}""",
+            """{"custom_id":"e1","result":{"type":"succeeded","message":{"stop_reason":"end_turn","content":[{"type":"text","text":"{\"bankview\":[]}"}]}}}""",
+            "not JSON", """{"custom_id":"e9","custom_id":"e9"}""", "");
+        var texts = Batch.Texts(results);
+        Expect("batch: texts by custom ID in any order; an error or a cut-off answer is null; a line that can't be read is skipped",
+            texts.Count == 4 && texts["e0"]!.Contains("onebag", StringComparison.Ordinal) && texts["e1"] == """{"bankview":[]}""" && texts["e2"] is null && texts["e3"] is null);
+        var fresh = new JsonObject { ["addons"] = new JsonObject() };
+        var (create, asked) = Pick.Requests([entries[0], entries[2], entries[1], entries[5]], shortlists, "nowhere");
+        var first = create["requests"]![0]!;
+        Expect("batch: one request per entry, by custom ID, asking about that entry alone",
+            create["requests"]!.AsArray().Count == 4 && Pick.Str(first["custom_id"]) == "e0" && Pick.Str(asked["e0"]!["id"]) == "bagsort"
+            && first["params"]!["messages"]![0]!["content"]!.ToString() is var asking && asking.Contains("\"BagSort\"", StringComparison.Ordinal)
+            && asking.Split("\"readme\"").Length == 2);
+        asked["e1"]!["fingerprint"] = "0000000000000000";
+        var collected = Pick.Collect(asked, texts, entries, shortlists, fresh);
+        Expect("collect: a finished answer kept; an error, a cut-off answer or an entry changed since it was asked is asked again",
+            collected == new Pick.Collected(4, 1, 0, 2, 1, 0) && fresh["addons"]!.AsObject().Count == 1
+            && Pick.Str(fresh["addons"]!["bagsort"]!["similar"]![0]!["id"]) == "onebag" && Pick.Pending(entries, shortlists, fresh).All(e => Pick.Str(e["id"]) != "bagsort"));
+        var again = Pick.Collect(asked, texts, entries, shortlists, fresh);
+        Expect("collect: an entry no longer due isn't written again", again == new Pick.Collected(4, 0, 0, 2, 2, 0) && fresh["addons"]!.AsObject().Count == 1);
+        var expired = Batch.Texts(string.Join("\n", Enumerable.Range(0, 4).Select(i => $$$"""{"custom_id":"e{{{i}}}","result":{"type":"expired"}}""")));
+        var none = new JsonObject { ["addons"] = new JsonObject() };
+        Expect("collect: an expired batch writes nothing, and every entry is asked again",
+            Pick.Collect(Obj(asked.ToJsonString()).Also(a => a["e1"]!["fingerprint"] = Pick.Fingerprint(entries[2])), expired, entries, shortlists, none) == new Pick.Collected(4, 0, 0, 4, 0, 0)
+            && none["addons"]!.AsObject().Count == 0);
+        Expect("batch: results only from the API's own address",
+            Batch.Trusted("https://api.anthropic.com/v1/messages/batches/msgbatch_1/results") && !Batch.Trusted("https://example.com/results")
+            && !Batch.Trusted("https://api.anthropic.com.example.com/x"));
+        Expect("batch: a state file that can't be read means no batch is waiting", Batch.Load(Path.Combine(Path.GetTempPath(), "no-such-similar-batch.json")).Count == 0);
+        Expect("max per run: one pull request's text carries every row's undo key (about 950 characters a row, at most about 1,300)",
+            Pick.MaxPerRun * 1_300 + 10_000 < 65_536);
+
         Console.WriteLine(failures == 0 ? "similar.cs self-test passed." : $"similar.cs self-test: {failures} failed.");
         return failures == 0 ? 0 : 1;
+    }
+}
+
+/// <summary>
+/// The Message Batches API, the same in similar.cs and tags.cs: one request per entry, at half the price, each batch
+/// answered within 24 hours (most within one). A run collects the batch the previous run submitted, then submits the
+/// next; the state file (--state) keeps the batch's ID and what each request asked, so an answer is used only for the
+/// entry as it was when asked. A batch that's lost, errored or expired costs nothing more: its entries are asked again.
+/// </summary>
+static class Batch
+{
+    const string Api = "https://api.anthropic.com/v1/messages/batches";
+
+    public static string? Str(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
+
+    public static string Now() => DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>The state file's object; empty when there's none or it can't be read (then no batch is waiting).</summary>
+    public static JsonObject Load(string path)
+    {
+        try
+        {
+            return File.Exists(path) && JsonNode.Parse(File.ReadAllText(path)) is JsonObject o ? o : new JsonObject();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return new JsonObject();
+        }
+    }
+
+    public static void Save(string path, JsonObject state) => File.WriteAllText(path, state.ToJsonString() + "\n");
+
+    /// <summary>The request that creates a batch: the i-th request under custom ID e{i}, never an add-on's own ID.</summary>
+    public static JsonObject Create(IEnumerable<JsonObject> requests) => new()
+    {
+        ["requests"] = new JsonArray(requests.Select((r, i) => (JsonNode?)new JsonObject { ["custom_id"] = $"e{i}", ["params"] = r }).ToArray()),
+    };
+
+    /// <summary>
+    /// Each request's answer by custom ID, from the results' JSON lines in any order: its text when it succeeded and Claude
+    /// finished, null when it errored, was canceled, expired, refused or was cut off. A line that can't be read is skipped.
+    /// </summary>
+    public static Dictionary<string, string?> Texts(string results)
+    {
+        var texts = new Dictionary<string, string?>(StringComparer.Ordinal);
+        foreach (var line in results.Split('\n'))
+        {
+            if (line.Trim().Length == 0)
+            {
+                continue;
+            }
+            try
+            {
+                if (JsonNode.Parse(line) is not JsonObject o || Str(o["custom_id"]) is not { } id)
+                {
+                    continue;
+                }
+                var result = o["result"] as JsonObject;
+                var message = result?["message"] as JsonObject;
+                texts[id] = Str(result?["type"]) == "succeeded" && Str(message?["stop_reason"]) == "end_turn"
+                    ? string.Concat((message?["content"] as JsonArray ?? []).OfType<JsonObject>().Where(c => Str(c["type"]) == "text").Select(c => Str(c["text"])))
+                    : null;
+            }
+            catch (Exception e) when (e is JsonException or ArgumentException or InvalidOperationException)
+            {
+                // A key given twice throws when it's read: that line is skipped, and its entry is asked again.
+            }
+        }
+        return texts;
+    }
+
+    /// <summary>The new batch's ID.</summary>
+    public static async Task<string> SubmitAsync(HttpClient http, JsonObject create) =>
+        Str(JsonNode.Parse(await SendAsync(http, HttpMethod.Post, Api, create) ?? throw new HttpRequestException("404 from the API"))?["id"])
+        ?? throw new InvalidOperationException("the API gave no batch ID");
+
+    /// <summary>The batch's processing status and results address, or null when the API no longer has it.</summary>
+    public static async Task<(string Status, string? Results)?> StatusAsync(HttpClient http, string id)
+    {
+        if (!Regex.IsMatch(id, "^[A-Za-z0-9_-]{1,100}$") || await SendAsync(http, HttpMethod.Get, $"{Api}/{id}", null) is not { } body)
+        {
+            return null;
+        }
+        var o = JsonNode.Parse(body);
+        return (Str(o?["processing_status"]) ?? "", Str(o?["results_url"]));
+    }
+
+    /// <summary>The results' JSON lines, only from the API's own address: the key goes with the request.</summary>
+    public static async Task<string> ResultsAsync(HttpClient http, string? url) => url is not null && Trusted(url)
+        ? await SendAsync(http, HttpMethod.Get, url, null) ?? throw new HttpRequestException("404 from the API")
+        : throw new InvalidOperationException("the results aren't at the API's address");
+
+    public static bool Trusted(string url) => url.StartsWith("https://api.anthropic.com/", StringComparison.Ordinal);
+
+    /// <summary>The response's text, or null for a 404; rate limits and server errors are tried again, up to four tries.</summary>
+    static async Task<string?> SendAsync(HttpClient http, HttpMethod method, string url, JsonObject? body)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            using var request = new HttpRequestMessage(method, url);
+            if (body is not null)
+            {
+                request.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
+            }
+            using var response = await http.SendAsync(request);
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadAsStringAsync();
+            }
+            if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                return null;
+            }
+            var retry = response.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.InternalServerError or HttpStatusCode.BadGateway
+                or HttpStatusCode.ServiceUnavailable or HttpStatusCode.GatewayTimeout || (int)response.StatusCode == 529;
+            if (!retry || attempt == 4)
+            {
+                throw new HttpRequestException($"{(int)response.StatusCode} from the API");
+            }
+            var wait = response.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(15 * attempt);
+            await Task.Delay(wait < TimeSpan.FromMinutes(5) ? wait : TimeSpan.FromMinutes(5));
+        }
     }
 }
