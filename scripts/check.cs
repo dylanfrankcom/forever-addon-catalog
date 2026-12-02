@@ -284,19 +284,23 @@ sealed partial class Package
     /// <summary>The most of a .toc's ## lines kept. The file itself can be any size: some add-ons put their data in it.</summary>
     const int MaxTocFieldChars = 1 << 20;
 
-    /// <summary>Programs, and files that run or change Windows when opened: a release that ships one fails the check.</summary>
+    /// <summary>
+    /// Programs, and files Windows runs or applies on a double-click (batch files and Windows Script Host scripts among them):
+    /// a release that ships one fails the check.
+    /// </summary>
     static readonly HashSet<string> ProgramExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
         ".exe", ".dll", ".msi", ".msp", ".scr", ".com", ".jar", ".ocx", ".sys", ".cpl", ".pif", ".reg", ".lnk", ".hta",
+        ".bat", ".cmd", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh",
     };
 
     /// <summary>
-    /// Scripts: usually the author's build tools left in the zip, which the game never loads. The release passes, and its
-    /// record names them (Scripts) so the app can warn before installing.
+    /// Scripts Windows doesn't run on a double-click by default: usually the author's build tools left in the zip, which the
+    /// game never loads. The release passes, and its record names them (Scripts) so the app can warn before installing.
     /// </summary>
     static readonly HashSet<string> ScriptExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".py", ".js", ".sh", ".ps1", ".psm1", ".psd1", ".bat", ".cmd", ".vbs", ".vbe", ".jse", ".wsf", ".wsh",
+        ".py", ".sh", ".ps1", ".psm1", ".psd1",
     };
 
     /// <summary>The most script files a release's record names.</summary>
@@ -1742,6 +1746,8 @@ static class SelfTest
         await Blocked("digest", good, "isn't the", digest: "sha256:" + new string('0', 64));
         await Blocked("program", Zip(("Thing/Thing.toc", "## Interface: 16001\n"), ("Thing/tool.exe", "MZ")), "never need");
         await Blocked("a program beside scripts", Zip(("Thing/Thing.toc", "## Interface: 16001\n"), ("Thing/build.py", "x"), ("Thing/Libs/helper.dll", "MZ")), "never need");
+        await Blocked("a batch file (Windows runs it on a double-click)", Zip(("Thing/Thing.toc", "## Interface: 16001\n"), ("Thing/build.bat", "@echo off")), "never need");
+        await Blocked("a Windows Script Host script", Zip(("Thing/Thing.toc", "## Interface: 16001\n"), ("Thing/tools/pack.js", "x")), "never need");
         var scripted = await Run(Candidate("forever"), Release("v4", Old, ("Thing-v4.zip", Zip(("Thing/Thing.toc", "## Interface: 16001\n"), ("Thing/tools/build.py", "print()"),
             ("Thing/deploy.sh", "x"), ("Thing/Libs/Lib/utils/minor.sh", "x")), null)));
         Check("scripts: a release with build scripts passes, and its record names every one",
