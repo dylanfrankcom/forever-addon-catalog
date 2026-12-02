@@ -64,7 +64,7 @@ Every field is described in [`schema/README.md`](schema/README.md), and the JSON
 Nobody writes entries by hand. Four scripts build the catalog, each with its own tests ([`scripts/README.md`](scripts/README.md)):
 
 1. **Discovery** searches public GitHub repositories for `.toc` files that list a current WoW Interface.
-2. **The release check** downloads each add-on's latest stable release and inspects it. A new release waits 6 hours before it's checked.
+2. **The release check** downloads each add-on's latest stable release and inspects it. A new release is checked at the next hourly run.
 3. **The generator** lists every add-on whose release passed for an open edition ([`editions.json`](editions.json)), taking its details from what the author published. A value the author didn't publish is left out, never guessed. What players' reports add is in [`listed/`](listed), written by the reports workflow; hand corrections live in [`overrides/`](overrides) and always win; the never-add list is in [`optout.json`](optout.json).
 4. **Details** writes each add-on's details file.
 

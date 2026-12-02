@@ -8,7 +8,7 @@ name: check
 # (Contents only, no Workflows permission): "Publish them" pushes with a token the app mints just before it, since a
 # check can outlast the token's hour (vars.CATALOG_APP_ID, secrets.CATALOG_APP_KEY; see the README's "For the
 # maintainer"). Everything else, the pushes to `checker` included, uses the run's own token.
-# Every hour, so a release held back for its first 6 hours is checked soon after, or by hand
+# Every hour, so a new release is checked within the hour, or by hand
 # (Actions -> check -> Run workflow). It has its own concurrency group, so a long discovery run never holds it up: the
 # workflows write different files on `checker`, and a refused push is rebased and tried again (.github/push-checker.sh).
 #
