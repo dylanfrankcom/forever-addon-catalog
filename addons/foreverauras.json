@@ -5,6 +5,11 @@
   "about": "# ForeverAuras\nForeverAuras is a powerful and flexible framework that allows the display of highly customizable graphics on World of Warcraft's user interface to indicate buffs, debuffs, and other relevant information. This addon was created to be a replacement for WeakAuras2 in WoW Forever.\n\n## Quick Start\nTo open the options window, type `/fa` or `/foreverauras` into your chat and hit enter or use the minimap icon.\n\n## FAQ\n### Q: I thought Blizzard disabled addons for WoW Forever just like Retail?\n*A: Addons are not disabled they just work differently now. There are \"Secret\" APIs which cannot be controlled by addons. Blizzard controls these APIs but Addons can tell them how to be displayed through the Blizzard CDM (Cooldown Manager). To see Blizzard's CDM, type `/cdm` in game chat.*\n\n### Q: What is the Blizzard Cooldown Manager (CDM)?\n*A: The CDM in WoW Forever is intended to enhance gameplay by pulling critical information from the buff bar or action bar and placing it in a fully customizable location. By default, the Cooldown Manager is disabled, and it can be enabled in Options under the Gameplay Enhancement settings.*\n\n### Q: I thought WeakAuras are dead. Why should I download ForeverAuras?\n*A: WeakAuras is only \"dead\" because the WA devs have decided not to update the addon.\nMyself and a few others have spent a considerable amount of time to update the WeakAuras addon to work in WoW Forever. This is posted as a new addon [ForeverAuras](https://github.com/neroxrw/foreverauras/blob/main/%5Bhttps%3A/www.curseforge.com/wow/addons/foreverauras%5D%28https%3A/www.curseforge.com/wow/addons/foreverauras%29) and follows the license posted by WeakAuras.*\n\n### Q: Will my old WeakAuras imports work in ForeverAuras?\n*A: It depends on what the WeakAura is doing. Certain things are no longer accessible in Combat but most out of combat WeakAuras should work.*\n\n### Q: I have a question about how to accomplish something in the ForeverAuras addon\n*A: You can ask the community for help in our Discord. The Discord link is in the footer of the in-game addon.*\n\n### Q: What's up with Modern Auras not being able to do `xyz`?\n*A: Think of a Modern aura icon as a picture the game draws for you, not one the addon draws. During a fight, the game locks that picture: addons can look at it but can't touch it. So anything the addon figures out on its own (like \"you're out of range\") can't be painted onto that icon until the fight ends, and that's when it catches up.*\n\n*The only exceptions are the 'Aura Active' conditions, because the game itself paints those when it draws the icon.*\n\n*Old-style (Legacy) icons are drawn by the addon, so those can be recolored mid-fight, but they can't see auras in combat anymore, which is why you switched to Modern in the first place. You can't have both on one icon. The workaround is a second, addon-drawn thing laid over the top, like a red square that appears when you're out of range. This is what still makes ForeverAuras incredibly strong and powerful compared to any other aura displaying mechanism; the Addon still allows for complete customization; you just need to understand the limitations.*\n\n## Acknowledgements\n\nThis project is a modified version of [WeakAuras2](https://github.com/WeakAuras/WeakAuras2).\n\n- Original work - Copyright © Stanzilla\n\nThis modified version is licensed under the GNU General Public License, version 2.0.\n\n- Modifications and additions - Copyright © 2026 Neroxrw\n- See [LICENSE](https://github.com/neroxrw/foreverauras/blob/main/LICENSE) for the complete GPL-2.0 license.\n\nThis project also includes code from [M33kAuras](https://github.com/m33shoq/M33kAuras).",
   "releases": [
     {
+      "tag": "1.4.28",
+      "published": "2026-12-02",
+      "notes": "## 1.4.28\n[Full Changelog](https://github.com/neroxrw/foreverauras/pull/243/changes)\n- The background search for unit frames does less work between frames.\n\n## 1.4.27\n- Raid-frame auras do less repeated work on roster, role and name updates, and still follow players who change position\n- Textures that use a game atlas now draw correctly on Aura (Modern) displays\n\n## 1.4.26\n- Compatibility fix for EllesmereUI"
+    },
+    {
       "tag": "1.4.25",
       "published": "2026-12-01",
       "notes": "## 1.4.25\n[Full Changelog](https://github.com/neroxrw/foreverauras/pull/240/changes)\n- Slightly less work when combat ends: combat-only auras are no longer asked to switch off more than once\n\n## 1.4.24\n- Faster login and reload: fewer repeated checks while your auras load.\n- Fixed auras sometimes showing the wrong state when combat starts just as login or a reload finishes.\n- Party and raid buff displays do less work when enemy nameplates appear.\n- Fixed memory slowly building up over long sessions from auras that create many short-lived copies.\n\n## 1.4.23\n- Icons that show a spell's cooldown and glow from a Cooldown Manager buff now keep the spell's own picture and timer while the buff is up\n- That glow can now be set to turn off while the spell itself is on cooldown"
@@ -23,19 +28,15 @@
       "tag": "1.4.18",
       "published": "2026-11-28",
       "notes": "## 1.4.18\n[Full Changelog](https://github.com/neroxrw/foreverauras/pull/230)\n- Fixed a Modern Aura Group sometimes losing its position between pulls while the game continued to restrict aura information.\n- Bar ticks have a new \"Force pixel perfect scale\" option, so a tick can stay exactly one pixel wide on a scaled bar.\n- Fixed Spell Usable icons sometimes showing that a spell could be cast when only a lower rank was affordable. Usability now follows the selected rank and spell override settings."
-    },
-    {
-      "tag": "1.4.16",
-      "published": "2026-11-28",
-      "notes": "## 1.4.16\n[Full Changelog](https://github.com/neroxrw/foreverauras/pull/228/changes)\n- Spell cooldown icons set to Show Always now keep their picture when the game withholds cooldown timing\n- Fixed Modern icons, bars, texts and group members sometimes staying blank when combat started right after closing the options window\n- Fixed a Modern Show Always icon sometimes losing its \"missing\" picture when restrictions began just as the options window closed\n- Fixed a half-transparent Modern Show Always icon drawing its live icon fainter than its \"missing\" picture\n- Fixed leftover frames after changing a Modern icon from Always to Aura(s) Found in the options\n- Cooldown Ready alerts are more accurate\n- Action icons update more reliably when the game reports a spell's cooldown twice in the same moment\n- Removing a trinket or other equipped item no longer makes equipment cooldown displays refresh over and over\n- Small efficiency improvements"
     }
   ],
   "stats": {
     "stars": 27,
-    "openIssues": 14,
+    "openIssues": 12,
     "contributors": 2,
-    "lastRelease": "2026-12-01",
+    "lastRelease": "2026-12-02",
     "releaseDates": [
+      "2026-12-02",
       "2026-12-01",
       "2026-11-30",
       "2026-11-29",
@@ -84,7 +85,6 @@
       "2026-10-13",
       "2026-10-13",
       "2026-10-12",
-      "2026-10-11",
       "2026-10-11"
     ]
   },
