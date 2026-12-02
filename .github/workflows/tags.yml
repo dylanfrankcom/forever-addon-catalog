@@ -4,7 +4,10 @@ name: tags
 # since their tags were chosen. Claude (Haiku 5.5) picks from the closed list only, from each entry's name, summary,
 # folders and the start of its README; anything else in the answer is thrown away. The result goes into tags.json through
 # one pull request, from the `tags/infer` branch, rebuilt on main each run; the generator uses the file once it's merged.
-# Daily, or by hand (Actions -> tags -> Run workflow).
+# Every two hours, or by hand (Actions -> tags -> Run workflow). Claude is asked through the Message Batches API (half the
+# price, answered within 24 hours): each run first collects the batch the previous run submitted, once it has ended,
+# then submits the entries still due, at most 150 a run so the pull request's undo keys fit in its text. While a batch
+# runs, a run changes nothing. The batch is kept in the workflow's cache between runs; a lost one is only asked again.
 #
 # It merges by itself, like the reports workflow's automatic changes: only while the AUTO_MERGE variable is "on" and no
 # issue labelled auto-merge-paused is open, and only past the tags guard (scripts/tags.cs --guard): only tags.json
@@ -13,9 +16,9 @@ name: tags
 # row changed gets an undo key (STORE_KEY), listed in the pull request's text; undoing one records its
 # tags in rejected.json, so they aren't given again. Otherwise the pull request waits for the maintainer, as before.
 #
-# When the list changes, the daily run does nothing until every entry is tagged again: that re-tag is started by hand
-# with "Tag every entry again" ticked, a trial first with a limit (say 50), then one run with a limit above the number
-# of entries (each run starts from main's tags.json, so the whole re-tag has to fit in one). A run started that way skips the 20-hour wait.
+# When the list changes, the timed runs ask nothing until every entry is tagged again: that re-tag is started by hand
+# with "Tag every entry again" ticked, a trial first with a limit (say 50), then once with no limit, after which the
+# timed runs go on with it, 150 entries a run, until every entry is done. A run started that way skips the 20-hour wait.
 #
 # Needs the secret ANTHROPIC_API_KEY; without it, it does nothing. Actions must be allowed to create pull requests. A pull
 # request made with this workflow's token doesn't start other workflows, so this one validates tags.json itself.
@@ -25,15 +28,15 @@ name: tags
 
 on:
   schedule:
-    - cron: "23 8 * * *"
+    - cron: "23 1-23/2 * * *"
   workflow_dispatch:
     inputs:
       retag:
-        description: "Tag every entry again against the current list (costs: about one call per 50 entries)"
+        description: "Tag every entry again against the current list (goes on by itself, 150 entries a run, unless a limit is given)"
         type: boolean
         default: false
       limit:
-        description: "Up to this many entries this run, past the usual 500 (empty: the usual 500)"
+        description: "Up to this many entries this run, at most 150 (empty: 150)"
         type: string
         default: ""
 
@@ -57,8 +60,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      # Each run asks Claude, which costs: an open pull request refreshed in the last 20 hours means a run already did
-      # today's work, so a run started again soon after (by hand or by a timer) does nothing.
+      # Each run asks Claude, which costs: an open pull request refreshed in the last 20 hours is waiting for the
+      # maintainer, so a run started again soon after (by hand or by a timer) does nothing.
       - name: Is there a key, and is a run due?
         id: setup
         env:
@@ -87,6 +90,13 @@ jobs:
         if: steps.setup.outputs.ready == 'true'
         with:
           global-json-file: global.json
+      # The batch the previous run submitted: its ID and what each request asked (scripts/tags.cs --state).
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.setup.outputs.ready == 'true'
+        with:
+          path: ${{ runner.temp }}/batch
+          key: tags-batch-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: tags-batch-
       - name: Choose tags
         if: steps.setup.outputs.ready == 'true'
         id: infer
@@ -107,7 +117,8 @@ jobs:
           if git fetch -q --no-tags --depth 1 origin checker && git show origin/checker:candidates.json > "$RUNNER_TEMP/candidates.json" 2>/dev/null; then
             extra+=(--candidates "$RUNNER_TEMP/candidates.json")
           fi
-          dotnet run scripts/tags.cs -- "${extra[@]}" --summary "$GITHUB_STEP_SUMMARY" | tee "$RUNNER_TEMP/body.md"
+          mkdir -p "$RUNNER_TEMP/batch"
+          dotnet run scripts/tags.cs -- "${extra[@]}" --state "$RUNNER_TEMP/batch/state.json" --summary "$GITHUB_STEP_SUMMARY" | tee "$RUNNER_TEMP/body.md"
           dotnet run scripts/validate.cs -- tags.json
           pr=$(gh pr list --head tags/infer --state open --json number --jq '.[0].number // empty')
           echo "pr=$pr" >> "$GITHUB_OUTPUT"
@@ -116,6 +127,18 @@ jobs:
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+      # Kept for the next run even when a later step fails, since the batch is paid for. A file is always kept, so an
+      # older batch is never collected again.
+      - name: Keep the batch for the next run
+        if: always() && steps.setup.outputs.ready == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/batch"
+          if [ ! -f "$RUNNER_TEMP/batch/state.json" ]; then echo '{}' > "$RUNNER_TEMP/batch/state.json"; fi
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: always() && steps.setup.outputs.ready == 'true'
+        with:
+          path: ${{ runner.temp }}/batch
+          key: tags-batch-${{ github.run_id }}-${{ github.run_attempt }}
       # Built in a step of its own, so the compiler's output stays in the run's log and never reaches the pull request.
       - name: Build the undo script
         if: steps.infer.outputs.changed == 'true'

@@ -10,10 +10,14 @@ name: similar
 # for entries that were due, each with up to four picks from its own shortlist with plain reasons, never one the
 # maintainer undid. Each row changed gets an undo key in the pull request's text (the repository owner's /undo <key>).
 # Otherwise it waits for the maintainer to review.
-# Weekly, for new and changed entries and changed shortlists, or by hand (Actions -> similar -> Run workflow).
+# Every two hours, for new and changed entries and changed shortlists, or by hand (Actions -> similar -> Run workflow).
+# Claude is asked through the Message Batches API (half the price, answered within 24 hours): each run first collects
+# the batch the previous run submitted, once it has ended, then submits the entries still due, at most 40 a run so the
+# pull request's undo keys fit in its text. While a batch runs, a run changes nothing. The batch's ID and what each
+# request asked are kept in the workflow's cache between runs; a batch that's lost only means its entries are asked again.
 #
 # While similar.json has no rows, a run does nothing unless started by hand with a limit: the first pass is a trial
-# (say 50), then one run with a limit above the number of entries (each run starts from main's similar.json).
+# (say 40), and later runs go on from it.
 #
 # Needs the secret ANTHROPIC_API_KEY; without it, it does nothing. A pull request made with this workflow's token
 # doesn't start other workflows, so this one validates similar.json itself.
@@ -23,11 +27,11 @@ name: similar
 
 on:
   schedule:
-    - cron: "37 9 * * 1"
+    - cron: "37 */2 * * *"
   workflow_dispatch:
     inputs:
       limit:
-        description: "Up to this many entries this run (empty: the usual 300)"
+        description: "Up to this many entries this run, at most 40 (empty: 40)"
         type: string
         default: ""
 
@@ -51,8 +55,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      # Each run asks Claude, which costs: an open pull request refreshed in the last 20 hours means a run already did
-      # this week's work, so a run started again soon after does nothing unless it's started by hand with a limit.
+      # Each run asks Claude, which costs: an open pull request refreshed in the last 20 hours is waiting for the
+      # maintainer, so a run started again soon after does nothing unless it's started by hand with a limit.
       - name: Is there a key, and is a run due?
         id: setup
         env:
@@ -79,6 +83,13 @@ jobs:
         if: steps.setup.outputs.ready == 'true'
         with:
           global-json-file: global.json
+      # The batch the previous run submitted: its ID and what each request asked (scripts/similar.cs --state).
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.setup.outputs.ready == 'true'
+        with:
+          path: ${{ runner.temp }}/batch
+          key: similar-batch-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: similar-batch-
       - name: Choose Similar lists
         if: steps.setup.outputs.ready == 'true'
         id: choose
@@ -93,7 +104,8 @@ jobs:
           if [ -f similar.json ]; then cp similar.json "$RUNNER_TEMP/base/similar.json"; fi
           extra=()
           if [[ "$LIMIT" =~ ^[1-9][0-9]{0,4}$ ]]; then extra+=(--limit "$LIMIT"); fi
-          dotnet run scripts/similar.cs -- "${extra[@]}" --summary "$GITHUB_STEP_SUMMARY" | tee "$RUNNER_TEMP/body.md"
+          mkdir -p "$RUNNER_TEMP/batch"
+          dotnet run scripts/similar.cs -- "${extra[@]}" --state "$RUNNER_TEMP/batch/state.json" --summary "$GITHUB_STEP_SUMMARY" | tee "$RUNNER_TEMP/body.md"
           if [ -f similar.json ]; then dotnet run scripts/validate.cs -- similar.json; fi
           pr=$(gh pr list --head similar/choose --state open --json number --jq '.[0].number // empty')
           echo "pr=$pr" >> "$GITHUB_OUTPUT"
@@ -102,6 +114,18 @@ jobs:
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+      # Kept for the next run even when a later step fails, since the batch is paid for. A file is always kept, so an
+      # older batch is never collected again.
+      - name: Keep the batch for the next run
+        if: always() && steps.setup.outputs.ready == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/batch"
+          if [ ! -f "$RUNNER_TEMP/batch/state.json" ]; then echo '{}' > "$RUNNER_TEMP/batch/state.json"; fi
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: always() && steps.setup.outputs.ready == 'true'
+        with:
+          path: ${{ runner.temp }}/batch
+          key: similar-batch-${{ github.run_id }}-${{ github.run_attempt }}
       # Built in a step of its own, so the compiler's output stays in the run's log and never reaches the pull request.
       - name: Build the undo script
         if: steps.choose.outputs.changed == 'true'

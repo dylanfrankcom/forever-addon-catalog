@@ -21,9 +21,13 @@
 //   ... dotnet run scripts/tags.cs                    # needs ANTHROPIC_API_KEY; without it, changes nothing
 //   ... dotnet run scripts/tags.cs -- --dry-run       # lists the entries it would ask about
 //   ... dotnet run scripts/tags.cs -- --self-test     # offline tests
-// Options: --catalog f (catalog.json), --tags f (tags.json), --details dir (addons), --batch n (50),
-// --max-batches n (10), --limit n (up to n entries this run, past --max-batches; never past Infer.MaxPerRun, what one pull
-// request's text can carry with its undo keys), --retag (ask about rows from an earlier list),
+// Claude is asked through the Message Batches API, one request per entry (the Batch class): a run first collects the
+// batch the previous run submitted, once it has ended, then submits the entries still due as the next. While a batch
+// runs, a run changes nothing. A re-tag started by hand with no limit goes on by itself, a batch a run, until every row
+// is current.
+// Options: --catalog f (catalog.json), --tags f (tags.json), --details dir (addons), --limit n (up to n entries this
+// run, never past Infer.MaxPerRun, what one pull request's text can carry with its undo keys), --state f (the waiting
+// batch; default tags-batch.json in the temp folder), --retag (ask about rows from an earlier list),
 // --candidates f (discovery's candidates.json, for the author's Category and topics; without it, no hint),
 // --summary f (appends what it did), --rejected f (rejected.json).
 //   ... dotnet run scripts/tags.cs -- --guard base/tags.json --changed changed.txt   # 0: allowed, 1: refused
@@ -44,7 +48,8 @@ if (args is ["--self-test"])
 
 string catalogPath = "catalog.json", tagsPath = "tags.json", detailsDir = "addons", rejectedPath = "rejected.json";
 string? summaryPath = null, guardBase = null, changedPath = null, candidatesPath = null;
-int batchSize = 50, maxBatches = 10, limit = int.MaxValue;
+var statePath = Path.Combine(Path.GetTempPath(), "tags-batch.json");
+var limit = int.MaxValue;
 bool dryRun = false, retag = false;
 for (var i = 0; i < args.Length; i++)
 {
@@ -59,13 +64,12 @@ for (var i = 0; i < args.Length; i++)
         case "--rejected" when value is not null: rejectedPath = value; i++; break;
         case "--guard" when value is not null: guardBase = value; i++; break;
         case "--changed" when value is not null: changedPath = value; i++; break;
-        case "--batch" when int.TryParse(value, out var b) && b is >= 1 and <= 100: batchSize = b; i++; break;
-        case "--max-batches" when int.TryParse(value, out var m) && m >= 1: maxBatches = m; i++; break;
+        case "--state" when value is not null: statePath = value; i++; break;
         case "--limit" when int.TryParse(value, out var l) && l >= 1: limit = l; i++; break;
         case "--dry-run": dryRun = true; break;
         case "--retag": retag = true; break;
         default:
-            Console.Error.WriteLine("Usage: dotnet run scripts/tags.cs [--catalog f] [--tags f] [--details dir] [--batch n] [--max-batches n] [--limit n] [--retag] [--candidates f] [--summary f] [--rejected f] [--dry-run] | --guard base --changed f | --self-test");
+            Console.Error.WriteLine("Usage: dotnet run scripts/tags.cs [--catalog f] [--tags f] [--details dir] [--limit n] [--state f] [--retag] [--candidates f] [--summary f] [--rejected f] [--dry-run] | --guard base --changed f | --self-test");
             return 2;
     }
 }
@@ -105,16 +109,9 @@ if (guardBase is not null)
 var pending = Infer.Pending(catalog, file);
 var report = new StringBuilder();
 report.AppendLine($"Entries to tag: {pending.Count}.");
-if (!retag && Infer.Stale(catalog, file) is > 0 and var stale)
+if (dryRun)
 {
-    report.AppendLine($"{stale} entries were tagged against an earlier tag list: nothing asked. The re-tag is started by hand (--retag, a trial first with --limit).");
-    Finish();
-    return 0;
-}
-pending = pending.Take(Math.Min(limit, Infer.MaxPerRun)).ToList();
-if (dryRun || pending.Count == 0)
-{
-    foreach (var entry in pending.Take(200))
+    foreach (var entry in pending.Take(Math.Min(limit, Infer.MaxPerRun)))
     {
         report.AppendLine($"- {entry["id"]}: {Infer.Str(entry["name"])}");
     }
@@ -129,68 +126,95 @@ if (string.IsNullOrEmpty(key))
     return 0;
 }
 
-// The author's own words, by repository: a hint for each entry. Unreadable, there's no hint and nothing else changes.
-var hints = new Dictionary<string, JsonObject>(StringComparer.OrdinalIgnoreCase);
-if (candidatesPath is not null && File.Exists(candidatesPath))
-{
-    try
-    {
-        hints = Infer.Hints(JsonNode.Parse(File.ReadAllText(candidatesPath)));
-    }
-    catch (JsonException)
-    {
-        report.AppendLine("candidates.json couldn't be read: asked without the authors' Category and topics.");
-    }
-}
 using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
 http.DefaultRequestHeaders.Add("x-api-key", key);
 http.DefaultRequestHeaders.Add("anthropic-version", "2026-10-21");
-int asked = 0, tagged = 0, none = 0, unanswered = 0;
+var state = Batch.Load(statePath);
+// A re-tag started by hand with no limit goes on by itself, a batch a run, until every entry is on the current list;
+// a trial (with --limit) doesn't.
+retag |= state["retag"] is JsonValue r && r.TryGetValue<bool>(out var going) && going;
 var counts = new Dictionary<string, int>(StringComparer.Ordinal);
-var rows = file["addons"] as JsonObject ?? (JsonObject)(file["addons"] = new JsonObject());
-foreach (var batch in pending.Chunk(batchSize).Take(Infer.Batches(batchSize, maxBatches, limit)))
+// First the batch the previous run submitted, once it has ended. While it runs, nothing changes and nothing more is asked.
+if (Batch.Str(state["batch"]) is { } batchId)
 {
-    var request = Infer.Request(batch.Select(e => Infer.Describe(e, detailsDir, hints)).ToList());
-    string? text;
+    var submitted = Batch.Str(state["submitted"]) ?? "an unknown time";
+    string? results = null;
     try
     {
-        text = await Infer.AskAsync(http, request);
+        switch (await Batch.StatusAsync(http, batchId))
+        {
+            case null:
+                report.AppendLine($"The batch submitted at {submitted} is gone: its entries are asked again.");
+                break;
+            case { Status: "ended" } ended:
+                results = await Batch.ResultsAsync(http, ended.Results);
+                break;
+            default:
+                report.AppendLine($"The batch submitted at {submitted} is still running: a later run collects it, and nothing more is asked until then.");
+                Finish();
+                return 0;
+        }
     }
     catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException)
     {
-        Console.Error.WriteLine($"The API couldn't be read: {e.Message}");
-        break; // what's answered so far is kept
+        report.AppendLine($"The batch submitted at {submitted} couldn't be read ({e.Message}): a later run collects it.");
+        Finish();
+        return 0;
     }
-    asked += batch.Length;
-    var answers = text is null ? [] : Infer.Answers(text, batch.Select(e => Infer.Str(e["id"])!).ToList());
-    foreach (var entry in batch)
+    if (results is not null)
     {
-        var id = Infer.Str(entry["id"])!;
-        if (!answers.TryGetValue(id, out var tags))
+        var c = Infer.Collect(state["requests"] as JsonObject, Batch.Texts(results), catalog, file, noes, counts);
+        report.AppendLine($"Collected the batch submitted at {submitted}: {c.Asked} entries, {c.Tagged} tagged, {c.None} only `other` (nothing on the list fit), "
+            + $"{c.Unanswered} not answered and {c.Changed} changed since they were asked (both asked again).");
+        if (counts.Count > 0)
         {
-            unanswered++; // asked again next run
-            continue;
-        }
-        tags = Infer.Without(tags, noes.GetValueOrDefault(id));
-        rows[id] = new JsonObject { ["tags"] = new JsonArray(tags.Select(t => (JsonNode)JsonValue.Create(t)!).ToArray()), ["fingerprint"] = Infer.Fingerprint(entry), ["list"] = Infer.ListVersion };
-        if (tags.SequenceEqual(["other"])) { none++; } else { tagged++; }
-        foreach (var t in tags)
-        {
-            counts[t] = counts.GetValueOrDefault(t) + 1;
+            report.AppendLine("Tags given: " + string.Join(", ", Infer.Fixed.Where(counts.ContainsKey).Select(t => $"{t} {counts[t]}")) + ".");
         }
     }
+    state = new JsonObject();
+}
+// Then the entries still due, as the next batch: one request each. While any row is from an earlier list, only a re-tag asks.
+pending = Infer.Pending(catalog, file);
+var stale = Infer.Stale(catalog, file);
+var ask = !retag && stale > 0 ? new List<JsonObject>() : pending.Take(Math.Min(limit, Infer.MaxPerRun)).ToList();
+if (!retag && stale > 0)
+{
+    report.AppendLine($"{stale} entries were tagged against an earlier tag list: nothing asked. The re-tag is started by hand (--retag) and goes on by itself.");
+}
+if (ask.Count > 0)
+{
+    // The author's own words, by repository: a hint for each entry. Unreadable, there's no hint and nothing else changes.
+    var hints = new Dictionary<string, JsonObject>(StringComparer.OrdinalIgnoreCase);
+    if (candidatesPath is not null && File.Exists(candidatesPath))
+    {
+        try
+        {
+            hints = Infer.Hints(JsonNode.Parse(File.ReadAllText(candidatesPath)));
+        }
+        catch (JsonException)
+        {
+            report.AppendLine("candidates.json couldn't be read: asked without the authors' Category and topics.");
+        }
+    }
+    var (create, asked) = Infer.Requests(ask, detailsDir, hints);
+    try
+    {
+        state = new JsonObject { ["batch"] = await Batch.SubmitAsync(http, create), ["submitted"] = Batch.Now(), ["retag"] = retag && stale > 0 && limit == int.MaxValue, ["requests"] = asked };
+        report.AppendLine($"Asked about {ask.Count} in a new batch: a later run collects the answers once it has ended.");
+    }
+    catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException)
+    {
+        report.AppendLine($"The batch couldn't be submitted ({e.Message}): its {ask.Count} entries are asked again next run.");
+    }
+}
+if (ask.Count > 0 && pending.Count > ask.Count)
+{
+    report.AppendLine($"{pending.Count - ask.Count} left for later runs.");
 }
 var removed = Infer.Prune(file, catalog);
 File.WriteAllText(tagsPath, Infer.Write(file));
-report.AppendLine($"Asked about {asked}: {tagged} tagged, {none} only `other` (nothing on the list fit), {unanswered} not answered (asked again next run). Rows for unlisted entries removed: {removed}.");
-if (counts.Count > 0)
-{
-    report.AppendLine("Tags given: " + string.Join(", ", Infer.Fixed.Where(counts.ContainsKey).Select(t => $"{t} {counts[t]}")) + ".");
-}
-if (pending.Count > asked)
-{
-    report.AppendLine($"{pending.Count - asked} left for the next run.");
-}
+Batch.Save(statePath, state);
+report.AppendLine($"Rows for unlisted entries removed: {removed}.");
 Finish();
 return 0;
 
@@ -251,16 +275,12 @@ static class Infer
 
     public static readonly string[] Fixed = List.Select(t => t.Tag).ToArray();
 
-    /// <summary>How many batches a run asks: --max-batches, or with --limit as many as the limit needs, so one run can tag every entry.</summary>
     /// <summary>
     /// The most rows one run writes: its pull request's text carries an undo key for each (about 330 characters), and
     /// GitHub refuses a text past 65,536 characters, so a run past about 190 rows couldn't open its pull request.
     /// </summary>
     public const int MaxPerRun = 150;
 
-    /// <summary>How many batches a run asks: the usual cap, or what --limit needs past it, never past MaxPerRun.</summary>
-    public static int Batches(int batchSize, int maxBatches, int limit) =>
-        Math.Min(limit == int.MaxValue ? maxBatches : (limit + batchSize - 1) / batchSize, (MaxPerRun + batchSize - 1) / batchSize);
 
     static readonly JsonSerializerOptions Options = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
@@ -463,36 +483,57 @@ static class Infer
         }),
     };
 
-    /// <summary>The answer's text, or null when Claude didn't finish (a refusal or a cut-off answer is never used).</summary>
-    public static async Task<string?> AsyncText(HttpResponseMessage response)
+    /// <summary>A batch's requests, one per entry, and what each asked: the entry, its fingerprint and the list then.</summary>
+    public static (JsonObject Create, JsonObject Asked) Requests(List<JsonObject> ask, string detailsDir, Dictionary<string, JsonObject>? hints = null)
     {
-        var body = JsonNode.Parse(await response.Content.ReadAsStringAsync());
-        if (Str(body?["stop_reason"]) != "end_turn")
+        var asked = new JsonObject();
+        for (var i = 0; i < ask.Count; i++)
         {
-            return null;
+            asked[$"e{i}"] = new JsonObject { ["id"] = Str(ask[i]["id"]), ["fingerprint"] = Fingerprint(ask[i]), ["list"] = ListVersion };
         }
-        return string.Concat((body?["content"]?.AsArray() ?? []).OfType<JsonObject>().Where(c => Str(c["type"]) == "text").Select(c => Str(c["text"])));
+        return (Batch.Create(ask.Select(e => Request([Describe(e, detailsDir, hints)]))), asked);
     }
 
-    public static async Task<string?> AskAsync(HttpClient http, JsonObject request)
+    public readonly record struct Collected(int Asked, int Tagged, int None, int Unanswered, int Changed);
+
+    /// <summary>
+    /// A finished batch's answers, matched by custom ID in any order, into tags.json: only for an entry still listed and
+    /// due, with the fingerprint and list it was asked with, without the tags the maintainer undid. Any other is left
+    /// to be asked again. Counts each tag given.
+    /// </summary>
+    public static Collected Collect(JsonObject? asked, Dictionary<string, string?> texts, JsonObject catalog, JsonObject file,
+        Dictionary<string, HashSet<string>> noes, Dictionary<string, int> counts)
     {
-        for (var attempt = 1; ; attempt++)
+        int count = 0, tagged = 0, none = 0, unanswered = 0, changed = 0;
+        var due = Pending(catalog, file).ToDictionary(e => Str(e["id"])!, StringComparer.Ordinal);
+        var rows = file["addons"] as JsonObject ?? (JsonObject)(file["addons"] = new JsonObject());
+        foreach (var (customId, node) in asked ?? new JsonObject())
         {
-            using var content = new StringContent(request.ToJsonString(), Encoding.UTF8, "application/json");
-            using var response = await http.PostAsync("https://api.anthropic.com/v1/messages", content);
-            if (response.IsSuccessStatusCode)
+            if (node is not JsonObject request || Str(request["id"]) is not { } id)
             {
-                return await AsyncText(response);
+                continue;
             }
-            var retry = response.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.InternalServerError or HttpStatusCode.BadGateway
-                or HttpStatusCode.ServiceUnavailable or HttpStatusCode.GatewayTimeout || (int)response.StatusCode == 529;
-            if (!retry || attempt == 4)
+            count++;
+            if (!due.Remove(id, out var entry) || Str(request["fingerprint"]) != Fingerprint(entry)
+                || request["list"] is not JsonValue v || !v.TryGetValue<int>(out var list) || list != ListVersion)
             {
-                throw new HttpRequestException($"{(int)response.StatusCode} from the API");
+                changed++;
+                continue;
             }
-            var wait = response.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(15 * attempt);
-            await Task.Delay(wait < TimeSpan.FromMinutes(5) ? wait : TimeSpan.FromMinutes(5));
+            if (texts.GetValueOrDefault(customId) is not { } text || !Answers(text, [id]).TryGetValue(id, out var tags))
+            {
+                unanswered++;
+                continue;
+            }
+            tags = Without(tags, noes.GetValueOrDefault(id));
+            rows[id] = new JsonObject { ["tags"] = new JsonArray(tags.Select(t => (JsonNode)JsonValue.Create(t)!).ToArray()), ["fingerprint"] = Fingerprint(entry), ["list"] = ListVersion };
+            if (tags.SequenceEqual(["other"])) { none++; } else { tagged++; }
+            foreach (var t in tags)
+            {
+                counts[t] = counts.GetValueOrDefault(t) + 1;
+            }
         }
+        return new(count, tagged, none, unanswered, changed);
     }
 
     /// <summary>
@@ -612,11 +653,39 @@ static class Tests
             && Infer.Describe(declared, "nowhere", hints)["author"] is not null && !hints.ContainsKey("o/Quiet")
             && Infer.Describe(withRepo, "nowhere")["author"] is null && Infer.Describe(byId["new"], "nowhere", hints)["author"] is null
             && Infer.Request([Infer.Describe(withRepo, "nowhere", hints)])["system"]!.ToString().Contains("not as tags to copy", StringComparison.Ordinal));
-        Expect("batches: the usual cap without a limit; a limit asks up to that many, past the cap",
-            Infer.Batches(10, 10, int.MaxValue) == 10 && Infer.Batches(50, 10, 50) == 1 && Infer.Batches(50, 10, 51) == 2);
-        Expect("batches: never more rows than one pull request's text can carry, whatever the limit or the cap",
-            Infer.Batches(50, 10, int.MaxValue) * 50 <= Infer.MaxPerRun + 49 && Infer.Batches(50, 10, 1500) == 3 && Infer.Batches(50, 100, int.MaxValue) == 3
-            && Infer.MaxPerRun * 330 + 10_000 < 65_536);
+        Expect("max per run: one pull request's text carries every row's undo key", Infer.MaxPerRun * 330 + 10_000 < 65_536);
+
+        // The Batches API: answers by custom ID, in any order; only what finished counts.
+        var results = string.Join("\n",
+            """{"custom_id":"e1","result":{"type":"errored","error":{"type":"server_error"}}}""",
+            """{"custom_id":"e0","result":{"type":"succeeded","message":{"stop_reason":"end_turn","content":[{"type":"text","text":"{\"new\":[\"map-travel\"]}"}]}}}""",
+            """{"custom_id":"e3","result":{"type":"succeeded","message":{"stop_reason":"refusal","content":[]}}}""",
+            "not JSON", "");
+        var texts = Batch.Texts(results);
+        Expect("batch: texts by custom ID in any order; an error or a refusal is null; a line that can't be read is skipped",
+            texts.Count == 3 && texts["e0"] == """{"new":["map-travel"]}""" && texts["e1"] is null && texts["e3"] is null);
+        var (create, asked) = Infer.Requests([byId["new"], byId["changed"], byId["earlier"], byId["same"]], "nowhere");
+        Expect("batch: one request per entry, by custom ID, asking about that entry alone",
+            create["requests"]!.AsArray().Count == 4 && Infer.Str(create["requests"]![1]!["custom_id"]) == "e1" && Infer.Str(asked["e1"]!["id"]) == "changed"
+            && create["requests"]![0]!["params"]!["messages"]![0]!["content"]!.ToString() is var asking && asking.Contains("\"New\"", StringComparison.Ordinal)
+            && !asking.Contains("\"Changed\"", StringComparison.Ordinal));
+        asked["e2"]!["list"] = 2;
+        var collectedFile = Obj(file.ToJsonString());
+        var given = new Dictionary<string, int>(StringComparer.Ordinal);
+        var collected = Infer.Collect(asked, texts, catalog, collectedFile, new() { ["new"] = ["quests"] }, given);
+        Expect("collect: a finished answer kept; an error, an entry asked on an earlier list or no longer due is asked again",
+            collected == new Infer.Collected(4, 1, 0, 1, 2) && collectedFile["addons"]!["new"]!["tags"]!.ToJsonString() == """["map-travel"]"""
+            && Infer.Str(collectedFile["addons"]!["new"]!["fingerprint"]) == Infer.Fingerprint(byId["new"]) && given.GetValueOrDefault("map-travel") == 1
+            && collectedFile["addons"]!["changed"]!.ToJsonString() == file["addons"]!["changed"]!.ToJsonString());
+        var undone = Obj(file.ToJsonString());
+        Infer.Collect(asked, texts, catalog, undone, new() { ["new"] = ["map-travel"] }, []);
+        Expect("collect: a tag the maintainer undid is never given", undone["addons"]!["new"]!["tags"]!.ToJsonString() == """["other"]""");
+        var expired = Obj(file.ToJsonString());
+        Expect("collect: an expired batch writes nothing, and every entry is asked again",
+            Infer.Collect(asked, Batch.Texts("""{"custom_id":"e0","result":{"type":"expired"}}"""), catalog, expired, [], []) == new Infer.Collected(4, 0, 0, 2, 2)
+            && expired.ToJsonString() == file.ToJsonString());
+        Expect("batch: results only from the API's own address",
+            Batch.Trusted("https://api.anthropic.com/v1/messages/batches/msgbatch_1/results") && !Batch.Trusted("https://example.com/results"));
         Expect("list: the closed list matches the schema's, in order", JsonNode.Parse(File.ReadAllText(Path.Combine("schema", "catalog.schema.json")))!["$defs"]!["tag"]!["enum"]!
             .AsArray().Select(t => (string)t!).SequenceEqual(Infer.Fixed));
         Expect("fingerprint: matches the generator's (name, summary, folders, one per line)",
@@ -682,5 +751,127 @@ static class Tests
 
         Console.WriteLine(failures == 0 ? "tags.cs self-test passed." : $"tags.cs self-test: {failures} failed.");
         return failures == 0 ? 0 : 1;
+    }
+}
+
+/// <summary>
+/// The Message Batches API, the same in similar.cs and tags.cs: one request per entry, at half the price, each batch
+/// answered within 24 hours (most within one). A run collects the batch the previous run submitted, then submits the
+/// next; the state file (--state) keeps the batch's ID and what each request asked, so an answer is used only for the
+/// entry as it was when asked. A batch that's lost, errored or expired costs nothing more: its entries are asked again.
+/// </summary>
+static class Batch
+{
+    const string Api = "https://api.anthropic.com/v1/messages/batches";
+
+    public static string? Str(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
+
+    public static string Now() => DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>The state file's object; empty when there's none or it can't be read (then no batch is waiting).</summary>
+    public static JsonObject Load(string path)
+    {
+        try
+        {
+            return File.Exists(path) && JsonNode.Parse(File.ReadAllText(path)) is JsonObject o ? o : new JsonObject();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return new JsonObject();
+        }
+    }
+
+    public static void Save(string path, JsonObject state) => File.WriteAllText(path, state.ToJsonString() + "\n");
+
+    /// <summary>The request that creates a batch: the i-th request under custom ID e{i}, never an add-on's own ID.</summary>
+    public static JsonObject Create(IEnumerable<JsonObject> requests) => new()
+    {
+        ["requests"] = new JsonArray(requests.Select((r, i) => (JsonNode?)new JsonObject { ["custom_id"] = $"e{i}", ["params"] = r }).ToArray()),
+    };
+
+    /// <summary>
+    /// Each request's answer by custom ID, from the results' JSON lines in any order: its text when it succeeded and Claude
+    /// finished, null when it errored, was canceled, expired, refused or was cut off. A line that can't be read is skipped.
+    /// </summary>
+    public static Dictionary<string, string?> Texts(string results)
+    {
+        var texts = new Dictionary<string, string?>(StringComparer.Ordinal);
+        foreach (var line in results.Split('\n'))
+        {
+            if (line.Trim().Length == 0)
+            {
+                continue;
+            }
+            try
+            {
+                if (JsonNode.Parse(line) is not JsonObject o || Str(o["custom_id"]) is not { } id)
+                {
+                    continue;
+                }
+                var result = o["result"] as JsonObject;
+                var message = result?["message"] as JsonObject;
+                texts[id] = Str(result?["type"]) == "succeeded" && Str(message?["stop_reason"]) == "end_turn"
+                    ? string.Concat((message?["content"] as JsonArray ?? []).OfType<JsonObject>().Where(c => Str(c["type"]) == "text").Select(c => Str(c["text"])))
+                    : null;
+            }
+            catch (Exception e) when (e is JsonException or ArgumentException or InvalidOperationException)
+            {
+                // A key given twice throws when it's read: that line is skipped, and its entry is asked again.
+            }
+        }
+        return texts;
+    }
+
+    /// <summary>The new batch's ID.</summary>
+    public static async Task<string> SubmitAsync(HttpClient http, JsonObject create) =>
+        Str(JsonNode.Parse(await SendAsync(http, HttpMethod.Post, Api, create) ?? throw new HttpRequestException("404 from the API"))?["id"])
+        ?? throw new InvalidOperationException("the API gave no batch ID");
+
+    /// <summary>The batch's processing status and results address, or null when the API no longer has it.</summary>
+    public static async Task<(string Status, string? Results)?> StatusAsync(HttpClient http, string id)
+    {
+        if (!Regex.IsMatch(id, "^[A-Za-z0-9_-]{1,100}$") || await SendAsync(http, HttpMethod.Get, $"{Api}/{id}", null) is not { } body)
+        {
+            return null;
+        }
+        var o = JsonNode.Parse(body);
+        return (Str(o?["processing_status"]) ?? "", Str(o?["results_url"]));
+    }
+
+    /// <summary>The results' JSON lines, only from the API's own address: the key goes with the request.</summary>
+    public static async Task<string> ResultsAsync(HttpClient http, string? url) => url is not null && Trusted(url)
+        ? await SendAsync(http, HttpMethod.Get, url, null) ?? throw new HttpRequestException("404 from the API")
+        : throw new InvalidOperationException("the results aren't at the API's address");
+
+    public static bool Trusted(string url) => url.StartsWith("https://api.anthropic.com/", StringComparison.Ordinal);
+
+    /// <summary>The response's text, or null for a 404; rate limits and server errors are tried again, up to four tries.</summary>
+    static async Task<string?> SendAsync(HttpClient http, HttpMethod method, string url, JsonObject? body)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            using var request = new HttpRequestMessage(method, url);
+            if (body is not null)
+            {
+                request.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
+            }
+            using var response = await http.SendAsync(request);
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadAsStringAsync();
+            }
+            if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                return null;
+            }
+            var retry = response.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.InternalServerError or HttpStatusCode.BadGateway
+                or HttpStatusCode.ServiceUnavailable or HttpStatusCode.GatewayTimeout || (int)response.StatusCode == 529;
+            if (!retry || attempt == 4)
+            {
+                throw new HttpRequestException($"{(int)response.StatusCode} from the API");
+            }
+            var wait = response.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(15 * attempt);
+            await Task.Delay(wait < TimeSpan.FromMinutes(5) ? wait : TimeSpan.FromMinutes(5));
+        }
     }
 }
