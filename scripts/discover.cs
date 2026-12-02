@@ -664,6 +664,7 @@ static class Candidates
         toc["version"] = Field("Version");
         toc["category"] = Field("Category");
         toc["iconTexture"] = Field("IconTexture");
+        toc["foreverIcon"] = Field("X-Forever-Icon");
         toc["curseforge"] = Field("X-Curse-Project-ID");
         toc["wago"] = Field("X-Wago-ID");
         toc["wowi"] = Field("X-WoWI-ID");

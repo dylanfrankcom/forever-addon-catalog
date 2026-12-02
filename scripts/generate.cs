@@ -734,6 +734,9 @@ sealed record Listing(string Repo, JsonObject Row, JsonObject Good, JsonObject M
     string? TagPrefix = null)
 {
     public string Owner => Repo[..Repo.IndexOf('/')];
+
+    /// <summary>The release check's row, for the logo files it found in the repo.</summary>
+    public JsonObject? Check { get; init; }
 }
 
 /// <summary>
@@ -1060,8 +1063,8 @@ sealed class Result
         Held++;
         HeldRepos.Add((repo, reason));
     }
-    /// <summary>Icons to fetch: an entry, the release file and the image's path inside it.</summary>
-    public List<(JsonObject Entry, string ZipUrl, string Path)> IconJobs { get; } = [];
+    /// <summary>Icons to fetch: an entry and where its icon may come from, best first.</summary>
+    public List<(JsonObject Entry, List<IconSource> Sources)> IconJobs { get; } = [];
 
     public void Drop(string reason, string what)
     {
@@ -1104,7 +1107,7 @@ sealed class Result
 static class Generator
 {
     static readonly string[] OverrideOnly = ["repo", "repoId", "tagPrefix", "partOf", "authorName", "$schema", "$comment"];
-    static readonly string[] FieldOrder = ["id", "name", "otherNames", "summary", "summaries", "languages", "author", "tags", "icon", "added", "sources", "links", "folders", "tocPath",
+    static readonly string[] FieldOrder = ["id", "name", "otherNames", "summary", "summaries", "languages", "author", "tags", "icon", "iconSize", "added", "sources", "links", "folders", "tocPath",
         "editions", "requires", "requiresFolders", "optional", "conflicts", "similar", "notes", "ownApp", "linkOnly", "standing", "places", "withdrawn", "githubWithdrawn", "overrides", "from"];
 
     public static List<string> Strings(JsonNode? node) => node?.AsArray().Select(s => s!.GetValue<string>()).ToList() ?? [];
@@ -1471,7 +1474,7 @@ static class Generator
             }
             // The repo's .toc names one CurseForge project: with several add-ons, it can't be told whose.
             listings.Add(new(repo, row, check["good"]!.AsObject(), main, folders, mainFolder, prefix is null ? CurseForgeId(row) : null,
-                Str(main["published"]) ?? "", prefix));
+                Str(main["published"]) ?? "", prefix) { Check = check });
         }
 
         // 2. One entry per add-on: repos that share a CurseForge project or a folder are copies of one add-on.
@@ -1666,9 +1669,9 @@ static class Generator
             result.Addons.Add(entry);
             var authorId = entry["author"]!.GetValue<string>();
             (reposOf.TryGetValue(authorId, out var rows) ? rows : reposOf[authorId] = []).Add(l.Row);
-            if (entry["icon"] is null && IconPath(Str(own["iconTexture"]), l.Folders) is { } icon)
+            if (entry["icon"] is null && Icons.Sources(l, own) is { Count: > 0 } sources)
             {
-                result.IconJobs.Add((entry, Str(l.Main["url"])!, icon));
+                result.IconJobs.Add((entry, sources));
             }
         }
 
@@ -3910,8 +3913,17 @@ static class Checksums
 }
 
 /// <summary>
-/// Icons from the add-on's own files: the main .toc's IconTexture when it points into one of the add-on's folders (never
-/// game art), read from the checked release file, converted to PNG and kept in icons/ as &lt;id&gt;.png.
+/// Where an entry's icon may come from: an image in the release file (<see cref="Path"/> in the zip at <see cref="Url"/>)
+/// or a file in its repo (<see cref="Url"/> alone). A large source must be big and square enough, and is shrunk.
+/// </summary>
+sealed record IconSource(string Url, string? Path, string Kind, bool Large)
+{
+    public string Key => Path is null ? Url : Url + "#" + Path;
+}
+
+/// <summary>
+/// Icons from the add-on's own files (never game art): the image its author names for the catalog, else a logo file in
+/// its repo, else the main .toc's IconTexture, converted to PNG and kept in icons/ as &lt;id&gt;.png.
 /// </summary>
 static class Icons
 {
@@ -3934,62 +3946,121 @@ static class Icons
         }
     }
 
-    static JsonObject ReadCache(string dir)
+    /// <summary>icons.json: each icon's sources (<see cref="Key"/>), and where it came from when that isn't toc-icon.</summary>
+    static (JsonObject Icons, JsonObject Kinds) ReadCache(string dir)
     {
         var path = Path.Combine(dir, "icons.json");
-        return File.Exists(path) ? JsonNode.Parse(File.ReadAllText(path))!["icons"]!.AsObject() : new JsonObject();
+        if (!File.Exists(path))
+        {
+            return (new JsonObject(), new JsonObject());
+        }
+        var root = JsonNode.Parse(File.ReadAllText(path))!;
+        return (root["icons"]!.AsObject(), root["kinds"] as JsonObject ?? new JsonObject());
     }
 
-    static void Set(JsonObject entry, string id)
+    static void Set(JsonObject entry, string id, string kind, string file)
     {
         entry["icon"] = Settings.IconBase + id + ".png";
+        entry["iconSize"] = Size(File.ReadAllBytes(file));
         if (entry["from"] is JsonObject from)
         {
-            from["icon"] = "toc-icon";
+            from["icon"] = kind;
         }
     }
 
-    /// <summary>Fetches the icons that changed, keeps the rest, and removes icons no entry uses any more.</summary>
+    /// <summary>A PNG's shorter side in pixels, or null when it isn't a PNG.</summary>
+    public static int? Size(byte[] png) => png.Length > 24 && png.AsSpan(0, 8).SequenceEqual(PngSignature) ? Math.Min(BigEndian(png, 16), BigEndian(png, 20)) : null;
+
+    /// <summary>What icons.json remembers an entry's sources by: an icon is fetched again only when they change.</summary>
+    public static string Key(IEnumerable<IconSource> sources) => string.Join(" | ", sources.Select(s => s.Key));
+
+    /// <summary>
+    /// An entry's icon sources, best first: the image its author names for the catalog (the main .toc's X-Forever-Icon),
+    /// then the logo files the check found in its repo at the release's tag, then the .toc's IconTexture. Only from the
+    /// add-on's own folders or its own repo, never game art.
+    /// </summary>
+    public static List<IconSource> Sources(Listing l, JsonObject toc)
+    {
+        var sources = new List<IconSource>();
+        var zip = Generator.Str(l.Main["url"]);
+        if (zip is not null && Generator.IconPath(Generator.Str(toc["foreverIcon"]), l.Folders) is { } named)
+        {
+            sources.Add(new(zip, named, "author-icon", Large: true));
+        }
+        if (l.Check is { } check && Generator.Str(check["logosAt"]) is { } at && check["logos"] is JsonArray logos)
+        {
+            foreach (var path in logos.Select(Generator.Str).OfType<string>().Where(SafePath))
+            {
+                sources.Add(new($"https://github.com/{l.Repo}/raw/{Escape(at)}/{Escape(path)}", null, "repo-logo", Large: true));
+            }
+        }
+        if (zip is not null && Generator.IconPath(Generator.Str(toc["iconTexture"]), l.Folders) is { } icon)
+        {
+            sources.Add(new(zip, icon, "toc-icon", Large: false));
+        }
+        return sources;
+
+        static string Escape(string path) => string.Join('/', path.Split('/').Select(Uri.EscapeDataString));
+        static bool SafePath(string path) => path.Length is > 0 and < 300 && path.Split('/').All(p => p.Length > 0 && p is not ("." or ".."))
+            && path.All(ch => char.IsAsciiLetterOrDigit(ch) || ch is ' ' or '_' or '.' or '-' or '/');
+    }
+
+    /// <summary>Fetches the icons whose sources changed, keeps the rest, and removes icons no entry uses any more.</summary>
     public static async Task UpdateAsync(Result result, Inputs inputs, string dir, Func<string, Task<byte[]?>> download)
     {
         Directory.CreateDirectory(dir);
-        var cache = ReadCache(dir);
-        var kept = new SortedDictionary<string, string>(StringComparer.Ordinal);
-        var zips = new Dictionary<string, byte[]?>(StringComparer.Ordinal);
+        var (cache, kinds) = ReadCache(dir);
+        var kept = new SortedDictionary<string, (string Key, string Kind)>(StringComparer.Ordinal);
+        var files = new Dictionary<string, byte[]?>(StringComparer.Ordinal);
         var unreadable = new List<string>();
-        foreach (var (entry, url, path) in result.IconJobs)
+        foreach (var (entry, sources) in result.IconJobs)
         {
             var id = entry["id"]!.GetValue<string>();
-            var source = url + "#" + path;
+            var key = Key(sources);
             var file = Path.Combine(dir, id + ".png");
             var cached = cache[id]?.GetValue<string>();
-            if (cached == source && File.Exists(file))
+            var cachedKind = kinds[id]?.GetValue<string>() ?? "toc-icon";
+            var hasFile = File.Exists(file);
+            if (cached == key && hasFile)
             {
-                Set(entry, id);
-                kept[id] = source;
+                Set(entry, id, cachedKind, file);
+                kept[id] = (key, cachedKind);
                 continue;
             }
-            if (!zips.TryGetValue(url, out var bytes))
+            var failed = false;
+            (byte[] Png, string Kind)? got = null;
+            foreach (var source in sources)
             {
-                zips[url] = bytes = await download(url);
+                if (!files.TryGetValue(source.Url, out var bytes))
+                {
+                    files[source.Url] = bytes = await download(source.Url);
+                }
+                if (bytes is null)
+                {
+                    failed = true; // a download that failed this time: a better source may be back next run
+                    continue;
+                }
+                var image = source.Path is null ? bytes : Extract(bytes, source.Path);
+                if ((image is null ? null : source.Large ? Large(image) : ToPng(image)) is { } png)
+                {
+                    got = (png, source.Kind);
+                    break;
+                }
             }
-            var png = bytes is null ? null : Extract(bytes, path);
-            if (png is null)
+            if (failed && cached is not null && hasFile)
             {
-                if (bytes is null && cached is not null && File.Exists(file))
-                {
-                    Set(entry, id); // the download failed this time: keep the icon it had
-                    kept[id] = cached;
-                }
-                else
-                {
-                    unreadable.Add(id);
-                }
+                Set(entry, id, cachedKind, file); // keep the icon it had, and try its sources again next run
+                kept[id] = ("?" + key, cachedKind);
                 continue;
             }
-            File.WriteAllBytes(file, png);
-            Set(entry, id);
-            kept[id] = source;
+            if (got is not { } icon)
+            {
+                unreadable.Add(id);
+                continue;
+            }
+            File.WriteAllBytes(file, icon.Png);
+            Set(entry, id, icon.Kind, file);
+            kept[id] = (failed ? "?" + key : key, icon.Kind);
         }
         foreach (var file in Directory.GetFiles(dir, "*.png"))
         {
@@ -4008,28 +4079,30 @@ static class Icons
     /// <summary>With --no-icons: entries keep the icons already in icons/.</summary>
     public static void Keep(Result result, Inputs inputs, string dir)
     {
-        var cache = ReadCache(dir);
-        foreach (var (entry, url, path) in result.IconJobs)
+        var (cache, kinds) = ReadCache(dir);
+        foreach (var (entry, _) in result.IconJobs)
         {
             var id = entry["id"]!.GetValue<string>();
-            if (cache[id] is not null && File.Exists(Path.Combine(dir, id + ".png")))
+            var file = Path.Combine(dir, id + ".png");
+            if (cache[id] is not null && File.Exists(file))
             {
-                Set(entry, id);
+                Set(entry, id, kinds[id]?.GetValue<string>() ?? "toc-icon", file);
             }
         }
     }
 
-    static void WriteCache(string dir, SortedDictionary<string, string> icons)
+    static void WriteCache(string dir, SortedDictionary<string, (string Key, string Kind)> icons)
     {
         var root = new JsonObject
         {
-            ["$comment"] = "Written by scripts/generate.cs: where each icon came from (release file#path), so it's fetched again only when that changes.",
-            ["icons"] = new JsonObject(icons.Select(i => KeyValuePair.Create(i.Key, (JsonNode?)i.Value))),
+            ["$comment"] = "Written by scripts/generate.cs: each icon's sources (release file#path, or a file in the repo), so it's fetched again only when they change (a leading ? retries them), and where it came from when that isn't the .toc's IconTexture.",
+            ["icons"] = new JsonObject(icons.Select(i => KeyValuePair.Create(i.Key, (JsonNode?)i.Value.Key))),
+            ["kinds"] = new JsonObject(icons.Where(i => i.Value.Kind != "toc-icon").Select(i => KeyValuePair.Create(i.Key, (JsonNode?)i.Value.Kind))),
         };
         File.WriteAllText(Path.Combine(dir, "icons.json"), root.ToJsonString(new JsonSerializerOptions { WriteIndented = true, IndentSize = 2, NewLine = "\n" }) + "\n");
     }
 
-    /// <summary>The image at <paramref name="path"/> in the zip (WoW leaves the extension out), as PNG; null when it can't be read.</summary>
+    /// <summary>The file at <paramref name="path"/> in the zip (WoW leaves the extension out); null when there's none.</summary>
     public static byte[]? Extract(byte[] zipBytes, string path)
     {
         try
@@ -4046,7 +4119,7 @@ static class Icons
                 using var stream = entry.Open();
                 using var buffer = new MemoryStream();
                 stream.CopyTo(buffer);
-                return ToPng(buffer.ToArray());
+                return buffer.ToArray();
             }
         }
         catch (InvalidDataException)
@@ -4055,23 +4128,225 @@ static class Icons
         return null;
     }
 
-    /// <summary>A PNG of a PNG, BLP2 or TGA image, or null when it isn't one of those or is too large.</summary>
+    /// <summary>
+    /// A PNG of a PNG, BLP2 or TGA image (a PNG up to <see cref="MaxSide"/> px kept as it is); one larger than that is
+    /// shrunk to <see cref="LargeSide"/> px on its longer side. Null when it isn't one of those or can't be read.
+    /// </summary>
     public static byte[]? ToPng(byte[] data)
     {
         try
         {
-            if (data.Length > 24 && data.AsSpan(0, 8).SequenceEqual(PngSignature))
+            var isPng = data.Length > 24 && data.AsSpan(0, 8).SequenceEqual(PngSignature);
+            if (isPng && BigEndian(data, 16) is > 0 and <= MaxSide && BigEndian(data, 20) is > 0 and <= MaxSide)
             {
-                var w = BigEndian(data, 16);
-                var h = BigEndian(data, 20);
-                return w is > 0 and <= MaxSide && h is > 0 and <= MaxSide ? data : null;
+                return data;
             }
-            var image = data.Length > 4 && data[0] == 'B' && data[1] == 'L' && data[2] == 'P' && data[3] == '2' ? Blp(data) : Tga(data);
-            return image is { } i && i.Width <= MaxSide && i.Height <= MaxSide ? EncodePng(i.Width, i.Height, i.Rgba) : null;
+            var image = isPng ? Png(data, LargeMax) : data.Length > 4 && data.AsSpan(0, 4).SequenceEqual("BLP2"u8) ? Blp(data, LargeMax) : Tga(data, LargeMax);
+            if (image is not { } i)
+            {
+                return null;
+            }
+            var (w, h, rgba) = Math.Max(i.Width, i.Height) > MaxSide ? Shrink(i.Width, i.Height, i.Rgba, LargeSide) : (i.Width, i.Height, i.Rgba);
+            return EncodePng(w, h, rgba);
         }
-        catch (Exception e) when (e is IndexOutOfRangeException or ArgumentException or OverflowException)
+        catch (Exception e) when (e is IndexOutOfRangeException or ArgumentException or OverflowException or InvalidDataException or EndOfStreamException)
         {
             return null;
+        }
+    }
+
+    /// <summary>The shorter side a large source (an author's icon, a repo logo) needs, and the longer side it's shrunk to.</summary>
+    public const int LargeMin = 128, LargeSide = 256;
+    const int LargeMax = 2048;
+
+    /// <summary>
+    /// A PNG of a PNG, BLP2 or TGA image at least <see cref="LargeMin"/> px on its shorter side and nearly square (at
+    /// most 5:4), shrunk to <see cref="LargeSide"/> px on its longer side; null otherwise.
+    /// </summary>
+    public static byte[]? Large(byte[] data)
+    {
+        try
+        {
+            var image = data.Length > 8 && data.AsSpan(0, 8).SequenceEqual(PngSignature) ? Png(data, LargeMax)
+                : data.Length > 4 && data.AsSpan(0, 4).SequenceEqual("BLP2"u8) ? Blp(data, LargeMax) : Tga(data, LargeMax);
+            if (image is not { } i || Math.Min(i.Width, i.Height) < LargeMin || Math.Max(i.Width, i.Height) * 4 > Math.Min(i.Width, i.Height) * 5)
+            {
+                return null;
+            }
+            var (w, h, rgba) = Shrink(i.Width, i.Height, i.Rgba, LargeSide);
+            return EncodePng(w, h, rgba);
+        }
+        catch (Exception e) when (e is IndexOutOfRangeException or ArgumentException or OverflowException or InvalidDataException or EndOfStreamException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// The image shrunk to <paramref name="side"/> px on its longer side (unchanged when it fits), each pixel the average
+    /// of the ones it covers, weighted by their alpha so transparent pixels' colour never bleeds into the edges.
+    /// </summary>
+    public static (int Width, int Height, byte[] Rgba) Shrink(int w, int h, byte[] rgba, int side)
+    {
+        if (Math.Max(w, h) <= side)
+        {
+            return (w, h, rgba);
+        }
+        var nw = w >= h ? side : Math.Max(1, (int)Math.Round((double)w * side / h));
+        var nh = h >= w ? side : Math.Max(1, (int)Math.Round((double)h * side / w));
+        var output = new byte[nw * nh * 4];
+        for (var y = 0; y < nh; y++)
+        {
+            int y0 = y * h / nh, y1 = Math.Max(y0 + 1, (y + 1) * h / nh);
+            for (var x = 0; x < nw; x++)
+            {
+                int x0 = x * w / nw, x1 = Math.Max(x0 + 1, (x + 1) * w / nw);
+                long r = 0, g = 0, b = 0, a = 0, n = 0;
+                for (var sy = y0; sy < y1; sy++)
+                {
+                    for (var sx = x0; sx < x1; sx++)
+                    {
+                        var s = (sy * w + sx) * 4;
+                        int alpha = rgba[s + 3];
+                        r += rgba[s] * alpha;
+                        g += rgba[s + 1] * alpha;
+                        b += rgba[s + 2] * alpha;
+                        a += alpha;
+                        n++;
+                    }
+                }
+                var t = (y * nw + x) * 4;
+                if (a > 0)
+                {
+                    output[t] = (byte)((r + a / 2) / a);
+                    output[t + 1] = (byte)((g + a / 2) / a);
+                    output[t + 2] = (byte)((b + a / 2) / a);
+                }
+                output[t + 3] = (byte)((a + n / 2) / n);
+            }
+        }
+        return (nw, nh, output);
+    }
+
+    /// <summary>
+    /// A PNG's pixels: greyscale, RGB, palette, grey with alpha or RGBA, 1 to 16 bits, with tRNS transparency; not
+    /// interlaced. Null when it isn't one or is larger than <paramref name="max"/> on a side.
+    /// </summary>
+    public static (int Width, int Height, byte[] Rgba)? Png(byte[] d, int max)
+    {
+        if (d.Length < 33 || !d.AsSpan(0, 8).SequenceEqual(PngSignature))
+        {
+            return null;
+        }
+        int w = 0, h = 0, depth = 0, type = 0, interlace = 0;
+        byte[]? palette = null, trns = null;
+        var data = new MemoryStream();
+        for (var at = 8; at + 12 <= d.Length;)
+        {
+            var length = BigEndian(d, at);
+            if (length < 0 || at + 12L + length > d.Length)
+            {
+                return null;
+            }
+            var body = d.AsSpan(at + 8, length);
+            switch (Encoding.ASCII.GetString(d, at + 4, 4))
+            {
+                case "IHDR" when length >= 13:
+                    (w, h, depth, type, interlace) = (BigEndian(d, at + 8), BigEndian(d, at + 12), d[at + 16], d[at + 17], d[at + 20]);
+                    break;
+                case "PLTE":
+                    palette = body.ToArray();
+                    break;
+                case "tRNS":
+                    trns = body.ToArray();
+                    break;
+                case "IDAT":
+                    data.Write(body);
+                    break;
+            }
+            at += 12 + length;
+        }
+        var channels = type switch { 0 => 1, 2 => 3, 3 => 1, 4 => 2, 6 => 4, _ => 0 };
+        if (w <= 0 || h <= 0 || w > max || h > max || interlace != 0 || channels == 0 || depth is not (1 or 2 or 4 or 8 or 16)
+            || (type is 2 or 4 or 6 && depth < 8) || (type == 3 && (depth == 16 || palette is null)))
+        {
+            return null;
+        }
+        var bits = channels * depth;
+        var stride = (w * bits + 7) / 8;
+        var step = Math.Max(1, bits / 8);
+        var raw = new byte[(stride + 1) * h];
+        data.Position = 0;
+        using (var z = new ZLibStream(data, CompressionMode.Decompress))
+        {
+            z.ReadExactly(raw);
+        }
+        var line = new byte[stride];
+        var above = new byte[stride];
+        var rgba = new byte[w * h * 4];
+        var top = (1 << Math.Min(depth, 8)) - 1;
+        for (var y = 0; y < h; y++)
+        {
+            var filter = raw[y * (stride + 1)];
+            for (var i = 0; i < stride; i++)
+            {
+                int left = i >= step ? line[i - step] : 0, up = above[i], corner = i >= step ? above[i - step] : 0;
+                int predicted = filter switch
+                {
+                    0 => 0,
+                    1 => left,
+                    2 => up,
+                    3 => (left + up) / 2,
+                    4 => Paeth(left, up, corner),
+                    _ => throw new InvalidDataException("filter"),
+                };
+                line[i] = (byte)(raw[y * (stride + 1) + 1 + i] + predicted);
+            }
+            for (var x = 0; x < w; x++)
+            {
+                var t = (y * w + x) * 4;
+                int Full(int c) => depth == 16 ? (line[(x * channels + c) * 2] << 8) | line[(x * channels + c) * 2 + 1]
+                    : depth == 8 ? line[x * channels + c]
+                    : (line[x * depth / 8] >> (8 - depth - x * depth % 8)) & top;
+                byte Eight(int c) => (byte)(depth == 16 ? Full(c) >> 8 : depth == 8 ? Full(c) : Full(c) * 255 / top);
+                bool Clear(params int[] values) => trns is not null && trns.Length >= values.Length * 2
+                    && values.Select((v, k) => ((trns[k * 2] << 8) | trns[k * 2 + 1]) == v).All(same => same);
+                switch (type)
+                {
+                    case 0:
+                        rgba[t] = rgba[t + 1] = rgba[t + 2] = Eight(0);
+                        rgba[t + 3] = Clear(Full(0)) ? (byte)0 : (byte)255;
+                        break;
+                    case 2:
+                        (rgba[t], rgba[t + 1], rgba[t + 2]) = (Eight(0), Eight(1), Eight(2));
+                        rgba[t + 3] = Clear(Full(0), Full(1), Full(2)) ? (byte)0 : (byte)255;
+                        break;
+                    case 3:
+                        var index = Full(0);
+                        if (index * 3 + 2 >= palette!.Length)
+                        {
+                            throw new InvalidDataException("palette");
+                        }
+                        (rgba[t], rgba[t + 1], rgba[t + 2]) = (palette[index * 3], palette[index * 3 + 1], palette[index * 3 + 2]);
+                        rgba[t + 3] = trns is not null && index < trns.Length ? trns[index] : (byte)255;
+                        break;
+                    case 4:
+                        rgba[t] = rgba[t + 1] = rgba[t + 2] = Eight(0);
+                        rgba[t + 3] = Eight(1);
+                        break;
+                    default:
+                        (rgba[t], rgba[t + 1], rgba[t + 2], rgba[t + 3]) = (Eight(0), Eight(1), Eight(2), Eight(3));
+                        break;
+                }
+            }
+            (line, above) = (above, line);
+        }
+        return (w, h, rgba);
+
+        static int Paeth(int a, int b, int c)
+        {
+            int p = a + b - c, pa = Math.Abs(p - a), pb = Math.Abs(p - b), pc = Math.Abs(p - c);
+            return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
         }
     }
 
@@ -4079,24 +4354,28 @@ static class Icons
     static int U16(byte[] d, int at) => d[at] | (d[at + 1] << 8);
     static int U32(byte[] d, int at) => d[at] | (d[at + 1] << 8) | (d[at + 2] << 16) | (d[at + 3] << 24);
 
-    /// <summary>TGA: true colour or greyscale, 8, 24 or 32 bits, plain or run-length encoded.</summary>
-    public static (int Width, int Height, byte[] Rgba)? Tga(byte[] d)
+    /// <summary>TGA: true colour, greyscale or colour-mapped (a 24 or 32-bit map), plain or run-length encoded.</summary>
+    public static (int Width, int Height, byte[] Rgba)? Tga(byte[] d, int max = MaxSide)
     {
         int idLength = d[0], colorMap = d[1], type = d[2];
         int w = U16(d, 12), h = U16(d, 14), bpp = d[16], descriptor = d[17];
-        if (colorMap != 0 || type is not (2 or 3 or 10 or 11) || w is 0 or > MaxSide || h is 0 or > MaxSide)
+        int mapFirst = U16(d, 3), mapLength = U16(d, 5), mapBits = d[7];
+        var mapped = type is 1 or 9;
+        if (colorMap is not (0 or 1) || type is not (1 or 2 or 3 or 9 or 10 or 11) || mapped != (colorMap == 1) || (colorMap == 1 && mapBits is not (24 or 32))
+            || w == 0 || w > max || h == 0 || h > max)
         {
             return null;
         }
         var grey = type is 3 or 11;
         var bytes = bpp / 8;
-        if ((grey && bytes != 1) || (!grey && bytes is not (3 or 4)))
+        if ((grey && bytes != 1) || (mapped && bytes is not (1 or 2)) || (!grey && !mapped && bytes is not (3 or 4)))
         {
             return null;
         }
+        var mapAt = 18 + idLength;
         var pixels = new byte[w * h * bytes];
-        var at = 18 + idLength;
-        if (type is 2 or 3)
+        var at = mapAt + (colorMap == 1 ? mapLength * mapBits / 8 : 0);
+        if (type is 1 or 2 or 3)
         {
             System.Array.Copy(d, at, pixels, 0, pixels.Length);
         }
@@ -4124,17 +4403,31 @@ static class Icons
         }
         var rgba = new byte[w * h * 4];
         var topDown = (descriptor & 0x20) != 0;
+        var rightToLeft = (descriptor & 0x10) != 0;
         for (var y = 0; y < h; y++)
         {
             var row = topDown ? y : h - 1 - y;
             for (var x = 0; x < w; x++)
             {
                 var s = (y * w + x) * bytes;
-                var t = (row * w + x) * 4;
+                var t = (row * w + (rightToLeft ? w - 1 - x : x)) * 4;
                 if (grey)
                 {
                     rgba[t] = rgba[t + 1] = rgba[t + 2] = pixels[s];
                     rgba[t + 3] = 255;
+                }
+                else if (mapped)
+                {
+                    var index = (bytes == 1 ? pixels[s] : U16(pixels, s)) - mapFirst;
+                    if (index < 0 || index >= mapLength)
+                    {
+                        return null;
+                    }
+                    var c = mapAt + index * (mapBits / 8);
+                    rgba[t] = d[c + 2];
+                    rgba[t + 1] = d[c + 1];
+                    rgba[t + 2] = d[c];
+                    rgba[t + 3] = mapBits == 32 ? d[c + 3] : (byte)255;
                 }
                 else
                 {
@@ -4145,15 +4438,23 @@ static class Icons
                 }
             }
         }
+        if ((mapped ? mapBits == 32 : bytes == 4 && !grey) && Enumerable.Range(0, w * h).All(i => rgba[i * 4 + 3] == 0))
+        {
+            // Its alpha bytes are unused (all zero), as some tools write them: shown as is, it would be invisible.
+            for (var i = 0; i < w * h; i++)
+            {
+                rgba[i * 4 + 3] = 255;
+            }
+        }
         return (w, h, rgba);
     }
 
     /// <summary>BLP2, the game's texture format: palettized, DXT1/3/5 or plain BGRA (not its JPEG kind).</summary>
-    public static (int Width, int Height, byte[] Rgba)? Blp(byte[] d)
+    public static (int Width, int Height, byte[] Rgba)? Blp(byte[] d, int max = MaxSide)
     {
         int compression = d[8], alphaDepth = d[9], alphaType = d[10];
         int w = U32(d, 12), h = U32(d, 16), offset = U32(d, 20);
-        if (U32(d, 4) != 1 || w is <= 0 or > MaxSide || h is <= 0 or > MaxSide)
+        if (U32(d, 4) != 1 || w <= 0 || w > max || h <= 0 || h > max)
         {
             return null;
         }
@@ -4196,7 +4497,7 @@ static class Icons
                     rgba[i * 4] = d[s + 2];
                     rgba[i * 4 + 1] = d[s + 1];
                     rgba[i * 4 + 2] = d[s];
-                    rgba[i * 4 + 3] = d[s + 3];
+                    rgba[i * 4 + 3] = alphaDepth == 0 ? (byte)255 : d[s + 3]; // no alpha: the fourth byte isn't one
                 }
                 return (w, h, rgba);
             default:
@@ -4304,7 +4605,7 @@ static class Icons
         return png.ToArray();
     }
 
-    static void Chunk(Stream s, string type, byte[] data)
+    public static void Chunk(Stream s, string type, byte[] data)
     {
         Span<byte> length = [(byte)(data.Length >> 24), (byte)(data.Length >> 16), (byte)(data.Length >> 8), (byte)data.Length];
         s.Write(length);
@@ -5611,7 +5912,16 @@ static class SelfTest
         Check("authors", Str(result.Authors["a"]!["name"]) == "Ann" && Str(result.Authors["a"]!["profiles"]![0]) == "https://github.com/a"
             && Str(result.Authors["breakbb"]!["name"]) == "BreakBB" && result.Authors["unused"] is null && result.Authors["questie"] is null);
         Check("complete override", Str(byId["cfonly"]["name"]) == "CF Only" && Str(byId["cfonly"]["from"]!["entry"]) == "override");
-        Check("icon job", result.IconJobs.Count == 1 && result.IconJobs[0].Path == "Thing/icon");
+        Check("icon job", result.IconJobs.Count == 1 && result.IconJobs[0].Sources is [{ Path: "Thing/icon", Kind: "toc-icon", Large: false }]);
+        var iconListing = new Listing("a/thing", new JsonObject(), new JsonObject(), new JsonObject { ["url"] = "https://github.com/a/thing/releases/download/v1/T.zip" },
+            ["Thing"], "Thing", null, "")
+        { Check = JsonNode.Parse("""{"logosAt":"v1/x","logos":["media/my logo.png","../escape.png","Thing/Logo.tga"]}""")!.AsObject() };
+        var iconSources = Icons.Sources(iconListing, JsonNode.Parse("""{"foreverIcon":"Interface\\AddOns\\Thing\\Media\\Big","iconTexture":"Interface\\AddOns\\Thing\\icon"}""")!.AsObject());
+        Check("icon sources: the author's icon, then the repo's logos (a path out of the repo never), then IconTexture",
+            iconSources.Select(s => s.Kind).SequenceEqual(["author-icon", "repo-logo", "repo-logo", "toc-icon"])
+            && iconSources[0] is { Path: "Thing/Media/Big", Large: true } && iconSources[1].Url == "https://github.com/a/thing/raw/v1/x/media/my%20logo.png"
+            && iconSources[2].Url == "https://github.com/a/thing/raw/v1/x/Thing/Logo.tga" && iconSources[1].Path is null && iconSources[3] is { Large: false }
+            && Icons.Sources(iconListing with { Check = null }, JsonNode.Parse("""{"foreverIcon":"Interface\\Icons\\Spell_X"}""")!.AsObject()).Count == 0);
 
         // Versions: the build's date and that day's build number, when anything changed.
         var day = new DateOnly(2026, 11, 27);
@@ -5634,9 +5944,19 @@ static class SelfTest
         Check("tga: run-length", Icons.Tga(rle)!.Value.Rgba.SequenceEqual(new byte[] { 3, 2, 1, 255, 3, 2, 1, 255 }));
         var blp = new byte[148 + 4];
         "BLP2"u8.CopyTo(blp);
-        blp[4] = 1; blp[8] = 3; blp[12] = 1; blp[16] = 1; blp[20] = 148; // plain BGRA, 1x1, its pixel right after the header
+        blp[4] = 1; blp[8] = 3; blp[9] = 8; blp[12] = 1; blp[16] = 1; blp[20] = 148; // plain BGRA with alpha, 1x1, its pixel right after the header
         blp[148] = 10; blp[149] = 20; blp[150] = 30; blp[151] = 40;
         Check("blp: plain", Icons.Blp(blp)!.Value.Rgba.SequenceEqual(new byte[] { 30, 20, 10, 40 }));
+        blp[9] = 0;
+        Check("blp: plain without alpha is opaque", Icons.Blp(blp)!.Value.Rgba.SequenceEqual(new byte[] { 30, 20, 10, 255 }));
+        var mirrored = new byte[18 + 8];
+        mirrored[2] = 2; mirrored[12] = 2; mirrored[14] = 1; mirrored[16] = 32; mirrored[17] = 0x38; // top-down, right to left
+        new byte[] { 255, 0, 0, 255, 0, 0, 255, 255 }.CopyTo(mirrored, 18); // BGRA: blue, red
+        byte[] mappedTga = [0, 1, 1, 0, 0, 2, 0, 24, 0, 0, 0, 0, 2, 0, 1, 0, 8, 0x20, 255, 0, 0, 0, 255, 0, 1, 0];
+        Check("tga: colour-mapped", Icons.Tga(mappedTga)!.Value.Rgba.SequenceEqual(new byte[] { 0, 255, 0, 255, 0, 0, 255, 255 }));
+        Check("tga: right to left", Icons.Tga(mirrored)!.Value.Rgba.SequenceEqual(new byte[] { 255, 0, 0, 255, 0, 0, 255, 255 }));
+        mirrored[17] = 0x20; mirrored[21] = 0; mirrored[25] = 0;
+        Check("tga: alpha bytes all zero are unused, so it's opaque", Icons.Tga(mirrored)!.Value.Rgba.SequenceEqual(new byte[] { 0, 0, 255, 255, 255, 0, 0, 255 }));
         var dxt = new byte[148 + 8];
         "BLP2"u8.CopyTo(dxt);
         dxt[4] = 1; dxt[8] = 2; dxt[12] = 4; dxt[16] = 4; dxt[20] = 148;
@@ -5646,8 +5966,46 @@ static class SelfTest
         var png = Icons.ToPng(Tga())!;
         Check("png", png.AsSpan(1, 3).SequenceEqual("PNG"u8) && png[19] == 2 && png[23] == 2 && Icons.ToPng(png) == png);
         Check("png: not an image", Icons.ToPng([1, 2, 3, 4, 5]) is null);
+        var bigTga = new byte[18 + 600 * 600 * 3];
+        bigTga[2] = 2; bigTga[12] = 600 & 0xff; bigTga[13] = 600 >> 8; bigTga[14] = 600 & 0xff; bigTga[15] = 600 >> 8; bigTga[16] = 24;
+        Check("png: an icon over 512 px is shrunk to 256, never left out", Icons.Size(Icons.ToPng(bigTga)!) == 256
+            && Icons.Size(Icons.ToPng(Icons.EncodePng(1024, 1024, new byte[1024 * 1024 * 4]))!) == 256);
         var zip = Zip(("Thing/icon.tga", Tga()));
-        Check("extract: the extension WoW leaves out", Icons.Extract(zip, "Thing/icon") is { } extracted && extracted.AsSpan(1, 3).SequenceEqual("PNG"u8));
+        Check("extract: the extension WoW leaves out", Icons.Extract(zip, "Thing/icon") is { } extracted && extracted.SequenceEqual(Tga()));
+
+        // PNGs read in full (repo logos), shrunk and checked for size and shape.
+        static byte[] Png(int w, int h, int depth, int type, byte[] rows, params (string Type, byte[] Data)[] extra)
+        {
+            var s = new MemoryStream();
+            s.Write([0x89, (byte)'P', (byte)'N', (byte)'G', 0x0d, 0x0a, 0x1a, 0x0a]);
+            Icons.Chunk(s, "IHDR", [0, 0, (byte)(w >> 8), (byte)w, 0, 0, (byte)(h >> 8), (byte)h, (byte)depth, (byte)type, 0, 0, 0]);
+            foreach (var (t, d) in extra)
+            {
+                Icons.Chunk(s, t, d);
+            }
+            var z = new MemoryStream();
+            using (var zs = new ZLibStream(z, CompressionLevel.Fastest, leaveOpen: true))
+            {
+                zs.Write(rows);
+            }
+            Icons.Chunk(s, "IDAT", z.ToArray());
+            Icons.Chunk(s, "IEND", []);
+            return s.ToArray();
+        }
+        Check("png: palette with tRNS", Icons.Png(Png(2, 1, 8, 3, [0, 0, 1], ("PLTE", [255, 0, 0, 0, 0, 255]), ("tRNS", [128])), 64)!.Value.Rgba
+            .SequenceEqual(new byte[] { 255, 0, 0, 128, 0, 0, 255, 255 }));
+        Check("png: Sub filter", Icons.Png(Png(2, 1, 8, 2, [1, 10, 20, 30, 5, 5, 5]), 64)!.Value.Rgba.SequenceEqual(new byte[] { 10, 20, 30, 255, 15, 25, 35, 255 }));
+        Check("png: Up and Paeth filters", Icons.Png(Png(1, 3, 8, 0, [0, 100, 2, 10, 4, 5]), 64)!.Value.Rgba.Where((_, i) => i % 4 == 0).SequenceEqual(new byte[] { 100, 110, 115 }));
+        Check("png: 1-bit grey, 16-bit RGBA", Icons.Png(Png(3, 1, 1, 0, [0, 0b10100000]), 64)!.Value.Rgba.Where((_, i) => i % 4 == 0).SequenceEqual(new byte[] { 255, 0, 255 })
+            && Icons.Png(Png(1, 1, 16, 6, [0, 0xff, 0x01, 0x80, 0x02, 0x00, 0x03, 0x7f, 0x04]), 64)!.Value.Rgba.SequenceEqual(new byte[] { 255, 128, 0, 127 }));
+        Check("png: too big or not a PNG", Icons.Png(Png(2, 1, 8, 2, [0, 1, 2, 3, 4, 5, 6]), 1) is null && Icons.Png(Tga(), 64) is null);
+        var halfClear = Icons.Shrink(2, 1, [255, 0, 0, 255, 0, 0, 0, 0], 1);
+        Check("shrink: a transparent pixel's colour never darkens the edge", halfClear.Width == 1 && halfClear.Rgba.SequenceEqual(new byte[] { 255, 0, 0, 128 })
+            && Icons.Shrink(4, 2, new byte[32], 2) is { Width: 2, Height: 1 } && Icons.Shrink(3, 3, new byte[36], 8).Width == 3);
+        byte[] Solid(int w, int h) => Icons.EncodePng(w, h, Enumerable.Repeat(new byte[] { 9, 8, 7, 255 }, w * h).SelectMany(p => p).ToArray());
+        Check("large: at least 128 px and nearly square, shrunk to 256", Icons.Size(Icons.Large(Solid(128, 128))!) == 128
+            && Icons.Size(Icons.Large(Solid(400, 400))!) == 256 && Icons.Large(Solid(100, 100)) is null && Icons.Large(Solid(300, 200)) is null
+            && Icons.Size(Icons.Large(Solid(320, 300))!) == 240 && Icons.Large([1, 2, 3]) is null);
 
         // Icons kept in icons/, fetched again only when their source changes.
         var dir = Path.Combine(Path.GetTempPath(), "generate-selftest-" + Guid.NewGuid().ToString("N"));
@@ -5661,7 +6019,28 @@ static class SelfTest
                 && Str(byId["thing"]["icon"]) == Settings.IconBase + "thing.png" && Str(byId["thing"]["from"]!["icon"]) == "toc-icon");
             var again = Generator.Build(inputs, new DateOnly(2026, 11, 26));
             await Icons.UpdateAsync(again, inputs, dir, _ => throw new InvalidOperationException("downloaded again"));
-            Check("icons: cached", again.Addons.First(a => Str(a["id"]) == "thing")["icon"] is not null);
+            Check("icons: cached", again.Addons.First(a => Str(a["id"]) == "thing")["icon"] is not null
+                && again.Addons.First(a => Str(a["id"]) == "thing")["iconSize"]!.GetValue<int>() == 2);
+
+            // A repo logo before the IconTexture: too small, the next one; a failed download keeps the icon it had.
+            var logoJobs = new Result();
+            var big = new JsonObject { ["id"] = "big", ["from"] = new JsonObject() };
+            var small = new JsonObject { ["id"] = "small", ["from"] = new JsonObject() };
+            logoJobs.IconJobs.Add((big, [new("https://github.com/a/big/raw/v1/logo.png", null, "repo-logo", true), new("z", "Thing/icon", "toc-icon", false)]));
+            logoJobs.IconJobs.Add((small, [new("https://github.com/a/small/raw/v1/logo.png", null, "repo-logo", true), new("z", "Thing/icon", "toc-icon", false)]));
+            var served = new Dictionary<string, byte[]?> { ["https://github.com/a/big/raw/v1/logo.png"] = Solid(512, 512), ["https://github.com/a/small/raw/v1/logo.png"] = Solid(64, 64), ["z"] = zip };
+            await Icons.UpdateAsync(logoJobs, inputs, dir, url => Task.FromResult(served[url]));
+            Check("icons: the repo's logo, shrunk; a small one passed over for the IconTexture",
+                Str(big["from"]!["icon"]) == "repo-logo" && big["iconSize"]!.GetValue<int>() == 256
+                && Str(small["from"]!["icon"]) == "toc-icon" && small["iconSize"]!.GetValue<int>() == 2
+                && Str(JsonNode.Parse(File.ReadAllText(Path.Combine(dir, "icons.json")))!["kinds"]!["big"]) == "repo-logo");
+            var bigAgain = new JsonObject { ["id"] = "big", ["from"] = new JsonObject() };
+            var retry = new Result();
+            retry.IconJobs.Add((bigAgain, [new("https://github.com/a/big/raw/v2/logo.png", null, "repo-logo", true), new("z", "Thing/icon", "toc-icon", false)]));
+            await Icons.UpdateAsync(retry, inputs, dir, url => Task.FromResult(url == "z" ? zip : null));
+            Check("icons: a logo that didn't download keeps the icon it had, and is tried again",
+                Str(bigAgain["from"]!["icon"]) == "repo-logo" && bigAgain["iconSize"]!.GetValue<int>() == 256
+                && Str(JsonNode.Parse(File.ReadAllText(Path.Combine(dir, "icons.json")))!["icons"]!["big"])!.StartsWith('?'));
         }
         finally
         {
