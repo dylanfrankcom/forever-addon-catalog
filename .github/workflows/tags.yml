@@ -96,6 +96,8 @@ jobs:
           RETAG: ${{ inputs.retag == true }}
           LIMIT: ${{ inputs.limit }}
         run: |
+          # A command whose output is shown through tee still stops the step when it fails.
+          set -o pipefail
           mkdir -p "$RUNNER_TEMP/base"
           if [ -f tags.json ]; then cp tags.json "$RUNNER_TEMP/base/tags.json"; fi
           extra=()
@@ -127,6 +129,8 @@ jobs:
           AUTO_MERGE: ${{ vars.AUTO_MERGE }}
           pr: ${{ steps.infer.outputs.pr }}
         run: |
+          # A command whose output is shown through tee still stops the step when it fails.
+          set -o pipefail
           # Merged by itself only while the switch is on, nothing is paused and there's a key for the undo marks.
           auto=false
           if [ "$AUTO_MERGE" = "on" ] && [ -n "$STORE_KEY" ] \
