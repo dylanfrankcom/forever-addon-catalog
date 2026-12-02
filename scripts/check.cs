@@ -284,11 +284,23 @@ sealed partial class Package
     /// <summary>The most of a .toc's ## lines kept. The file itself can be any size: some add-ons put their data in it.</summary>
     const int MaxTocFieldChars = 1 << 20;
 
-    static readonly HashSet<string> BlockedExtensions = new(StringComparer.OrdinalIgnoreCase)
+    /// <summary>Programs, and files that run or change Windows when opened: a release that ships one fails the check.</summary>
+    static readonly HashSet<string> ProgramExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".exe", ".dll", ".bat", ".cmd", ".ps1", ".psm1", ".psd1", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh",
-        ".sh", ".py", ".msi", ".msp", ".scr", ".com", ".jar", ".lnk", ".hta", ".reg", ".cpl", ".ocx", ".sys", ".pif",
+        ".exe", ".dll", ".msi", ".msp", ".scr", ".com", ".jar", ".ocx", ".sys", ".cpl", ".pif", ".reg", ".lnk", ".hta",
     };
+
+    /// <summary>
+    /// Scripts: usually the author's build tools left in the zip, which the game never loads. The release passes, and its
+    /// record names them (Scripts) so the app can warn before installing.
+    /// </summary>
+    static readonly HashSet<string> ScriptExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".py", ".js", ".sh", ".ps1", ".psm1", ".psd1", ".bat", ".cmd", ".vbs", ".vbe", ".jse", ".wsf", ".wsh",
+    };
+
+    /// <summary>The most script files a release's record names.</summary>
+    public const int MaxScripts = 200;
 
     public SortedSet<string> Folders { get; } = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>The WoW locales the add-on ships its own text files for (Locales/deDE.lua), outside its libraries.</summary>
@@ -297,6 +309,8 @@ sealed partial class Package
     public Dictionary<string, Dictionary<string, string>> Tocs { get; } = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Problems that block the file for every edition.</summary>
     public List<string> Blockers { get; } = [];
+    /// <summary>The script files it ships, by path in the zip: they don't block it.</summary>
+    public SortedSet<string> Scripts { get; } = new(StringComparer.Ordinal);
     /// <summary>
     /// Warning signs, for the trust signals: <c>{ "sign": "hidden-code" | "unexpected-files", "files": [...] }</c>. They never
     /// block the file by themselves.
@@ -347,9 +361,13 @@ sealed partial class Package
             {
                 package.Locales.Add(locale);
             }
-            if (BlockedExtensions.Contains(extension))
+            if (ProgramExtensions.Contains(extension))
             {
                 programs.Add(name);
+            }
+            else if (ScriptExtensions.Contains(extension))
+            {
+                package.Scripts.Add(name);
             }
             else if (UnexpectedExtensions.Contains(extension))
             {
@@ -729,7 +747,7 @@ static class Fetched
 static partial class Checker
 {
     /// <summary>Raised when the checks themselves change, so every release is checked again.</summary>
-    const string Version = "6"; // 4: warning signs and build records; 5: folders left out for an edition; 6: locales
+    const string Version = "7"; // 4: warning signs and build records; 5: folders left out for an edition; 6: locales; 7: scripts noted, not refused
 
     /// <summary>The largest release file downloaded.</summary>
     public const long MaxFileBytes = 512L << 20;
@@ -920,6 +938,10 @@ static partial class Checker
             if (file.Package.Warnings.Count > 0)
             {
                 row["warnings"] = new JsonArray(file.Package.Warnings.Select(w => (JsonNode)w.DeepClone()).ToArray());
+            }
+            if (file.Package.Scripts.Count > 0)
+            {
+                row["scripts"] = new JsonArray(file.Package.Scripts.Take(Package.MaxScripts).Select(s => (JsonNode)s).ToArray());
             }
             results[edition.Id] = row;
         }
@@ -1719,6 +1741,12 @@ static class SelfTest
         }
         await Blocked("digest", good, "isn't the", digest: "sha256:" + new string('0', 64));
         await Blocked("program", Zip(("Thing/Thing.toc", "## Interface: 16001\n"), ("Thing/tool.exe", "MZ")), "never need");
+        await Blocked("a program beside scripts", Zip(("Thing/Thing.toc", "## Interface: 16001\n"), ("Thing/build.py", "x"), ("Thing/Libs/helper.dll", "MZ")), "never need");
+        var scripted = await Run(Candidate("forever"), Release("v4", Old, ("Thing-v4.zip", Zip(("Thing/Thing.toc", "## Interface: 16001\n"), ("Thing/tools/build.py", "print()"),
+            ("Thing/deploy.sh", "x"), ("Thing/Libs/Lib/utils/minor.sh", "x")), null)));
+        Check("scripts: a release with build scripts passes, and its record names every one",
+            Result(scripted, "forever") == "passed" && scripted["good"]!["forever"]!["scripts"]!.AsArray().Select(s => Str(s)).SequenceEqual(["Thing/Libs/Lib/utils/minor.sh", "Thing/deploy.sh", "Thing/tools/build.py"])
+            && scripted["good"]!["forever"]!["warnings"] is null && passed["good"]!["forever"]!["scripts"] is null);
         await Blocked("unsafe path", Zip(("Thing/Thing.toc", "## Interface: 16001\n"), ("../evil.lua", "x")), "outside");
         await Blocked("no folder", Zip(("Thing.toc", "## Interface: 16001\n")), "no add-on folder");
         await Blocked("no .toc for the edition", Zip(("Thing/Thing_Mainline.toc", "## Interface: 120105\n")), "no .toc for this edition");

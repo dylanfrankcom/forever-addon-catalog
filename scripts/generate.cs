@@ -1994,6 +1994,11 @@ static class Generator
             {
                 editions[e]!["folders"] = Array(installs);
             }
+            // The script files the release ships, so the details page can say so before anyone installs it.
+            if (good["scripts"] is JsonArray { Count: > 0 } scripts)
+            {
+                editions[e]!["scripts"] = scripts.DeepClone();
+            }
             // The day (UTC) the checked release was published, for sorting by recently updated; left out, never guessed.
             if (Released(Str(good["published"])) is { } released)
             {
@@ -3009,6 +3014,11 @@ static class Versions
                 if (Generator.EditionFolders(g) is { } installs)
                 {
                     release["folders"] = Generator.Array(installs);
+                }
+                // The script files the release ships (the check notes them; they don't fail it), for the app's warning.
+                if (g["scripts"] is JsonArray { Count: > 0 } scripts)
+                {
+                    release["scripts"] = scripts.DeepClone();
                 }
                 release["published"] = (Generator.Str(g["published"]) ?? "")[..Math.Min(10, (Generator.Str(g["published"]) ?? "").Length)];
                 editions[edition] = release;
@@ -4662,6 +4672,7 @@ static class SelfTest
         }
         checks[1]["good"]!["forever"]!["built"] = ".github/workflows/release.yml"; // classic_era's file wasn't
         checks[1]["good"]!["forever"]!["warnings"] = JsonNode.Parse("""[{"sign":"hidden-code","files":["Thing/x.lua"]}]""");
+        checks[1]["good"]!["forever"]!["scripts"] = JsonNode.Parse("""["Thing/build.py"]""");
         var overrides = new Dictionary<string, JsonObject>(StringComparer.Ordinal)
         {
             ["questie"] = Obj("""{"repo":"Questie/QuestieRenamed","author":"breakbb","notes":"Three folders.","ownApp":{"name":"Questie Manager","url":"https://example.com/qm","marker":".questie-manager"},"links":{"issues":"https://github.com/Questie/Questie/issues"},"tags":["quests"]}"""),
@@ -4675,6 +4686,11 @@ static class SelfTest
         var inputs = new Inputs(previous, rows, checks, overrides, curated, ["g/Gone"]);
         var result = Generator.Build(inputs, new DateOnly(2026, 11, 26));
         var byId = result.Addons.ToDictionary(a => a["id"]!.GetValue<string>());
+        Check("scripts: a release's script files go with it in versions and the catalog, for the app's warning; none without",
+            Generator.Strings(Versions.Addons(result, inputs.Catalog)["thing"]?["forever"]?["scripts"]).SequenceEqual(["Thing/build.py"])
+            && Versions.Addons(result, inputs.Catalog)["thing"]?["classic_era"]?["scripts"] is null
+            && Generator.Strings(byId["thing"]["editions"]?["forever"]?["scripts"]).SequenceEqual(["Thing/build.py"])
+            && byId["thing"]["editions"]?["classic_era"]?["scripts"] is null);
 
         // The open editions (editions.json): listed for an open edition its release passed for, never for a closed one alone.
         var openRows = new[] { Row("h/RetailOnly", "Retail Only", "Only for Retail."), Row("n/ForeverToo", "Forever Too", "For Forever and Retail."), Row("o/EraOnly", "Era Only", "Only for Classic Era.") }
