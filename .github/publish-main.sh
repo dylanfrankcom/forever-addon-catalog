@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Pushes the check workflow's commit (HEAD: the generated catalog, on top of the main it was built from) to main, at
 # $PUSH_URL. A run takes a while, so main may have moved meanwhile, and the push is refused. Then it fetches main and:
-# - when the new commits don't touch what the build read (BUILD_INPUTS), rebases its commit onto them and pushes again;
+# - when the new commits don't touch what the build read (.github/build-inputs.txt), rebases its commit onto them and pushes again;
 # - when they do, or the rebase conflicts (another run published, say), it publishes nothing and says so: the next run
 #   builds from the new main. A conflict in the generated files is never resolved.
 # It fails the run only when it can't reach main at all. Tested by .github/tests/publish-main.test.sh.
@@ -10,7 +10,13 @@ set -u
 
 url=${PUSH_URL:?PUSH_URL is required}
 summary=${GITHUB_STEP_SUMMARY:-/dev/null}
-inputs=(${BUILD_INPUTS:-overrides listed optout.json confirmed.json schema scripts})
+# What the build read: the list the stale check uses too. BUILD_INPUTS (space-separated) replaces it in tests. Without
+# the file the list is empty, and any change to main counts as one.
+if [ -n "${BUILD_INPUTS:-}" ]; then
+  read -r -a inputs <<< "$BUILD_INPUTS"
+else
+  mapfile -t inputs < <(grep -v -e '^#' -e '^[[:space:]]*$' "$(dirname "$0")/build-inputs.txt" 2>/dev/null | tr -d '\r')
+fi
 git_() { git -c http.https://github.com/.extraheader= "$@"; }
 note() { echo "$1"; echo "$1" >> "$summary"; }
 
