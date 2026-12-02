@@ -95,7 +95,7 @@ if (args is ["--self-test"])
     return Tests.Run();
 }
 
-if (args.Length == 0 || args[0] is not ("collect" or "done" or "propose" or "review" or "decide" or "guard" or "wanted" or "links" or "requests" or "exceptions" or "dossier-guard" or "claim-guard" or "held" or "state" or "held-record" or "undo-marks" or "undo" or "undo-guard" or "undo-list" or "digest" or "list-guard"))
+if (args.Length == 0 || args[0] is not ("collect" or "done" or "propose" or "review" or "decide" or "guard" or "wanted" or "links" or "requests" or "exceptions" or "dossier-guard" or "claim-guard" or "held" or "state" or "held-record" or "undo-marks" or "undo" or "undo-guard" or "undo-list" or "digest" or "list-guard" or "auto-count"))
 {
     return Usage();
 }
@@ -281,6 +281,17 @@ try
             {
                 Console.WriteLine($"  held by today's limit on automatic changes: {capHeld}.");
             }
+            return 0;
+        }
+        case "auto-count":
+        {
+            // The volume breaker's input: what the merged automatic pull requests in --prs changed, by their markers.
+            var (items, outside, patched) = Decide.Counted(Read(prsPath ?? throw new ArgumentException("--prs is required."))?.AsArray() ?? []);
+            File.WriteAllText(outPath, Json.Write(new JsonObject
+            {
+                ["items"] = items, ["outside"] = outside,
+                ["patched"] = new JsonArray(patched.Select(id => (JsonNode)JsonValue.Create(id)!).ToArray()),
+            }));
             return 0;
         }
         case "links":
@@ -793,7 +804,7 @@ catch (Exception e) when (e is IOException or HttpRequestException or TaskCancel
 
 static int Usage()
 {
-    Console.Error.WriteLine("Usage: dotnet run scripts/reports.cs -- collect|done|propose|review|decide|guard|wanted|exceptions|dossier-guard|claim-guard|held [--closed f] [--open f] [--declined f] [--id id] [--catalog f] [--confirmed f] [--store f] [--collected f] [--answer f] [--overrides dir] [--listed dir] [--rejected f] [--body f] [--facts f] [--rules f] [--only f | --skip f] [--answers f] [--decision f] [--auto on|off] [--paused] [--merged-today n] [--merged-recent n] [--out f] [--changed f --base dir [--head dir]] | --self-test");
+    Console.Error.WriteLine("Usage: dotnet run scripts/reports.cs -- collect|done|propose|review|decide|guard|wanted|exceptions|dossier-guard|claim-guard|held [--closed f] [--open f] [--declined f] [--id id] [--catalog f] [--confirmed f] [--store f] [--collected f] [--answer f] [--overrides dir] [--listed dir] [--rejected f] [--body f] [--facts f] [--rules f] [--only f | --skip f] [--answers f] [--decision f] [--auto on|off] [--paused] [--merged-today n] [--merged-recent n] [--out f] [--prs f] [--changed f --base dir [--head dir]] | --self-test");
     return 2;
 }
 
@@ -4908,6 +4919,44 @@ static class Decide
     public sealed record Verdict(string Result, string Why, bool Anomaly = false, int Progress = 0);
 
     public static string Key(Proposer.Proposal p) => $"{p.Id}/{p.Source}/{p.Edition}";
+
+    /// <summary>
+    /// What merged automatically, read from merged pull requests' markers, for the volume breaker. A confirmation
+    /// (reports/auto) says how many changes it merged, how many were outside a patch day's shape (an older one without
+    /// that marker: all of them) and which add-ons got one newer version in that shape. A listing (reports/list) counts
+    /// each add-on it listed as a change, always outside a patch day's shape.
+    /// </summary>
+    public static (int Items, int Outside, List<string> Patched) Counted(JsonArray prs)
+    {
+        var (items, outside) = (0, 0);
+        var patched = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var pr in prs)
+        {
+            var body = Json.Str(pr?["body"]) ?? "";
+            if (Marker(body, "auto-items") is { } changed)
+            {
+                items += changed;
+                outside += Marker(body, "auto-outside") ?? changed;
+            }
+            if (Marker(body, "auto-listed") is { } listed)
+            {
+                items += listed;
+                outside += listed;
+            }
+            var shape = System.Text.RegularExpressions.Regex.Match(body, "<!-- auto-patch: ([a-z0-9,-]*) -->");
+            if (shape.Success)
+            {
+                patched.UnionWith(shape.Groups[1].Value.Split(',', StringSplitOptions.RemoveEmptyEntries));
+            }
+        }
+        return (items, outside, patched.ToList());
+
+        static int? Marker(string body, string name)
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(body, $"<!-- {name}: ([0-9]+) -->");
+            return m.Success && int.TryParse(m.Groups[1].Value, out var n) ? n : null;
+        }
+    }
 
     public static string TocKey(string id) => $"{id}/toc";
 
@@ -9181,6 +9230,17 @@ static class Tests
             && Decide.Final(busy, new JsonObject(), volumeRules, true, false, 4, mergedRecent: 14)["volume"]!.GetValue<bool>()
             && Decide.Table(floorOnly).Contains("auto-merge-paused", StringComparison.Ordinal));
         Expect("decide: without the volume rule there's no breaker", Decide.Final(busy, new JsonObject(), rules with { DailyCap = 100 }, true, false, 50)["merge"]!.AsArray().Count == 3);
+        var confirmations = Obj("""{"body":"Merged automatically.\n<!-- auto-items: 2 -->\n<!-- auto-outside: 1 -->\n<!-- auto-patch: a,b -->"}""");
+        var listings = Obj("""{"body":"Listed automatically.\n<!-- auto-listed: 6 -->"}""");
+        var withListings = Decide.Counted(new JsonArray(confirmations.DeepClone(), listings.DeepClone()));
+        var withoutListings = Decide.Counted(new JsonArray(confirmations.DeepClone()));
+        Expect("decide: the day's listings count toward the breaker with confirmations, all outside a patch day's shape, and a day of them trips it",
+            withListings.Items == 8 && withListings.Outside == 7 && withListings.Patched.SequenceEqual(["a", "b"])
+            && Decide.Counted(new JsonArray(Obj("""{"body":"<!-- auto-items: 3 -->"}"""))).Outside == 3
+            && Decide.Final(busy, new JsonObject(), volumeRules, true, false, withListings.Items, mergedRecent: 21)["volume"]!.GetValue<bool>()
+            && !Decide.Final(busy, new JsonObject(), volumeRules, true, false, withoutListings.Items, mergedRecent: 21)["volume"]!.GetValue<bool>()
+            && Decide.Final(busy, new JsonObject(), volumeRules with { Volume = new Volume(3, 7, 2, PatchAware: true) }, true, false, withListings.Items,
+                outsideToday: withListings.Outside, outsideRecent: 21)["volume"]!.GetValue<bool>());
         JsonObject Patch(string key, bool patch) => Item(key, "merge").With("patch", patch);
         var patchDay = new JsonObject { ["proposals"] = new JsonArray(Enumerable.Range(0, 30).Select(n => (JsonNode)Patch($"p{n}/curseforge/forever", true)).ToArray()) };
         var patchRules = rules with { DailyCap = 100, Volume = new Volume(3, 7, 2, PatchAware: true, OutsideShare: 0.5) };

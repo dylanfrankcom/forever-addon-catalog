@@ -391,24 +391,28 @@ jobs:
           # The switch (the AUTO_MERGE variable must be "on"), the pause (an open auto-merge-paused issue), today's merges,
           # and, when the rules have a volume measure, what merged automatically over its days before today. Each automatic
           # pull request's markers say how many changes it merged, how many were outside a patch day's shape (an older one
-          # without that marker counts as all outside) and which add-ons got one newer version in that shape.
+          # without that marker counts as all outside) and which add-ons got one newer version in that shape. Automatic
+          # listings (reports/list) count too, each one a change outside that shape (auto-count reads the markers).
           auto=off
           if [ "$AUTO_MERGE" = "on" ]; then auto=on; fi
           paused=()
           if [ -n "$(gh issue list --label auto-merge-paused --state open --json number --jq '.[0].number // empty')" ]; then paused=(--paused); fi
-          items='[.[].body | (capture("<!-- auto-items: (?<n>[0-9]+) -->").n // "0") | tonumber] | add // 0'
-          outside='[.[].body | (capture("<!-- auto-outside: (?<n>[0-9]+) -->").n // capture("<!-- auto-items: (?<n>[0-9]+) -->").n // "0") | tonumber] | add // 0'
-          gh pr list --state merged --limit 1000 --search "head:reports/auto merged:>=$(date -u +%Y-%m-%d)" --json body > "$RUNNER_TEMP/auto-today.json"
-          merged=$(jq "$items" "$RUNNER_TEMP/auto-today.json")
-          outtoday=$(jq "$outside" "$RUNNER_TEMP/auto-today.json")
-          patched=$(jq -r '[.[].body | capture("<!-- auto-patch: (?<p>[a-z0-9,-]*) -->").p | split(",")[] | select(length > 0)] | unique | join(",")' "$RUNNER_TEMP/auto-today.json")
+          automatic() {
+            { gh pr list --state merged --limit 1000 --search "head:reports/auto merged:$1" --json body
+              gh pr list --state merged --author "app/github-actions" --limit 300 --search "head:reports/list merged:$1" --json body; } | jq -s 'add' > "$RUNNER_TEMP/auto-$2.json"
+            dotnet run scripts/reports.cs -- auto-count --prs "$RUNNER_TEMP/auto-$2.json" --out "$RUNNER_TEMP/count-$2.json"
+          }
+          automatic ">=$(date -u +%Y-%m-%d)" today
+          merged=$(jq .items "$RUNNER_TEMP/count-today.json")
+          outtoday=$(jq .outside "$RUNNER_TEMP/count-today.json")
+          patched=$(jq -r '.patched | join(",")' "$RUNNER_TEMP/count-today.json")
           recent=0
           outrecent=0
           days=$(jq -r '.volume.days // empty' "$RUNNER_TEMP/rules.json")
           if [ -n "$days" ]; then
-            gh pr list --state merged --limit 1000 --search "head:reports/auto merged:$(date -u -d "-$days days" +%Y-%m-%d)..$(date -u -d yesterday +%Y-%m-%d)" --json body > "$RUNNER_TEMP/auto-recent.json"
-            recent=$(jq "$items" "$RUNNER_TEMP/auto-recent.json")
-            outrecent=$(jq "$outside" "$RUNNER_TEMP/auto-recent.json")
+            automatic "$(date -u -d "-$days days" +%Y-%m-%d)..$(date -u -d yesterday +%Y-%m-%d)" recent
+            recent=$(jq .items "$RUNNER_TEMP/count-recent.json")
+            outrecent=$(jq .outside "$RUNNER_TEMP/count-recent.json")
           fi
           dotnet run scripts/reports.cs -- decide --facts "$RUNNER_TEMP/facts.json" --answers "$RUNNER_TEMP/answers.json" --rules "$RUNNER_TEMP/rules.json" \
             --decision "$RUNNER_TEMP/decision.json" --body "$RUNNER_TEMP/decision.md" --auto "$auto" "${paused[@]}" --merged-today "$merged" --merged-recent "$recent" \
