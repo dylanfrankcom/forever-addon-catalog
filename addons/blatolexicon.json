@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "blatolexicon",
+  "repo": "clintdrizzle/Blato-journal",
+  "about": "![Blato Lexicon: three friends made an addon to get the most out of their LAN party](https://raw.githubusercontent.com/clintdrizzle/Blato-journal/main/.github/banner.jpg)\n\nThree friends made this World of Warcraft addon to get the most out of their Bláto LAN party in **WoW Forever**.\nIf you are three friends playing your own LAN party together, feel free to use it.\n\n## What it does\n\nThe **Blato Lexicon** window (minimap button or `/blato`) looks like WoW Forever's own windows (the options also offer a parchment page and a classic look) and has these tabs:\n\n| Tab | What is on it |\n|---|---|\n| **Commands** | Every party feature as a button: tonight's statistics (including who was AFK and for how long), quest sharing, an arrow to a friend who ran off, alert cards, auction house and crafting helpers, bets and the options. Switches have a check box; hovering a button shows what it does and its command. |\n| **Journey** | What the three of you have done together: time, shared quests, dungeons (runs, clears, bosses) and the firsts you shared. Below that, your own character's path, level by level. |\n| Places | The zones and dungeons you have visited. |\n| **Quests** | The quests you handed in, and for each one who of the three of you has done it (✓), has not (✗) or is not known yet (?). On top: quests your friends have done and you have not. |\n| **Notes** | Notes with reminders (\"I owe my buddy 12 gold\"), and a notepad shared with your party: tick \"Share with the party\" and your friends read the note too. |\n\nMost party features come alive when all three of you run the addon. Your party mates are the two players you have spent the most time grouped with.\n\nThe addon is for the friends who run it, and anybody else in your group is left alone: no alert cards, statistics or journal entries about them. While they are in the group, quests are not shared automatically, because the game would offer every shared quest to them too. You can still share by hand, and the addon catches up when they have left.\n\n![Blato Lexicon features: autofollow with one key, bets, quest sync and auto share, lifetime stats, reminders, a tracker of your journey together, a shared notepad, designs and sounds, an arrow to your buddy, and much more](https://raw.githubusercontent.com/clintdrizzle/Blato-journal/main/.github/features.jpg)\n\n## Install\n\n1. Download the latest `BlatoLexicon_vX.Y.Z.zip` from Releases.\n2. Unzip it into the `Interface/AddOns` folder of your WoW Forever installation (this gives `Interface/AddOns/BlatoLexicon`).\n3. Restart the game if it is running: a new addon, or an update that changes the addon's file list, is not picked up by `/reload`.\n\nUpdate all three of you together: versions before 0.3.2 cannot talk to 0.3.2 or newer.\n\nUpgrading from version 0.1.x, when this addon was still called Bláto Journal: delete the `Interface/AddOns/BlatoJournal` folder first, the two cannot run side by side. To keep your data, with the game closed, rename every `BlatoJournal.lua` to `BlatoLexicon.lua` under `WTF/Account` (in the account's `SavedVariables` folder and in each character's).\n\n**Check before you delete anything:** the old version has `Journal` and `Party` folders inside. A `BlatoJournal` folder without them is a different addon, Blato Journal 1.x. It runs fine next to this one, so leave it and its saved files alone.\n\n## Commands\n\n- `/blato` opens the Commands tab\n- `/blato sleep` starts the \"One more quest?\" / \"Bed time\" vote\n- `/blato help` lists every party command\n- `/blato errors` shows the last errors of the addon (`clear` empties the list, `test` makes a harmless one to try it)\n- `/bl` or `/lexicon` opens the lexicon, `/note` writes a quick note\n\n## Reporting a bug\n\nLua errors of this addon are saved on your computer, and blocked actions of any addon too: `BlatoLexiconErrors` in `WTF/Account/<account>/SavedVariables/BlatoLexicon.lua`, written when you log out or type `/reload`. Nothing is sent anywhere. That file also holds your journal, so send only that part with a bug report.\n\n## Where it comes from\n\nBlato Lexicon joins two addons and changes them:\n\n- **ForeverJournal** by Ugge Zen (MIT, see [LICENSES/ForeverJournal-MIT.txt](https://github.com/clintdrizzle/Blato-journal/blob/main/LICENSES/ForeverJournal-MIT.txt)): the journal, its window and tabs (`BlatoLexicon/Journal`, `Media`, `Art`, `Setup`).\n- **One More Quest** by MadDadVibe (GPL-3.0): the party features (`BlatoLexicon/Party`). It uses data from [Questie / QuestieDB](https://github.com/Questie/QuestieDB) (GPL-3.0) and the skill-up thresholds of [SkillUp Forever](https://github.com/cjber/skillup-forever) by cjber (GPL-3.0).\n\nChanges from the originals:\n\n- a new **Commands** tab with buttons for every party feature (`BlatoLexicon/Blato.lua`, `BJ.RenderCommands` in `Journal/UI.lua`);\n- a classic look as an extra style (`UI.Chrome` in `Journal/UI.lua`, its own parchment `Media/Parchment.tga`);\n- a Journey about the party of three (`J.Together` in `Journal/Fellowship.lua`) and, on the Quests page, who has done each quest (`Together.lua`, messages JQD/JQH/JQA);\n- no Goals and no Fellowship tab (party mates are still recorded);\n- \"Time AFK\" in tonight's statistics;\n- a shared notepad: notes marked shared go to the party (`Together.lua`, messages JN/JNX/JNQ);\n- left out from One More Quest: automatic quest accepting and turn-in, Shift-click heals, the Dad UI, the chat filter, the guided tour, selling grey items, the group quest tracker, the arrows to places and quests, the meeting point, and the dungeon tools (Group Check, Progress Check, threat meter, dungeon quests and loot);\n- the arrow also shows the friends left behind who ran off from the group, not only the one who fell behind (`A:Evaluate` in `Party/Arrow.lua`);\n- only the friends who run the addon count: a stranger in the group is left alone (`OMQ:StrangerInGroup` in `Party/Comm.lua`), and the addon messages have their own prefix, so somebody running One More Quest is not taken for a friend;\n- renamed globals, saved variables and commands (`/blato`, `/bl`), so Blato Lexicon can be installed next to the originals;\n- the simulator (`/blato sim`) starts with 2 party mates and never sends real mail;\n- a log of errors that survives a reload (`BlatoLexicon/ErrorLog.lua`).\n\n## License\n\nGPL-3.0, see [LICENSE](https://github.com/clintdrizzle/Blato-journal/blob/main/LICENSE). The parts from ForeverJournal are under the MIT license, whose text is in [LICENSES/ForeverJournal-MIT.txt](https://github.com/clintdrizzle/Blato-journal/blob/main/LICENSES/ForeverJournal-MIT.txt).",
+  "releases": [
+    {
+      "tag": "v0.3.2",
+      "name": "Blato Lexicon v0.3.2",
+      "published": "2026-11-06",
+      "notes": "Unzip into the Interface/AddOns folder of your WoW Forever installation, then /reload in the game."
+    },
+    {
+      "tag": "v0.3.1",
+      "name": "Blato Lexicon v0.3.1",
+      "published": "2026-11-06",
+      "notes": "Unzip into the Interface/AddOns folder of your WoW Forever installation, then /reload in the game."
+    },
+    {
+      "tag": "v0.3.0",
+      "name": "Blato Lexicon v0.3.0",
+      "published": "2026-11-06",
+      "notes": "Unzip into the Interface/AddOns folder of your WoW Forever installation, then /reload in the game."
+    },
+    {
+      "tag": "v0.2.0",
+      "name": "Blato Lexicon v0.2.0",
+      "published": "2026-11-04",
+      "notes": "Unzip into the Interface/AddOns folder of your WoW Forever installation, then /reload in the game."
+    },
+    {
+      "tag": "v0.1.2",
+      "name": "Bláto Journal v0.1.2",
+      "published": "2026-11-03",
+      "notes": "Unzip into the Interface/AddOns folder of your WoW Forever installation, then /reload in the game."
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/clintdrizzle/Blato-journal/main/.github/features.jpg"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-06",
+    "releaseDates": [
+      "2026-11-06",
+      "2026-11-06",
+      "2026-11-06",
+      "2026-11-04",
+      "2026-11-03",
+      "2026-10-31",
+      "2026-10-31"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "BlatoLexicon"
+    ],
+    "editions": [
+      "forever",
+      "retail"
+    ],
+    "optional": [
+      "!ForeverData",
+      "!ForeverDataProtect"
+    ],
+    "savedVariables": [
+      "BJ_DB",
+      "BJ_Chars",
+      "BlatoPartyDB",
+      "BlatoLexiconErrors"
+    ],
+    "savedVariablesPerCharacter": [
+      "BJ_DBC",
+      "BJ_Char"
+    ]
+  }
+}

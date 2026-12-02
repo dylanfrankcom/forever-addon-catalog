@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "scout",
+  "repo": "Darkrizen7/scout-addon",
+  "about": "# Scout\n\nAddon WoW Forever (client 16001), fusion d'UpgradeScout, CraftScout et FarmScout. Une fenêtre `/scout`\nà onglets, collée à l'HdV quand il s'ouvre, et un seul scan de l'HdV pour tous (boutons visibles HdV ouvert) :\n\n- **Équipement** : meilleures améliorations par slot dans ton budget (poids de stats par classe/rôle).\n- **Métiers** : recettes à apprendre (maître, marchand, patrons HdV) avec bénéfice, remboursement et offre.\n\nScout enregistre aussi ton butin (corps fouillés, objets, dépeçage) et les marchands que tu ouvres, pour l'outil\ncompagnon [scout-rs](https://github.com/Darkrizen7/scout-rs). `/way #<carte> <x> <y> [nom]` pose un point sur la\ncarte (texte copié depuis scout-rs ; c'est la commande de TomTom qui sert s'il est installé).\n\nDonnées : `Farm/Loot.lua` est généré par `python3 -I tools/build_loot.py ClassicDB.sql.gz Farm/Loot.lua`\ndepuis [cmangos classic-db](https://github.com/cmangos/classic-db). Il sert à suivre au scan le prix des objets de butin ;\nprix de secours via Auctionator. `tools/migrate.lua` reprend les sauvegardes des trois anciens addons.\n`lua tools/export.lua <SavedVariables/Scout.lua> historique.csv` exporte l'historique HdV en CSV\n(`item_id,name,timestamp,datetime,price,quantity`, un relevé par scan, prix en cuivre) ; `--names` les noms et\ncatégories des objets vus, `--loot` le butin enregistré.\n\nLicence : MIT (`LICENSE`), sauf `Farm/Loot.lua`, dérivé de cmangos classic-db : GPL-3.0-or-later\n(`LICENSE-GPL-3.0`).",
+  "releases": [
+    {
+      "tag": "v0.3.0",
+      "published": "2026-11-26",
+      "notes": "## What's Changed\n* Tickets pman branchés sur l'addon by @Darkrizen7 in https://github.com/Darkrizen7/scout-addon/pull/3\n* ADDON-8 : Fenêtre sans Farm, scans à l'HdV, aide par onglet by @Darkrizen7 in https://github.com/Darkrizen7/scout-addon/pull/4\n* ADDON-10 : Onglet Métiers à cases à cocher et couleurs de montée by @Darkrizen7 in https://github.com/Darkrizen7/scout-addon/pull/5\n* ADDON-11 : Niveau requis des patrons lu sur le client français by @Darkrizen7 in https://github.com/Darkrizen7/scout-addon/pull/6\n* ADDON-2 : Chargement de History.lua, écrit par scout-rs by @Darkrizen7 in https://github.com/Darkrizen7/scout-addon/pull/7\n* ADDON-4 : Prix d'achat au-dessus du prix habituel signalé dans l'onglet Équipement by @Darkrizen7 in https://github.com/Darkrizen7/scout-addon/pull/8\n* ADDON-3 : Courbe du prix sur 30 jours, par Maj-clic sur un objet by @Darkrizen7 in https://github.com/Darkrizen7/scout-addon/pull/9\n* ADDON-9 : Onglet Objets, recherche et courbe de prix, sélection depuis l'HdV by @Darkrizen7 in https://github.com/Darkrizen7/scout-addon/pull/10\n\n**Full Changelog**: https://github.com/Darkrizen7/scout-addon/compare/v0.2.0...v0.3.0"
+    },
+    {
+      "tag": "v0.2.0",
+      "published": "2026-11-25",
+      "notes": "## What's Changed\n* ADDON-6 : HdV scanné (royaume, faction) dans les relevés by @Darkrizen7 in https://github.com/Darkrizen7/scout-addon/pull/1\n* ADDON-5 : Équipement : ne plus proposer les objets déjà portés by @Darkrizen7 in https://github.com/Darkrizen7/scout-addon/pull/2\n\n## New Contributors\n* @Darkrizen7 made their first contribution in https://github.com/Darkrizen7/scout-addon/pull/1\n\n**Full Changelog**: https://github.com/Darkrizen7/scout-addon/compare/v0.1.0...v0.2.0"
+    },
+    {
+      "tag": "v0.1.0",
+      "published": "2026-11-23",
+      "notes": "**Full Changelog**: https://github.com/Darkrizen7/scout-addon/commits/v0.1.0"
+    }
+  ],
+  "stats": {
+    "stars": 1,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-26",
+    "releaseDates": [
+      "2026-11-26",
+      "2026-11-25",
+      "2026-11-23"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Scout"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "Auctionator"
+    ],
+    "savedVariables": [
+      "ScoutDB"
+    ]
+  }
+}

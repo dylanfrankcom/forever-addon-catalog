@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "bulkbuy",
+  "repo": "Choonster-WoW-AddOns/BulkBuy",
+  "about": "**Bulk Buy** is a WoW AddOn that lets you buy vendor items in quantities greater than a single stack using the default stack split frame (shown when you shift-click on a vendor item).\n\nThis includes both stackable (e.g. buying 50 Weak Flux, which stacks in lots of 20) and non-stackable items (e.g. buying 5 Mining Picks at once even though they don't stack).\n\nThere is no in-game configuration, but if for some odd reason you need to buy more than 10,000 of an item at once you can edit the MAX_STACK number at the top of the core.lua file to raise the limit.\n\nBulk Buy was inspired by an AddOn with very similar functionality I used a long time ago whose name I can't remember. I couldn't find this AddOn on WoW Interface or Curse, so I decided to recreate its functionality myself. Although the functionality is borrowed, the code itself is completely my own work.\n\nYou can download the AddOn from [Curse](https://mods.curse.com/addons/wow/bulk-buy) or [WoW Interface](http://www.wowinterface.com/downloads/info21442-BulkBuy.html).\n\nYou can find the latest alpha versions on [CurseForge](https://wow.curseforge.com/projects/bulk-buy) and the source code on [GitHub](https://github.com/Choonster/BulkBuy).\n\nThe AddOn and its source code are licensed under the terms of the MIT License, detailed in LICENSE.txt",
+  "releases": [
+    {
+      "tag": "1.14",
+      "published": "2026-11-19",
+      "notes": "## 1.14\n\n- Bump TOC Interface version for Retail, Classic, TBC Classic and MoP Classic\n- Add TOC Interface version for Forever\n  - Thanks to Evan Cobb for the [PR](https://github.com/Choonster-WoW-AddOns/BulkBuy/pull/3)\n- Use a single TOC with multiple Interface versions\n\n## 1.13\n\n- Bump TOC Interface version for Retail, Classic, TBC Classic and MoP Classic\n\n## 1.12\n\n- Fix errors in Classic\n  - Thanks to Road-block for reporting the errors on [GitHub](https://github.com/Choonster-WoW-AddOns/BulkBuy/issues/2) and testing the changes\n\n## 1.11\n\n- Bump TOC Interface version for Retail, Classic, WotLK Classic, Cataclysm Classic and MoP Classic\n\n## 1.10\n\n- Bump TOC Interface version to 10.0.2\n\n## 1.09\n\n- Fix stack overflow error when buying items for non-gold currencies\n\n## 1.08\n\n- Bump TOC Interface version to 8.1\n- Update to account for 8.1 stack split frame changes\n  - When buying an item sold in stacks greater than 1, the stack split frame will now allow you to buy any amount (like in older versions); not just multiples of the stack count.\n  - The left and right buttons will now decrement/increment by 1 by default or by the stack count when the Split Stack modifier (Shift) is held.\n\n## 1.07\n\n- Bump TOC Interface version to 8.0\n- Add .travis.yml file and TOC properties for the BigWigs packager script\n  - https://www.wowinterface.com/forums/showthread.php?t=55801\n\n## 1.06\n\n- Fix bugs related to 7.2 merchant frame changes\n- Change how items sold for non-gold currencies are purchased:\n  - If an item is sold for a non-gold currency, the AddOn will now buy the largest multiple of the stack size sold by the merchant less than the amount entered in the stack split popup.\n  - The previous behaviour introduced in 1.05 was to buy the stack size sold by the merchant multiplied by the amount entered in the stack split popup.\n- Bump TOC Interface version to 7.2\n\n## 1.05\n\n- Fix purchasing of items sold for non-gold currencies\n  - Thanks to Exhunt for posting this change on [Curse](https://mods.curse.com/addons/wow/bulk-buy?comment=12)\n- Bump TOC Interface version to 7.1\n\n## 1.04\n\n- Fix \"attempt to compare number with nil\"\n  - `ITEM_QUALITY` constants were changed to Lua enums (`LE_ITEM_QUALITY`) in 6.0\n\n## 1.03\n\n- Create GitHub repository for AddOn\n\n## 1.02\n\n- Buying items that cost proper currencies like Justice Points should now be fixed. This issue wasn't affecting items bought with other items like Inks from the Ink Trader.\n\n## 1.01\n\n- Added support for bulk buying items that cost non-gold currencies.\n\n## 1.00\n\n- AddOn Created!"
+    },
+    {
+      "tag": "1.13",
+      "published": "2026-01-25",
+      "notes": "## 1.13\n\n- Bump TOC Interface version for Retail, Classic, TBC Classic and MoP Classic\n\n## 1.12\n\n- Fix errors in Classic\n  - Thanks to Road-block for reporting the errors on [GitHub](https://github.com/Choonster-WoW-AddOns/BulkBuy/issues/2) and testing the changes\n\n## 1.11\n\n- Bump TOC Interface version for Retail, Classic, WotLK Classic, Cataclysm Classic and MoP Classic\n\n## 1.10\n\n- Bump TOC Interface version to 10.0.2\n\n## 1.09\n\n- Fix stack overflow error when buying items for non-gold currencies\n\n## 1.08\n\n- Bump TOC Interface version to 8.1\n- Update to account for 8.1 stack split frame changes\n  - When buying an item sold in stacks greater than 1, the stack split frame will now allow you to buy any amount (like in older versions); not just multiples of the stack count.\n  - The left and right buttons will now decrement/increment by 1 by default or by the stack count when the Split Stack modifier (Shift) is held.\n\n## 1.07\n\n- Bump TOC Interface version to 8.0\n- Add .travis.yml file and TOC properties for the BigWigs packager script\n  - https://www.wowinterface.com/forums/showthread.php?t=55801\n\n## 1.06\n\n- Fix bugs related to 7.2 merchant frame changes\n- Change how items sold for non-gold currencies are purchased:\n  - If an item is sold for a non-gold currency, the AddOn will now buy the largest multiple of the stack size sold by the merchant less than the amount entered in the stack split popup.\n  - The previous behaviour introduced in 1.05 was to buy the stack size sold by the merchant multiplied by the amount entered in the stack split popup.\n- Bump TOC Interface version to 7.2\n\n## 1.05\n\n- Fix purchasing of items sold for non-gold currencies\n  - Thanks to Exhunt for posting this change on [Curse](https://mods.curse.com/addons/wow/bulk-buy?comment=12)\n- Bump TOC Interface version to 7.1\n\n## 1.04\n\n- Fix \"attempt to compare number with nil\"\n  - `ITEM_QUALITY` constants were changed to Lua enums (`LE_ITEM_QUALITY`) in 6.0\n\n## 1.03\n\n- Create GitHub repository for AddOn\n\n## 1.02\n\n- Buying items that cost proper currencies like Justice Points should now be fixed. This issue wasn't affecting items bought with other items like Inks from the Ink Trader.\n\n## 1.01\n\n- Added support for bulk buying items that cost non-gold currencies.\n\n## 1.00\n\n- AddOn Created!"
+    },
+    {
+      "tag": "1.12",
+      "published": "2025-08-17",
+      "notes": "## 1.12\n- Fix errors in Classic\n\t- Thanks to Road-block for reporting the errors on [GitHub](https://github.com/Choonster-WoW-AddOns/BulkBuy/issues/2) and testing the changes\n\n## 1.11\n- Bump TOC Interface version for Retail, Classic, WotLK Classic, Cataclysm Classic and MoP Classic\n\n## 1.10\n- Bump TOC Interface version to 10.0.2\n\n## 1.09\n- Fix stack overflow error when buying items for non-gold currencies\n\n## 1.08\n- Bump TOC Interface version to 8.1\n- Update to account for 8.1 stack split frame changes\n\t- When buying an item sold in stacks greater than 1, the stack split frame will now allow you to buy any amount (like in older versions); not just multiples of the stack count.\n\t- The left and right buttons will now decrement/increment by 1 by default or by the stack count when the Split Stack modifier (Shift) is held.\n\n## 1.07\n- Bump TOC Interface version to 8.0\n- Add .travis.yml file and TOC properties for the BigWigs packager script\n\t- https://www.wowinterface.com/forums/showthread.php?t=55801\n\n## 1.06\n- Fix bugs related to 7.2 merchant frame changes\n- Change how items sold for non-gold currencies are purchased:\n\t- If an item is sold for a non-gold currency, the AddOn will now buy the largest multiple of the stack size sold by the merchant less than the amount entered in the stack split popup.\n\t- The previous behaviour introduced in 1.05 was to buy the stack size sold by the merchant multiplied by the amount entered in the stack split popup.\n- Bump TOC Interface version to 7.2\n\n## 1.05\n- Fix purchasing of items sold for non-gold currencies\n\t- Thanks to Exhunt for posting this change on [Curse](https://mods.curse.com/addons/wow/bulk-buy?comment=12)\n- Bump TOC Interface version to 7.1\n\n## 1.04\n- Fix \"attempt to compare number with nil\"\n    - `ITEM_QUALITY` constants were changed to Lua enums (`LE_ITEM_QUALITY`) in 6.0\n\n## 1.03\n- Create GitHub repository for AddOn\n\n## 1.02\n- Buying items that cost proper currencies like Justice Points should now be fixed. This issue wasn't affecting items bought with other items like Inks from the Ink Trader. \n\n## 1.01\n- Added support for bulk buying items that cost non-gold currencies. \n\n## 1.00\n- AddOn Created!"
+    },
+    {
+      "tag": "1.11",
+      "published": "2025-08-16",
+      "notes": "## 1.11\n- Bump TOC Interface version for Retail, Classic, WotLK Classic, Cataclysm Classic and MoP Classic\n\n## 1.10\n- Bump TOC Interface version to 10.0.2\n\n## 1.09\n- Fix stack overflow error when buying items for non-gold currencies\n\n## 1.08\n- Bump TOC Interface version to 8.1\n- Update to account for 8.1 stack split frame changes\n\t- When buying an item sold in stacks greater than 1, the stack split frame will now allow you to buy any amount (like in older versions); not just multiples of the stack count.\n\t- The left and right buttons will now decrement/increment by 1 by default or by the stack count when the Split Stack modifier (Shift) is held.\n\n## 1.07\n- Bump TOC Interface version to 8.0\n- Add .travis.yml file and TOC properties for the BigWigs packager script\n\t- https://www.wowinterface.com/forums/showthread.php?t=55801\n\n## 1.06\n- Fix bugs related to 7.2 merchant frame changes\n- Change how items sold for non-gold currencies are purchased:\n\t- If an item is sold for a non-gold currency, the AddOn will now buy the largest multiple of the stack size sold by the merchant less than the amount entered in the stack split popup.\n\t- The previous behaviour introduced in 1.05 was to buy the stack size sold by the merchant multiplied by the amount entered in the stack split popup.\n- Bump TOC Interface version to 7.2\n\n## 1.05\n- Fix purchasing of items sold for non-gold currencies\n\t- Thanks to Exhunt for posting this change on [Curse](https://mods.curse.com/addons/wow/bulk-buy?comment=12)\n- Bump TOC Interface version to 7.1\n\n## 1.04\n- Fix \"attempt to compare number with nil\"\n    - `ITEM_QUALITY` constants were changed to Lua enums (`LE_ITEM_QUALITY`) in 6.0\n\n## 1.03\n- Create GitHub repository for AddOn\n\n## 1.02\n- Buying items that cost proper currencies like Justice Points should now be fixed. This issue wasn't affecting items bought with other items like Inks from the Ink Trader. \n\n## 1.01\n- Added support for bulk buying items that cost non-gold currencies. \n\n## 1.00\n- AddOn Created!"
+    },
+    {
+      "tag": "1.10",
+      "published": "2022-11-20",
+      "notes": "# Bulk Buy\n\n## [1.10](https://github.com/Choonster-WoW-AddOns/BulkBuy/tree/1.10) (2022-11-20)\n[Full Changelog](https://github.com/Choonster-WoW-AddOns/BulkBuy/compare/1.09...1.10) [Previous Releases](https://github.com/Choonster-WoW-AddOns/BulkBuy/releases)\n\n- 1.10  \n- Bump TOC Interface version to 10.0.2  \n- Add Lua VS Code extension settings  \n- Add script to package and publish to WoW game directories  \n- Run GH Actions workflow on all pushes, not just tags  \n- Create GitHub Actions workflow for the BigWigs packager script  \n    - Remove Travis CI configuration  \n- Ignore VS Code workspace"
+    }
+  ],
+  "stats": {
+    "stars": 1,
+    "openIssues": 1,
+    "contributors": 2,
+    "lastRelease": "2026-11-19",
+    "releaseDates": [
+      "2026-11-19",
+      "2026-01-25",
+      "2025-08-17",
+      "2025-08-16",
+      "2022-11-20",
+      "2019-02-24",
+      "2018-12-23",
+      "2018-07-21"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "BulkBuy"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era",
+      "forever",
+      "retail"
+    ]
+  }
+}
