@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "woidzui",
+  "repo": "Ryzz3nn/WoidzUI",
+  "about": "# WoidzUI\n\nA modular UI suite for World of Warcraft Burning Crusade Classic, built for the Anniversary realms (interface 20506). Square minimap, a button tray, a free floating XP bar, party quest line tracking, and profession levelling with auction house costs. Every module can be switched off on its own, and all of them share one settings window.\n\n## Install\n\n### WowUp (recommended)\n\n1. Open WowUp and go to Get Addons.\n2. Choose Install from URL.\n3. Paste `https://github.com/Ryzz3nn/WoidzUI` and confirm.\n\nWowUp reads the latest tagged release, so updates arrive the same way every other addon's do.\n\n### Manual\n\n1. Download the zip from [Releases](https://github.com/Ryzz3nn/WoidzUI/releases/latest).\n2. Extract it into `World of Warcraft\\_anniversary_\\Interface\\AddOns`, so the folder lands as `Interface\\AddOns\\WoidzUI`.\n3. Restart the client, or `/reload` if it was already running.\n\n## Modules\n\n| Module | What it does |\n|---|---|\n| Minimap | Square minimap with the clutter stripped off, library icons re-placed along the flat edge. |\n| Buttons | Collects stray addon buttons into one tray instead of a ring around the minimap. |\n| XP bar | Free floating experience bar with session rate, kills, and time to level. |\n| Party quests | Says when someone in the group is ahead of you in a quest line, and which quest each of you is on. |\n| Professions | Levelling guides with live auction house costs, read from TSM or Auctionator. |\n\n## Commands\n\n`/wui`, `/woidz` and `/woidzui` all do the same thing.\n\n| Command | What it does |\n|---|---|\n| `/wui` | Opens the settings window. |\n| `/wui unlock` | Unlocks every frame for dragging. `/wui lock` puts them back. |\n| `/wui scan` | Picks up addon buttons that appeared after login. |\n| `/wui square` | Re-places library icons against the square minimap edge. |\n| `/wui quests` | Full party quest line report for the current group. |\n| `/wui prof [name]` | Profession report, optionally for one profession. |\n| `/wui guide [name]` | Toggles the levelling guide panel. |\n| `/wui xp [n]` | Previews the XP bar at a given level. |\n\n## Optional dependencies\n\nNone are required, but each one adds something:\n\n- **Questie** feeds the party quest module. Without it there is no way to read another player's quest log at all. Two people both running WoidzUI also report their exact position to each other, which covers quest lines finished before the group formed.\n- **TradeSkillMaster** or **Auctionator** supplies the prices behind the profession costs.\n\n## Building a release\n\nTag a version and push the tag. `.github/workflows/release.yml` runs the BigWigs packager, which builds the zip, writes `release.json` with the bcc flavor so WowUp can match it to the client, and attaches both to the GitHub release.\n\n```bash\ngit tag -a v0.5.0 -m \"v0.5.0\"\ngit push origin v0.5.0\n```\n\n## License\n\nMIT. See [LICENSE](https://github.com/Ryzz3nn/WoidzUI/blob/main/LICENSE).",
+  "releases": [
+    {
+      "tag": "v0.6.0",
+      "published": "2026-08-20",
+      "notes": "# WoidzUI\n\n## [v0.6.0](https://github.com/Ryzz3nn/WoidzUI/tree/v0.6.0) (2026-08-20)\n[Full Changelog](https://github.com/Ryzz3nn/WoidzUI/compare/v0.5.0...v0.6.0) [Previous Releases](https://github.com/Ryzz3nn/WoidzUI/releases)\n\n- chore(release): 0.6.0\n  \n    Minimap zoom pinning, shift click linking in the levelling guide and in the Craft window, and the watched reputation fix for the Anniversary client.\n  \n- feat(professions): add shift click linking to the Craft window\n  \n    Enchanting, and only enchanting, still runs on the older Craft frame on this client. Its reagent buttons carry no OnClick at all, which is why the same shift click that fills the auction search from blacksmithing does nothing under enchanting. The reagents now route through HandleModifiedItemClick like every other reagent in the game.\n  \n    A button the client already routes is left strictly alone, so the trade skill window is untouched and no click is handled twice. Both frames are load on demand, so the hook runs on their show events as well as ADDON\\_LOADED, and adopting a button twice is a no-op.\n  \n    The mock now registers named frames in the global table the way the client does, without which no addon code that looks a frame up by name could ever be tested.\n  \n- feat(professions): shift click a guide row to link the item\n  \n    Rows were font strings, which take no clicks, so each row now carries an invisible button over it holding that row's item. The click goes through HandleModifiedItemClick rather than writing the auction search box directly: the client already routes a modified click to the auction house search, the chat editbox, a socket or the dressing room depending on what is open, and reimplementing one of those would lose the other three.\n  \n    Material rows link the reagent, step rows link what the step crafts. An enchanting step that produces no item has nothing to link and stays inert, as do notes, dividers and the running total. A cold item cache is assembled into a real link from the name the guide already holds, and the client is asked to load the item for next time.\n  \n- fix(xpbar): read the watched reputation through whichever API the client has\n  \n    GetWatchedFactionInfo does not exist on the Anniversary client, so every attempt to draw a reputation threw 'attempt to call a nil value' at XPBar.lua:1229. BugSack had been collecting it. Reputation moved to C\\_Reputation.GetWatchedFactionData, which returns one table rather than five values, so both shapes are now tested and normalised behind one helper, and neither being present is silence instead of an error.\n  \n    The harness mocked the global the client does not have, which is exactly why it never saw this. The mock now carries the Anniversary shape.\n  \n- feat(minimap): pin the zoom level and expose it in settings\n  \n    Zoom 0 is the client's floor and no API widens the map past it, so the gain is in stopping the drift: the game re-zooms on the way indoors and back out, which is what leaves a map that was fully out sitting half way in. A zoom slider plus a lock that re-applies it on MINIMAP\\_UPDATE\\_ZOOM and every zone change keeps it where it was put, and the wheel writes its own choice back so it wins over the lock.\n  \n    The harness could not have caught a regression here: the mock had no SetParent, so the minimap and XP bar modules failed to start and every settings path through them was silently unexercised. Filled in SetParent, status bar and zoom methods, frame edges, and the zone, position, experience and faction globals, so all eleven checks now run against modules that actually enabled.\n  \n- chore: add a sync script for testing against the installed copy\n  \n    The checkout now lives outside Interface/AddOns so WowUp can own the installed folder without deleting the git tree on every update. This copies the lua and toc over the installed copy for a /reload, leaving WowUp's record intact."
+    },
+    {
+      "tag": "v0.5.0",
+      "published": "2026-08-20",
+      "notes": "# WoidzUI\n\n## [v0.5.0](https://github.com/Ryzz3nn/WoidzUI/tree/v0.5.0) (2026-08-20)\n[Full Changelog](https://github.com/Ryzz3nn/WoidzUI/commits/v0.5.0) [Previous Releases](https://github.com/Ryzz3nn/WoidzUI/releases)\n\n- feat: first public release of WoidzUI 0.5.0\n  \n    Modular UI suite for TBC Classic Anniversary: square minimap, button tray,\n  \n    floating XP bar, party quest line tracking, and profession guides priced off\n  \n    the auction house.\n  \n    Adds the packaging the addon needs to be installable from a link: BigWigs\n  \n    packager workflow on version tags, .pkgmeta keeping the test harness and design\n  \n    notes out of the shipped zip, MIT licence, README and changelog."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-08-20",
+    "releaseDates": [
+      "2026-08-20",
+      "2026-08-20"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "WoidzUI"
+    ],
+    "editions": [
+      "anniversary"
+    ],
+    "optional": [
+      "Questie",
+      "TradeSkillMaster",
+      "Auctionator"
+    ],
+    "savedVariables": [
+      "WoidzUIDB"
+    ]
+  }
+}

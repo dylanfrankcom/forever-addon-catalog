@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "smartpotion",
+  "repo": "Bennylavaa/SmartPotion",
+  "about": "# SmartPotion\n\n> Zone-aware mana and healing potion macros for TBC Classic. Auto-generates two macros (`SP` for mana, `SH` for healing) that always pick the best potion you have for where you're standing.\n\n---\n\n## What it does\n\nCenarion Mana Salve only works inside Coilfang, Bottled Nethergon Energy only works inside Tempest Keep and you don't want to have a bunch of macros to manage your potions. SmartPotion writes (and rewrites) two macros for you whenever you change zones, so pressing the same button always uses the highest-priority potion you actually have in your bags for the zone you're in.\n\n---\n\n## Features\n\n- **Two macros, one addon** — `SP` for mana potions, `SH` for healing potions, each with their own priority list\n- **Zone-aware** — Coilfang complex (SSC, Underbog, Steamvaults, Slave Pens) and Tempest Keep complex (The Eye, Arcatraz, Botanica, Mechanar) auto-detected\n- **Inventory-aware icon** — the macro icon updates to show the potion that will actually fire\n- **Auto-correcting item IDs** — known potions resolve to the correct item by name; defaults force-corrected on every load\n- **Click-to-cycle zone restrictions** — `[any]` / `[SSC]` / `[TK]` tag in the UI is a toggle\n- **Shift-click to add** — drop any item from your bags into the input box to add it as a custom potion\n- **Minimap button + slash commands** — `/sp` or `/smartpotion` to open options\n\n---\n\n## Installation\n\n1. Download the latest release zip\n2. Extract the `SmartPotion` folder into `Interface\\AddOns\\`\n3. Reload WoW or log in\n4. Open `/macro`, find `SP` and `SH` under your character tab, drag them to your action bars\n\n---\n\n## Default potion priority\n\n### Mana (`SP`)\n| Priority | Potion | Zone |\n|---|---|---|\n| 1 | Cenarion Mana Salve | SSC |\n| 2 | Bottled Nethergon Energy | TK |\n| 3 | Super Mana Potion | any |\n\n### Healing (`SH`)\n| Priority | Potion | Zone |\n|---|---|---|\n| 1 | Cenarion Healing Salve | SSC |\n| 2 | Bottled Nethergon Vapor | TK |\n| 3 | Super Healing Potion | any |\n\nReorder, add, or remove anything via `/sp`. Use the **Add** field to shift-click custom potions; click the zone tag on a row to cycle its restriction.\n\n---\n\n## Usage\n\n| Command | Description |\n|---|---|\n| `/sp` | Toggle the options panel |\n| `/smartpotion` | Alias for `/sp` |\n\nInside the options:\n- **Mana / Healing tabs** — switch which list you're editing\n- **Reset Defaults** — wipe and repopulate the active list from the built-in defaults\n- **Up / Down** — reorder priority\n- **Remove** — drop a potion from the list\n- Click **`[any]` / `[SSC]` / `[TK]`** to cycle the zone restriction on a row\n\n---\n\n## Author\n\n**Bennylavaa**",
+  "releases": [
+    {
+      "tag": "1.0.3",
+      "published": "2026-07-08",
+      "notes": "**Full Changelog**: https://github.com/Bennylavaa/SmartPotion/compare/1.0.2...1.0.3"
+    },
+    {
+      "tag": "1.0.2",
+      "published": "2026-06-02",
+      "notes": "**Full Changelog**: https://github.com/Bennylavaa/SmartPotion/compare/1.0.1...1.0.2"
+    },
+    {
+      "tag": "1.0.1",
+      "published": "2026-05-25",
+      "notes": "**Full Changelog**: https://github.com/Bennylavaa/SmartPotion/compare/1.0.0...1.0.1"
+    },
+    {
+      "tag": "1.0.0",
+      "published": "2026-05-19",
+      "notes": "**Full Changelog**: https://github.com/Bennylavaa/SmartPotion/commits/1.0.0"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-07-08",
+    "releaseDates": [
+      "2026-07-08",
+      "2026-06-02",
+      "2026-05-25",
+      "2026-05-19"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "SmartPotion"
+    ],
+    "editions": [
+      "anniversary"
+    ],
+    "savedVariables": [
+      "SmartPotionDB"
+    ]
+  }
+}

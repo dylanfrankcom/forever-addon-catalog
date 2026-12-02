@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "runemend",
+  "repo": "infamousjoeg/RuneMend",
+  "about": "# RuneMend\n\nA mage-healer helper for WoW Classic **Season of Discovery**. Shows the heal-over-time\neffects *you* have running on your group, your mana, and adapts from solo leveling to\n5-mans to raid. MVP skeleton — a movable panel with per-unit HP + your-HoT status.\n\n## Install\n\nWoW isn't on this machine, so copy the whole `RuneMend/` folder to your gaming rig at:\n\n```\nWorld of Warcraft/_classic_era_/Interface/AddOns/RuneMend/\n```\n\nThen `/reload` in game (or restart), and enable RuneMend in the AddOns list on the\ncharacter screen. Type `/rm` in game to toggle the panel; drag it to move.\n\n## Status (0.1.0)\n\n- [x] .toc + event frame\n- [x] \"my HoTs on the group\" tracker via `UnitAura(unit, i, \"HELPFUL PLAYER\")`\n- [x] solo / party / raid auto-adaptivity (`GROUP_ROSTER_UPDATE`)\n- [x] mana % readout, low-mana warning color\n- [x] throttled refresh (0.2s) so a 20-man doesn't tank frames\n- [x] tracks **Temporal Beacon** (the buff that actually matters) + Regeneration / Mass Regeneration sources\n- [x] `RW!` flag when a beacon is old enough (>=5s) to make Rewind Time worth firing\n- [ ] full Rewind \"payoff\" meter (banked healing amount, from the combat log)\n- [ ] heal-per-mana readout from the combat log\n- [ ] \"group's topped, go DPS\" nudge\n\n## How SoD mage healing works (so the code makes sense)\n\nRegeneration (single) and Mass Regeneration (AoE) place a **Temporal Beacon** on a target.\nA portion of your spell *damage* then heals whoever holds a beacon — you heal by dealing\ndamage. Rewind Time is a free burst heal on a target whose beacon has been up >= 5s. So the\naura that sits on the group and matters to watch is Temporal Beacon; that's what the panel\ntracks, with an `RW!` marker once a beacon is Rewind-ready.\n\n## Verify before trusting\n\nThe aura strings in `TRACKED_HOTS` are grounded in current mechanics but can drift with\nclient locale / phase tuning — if a buff doesn't light up, `/dump` the aura name off a\nbeaconed target and drop it in. Also confirm the `## Interface:` number matches the current\nClassic Era build (an \"out of date\" flag just means force-load in the AddOns list).",
+  "releases": [
+    {
+      "tag": "v0.1.1",
+      "published": "2026-08-05",
+      "notes": "# RuneMend\n\n## [v0.1.1](https://github.com/infamousjoeg/RuneMend/tree/v0.1.1) (2026-08-05)\n[Full Changelog](https://github.com/infamousjoeg/RuneMend/commits/v0.1.1) [Previous Releases](https://github.com/infamousjoeg/RuneMend/releases)\n\n- ci: let packager publish the GitHub release (drop -d skip-upload flag)  \n- clean: drop unused local so luacheck passes  \n- ci: add luacheck lint + BigWigs packager release workflows, .luacheckrc  \n- RuneMend 0.1.1 — bump to SoD 1.15.9 (clears out-of-date), harden aura fetch for the UI modernization, persist show/hide, idle when hidden  \n- RuneMend 0.1.0 — SoD mage-healer panel: Temporal Beacon + HoT tracker, mana, group adaptivity"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-08-05",
+    "releaseDates": [
+      "2026-08-05"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "RuneMend"
+    ],
+    "editions": [
+      "classic_era"
+    ],
+    "savedVariables": [
+      "RuneMendDB"
+    ]
+  }
+}

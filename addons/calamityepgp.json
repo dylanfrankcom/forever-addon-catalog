@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "calamityepgp",
+  "repo": "Frechetta/CalamityEPGP",
+  "about": "CalamityEPGP handles all functions of your guild's EPGP loot system. This addon **does not** use your guild's officer notes to store standings. Therefore, it can handle standings for PUGs as well as guild members.\n\n## Features\n\n- Maintains your guild's EPGP standings\n- Assists in distributing loot\n- Auto awards EP for boss kills\n- Maintains table of mains to alts\n- Syncs EP and/or GP between characters depending on settings\n- Keeps a history of EP/GP modifications for auditing\n- GP value and awarded information in an item's tooltip\n- Base GP to prevent new raiders and returning raiders from winning gear over consistent raiders\n- Different GP value when awarding item for OS\n\n## Functionality\n\n**Chat commands**\n\n- `/ce` - get a list of commands\n- `/ce show` - show the main window\n- `/ce history` - show the history window\n- `/ce cfg` - show the configuration menu\n\n**Main window**\n\n- Add EP to the selected roster\n- Decay EP/GP for the entire roster\n- Modify EP/GP of a single player\n\n**Distributing loot**\n\n- Shift+Click on an item (in the loot window or your inventory) to open the loot distribution window\n- Click the \"Start\" button to start accepting rolls\n- Raiders `/roll` for MS and `/roll 99` for OS\n- Select the awardee and click the \"Award\" button to automatically send the item to the player and increase their GP\n- If you are distributing the loot from your inventory, the awarded items will automatically populate the trade window when opened\n\n**Getting standings**\n\nWhisper the loot master\n\n- `!ceinfo` to get your standings and rank within entire roster, guild, and raid\n- `!ceinfo {player}` to get `player`'s standings and rank within entire roster, guild, and raid\n\n## Definitions\n\n- EP: Effort Points - points gained through various things like attending raids and downing bosses\n- GP: Gear Points - points gained by receiving gear\n- PR: Priority - Calculated using `EP / GP`\n- Decay: Reduces the EP and/or GP (typically both) of the entire roster by some percentage\n- Base GP: Minimum GP value for all raiders. Also used as the initial value for new raiders\n\n## Comments, questions, concerns?\n\nPlease submit an issue on Github: https://github.com/Frechetta/CalamityEPGP.",
+  "releases": [
+    {
+      "tag": "0.24.0",
+      "published": "2026-07-23",
+      "notes": "- fix loot award issue for characters not on the same server as the master looter\n- add GP to item ref tooltip\n- add transmog roll option\n- remove GP cost from OS roll option\n- add ability to award duplicate items to multiple people using the same award/roll cycle"
+    },
+    {
+      "tag": "0.23.4",
+      "published": "2026-07-08",
+      "notes": "- potentially fixed item info retrieval issue that was causing errors for many when mousing over items\n- potentially fixed award loot issue where addon reported some players weren't eligible for loot\n- fixed !ceinfo whisper command\n- added support for case-insensitivity to !ceinfo whisper command"
+    },
+    {
+      "tag": "0.23.3",
+      "published": "2026-07-01",
+      "notes": "- fix main window character filtering for in-raid"
+    },
+    {
+      "tag": "0.23.2",
+      "published": "2026-06-30",
+      "notes": "- subtract 6 ilvl from warforged items to make their GP cost equivalent to their non-warforged counterparts\n- fix functionality that obtains character GUID by removing realm from character name"
+    },
+    {
+      "tag": "0.23.1",
+      "published": "2026-06-24",
+      "notes": "- update to WoW version 5.5.4\n- add Siege of Orgrimmar boss EP values\n- update class GP overrides\n- add T16 token GP values"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 27,
+    "contributors": 3,
+    "lastRelease": "2026-07-23",
+    "releaseDates": [
+      "2026-07-23",
+      "2026-07-08",
+      "2026-07-01",
+      "2026-06-30",
+      "2026-06-24",
+      "2025-10-16",
+      "2024-07-03",
+      "2024-06-19",
+      "2024-06-13",
+      "2024-06-12",
+      "2024-06-09",
+      "2024-06-08",
+      "2024-06-03",
+      "2024-05-03",
+      "2024-05-01",
+      "2024-03-13",
+      "2023-12-29",
+      "2023-12-16",
+      "2023-12-03",
+      "2023-11-12",
+      "2023-11-12",
+      "2023-11-08",
+      "2023-11-07",
+      "2023-11-04",
+      "2023-10-17",
+      "2023-10-12",
+      "2023-10-08",
+      "2023-10-05",
+      "2023-10-04",
+      "2023-10-03",
+      "2023-10-03",
+      "2023-09-20",
+      "2023-09-19",
+      "2023-09-19",
+      "2023-09-19",
+      "2023-09-19",
+      "2023-09-15",
+      "2023-08-31",
+      "2023-08-29",
+      "2023-08-09",
+      "2023-08-02",
+      "2023-08-01",
+      "2023-07-13",
+      "2023-07-06"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "CalamityEPGP"
+    ],
+    "editions": [
+      "classic"
+    ],
+    "optional": [
+      "Guild_Roster_Manager",
+      "DevTool"
+    ],
+    "savedVariables": [
+      "CalamityEPGP"
+    ]
+  }
+}

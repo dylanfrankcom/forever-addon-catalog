@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "id": "handynotes-mistsofpandariatreasures",
+  "repo": "kemayo/wow-handynotes-lostandfound",
+  "about": "# HandyNotes: Mists of Pandaria (Treasures and Rares)\n\nA HandyNotes plugin to show the various treasures and rares of Pandaria on your map.\n\nThey're rare spawns, so they're not guaranteed to be there... but at least you'll know where to look.\n\nItems that you've already collected won't be displayed. (This uses the \"flag\" quests that the game relies on to keep track of the items. Sometimes these glitch; generally if they do so, you also won't have gotten achievement-credit, so you'll likely still be interested in the item.)\n\nRequires [HandyNotes](http://www.curse.com/addons/wow/handynotes).\n\nTo edit the settings, visit the HandyNotes config panel, expand the \"Plugins\" section, and click on \"LostAndFound\". You can then choose which achievements to show, and whether to show ones you've already found.\n\nWant this but for Draenor? [HandyNotes_TreasureHunter](http://www.curse.com/addons/wow/handynotes_treasurehunter)!",
+  "releases": [
+    {
+      "tag": "v53",
+      "published": "2026-09-05",
+      "notes": "# HandyNotes: Mists of Pandaria (Treasures and Rares)\n\n## [v53](https://github.com/kemayo/wow-handynotes-lostandfound/tree/v53) (2026-09-05)\n[Full Changelog](https://github.com/kemayo/wow-handynotes-lostandfound/compare/v52...v53) [Previous Releases](https://github.com/kemayo/wow-handynotes-lostandfound/releases)\n\n- Update handler submodule to main (2e6d81f)  \n    New changes:  \n    67ec596 rewards.Item: new flag `held` for items that count as complete when carried  \n    1f90585 New formatting subvariant for map: group  \n    3ddc841 Secret taint issue: comparison tooltip for a mob with no loot  \n    2893746 Remove point.covenant  \n    19207cc Split foldConditions out into its own file  \n    80766ca Reorganize some of the shared systems into a subdirectory  \n    67b64c3 Remove ns.map\\_spellids  \n    15f53d4 Don't error if render\\_string is passed nil  \n    0f26a04 Don't error if a map group has no members  \n    ab59875 Rewards: cope with INVTYPE\\_NON\\_EQUIP\\_IGNORE gear in tooltips  \n    2e6d81f Rares with only shared loot vanished once the achievement was done  \n- Fill in the loot each Pandaria rare drops on its own  \n    The shared pools went in without the other half of the same data: every zone  \n    rare also has an item that only it drops, and most of them were missing it.  \n    Ferdinand and Mister Ferocious share the Ook-Breaker Mace between them, so it  \n    goes on both.  \n- Fill in the shared loot pools for Pandaria's rares  \n    Each zone's rares roll one pool of ilvl 414 gear keyed to an armour slot,  \n    which the data did not record. Those pools now sit on the RegisterPoints  \n    defaults, together with the Timeless Isle pool, the Zandalari scouting  \n    parties', Champions of Lei Shen and the Vale's One Many Army rares. Nasra  \n    Spothide was listed in two zones at once; she rolls the Valley of the Four  \n    Winds pool, so only that copy stays and it translates onto the Jade Forest  \n    map.  \n- Clean up some comments"
+    },
+    {
+      "tag": "v52",
+      "published": "2026-08-29",
+      "notes": "# HandyNotes: Mists of Pandaria (Treasures and Rares)\n\n## [v52](https://github.com/kemayo/wow-handynotes-lostandfound/tree/v52) (2026-08-29)\n[Full Changelog](https://github.com/kemayo/wow-handynotes-lostandfound/compare/v51...v52) [Previous Releases](https://github.com/kemayo/wow-handynotes-lostandfound/releases)\n\n- Update handler submodule to main (9a906f8)  \n    New changes:  \n    e12d76a Rather than blocking on Blizzard pins with widgets attach an extra tooltip  \n    0a0d91f Rewards: add a NotableColor method  \n    44abb0e Extract point.follower behavior into a new rewards.GarrisonFollower  \n    74efe01 nodeMaker: merge loot if present in the defaults and the node  \n    9a906f8 Remove point.currency"
+    },
+    {
+      "tag": "v51",
+      "published": "2026-08-25",
+      "notes": "# HandyNotes: Mists of Pandaria (Treasures and Rares)\n\n## [v51](https://github.com/kemayo/wow-handynotes-lostandfound/tree/v51) (2026-08-25)\n[Full Changelog](https://github.com/kemayo/wow-handynotes-lostandfound/compare/v50...v51) [Previous Releases](https://github.com/kemayo/wow-handynotes-lostandfound/releases)\n\n- Update handler submodule to main (deb9172)  \n    New changes:  \n    3c1ffcf 12.1 replaced OpenAchievementFrameToAchievement with ShowAchievementFrameForAchievement  \n    bb82c02 Let the mount tooltip label fall back to GetItemInfo categories  \n    6e13426 Routes: draw the path a related point hangs off  \n    67f3a03 Use correct translation of mount in the notability settings  \n    3875f01 Shared loot: respect the \"this character only\" setting  \n    10e22e3 Trait condition: respect rank if provided  \n    9cdfc38 New condition: QuestLineCompleteByQuest  \n    c9ccd5f render\\_string: give the complete fallback not the separated variant  \n    cc5b718 Stop drawing map pins when the map isn't visible  \n    7da8a1e Route lines: look better when the map scales  \n    bd34a01 Route lines: increase base thickness  \n    8737fb1 Routes: support looping  \n    381c589 Map system: allow templates, and avoid a potential flicker after refresh  \n    14e75a4 Minimap routes: be more efficient, and don't glitch when zoomed  \n    892f14c Map system: centralize the check for WorldMapFrame:IsVisible()  \n    ef2f647 Display timing information if a point has .areaPoi information  \n    ae47957 For points with multiple areaPois, pick the \"best\" one  \n    8e622dd If showing a timer on an areaPoi, count it down while the tooltip shows  \n    857478d Make timing for areaPoi SOON configurable  \n    061c698 Don't give areaPoi nodes *without* timing the full active-node treatment  \n    2ee334f Set rewards: cosmetic sets don't have a classMask, use validForCharacter  \n    622a0d1 Don't pass some lookup IDs down to related points  \n    c3a772f Changing mapIDs could theoretically make route pins error  \n    a0ef871 Best areaPoi choice: prefer a timed one over untimed  \n    35bc0b4 MapSystem: don't try to proxy point events if no point exists  \n    17862f9 Stop sending unnecessary numbers to HandyNotes when requesting a refresh  \n    704ee3a Split out some utility code into its own file  \n    29b9682 New helper: ns.mapLink, replicates blizzard MapLinkPinMixin  \n    db403aa Points: merge in some ns overrides rather than completely replacing  \n    f1569f6 Condition: NotAreaPoi  \n    7132b29 Try to avoid widget-related taint when inserting on world map pins  \n    9d80d98 Colorize in conditions.summarize  \n    b8a2170 Further tooltip taint mitigation attempts  \n    deb9172 New setting: whether shared loot counts as notable, default on  \n- For elite treasures, show the icon slightly larger"
+    },
+    {
+      "tag": "v50",
+      "published": "2026-08-09",
+      "notes": "# HandyNotes: Mists of Pandaria (Treasures and Rares)\n\n## [v50](https://github.com/kemayo/wow-handynotes-lostandfound/tree/v50) (2026-08-09)\n[Full Changelog](https://github.com/kemayo/wow-handynotes-lostandfound/compare/v49...v50) [Previous Releases](https://github.com/kemayo/wow-handynotes-lostandfound/releases)\n\n- Update handler submodule to main (faaab0c)  \n    New changes:  \n    00b0587 Achievement reward: if criteria provided, use that for completion  \n    faaab0c Say \"count unearned achievement progress\" rather than unlearned  \n- TOC for 12.1.0"
+    },
+    {
+      "tag": "v49",
+      "published": "2026-08-05",
+      "notes": "# HandyNotes: Mists of Pandaria (Treasures and Rares)\n\n## [v49](https://github.com/kemayo/wow-handynotes-lostandfound/tree/v49) (2026-08-05)\n[Full Changelog](https://github.com/kemayo/wow-handynotes-lostandfound/compare/v48...v49) [Previous Releases](https://github.com/kemayo/wow-handynotes-lostandfound/releases)\n\n- Update handler submodule to main (3176aba)  \n    New changes:  \n    24896b9 Speculative secret avoidance: don't re-anchor a tooltip with widgets  \n    326a4b0 Move the notability tests out into their own file  \n    dcd7db5 Clean up unreachable fallback when making the overlay button  \n    1058737 Split the point data out of handler.lua  \n    4c79be3 Split the tooltip building out of handler.lua  \n    c95e1e5 Turning on \"transmog exact items\" didn't take until a reload  \n    aa66e7c Move the map pin hooks in with the tooltip they build  \n    2159670 Split the visibility rules out of config.lua  \n    937e863 Let db.charloot decide whether undroppable loot is notable  \n    3e73119 Clear the non-registration leftovers out of points.lua  \n    1feb932 Register vignettes and points through the same indexing  \n    8870c4f Build path, nearby and related points the same way  \n    e4a8806 Drop the route-to-routes conversion  \n    bdf3f6e One definition of what a path point looks like  \n    3176aba Drop ns.WARBANDS\\_AVAILABLE  \n- Spell a point's own route as routes  \n    route meant two different things depending on what you put in it: a table  \n    was this point's route, a number was another point's route to highlight.  \n    Registration has been quietly turning the first into routes for years.  \n- Actions: update the checkout and packager actions  \n    Updates the checkout action from v2 to v7, which was still running a node  \n    version GitHub is retiring; nothing in that range affects a push-triggered  \n    workflow. Pins the packager to v2 rather than master, so an upstream change  \n    can no longer land in a release without warning; v2 is the maintained major  \n    tag, so fixes within the v2 line still arrive."
+    }
+  ],
+  "stats": {
+    "stars": 3,
+    "openIssues": 5,
+    "contributors": 3,
+    "lastRelease": "2026-09-05",
+    "releaseDates": [
+      "2026-09-05",
+      "2026-08-29",
+      "2026-08-25",
+      "2026-08-09",
+      "2026-08-05",
+      "2026-08-01",
+      "2026-06-19",
+      "2026-05-05",
+      "2026-03-13",
+      "2026-01-31",
+      "2026-01-11",
+      "2025-12-16",
+      "2025-12-03",
+      "2025-08-16",
+      "2025-12-03",
+      "2025-07-02",
+      "2025-04-27",
+      "2025-03-01",
+      "2025-03-01",
+      "2024-09-06",
+      "2024-08-23",
+      "2024-07-26",
+      "2024-07-24",
+      "2024-05-20",
+      "2024-05-20",
+      "2024-05-19",
+      "2024-05-18",
+      "2024-05-10",
+      "2023-11-10",
+      "2022-12-19",
+      "2022-11-18",
+      "2022-11-18",
+      "2022-11-09",
+      "2022-10-27",
+      "2022-10-26",
+      "2022-09-27",
+      "2022-09-21",
+      "2022-09-21",
+      "2022-09-04",
+      "2022-06-08",
+      "2022-06-03",
+      "2022-02-23",
+      "2020-12-23",
+      "2020-11-17"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "HandyNotes_MistsOfPandariaTreasures"
+    ],
+    "editions": [
+      "classic"
+    ],
+    "requires": [
+      "HandyNotes"
+    ],
+    "savedVariables": [
+      "HandyNotes_MistsOfPandariaTreasuresDB"
+    ]
+  }
+}

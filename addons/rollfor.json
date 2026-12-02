@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "id": "rollfor",
+  "repo": "obszczymucha/roll-for-vanilla",
+  "about": "# RollFor\n\nThis repository is **deprecated**.\nRollFor now lives at https://github.com/rollfor/rollfor.\n\nA World of Warcraft (2.5.2) addon that manages rolling for items.  \n\n## Demo\n\n### NEW\n\n**Classic Look**\n\n![](https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/classic-look.png)\n\nEnable: `/rf config classic-look`\n\nSee the classic-look in action: https://youtu.be/G37j5XXBKxs\n\n### Overview\n\nIn this example, the addon shows the soft-ressed items in the loot list.  \nThe Master Looter raid-rolls the trash item, then rolls non-SR items.  \nThen the SR items are rolled.\n\n![overview](https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/bindings.gif)\n\nView better quality (fullscreen): https://youtu.be/f5nY-CxreIM\n\n### Tie roll\n\nIn this example, the addon automatically detects that the item is soft-reserved by two players.  \nIt restricts rolling for the item to these players only and resolves any tie automatically.  \nThe Master Looter then assigns the item directly to the winner.\n\n![soft-res rolling](https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/gui-sr-tie.gif)\n\n### Two top rolls win\n\nIn this example, two identical items drop. When clicked on any of these, the addon selects  \nboth and performs a \"two-top-rolls-win\" roll.  Then the Master Looter is presented with  \nindividual award buttons for each winner.\n\n![two top rolls win](https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/two-items.gif)\n\n## Features\n\n### Fully SR-integrated loot list\n![SR-integrated loot list](https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/loot-list.gif)\n\n---\n\n### Automatically enables Master Loot when a boss is targeted\nDisable this feature with:  \n```\n/rf config auto-master-loot\n```\n\n---\n\n### Shows the loot that dropped (and who soft reserved)\n![Shows dropped loot](https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/dropped-loot.gif)\n\n---\n\n### Makes Master Loot window pretty and safe\n* one window with players sorted by class\n* adds confirmation window\n\n![Pretty Master Loot window](https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/master-loot-window.gif)\n\n---\n\n### Fully automated\n * Detects if someone rolls too many times and ignores extra rolls.\n * If multiple players roll the same number, it automatically shows it and\n   waits for these players to re-roll.\n\n![Tie winners](https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/tie-winners.gif)\n\n---\n\n### Soft res integration\n * Integrates with https://softres.it via Gargul Export.\n * Minimap icon shows soft res status and who did not soft res.\n * Fully automated (shows who soft ressed, only accepts rolls from players who SR).\n\n---\n\n### And more\n * Supports \"**two top rolls win**\" rolling.\n * Supports **raid rolls**.\n * Supports offspec rolls (`/roll 99`).\n * Automatically resolves tied rolls.\n * Highly customizable - see `/rf config` and `/rf config help`.\n\n![Raid roll](https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/raid-roll.gif)\n\n---\n\n### See it in action\nhttps://youtu.be/vZdafun0nYo\n\n## Usage\n\n### Roll item\n```\n/rf <item link>\n```\n\n---\n\n### Raid-roll item from your bags\n```\n/rr <item link>\n```\n\n---\n\n### Insta Raid-roll item from your bags\n```\n/irr <item link>\n```\n\n---\n\n### Roll for 2 items (two top rolls win)\n```\n/rf 2x<item link>\n```\n\n---\n\n### Ignore SR and allow everyone to roll\nIf the item is SRed, the addon will only watch rolls for players who SRed.\nHowever, if you want everyone to roll, even if the item is SRed, use `/arf`\ninstead of `/rf`. \"arf\" stands for \"All Roll For\".\n\n---\n\n## Soft-Res setup\n\n1. Create a Soft Res list at https://softres.it.  \n2. Ask raiders to add their items.\n3. When ready, lock the raid and click on the **Gargul Export** button.\n\n![Raidres export](https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/raidres-export.jpg)\n\n4. Click on **Copy RollFor data to clipboard** buton.\n\n![Raidres copy to clipboard](https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/raidres-copy-to-clipboard.jpg)\n\n5. Click on the minimap icon or type `/sr`.  \n6. Paste the data into the window.  \n7. Click **Import!**.  \n\n![softres-import](https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/softres-import.jpg)\n\nThe addon will tell you the status of SR import.  \nHovering over the minimap icon will tell you who did not soft-res.  \n\nThe minimap icon will be **green** if everyone in the group is soft-ressing.  \nThe minimap icon will be **orange** if someone has not soft-ressed.  \nThe minimap icon will be **red** if you have an outdated soft-res data.  \nThe minimap icon will be **white** if there is no soft-res data.  \n\nTo show the SR items type:\n```\n/srs\n```\n\nIf someone needs to update their items, repeat the process and copy the data again.\n\n### Soft-Res data format\n\nThe SR data from *softres.it* is a **zlib-compressed**, **Base64** encoded **JSON**.  \n\n---\n\n### Fixing mistyped player names in SR setup\n\nWhen using soft-res, the players sometimes mistype their nickname, e.g. \n`Johnny` in game will be `Jonnhy` on the softres.it website.  \nThe addon is smart enough to fix simple typos like that for you.  \nIt will also deal with special characters in player names.  \nHowever, sometimes there's so many typos and the addon can't match the  \nplayer's name - you have to fix it manually.  \n\n`/sro` (stands for SR Override) is the command to do this.  \n\n---\n\n### Finish rolls early\n```\n/fr\n```\n\n---\n\n### Cancel rolls\n```\n/cr\n```\n\n---\n\n### Show soft-ressed items\n```\n/srs\n```\n\n---\n\n### Check soft-res status (to see if everyone is soft-ressing)\n```\n/src\n```\n\n---\n\n### Clear soft-res data\nClick on the minimap icon and click **Clear** or type:  \n```\n/sr init\n```\n\n---\n\n## Shoutouts\n\nThank you to:\n  * **Turtle WoW devs** for amazing content. You cunts should switch to a better client.  \n  * **Itamedruids** for *Raidres* and adding the export function. Love your work.  \n  * My fellow raiders (there's too many to mention).  \n  * All bug reporters, testers and feature suggesters.  \n\n## Need more help?\n\nThe best way to contact me is to message me on Discord.  \nUsername: **Obszczymucha**  \n\nMy character **Jogobobek** will no longer be available on Turtle WoW.  \nI'm switching to Netherwing 3.0, perhaps under a different name :P  \n\nThanks Turtle for fun.",
+  "releases": [
+    {
+      "tag": "v4.6.5",
+      "published": "2025-02-27"
+    },
+    {
+      "tag": "latest",
+      "published": "2025-02-26"
+    },
+    {
+      "tag": "v4.6.4",
+      "published": "2025-02-26"
+    },
+    {
+      "tag": "v4.6.3",
+      "published": "2025-02-26"
+    },
+    {
+      "tag": "v4.6.2",
+      "published": "2025-02-26"
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/classic-look.png",
+    "https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/bindings.gif",
+    "https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/gui-sr-tie.gif",
+    "https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/two-items.gif",
+    "https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/loot-list.gif",
+    "https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/dropped-loot.gif",
+    "https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/master-loot-window.gif",
+    "https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/tie-winners.gif",
+    "https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/raid-roll.gif",
+    "https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/raidres-export.jpg",
+    "https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/raidres-copy-to-clipboard.jpg",
+    "https://raw.githubusercontent.com/obszczymucha/roll-for-vanilla/master/docs/softres-import.jpg"
+  ],
+  "stats": {
+    "stars": 17,
+    "openIssues": 9,
+    "contributors": 3,
+    "lastRelease": "2025-02-27",
+    "releaseDates": [
+      "2025-02-27",
+      "2025-02-26",
+      "2025-02-26",
+      "2025-02-26",
+      "2025-02-26",
+      "2025-02-25",
+      "2025-02-25",
+      "2025-02-24",
+      "2025-02-23",
+      "2025-02-23",
+      "2025-02-23",
+      "2025-02-22",
+      "2025-02-22",
+      "2025-02-21",
+      "2025-02-21",
+      "2025-02-21",
+      "2025-02-20",
+      "2025-02-20",
+      "2025-02-20",
+      "2025-02-20",
+      "2025-02-20",
+      "2025-02-12",
+      "2025-02-10",
+      "2025-02-07",
+      "2025-02-07",
+      "2025-02-06",
+      "2025-02-05",
+      "2025-02-05",
+      "2025-02-05",
+      "2025-02-05",
+      "2025-01-31",
+      "2025-01-02",
+      "2024-12-31",
+      "2024-12-30",
+      "2024-12-29",
+      "2024-12-29",
+      "2024-12-23",
+      "2024-12-22",
+      "2024-12-22",
+      "2024-12-17",
+      "2024-12-17",
+      "2024-12-16",
+      "2024-12-16",
+      "2024-12-15",
+      "2024-12-15",
+      "2024-12-01",
+      "2024-12-01",
+      "2024-11-25",
+      "2024-11-24",
+      "2024-11-17"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "RollFor"
+    ],
+    "editions": [
+      "anniversary"
+    ],
+    "savedVariables": [
+      "RollForDb"
+    ],
+    "savedVariablesPerCharacter": [
+      "RollForCharDb"
+    ]
+  }
+}

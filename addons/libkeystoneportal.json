@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "libkeystoneportal",
+  "repo": "NumyAddon/LibKeystonePortal",
+  "about": "# LibKeystonePortal\n\nA library for getting the portal spell information for any given mythic plus dungeon. Also shares with your party whenever you use a portal.\n\nAdd this to your .pkgmeta to embed it into your addon.\n```\nexternals:\n    Libs/LibKeystonePortal: https://github.com/NumyAddon/LibKeystonePortal.git/LibKeystonePortal\n```\nAdd this to your toc file: `Libs\\LibKeystonePortal\\LibKeystonePortal.xml`\n\n## API\n\n### `spellIDs = LibKeystonePortal.GetPortalSpellsByMapID(challengeMapID)`\n\nReturns a list of spellIDs for the given challengeMapID. If no spellIDs are found, nil is returned instead.\nMultiple spellIDs may be returned in case of Horde and Alliance having different portals.\nIt's up to you to check which (if any) the player actually knows.\n\n- `challengeMapID` - `number` a [challengeMapID](https://wago.tools/db2/MapChallengeMode) previous seasons are also supported.\n\n### `challengeMapID = LibKeystonePortal.GetChallengeMapIDBySpellID(spellID)`\n\nReturns the challengeMapID for the given portal spellID. If no challengeMapID is found, nil is returned instead. If multiple challengeMapIDs match (e.g. for mega dungeons), a random one is returned.\n\n- `spellID` - `number` a portal spellID\n\n### `uniqueKey = LibKeystonePortal.RegisterPortalCallback(callback[, uniqueKey])`\n\nAllows you to register a callback which will be called whenever someone in your party uses a portal. \nThe `source` param will indicate whether this information came from `UNIT_SPELLCAST_SUCCEEDED` or from comms. \nThe callback is throttled in case both the event and comms fire.\nThe callback is never fired for your own casts.\n\n- `callback` - `function(uniqueKey: any, playerName: string, destinationChallengeMapID: number, portalSpellID: number, source: \"EVENT\"|\"COMMS\")`\n- `uniqueKey` - optional, a unique key to allow unregistering the callback. If not provided, a unique key will be generated.\n\n### `LibKeystonePortal.UnregisterPortalCallback(uniqueKey)`\n\n- `uniqueKey` - the unique key provided or returned when registering the callback.\n\n### Example\n\n```\nlocal LibKeystonePortal = LibStub(\"LibKeystonePortal\")\n\nlocal CoolStuff = {}\n\nfunction CoolStuff:OnPortalUsed(playerName, destinationChallengeMapID, portalSpellID, source)\n    local dungeonName = C_ChallengeMode.GetMapUIInfo(destinationChallengeMapID)\n    print(string.format(\"%s used a portal to %s.\", playerName, dungeonName))\nend\n\nLibKeystonePortal.RegisterPortalCallback(CoolStuff.OnPortalUsed, CoolStuff)\n```",
+  "releases": [
+    {
+      "tag": "v1.0.2",
+      "published": "2026-12-02",
+      "notes": "# Lib: LibKeystonePortal\n\n## [v1.0.2](https://github.com/NumyAddon/LibKeystonePortal/tree/v1.0.2) (2026-12-02)\n[Full Changelog](https://github.com/NumyAddon/LibKeystonePortal/compare/v1.0.1...v1.0.2) [Previous Releases](https://github.com/NumyAddon/LibKeystonePortal/releases)\n\n- TOC Bump"
+    },
+    {
+      "tag": "v1.0.1",
+      "published": "2026-10-14",
+      "notes": "# Lib: LibKeystonePortal\n\n## [v1.0.1](https://github.com/NumyAddon/LibKeystonePortal/tree/v1.0.1) (2026-10-14)\n[Full Changelog](https://github.com/NumyAddon/LibKeystonePortal/compare/v1.0.0...v1.0.1) [Previous Releases](https://github.com/NumyAddon/LibKeystonePortal/releases)\n\n- TOC Bump  \n- Toc update  \n- Minor TOC metadata adjustment"
+    },
+    {
+      "tag": "v1.0.0",
+      "published": "2026-09-09",
+      "notes": "# Lib: LibKeystonePortal\n\n## [v1.0.0](https://github.com/NumyAddon/LibKeystonePortal/tree/v1.0.0) (2026-09-09)\n[Full Changelog](https://github.com/NumyAddon/LibKeystonePortal/commits/v1.0.0) [Previous Releases](https://github.com/NumyAddon/LibKeystonePortal/releases)\n\n- Initial Commit"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-02",
+    "releaseDates": [
+      "2026-12-02",
+      "2026-10-14",
+      "2026-09-09"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "LibKeystonePortal"
+    ],
+    "editions": [
+      "forever"
+    ]
+  }
+}

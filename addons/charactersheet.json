@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "charactersheet",
+  "repo": "Kumodatsu/CharacterSheet",
+  "about": "# CharacterSheet\n![version number][shield-version]\n![download count][shield-downloads]\n![GNU GPLv3 license][shield-license]\n\nWorld of Warcraft addon for managing character sheets for roleplaying events and\nautomating relevant calculations. The source code and all releases are available\non the [GitHub page][1]. For more information about how to use the addon, see\nthe [wiki][2].\n\nThis addon is made specifically for the guilds Motley Drifters and Ventures\nHearth on Argent Dawn EU. If you are not in these guilds you are still free to\nuse the system and addon for your own events and guilds. Just keep in mind that\nneither the system nor the addon were intended for widespread use and their\nmechanics may change in unforeseen ways.\n\n## Setup instructions\n### How to download\nGo to the [releases page][3]. Find the section of the version you want. The\nlatest version is always on top. At the bottom of the section, there is a small\n\"Assets\" drop down. Click on it, then click on \"CharacterSheet.zip\" to download.\n\n### How to install\nThe downloaded zip file contains a single folder called \"CharacterSheet\". Drop\nthis folder (not the zip file itself!) into your AddOns folder\n`World of Warcraft\\_retail_\\Interface\\AddOns`. You can test if everything went\nwell by running the command `/cs version`. If you see the addon's version in\n(the general tab of) your chat, the addon should be working correctly.\n\n### How to make backups\nThe addon saves your data into your World of Warcraft folder. All data is stored\nin `World of Warcraft\\_retail_\\WTF\\Account\\<account name>\\SavedVariables\\CharacterSheet.lua`.\nTo make a backup of your data, copy this file somewhere safe. To restore the\ndata, copy the backup file back to the aforementioned location.\n\n## Usage (latest version)\nAll of the functionality can be used either through the UI or slash commands.\nAll commands provided by the addon start with `/cs`.\nUse the command `/cs help` to view a listing of all available commands, and\n`/cs help <command>` to see an explanation of the given command.\nThe most important use cases of the addon are described below.\n\n### Editing your stat block\nUse the edit frame to edit your stat block.\nThe frame can be toggled on and off through the minimap menu, or with the\ncommand `/cs toggle edit`.\nUse the arrow buttons to add or remove points from a stat.\nClick the power level in the top of the frame to change your power level.\nAt the bottom of the frame, the number of skill points you have left are\ndisplayed, as well as values that are derived from your stats (HP and heal\nmodifier).\nIt is impossible to create invalid stat blocks.\n\n### Using your stats\nUse the stat frame to perform rolls and modify you and your pet's health.\nThe stat frame can be toggled on and off through the minimap menu, or with the\ncommand `/cs toggle stats`.\nClick a stat in your stat frame to roll with that stat's modifier.\nYou can also use `/cs roll <stat>` to roll with the given stat modifier.\nFor example, use `/cs roll str` to roll for Strength (1d20 + STR).\n\nThe heal button will perform a heal roll.\nClick the combat icon next to the button to switch between out of combat\n(\"safe\") and in combat heals.\nThe minus and plus buttons next to the HP bar can be used to set your HP.\n\nYou can add a custom resource, such as Sanity or anything else, to your stats\nframe.\nClick the \"Manage resource\" option in the minimap menu, or use the command\n`/cs toggle resource`.\nEnter a name, minimum and maximum value, and colors for the display bar.\nThe resource bar will then appear in your stats frame under your health bar.\nClick the \"Disable resource\" button to remove the resource.\n\n### Using pets\nYou can toggle a pet using the minimap menu.\nThis will add the pet UI to your stats frame.\nClick the pet attack button to perform a pet attack roll.\nThe total damage value of the attack is displayed in the chat.\n\nUse `/cs setpetatk <stat>` to set the stat used to calculate pet attack damage\nto something other than Charisma.\nYou should only do this with permission of the game master!\n\n### TRP3 interoperation\nYou can optionally give the addon permission to interact with TRP3 if you have\nit. By default, this is disabled. If you enable this, your TRP Currently or OOC\ninformation will automatically be updated to show your stats, your and your\npet's HP and your extra resource whenever these change. To have your Currently\nupdated, use `/cs trpstats cur`. To have your OOC updated, use\n`/cs trpstats ooc`. To disable this altogether, use `/cs trpstats off` (this is\nthe default). The stats will _not_ overwrite what you had already written, it\nwill simply be put before it. Use `/cs trpclearstats` to remove the stats from\nyour TRP and leave only the information you had written yourself.\n\n[1]: https://github.com/Kumodatsu/CharacterSheet/blob/master/%5Bhttps%3A/github.com/Kumodatsu/CharacterSheet%5D%28https%3A/github.com/Kumodatsu/CharacterSheet%29\n[2]: https://github.com/Kumodatsu/CharacterSheet/blob/master/%5Bhttps%3A/github.com/Kumodatsu/CharacterSheet/wiki%5D%28https%3A/github.com/Kumodatsu/CharacterSheet/wiki%29\n[3]: https://github.com/Kumodatsu/CharacterSheet/blob/master/%5Bhttps%3A/github.com/Kumodatsu/CharacterSheet/releases%5D%28https%3A/github.com/Kumodatsu/CharacterSheet/releases%29\n\n[shield-version]: https://github.com/Kumodatsu/CharacterSheet/blob/master/%5Bhttps%3A/img.shields.io/github/v/release/Kumodatsu/CharacterSheet\n[shield-downloads]: https://github.com/Kumodatsu/CharacterSheet/blob/master/%5Bhttps%3A/img.shields.io/github/downloads-pre/Kumodatsu/CharacterSheet/latest/total\n[shield-license]: https://github.com/Kumodatsu/CharacterSheet/blob/master/%5Bhttps%3A/img.shields.io/github/license/Kumodatsu/CharacterSheet",
+  "releases": [
+    {
+      "tag": "v0.6.12",
+      "name": "Version 0.6.12",
+      "published": "2026-08-22",
+      "notes": "### Fixed\n- Updated for World of Warcraft 12.1.0.\n- Fixed the addon's settings menu not displaying and yielding Lua errors."
+    },
+    {
+      "tag": "v0.6.11",
+      "name": "Version 0.6.11",
+      "published": "2026-01-21",
+      "notes": "### Fixed\n- Updated for World of Warcraft 12.0.0.\n- Fixed a Lua error when trying to open the options menu from the addon\n compartment."
+    },
+    {
+      "tag": "v0.6.10",
+      "name": "Version 0.6.10",
+      "published": "2025-08-07",
+      "notes": "### Changed\n- Updated for World of Warcraft 11.2.0.\n \n### Fixed\n- Applied a hack to resolve an incompatibility issue with the Tongues addon."
+    },
+    {
+      "tag": "v0.6.9",
+      "name": "Version 0.6.9",
+      "published": "2025-02-26",
+      "notes": "### Changed\n- Updated for World of Warcraft 11.1.0.\n- The addon is now listed under the \"Roleplay\" category in the addon menu."
+    },
+    {
+      "tag": "v0.6.8",
+      "name": "Version 0.6.8",
+      "published": "2024-11-03",
+      "notes": "### Changed\n- Updated for World of Warcraft 11.0.5."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-08-22",
+    "releaseDates": [
+      "2026-08-22",
+      "2026-01-21",
+      "2025-08-07",
+      "2025-02-26",
+      "2024-11-03",
+      "2024-08-17",
+      "2024-07-29",
+      "2024-05-09",
+      "2024-03-23",
+      "2024-01-21",
+      "2023-12-04",
+      "2022-09-04",
+      "2022-06-01",
+      "2022-04-01",
+      "2022-04-01",
+      "2022-02-23",
+      "2021-11-09"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "CharacterSheet"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era"
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "id": "groupfound",
+  "repo": "Cobas91/GroupFound",
+  "about": "# GroupFound\n\nGroupFound is a trade whitelist and small peer-to-peer group addon for **World of Warcraft Classic Era (Hardcore)**. It blocks trading, sending mail, taking mail attachments or money, and auction house access according to your personal whitelist. Protection is always active while the addon is loaded.\n\nVersion 2.0 also shares notable finds and character data between whitelisted players running GroupFound. There is no server or group owner: each client keeps its own list and data. Sharing requires both players to add each other. Adding a name manually does not require an invitation.\n\n## Features\n\n- Trade with a player outside your whitelist is cancelled when the trade window opens, and GroupFound says in /say that you use the addon. Outdoors WoW only lets addons use /say after a key press or click, so the message is sent on your next key press or world click (immediately inside instances).\n- Mail to unlisted recipients and taking attachments or money from unlisted senders is blocked. Mail with an unknown sender is blocked too.\n- The auction house is closed when opened.\n- The members tab shows your whitelist, approximate recent activity, and received snapshots of bags, bank, gold, professions, and recipes. Bank data is available after the player has opened their bank.\n- The history tab shows notable looted items. Below level 60, uncommon or better items count; from level 60 onward, rare or better items count.\n- A draggable minimap button opens the window.\n- English and German cover the current interface. Other supported client locales use available translations and fall back to English for newer text.\n\n## Installation\n\nInstall with the CurseForge app, or copy the `GroupFound/` directory into `World of Warcraft/_classic_era_/Interface/AddOns/GroupFound`, then restart WoW or use `/reload`. The addon targets Classic Era interface `11509`.\n\n## Inviting and managing members\n\nOpen `/gf`, enter a character name in the members tab, and click **Invite**. The other player needs GroupFound loaded and must accept the popup. On acceptance, both characters add each other to their whitelists. An invitation is valid for 60 seconds. If sending fails immediately, the addon reports it in chat; delivery to an offline player cannot be confirmed.\n\nLeave the name field empty and click **Invite** to add your current player target directly. You can also manage the list with commands. Removing a member stops future sharing with that member; already received history or snapshots are not erased.\n\n| Command | Effect |\n|---|---|\n| `/gf` | Open or close the window |\n| `/gf group` | Open the members tab |\n| `/gf invite <name>` | Send an invitation |\n| `/gf add <name>` | Add a player directly, without an invitation |\n| `/gf add` | Add your current player target directly |\n| `/gf remove <name>` | Remove a whitelist entry |\n| `/gf list` | List whitelist entries in chat |\n\nEntries can be `Name` (matches that name on any realm) or `Name-Realm` (matches only that realm). Use `Name-Realm` when you know it to avoid ambiguity. A realm suffix is inferred as your own realm when the game provides only a name for a local player.\n\nThe whitelist is account-wide. History and snapshots are stored per character. Clients exchange data directly via addon whispers and periodically repeat small batches; this is best effort, so an offline player receives updates only after both clients are online again. Recent activity is an estimate based on received addon messages, not a presence check.\n\n## Project structure\n\n```text\nGroupFound/\n  GroupFound.toc   Addon manifest and load order\n  Locales.lua      Interface translations\n  Core.lua         Whitelist and trade/mail/auction protection\n  Comm.lua         Invitations, finds, snapshots, and syncing\n  UI.lua           Main window and tabs\n  GroupUI.lua      Members, detail, and history views\n  Minimap.lua      Minimap button\nscripts/Package.ps1  Local release ZIP packaging\n.github/workflows/release-zip.yml  GitHub/CurseForge release workflow\n```\n\n## Packaging\n\nRun `powershell -File scripts/Package.ps1` to create `dist/GroupFound-<version>.zip`. The optional `-Deploy` switch also copies the addon to the local WoW directory configured in that script. Publishing a GitHub release triggers the workflow that uploads the ZIP as a release asset and to CurseForge when `CURSEFORGE_TOKEN` is configured.\n\nRun `lua tests/comm_spec.lua` from the repository root to check invitations, message validation, snapshot splitting, and history syncing with a mocked WoW API. In-game testing remains necessary for client API behavior and the interface.\n\n## License\n\nMIT — see [LICENSE](https://github.com/Cobas91/GroupFound/blob/master/LICENSE).",
+  "releases": [
+    {
+      "tag": "v2.2.0",
+      "name": "v2.2.0 - Two-Column Member Detail Layout",
+      "published": "2026-09-27",
+      "notes": "## GroupFound 2.2.0 — Two-Column Member Detail Layout\n\n**Changed**\n- The member detail view is now two columns instead of one: Equipment (character window layout) on the left, Professions and recipes on the right, both in equally tall boxes below Gold.\n- The professions box scrolls independently, so expanding many recipes no longer pushes Equipment down.\n- Inventory and Bank stay below, now spanning the new, wider window.\n- The main window and member list are wider (580px) to fit the new layout comfortably.\n\nFor installation, extract the attached ZIP into your WoW Classic Era `Interface/AddOns` directory."
+    },
+    {
+      "tag": "v2.1.2",
+      "name": "v2.1.2 - Recipes Sorted by Level",
+      "published": "2026-09-26",
+      "notes": "## GroupFound 2.1.2 — Recipes Sorted by Required Level\n\n**Changed**\n- A member's recipe list in the professions section is now sorted by the level required to use the crafted item, highest first. Recipes with the same level are sorted alphabetically.\n- Recipes whose item data is not loaded yet appear at the bottom and move into place automatically once the client has the data.\n\nFor installation, extract the attached ZIP into your WoW Classic Era `Interface/AddOns` directory."
+    },
+    {
+      "tag": "v2.1.1",
+      "name": "v2.1.1 - Recipe Icons and Tooltips Fix",
+      "published": "2026-09-26",
+      "notes": "## GroupFound 2.1.1 — Recipe Icons and Tooltips Fix\n\n**Fixed**\n- Recipes that are shared by name only (Classic Era recipe links carry no spell ID) showed a \"?\" icon and no tooltip. The crafted item is now also shared for these recipes, so icon, quality colour and item tooltip work.\n- If the item is not known yet, the client looks it up by recipe name in its item cache. Hovering a recipe always shows at least its name.\n\nThe owner needs 2.1.1 and has to open the profession window once so the crafted items can be shared.\n\nFor installation, extract the attached ZIP into your WoW Classic Era `Interface/AddOns` directory."
+    },
+    {
+      "tag": "v2.1.0",
+      "name": "v2.1.0 - Member Equipment",
+      "published": "2026-09-26",
+      "notes": "## GroupFound 2.1.0 — Member Equipment\n\n**Added**\n- A member's detail view now shows their equipped items in the layout of the character window: head to wrists on the left, hands to trinkets on the right, weapons and ranged slot centered below. There is no character model.\n- Hover a slot to see the full item tooltip, including enchantments and random bonuses. The border is coloured by item quality, and empty slots show the usual slot icon.\n- Equipment is captured at login and whenever it changes, and is shared with the group (new `EQUIP` snapshot). Members on older versions ignore it and keep working.\n\n**Changed**\n- Quality colours in the equipment and recipe lists fill in automatically once the client has loaded the item data.\n\nEvery member needs 2.1.0 to send equipment.\n\nFor installation, extract the attached ZIP into your WoW Classic Era `Interface/AddOns` directory."
+    },
+    {
+      "tag": "v2.0.8",
+      "name": "v2.0.8 - Recipe List with Items",
+      "published": "2026-09-26",
+      "notes": "## GroupFound 2.0.8 — Recipe List with Items\n\n**Changed**\n- A member's recipes are now shown as a list, one recipe per row, with icon and name. Hover a row to see what the item does.\n- Recipes with a known crafted item show the normal item tooltip and are coloured by item quality. Other recipes (for example enchantments) show the spell tooltip.\n\n**Added**\n- The item a recipe creates is read from the profession window and shared with the group (new `RECITEMS` snapshot). Members on older versions ignore it and keep working.\n\nOpen each profession window once (Leatherworking, First Aid, Alchemy ...) so the crafted items can be read. Members need 2.0.8 to send item details.\n\nFor installation, extract the attached ZIP into your WoW Classic Era `Interface/AddOns` directory."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-09-27",
+    "releaseDates": [
+      "2026-09-27",
+      "2026-09-26",
+      "2026-09-26",
+      "2026-09-26",
+      "2026-09-26",
+      "2026-09-25",
+      "2026-09-25",
+      "2026-09-25",
+      "2026-09-25",
+      "2026-09-25",
+      "2026-09-25",
+      "2026-09-25",
+      "2026-08-22",
+      "2026-08-21",
+      "2026-08-21",
+      "2026-08-21"
+    ]
+  },
+  "languages": [
+    "deDE",
+    "esES",
+    "frFR",
+    "itIT",
+    "koKR",
+    "ptBR",
+    "ruRU",
+    "zhCN",
+    "zhTW"
+  ],
+  "technical": {
+    "folders": [
+      "GroupFound"
+    ],
+    "editions": [
+      "classic_era"
+    ],
+    "savedVariables": [
+      "GroupFoundDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "GroupFoundCharDB"
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "portalbook",
+  "repo": "NeeRgY/PortalBook",
+  "about": "![](https://img.shields.io/github/v/release/NeeRgY/PortalBook?style=for-the-badge)\n![](https://img.shields.io/github/last-commit/NeeRgY/PortalBook?style=for-the-badge)\n![](https://img.shields.io/github/issues/NeeRgY/PortalBook?style=for-the-badge)\n![](https://img.shields.io/github/stars/NeeRgY/PortalBook?style=for-the-badge)\n\n[![Curseforge](https://img.shields.io/curseforge/dt/1439483?label=CurseForge&color=F16436&style=for-the-badge)](https://www.curseforge.com/wow/addons/portal-book)\n[![Discord](https://img.shields.io/discord/1538823169446645762?style=for-the-badge&label=Discord&color=5865F2)](https://discord.gg/YjfyDKckCS)\n\n[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/neergy)\n\n---\n__PortalBook__ is a lightweight addon for Mages that provides a clean, modern interface to access all Teleport and Portal spells in one convenient window.\n\nSupports __Retail__ (Midnight), __Burning Crusade Classic__, and __Classic Era__.\n\n## Features\n\n- __Modern UI:__ Dark panel with teleports on the left, portals on the right, and destination names in the center – always faction-aware (Alliance/Horde)\n- __Smart spell detection:__ Learned spells are ready to cast. Unlearned spells show as desaturated/red with level requirement and where to learn them. Newly learned spells appear instantly, without reopening the window\n- __Clickable spell buttons:__ Cast teleports and portals directly from the interface\n- __Minimap button:__ Left-click to open/close, right-click + drag to move it around the ring, can be hidden in the settings\n- __Movable & resizable window:__ Drag to reposition, position, size and all settings are saved automatically. Press `Esc` to close\n- __Class check:__ Non-mages see a red “Not a Mage” warning in the title bar\n- __Cast counter:__ Counts every teleport and portal you cast – including casts straight from the spellbook, regardless of the active tab\n- __Party/raid announce:__ Optional “Open a Portal to X” message when you open a portal (portals only, never plain teleports), always posted in English so the whole group reads the same message\n\n&nbsp;\n\n## Settings\n\nOpen with the gear icon in the title bar. All controls are custom-themed to match the interface (checkboxes, sliders, dropdown).\n\n- __Show counter__ with a reset button (on by default)\n- __Show only learned__ spells (off by default)\n- __Auto-close__ the window on cast (off by default)\n- __Announce portal__ in party/raid (off by default)\n- __Transparency__ slider for the whole interface\n- __Scale__ slider – resizes the main window and every popup (70–150 %)\n- __Language__ selector – force any bundled language in-game, no `/reload` needed. “Automatic” follows the game client\n- __Minimap icon__ toggle\n- __Changelog__ and __About__ buttons at the bottom open their own popups (the changelog never pops up on its own)\n\n&nbsp;\n\n## Client differences\n\n### Retail\n- Expansion filter tabs (including “All”)\n- Search bar and scrollable destination list\n- Destinations from capitals through current expansions\n\n### Classic / TBC\n- Same look as Retail, without tabs, search, or scrollbar\n- Flat destination list with compact window height\n- Rune of Teleportation / Rune of Portals counts in the footer\n- Learn tooltips with the correct portal trainer per city\n\n&nbsp;\n\n## Supported Spells\n\n### Retail\nCapitals and hubs across expansions (Alliance/Horde/neutral as appropriate), including Outland, Northrend, Cataclysm, Pandaria, Warlords, Legion, Battle for Azeroth, Shadowlands, Dragonflight, The War Within, and Midnight.\n\n### Burning Crusade Classic\n__Alliance:__ Stormwind, Ironforge, Darnassus, Exodar, Theramore, Shattrath  \n__Horde:__ Orgrimmar, Undercity, Thunder Bluff, Silvermoon, Stonard, Shattrath\n\n### Classic Era\n__Alliance:__ Stormwind, Ironforge, Darnassus  \n__Horde:__ Orgrimmar, Undercity, Thunder Bluff\n\n&nbsp;\n\n## Languages\n- English (enUS)\n- German (deDE)\n- French (frFR)\n- Spanish (esES)\n- Spanish (esMX)\n- Italian (itIT)\n- Russian (ruRU)\n\n&nbsp;\n\n## Usage\n\n- Type `/portalb` or `/pb`, or click the minimap button, to toggle the window\n- Drag the window to reposition it, use the __Scale__ slider in Options to resize it (position and size are saved automatically)\n- Press `Esc` to close the window\n- Optional: create a macro with `/portalb` to open the UI from an action bar button",
+  "releases": [
+    {
+      "tag": "v2.1.0",
+      "published": "2026-09-09",
+      "notes": "## PortalBook 2.1.0\n\n### Added\n- **Window scale slider** – resizes the main window and every popup (70–150 %).\n- **In-game language selector** – force any bundled language from the options window, no `/reload` needed; \"Automatic\" follows the game client.\n- **Minimap icon toggle** in the options.\n- **Changelog** and **About** buttons at the bottom of the options window (each opens its own popup; the changelog never pops up on its own).\n- **Italian (itIT)** and **Latin-American Spanish (esMX)** translations. Italian has no official WoW client but can be forced via the language selector.\n- Second chat command: `/pb`.\n- `Esc` now closes the window.\n- Retail TOC: added client version `12.1.5`. Classic Era TOC bumped to `1.15.9`.\n\n### Changed\n- Options window reworked with fully custom, interface-matching controls (checkboxes, sliders, dropdown) and a new transparency slider.\n- Party/raid announce now fires **only for portals** (not for self-teleports) and always posts **in English**, so the whole group reads the same message.\n- The minimap icon now uses the bundled artwork.\n- Translations tidied up and completed; the addon description is now localized in the `.toc` files.\n\n### Fixed\n- Newly learned portals/teleports now appear in the window immediately, without reopening it.\n- The cast counter now records **every** portal/teleport cast, including casts from the spellbook and from outside the active tab.\n- The destination list is now reused instead of rebuilt on every change – fixes a frame leak on tab switches and while typing in the search box.\n- The location search is debounced – no more stutter while typing."
+    },
+    {
+      "tag": "v2.0.0",
+      "published": "2026-07-21",
+      "notes": "### **Multi-version support**\n\n- Full rewrite with separate clients via TOC flavors:\n- Retail (Midnight / 12.x)\n- Burning Crusade Classic\n- Classic Era\n\n- Shared core, locales, and media; client-specific data and UI\n\n### New UI\n\n- Modern dark panel with cyan/arcane accent\n- Destination rows: Teleport left, Portal right, name centered\n- Settings: counters, transparency, show only learned, auto-close on cast, announce portal in party/raid\n- Minimap button + /portalb\n\n### Retail\n\n- Expansion filter tabs (including “All”)\n- Search bar and scrollable destination list\n- Capitals through current expansions\n- Learn tooltips: required level + where to learn\n- No rune reagents (Retail)\n\n### Classic / TBC\n\n- Same look as Retail, without tabs/search/scroll\n- Flat destination list with dynamic window height\n- Rune of Teleportation / Rune of Portals footer under the columns\n- Learn tooltips with the correct portal trainer per city\n- Classic Era: capital destinations only\n- TBC: capitals + Theramore/Stonard + Shattrath\n\n### Localization\n\n- English, German, French, Spanish (esES/esMX), Russian\n\n### Quality of life\n\n- Non-mage warning in the title bar (“Not a Mage” / localized)\n- Level hints for unlearned teleports/portals\n- Saved window position and settings via MageTeleportsDB"
+    },
+    {
+      "tag": "v1.0.7",
+      "published": "2026-07-18",
+      "notes": "The add-on has been fixed so that it works again and has been updated for versions 2.5.5–2.5.6."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-09-09",
+    "releaseDates": [
+      "2026-09-09",
+      "2026-07-21",
+      "2026-07-18"
+    ]
+  },
+  "languages": [
+    "deDE",
+    "esES",
+    "esMX",
+    "frFR",
+    "itIT",
+    "ruRU"
+  ],
+  "technical": {
+    "folders": [
+      "PortalBook"
+    ],
+    "editions": [
+      "anniversary",
+      "classic_era"
+    ],
+    "savedVariables": [
+      "MageTeleportsDB"
+    ]
+  }
+}

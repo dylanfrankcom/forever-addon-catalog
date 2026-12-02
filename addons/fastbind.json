@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "fastbind",
+  "repo": "haggen/wow",
+  "about": "# My add-ons for World of Warcraft®\n\n...\n\n## Development\n\n### Linking\n\nDuring development, it's best if we link add-ons from WSL to the game directory. Copy the script `Linker.ps1` into a Windows directory, launch a PowerShell prompt there, and execute:\n\n```psh\nSet-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process\n.\\Linker.ps1 -Game \"C:\\World of Warcraft\\_retail_\" -AddOn \"\\\\wsl.localhost\\Ubuntu-22.04\\wow\\src\\Tunnelvision\"\n```\n\n### Tooling\n\nThe tooling is designed to work in a Unix environment, like WSL, not Windows.\n\nThere are several Bash scripts to help development, packaging, and distribution of the add-ons. See the [scripts](https://github.com/haggen/wow/blob/master/scripts) directory for more information.\n\nIt also includes workspace settings for VSCode and recommended extensions.\n\n#### Pitfalls\n\nThe scripts test a lot of things but also assume things about the state of the repository.\n\n- Tag are expected to follow the format `Add-on/v123`.\n- ...\n\n### Workflow\n\nThe repository tracks several different add-ons.\n\nTo keep a clean history and allow for generated changelogs you should never commit changes to multiple add-ons at the same time.\n\nAlso, commits you wish to include in the changelog should mention an issue from GitHub, e.g. Add new feature #42.\n\nThere are some guidelines you need to follow regarding source files.\n\n#### Supported game versions\n\nAdditional supported game versions are configured by providing suffixed ToC files. See [https://wowpedia.fandom.com/wiki/TOC_format](https://wowpedia.fandom.com/wiki/TOC_format) for more information.\n\nAlso, you must always provide at least one main ToC file, without suffixes.\n\n#### Linting\n\nBoth Lua and XML files must pass validation.\n\n```sh\nscripts/lint <path>\n```\n\nThe script will recursively walk the given directory looking for files to validate, report, and exit with a non-zero status if any issues are encountered.\n\n#### Release\n\nDo **not** ever edit versions manually! Use the script:\n\n```sh\nscripts/release <path>\n```\n\nThis script will bump the version of the add-on in all ToC files, commit it, tag the commit, and push it to remote.\n\nGitHub actions will trigger a pipeline that will package the add-on, generate a changelog, and upload it to both GitHub and CurseForge.\n\n#### CurseForge\n\nEach add-on should have a `.curseforge` file containing information about the project on CurseForge as JSON. Example:\n\n```json\n{\n  \"projectId\": 344402,\n  \"releaseType\": \"release\",\n  \"changelog\": \"\",\n  \"changelogType\": \"markdown\"\n}\n```\n\nThis information is then used during release to upload the file to CurseForge via API.\n\n#### Unreleasing\n\nIn case the CI fails you need to undo the release commit and tag, fix the workflow and try again. This is because the CI will use the workflow at the time of the commit and not the latest version.\n\n```sh\nscripts/unrelease <tag>\n```\n\nThis will undo the commit and delete the tags both locally and remotely.\n\n## Legal\n\nThe MIT License © 2017 Arthur Corenzan\n\nThese Add-ons are not created by, affiliated with, or sponsored by Blizzard Entertainment, Inc. or its affiliates. The World of Warcraft® and related logos are registered trademarks or trademarks of Blizzard Entertainment, Inc. in the United States and/or other countries. All rights reserved.",
+  "releases": [
+    {
+      "tag": "Fastbind/v117",
+      "name": "Fastbind v117",
+      "published": "2023-09-05",
+      "notes": "- e021719 Open spellbook and bags while rebinding #111\n- 6e893a0 Update game API compatibility #110\n- 2d4c3c5 Update icon size and add push effect #113\n- 14225b2 Fix missed container slots #112\n- fb4b9e8 Merge different versions of the same add-on #107"
+    },
+    {
+      "tag": "Tunnelvision/v101",
+      "name": "Tunnelvision v101",
+      "published": "2023-08-27",
+      "notes": "- 407cf46 Update compatible versions #106"
+    },
+    {
+      "tag": "classic/Dangeradar/0.0.83",
+      "name": "Dangeradar 0.0.83 (classic)",
+      "published": "2022-09-11",
+      "notes": "- a179d6e Rebrand Threatrack to Dangeradar (#91)\n- 59f8590 Add support for Death Knight class (#92)\n- c0c557b Update APIVersion to WotLKC (#93)\n- 9d99445 Fix bug with saved vars update routine (#94)\n- 35b76ca Update spell data for TBC (#80)\n- 76bae4b Update races data for TBC (#79)\n- 942bd0a Fix interface compatibility (#81)\n- 54aeb53 Bump interface version (#81)\n- e362d6f Fix non-initialized global variable (#77)\n- 600a783 Add missing spell Nature's Swiftness (#70)\n- cd898e0 Add missing spell Leader of the Pack (#69)\n- 6b3a961 Add more missing spell data (#56)\n- be85f27 Capture and display guild information (#51)\n- 66b2213 Detect players from chat events (#38)\n- 5d29b79 Housekeeping: code optimizations and whatnot (#66)"
+    },
+    {
+      "tag": "classic/Fastbind/1.0.16",
+      "name": "Fastbind 1.0.16 (classic)",
+      "published": "2021-06-05",
+      "notes": "- 97bd714 Fix undefined function (#88)\n- 0cba412 Update compatibility with BCC (#87)"
+    },
+    {
+      "tag": "retail/Tunnelvision/1.0.1",
+      "name": "Tunnelvision 1.0.1 (retail)",
+      "published": "2021-06-03",
+      "notes": "- 94df58e Update retail to latest classic release (#85)"
+    }
+  ],
+  "stats": {
+    "stars": 12,
+    "openIssues": 21,
+    "contributors": 1,
+    "lastRelease": "2023-09-05",
+    "releaseDates": [
+      "2023-09-05",
+      "2023-08-27",
+      "2022-09-11",
+      "2021-06-05",
+      "2021-06-03",
+      "2021-06-01",
+      "2021-05-29",
+      "2019-10-05",
+      "2019-09-28",
+      "2019-09-28",
+      "2019-09-27",
+      "2019-09-26",
+      "2019-09-25"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Fastbind"
+    ],
+    "editions": [
+      "forever"
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "arcaneburnhelper",
+  "repo": "RasgrizWoW/ArcaneBurnHelper",
+  "about": "# Arcane Burn Helper – TBC Anniversary\n\nArcane Burn Helper is a lightweight decision-support addon for Arcane Mages on The Burning Crusade Anniversary realms. It helps you decide when to Burn and when to Sustain based on real combat data, your mana, and your available mana cooldowns.\n\nThis addon is designed to be simple, lightweight, and readable during raids.\n\n***\n\n### Whats New?\n\n*   Show/Hide commands\n    *   /abh show (UI on)\n    *   /abh hide (UI off)\n\n***\n\n# What Problem This Addon Solves\n\nArcane Mage in TBC is all about mana management:\n\n*   Burn too early → you go OOM before the boss dies.\n*   Sustain too long → you lose DPS.\n*   Burn at the right time → maximum damage.\n\nThis addon answers one question in real time:\n\n**Do I have enough mana and cooldowns to burn, or do I need to sustain?**\n\nIt does this by comparing:\n\n*   Estimated Time To Kill (ETK)\n*   Time until low mana\n*   Time until OOM\n*   Evocation, Mana Gem, and Potion cooldowns\n\n***\n\n# What The Addon Displays\n\n## Column 1 – Fight & Mana\n\n*   ETK – Estimated Time To Kill based on recent DPS\n*   S Low – Time until you reach the low mana threshold using sustain rotation\n*   B Low – Time until you reach the low mana threshold while burning\n*   S OOM – Time until OOM using sustain rotation\n*   B OOM – Time until OOM while burning\n*   MODE – BURN / SUSTAIN / HOLD decision\n\n## Column 2 – Status & Cooldowns\n\n*   AB – Current Arcane Blast stack\n*   Armor – Mage Armor or Molten Armor\n*   Evo – Evocation cooldown status\n*   Gem – Mana Gem cooldown status\n*   Pot – Potion cooldown status\n\n### Cooldown Colors\n\n*   Green = Ready\n*   Yellow = Ready Soon (configurable)\n*   Red = On Cooldown\n*   Gray = Not Available / Not in Bags\n\n### Arcane Blast Stack Colors\n\n*   AB0 = Gray\n*   AB1 = Light Blue\n*   AB2 = Yellow\n*   AB3 = Orange/Red\n\n***\n\n# Mode Logic (Burn vs Sustain)\n\nThe addon determines MODE using:\n\n*   ETK vs Time to Low Mana\n*   ETK vs Time to OOM\n*   Evocation availability\n*   Mana Gem availability\n*   Potion availability (if Mana Potion selected)\n\n### Mode Meanings\n\n*   BURN – You have enough mana and/or cooldowns to burn safely\n*   SUSTAIN – You need to conserve mana to last the fight\n*   HOLD – Borderline — either strategy works\n\n***\n\n# Options Menu\n\nOpen with: /abh options\n\n## Configurable Settings\n\n*   Sustain Rotation – Arcane Blast\n*   Sustain Rotation – Frostbolt\n*   Armor – Mage Armor or Molten Armor\n*   Potion Type – Mana Potion or Destruction Potion\n*   T5 2pc – Adds 20% Arcane Blast mana cost\n*   Low Mana Trigger % – Mana % used for burn planning (default 20%)\n*   Ready Soon Seconds – When cooldown indicator turns yellow\n*   UI Scale – Scale of the addon UI\n\n### Default Settings\n\n*   Sustain Rotation: 2 AB / 3 Frostbolt\n*   Default rotation macro:\n\n```\n/castsequence [nochanneling,@mouseover,harm,nodead][nochanneling,@focus,harm,nodead][nochanneling,harm,nodead] reset=mod:alt/3 Arcane Blast,Arcane Blast, Frostbolt, Frostbolt, Frostbolt\n```\n\n*   Armor: Molten\n*   Potion: Destruction Potion\n*   Low Mana: 20%\n*   Ready Soon: 15 sec\n*   Scale: 1.0\n\n***\n\n# Slash Commands\n\n*   /abh lock – Lock frame (prevents moving & resizing)\n*   /abh unlock – Unlock frame\n*   /abh reset – Reset position to center\n*   /abh options – Open options menu\n\n***\n\n# How To Use This Addon In Raids\n\nGeneral Arcane Mage logic with the addon:\n\n*   Mode = BURN → Use Arcane Blast burn\n*   Mode = SUSTAIN → Use sustain rotation\n*   Evo ready → You can burn\n*   Gem ready → You can burn\n*   Mana pot ready → You can burn\n*   All cooldowns down → Sustain\n\n***\n\n# Notes\n\n*   Designed specifically for TBC Anniversary Arcane Mage\n*   Arcane Blast spellID: 30451\n*   Arcane Blast mana costs:\n    *   AB0 = 195\n    *   AB1 = 341\n    *   AB2 = 488\n    *   AB3 = 634\n*   T5 2pc increases Arcane Blast mana cost by 20%\n*   Arcane Meditation and Mage Armor mana regen are included in calculations\n\n***\n\n# Summary\n\nArcane Burn Helper tells you:\n\n\"If I burn now, will I run out of mana before the boss dies?\"\n\nAnd answers that question in real time using your DPS, mana, and cooldowns.",
+  "releases": [
+    {
+      "tag": "v0.6.5.5",
+      "published": "2026-08-26",
+      "notes": "# Arcane Burn Helper\n\n## [v0.6.5.5](https://github.com/RasgrizWoW/ArcaneBurnHelper/tree/v0.6.5.5) (2026-08-26)\n[Full Changelog](https://github.com/RasgrizWoW/ArcaneBurnHelper/compare/v0.6.5.4...v0.6.5.5) [Previous Releases](https://github.com/RasgrizWoW/ArcaneBurnHelper/releases)\n\n- Update ArcaneBurnHelper.toc  \n- Update ArcaneBurnHelper.toc  \n    added curseforge projectID  \n- Update release.yml  \n- Update release.yml"
+    },
+    {
+      "tag": "v0.6.5.4",
+      "published": "2026-08-26",
+      "notes": "# Arcane Burn Helper\n\n## [v0.6.5.4](https://github.com/RasgrizWoW/ArcaneBurnHelper/tree/v0.6.5.4) (2026-08-26)\n[Full Changelog](https://github.com/RasgrizWoW/ArcaneBurnHelper/commits/v0.6.5.4) [Previous Releases](https://github.com/RasgrizWoW/ArcaneBurnHelper/releases)\n\n- Update ArcaneBurnHelper.toc  \n    TOC update  \n- Create release.yml  \n- Add files via upload  \n- Update ArcaneBurnHelper.toc  \n- Update README.md  \n- Add Show/Hide menu  \n    Add a basic option to show and hide\n  \n    /abh show\n  \n    /abh hide  \n- Update ArcaneBurnHelper.toc  \n- Create LICENSE  \n- Initial Repo"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-08-26",
+    "releaseDates": [
+      "2026-08-26",
+      "2026-08-26"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "ArcaneBurnHelper"
+    ],
+    "editions": [
+      "anniversary"
+    ],
+    "savedVariables": [
+      "ArcaneBurnHelperDB"
+    ]
+  }
+}

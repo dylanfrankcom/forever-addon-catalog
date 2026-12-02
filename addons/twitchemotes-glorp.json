@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "twitchemotes-glorp",
+  "repo": "galacticclam/TwitchEmotes_glorp",
+  "about": "## Installing\n\nRequires [Twitch Emotes v2](https://www.curseforge.com/wow/addons/twitch-emotes-v2)\n\nManual instructions:\n\n1. Go to https://github.com/galacticclam/TwitchEmotes_glorp/releases/latest\n1. Extract `TwitchEmotes_glorp` to your Addons directory.\n    * If you're playing retail, it's likely in `C:\\Program Files (x86)\\World of Warcraft\\_retail_\\Interface\\Addons`\n    * Classic is  `C:\\Program Files (x86)\\World of Warcraft\\_classic_era_\\Interface\\Addons`\n1. Reload/restart WoW\n\nWowUp:\n\n1. Install https://wowup.io/\n1. In WowUp, install from URL with the URL `https://github.com/galacticclam/TwitchEmotes_glorp`\n\n## Development\n\n### Required programs\n\n* bash, you can get it from [Git](https://git-scm.com/downloads)\n* [ImageMagick](https://imagemagick.org/script/download.php), make sure it's on your [$PATH](https://www.java.com/en/download/help/path.html). The installer will do this for you if \"Add application directory to your system path\" is checked.\n* [GitHub CLI](https://cli.github.com/). Log in with `gh auth login`. Only needed for publishing new versions.\n\nAlternatively, install [winget](https://winget.run/) and then run this:\n\n```sh\nwinget install -e --id Git.Git\nwinget install -e --id GitHub.cli\nwinget install -e --id ImageMagick.ImageMagick\n```\n\n### Testing your changes\n\n1. Run `./build.sh`. A zip file will be created in `/dist`\n1. Unzip this file in your Addons directory\n\n### Publishing a new version of this addon\n\nYou need to be a contributor on the repo and a member of the [CurseForge project](https://legacy.curseforge.com/wow/addons/glorp-illidan-twitch-emotes) for this to work.\n\n1. Create an empty `.env` file in the repository root.\n1. Create a CurseForge API token and enter it in this file: `CURSEFORGE_API_TOKEN=...`\n1. Update the version number in `TwitchEmotes_glorp-Mainline.toc` and `TwitchEmotes_glorp-Classic.toc`\n1. Push the updated version numbers\n1. Run `./release.sh release`, or `./release.sh` for testing\n\n### Importing Discord emotes\n\n1. Send an emote in a Discord channel with nothing else, so you get a big version of the emote.\n1. Right click the emote and hit \"Copy link\"\n1. Run `./import.sh url emote_name [size]`\n    * For example, `./import.sh 'https://cdn.discordapp.com/emojis/1174855519731716208.webp?size=96&quality=lossless' abigail`\n    * Size must be a power of 2, otherwise you'll see green squares for your emote\n    * The default size is 32. Only go higher for real-life pictures",
+  "releases": [
+    {
+      "tag": "1.20.1-release",
+      "published": "2026-11-07",
+      "notes": "1.20.1-release"
+    },
+    {
+      "tag": "1.20.0-release",
+      "published": "2026-08-18",
+      "notes": "1.20.0-release"
+    },
+    {
+      "tag": "1.19.6-release",
+      "published": "2026-06-23",
+      "notes": "1.19.6-release"
+    },
+    {
+      "tag": "1.19.4-release",
+      "published": "2026-05-12",
+      "notes": "1.19.4-release"
+    },
+    {
+      "tag": "1.19.3-release",
+      "published": "2026-04-29",
+      "notes": "1.19.3-release"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 4,
+    "lastRelease": "2026-11-07",
+    "releaseDates": [
+      "2026-11-07",
+      "2026-08-18",
+      "2026-06-23",
+      "2026-05-12",
+      "2026-04-29",
+      "2026-04-29",
+      "2026-04-22",
+      "2026-04-21"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "TwitchEmotes_glorp"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "requires": [
+      "TwitchEmotes"
+    ]
+  }
+}

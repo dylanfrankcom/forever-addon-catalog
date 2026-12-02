@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "id": "everyquest",
+  "repo": "ancestral-forge/EveryQuest-TBC-Anniversary",
+  "about": "# EveryQuest TBC Anniversary\n\nEveryQuest TBC Anniversary is a maintained continuation of EveryQuest for WoW\nTBC Anniversary. It keeps the original purpose of EveryQuest: tracking quest\nhistory and browsing zone quest lists in game.\n\nTarget client: WoW Anniversary `2.5.6.69110` / TOC interface `20506`.\n\nMaintained by Ancestral Forge.\n\nSee `SVN_IMPORT_NOTES.md` for original package provenance, `CHANGELOG.md` for\nrelease history, and `CONTRIBUTING.md` for development checks and release\nrules.\n\n## Support\n\nIf you like this addon or the work behind it, you can support Ancestral Forge\nthrough Lava. It is completely optional, and every bit is warmly appreciated.\n\n[![Support on Lava](https://img.shields.io/badge/Support_on-Lava-FFB300?style=for-the-badge&labelColor=111111)](https://app.lava.top/ancestral-forge?tabId=donate)\n\nNo perks, no priority queue, no paid support; just a thank-you.\n\n## Source and Issues\n\n- Source code: https://github.com/ancestral-forge/everyquest-tbc-anniversary\n- Issue tracker: https://github.com/ancestral-forge/everyquest-tbc-anniversary/issues\n\n## Credits\n\n- kandarz: original EveryQuest author\n- Wowhead: original quest data credit carried from EveryQuest metadata\n- bayi: original quest history display credit carried from EveryQuest metadata\n- Ancestral Forge: TBC Anniversary modernization and maintenance\n\n## License\n\nEveryQuest TBC Anniversary is distributed under GPL-2.0-only.\n\nThis is a continuation of a GPLv2 project, so derivative versions must preserve\nthe GPLv2 license terms and the original attribution notices. See `COPYING` for\nthe full license text.",
+  "releases": [
+    {
+      "tag": "v2026.4.1",
+      "name": "2026.4.1",
+      "published": "2026-10-23",
+      "notes": "## EveryQuest TBC Anniversary\n\n### Changed\n\n- Remove the future Phase 4 marker from quests now that Zul'Aman is open,\n  while keeping Phase 5 markers for upcoming Sunwell content.\n\n### Links\n\n- Release: https://github.com/ancestral-forge/everyquest-tbc-anniversary/releases/tag/v2026.4.1\n- Full changelog: https://github.com/ancestral-forge/everyquest-tbc-anniversary/compare/v2026.3.7...v2026.4.1"
+    },
+    {
+      "tag": "v2026.3.7",
+      "name": "2026.3.7",
+      "published": "2026-09-17",
+      "notes": "## EveryQuest TBC Anniversary\n\n### Fixed\n\n- Label future Phase 4 and Phase 5 quests in zone and history lists, including\n  older saved history records that have no phase metadata.\n- Keep saved quest history and manual statuses anchored to canonical quest\n  records as quest data modules load, reducing stale or misplaced status data in\n  zone lists, history lists, and tooltips.\n- Prepare quest-data groups once during login/reload and report one startup\n  summary, keeping later zone browsing free of repetitive loading and\n  completed-sync messages.\n\n### Links\n\n- Release: https://github.com/ancestral-forge/everyquest-tbc-anniversary/releases/tag/v2026.3.7\n- Full changelog: https://github.com/ancestral-forge/everyquest-tbc-anniversary/compare/v2026.3.6...v2026.3.7"
+    },
+    {
+      "tag": "v2026.3.6",
+      "name": "2026.3.6",
+      "published": "2026-08-27",
+      "notes": "## EveryQuest TBC Anniversary\n\n### Fixed\n\n- Route quest-log history for known quest IDs through EveryQuest's canonical\n  quest bucket, keeping profession quests such as Alliance Trauma out of\n  unrelated city headers like Ironforge.\n- Preserve legacy quest-log levels and clear stale daily markers when history is\n  refreshed from quest-log or static metadata.\n\n### Links\n\n- Release: https://github.com/ancestral-forge/everyquest-tbc-anniversary/releases/tag/v2026.3.6\n- Full changelog: https://github.com/ancestral-forge/everyquest-tbc-anniversary/compare/v2026.3.5...v2026.3.6\n- Fix PR: https://github.com/ancestral-forge/everyquest-tbc-anniversary/pull/34"
+    },
+    {
+      "tag": "v2026.3.5",
+      "name": "2026.3.5",
+      "published": "2026-08-23",
+      "notes": "## EveryQuest TBC Anniversary\n\n### Fixed\n\n- Make quest-type sorting return an explicit result in both comparison\n  directions for zone and history lists.\n- Clear visible quest rows before drawing a replacement list so a rendering\n  error cannot leave stale history and zone entries mixed together.\n- Read active quest-log headers, completion state, frequency, and quest IDs from\n  the correct `GetQuestLogTitle` return positions on the Anniversary client.\n- Keep Failed and Abandoned mutually exclusive, allow quests to be marked\n  Unavailable, and provide an option to clear a manually stored status.\n- Call an objective-complete quest `Ready to Turn In` and reserve `Completed`\n  for a quest that has actually been turned in.\n- Append `(Failed)` or `(Abandoned)` to affected quest rows without changing\n  their existing status colors.\n- When Questie is enabled, mark a quest Unavailable if its next quest in the\n  chain is already active or completed; an explicit manual status overrides\n  that automatic result.\n- Open the quest status menu on right-click without relying on the unavailable\n  global `EasyMenu` helper.\n- Prevent zone quest lists from failing to render when a legacy quest type lacks\n  a display tag.\n- Display legacy Escort quest type `84` with the `E` tag.\n- Restore missing names, levels, faction, and quest-type metadata in saved quest\n  history when the matching static data module is loaded.\n- Keep unknown quest lifecycle events unmapped until quest-log or loaded static\n  data can resolve their canonical zone."
+    },
+    {
+      "tag": "v2026.3.4",
+      "name": "2026.3.4",
+      "published": "2026-08-20",
+      "notes": "## EveryQuest TBC Anniversary\n\n### Added\n\n- Add optional Lava support links and GitHub funding metadata for Ancestral\n  Forge.\n- Add maintainer-facing contribution and release documentation.\n- Add reusable Lua 5.1 compatibility checks for pull requests and releases.\n\n### Changed\n\n- Clarify the current Anniversary hybrid quest-log API bridge in project\n  documentation.\n- Ignore legacy/root-shaped SavedVariables unless they already use the current\n  Anniversary schema, starting incompatible saved data from fresh defaults.\n- Keep quest-list lookup, sorting, tooltip, and status-menu scratch state local\n  to EveryQuest functions, reducing accidental WoW global namespace leakage.\n\n### Fixed\n\n- Preserve the selected zone across reloads instead of resetting the browser to\n  the player's current zone.\n- Route the `Current Zone`, `Show Quest History`, and `Show Zone Quests` button\n  labels through the existing locale table.\n- Record quest lifecycle updates from quest-log event data without lazy-loading\n  static quest data modules, and avoid double-counting repeated completions when\n  adjacent turn-in events report the same quest."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 10,
+    "contributors": 1,
+    "lastRelease": "2026-10-23",
+    "releaseDates": [
+      "2026-10-23",
+      "2026-09-17",
+      "2026-08-27",
+      "2026-08-23",
+      "2026-08-20",
+      "2026-08-18",
+      "2026-08-16",
+      "2026-08-15"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "EveryQuest",
+      "EveryQuest_Battlegrounds",
+      "EveryQuest_Classes",
+      "EveryQuest_Dungeons",
+      "EveryQuest_Eastern_Kingdoms",
+      "EveryQuest_Kalimdor",
+      "EveryQuest_Miscellaneous",
+      "EveryQuest_Outland",
+      "EveryQuest_Professions",
+      "EveryQuest_Raids",
+      "EveryQuest_Seasonal"
+    ],
+    "editions": [
+      "anniversary"
+    ],
+    "optional": [
+      "Questie"
+    ],
+    "savedVariables": [
+      "EveryQuestDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "EveryQuestDBPC"
+    ]
+  }
+}

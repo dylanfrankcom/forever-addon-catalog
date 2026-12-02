@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "ct-reborn",
+  "repo": "Cerynna/CT-Reborn",
+  "about": "# CT-Reborn\n\nFloating combat text for **World of Warcraft: Mists of Pandaria Classic** (5.5.x).\nA spiritual successor to xCT+, rewritten from scratch with **no external\ndependencies** — no Ace3, no embedded libraries.\n\n## Commands\n\n| Command | Effect |\n| --- | --- |\n| `/ctr` | open the options panel |\n| `/ctr lock` | lock / unlock the frames (drag to move, corner grip to resize) |\n| `/ctr test` | send sample text to every frame |\n| `/ctr cvars` | restore Blizzard's own floating combat text |\n| `/ctr reset` | restore all settings to their defaults |\n\nWhile unlocked, each frame shows its outline and name, and sample text scrolls\nevery two seconds so you can see what you are aiming at. Frames always start\nlocked when you log in — an unlocked frame captures the mouse, and a forgotten\none would silently swallow clicks over a third of the screen.\n\n## The six frames\n\n| Frame | Content |\n| --- | --- |\n| **Outgoing** | your non-critical damage and healing |\n| **Critical hits** | your crits, in a larger font |\n| **Incoming** | damage taken, healing received, misses, absorbs |\n| **Resources** | mana / rage / energy / combo points, and spell procs |\n| **General** | buffs and debuffs, interrupts, dispels, killing blows, combat state, low health, XP, reputation, honor |\n| **Loot** | items picked up, money, currencies |\n\nDisable the **Critical hits** frame and crits fall back into **Outgoing**,\nwrapped in the crit format (`*1234*` by default).\n\n## Notable settings\n\n- **Merge repeated hits** — hits from the same spell inside a window (0.4 s by\n  default) are summed and shown as `12.3K x3`. This is what keeps multi-target\n  spells and DoT ticks from drowning everything else.\n- **Abbreviation** — above 10,000, numbers render as `12.3K` / `1.2M` / `3.4G`.\n- **Color by spell school** — fire orange, frost cyan, shadow purple, and so on.\n- **Thresholds** — hide damage or healing below a value.\n- **Hide Blizzard's floating combat text** — turns off the `floatingCombatText*`\n  CVars at login. Your original values are saved and written back when you log\n  out, so uninstalling CT-Reborn leaves your client exactly as it was. `/ctr cvars`\n  restores them at any time.\n\nBuffs and debuffs are **off by default** in the General frame: in a 25-man raid\nthey bury every other line.\n\n## Languages\n\nThe interface is English, with French included. Every user-facing string goes\nthrough a key lookup:\n\n```lua\nlocal L = setmetatable({}, { __index = function(_, k) return k end })\n```\n\nKeys are the English text itself, so an untranslated key degrades to English\nrather than to a blank line. To add a language, copy the `frFR` block in\n`Locale.lua` and translate the right-hand side. Pull requests welcome.\n\n## Files\n\n```\nCore.lua      namespace, defaults, localization, formatting, event bus, /ctr\nLocale.lua    translations (frFR)\nFrames.lua    ScrollingMessageFrame creation, positioning, locking\nCombat.lua    COMBAT_LOG_EVENT_UNFILTERED: damage, healing, misses, resources, auras\nEvents.lua    loot, money, XP, reputation, honor, combat state, procs\nOptions.lua   configuration panel (hand-rolled widgets)\n```\n\n## Building\n\nReleases are produced by [BigWigsMods/packager](https://github.com/BigWigsMods/packager):\npush a tag and GitHub Actions builds the zip and uploads it to Wago Addons.\n`.pkgmeta` describes the build, `.github/workflows/release.yml` runs it.\n\n## License\n\nMIT — see [LICENSE](https://github.com/Cerynna/CT-Reborn/blob/main/LICENSE).",
+  "releases": [
+    {
+      "tag": "v1.1.0",
+      "published": "2026-08-27",
+      "notes": "# CT-Reborn\n\n## [v1.1.0](https://github.com/Cerynna/CT-Reborn/tree/v1.1.0) (2026-08-27)\n[Full Changelog](https://github.com/Cerynna/CT-Reborn/compare/v1.0.0...v1.1.0) [Previous Releases](https://github.com/Cerynna/CT-Reborn/releases)\n\n- Add minimap button, fix version display, add store artwork  \n    The panel showed \"vdev\" locally and \"vv1.0.0\" in packaged builds: the  \n    packager writes the tag verbatim, so the leading \"v\" was doubled by the  \n    UI. The version is now normalised, and an unpackaged working copy falls  \n    back to a DEV\\_VERSION constant instead of a bare \"dev\".  \n    The minimap button is hand-rolled rather than pulling in LibDBIcon, and  \n    handles square minimaps as well as round ones.  \n    Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
+    },
+    {
+      "tag": "v1.0.0",
+      "published": "2026-08-27",
+      "notes": "# CT-Reborn\n\n## [v1.0.0](https://github.com/Cerynna/CT-Reborn/tree/v1.0.0) (2026-08-27)\n[Full Changelog](https://github.com/Cerynna/CT-Reborn/commits/v1.0.0) [Previous Releases](https://github.com/Cerynna/CT-Reborn/releases)\n\n- Add Wago project id and website  \n- CT-Reborn 1.0.0  \n    Floating combat text for Mists of Pandaria Classic (5.5.x), spiritual  \n    successor to xCT+. Six configurable frames, no external dependencies,  \n    English by default with a French translation.  \n    Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-08-27",
+    "releaseDates": [
+      "2026-08-27",
+      "2026-08-27"
+    ]
+  },
+  "languages": [
+    "frFR"
+  ],
+  "technical": {
+    "folders": [
+      "CT-Reborn"
+    ],
+    "editions": [
+      "classic"
+    ],
+    "optional": [
+      "LibSharedMedia-3.0"
+    ],
+    "savedVariables": [
+      "CTRebornDB"
+    ]
+  }
+}

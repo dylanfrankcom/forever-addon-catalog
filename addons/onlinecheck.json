@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "onlinecheck",
+  "repo": "kokimoribe/wow-onlinecheck",
+  "about": "# OnlineCheck\n\n![OnlineCheck green checkmark logo](https://raw.githubusercontent.com/kokimoribe/wow-onlinecheck/main/assets/onlinecheck-logo.png)\n\nPaste a list of character names and check who's online.\n\nUseful when you have more names than you want to check one at a time, and you\nwould rather not add them all to your friends list to find out.\n\n## Install\n\n**[Install from CurseForge](https://www.curseforge.com/wow/addons/onlinecheck)**\n-- with the CurseForge app this is one click and updates arrive on their own.\n\nOr by hand: download `OnlineCheck.zip` from the\n[latest release](https://github.com/kokimoribe/wow-onlinecheck/releases/latest)\nand unzip it so that `OnlineCheck\\OnlineCheck.toc` sits directly inside your\n`Interface\\AddOns` folder.\n\nIf you're not sure where that is, find it from the Battle.net launcher: select\nthe game, then the gear icon next to Play → **Show in Explorer**. Each game\nversion has its own install directory.\n\nRestart the client for a first install. `/reload` is enough afterwards.\n\n## Use\n\n    /onlinecheck            open and close the window\n    /onlinecheck demo       fill the window with invented names and results\n    /onlinecheck debug      print raw system messages, and reply timings\n    /onlinecheck pattern    show the pattern replies are matched against\n\nClick **Copy (N)**, then press Ctrl+C. WoW addons can't copy directly to your\nclipboard. Your original list and results won't change.\n\nPaste names into the box, one per line, and click **Check**. It paces one\ncheck per second and each name settles two seconds after its own send, so\nresults fill in as the check runs and fifty names take about a minute, and **Cancel** stops it\nat any point. Your list is remembered between reloads.\n\nLines can carry trailing text — `Thrall, Enhancement Shaman` and `Thrall | 133`\nboth work — so a list copied out of a spreadsheet usually pastes as-is.\n\nClicking a result opens the chat box with `/w Name ` already typed. **It never\nsends anything for you.**\n\n## Results\n\n| | |\n|---|---|\n| **Online** | The check was accepted and the server didn't report this character as offline. |\n| **Offline** | The server reported this character as not currently playing. |\n| **Unknown** | The check failed, was throttled, or the run was cancelled. Nothing was learned. |\n\nResults are grouped **Online → Unknown → Offline**, and within each\ngroup they keep the order you pasted them in.\n\nEvery name starts **Unknown** and only moves when something is observed, so a\ncancelled or interrupted run leaves the list honest rather than optimistic.\n\n## How it works, and what it can't tell you\n\nEach check sends a hidden addon message to the character's client. No whisper\nis sent, and a client with no handler for that message discards it, so there\nis nothing for the player to see. If the character isn't reachable, the server\nreplies with its standard \"no player named\" error, which names them.\n\nSo **Offline** is a positive observation — the server said so.\n**Online** is not. It means no offline error arrived before the check\nfinished, which is good evidence and not a confirmation. Two things can make\nit wrong: an offline reply arriving late, and someone logging out immediately\nafter the check.\n\nIt also can't tell **offline** apart from **renamed, transferred or deleted** —\nthe server sends the same message for all of them.\n\nAnd it doesn't run `/who` or show level, class, guild or zone. It answers one\nquestion: can you whisper this person right now.\n\n## Compatibility\n\nDeveloped and used on **TBC Anniversary (2.5.6)**, English client.\n\nThe reply pattern is built from the client's own `ERR_CHAT_PLAYER_NOT_FOUND_S`\nstring rather than hardcoded English, so other locales should work, but that\nhasn't been tested. Other game versions haven't been tested either. If it\nworks — or doesn't — on yours, please\n[open an issue](https://github.com/kokimoribe/wow-onlinecheck/issues).\n\n### If every name comes back \"Online\"\n\nThe addon warns you when a run has no offline results. Everyone may be online,\nor the reply pattern may not match your client's wording.\n\nCheck a character you know is offline. If that one also reads *Online*,\nrun `/onlinecheck debug`, check them again, and include the raw line in an\nissue.\n\n## Development\n\n    lua tests/test_onlinecheck.lua\n\nThe game client is the one place this can't be tested, so the control flow is\ntested without it: a mock WoW API with a hand-fired timer queue, which lets a\ntest cancel a run *between* the last check and the settle callback.\n\nTwenty-four cases, each one a way the addon could claim to know something it\ndoesn't: cancelling mid-run and mid-wait, an unexpected or throttled send\nresult, prefix registration returning any of several shapes, a reply with no\ntrailing period, server capitalisation, unrelated system messages, and messy\npasted input.",
+  "releases": [
+    {
+      "tag": "v1.4.0",
+      "published": "2026-09-06",
+      "notes": "**Full Changelog**: https://github.com/kokimoribe/wow-onlinecheck/compare/v1.3.1...v1.4.0"
+    },
+    {
+      "tag": "v1.3.1",
+      "published": "2026-09-05",
+      "notes": "**Full Changelog**: https://github.com/kokimoribe/wow-onlinecheck/compare/v1.3.0...v1.3.1"
+    },
+    {
+      "tag": "v1.3.0",
+      "published": "2026-09-05",
+      "notes": "**Full Changelog**: https://github.com/kokimoribe/wow-onlinecheck/compare/v1.2.0...v1.3.0"
+    },
+    {
+      "tag": "v1.2.0",
+      "published": "2026-09-05",
+      "notes": "**Full Changelog**: https://github.com/kokimoribe/wow-onlinecheck/compare/v1.1.2...v1.2.0"
+    },
+    {
+      "tag": "v1.1.2",
+      "published": "2026-09-04",
+      "notes": "**Full Changelog**: https://github.com/kokimoribe/wow-onlinecheck/compare/v1.1.1...v1.1.2"
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/kokimoribe/wow-onlinecheck/main/assets/onlinecheck-logo.png"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-09-06",
+    "releaseDates": [
+      "2026-09-06",
+      "2026-09-05",
+      "2026-09-05",
+      "2026-09-05",
+      "2026-09-04",
+      "2026-09-04",
+      "2026-09-04",
+      "2026-09-04",
+      "2026-09-04",
+      "2026-09-04",
+      "2026-09-04"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "OnlineCheck"
+    ],
+    "editions": [
+      "anniversary"
+    ],
+    "savedVariablesPerCharacter": [
+      "OnlineCheckDB"
+    ]
+  }
+}

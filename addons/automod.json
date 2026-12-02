@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "automod",
+  "repo": "ericwooley/wow-automod",
+  "about": "# AutoMod AI Profiles\n\nAutoMod AI Profiles helps you save and apply a World of Warcraft Classic Era\ncontrol setup. A profile can manage macros, action-bar slots, keys, and two safe\ngame settings.\n\nAutoMod AI Profiles does not include profiles. You add each profile by copying\nand pasting a profile definition.\n\nAutoMod AI Profiles never casts combat abilities or controls your character. It\ndoes not apply changes during combat.\n\n## Screenshots\n\n### Review Your Profiles\n\nCompare saved profiles, read their purpose, and select the setup you want to\nuse.\n\n![AutoMod AI Profiles showing two Mage control profiles](https://raw.githubusercontent.com/ericwooley/wow-automod/main/assets/screenshots/profiles.png)\n\n### Check the Controls Before You Apply Them\n\nReview the main controls and usage notes before the profile changes your setup.\n\n![A Mage profile with its main controls and usage notes](https://raw.githubusercontent.com/ericwooley/wow-automod/main/assets/screenshots/mage-profile-details.png)\n\n## Install AutoMod AI Profiles\n\n1. Exit World of Warcraft Classic Era.\n2. Download [`AutoMod.zip`](https://github.com/ericwooley/wow-automod/releases/latest/download/AutoMod.zip).\n3. Extract the zip file.\n4. Open `/Applications/World of Warcraft/_classic_era_/Interface/AddOns`.\n5. Move the current `AutoMod` folder to a safe backup location.\n6. Copy the new `AutoMod` folder into `AddOns`.\n7. Start WoW and enable AutoMod AI Profiles in the AddOns list.\n\nThe latest release page is\n[github.com/ericwooley/wow-automod/releases/latest](https://github.com/ericwooley/wow-automod/releases/latest).\n\n## Open AutoMod AI Profiles\n\nEnter `/automod` in the WoW chat box.\n\nAutoMod AI Profiles uses one window with five tabs:\n\n- **Profiles** shows your profiles and their main controls.\n- **Add Profile** lets you name a profile and paste its definition.\n- **Instructions** stores preferences for this character or every character.\n- **Character Export** creates a current character snapshot for an LLM.\n- **Help** explains setup, profiles, instructions, export, notes, and shortcuts.\n\nThe green check beside a profile means that profile is active. Selecting a\ndifferent profile does not change your character.\n\n## Add Your First Profile\n\n1. Open AutoMod AI Profiles with `/automod`.\n2. Choose **Add Profile**.\n3. Enter a short profile name.\n4. Paste the complete profile definition.\n5. Choose **Add Profile**.\n6. Select the new profile in the **Profiles** tab.\n7. Choose **Use This Profile**.\n8. Review the changes.\n9. Choose **Apply Changes**.\n\nThe name belongs to AutoMod AI Profiles. The pasted text contains only the\nprofile definition. You can rename a profile without changing its definition.\n\nAutoMod AI Profiles saves profiles for the current character. A profile appears\nonly when its class and race match that character.\n\n## Create a Profile With an LLM\n\nAutoMod AI Profiles can prepare instructions for an AI assistant or LLM. You\nchoose where to copy and share those instructions.\n\n1. Open the **Instructions** tab.\n2. Choose **This Character** and enter preferences for the current character.\n3. Choose **Save Instructions**.\n4. Use **All Characters** for preferences that should apply everywhere.\n5. Save those instructions if you added any.\n6. Open the **Add Profile** tab.\n7. Choose **Create LLM Instructions**.\n8. Choose **Select All Instructions**.\n9. Copy the selected text.\n10. Paste the text into your LLM.\n11. If the LLM needs an essential detail, answer its short question.\n12. Copy the definition from the final code block.\n13. Return to AutoMod AI Profiles and paste the definition.\n\nWhen your request is clear, the LLM returns the complete profile at once. It\nasks a question only when an essential detail is missing.\n\nThe LLM instructions include the current character, known abilities, action\nbar, keys, and both saved instruction sets. They also include the selected\nprofile when you update one.\n\nThe LLM returns `AUTOMOD_PROFILE_V2` definition text. This text does not\ncontain the profile name or an internal identifier.\n\n## Export Your Current Character\n\nAutoMod AI Profiles collects a current character export for an AI assistant or\nLLM. The addon shows the export inside a copyable text box.\n\n1. Open the **Character Export** tab.\n2. Choose **Select All**.\n3. Copy the selected text.\n4. Paste the text into your LLM and add your question.\n\nAutoMod AI Profiles creates a current export each time you open the tab.\n\nThe snapshot includes your location, known flight paths, level, progress,\nstats, equipment, bag items, saved bank inventory, quests, spells, talents,\nskills, known profession recipes, reputation, active effects, action bars,\nkeys, and macros. The text also tells the LLM how to use the snapshot.\n\nAutoMod AI Profiles reads your known profession recipes when you open Character\nExport. It updates the saved recipe list when you learn or use recipes.\nCharacter Export can briefly open and close profession windows to refresh\nmissing recipe data.\n\nAutoMod AI Profiles reads known flight paths when you open a flight master's\ntaxi map. It keeps those paths available for later character exports.\n\nAutoMod AI Profiles reads bank inventory while the bank window is open. It keeps\nthe latest bank snapshot available for later character exports.\n\n## Update a Profile\n\n1. Open the **Profiles** tab.\n2. Select the profile.\n3. Choose **Update Profile**.\n4. Keep or change the profile name.\n5. Paste the updated definition.\n6. Choose **Save Update**.\n7. Choose **Use This Profile** when you want to apply the changes.\n\nAutoMod AI Profiles increases the profile version when the definition changes.\nA new version can apply automatically after login or `/reload` when the profile\nis active.\n\n## Rename a Profile\n\n1. Select the profile in the **Profiles** tab.\n2. Choose **Update Profile**.\n3. Change the profile name.\n4. Choose **Save Update**.\n\nRenaming does not change the profile definition or your character setup.\n\n## Delete a Profile\n\n1. Open the **Profiles** tab.\n2. Select the profile.\n3. Choose **Delete Profile**.\n4. Confirm the deletion.\n\nDeleting a profile removes it from the current character. It does not change\nyour current action bars, macros, keys, or game settings.\n\n## Minimap Button\n\nAutoMod AI Profiles adds a button near the minimap.\n\n- Right-click the button to open AutoMod AI Profiles.\n- Left-click the button to show the selected profile instructions.\n- Drag the button to move it around the minimap.\n\nYou can move the profile instructions window. Choose **Lock** to prevent\naccidental movement.\n\n## Help Tab\n\nOpen **Help** for task steps inside the game. Choose **Start**, **Profiles**,\n**Instructions**, **Notes**, **Export**, or **Tips** to find the related\ninstructions.\n\n## Commands\n\n- `/automod` opens or closes AutoMod AI Profiles.\n- `/automod apply` opens AutoMod AI Profiles and starts the selected profile\n  review.\n- `/automod status` opens AutoMod AI Profiles.\n- `/automod help` shows command help.\n\n## Safety\n\nAutoMod AI Profiles parses pasted definitions as data. It never executes pasted\ntext as Lua code.\n\nAutoMod AI Profiles checks the complete definition before it changes the\ncharacter. It rejects unsafe macro commands, unsupported settings, duplicate\nkeys, and actions that it cannot safely replace.\n\nBefore AutoMod AI Profiles changes a managed setting, it saves the previous\nvalue internally. If an apply operation fails, the addon restores the previous\nsetup. If that repair cannot finish, the **Profiles** tab shows **Repair\nPrevious Setup**.\n\nAutoMod AI Profiles accepts only `alwaysShowActionBars` and `autoLootDefault` as\ngame settings. It rejects imported macros that use `/run`, `/script`, `/dump`,\n`/console`, or `/click`.\n\n## Profile Definition Format\n\nThe first line must be:\n\n```text\nAUTOMOD_PROFILE_V2\n```\n\nThe next line defines the behavior:\n\n```text\ndefinition<TAB>version<TAB>auto-apply<TAB>description<TAB>class-token<TAB>race\n```\n\nThe definition can then contain note tabs, requested values, macros, actions,\nkeys, and supported game settings. The final line must contain only `end`.\n\nUse these records to add compact note tabs:\n\n```text\nnote_tab<TAB>overview<TAB>Overview<TAB>freeform\nnote_text<TAB>overview<TAB>Briefly explain the profile design and basic use.\nnote_tab<TAB>id<TAB>title<TAB>structured\nnote_row<TAB>id<TAB>input<TAB>action<TAB>when<TAB>next<TAB>icon\nnote_tab<TAB>caveats<TAB>Caveats<TAB>freeform\nnote_text<TAB>caveats<TAB>Important information for the player.\n```\n\nEvery new profile starts with a brief, freeform **Overview** tab. Use separate\ntabs for controls, combat flows, and caveats. AutoMod AI Profiles still reads\nold `note` records.\n\nKey bindings can use these Classic Era action slots:\n\n- Main Bar 1 uses slots 1-12.\n- Right Bar uses slots 25-36.\n- Right Bar 2 uses slots 37-48.\n- Bottom Right uses slots 49-60.\n- Bottom Left uses slots 61-72.\n\nFor Warriors, AutoMod AI Profiles repeats Main Bar slots 1-12 on the matching\nBattle, Defensive, and Berserker Stance buttons. A profile can replace a\nspecific stance button with these slots:\n\n- Battle Stance uses slots 73-84.\n- Defensive Stance uses slots 85-96.\n- Berserker Stance uses slots 97-108.\n\nBind the matching Main Bar slot from 1-12. The same key then follows the\nvisible stance bar.\n\nSlots 13-24 and 73-120 do not have native standalone binding commands.\nAutoMod AI Profiles can place actions there, but a profile cannot bind keys to\nthem.\n\nThe visible `<TAB>` token separates fields. AutoMod AI Profiles converts each\ntoken during validation. The LLM instructions contain the complete record rules\nand a valid example.\n\n## License\n\nAutoMod AI Profiles uses the [MIT License](https://github.com/ericwooley/wow-automod/blob/main/LICENSE).\n\n## Development\n\nUse [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)\nfor every commit. Use `feat:` for a minor version, `fix:` for a patch version,\nand `!` or `BREAKING CHANGE:` for a major version. Other allowed types select a\npatch version so every `main` push can produce a beta build.\n\nRun all tests and validation:\n\n```sh\n./scripts/validate.sh\n```\n\nBuild `dist/AutoMod.zip` with the addon and MIT license:\n\n```sh\n./scripts/package.sh\n```\n\nInstall while WoW is closed:\n\n```sh\n./scripts/install.sh\n```\n\nThe installer validates the addon, backs up the current installation, and\ncopies the complete `AutoMod` folder.",
+  "releases": [
+    {
+      "tag": "automod-cb80cc76e63e",
+      "name": "AutoMod AI Profiles 0.16.1-beta.8",
+      "published": "2026-09-13",
+      "notes": "Automated AutoMod AI Profiles beta 0.16.1-beta.8 for commit `cb80cc76e63e8f0d1e9ab75d5c63177284edf323`."
+    },
+    {
+      "tag": "automod-7a9655f8417b",
+      "name": "AutoMod AI Profiles 0.16.0-beta.7",
+      "published": "2026-09-02",
+      "notes": "Automated AutoMod AI Profiles beta 0.16.0-beta.7 for commit `7a9655f8417bd813cad9ceeeb57fa94e3e0b0d91`."
+    },
+    {
+      "tag": "automod-305a6eac7af9",
+      "name": "AutoMod AI Profiles 305a6ea",
+      "published": "2026-08-28",
+      "notes": "Automated AutoMod AI Profiles release for commit `305a6eac7af965b647e3296637cba5b2e24bedb4`."
+    },
+    {
+      "tag": "automod-c85a12e02724",
+      "name": "AutoMod AI Profiles c85a12e",
+      "published": "2026-08-28",
+      "notes": "Automated AutoMod AI Profiles release for commit `c85a12e02724fb3f290473622b6ae1d60bea9def`."
+    },
+    {
+      "tag": "automod-a97e8ea7f3cf",
+      "name": "AutoMod AI Profiles a97e8ea",
+      "published": "2026-08-28",
+      "notes": "Automated AutoMod AI Profiles release for commit `a97e8ea7f3cfd0af71000c47c51b0b5818684923`."
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/ericwooley/wow-automod/main/assets/screenshots/profiles.png",
+    "https://raw.githubusercontent.com/ericwooley/wow-automod/main/assets/screenshots/mage-profile-details.png"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-09-13",
+    "releaseDates": [
+      "2026-09-13",
+      "2026-09-02",
+      "2026-08-28",
+      "2026-08-28",
+      "2026-08-28",
+      "2026-08-09",
+      "2026-08-08",
+      "2026-08-08"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "AutoMod"
+    ],
+    "editions": [
+      "classic_era"
+    ],
+    "savedVariables": [
+      "AutoModGlobalDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "AutoModDB"
+    ]
+  }
+}

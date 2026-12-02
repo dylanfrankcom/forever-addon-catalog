@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "bearchad",
+  "repo": "eliog/BearChad",
+  "about": "# BearChad\n\nA druid combat co-pilot for TBC Classic covering all three combat specs: **bear tank**, **MeowChad cat DPS**, and **BoomChad boomkin DPS**. Shift forms and the HUD follows — rotation suggester, timers, cooldowns, and a spec-appropriate stats panel. So Chads of every class stop topping your meters.\n\n![BearChad — main HUD and stats panel](https://raw.githubusercontent.com/eliog/BearChad/main/screenshot.jpg)\n\n## Features\n\n### Shared HUD\n- **Next-ability suggester** with a one-line reason, out-of-range dimming, and a proc-highlight border (cyan on Clearcasting for bear/cat, Nature's Grace for boomkin).\n- **Auto AoE detection** — hybrid algorithm that unions a threat-filtered nameplate scan with a 5s combat-log GUID pool. Asymmetric debouncing (0.5s up, 2.5s down) prevents flapping. Manual override via `/bc aoe on | off | auto`; a manual override tints the HUD border orange.\n- **Power bar** per mode (rage with cap warning / energy with waste warning / mana with low-mana color flip), **HP bar** with green/yellow/red thresholds.\n- **Two timer bars**, **cooldown row**, and **buff row** that reconfigure per mode. Gift of the Wild satisfies the Mark of the Wild slot; the Omen of Clarity slot hides for builds without the talent; unknown spells never show.\n- **Form warning** overlay with a raid-warning klaxon on an in-combat form drop (`/bc sound off` to silence). Suggestions go quiet while dead, in a vehicle, or mind-controlled.\n- **Auto-hide** (`/bc autohide`): HUD only shows in combat or while in a combat form.\n\n### Bear mode (tank)\n- Priority: Mangle on CD > Lacerate to 5 > Lacerate refresh > FFF > Maul rage-gated (≥50 ST / ≥70 AoE). AoE: Demo Roar > Swipe > Mangle > FFF > Maul. Clearcasting bypasses rage gates.\n- Mangle debuff timer, Lacerate stack bar (red at 5/5), `MAUL QUEUED` indicator.\n- Cooldown row: Mangle, Growl, Bash, Enrage, Demoralizing Roar, Challenging Roar, Frenzied Regen, Barkskin.\n- **Tank stats panel**: crit-reduction bar vs the 5.60% UNCRITTABLE cap (defense + resilience + auto-detected SotF), Health/EHP, Armor, Dodge, Hit (click to toggle the 6% iFF cap), Expertise — tier targets T3–SWP.\n\n### MeowChad mode (cat form)\n- Math-certified priority (closed-form damage-per-energy algebra + MDP derivation + Monte Carlo sim, all in agreement): Clearcasting builder > Mangle bleed-bonus upkeep > Rip at 5 CP > pool for an expiring Rip > Shred > powershift > FFF filler. No Ferocious Bite — Rip returns ~3.5× FB's damage per energy at any boss armor.\n- **Powershift calls** at rock-bottom energy (<10): computed from Furor rank (5/5 required, auto-detected) plus Wolfshead Helm (+20, auto-detected), gated on mana. A grace window suppresses the \"shift into bear\" nag mid-powershift.\n- `/bc meow front` swaps the builder to Mangle (Cat) when you can't get behind the target.\n- Energy bar (warns ≥85 — regen wasted), Rip timer + combo points, **MEOW** badge.\n\n### BoomChad mode (moonkin form, or caster form for balance builds)\n- Priority: FFF if missing > **Nature's Grace → Starfire hardcast** (instants consume the proc for zero benefit in TBC) > FFF refresh > Moonfire (dropped first under mana pressure) > Insect Swarm full-time > T5 Nordrassil guard > Force of Nature > Starfire > Innervate/OOM flow. **Cast look-ahead** projects DoT timers past your current hardcast so the icon never flickers mid-Starfire.\n- **Faerie Fire assignment** (`/bc fff assigned | backup | off`) — backup mode accepts another druid's FF. **Treants control** (`/bc treants auto | hold`). **Hurricane** gated by 4+ counted mobs, its 60s TBC cooldown, a ≥2200 mana floor (waived on Clearcasting), and never over a live channel.\n- **DRINK YOU OOMKIN** reminder out of combat below 50% mana (with an urgent red border), `NG: Xs` proc timer inside the mana bar.\n- Cooldown row: Force of Nature, Innervate, Barkskin, Faerie Fire, Hurricane, Moonkin Form.\n- **Spell stats panel**: Spell Hit vs the 16% cap (includes your actual Balance of Power rank), Arcane crit, haste, Arcane/Nature spell power split, Mana/MP5 (idle and while-casting), Int/Spirit/Stamina — tier targets T4–SWP.\n\n### Stats panels (`/bc stats`)\nTwo layouts — tank and spell — with tier-comparison selectors that color values **red** below tier, **yellow** in range, **green** above; hover tooltips on every row; and the **Chad verdict line**: a randomized roast/respect from spec-appropriate pools (guild-leader Chad for bear/cat, rival-boomkin Chad for balance). `/bc stats` opens the panel matching your active mode.\n\n## Migrating from BoomChad\n\nYour BoomChad settings (Faerie Fire mode, treants mode, sound, tier phase) migrate automatically — **log in once with both addons installed** so the migration can read BoomChad's saved settings (WoW never loads a deleted addon's saved variables), **then uninstall the standalone BoomChad addon** — both register `/bm`, and the merged addon replaces it entirely. `/bm` and `/boomchad` keep working here.\n\n## Install\n\n1. Download the latest zip from Releases (or from CurseForge).\n2. Extract the `BearChad` folder into `World of Warcraft/_classic_/Interface/AddOns/`.\n3. `/reload` or restart the game.\n\n## Slash commands\n\n| Command | Effect |\n|---|---|\n| `/bc stats` | Toggle the stats panel (tank or spell layout per active mode) |\n| `/bc aoe on \\| off \\| auto` | Manual AoE-mode override |\n| `/bc meow front \\| behind` | Cat builder: Mangle from the front, Shred from behind (default) |\n| `/bc fff assigned \\| backup \\| off` | Faerie Fire assignment. `backup` accepts another druid's FF (default) |\n| `/bc treants auto \\| hold` | Allow or suppress Force of Nature recommendations |\n| `/bc sound on \\| off` | Toggle the form-drop raid-warning sound |\n| `/bc autohide` | Toggle hiding the HUD when out of combat and out of form |\n| `/bc unlock` | Enable Shift+drag to move, Shift+drag corner to resize (persists) |\n| `/bc lock` | Lock in place (click-through, persists) |\n| `/bc scale 1.4` | Set scale (0.5–2.5) |\n| `/bc status` | Print current settings in one line |\n| `/bc reset` | Restore default position and scale |\n\n`/bearchad`, `/bm`, and `/boomchad` are aliases of `/bc`.\n\n## Compatibility\n\n- **The Burning Crusade Classic Anniversary (2.5.6, Interface 20506)** — primary target\n- Druid only\n- Works alongside OmniCC (or with Blizzard's built-in cooldown countdown)\n\n## License\n\nPublic domain ([Unlicense](https://github.com/eliog/BearChad/blob/main/LICENSE)).",
+  "releases": [
+    {
+      "tag": "v2.0.1",
+      "published": "2026-08-04",
+      "notes": "**Full Changelog**: https://github.com/eliog/BearChad/compare/v2.0.0...v2.0.1"
+    },
+    {
+      "tag": "v2.0.0",
+      "published": "2026-08-03",
+      "notes": "**Full Changelog**: https://github.com/eliog/BearChad/compare/v1.6.1...v2.0.0"
+    },
+    {
+      "tag": "v1.6.1",
+      "published": "2026-08-03",
+      "notes": "**Full Changelog**: https://github.com/eliog/BearChad/compare/v1.6.0...v1.6.1"
+    },
+    {
+      "tag": "v1.6.0",
+      "published": "2026-08-03",
+      "notes": "**Full Changelog**: https://github.com/eliog/BearChad/compare/v1.5.2...v1.6.0"
+    },
+    {
+      "tag": "v1.5.2",
+      "published": "2026-04-28",
+      "notes": "**Full Changelog**: https://github.com/eliog/BearChad/compare/v1.5.1...v1.5.2"
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/eliog/BearChad/main/screenshot.jpg"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 2,
+    "lastRelease": "2026-08-04",
+    "releaseDates": [
+      "2026-08-04",
+      "2026-08-03",
+      "2026-08-03",
+      "2026-08-03",
+      "2026-04-28",
+      "2026-04-28",
+      "2026-04-28",
+      "2026-04-28"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "BearChad"
+    ],
+    "editions": [
+      "anniversary"
+    ],
+    "savedVariables": [
+      "BearChadDB",
+      "BoomChadDB"
+    ]
+  }
+}

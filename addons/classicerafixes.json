@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "classicerafixes",
+  "repo": "David-c0degeek/ClassicEraFixes",
+  "about": "# !ClassicEraFixes\n\nA tiny compatibility shim for **WoW Classic Era 1.15.9**.\n\nPatch 1.15.9 moved a batch of global API functions into `C_*` namespaces and, unlike\nmost retail deprecations, shipped **no compatibility shim** for the old global names.\nAddons that have not been updated call those names and throw Lua errors. `!ClassicEraFixes`\nrestores the removed globals so those addons keep working until their authors update.\nIt also includes a Classic Era 1.15.9 workaround for old item and recipe text\nremaining visible underneath a shorter tooltip.\n\nThe API restorations are limited to the verified globals below. Each restoration\nis skipped when Blizzard still provides the original function. The tooltip\nworkaround runs only on interface version `11509`.\n\n## Tooltip cleanup\n\nWhen the shared GameTooltip is reused, old item or recipe lines can remain visible\nbelow its current contents. This can affect flight maps, auction buttons and\nother windows. The workaround hides named tooltip lines beyond `NumLines()` when\nthe tooltip is displayed or its title is replaced.\n\nThe workaround tracks the rows it hides and restores them when a longer tooltip\nreuses them, preserving set pieces, set-bonus descriptions and addon additions.\nIt checks pending rows when an item is set and during tooltip updates to handle\nlines added after display. Once no hidden rows remain, the update hook does\nnothing. Hidden text remains available to tooltip scanners.\n\nThe malformed tooltip state was captured and the workaround was tested in game;\nthe addon originally responsible has not been conclusively identified.\n\nRun the Lua 5.1 regression checks with Python and `lupa[lua51]` installed:\n\n```sh\npython tests/test_tooltip_cleanup.py\n```\n\nUse `/cef` or `/classicerafixes` to check that the addon loaded and see which\ncompatibility APIs are available. A load-status record is saved in\n`ClassicEraFixesDB`.\n\n## What it restores\n\n| Restored global | Backed by |\n| --- | --- |\n| The pre-`C_AddOns` family — `IsAddOnLoaded`, `GetAddOnMetadata`, `LoadAddOn`, `EnableAddOn`, `GetAddOnInfo`, `GetAddOnEnableState`, … | `C_AddOns.*` |\n| `StripHyperlinks` | `C_StringUtil.StripHyperlinks` |\n| `GuildRoster` | `C_GuildInfo.GuildRoster` |\n| `SwapChatChannelByLocalID` | `C_ChatInfo.SwapChatChannelsByChannelIndex` |\n| `GetWatchedFactionInfo` | `C_Reputation.GetWatchedFactionData` (tuple rebuilt from the struct) |\n| `DebuffTypeColor` | Rebuilt from Blizzard's live `AuraUtil` table, 1.15.8 literals as fallback |\n| `ChatFrame_OnHyperlinkShow` | Dispatch stub driven by a `SetItemRef` hook |\n| `TargetFrame_Update` | Dispatch stub driven by a hook on the `TargetFrame` instance |\n\n## How it stays safe\n\nEvery restoration is **double-guarded**: it acts only if the global is missing *and* its\nreplacement exists on the running client. On any client that still ships the original\nfunction, that restoration does nothing. The folder name starts with `!` so it sorts ahead of\nevery other addon and its shims are in place before anything calls them.\n\n`GetAddOnEnableState` is exposed with the **new** `(addon, character)` argument order —\nthe order `C_AddOns` uses and the only order any addon still calling the bare global relies\non. `GetCurrencyInfo` is deliberately **not** shimmed: callers disagree on its return shape\nand Vanilla has no currencies, so those paths are dead.\n\n## Install (manual)\n\nCopy the `!ClassicEraFixes` folder into:\n\n```\nWorld of Warcraft/_classic_era_/Interface/AddOns/\n```\n\nKeep the leading `!` in the folder name — the load order depends on it.\n\n## Contributing / reporting\n\nFound an addon still erroring on a removed 1.15.9 global that isn't in the table above?\nOpen an issue with the **exact** Lua error and the addon name. New shims must be verifiable:\nthe ground-truth method is to diff Blizzard's own UI source (`Gethe/wow-ui-source`, branch\n`classic_era`) between the 1.15.8 and 1.15.9 tags and confirm the global actually died —\npatch-note summaries are not reliable.\n\n## License\n\nMIT — see [LICENSE](https://github.com/David-c0degeek/ClassicEraFixes/blob/master/LICENSE).\n\n---\n\n## Maintainer: releasing\n\nReleases are automated by the [BigWigs packager](https://github.com/BigWigsMods/packager)\nGitHub Action (`.github/workflows/release.yml`). It fires on any pushed tag and substitutes\n`@project-version@` in the `.toc` from the tag name.\n\n**First-time setup**\n\n1. Create the GitHub repo (name it `ClassicEraFixes` — GitHub disallows `!` in repo\n   names; `.pkgmeta`'s `package-as` restores the `!ClassicEraFixes` folder name in the zip).\n2. Edit `!ClassicEraFixes.toc`:\n   - `## X-Website:` → your repo URL.\n   - `## X-Curse-Project-ID:` → the numeric ID CurseForge shows after you create the\n     project (leave the placeholder and CurseForge upload is simply skipped).\n3. On CurseForge: create the project, then **My API Tokens** → add the token as a repo\n   secret named `CF_API_KEY`. (Optional: `WAGO_API_TOKEN`, `WOWI_API_TOKEN` for those sites.)\n   `GITHUB_TOKEN` is provided automatically and always makes a GitHub release.\n\n**Cut a release**\n\n```sh\ngit tag v1.0.0\ngit push origin v1.0.0\n```\n\nThe Action packages the zip and publishes it. Verify the zip's top-level folder is\n`!ClassicEraFixes/` and contains `!ClassicEraFixes.toc` — WoW requires the `.toc` filename\nto match the folder name.\n\n**Before a big patch:** `DebuffTypeColor` is rebuilt from Blizzard's live tables with 1.15.8\nliterals as fallback. After a major client patch, confirm those colours still resolve and\nre-cut if the data shifted.",
+  "releases": [
+    {
+      "tag": "v1.1.3",
+      "published": "2026-11-05",
+      "notes": "# !ClassicEraFixes\n\n## [v1.1.3](https://github.com/David-c0degeek/ClassicEraFixes/tree/v1.1.3) (2026-11-05)\n[Full Changelog](https://github.com/David-c0degeek/ClassicEraFixes/commits/v1.1.3) [Previous Releases](https://github.com/David-c0degeek/ClassicEraFixes/releases)\n\n- Fix hidden set bonuses when tooltip rows are reused"
+    },
+    {
+      "tag": "v1.1.1",
+      "published": "2026-11-03",
+      "notes": "# !ClassicEraFixes\n\n## [v1.1.1](https://github.com/David-c0degeek/ClassicEraFixes/tree/v1.1.1) (2026-11-03)\n[Full Changelog](https://github.com/David-c0degeek/ClassicEraFixes/commits/v1.1.1) [Previous Releases](https://github.com/David-c0degeek/ClassicEraFixes/releases)\n\n- Fix stale tooltip lines and add load status reporting"
+    },
+    {
+      "tag": "v1.0.0",
+      "published": "2026-07-24",
+      "notes": "# !ClassicEraFixes\n\n## [v1.0.0](https://github.com/David-c0degeek/ClassicEraFixes/tree/v1.0.0) (2026-07-24)\n[Full Changelog](https://github.com/David-c0degeek/ClassicEraFixes/commits/v1.0.0) [Previous Releases](https://github.com/David-c0degeek/ClassicEraFixes/releases)\n\n- Set CurseForge project ID 1623244  \n    Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>  \n    Claude-Session: https://claude.ai/code/session\\_01JvmEpuSza45ETRVHiampQC"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-05",
+    "releaseDates": [
+      "2026-11-05",
+      "2026-11-03",
+      "2026-07-24"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "!ClassicEraFixes"
+    ],
+    "editions": [
+      "classic_era"
+    ],
+    "savedVariables": [
+      "ClassicEraFixesDB"
+    ]
+  }
+}

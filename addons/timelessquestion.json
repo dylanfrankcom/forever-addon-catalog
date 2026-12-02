@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "timelessquestion",
+  "repo": "Mouchoir/Timeless-Question-Autocomplete",
+  "about": "![Timeless Question Autocomplete](https://raw.githubusercontent.com/Mouchoir/Timeless-Question-Autocomplete/main/docs/logo-256.png)\n\n# Timeless Question Autocomplete\n\n  Answers Senior Historian Evelyna's daily lore question for you, in any game language.\n\n## Download\n\n- **[CurseForge](https://www.curseforge.com/wow/addons/timeless-question-autocomplete)**\n- **[Latest release](https://github.com/Mouchoir/Timeless-Question-Autocomplete/releases/latest)** — download the zip and drop the `TimelessQuestion` folder into `Interface\\AddOns`.\n\n## What it does\n\nOn the Timeless Isle, **Senior Historian Evelyna** offers the daily\n**A Timeless Question** (quest `33211`): she asks one of 37 lore questions and\nyou pick one of four answers.\n\nTalk to her and the addon does the whole thing — accepts the quest, works out\nthe right answer, clicks it, hands the quest back in. It also prints what it\nfound, so you can see its reasoning rather than trust it blindly:\n\n```\nTimeless Question: found question: This emissary of the Horde felt that Silvermoon City was a little too bright and clean.\nTimeless Question: found answer: option 3 - Tatal. (option id)\nTimeless Question: correct.\nTimeless Question: quest turned in.\n```\n\n### Supported\n\n- **Mists of Pandaria Classic**, where it was built and tested. A retail `.toc` is\n  included and the quest still exists there, but retail is untested — the option\n  ids were only verified on Classic.\n- **Every game language.** Not just the ones anyone here can read — the answer is\n  matched on a server-side identifier, not on words. See below.\n- All 37 questions.\n\nGetting an answer wrong costs nothing: Evelyna simply asks a different question.\nSo the addon always attempts an answer, checks the outcome against the quest log,\nand remembers it. A mistake fixes itself on the next attempt.\n\n### Commands\n\n| Command | Effect |\n| --- | --- |\n| `/tq` | show status |\n| `/tq on` · `/tq off` | enable or disable the addon |\n| `/tq accept` | toggle accepting the quest |\n| `/tq answer` | toggle answering — off prints the answer without clicking it |\n| `/tq turnin` | toggle turning the quest in |\n| `/tq reset` | clear data learned on this account |\n\n`/timelessquestion` works as a longer alias.\n\n## How it works\n\nThe NPC is matched on its creature id parsed from the unit GUID, and the quest on\nits quest id. Neither depends on the client language. The answer used to be the\nhard part, and no longer is.\n\n### The finding\n\nEvery gossip option carries a `gossipOptionID`. These turned out to be **real\nserver-side identifiers, not 1-4 indices**: each question owns a block of four\nconsecutive ids, in display order.\n\n```\n130923-130926  ->  correct 130926 (4th)   Cenarion Circle\n130927-130930  ->  correct 130927 (1st)   Mag'har\n130931-130934  ->  correct 130932 (2nd)   Blue dragonflight\n```\n\nThat was verified rather than assumed:\n\n- **144 ids captured, all distinct**, spanning 130907-131086.\n- **No id changed across 320 openings.**\n- **Eleven question blocks captured in both enUS and frFR came back\n  byte-identical** — same ids, same order, only the text differing.\n\nSo the shipped answer table is **37 integers**. No text, no translation, no\nper-language data. A Russian or Korean client is answered correctly on first\ninstall, which was confirmed in game.\n\n### Resolution order\n\n1. **Learned** — an option this account has already seen accepted in play.\n2. **Option id** — the primary path, and the reason language does not matter.\n3. **Answer text** — fallback if a client ever sends no usable id, with accents,\n   punctuation and casing normalised away.\n4. **Elimination** — one option left after removing every known decoy.\n5. **Guess** — anything left, recorded either way.\n\n### Self-correction\n\nEvery answer is checked against the quest log afterwards, so the game itself has\nthe final word. A confirmed answer teaches its option id; a rejected one is\nblacklisted **by id as well as by text**, so the rejection survives a language\nchange where the text key would no longer match.\n\nTwo consequences worth knowing:\n\n- One shipped id is inferred rather than observed — Mirador's `131010`. Its block\n  was the only remaining gap of exactly four. If that inference is wrong, the\n  addon is wrong once and then never again.\n- A timeout never records a verdict. An early build treated \"no confirmation yet\"\n  as a rejection, and blacklisted a correct answer whose quest completed a moment\n  later. Absence of evidence is not evidence.\n\n### Where the answers came from\n\nThe English answers came from the Wowhead comments on quest 33211. The French\ncame from the game itself, and that mattered: **roughly a third of the\nhand-written French translations were wrong** and would never have matched.\n`Sharp claw` is `Griffe aiguisée`, not `Griffe acérée`. `Teron Gorefiend` is\n`Teron Fielsang`. `Sky'ree` is `Ciel'ree` — a name that looked untranslatable and\nwas not. Wowhead's own comment misspells Varian's wife as `Ellerlan`; the client\nsays `Ellerian`.\n\nNone of that matters any more now that ids do the work, which is rather the\npoint.\n\n## License\n\n[GPL-3.0-or-later](https://github.com/Mouchoir/Timeless-Question-Autocomplete/blob/main/LICENSE).\n\nThis addon shares no code with the older, unmaintained\n[Timeless Answers](https://github.com/dragoonreas/Timeless-Answers); it was\nwritten from scratch and works differently.",
+  "releases": [
+    {
+      "tag": "v1.0.1",
+      "published": "2026-08-22",
+      "notes": "Fixes her reply page being left open after a correct answer.\n\nEvelyna acknowledges a correct answer with a gossip page that has no options at\nall. The addon only handled the one-option case, so it did nothing and the window\nstayed open until dismissed by hand.\n\nIt now closes that page, with two guards: only within 15 seconds of having\nanswered, so idly talking to her still opens her dialogue normally, and never\nwhile a quest is on offer, so a player who hands the quest in by hand does not\nget the window snatched away.\n\nAlso adds a headless test harness that runs the shipped files in a real Lua VM\nagainst a mock client, covering the whole sequence — accept, answer, dismiss,\nhand in — plus both guards and the wrong-answer-then-retry path. Both bugs found\nin this addon so far were flow bugs no linter would catch."
+    },
+    {
+      "tag": "v1.0.0",
+      "published": "2026-08-09",
+      "notes": "First release.\n\nTalk to Senior Historian Evelyna on the Timeless Isle and the addon accepts\n**A Timeless Question**, works out the right answer among the four, clicks it,\nand hands the quest back in.\n\n**It works in every game language**, not just the ones anyone here can read. The\nanswer is resolved from the server-side gossip option id rather than from text:\neach question owns a block of four consecutive ids in display order, and those\nids reach every client identically. Verified before being relied on - 144 ids\ncaptured, none changing across 320 openings, and eleven question blocks captured\nin both enUS and frFR came back identical apart from the wording. Confirmed in\ngame on a Russian client.\n\nText matching, elimination and a guess remain as fallbacks. Every answer is\nchecked against the quest log afterwards, so the game itself has the final word\nand a mistake corrects itself on the next attempt.\n\nSupported: Mists of Pandaria Classic and retail, all 37 questions, interface\nlocalised into ten languages.\n\n**Install**: download the zip and drop the `TimelessQuestion` folder into\n`Interface\\AddOns`."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-08-22",
+    "releaseDates": [
+      "2026-08-22",
+      "2026-08-09"
+    ]
+  },
+  "languages": [
+    "frFR"
+  ],
+  "technical": {
+    "folders": [
+      "TimelessQuestion"
+    ],
+    "editions": [
+      "classic"
+    ],
+    "savedVariables": [
+      "TimelessQuestionDB"
+    ]
+  }
+}

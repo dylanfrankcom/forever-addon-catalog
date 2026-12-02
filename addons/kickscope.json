@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "kickscope",
+  "repo": "boyaloxer/KickScope",
+  "about": "# KickScope\n\nA **sniper-scope** overlay for WoW arena PvP. When an enemy (`arena1`–`arena5`) starts\ncasting crowd control, a mil-dot reticle \"snaps on\" to their nameplate with a spinning,\nbreathing animation built to grab your **peripheral vision** — so you can spot and kick\nthe right cast fast.\n\nBuilt as a thin layer on top of [WeakAuras](https://www.curseforge.com/wow/addons/weakauras-2):\nthe addon programmatically installs and manages a WeakAuras group, so the visuals render on\nthe WeakAuras engine while KickScope handles setup, options, and upgrades.\n\n> Made for **TBC Anniversary / Classic (2.5.x)**. It does not replace or touch your\n> nameplates (Plater/default stay as-is).\n\n## Features\n\n- **Mil-dot sniper reticle** on each arena enemy casting a tracked spell.\n- **Cast-progress sweep** ring (cyan) that fills as the cast progresses.\n- **Arena number** (1–5) so you know which enemy it is, with adjustable **size and color**.\n- **Spin-and-lock** onset animation + subtle breathing pulse for peripheral pickup.\n- Optional **screen-darken** that dims the world so the reticle pops, with an adjustable\n  **strength slider**.\n- Tracks a curated list of **castable crowd control** (instant CC is excluded — you can't\n  react to it). Matched by spell name, so all ranks are caught.\n- **Test mode** that keeps the scope on screen (no casting needed) so you can tune the look.\n- **Minimap icon + options menu** — left-click the icon for the menu (enable, screen-darken,\n  install/refresh, preview, remove); right-click to toggle the scope on/off.\n\n## Requirements\n\n- **WeakAuras** (hard dependency — the addon won't load without it).\n\n## Installation\n\n1. Download **`KickScope-<version>.zip`** from the [latest release](https://github.com/boyaloxer/KickScope/releases/latest)\n   (or install from [CurseForge](https://www.curseforge.com/wow/addons/kickscope)).\n2. Extract it into `World of Warcraft/_anniversary_/Interface/AddOns/`.\n3. You should end up with `Interface/AddOns/KickScope/KickScope.toc`.\n4. Make sure **WeakAuras** is installed and enabled.\n5. Restart the client (recommended the first time so the custom texture loads).\n\n> **Folder name matters.** WoW loads an addon by matching the folder name to its `.toc`\n> file, so the folder **must** be named exactly `KickScope` (to match `KickScope.toc`).\n> If you use GitHub's green **Code → Download ZIP** button instead of the release zip, it\n> extracts to a folder called `KickScope-main` (or `KickScope-dev`), which WoW will ignore —\n> just rename that folder to `KickScope`. The packaged release/CurseForge zips already have\n> the correct name, so no renaming is needed there.\n\n## Commands\n\n| Command | Description |\n| --- | --- |\n| `/kickscope` | Show status |\n| `/kickscope options` | Open the options menu (or left-click the minimap icon) |\n| `/kickscope install` | Install / refresh the scope WeakAuras |\n| `/kickscope on` / `off` | Enable / disable |\n| `/kickscope test` / `test off` | Show a persistent preview at screen center for tuning |\n| `/kickscope vignette on` / `off` | Toggle the screen-darken effect |\n| `/kickscope darken <0-100>` | Set the screen-darken strength (or use the slider) |\n| `/kickscope number <12-60>` | Set the arena-number size (color: use the menu) |\n| `/kickscope minimap` | Show / hide the minimap icon |\n| `/kickscope remove` | Remove the scope WeakAuras |\n\nAliases: `/kick`, `/ks`.\n\n## Notes\n\n- On TBC clients WeakAuras disables the cast trigger's *interruptible* flag, so the\n  \"kickable\" (cyan) vs \"immune\" (red) recolor can be unreliable — a known WoW limitation.\n- The scope is anchored to nameplates; enemy nameplates must be visible for it to appear.\n\n## License\n\nGPL-2.0 — see [LICENSE](https://github.com/boyaloxer/KickScope/blob/main/LICENSE). Copyright (C) 2026 boyaloxer. Same license family as\nWeakAuras (GPLv2), which fits since KickScope is built on it.",
+  "releases": [
+    {
+      "tag": "v1.7.0",
+      "name": "KickScope 1.7.0",
+      "published": "2026-07-19",
+      "notes": "KickScope 1.7.0\n\n- Minimap icon + options menu (left-click to open; right-click toggles the scope). New /kickscope options and /kickscope minimap.\n- Screen-darken strength slider (also /kickscope darken <0-100>), applies live.\n- Arena-number size slider and color swatch (also /kickscope number ), applies live.\n- Fixed the number color picker on the Anniversary client (now uses the modern SetupColorPickerAndShow API).\n- Persistent test preview so you can tune size/color/darken and watch it apply live.\n- Embeds LibDBIcon/LibDataBroker for the minimap button."
+    },
+    {
+      "tag": "v1.6.1",
+      "name": "KickScope 1.6.1",
+      "published": "2026-07-11",
+      "notes": "**KickScope** — a \"sniper scope\" overlay that locks onto arena enemies while they cast crowd control.\n\n### Install\n1. Download **`KickScope-1.6.1.zip`** below (not the \"Source code\" zip).\n2. Extract it into `World of Warcraft\\_anniversary_\\Interface\\AddOns\\`.\n3. You should end up with `Interface\\AddOns\\KickScope\\KickScope.toc`. The folder **must** be named `KickScope`.\n4. Restart WoW (or at character select: **AddOns** → enable KickScope, tick **Load out of date AddOns** if needed).\n5. Type `/kickscope` in-game for options and test modes.\n\n> Note: the GitHub \"Source code (zip)\" download names the folder `KickScope-main`, which WoW won't load. Use the packaged zip below, or rename the folder to `KickScope`.\n\n### License\nGPL-2.0 — built on top of WeakAuras concepts and released under the same license family."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-07-19",
+    "releaseDates": [
+      "2026-07-19",
+      "2026-07-11"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "KickScope"
+    ],
+    "editions": [
+      "anniversary"
+    ],
+    "requires": [
+      "WeakAuras"
+    ],
+    "savedVariables": [
+      "KickScopeDB"
+    ]
+  }
+}

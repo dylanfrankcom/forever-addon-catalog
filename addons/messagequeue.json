@@ -5,6 +5,12 @@
   "about": "MessageQueue\n============\nImplements an alternative to `C_ChatInfo.SendChatMessage()` to securely send messages in chat channels in response to a hardware event such as a mouse click or a keypress.\n\nHow it works\n------------\nUse `MessageQueue.SendChatMessage()` in your add-ons and macros to send chat messages instead of `C_ChatInfo.SendChatMessage()`. MessageQueue will then wait for a hardware event to send the message. A callback that will be executed after the message has been sent can also be provided so you can write your code in an asynchronous way.\n\nAny of the following hardware inputs allows the queue to run: mouse click, mouse wheel, keyboard, gamepad stick or button. Unlike keyboard inputs, mouse and gamepad inputs are consumed by an invisible frame that shows up at the topmost level so any click on an action may fail if MessageQueue needs to send a message at the same time.\n\nUse with AutoHotKey\n-------------------\nMessageQueue can be used in conjunction with [AutoHotkey](https://www.autohotkey.com/) and the provided `PixelTrigger.v*.ahk` script to automatically send hardware events to the World of Warcraft window when needed.\n\n* For **AutoHotKey v1.1**, use `PixelTrigger.v1.ahk`.\n* For **AutoHotKey v2.0**, use `PixelTrigger.v2.ahk`.\n\nThe script monitors the color of the top left pixel of the WoW window and sends a keypress on the *PAUSE* key every time the pixel turns gray (*#333333*). The WoW window doesn't need to be active but the top left corner should remain visible on the screen and not be covered by another window for the script to work.\n\nThe AutoHotKey script only works on Windows. If you're running MessageQueue on Mac, you'll need to trigger your hardware event manually.\n\nIf you wish to use another hardware event than the *PAUSE* key, make a copy of the `PixelTrigger.v*.ahk` script and edit it accordingly (instructions are provided within the script comments). Make sure to keep your copy of the script out of the add-on folder since it could be automatically deleted if you use an add-on manager.\n\nPlease be aware that the use of AutoHotkey is not against Blizzard's ToS and you won't get banned for just using it along with WoW. It's commonly used by players with disabilities. Only obvious abuse such as spamming or automating complex actions can get you banned. Do not use any other script than the provided `PixelTrigger.v*.ahk` unless you know what you're doing. Anyway, the use of AutoHotKey and the provided script is not mandatory for MessageQueue to work, it just adds convenience.\n\nAPI documentation\n-----------------\n### MessageQueue.SendChatMessage\n`MessageQueue.SendChatMessage(\"msg\" [,\"chatType\" [,languageID [,\"target\" [, \"callback\"]]]])`\n\nAdd a message to the queue if the target requires a hardware event (chatType is either \"SAY\", \"YELL\" or \"CHANNEL\"). For any other chatType, the message is sent instantly.\n\nArguments are the same as the regular [C_ChatInfo.SendChatMessage](https://warcraft.wiki.gg/wiki/API_C_ChatInfo.SendChatMessage) function.\n\nThe optional **callback** function will be executed when the message has been sent. The callback should not contain any other code requiring a hardware event.\n\n### MessageQueue.Enqueue\n`MessageQueue.Enqueue(func)`\n\nEnqueue a function that requires a hardware event to run. The function may not perform more than one action requiring a hardware event.\n\nShares the same queue as **MessageQueue.SendChatMessage()**.\n\n### MessageQueue.GetNumPendingMessages\n`messageCount = MessageQueue.GetNumPendingMessages()`\n\nReturns the number of messages awaiting in the queue.\n\n### MessageQueue.Run\n`MessageQueue.Run()`\n\nRuns the first message awaiting in queue. Should only be called in response to a hardware event. If for some reason the message fails, it won't be possible to attempt it again.\n\n### MessageQueue.Clear\n`MessageQueue.Clear()`\n\nClears the entire queue.\n\nIntegration guide\n-----------------\nThe integration of MessageQueue in your add-on is pretty straightforward.\n\nFirst, add MessageQueue as a required dependency for your add-on by adding the following in the .toc file:\n`## RequiredDeps: MessageQueue`\n\nThen, just replace `C_ChatInfo.SendChatMessage()` calls by `MessageQueue.SendChatMessage()`.\n\nHowever, keep in mind that the message will not be sent instantly (for example if the World of Warcraft window is not in focus). If the rest of your code requires the message to be actually sent, you should pause the execution of the current process then resume it in the callback.\n\nBefore\n```lua\nC_ChatInfo.SendChatMessage(text, 'SAY')\n-- Do stuff\nreturn\n```\n\nAfter\n```lua\nMessageQueue.SendChatMessage(text, 'SAY', nil, nil, function()\n\t-- Do stuff\n\t-- Resume process execution\nend)\n-- Pause process execution\nreturn\n```\n\nThe functions `MessageQueue.Enqueue` and `MessageQueue.Run` can be hooked using `hooksecurefunc()` by your add-on to perform actions when an element has been added or removed from the queue.",
   "releases": [
     {
+      "tag": "0.9.5",
+      "name": "MessageQueue 0.9.5",
+      "published": "2026-12-02",
+      "notes": "0.9.5\n-----\n* Updated for WoW Midnight 12.1.7.\n\n**Full Changelog**: https://github.com/LenweSaralonde/MessageQueue/blob/0.9.5/CHANGELOG.md"
+    },
+    {
       "tag": "0.9.4",
       "name": "MessageQueue 0.9.4",
       "published": "2026-10-19",
@@ -27,20 +33,15 @@
       "name": "MessageQueue 0.9.1",
       "published": "2026-02-11",
       "notes": "0.9.1\n-----\n* TOC bump for WoW Midnight 12.0.1 prepatch.\n\n**Full Changelog**: https://github.com/LenweSaralonde/MessageQueue/blob/0.9.1/CHANGELOG.md"
-    },
-    {
-      "tag": "0.9.0",
-      "name": "MessageQueue 0.9.0",
-      "published": "2026-01-21",
-      "notes": "0.9.0\n-----\n* TOC bump for WoW Midnight 12.0.0 prepatch.\n* Added TBC classic support.\n\n**Full Changelog**: https://github.com/LenweSaralonde/MessageQueue/blob/0.9.0/CHANGELOG.md"
     }
   ],
   "stats": {
     "stars": 2,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-10-19",
+    "lastRelease": "2026-12-02",
     "releaseDates": [
+      "2026-12-02",
       "2026-10-19",
       "2026-06-09",
       "2026-04-23",

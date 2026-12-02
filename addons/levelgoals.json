@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "levelgoals",
+  "repo": "maluramichael/wow-addon-levelgoals",
+  "about": "# wow-addon-levelgoals\n\n[![Support me on Ko-fi](https://malura.de/assets/badge/kofi.svg)](https://malura.de/go/kofi?ref=wow-addon-levelgoals)\n[![Check out my page](https://malura.de/assets/badge/malura.svg)](https://malura.de/go/site?ref=wow-addon-levelgoals)\n[![CurseForge](https://malura.de/badge/curseforge/levelgoals.svg)](https://www.curseforge.com/wow/addons/levelgoals)\n\nEin WoW-Addon (TBC Classic), das mir beim Leveln sagt, wie viel XP ich heute noch machen muss, um bis zu einem festen Datum ein Ziellevel zu erreichen.\n\n## Was es macht\nIch trage Ziellevel und Stichtag ein, das Addon rechnet daraus das Tagesziel: fehlende XP geteilt durch verbleibende Tage. Läuft ein Tag schlecht, verteilt sich die Restmenge automatisch auf die übrigen Tage neu. Zusätzlich zeigt es, wie viel XP pro Stunde bis Mitternacht nötig wären.\n\nDie Session startet pro Tag neu und überlebt ein `/reload`, weil Startlevel und Start-XP pro Charakter gespeichert werden. Bei jedem eingestellten Prozentschritt gibt es eine Meldung im Chat.\n\nEs gibt ein normales Fenster und einen kompakten Modus, beide verschiebbar und optional feststellbar.\n\n## Befehle\n```\n/lg              Fenster ein- und ausblenden\n/lg compact      zwischen normalem und kompaktem Fenster wechseln\n/lg session      Tages-Session neu starten\n/lg config       Einstellungen öffnen\n/lg reset        Fensterposition zurücksetzen\n/lg hide         beide Fenster ausblenden\n```\n\n## Aufbau\n- `Core.lua`: Addon-Logik, Berechnung und die beiden Fenster\n- `XPData.lua`: XP-Tabelle pro Level, die aktuelle Stufe wird zur Laufzeit aus der API korrigiert\n- `Config.lua`: Optionsseite für AceConfig\n\nGebaut auf Ace3. Die Bibliotheken liegen nicht im Repo, sie werden über die `externals` in `.pkgmeta` beim Packen dazugeholt.\n\n## Installation\nOrdner als `LevelGoals` nach `Interface/AddOns` legen. Ohne Packager fehlen die Ace3-Bibliotheken unter `libs/`, die müssen dann von Hand dorthin.",
+  "releases": [
+    {
+      "tag": "v1.0.2",
+      "published": "2026-02-04",
+      "notes": "# MM LevelGoals\n\n## [v1.0.2](https://github.com/maluramichael/wow-addon-levelgoals/tree/v1.0.2) (2026-02-04)\n[Full Changelog](https://github.com/maluramichael/wow-addon-levelgoals/compare/v1.0.4...v1.0.2) [Previous Releases](https://github.com/maluramichael/wow-addon-levelgoals/releases)\n\n- Bump version to 1.0.2  \n- Fix window state persistence across reload  \n- Add missing WoW API globals to luacheckrc  \n- Fix luacheckrc - ignore unused variable warnings  \n- Add -g bcc flag to target TBC Classic  \n- Add Luacheck CI validation  \n- Add CC BY-NC 3.0 license"
+    },
+    {
+      "tag": "v1.0.4",
+      "published": "2026-02-01",
+      "notes": "# MM LevelGoals\n\n## [v1.0.4](https://github.com/maluramichael/wow-addon-levelgoals/tree/v1.0.4) (2026-02-01)\n[Full Changelog](https://github.com/maluramichael/wow-addon-levelgoals/compare/v1.0.1...v1.0.4) [Previous Releases](https://github.com/maluramichael/wow-addon-levelgoals/releases)\n\n- Remove version-specific TOC files, TBC only  \n- Fix embeds.xml: use Include for XML files  \n- Add GitHub Actions workflow and embed Ace3 libraries"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-02-04",
+    "releaseDates": [
+      "2026-02-04",
+      "2026-02-01"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "LevelGoals"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "Ace3"
+    ],
+    "savedVariables": [
+      "LevelGoalsDB"
+    ]
+  }
+}

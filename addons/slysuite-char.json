@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "id": "slysuite-char",
+  "repo": "kyleian/wow-addons",
+  "about": "# Sly WoW Addons\n\nA suite of custom World of Warcraft addons for **TBC Anniversary** (Interface 20505), built around the **SlySuite** addon family.\n\n## Addons\n\n| Addon | Description |\n|---|---|\n| **SlySuite** | Addon manager and error sandbox for the Sly family. `/sly` |\n| **SlyChar** | Enhanced character sheet — gear picker, stats, gear sets, reputation, skills, honor. `/slychar` |\n| **SlyBag** | Unified bag window — all bags in one view with search. `/slybag` |\n| **SlyLoot** | Master looter assistant — announces drops, tracks /roll, declares winners. `/slyloot` |\n| **SlyMount** | Favourite mounts list with random-pick keybind, zone-aware. `/slymount` |\n| **SlyRepair** | Auto-repair at any merchant and reports the cost. `/slyrepair` |\n| **SlySlot** | Action bar profile manager — save/load/export/import bar layouts. `/slyslot` |\n| **SlyUF** | Clean unit frames — player, target, target-of-target, party. `/slyuf` |\n| **SlyItemizer** | Item comparison with DPS score delta and enchant/gem suggestions. `/slyitem` |\n| **SlyMetrics** | Damage + threat meter in one draggable window. `/slymetrics` |\n| **SlyAtlasLoot** | AtlasLoot drop-rate integration — tooltip %, target-aware rates, item search. |\n| **SlyWeakAuras** | WeakAura package manager — import/capture Foji-suite style packages. `/slywa` |\n\n## Requirements\n\n- World of Warcraft: TBC Anniversary (Interface 20505)\n- Optional: [AtlasLootClassic](https://www.curseforge.com/wow/addons/atlaslootclassic) for SlyAtlasLoot\n- Optional: [WeakAuras 2](https://www.curseforge.com/wow/addons/weakauras-2) for SlyWeakAuras\n- Optional: ItemRackRevived for SlyChar gear sets / SlyItemizer\n\n## Suite management\n\nAll addons are controlled through the **SlySuite** panel (`/sly`). Each sub-addon registers itself with SlySuite; from the panel you can:\n\n- **Toggle** any sub-addon on/off at runtime\n- See **status** (OK / Error / Disabled / Loading) per addon\n- View **error details** and retry failed addons\n- Open any addon's panel directly via its **Open ▶** button\n\nDisabling an addon in the panel suppresses its initialization — a full `/reload` is needed to truly unload its code from memory (same behaviour as DBM modules).\n\n## Installation\n\n### Option A — GitHub Releases (recommended, no CurseForge needed)\n\n1. Go to the Releases page and click the latest release\n2. Under **Assets**, download `SlySuite-x.x.x.zip`\n3. Extract the zip — you'll get a folder called `SlySuite-x.x.x/` containing all the `Sly*` addon folders inside it\n4. Copy **the contents** of that folder (all the `Sly*` folders) into your AddOns directory:\n\n   **Windows (most common):**\n   ```\n   C:\\Program Files (x86)\\World of Warcraft\\_anniversary_\\Interface\\AddOns\\\n   ```\n   After copying it should look like:\n   ```\n   AddOns\\\n     SlySuite\\\n     SlyChar\\\n     SlyBag\\\n     SlyMount\\\n     ... etc\n   ```\n5. Launch (or reload) WoW — you should see **Sly Suite** in your addon list\n6. Type `/sly` in-game to open the suite manager and enable/disable individual modules\n\n> **Tip:** If you see \"Out of date\" warnings in the addon list, tick **\"Load out of date AddOns\"** — TBC Anniversary sometimes bumps the interface version between patches.\n\n---\n\n### Option B — CurseForge App\n\nInstall via the CurseForge desktop app by searching for **Sly Suite** in the WoW addon browser.\n\n---\n\n### Option C — Manual (from source)\n\n```bash\ngit clone https://github.com/kyleian/wow-addons.git\n```\nThen copy all folders from `addons/` into your AddOns directory (same destination as above).\n\n## Releasing\n\nTag a commit to trigger the GitHub Action, which automatically builds `SlySuite-{tag}.zip` and attaches it to a GitHub Release:\n\n```bash\ngit tag -a \"1.0.0\" -m \"Release 1.0.0\"\ngit push origin 1.0.0\n```\n\nTo also publish to CurseForge automatically, add two repo secrets (**Settings → Secrets → Actions**):\n\n| Secret | Value |\n|---|---|\n| `CF_API_KEY` | Your CurseForge API token (authors.curseforge.com → My API Tokens) |\n| `CF_PROJECT_ID` | Numeric project ID from your CurseForge project URL |\n\n## License\n\nAll original **Sly\\*** addons are released under [MIT License](https://github.com/kyleian/wow-addons/blob/master/LICENSE).  \nRemixed addons (ExtendedCharStats, GearScore, ItemRackRevived) retain their original authors' licenses.",
+  "releases": [
+    {
+      "tag": "SlySuite_Char-v2.7.8",
+      "name": "SlySuite_Char v2.7.8",
+      "published": "2026-08-01",
+      "notes": "## SlySuite_Char v2.7.8\n\nTBC Anniversary (Interface 20505)\n\nSee [commit history](https://github.com/kyleian/wow-addons/commits) for changes.\n\n### Installation\nExtract the `.zip` directly into `Interface/AddOns/` in your WoW directory."
+    },
+    {
+      "tag": "SlySuite_Char-v2.7.7",
+      "name": "SlySuite_Char v2.7.7",
+      "published": "2026-08-01",
+      "notes": "## SlySuite_Char v2.7.7\n\nTBC Anniversary (Interface 20505)\n\nSee [commit history](https://github.com/kyleian/wow-addons/commits) for changes.\n\n### Installation\nExtract the `.zip` directly into `Interface/AddOns/` in your WoW directory."
+    },
+    {
+      "tag": "v2.4.5",
+      "published": "2026-06-30",
+      "notes": "## Sly Suite v2.4.5\n\nTBC Anniversary (Interface 20505) addon suite.\n\n### Addons\n| Addon | Description |\n|---|---|\n| **SlyChar** | Extended character sheet — stats, gear sets, social tab |\n| **SlyLoot** | SlyGargul — softres.it import + /roll tracker + loot announcer |\n| **ItemRackRevived** | Gear set manager — save/load/spec-link |\n| **SlySuite** | Addon loader and error sandbox |\n| **SlyRepair** | Auto-repair at merchants with cost reporting |\n| **SlyMount** | Smart mount picker with zone awareness |\n| **GearScore** | Gear score on tooltips and character pane |\n| **ExtendedCharStats** | Extended stat panel (spell power, hit, crit, haste) |\n| **SlyWeakAuras** | WeakAura pack manager |\n| **SlyAtlasLoot** | AtlasLoot drop % on tooltips |\n| **SlyItemizer** | Item compare + DPS delta on tooltips |\n| **SlySlot** | Action bar profile manager |\n| **SlyBag** | Unified bag window |\n| **SlyUF** | Custom unit frames |\n| **SlyMetrics** | Damage / healing / threat meter |\n\nSee [commit history](https://github.com/kyleian/wow-addons/commits) for full change log.\n\n### Installation\nExtract any `.zip` directly into `Interface/AddOns/` in your WoW directory."
+    },
+    {
+      "tag": "v2.4.4",
+      "published": "2026-06-30",
+      "notes": "## Sly Suite v2.4.4\n\nTBC Anniversary (Interface 20505) addon suite.\n\n### Addons\n| Addon | Description |\n|---|---|\n| **SlyChar** | Extended character sheet — stats, gear sets, social tab |\n| **SlyLoot** | SlyGargul — softres.it import + /roll tracker + loot announcer |\n| **ItemRackRevived** | Gear set manager — save/load/spec-link |\n| **SlySuite** | Addon loader and error sandbox |\n| **SlyRepair** | Auto-repair at merchants with cost reporting |\n| **SlyMount** | Smart mount picker with zone awareness |\n| **GearScore** | Gear score on tooltips and character pane |\n| **ExtendedCharStats** | Extended stat panel (spell power, hit, crit, haste) |\n| **SlyWeakAuras** | WeakAura pack manager |\n| **SlyAtlasLoot** | AtlasLoot drop % on tooltips |\n| **SlyItemizer** | Item compare + DPS delta on tooltips |\n| **SlySlot** | Action bar profile manager |\n| **SlyBag** | Unified bag window |\n| **SlyUF** | Custom unit frames |\n| **SlyMetrics** | Damage / healing / threat meter |\n\nSee [commit history](https://github.com/kyleian/wow-addons/commits) for full change log.\n\n### Installation\nExtract any `.zip` directly into `Interface/AddOns/` in your WoW directory."
+    },
+    {
+      "tag": "v2.4.3",
+      "published": "2026-06-27",
+      "notes": "## Sly Suite v2.4.3\n\nTBC Anniversary (Interface 20505) addon suite.\n\n### Addons\n| Addon | Description |\n|---|---|\n| **SlyChar** | Extended character sheet — stats, gear sets, social tab |\n| **SlyLoot** | SlyGargul — softres.it import + /roll tracker + loot announcer |\n| **ItemRackRevived** | Gear set manager — save/load/spec-link |\n| **SlySuite** | Addon loader and error sandbox |\n| **SlyRepair** | Auto-repair at merchants with cost reporting |\n| **SlyMount** | Smart mount picker with zone awareness |\n| **GearScore** | Gear score on tooltips and character pane |\n| **ExtendedCharStats** | Extended stat panel (spell power, hit, crit, haste) |\n| **SlyWeakAuras** | WeakAura pack manager |\n| **SlyAtlasLoot** | AtlasLoot drop % on tooltips |\n| **SlyItemizer** | Item compare + DPS delta on tooltips |\n| **SlySlot** | Action bar profile manager |\n| **SlyBag** | Unified bag window |\n| **SlyUF** | Custom unit frames |\n| **SlyMetrics** | Damage / healing / threat meter |\n\nSee [commit history](https://github.com/kyleian/wow-addons/commits) for full change log.\n\n### Installation\nExtract any `.zip` directly into `Interface/AddOns/` in your WoW directory."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-08-01",
+    "releaseDates": [
+      "2026-08-01",
+      "2026-08-01",
+      "2026-06-30",
+      "2026-06-30",
+      "2026-06-27",
+      "2026-06-27",
+      "2026-06-16",
+      "2026-06-16",
+      "2026-05-26",
+      "2026-06-16",
+      "2026-06-16",
+      "2026-05-21",
+      "2026-05-13",
+      "2026-05-13",
+      "2026-05-12",
+      "2026-05-12",
+      "2026-05-11",
+      "2026-05-11",
+      "2026-05-09",
+      "2026-05-09",
+      "2026-05-07",
+      "2026-05-07",
+      "2026-05-07",
+      "2026-05-07",
+      "2026-05-07",
+      "2026-04-28",
+      "2026-04-27",
+      "2026-04-23",
+      "2026-04-23",
+      "2026-04-22",
+      "2026-04-22",
+      "2026-04-07",
+      "2026-04-07",
+      "2026-04-07",
+      "2026-03-31",
+      "2026-03-31",
+      "2026-03-29",
+      "2026-03-29",
+      "2026-03-28",
+      "2026-03-28",
+      "2026-03-28",
+      "2026-03-17",
+      "2026-03-31",
+      "2026-03-31",
+      "2026-03-03",
+      "2026-03-03",
+      "2026-02-28",
+      "2026-02-28",
+      "2026-02-28",
+      "2026-02-28"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "SlySuite_Char"
+    ],
+    "editions": [
+      "anniversary",
+      "forever"
+    ],
+    "optional": [
+      "SlySuite",
+      "SlySuite_Style",
+      "SlySuite_Error",
+      "ExtendedCharStats",
+      "ItemRackRevived",
+      "SlySuite_Slot"
+    ],
+    "savedVariables": [
+      "SlyCharDB"
+    ]
+  }
+}

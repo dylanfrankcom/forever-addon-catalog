@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "easypug",
+  "repo": "Cobas91/EasyPug",
+  "about": "# EasyPug\n\nAn addon for World of Warcraft: The Burning Crusade Classic (client 2.5.6)\nthat makes role and encounter assignments in PuG raids easier.\n\n## What it does\n\n- Automatically detects which raid instance you're in.\n- Shows every member of the current group/raid with a freely selectable\n  role (Tank/Heal/DPS) - default guessed from class, always overridable.\n  The choice is saved per player name.\n- Offers predefined assignment slots per boss (e.g. \"Tank for the Skull\n  symbol\", \"Clicker 1 for the Cross symbol\"), filled via dropdowns with raid\n  members.\n- Posts the finished assignment as text to raid chat or as a raid warning\n  (requires raid leader/assist status).\n\n## Scope (v0.1.0)\n\nRaid encounters only, no 5-man dungeons. Covered (registry in place,\ntactics get filled in step by step):\n\n- **Karazhan**: Attumen, Moroes, Opera Event, Maiden of Virtue, The Curator,\n  Shade of Aran, Terestian Illhoof, Netherspite, Chess Event,\n  Prince Malchezaar, Nightbane\n- **Gruul's Lair**: High King Maulgar, Gruul the Dragonkiller\n- **Magtheridon's Lair**: Magtheridon (fully worked out, see below)\n- **Serpentshrine Cavern**: Hydross, The Lurker Below, Leotheras,\n  Fathom-Lord Karathress, Morogrim Tidewalker, Lady Vashj\n- **Tempest Keep**: Al'ar, Void Reaver, High Astromancer Solarian,\n  Kael'thas Sunstrider\n\nHyjal and Black Temple are deliberately not included.\n\nCurrently **Magtheridon** is the only boss with a complete role assignment\n(5 channelers, 1 tank + 2 clickers each, icon assignment freely choosable).\nAll other bosses are set up as placeholders and get filled in step by step.\n\n## Installation\n\nCopy the `EasyPug` folder to\n`World of Warcraft/_anniversary_/Interface/AddOns/`.\n\n## Usage\n\n`/easypug` or `/ep` opens the window.\n\n## Contributing\n\nEvery boss is its own module under `Bosses/<Instance>/<Boss>.lua` and\nregisters itself via `EP:RegisterBoss(\"<instanceKey>\", { ... })`.\nA boss consists of `groups` (icon-bound slot groups, e.g. add + tank +\nclicker), optionally `extra` (individual roles without an icon binding),\nand optionally `phases` (a short bullet-point overview that also goes out\nto raid chat via \"Post Tactics\").\n\nBase structure:\n\n- `Bosses/Registry.lua` - icons, `RegisterInstance`/`RegisterBoss`,\n  instance detection.\n- `Bosses/Instances.lua` - registers the 5 raid instances (must be loaded\n  before any boss files, see `EasyPug.toc`).\n- `Bosses/<Instance>/<Boss>.lua` - one boss per file.\n\nTo add a new boss file, create it and add it to `EasyPug.toc` (after\n`Instances.lua`, before `UI.lua`) - done.",
+  "releases": [
+    {
+      "tag": "v1.0.0",
+      "published": "2026-08-24",
+      "notes": "Initial public release.\n\n- Encounter tab: role-filtered assignment slots per boss (tank/heal/DPS pools), icon-based marks, one-click post to raid chat or raid warning, short tactics summary posting.\n- Roster tab: live raid/group roster with role detection (Premade Groups tool / manual override / class fallback).\n- Assignments persist across /reload and relog.\n- Fully worked out: Magtheridon, High King Maulgar, Gruul the Dragonkiller, Netherspite.\n- Framework in place for the rest of Karazhan, Serpentshrine Cavern, and Tempest Keep."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-08-24",
+    "releaseDates": [
+      "2026-08-24"
+    ]
+  },
+  "languages": [
+    "deDE"
+  ],
+  "technical": {
+    "folders": [
+      "EasyPug"
+    ],
+    "editions": [
+      "anniversary"
+    ],
+    "savedVariables": [
+      "EasyPugDB"
+    ]
+  }
+}

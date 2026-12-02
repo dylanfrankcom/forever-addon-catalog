@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "id": "kwiktip",
+  "repo": "postblink/KwikTip",
+  "about": "![KwikTip: a compact dungeon HUD for World of Warcraft. Retail HUD example shown.](https://raw.githubusercontent.com/postblink/KwikTip/master/assets/showcase/kwiktip-hero.png)\n\n# KwikTip\n\n**The right tip, right when it matters.**\n\nKwikTip puts short encounter reminders in a movable in-game HUD, so your group can stay focused on the fight. There are separate editions for World of Warcraft: Retail and WoW Forever.\n\nInspired by QE Dungeon Tips by QEdev.\n\n## Pick your edition\n\n| | Retail | WoW Forever |\n|---|---|---|\n| **Package** | `KwikTip` | `KwikTip_Forever` |\n| **Release** | v3.5.0 | 0.1.0-alpha.7 |\n| **Download** | [CurseForge](https://www.curseforge.com/wow/addons/kwiktip) · [Wago](https://addons.wago.io/addons/kwiktip) · [WoWInterface](https://www.wowinterface.com/downloads/info27074-KwikTip.html) | [GitHub](https://github.com/postblink/KwikTip/releases/tag/forever-v0.1.0-alpha.7) · [Wago alpha](https://addons.wago.io/addons/kwiktip/versions?stability=alpha) · [CurseForge files](https://www.curseforge.com/wow/addons/kwiktip/files) |\n| **Good to know** | Tips for selected dungeons, raids, delves and Timewalking content. | Partial Normal-mode dungeon coverage; the alpha is still being verified in game. |\n\nCurseForge and Wago list the editions on the same project page. For Forever, select a file marked **Forever** and **Alpha**; CurseForge may require **Show alpha files**. WoWInterface distributes the Retail edition.\n\n## See it in action\n\n### Retail\n\n![Animated presentation of a Retail KwikTip HUD screenshot](https://raw.githubusercontent.com/postblink/KwikTip/master/assets/showcase/retail-tip-tour.gif)\n\n*An animated presentation of a Retail screenshot, not gameplay footage.*\n\n### Forever\n\n![Animated presentation of a simulated Forever boss tip preview](https://raw.githubusercontent.com/postblink/KwikTip/master/assets/showcase/forever-tip-tour.gif)\n\n*Rendered from the actual Forever addon in an offline simulator with synthetic dungeon state. This is not a gameplay capture.*\n\nMore Retail screenshots\n\n![Retail settings and example preview](https://raw.githubusercontent.com/postblink/KwikTip/master/assets/example.png)\n\n![Retail HUD with a boss tip and custom note](https://raw.githubusercontent.com/postblink/KwikTip/master/assets/tipwindow.png)\n\n## Retail\n\nKwikTip surfaces authored tips for supported encounters and mapped areas. Depending on the content, you may see boss mechanics, trash priorities, and notes for tanks, healers or damage dealers.\n\n- **Mapped areas:** the HUD can change as you move through supported subzones, including some boss rooms before the pull.\n- **Mythic+:** see active affix tips and Blizzard's banked Enemy Forces progress when available.\n- **Raids and delves:** use encounter guidance in supported content; delve tips are opt-in.\n- **Timewalking:** selected tips are available across registered dungeons, but coverage is incomplete.\n\nRetail v3.5.0 targets patch 12.1.0. Content and area detection vary by instance; not every boss or trash pack has a tip.\n\n## WoW Forever\n\nThe Forever alpha brings the same compact HUD to Normal-mode dungeons with its own encounter data. It is a separate package, not the Retail addon renamed.\n\n- **Prepare between fights:** enable **Persistent Tip Window** to see dungeon-wide preparation and trash advice.\n- **Preview before the pull:** choose a boss in settings or use `/kwik boss` in a supported dungeon.\n- **During the fight:** a matching encounter event takes over the HUD. A manual preview clears when combat starts.\n\n**Alpha limits:** coverage is partial and some optional encounters are not mapped. The addon does not automatically identify your wing, room or current trash pack, and it does not support alternate difficulty modes. Registered IDs were checked against readable client data from build 1.60.1.71037; those checks do not qualify newer build 1.60.1.71139. In-game display, persistence and encounter behavior have not yet been fully verified for this alpha.\n\nThe [Forever coverage ledger](https://github.com/postblink/KwikTip/blob/master/Forever/Coverage.json) lists included encounters and exclusions, with [ID evidence](https://github.com/postblink/KwikTip/blob/master/docs/FOREVER_CURRENT_IDS_71037.json) for the checked build.\n\n## Make it yours\n\nBoth editions let you move and resize the HUD, adjust its appearance, keep personal notes alongside tips, and choose a chat channel for the HUD's send button. Optional LibSharedMedia support adds fonts from your other addons; built-in fonts work without it.\n\nOpen settings with `/kwik` or the minimap button. The bundled interface includes German localization; authored tips remain in English where a translation is unavailable.\n\n## Installation\n\n1. Download the package for your edition from the table above.\n2. Extract the addon folder into the matching client directory:\n\n   ```text\n   World of Warcraft/_retail_/Interface/AddOns/KwikTip\n   World of Warcraft/_forever_/Interface/AddOns/KwikTip_Forever\n   ```\n\n3. Enable the matching addon on the character selection screen. After updating Lua files while logged in, `/reload` normally loads the update.\n\nFor Forever, use the packaged ZIP: the repository's `Forever/` source folder alone does not contain the complete addon. An existing character can retain its previous addon enablement setting.\n\n## Commands\n\n| Command | What it does |\n|---|---|\n| `/kwik` or `/kwiktip` | Open settings. |\n| `/kwik move` | Show and move or resize the HUD. |\n| `/kwik preview` | Preview the role-note display. |\n| `/kwik boss` | **Forever:** list available bosses in a supported dungeon. |\n| `/kwik boss <number or name>` | **Forever:** preview a boss tip before the pull. |\n| `/kwik boss clear` | **Forever:** dismiss the manual boss preview. |\n| `/kwik debug` | Print the current instance detection state. |\n| `/kwik feedback` | Show the feedback link. |\n| `/kwik help` | List available commands. |\n\n## Feedback\n\nFound a missing tip or a mechanic that needs a correction? [Open an issue](https://github.com/postblink/KwikTip/issues) and include the edition, dungeon, boss, and what happened. Please don't post your full SavedVariables files; they can contain personal notes and other logs.\n\nKwikTip is free and open source under the [GPL-3.0 license](https://github.com/postblink/KwikTip/blob/master/LICENSE).",
+  "releases": [
+    {
+      "tag": "v3.5.0",
+      "published": "2026-09-11",
+      "notes": "# KwikTip\n\n## [v3.5.0](https://github.com/postblink/KwikTip/tree/v3.5.0) (2026-09-11)\n[Full Changelog](https://github.com/postblink/KwikTip/compare/v3.4.3...v3.5.0) [Previous Releases](https://github.com/postblink/KwikTip/releases)\n\n- release: v3.5.0 — support link in settings and /kwik support  \n    Adds a way to say thanks. A muted \"Support KwikTip\" line sits above the  \n    logo in the settings sidebar, and /kwik support prints the same link.  \n    Nothing is gated, nothing is added to chat on login, and every feature  \n    stays free.  \n- Add a support link to the config window and /kwik support  \n    KwikTip has ~19k downloads and has never had a way for anyone to say  \n    thanks. This adds one, in the least intrusive form available: a muted  \n    \"Support KwikTip\" line above the logo in the config nav pane, plus a  \n    /kwik support command matching the existing /kwik feedback idiom.  \n    No chat message on load, no nag, no gating — the addon stays free and  \n    every feature stays free, as Blizzard's addon policy requires. Donation  \n    links are permitted; charging is not.  \n    The client cannot open a browser, so the button raises a popup holding a  \n    selectable edit box instead. Any edit rewrites itself back to the URL, so  \n    a stray keypress cannot leave someone copying a broken link, and the  \n    popup uses preferredIndex 3 to avoid tainting Blizzard's popup slots.  \n    Strings are localized in both enUS and deDE, with tests asserting the  \n    German message resolves and that the URL survives localization.  \n    Localization suite 52 -> 54, validate\\_data.py clean.  \n    Ko-fi rather than Patreon: a one-off tip suits a free utility better than  \n    a subscription, and Ko-fi takes 0% of tips. Patreon remains the recurring  \n    home on KwikShack.  \n- Ignore Python bytecode from the tools/ scripts  \n    tools/*.py generate \\_\\_pycache\\_\\_ on every run; it was untracked-but-visible  \n    and easy to sweep into a commit by accident."
+    },
+    {
+      "tag": "v3.4.3",
+      "published": "2026-09-09",
+      "notes": "# KwikTip\n\n## [v3.4.3](https://github.com/postblink/KwikTip/tree/v3.4.3) (2026-09-09)\n[Full Changelog](https://github.com/postblink/KwikTip/compare/v3.4.2...v3.4.3) [Previous Releases](https://github.com/postblink/KwikTip/releases)\n\n- release: v3.4.3 — add Tidebound Grotto lair"
+    },
+    {
+      "tag": "v3.4.2",
+      "published": "2026-09-08",
+      "notes": "# KwikTip\n\n## [v3.4.2](https://github.com/postblink/KwikTip/tree/v3.4.2) (2026-09-08)\n[Full Changelog](https://github.com/postblink/KwikTip/compare/v3.4.1...v3.4.2) [Previous Releases](https://github.com/postblink/KwikTip/releases)\n\n- fix: v3.4.2 — S2 delve instanceIDs corrected (RoG 3077, Gnarldor 3038, Venomfall 3079); Lost Explorers, Coiled Altar, Vashnik, Twin Fangs rewrites from live guides  \n    - S2 delves now use their real instanceIDs from LittleWigs LoadOn-InstanceId  \n      (the 'no instanceID exists' assumption was wrong; only Ring of Glory's  \n      uiMapID stays 0 since it has no Type-4 UiMap in DB2)  \n    - Lost Explorers: was 'four possessed Tortollans' — actual fight is three  \n      targets (Nama/Iku/Gebbo) with Disgusting Fish energy-reset mechanic  \n    - Coiled Altar: was 'Full ability list pending' — full 3-phase guide live  \n      since Aug 22 (Zul'jan/Malacrass/Soulbinding intermission)  \n    - Vashnik: was generic — now has altar/add mechanics (Purple/Orange/Red)  \n    - Twin Fangs: wrong abilities — now Eternal Venom stack management with  \n      Caustic Globule, Ravenous Feast, Stone Breaker, Submerge"
+    },
+    {
+      "tag": "v3.4.1",
+      "published": "2026-08-24",
+      "notes": "# KwikTip\n\n## [v3.4.1](https://github.com/postblink/KwikTip/tree/v3.4.1) (2026-08-24)\n[Full Changelog](https://github.com/postblink/KwikTip/compare/v3.4.0...v3.4.1) [Previous Releases](https://github.com/postblink/KwikTip/releases)\n\n- feat: v3.4.1 — Venomous Abyss IDs synced from live DB2; S2 delve bosses filled (Drakta, Gnok, Gralka, Osseous Amalgamation, Azta'rec); sync tool fixes  \n    - Venomous Abyss: instanceID 3004, uiMapID 2606 + altMapIDs 2607-2610,  \n      all 8 encounterIDs synced from wago.tools JournalEncounter  \n    - Renamed entry to 'The Venomous Abyss' to match DB2 canonical names  \n    - Delve stubs filled: Ring of Glory (Drakta/Gnok), Gnarldor Isle  \n      (Gralka Snake-Eater/Osseous Amalgamation), Venomfall Deeps  \n      (Azta'rec Nemesis: encID 3508 + alt 3525 per LittleWigs)  \n    - pull\\_db2\\_ids.py: fix boss-only fills never applying; widen boss scan  \n      window past line 200 for large blocks"
+    },
+    {
+      "tag": "v3.4.0",
+      "published": "2026-08-17",
+      "notes": "# KwikTip\n\n## [v3.4.0](https://github.com/postblink/KwikTip/tree/v3.4.0) (2026-08-17)\n[Full Changelog](https://github.com/postblink/KwikTip/compare/v3.3.0...v3.4.0) [Previous Releases](https://github.com/postblink/KwikTip/releases)\n\n- release: v3.4.0 — S2 content sweep (Venomous Abyss Sszorak fix, Voidscar boss tip verification, journal reconciliation)  \n- Refresh S2 stale trash blocks: Den of Nalorakk, Blinding Vale, Voidscar Arena  \n    All three dungeon trash tables contained PTR/Season-1 mobs that no longer  \n    exist in the live Mythic+ season. Refreshed against method.gg (Tactyks) and  \n    Icy Veins S2 guides (Aug 2026):  \n    - Den of Nalorakk: 8 stale -> 17 live mobs (Pre-Hoardmonger / Pre-Sentinel /  \n      Pre-Nalorakk packs), tips rewritten to match live mechanics.  \n    - The Blinding Vale: 7 stale -> 14 live mobs, tips rewritten.  \n    - Voidscar Arena: 6 stale -> 24 live mobs (full replacement; all original  \n      names absent from the live guide), tips written from guide mechanics.  \n    Trash keeps npcID=0 (repo-norm; detection runs on name, not NPC GUID).  \n    Verified: luac -p, Lua VM load (17/14/24 trash, 0 stale-name hits),  \n    local-reviewer structural pass, tests/test\\_localization.lua 52/52.  \n- Merge remote-tracking branch 'origin/master'"
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/postblink/KwikTip/master/assets/showcase/kwiktip-hero.png",
+    "https://raw.githubusercontent.com/postblink/KwikTip/master/assets/showcase/retail-tip-tour.gif",
+    "https://raw.githubusercontent.com/postblink/KwikTip/master/assets/showcase/forever-tip-tour.gif",
+    "https://raw.githubusercontent.com/postblink/KwikTip/master/assets/example.png",
+    "https://raw.githubusercontent.com/postblink/KwikTip/master/assets/tipwindow.png"
+  ],
+  "stats": {
+    "stars": 4,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-09-11",
+    "releaseDates": [
+      "2026-09-11",
+      "2026-09-09",
+      "2026-09-08",
+      "2026-08-24",
+      "2026-08-17",
+      "2026-08-16",
+      "2026-08-13",
+      "2026-08-12",
+      "2026-08-12",
+      "2026-08-11",
+      "2026-08-04",
+      "2026-07-31",
+      "2026-07-31",
+      "2026-05-27",
+      "2026-04-18",
+      "2026-04-18",
+      "2026-04-08",
+      "2026-04-03",
+      "2026-04-02",
+      "2026-04-02",
+      "2026-04-01",
+      "2026-04-01",
+      "2026-04-01",
+      "2026-04-01",
+      "2026-03-31",
+      "2026-03-31",
+      "2026-03-30",
+      "2026-03-29",
+      "2026-03-29",
+      "2026-03-27",
+      "2026-03-25",
+      "2026-03-24",
+      "2026-03-23",
+      "2026-03-22",
+      "2026-03-17",
+      "2026-03-17",
+      "2026-03-17",
+      "2026-03-17",
+      "2026-03-17",
+      "2026-03-17",
+      "2026-03-16",
+      "2026-03-15",
+      "2026-03-15",
+      "2026-03-14",
+      "2026-03-13"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "KwikTip"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "LibSharedMedia-3.0"
+    ],
+    "savedVariables": [
+      "KwikTipDB"
+    ]
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "id": "shamanpower",
+  "repo": "taubut/ShamanPower",
+  "about": "# ShamanPower\n\n[![Discord](https://img.shields.io/discord/1552365678751653928?label=Discord&logo=discord&logoColor=white&color=5865F2)](https://discord.gg/shamanpower)\n\nAll-in-one totem management, cooldown tracking and raid coordination for Shamans in **World of Warcraft: TBC Anniversary** — with a guided setup that shows you every feature working before you decide.\n\n![ShamanPower totem bar and cooldown bar](https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/01-overview-totem-bar-and-cooldown-bar.png)\n\n- **Totem bar** — drop, assign and twist totems from one bar with flyouts, duration bars, pulse timers and cooldown swipes. Seven display styles: Normal, TotemTimers Style, Dynamic (PvP), Single Totem, Compact (lines), Grid (every totem) and, on WoW: Forever, Blizzard's own totem bar\n- **Cooldown bar** — shield charges and flyout, weapon imbues, Ankh, Nature's Swiftness, Mana Tide, Shamanistic Rage, Bloodlust/Heroism, Elemental Mastery, Totemic Call\n- **Party Buff Tracker** — a dot per party member on each totem (class colour in range, red out of range) or a count, or both\n- **Raid Cooldowns** — assign and call Bloodlust/Heroism, Mana Tide and Drums of Battle; the assigned player gets a big \"USE … NOW\" alert. Callers can be any class\n- **Totem assignments** — every shaman in the group in one window, synced to everyone running the addon\n- **Modules** — Earth Shield Tracker, Shield Charges, Reactive Totems, Tremor Reminder, Expiring Alerts, Totem Range (all classes), Totem Plates (all classes)\n- **Guided setup, sharing, presets** — `/spsetup` walks you through everything with live previews; profiles export as a copyable string; a complete built-in layout can be previewed and applied in one click\n\n## Guided setup\n\nThe first time you log in on a Shaman, ShamanPower opens a setup that walks through every feature with a live preview — pick your spec, and each step shows the real thing working (totems dropping, bars running down, alerts firing) with the actual options next to it. Nothing is applied until you change it. Run it again any time with `/spsetup`.\n\n![Guided setup welcome](https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/22-setup-wizard-welcome.png)\n\n| | |\n|---|---|\n| ![Totem bar step](https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/23-setup-wizard-totem-bar-step.png) Every step: options on the left, live preview on the right | ![Live preview](https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/21-setup-wizard-totem-bar-live-preview.gif) The preview drops, runs down and expires for real |\n\n## Requirements\n\n- TBC Anniversary client (2.5.x). Vanilla and Wrath clients are not supported.\n- The `ShamanPower_Config` module is required for the settings window and the guided setup. The other modules are optional and can be disabled individually in the AddOns list.\n\n## Installation\n\n1. Download `ShamanPower-x.y.z.zip` from the [Releases page](https://github.com/taubut/ShamanPower/releases).\n2. Extract **all** of the folders inside it (`ShamanPower`, `ShamanPower_Config`, `ShamanPower_ESTracker`, …) into `World of Warcraft/_anniversary_/Interface/AddOns/`.\n3. Restart the game (a `/reload` is not enough for a first install).\n4. Log in on a Shaman — the guided setup opens by itself. Run it again any time with `/spsetup`.\n\nUpgrading from 1.x: your settings are kept. You will be offered a short tour of what is new; taking it never changes anything you have not chosen to change, and applying a built-in layout backs your setup up first (Settings > Profiles > Built-in Layouts > Restore My Previous Setup).\n\n## Quick start\n\n| Command | What it does |\n|---|---|\n| `/sp` (or `/spui`) | Settings window |\n| `/spsetup` | Guided setup |\n| `/sp totems` or `/spa` | Totem assignments window |\n| `/spraid` | Raid cooldown assignments |\n| `/sprange` | Totem Range overlay |\n| `/spl <name>` | Switch totem loadout |\n\nRight-clicking the minimap icon opens the settings; left-click opens the assignments window.\n\n## Screenshots\n\n| | |\n|---|---|\n| ![Normal style](https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/02-totem-bar-customization-style-a-dropped-totems-above.png) Normal style: a dropped totem pops up above its slot | ![TotemTimers style](https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/04-totem-bar-totemtimers-style.png) TotemTimers style: the dropped totem becomes the big icon |\n| ![Cooldown bar](https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/11-cooldown-bar.png) Cooldown bar | ![Pulse and duration text](https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/06-totem-bar-customization-style-b-pulse-and-duration-text.png) Pulse timers and duration text |\n| ![Assignments](https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/07-totem-assignments-window.png) Totem assignments | ![Raid cooldown alert](https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/14-raid-cooldown-alert-use-mana-tide-now.png) What the called shaman sees |\n| ![Totem Range](https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/15-totem-range-picker-and-overlay.png) Totem Range picker and overlay | ![Settings](https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/17-settings-totem-bar-page.png) Settings window |\n\n## Features in more detail\n\n**Totem bar** — left-click drops, right-click destroys; hover a slot for a flyout of every totem of that element (click to drop, right-click to make it the assigned one). Drop All button and per-element keybinds, auto-updating macros, totem loadouts with an on-screen loadout bar, duration bars and text, pulse timers, totem cooldown swipes (radial or vertical), horizontal or vertical layout, scale, opacity, unlock-and-drag positioning.\n\n**Totem twisting** — alternate Windfury with Grace of Air or Wrath of Air; a countdown on the Air slot shows when to drop Windfury again, with an optional warning sound.\n\n**Cooldown bar** — every item can be turned off or reordered; progress bars, vertical or radial sweep, time-remaining text; floats free of the totem bar.\n\n**Party Buff Tracker** — dots in the icon corners or in a row/column around it, with an outline so they read on bright icons; numbers on the icon or in separate movable frames. Windfury on other players cannot be seen by addons — the **Windfury Companion** WeakAura (Settings > Windfury Companion) fixes that for your melee.\n\n**Earth Shield Tracker / Shield Charges** — every Earth Shield in the raid with target, caster and charges; big on-screen numbers for your shield and Earth Shield charges.\n\n**Raid Cooldowns** — assign Bloodlust/Heroism, a Mana Tide caller per group and a Drums of Battle drummer per group. One-press caller buttons; anyone with control can call, but callers need ShamanPower installed too.\n\n**Reactive Totems** — big alerts the moment someone is feared, poisoned or diseased, telling you which totem fixes it.\n\n**Tremor Reminder** — target a known fear-caster and a reminder appears before anyone gets feared; 40+ TBC mobs built in, add your own.\n\n**Expiring Alerts** — scrolling-combat-text alerts when a shield runs out, a totem is destroyed or expires, or a weapon imbue fades.\n\n**Totem Range** (any class) — green / red / gray per totem: in range, out of range, nobody has it down. Appears automatically when a shaman is in your group.\n\n**Totem Plates** (any class) — enemy totem nameplates replaced with big icons so you can kill the Grounding or Tremor instantly; pulse countdown on pulsing totems.\n\n## Not a Shaman?\n\nInstall it anyway. Other classes get a short tailored setup covering Totem Range, Raid Cooldowns (raid leaders and assistants can call their shamans' cooldowns), the Windfury Companion (for melee) and Totem Plates. Shaman-only settings are greyed out.\n\n## Sharing setups\n\nSettings > Profiles can export the current profile — every setting, position and module — as a copyable `SP1:` string, and import one live as a new profile. A complete built-in layout is available under Profiles > Built-in Layouts (and as Quick Setup in the guided setup); it is previewed before it is applied and your previous setup is backed up automatically.\n\n## Modules\n\n| Folder | Purpose | Required |\n|---|---|---|\n| `ShamanPower` | Core: totem bar, cooldown bar, assignments engine, twisting, loadouts, macros | yes |\n| `ShamanPower_Config` | Settings window, guided setup, assignments window, sharing | yes |\n| `ShamanPower_PartyRange` | Party Buff Tracker | optional |\n| `ShamanPower_RaidCooldowns` | Raid cooldown callers and alerts | optional |\n| `ShamanPower_ESTracker` | Earth Shield Tracker | optional |\n| `ShamanPower_ShieldCharges` | Shield charge numbers | optional |\n| `ShamanPower_ReactiveTotems` | Fear / poison / disease alerts | optional |\n| `ShamanPower_TremorReminder` | Fear-caster reminder | optional |\n| `ShamanPower_ExpiringAlerts` | Expiry alerts | optional |\n| `ShamanPower_SPRange` | Totem Range overlay (any class) | optional |\n| `ShamanPower_TotemPlates` | Totem nameplate icons (any class) | optional |\n\n## Issues and feedback\n\nChat, help and testing: [ShamanPower Discord](https://discord.gg/shamanpower). Bugs and requests: [GitHub Issues](https://github.com/taubut/ShamanPower/issues) or the Discord's bug-reports forum. If a preview or feature misbehaves, enable `/console scriptErrors 1` (or BugSack) and include the error text.\n\n## Credits\n\n- Author: Srumar (taubut)\n- ShamanPower started life as a shaman adaptation of [PallyPower](https://www.curseforge.com/wow/addons/pallypower) and has since been rewritten from the ground up\n\n## License\n\nAll Rights Reserved — see [LICENSE.txt](https://github.com/taubut/ShamanPower/blob/main/LICENSE.txt).\n\nPlease ask me before modifying the code for your own use. You can reach me on [GitHub](https://github.com/taubut/ShamanPower/issues) or in the [ShamanPower Discord](https://discord.gg/shamanpower). Bundled libraries and fonts follow their own licenses.",
+  "releases": [
+    {
+      "tag": "v3.0.9.21",
+      "name": "ShamanPower 3.0.9.21",
+      "published": "2026-11-29",
+      "notes": "# **ShamanPower 3.0.9.21**\n\n**A second totem bar with Dropped Totems, Riptide on the Cooldown Bar and a macro fix.**\n\nQuestions, bugs or ideas? Join the **[ShamanPower Discord](https://discord.gg/shamanpower)**: help with setup, bug reports straight to the developer, feature voting, and early builds.\n\n---\n\n## New\n\n- **Second Totem Bar** (Settings > Bars > Totem Bar > Style): With Dropped Totems, Enable a Second Totem Bar shows another totem bar style too. Show Alerts On, Show Duration Bars On, Show Timer Text On and Show Pulse On pick which bar shows each.\n- **Riptide on the Cooldown Bar (WoW: Forever)** (Settings > Bars > Cooldown Bar): Riptide's cooldown on the Cooldown Bar, with its own key and settings. Click it in Items to turn it on.\n- **Remove ShamanPower Macros** (Settings > Bars > Totem Bar > Macros): Deletes ShamanPower's macros on this character and stops making them. Create or Update Macros brings them back.\n\n---\n\n## Fixes\n\n- Macros: with WoW's Macros window open, a macro you were editing could be saved onto another one or lost. ShamanPower waits until you close the window now.\n\nThanks to Vaelosh for the second totem bar idea and bronka for the report."
+    },
+    {
+      "tag": "v3.0.9.20",
+      "name": "ShamanPower 3.0.9.20",
+      "published": "2026-11-28",
+      "notes": "# **ShamanPower 3.0.9.20**\n\n**A Mana Bar, a Windfury Log and a square totem bar.**\n\nQuestions, bugs or ideas? Join the **[ShamanPower Discord](https://discord.gg/shamanpower)**: help with setup, bug reports straight to the developer, feature voting, and early builds.\n\n---\n\n## After updating\n\n- If WoW was open while you updated, restart it (a /reload isn't enough): this version adds new files.\n\n---\n\n## New\n\n- **Mana Bar** (Settings > Bars > Mana Bar): Your mana as a bar anywhere on your screen, with your own look and texts. Next Cast Mark, the Five-Second Rule and Mana Tide and mana potion ready icons. Off until you turn it on.\n- **Windfury Log (WoW: Forever)** (Settings > Alerts & Reminders > Windfury Proc): Your fights ranked by Windfury damage once each fight ends, with NEW BEST FIGHT! when you beat your best. Turn on Keep A Fight Log.\n- **Square Totem Bar** (Settings > Bars > Totem Bar > Style): Layout: Square (2 x 2) puts your totems two by two in your Totem Order, with Drop All and Totemic Call beside them.\n- **Custom Sounds** (Settings > General > Custom Sounds): Your own sound files in every sound list, each under the name you give it. Put them in a ShamanPower_MySounds folder in AddOns.\n- **Settings Button** (Settings > Group Tools > Party Buff Tracker > Party Coverage): Always, On Mouseover or Never for the corner settings button on Totem Coverage, Raid Coverage, the Totem Range Tracker, Raid Cooldowns and pop-outs.\n- **Show Early** (Settings > Alerts & Reminders > Ready Reminders): A reminder on Only When Ready can come up a few seconds before the spell is ready, with its countdown. In its right-click menu, under Show.\n- **Clearcasting Flash and Time Left (WoW: Forever)** (Settings > Alerts & Reminders > Ready Reminders): Clearcasting can flash in Ready Flash the moment it procs, and Time Left shows how long the proc has left.\n- **Lightning Bolt at 5 Maelstrom (WoW: Forever)** (Settings > Alerts & Reminders > Ready Reminders): Only At 5 Maelstrom Stacks: Lightning Bolt's glow or pulse waits for 5 Maelstrom Weapon stacks. In its When Ready menu.\n- **Totem Range Tracker: Only In Combat** (Settings > Group Tools > Totem Range Tracker): The overlay comes up only in fights. A totem's Show can be Only While I'm Out of Range.\n- **Compact (lines) Strip** (Settings > General > Main > Totem Bar Style): Drop All and Totemic Call sit in one slim strip that matches the lines. On WoW: Forever the Calls get their own squares there.\n- **Drop Moused-Over Totem** (Settings > General > Keybinds): One key: hover a totem in a flyout and press it to drop that totem. Click its key box on the Keybinds page and press your key.\n- **Row Anchor and Dark Edge** (Settings > Alerts & Reminders > Ready Reminders): A Ready Reminders row can stay put at its center and grow both ways. Dark Edge off lets icons at Spacing 0 touch.\n- **Shield Looks** (Settings > Alerts & Reminders > Shield Charges): Charge Count Spot moves the Cooldown Bar shield's number, and Mirror the Orbs curves a vertical orb bar the other way.\n- **Show Flyout** (Settings > Bars > Cooldown Bar): Turn off one Cooldown Bar item's flyout, your weapon imbue's for example, and it only casts.\n\n---\n\n## Changes\n\n- Totemic Call (WoW: Forever): it sits on the totem bar by default now. If you never moved it, it moves there from the Cooldown Bar; right-click it on Totem Bar > Bar to move it back.\n- Reactive Totems: the Poison and Disease alerts show Cure Poison or Cure Disease until you learn the cleansing totem.\n- Keybind Mode: your mouse's side buttons can be bound now.\n- Tremor Reminder (WoW: Forever): Min'loth the Serpent in the Drowned City, and Nar'gurk and War Handler Ashka in Krol'dok Stronghold. Add target inside a dungeon now says why it can't.\n- Cooldown Announce: when a Mana Tide Totem announcement can't go out, a line in your own chat says so.\n- Totem Bar Layout: it moved from Appearance > Totem Bar to Totem Bar > Style, right under Totem Bar Style.\n- Supporters: Sophos joins the list.\n\n---\n\n## Fixes\n\n- Shield Charges (WoW: Forever): putting your shield back on in a fight could leave Only When Missing's gray icon up until the fight ended. It goes away at once now.\n- Shield Charges (WoW: Forever): \"Water Shield FADED!\" could show in a fight while your shield was still on, when other buffs ran out. It's fixed.\n- Totem Bar: with Click Through set to Always, the bar and its duration lines still caught your clicks. They go through now.\n- Expiring Alerts: a shield icon you'd grayed out still played its sound. It's silent now, as grayed-out totems and weapons were.\n- Frame Buff Indicators (WoW: Forever): errors could show in groups. They're gone.\n- Totem Range Tracker and Totem Plates: they showed tooltips with Show Tooltips off. They follow it now.\n- Ready Reminders Grid: with every spell hidden, showing one again left it under Not Shown until you switched tabs. It moves up at once now.\n- Drop All: popped out with a middle-click, it showed as an empty dark box. It shows the button now.\n- Raid Coverage: its settings button and right-click opened nothing. They open its settings now.\n- Raid Cooldowns: its settings button stayed hidden after the settings preview. It comes back now.\n- Cooldown Bar: the flyout Opacity slider in a weapon imbue's or shield's right-click menu did nothing. It works now.\n\nThanks to isak, Vetax, eisn, Magic, Kai, Rakii, Miklo, Abaddon, pafcio, Falcon, Daimosok, LuVaN, Dibul, Professional kitten herder, Zegma, Drupyz, Imba, Marquardt, miska, denko, dotbig, Tripts and cake for the ideas and reports on Discord, to a player on GitHub for the report, and to my Patreon supporters Afren, Bobjee, Sophos and Zegma."
+    },
+    {
+      "tag": "v3.0.9.19",
+      "name": "ShamanPower 3.0.9.19",
+      "published": "2026-11-19",
+      "notes": "# **ShamanPower 3.0.9.19**\n\n**Frame Buff Indicators: party and raid frames only.**\n\nQuestions, bugs or ideas? Join the **[ShamanPower Discord](https://discord.gg/shamanpower)**: help with setup, bug reports straight to the developer, feature voting, and early builds.\n\n---\n\n## Fixes\n\n- Frame Buff Indicators (WoW: Forever): it now only watches your party and raid frames and never looks at nameplates, so the error in dungeons (\"Attempt to access forbidden object\") can't come back. That error showed up even with Frame Buff Indicators off.\n\nThanks to denko for the report."
+    },
+    {
+      "tag": "v3.0.9.18",
+      "name": "ShamanPower 3.0.9.18",
+      "published": "2026-11-19",
+      "notes": "# **ShamanPower 3.0.9.18**\n\n**A fix for an error in dungeons.**\n\nQuestions, bugs or ideas? Join the **[ShamanPower Discord](https://discord.gg/shamanpower)**: help with setup, bug reports straight to the developer, feature voting, and early builds.\n\n---\n\n## Fixes\n\n- Frame Buff Indicators (WoW: Forever): in dungeons an error could show over and over (\"calling '?' on bad self (Attempt to access forbidden object from code tainted by an AddOn)\"), even with Frame Buff Indicators off. It's gone, and the indicators still show on your party and raid frames.\n\nThanks to denko for the report."
+    },
+    {
+      "tag": "v3.0.9.17",
+      "name": "ShamanPower 3.0.9.17",
+      "published": "2026-11-19",
+      "notes": "# **ShamanPower 3.0.9.17**\n\n**Totem ranks, Windfury Proc and Frame Buff Indicators.**\n\nQuestions, bugs or ideas? Join the **[ShamanPower Discord](https://discord.gg/shamanpower)**: help with setup, bug reports straight to the developer, feature voting, and early builds.\n\n---\n\n## After updating\n\n- If WoW was open while you updated, restart it (a /reload isn't enough): this version adds new files.\n\n---\n\n## New\n\n- **Totem Rank** (Settings > Bars > Totem Bar > Bar): Pick the rank a totem drops at in its right-click menu, Rank 1 to save mana for example. The bar, its flyout, Drop All, Quick Totems and the SP_ macros all use it.\n- **Windfury Proc (WoW: Forever)** (Settings > Alerts & Reminders > Windfury Proc): Shows when Windfury Weapon or Windfury Totem procs, with its own glow, sound and font, and Windfury Weapon's internal cooldown on its icon. Off until you turn it on.\n- **Frame Buff Indicators (WoW: Forever)** (Settings > Group Tools > Frame Buff Indicators): Your Riptide and Ancestral Healing on WoW's party and raid frames: the icon, a sweep and the time left, each buff with its own size and spot. Off until you turn it on.\n- **Shield Reminder** (Settings > Alerts & Reminders > Ready Reminders): A Shield reminder on the Spells row: it shows while neither Lightning Shield nor Water Shield is on you. Set its Show to Always to keep it up with the shield's charges on it. Off until you click it.\n\n---\n\n## Changes\n\n- Shield Charges: two new Show choices for Lightning Shield and Water Shield: Only When Missing, and In Combat, Only When Missing. The shield shows grayed out while it's gone and doesn't show at all while it's on you.\n\n---\n\n## Fixes\n\n- Ready Reminders: a profile still didn't keep its own Ready Reminders layout. Each profile now keeps its whole layout: which reminders show, where each one sits, their sizes, the rows and the order, after a switch and at login.\n- Call of the Elements (WoW: Forever): it could drop Searing Totem and Windfury Totem at rank 1 when you'd set them up before learning a higher rank. It always drops your highest rank now, on all three Calls.\n- Ready Reminders (WoW: Forever): Maelstrom Weapon's sound at 5 stacks stopped after Shield Charges' setup reloaded your game (for example after you learned Water Shield). It stays on now.\n- Totem Bar: a flyout could stay out after your mouse left the bar across your Quick Totems. It closes now.\n- Totem Range Tracker: Unlock UI and the settings preview showed the tracker in the middle of your screen instead of where you put it, until it had shown once that session. It shows on its own spot now.\n- Ready Reminders and Reactive Totems: right-clicking a reminder or an alert out of a fight opened its settings. A right-click only does that while you're placing them now.\n- Frame Edges (WoW: Forever): switching to a profile without Frame Edges could show an error. It's gone.\n\nThanks to Skadoosh, denko and a player on CurseForge for the ideas, and to Wootang, Rakii, riseandshine and Moolnir for the reports."
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/01-overview-totem-bar-and-cooldown-bar.png",
+    "https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/22-setup-wizard-welcome.png",
+    "https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/23-setup-wizard-totem-bar-step.png",
+    "https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/21-setup-wizard-totem-bar-live-preview.gif",
+    "https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/02-totem-bar-customization-style-a-dropped-totems-above.png",
+    "https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/04-totem-bar-totemtimers-style.png",
+    "https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/11-cooldown-bar.png",
+    "https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/06-totem-bar-customization-style-b-pulse-and-duration-text.png",
+    "https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/07-totem-assignments-window.png",
+    "https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/14-raid-cooldown-alert-use-mana-tide-now.png",
+    "https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/15-totem-range-picker-and-overlay.png",
+    "https://raw.githubusercontent.com/taubut/ShamanPower/main/screenshots/17-settings-totem-bar-page.png"
+  ],
+  "stats": {
+    "stars": 4,
+    "openIssues": 5,
+    "contributors": 3,
+    "lastRelease": "2026-11-29",
+    "releaseDates": [
+      "2026-11-29",
+      "2026-11-28",
+      "2026-11-19",
+      "2026-11-19",
+      "2026-11-19",
+      "2026-11-17",
+      "2026-11-16",
+      "2026-11-16",
+      "2026-11-14",
+      "2026-11-12",
+      "2026-11-11",
+      "2026-11-09",
+      "2026-11-09",
+      "2026-11-07",
+      "2026-11-07",
+      "2026-11-06",
+      "2026-11-03",
+      "2026-10-21",
+      "2026-10-20",
+      "2026-10-20",
+      "2026-10-17",
+      "2026-10-10",
+      "2026-10-07",
+      "2026-10-07",
+      "2026-10-06",
+      "2026-10-04",
+      "2026-10-02",
+      "2026-09-30",
+      "2026-09-29",
+      "2026-09-29",
+      "2026-09-28",
+      "2026-09-26",
+      "2026-09-26",
+      "2026-09-26",
+      "2026-09-16",
+      "2026-09-16",
+      "2026-09-16",
+      "2026-09-16",
+      "2026-09-16",
+      "2026-09-01",
+      "2026-08-28",
+      "2026-08-28",
+      "2026-08-28",
+      "2026-08-28",
+      "2026-07-18",
+      "2026-02-18",
+      "2026-02-06",
+      "2026-02-05",
+      "2026-02-02",
+      "2026-02-02"
+    ]
+  },
+  "languages": [
+    "esES",
+    "zhCN"
+  ],
+  "technical": {
+    "folders": [
+      "ShamanPower",
+      "ShamanPower_Config",
+      "ShamanPower_ESTracker",
+      "ShamanPower_ExpiringAlerts",
+      "ShamanPower_HealingTracker",
+      "ShamanPower_PartyRange",
+      "ShamanPower_RaidCooldowns",
+      "ShamanPower_ReactiveTotems",
+      "ShamanPower_ReadyReminders",
+      "ShamanPower_ShieldCharges",
+      "ShamanPower_SPRange",
+      "ShamanPower_TargetTracker",
+      "ShamanPower_TotemPlates",
+      "ShamanPower_TremorReminder",
+      "ShamanPower_WindfuryProc"
+    ],
+    "editions": [
+      "anniversary",
+      "forever"
+    ],
+    "optional": [
+      "Ace3",
+      "LibSharedMedia-3.0",
+      "SharedMedia"
+    ],
+    "savedVariables": [
+      "ShamanPowerDB",
+      "ShamanPower_Assignments",
+      "ShamanPower_EarthShieldAssignments",
+      "ShamanPower_TwistAssignments",
+      "ShamanPower_RaidCooldowns",
+      "ShamanPower_RangeTracker",
+      "ShamanPower_TotemLoadouts",
+      "ShamanPower_LoadoutGroups",
+      "ShamanPowerErrorLog"
+    ]
+  }
+}

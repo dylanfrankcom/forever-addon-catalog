@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "actiontracker",
+  "repo": "maluramichael/wow-addon-actiontracker",
+  "about": "# ActionTracker\n\n[![Support me on Ko-fi](https://malura.de/assets/badge/kofi.svg)](https://malura.de/go/kofi?ref=wow-addon-actiontracker)\n[![Check out my page](https://malura.de/assets/badge/malura.svg)](https://malura.de/go/site?ref=wow-addon-actiontracker)\n[![CurseForge](https://malura.de/badge/curseforge/actiontracker.svg)](https://www.curseforge.com/wow/addons/actiontracker)\n\nComprehensive statistics tracker for World of Warcraft TBC Classic. Passively tracks your gameplay statistics including abilities used, damage dealt, kills, deaths, and more.\n\n## Features\n\n- **Combat Statistics**: Track ability usage, damage done, healing done, damage taken, kills, and deaths\n- **Economy Statistics**: Track gold earned/spent, items looted, quests completed (basic in v1.0)\n- **Lifestyle Statistics**: Planned for future updates\n- **Per-Character & Account-Wide**: Statistics tracked both per-character and aggregated across your account\n- **Tabbed UI**: Clean, organized interface with tabs for each category\n- **Minimap Button**: Quick access to statistics window\n- **Export**: Copy statistics to clipboard for sharing\n- **Selective Reset**: Reset individual categories or all statistics\n\n## Usage\n\n### Slash Commands\n\n- `/at` or `/actiontracker` - Toggle statistics window\n- `/at config` - Open options panel\n- `/at summary` - Print summary to chat\n- `/at export` - Export statistics to clipboard\n- `/at reset combat` - Reset combat statistics\n- `/at reset economy` - Reset economy statistics\n- `/at reset lifestyle` - Reset lifestyle statistics\n- `/at reset all` - Reset all statistics\n\n### Keybinding\n\nSet a keybind in Options → Key Bindings → AddOns → ActionTracker\n\n### Macro\n\n```\n/run ActionTracker:Toggle()\n```\n\n## Installation\n\n1. Download the addon\n2. Extract to `Interface/AddOns/ActionTracker`\n3. Ensure Ace3 addon is installed (or libraries are included)\n4. Restart WoW or `/reload`\n\n## Requirements\n\n- World of Warcraft TBC Classic (Interface 20504)\n- Ace3 libraries (included via CurseForge packaging or OptionalDeps)\n\n## License\n\nMIT License",
+  "releases": [
+    {
+      "tag": "v1.1.3",
+      "published": "2026-02-02",
+      "notes": "# Changelog\n\n## [1.1.3] - 2026-02-02\n\n### Fixed\n- Fixed Bindings.xml format (removed invalid attributes, WoW auto-loads it)\n- Minimap button now works reliably (embedded LibDataBroker and LibDBIcon)\n\n## [1.1.2] - 2026-02-02\n\n### Fixed\n- Fixed embeds.xml to properly load bundled libraries (matching other addons)\n- Local dev: symlink libs/ folder or download libs manually (gitignored)\n\n## [1.1.1] - 2026-02-02\n\n### Fixed\n- Fixed embeds.xml errors when libs folder doesn't exist locally\n- Now relies on Ace3 addon being installed (OptionalDeps)\n- Minimap button is optional (works if LibDataBroker/LibDBIcon available)\n\n## [1.1.0] - 2026-02-02\n\n### Added\n- XP tracking from kills (displayed in Combat tab)\n- XP tracking from quests (displayed in Economy tab)\n- Detailed gold source tracking:\n  - Gold from vendors (selling items)\n  - Gold from mail\n  - Gold from loot\n  - Gold from quests\n- Improved Economy tab with organized sections\n\n### Fixed\n- Fixed `InterfaceOptionsFrame_OpenToCategory` error (API compatibility)\n- Fixed Bindings.xml category attribute warning\n- Main window content is now scrollable (fixes overflow with Kills by Mob section)\n- Limited Top Abilities and Kills by Mob to top 15 entries for cleaner display\n\n## [1.0.1] - 2026-02-02\n\n### Fixed\n- Main window content is now scrollable (fixes overflow with Kills by Mob section)\n- Limited Top Abilities and Kills by Mob to top 15 entries for cleaner display\n\n## [1.0.0] - 2026-02-02\n\n### Added\n- Initial release\n- Combat statistics tracking (abilities, damage, healing, kills, deaths)\n- Basic economy tracking (gold, items looted, quests)\n- Tabbed UI interface\n- Minimap button with tooltip summary\n- Export statistics to clipboard\n- Selective reset per category\n- Per-character and account-wide statistics\n- Keybinding support"
+    },
+    {
+      "tag": "v1.1.2",
+      "published": "2026-02-02",
+      "notes": "# Changelog\n\n## [1.1.2] - 2026-02-02\n\n### Fixed\n- Fixed embeds.xml to properly load bundled libraries (matching other addons)\n- Local dev: symlink libs/ folder or download libs manually (gitignored)\n\n## [1.1.1] - 2026-02-02\n\n### Fixed\n- Fixed embeds.xml errors when libs folder doesn't exist locally\n- Now relies on Ace3 addon being installed (OptionalDeps)\n- Minimap button is optional (works if LibDataBroker/LibDBIcon available)\n\n## [1.1.0] - 2026-02-02\n\n### Added\n- XP tracking from kills (displayed in Combat tab)\n- XP tracking from quests (displayed in Economy tab)\n- Detailed gold source tracking:\n  - Gold from vendors (selling items)\n  - Gold from mail\n  - Gold from loot\n  - Gold from quests\n- Improved Economy tab with organized sections\n\n### Fixed\n- Fixed `InterfaceOptionsFrame_OpenToCategory` error (API compatibility)\n- Fixed Bindings.xml category attribute warning\n- Main window content is now scrollable (fixes overflow with Kills by Mob section)\n- Limited Top Abilities and Kills by Mob to top 15 entries for cleaner display\n\n## [1.0.1] - 2026-02-02\n\n### Fixed\n- Main window content is now scrollable (fixes overflow with Kills by Mob section)\n- Limited Top Abilities and Kills by Mob to top 15 entries for cleaner display\n\n## [1.0.0] - 2026-02-02\n\n### Added\n- Initial release\n- Combat statistics tracking (abilities, damage, healing, kills, deaths)\n- Basic economy tracking (gold, items looted, quests)\n- Tabbed UI interface\n- Minimap button with tooltip summary\n- Export statistics to clipboard\n- Selective reset per category\n- Per-character and account-wide statistics\n- Keybinding support"
+    },
+    {
+      "tag": "v1.1.1",
+      "published": "2026-02-02",
+      "notes": "# Changelog\n\n## [1.1.1] - 2026-02-02\n\n### Fixed\n- Fixed embeds.xml errors when libs folder doesn't exist locally\n- Now relies on Ace3 addon being installed (OptionalDeps)\n- Minimap button is optional (works if LibDataBroker/LibDBIcon available)\n\n## [1.1.0] - 2026-02-02\n\n### Added\n- XP tracking from kills (displayed in Combat tab)\n- XP tracking from quests (displayed in Economy tab)\n- Detailed gold source tracking:\n  - Gold from vendors (selling items)\n  - Gold from mail\n  - Gold from loot\n  - Gold from quests\n- Improved Economy tab with organized sections\n\n### Fixed\n- Fixed `InterfaceOptionsFrame_OpenToCategory` error (API compatibility)\n- Fixed Bindings.xml category attribute warning\n- Main window content is now scrollable (fixes overflow with Kills by Mob section)\n- Limited Top Abilities and Kills by Mob to top 15 entries for cleaner display\n\n## [1.0.1] - 2026-02-02\n\n### Fixed\n- Main window content is now scrollable (fixes overflow with Kills by Mob section)\n- Limited Top Abilities and Kills by Mob to top 15 entries for cleaner display\n\n## [1.0.0] - 2026-02-02\n\n### Added\n- Initial release\n- Combat statistics tracking (abilities, damage, healing, kills, deaths)\n- Basic economy tracking (gold, items looted, quests)\n- Tabbed UI interface\n- Minimap button with tooltip summary\n- Export statistics to clipboard\n- Selective reset per category\n- Per-character and account-wide statistics\n- Keybinding support"
+    },
+    {
+      "tag": "v1.1.0",
+      "published": "2026-02-02",
+      "notes": "# Changelog\n\n## [1.1.0] - 2026-02-02\n\n### Added\n- XP tracking from kills (displayed in Combat tab)\n- XP tracking from quests (displayed in Economy tab)\n- Detailed gold source tracking:\n  - Gold from vendors (selling items)\n  - Gold from mail\n  - Gold from loot\n  - Gold from quests\n- Improved Economy tab with organized sections\n\n### Fixed\n- Fixed `InterfaceOptionsFrame_OpenToCategory` error (API compatibility)\n- Fixed Bindings.xml category attribute warning\n- Main window content is now scrollable (fixes overflow with Kills by Mob section)\n- Limited Top Abilities and Kills by Mob to top 15 entries for cleaner display\n\n## [1.0.1] - 2026-02-02\n\n### Fixed\n- Main window content is now scrollable (fixes overflow with Kills by Mob section)\n- Limited Top Abilities and Kills by Mob to top 15 entries for cleaner display\n\n## [1.0.0] - 2026-02-02\n\n### Added\n- Initial release\n- Combat statistics tracking (abilities, damage, healing, kills, deaths)\n- Basic economy tracking (gold, items looted, quests)\n- Tabbed UI interface\n- Minimap button with tooltip summary\n- Export statistics to clipboard\n- Selective reset per category\n- Per-character and account-wide statistics\n- Keybinding support"
+    },
+    {
+      "tag": "v1.0.1",
+      "published": "2026-02-02",
+      "notes": "# Changelog\n\n## [1.0.1] - 2026-02-02\n\n### Fixed\n- Main window content is now scrollable (fixes overflow with Kills by Mob section)\n- Limited Top Abilities and Kills by Mob to top 15 entries for cleaner display\n\n## [1.0.0] - 2026-02-02\n\n### Added\n- Initial release\n- Combat statistics tracking (abilities, damage, healing, kills, deaths)\n- Basic economy tracking (gold, items looted, quests)\n- Tabbed UI interface\n- Minimap button with tooltip summary\n- Export statistics to clipboard\n- Selective reset per category\n- Per-character and account-wide statistics\n- Keybinding support"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-02-02",
+    "releaseDates": [
+      "2026-02-02",
+      "2026-02-02",
+      "2026-02-02",
+      "2026-02-02",
+      "2026-02-02",
+      "2026-02-02"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "ActionTracker"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "Ace3",
+      "LibDataBroker-1.1",
+      "LibDBIcon-1.0"
+    ],
+    "savedVariables": [
+      "ActionTrackerDB"
+    ]
+  }
+}

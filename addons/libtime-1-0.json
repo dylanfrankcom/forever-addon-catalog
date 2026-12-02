@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "libtime-1-0",
+  "repo": "HizurosWoWAddOns/LibTime-1.0",
+  "about": "# LibTime-1.0 (WoW AddOn Library)\n![Build](https://img.shields.io/github/actions/workflow/status/HizurosWoWAddOns/LibTime-1.0/packager.yml?style=flat-square)\n![Tag](https://img.shields.io/github/v/tag/HizurosWoWAddOns/LibTime-1.0?style=flat-square)\n![Downloads](https://img.shields.io/github/downloads/HizurosWoWAddOns/LibTime-1.0/total?style=flat-square)\n![Downloads](https://img.shields.io/github/downloads/HizurosWoWAddOns/LibTime-1.0/latest/total?style=flat-square)\n&nbsp; &nbsp; &nbsp; &nbsp;\n[![Patreon](https://img.shields.io/badge/&zwj;-Patreon-gray?logo=patreon&color=red&style=flat-square)](https://www.patreon.com/bePatron?u=12558524)\n[![Paypal](https://img.shields.io/badge/&zwj;-Paypal-gray?logo=paypal&color=blue&style=flat-square)](https://paypal.me/hizuro)\n![Sponsors](https://img.shields.io/github/sponsors/HizurosWoWAddOns?logo=github&style=flat-square)\n\n## Description\nA little library around date, time and GetGameTime and more...\n\n## To use in addons\n```lua\nlib = LibStub(\"LibTime-1.0\")\n```\n\n## API\n\n### GetGameTime\nThis library detecting the seconds of server time. The fourth return value is a boolean to signalize sycronization. It needs min. a minute to get sync from login.\n```lua\nhours, minutes, seconds, secondsSynced = lib.GetGameTime( )\n```\n\n### GetLocalTime\n```lua\nhours, minutes, seconds = lib.GetLocalTime( )\n```\n\n### GetUTCTime\n```lua\nGetUTCTime( [<inSeconds>] )\n```\n\n**Example:**\n```\nhours, minutes, seconds = lib.GetUTCTime( )\nseconds = lib.GetUTCTime(true) -- seconds since 1.1.1970 0:00\n```\n\n**Arguments:**\ninSeconds - (optional) boolean\n\n**Return values:**\nhours - integer\nminutes - integer\nseconds - integer\n\n### GetCountryTime\n```lua\nGetCountryTime( <countryId>[, <inSeconds> ] )\n```\n**Examples:**\n```lua\nhours, minutes, seconds, countryName = lib.GetCountryTime( 98 )\nseconds = lib.GetCountryTime(17,true)\n```\n\n### GetTimeString\n```lua\nGetTimeString(\"GameTime|LocalTime|UTCTime|CountryTime\"[, b24Hours[, displaySeconds[, countryId]]])\n```\n\n**Examples:**\n```lua\n\"00:00\" = lib.GetTimeString(\"GameTime\",true)\n\"00:00:00\" = lib.GetTimeString(\"LocalTime\",true,true)\n\"00:00:00 AM\" = lib.GetTimeString(\"UTCTime\",false,true)\n\"00:00 PM\" = lib.GetTimeString(\"CountryTime\",false,false,23)\n```\n\n### iterateCountryList\n```lua\nfor id, name in lib.iterateCountryList() do\nend\n```\n\n## My other projects\n* [On Curseforge](https://www.curseforge.com/members/hizuro_de/projects)\n* [On Github](https://github.com/HizurosWoWAddOns?tab=repositories)\n\n## Disclaimer\n> World of Warcraft© and Blizzard Entertainment© are all trademarks or registered trademarks of Blizzard Entertainment in the United States and/or other countries. These terms and all related materials, logos, and images are copyright © Blizzard Entertainment.",
+  "releases": [
+    {
+      "tag": "r73",
+      "published": "2026-10-27",
+      "notes": "# Lib: LibTime-1.0\n\n## [r73](https://github.com/HizurosWoWAddOns/LibTime-1.0/tree/r73) (2026-10-27)\n[Full Changelog](https://github.com/HizurosWoWAddOns/LibTime-1.0/commits/r73) [Previous Releases](https://github.com/HizurosWoWAddOns/LibTime-1.0/releases)\n\n- Update toc file"
+    },
+    {
+      "tag": "r72",
+      "published": "2026-10-02",
+      "notes": "# Lib: LibTime-1.0\n\n## [r72](https://github.com/HizurosWoWAddOns/LibTime-1.0/tree/r72) (2026-10-02)\n[Full Changelog](https://github.com/HizurosWoWAddOns/LibTime-1.0/commits/r72) [Previous Releases](https://github.com/HizurosWoWAddOns/LibTime-1.0/releases)\n\n- Fix server time detection"
+    },
+    {
+      "tag": "r71",
+      "published": "2026-08-13",
+      "notes": "# Lib: LibTime-1.0\n\n## [r71](https://github.com/HizurosWoWAddOns/LibTime-1.0/tree/r71) (2026-08-13)\n[Full Changelog](https://github.com/HizurosWoWAddOns/LibTime-1.0/commits/r71) [Previous Releases](https://github.com/HizurosWoWAddOns/LibTime-1.0/releases)\n\n- Next try to fix playedSession nil error"
+    },
+    {
+      "tag": "r70",
+      "published": "2026-08-12",
+      "notes": "# Lib: LibTime-1.0\n\n## [r70](https://github.com/HizurosWoWAddOns/LibTime-1.0/tree/r70) (2026-08-12)\n[Full Changelog](https://github.com/HizurosWoWAddOns/LibTime-1.0/commits/r70) [Previous Releases](https://github.com/HizurosWoWAddOns/LibTime-1.0/releases)\n\n- Update toc file"
+    },
+    {
+      "tag": "r69",
+      "published": "2026-07-13",
+      "notes": "# Lib: LibTime-1.0\n\n## [r69](https://github.com/HizurosWoWAddOns/LibTime-1.0/tree/r69) (2026-07-13)\n[Full Changelog](https://github.com/HizurosWoWAddOns/LibTime-1.0/commits/r69) [Previous Releases](https://github.com/HizurosWoWAddOns/LibTime-1.0/releases)\n\n- Fix playedSession is nil error"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 1,
+    "contributors": 1,
+    "lastRelease": "2026-10-27",
+    "releaseDates": [
+      "2026-10-27",
+      "2026-10-02",
+      "2026-08-13",
+      "2026-08-12",
+      "2026-07-13",
+      "2026-06-21",
+      "2026-06-14",
+      "2026-06-01",
+      "2026-03-01",
+      "2026-01-30",
+      "2026-01-20",
+      "2025-12-28",
+      "2025-08-09",
+      "2025-07-07",
+      "2025-06-18",
+      "2025-05-22",
+      "2025-04-24",
+      "2025-03-19",
+      "2025-02-27",
+      "2025-02-25",
+      "2024-12-20",
+      "2024-12-05",
+      "2024-10-23",
+      "2024-08-14",
+      "2024-08-13",
+      "2024-07-24",
+      "2024-05-07",
+      "2024-05-07",
+      "2024-03-01",
+      "2024-01-21",
+      "2023-12-07",
+      "2023-11-09",
+      "2023-10-03",
+      "2023-07-13",
+      "2023-07-06",
+      "2023-06-26",
+      "2023-06-02",
+      "2023-06-01",
+      "2023-05-05",
+      "2023-03-22",
+      "2023-01-26",
+      "2022-10-25",
+      "2022-09-19",
+      "2022-06-03"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "LibTime-1.0"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era",
+      "retail"
+    ],
+    "optional": [
+      "LibStub",
+      "CallbackHandler-1.0"
+    ]
+  }
+}

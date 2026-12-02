@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "casualminmaxer",
+  "repo": "simon-lehmann/casual-minmaxer",
+  "about": "# Casual MinMaxer\n\nA World of Warcraft **TBC Classic** addon that answers one question:\n\n> \"My slot X is weak. What is the biggest upgrade I can get quickly?\"\n\nClick a slot, get a ranked list of every obtainable upgrade for your class and spec, with a\nscore gain against what you wear and an honest estimate of how hard each item is to get: quest\n(with chain length), dungeon boss (with drop chance), rare spawn, vendor, crafted, world drop.\nFully offline. All data ships with the addon.\n\n## Features\n\n- Slot strip with equipped scores; the weakest slot is highlighted.\n- Ranked upgrade list per slot: score gain, source, obtainability tier, drop % or quest steps,\n  \"lasts until level X\".\n- Row detail: quest chain steps with your progress, dungeon and boss position, vendor price,\n  profession and skill.\n- Dungeon mode: pick a dungeon and see what you want from every boss across all slots.\n- Quest reward advisor: the best reward is marked on the quest turn-in frame.\n- Tooltip line with score and gain on any item.\n- Weights editor per spec, Pawn string import/export, level-phase aware defaults for all 27 specs.\n- Hard gates: faction, race, class, completed quests, level, content phase, reputation.\n- Random-suffix greens (\"of the Bear\") from the auction house, one row per useful suffix with exact stats\n  for the item level, and BoE world drops: the fastest way to gear up.\n- Filters: source type, tier, dungeon, zone, group needed, armor type, lookahead, sidegrades.\n- Export string for the companion website.\n\n`/cmm` opens the window, `/cmm head` jumps to a slot, `/cmm options`, `/cmm validate 50`,\n`/cmm export`, `/cmm phase 3`.\n\n## Install\n\nCopy `CasualMinMaxer` and `CasualMinMaxer_Data` into `World of Warcraft/_classic_/Interface/AddOns/`,\nor install from CurseForge / Wago. Both folders are required; the data addon loads on demand\nthe first time you open the window.\n\n## Repository layout\n\nSee `docs/ARCHITECTURE.md` for the module and data contract. Short version:\n\n| Path | What |\n| --- | --- |\n| `CasualMinMaxer/` | the addon (logic + UI). Logic modules are pure Lua and unit-tested outside the game |\n| `CasualMinMaxer_Data/` | generated data pack (items, sources, quests, dungeons); never edited by hand |\n| `pipeline/` | Python pipeline: CMaNGOS TBC-DB → SQLite snapshot → Lua data pack + JSON |\n| `pipeline/overrides/` | hand data: content phases, time-to-boss, zone names, special-item scores, fixes |\n| `tests/` | busted specs and the WoW API stub |\n\n## Development\n\nToolchain: Lua 5.1, LuaRocks with `busted` and `luacheck`, Python 3.12, Docker (for the\ndatabase import only).\n\n```sh\nmake lint      # luacheck\nmake test      # busted unit tests for the Lua modules\nmake pytest    # pipeline tests (integration tests skip without the SQLite snapshot)\nmake package   # dist/CasualMinMaxer-<version>.zip\n```\n\n### Rebuilding the data pack\n\n```sh\ngit clone --depth 1 https://github.com/cmangos/tbc-db.git /some/where/tbc-db\nscripts/db-up.sh /some/where/tbc-db     # MariaDB in Docker, full DB + updates + Spell DBC dump\nmake data-snapshot                       # -> pipeline/work/tbcdb.sqlite\nmake data                                # -> CasualMinMaxer_Data/\n```\n\n### Validating in game\n\nAfter a data build, log in on any character and run `/cmm validate 50`. The addon compares\n50 random shipped items against the client's own item stats and prints every mismatch. Use\n`/cmm validate 200` for a broader check. Report mismatches (or wrong sources) with the\n\"report wrong data\" entry in a result row's right-click menu; it copies a string to paste\ninto an issue.\n\n## Data and license\n\nItem, quest, loot and vendor data is derived from the [CMaNGOS TBC-DB](https://github.com/cmangos/tbc-db)\nproject and the CMaNGOS Spell DBC dump, both GPL. Drop chances in emulator databases are\nestimates; the addon therefore shows obtainability tiers first and raw percentages second.\n\nCasual MinMaxer is released under the GNU General Public License v3.0 or later. See `LICENSE`.\nBundled libraries (LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0) keep their own licenses.",
+  "releases": [
+    {
+      "tag": "v0.2.1",
+      "published": "2026-09-19"
+    },
+    {
+      "tag": "v0.2.0",
+      "published": "2026-09-19"
+    },
+    {
+      "tag": "v0.1.0",
+      "name": "Casual MinMaxer 0.1.0",
+      "published": "2026-09-19",
+      "notes": "First complete build. Install both folders (`CasualMinMaxer`, `CasualMinMaxer_Data`) from the zip into `Interface/AddOns`.\n\n- Main window with slot strip, ranked upgrade list, filter bar and dungeon mode.\n- Row detail: quest chain with progress, boss position and drop chance, vendor and profession info.\n- Quest reward advisor, tooltip score line, weights editor with Pawn import/export, minimap button.\n- Obtainability model: five tiers, expected time per source, hard gates (faction, race, class, completed quests, level, content phase, heroic, profession), reputation time penalty, \"lasts until level X\".\n- Default weights for all 27 specs across five level phases, default gems, socket bonuses, ~200 hand-scored proc and on-use items.\n- Data pack from CMaNGOS TBC-DB: 9.7k items, 2.9k quests, 35 dungeons, vendors classified by currency.\n- `/cmm validate` compares the data pack with the client's item stats. English and German UI.\n\nBeta: not yet verified on a live client. Run `/cmm validate 200` and report mismatches via issues."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-09-19",
+    "releaseDates": [
+      "2026-09-19",
+      "2026-09-19",
+      "2026-09-19"
+    ]
+  },
+  "languages": [
+    "deDE"
+  ],
+  "technical": {
+    "folders": [
+      "CasualMinMaxer",
+      "CasualMinMaxer_Data"
+    ],
+    "editions": [
+      "anniversary"
+    ],
+    "optional": [
+      "CasualMinMaxer_Data",
+      "TomTom",
+      "Pawn"
+    ],
+    "savedVariables": [
+      "CasualMinMaxerDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "CasualMinMaxerCharDB"
+    ]
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "id": "litebuttonauras",
+  "repo": "xod-wow/LiteButtonAuras",
+  "about": "# LiteButtonAuras WoW AddOn\n\nLiteButtonAuras shows your buffs on you and your debuffs on your target inside your action buttons with a\ncolored border and timer. It is like AdiButtonAuras, and Inline Aura before it, just much dumber and much\neasier to maintain.\n\nSupports WoW retail, classic era (Vanilla) and classic (WotLK/MoP).\n\n## Display\n\nA buff you cast on yourself shows a green highlight in ability button:\n\n![](https://i.imgur.com/vsf97X0.png)\n\nA buff you cast on your pet shows a blue highlight in the ability button (unless disabled in settings).\n\nA debuff you cast on your target shows red highlight in ability button:\n\n![](https://i.imgur.com/HmN2WR5.png)\n\nFor all of your action buttons:\n\n- Suggest button (border glow/ants) with timer if:\n    - your target is casting a spell you can interrupt and the button action is an interrupt; or\n    - your target is enraged and the button action is a soothe; or\n    - your target has a buff you can purge and the button action is a purge/spellsteal.\n- Show a green highlight and timer if:\n    - the action name matches a buff on you that you cast; or\n    - the action is a totem or guardian and it is summoned.\n- Show a blue highlight and timer if:\n    - the action name matches a buff on your pet that you cast\n- Show a red highlight and timer if:\n    - the action name matches a debuff that you cast on your target; or\n    - the action is a taunt and another player has taunted your target.\n\nLiteButtonAuras works with the default Blizzard action bars, ElvUI, Dominos, Bartender, ButtonForge, ActionbarPlus, and anything that uses LibActionButton.\n\n## Support for macro units (focus/mouseover/etc)\n\nLiteButtonAuras has limited support for macros that use the '@unit' conditionals to change the unit that will be the target of the ability.\n\nThe following units are supported:\n- arena1-5\n- boss1-8\n- focus\n- mouseover\n- party1-4\n- pet\n- player\n- target\n\nThe limitations are:\n1. Only the above units are supported.\n1. You can't have /cast or /use lines without [@unit] before ones that do.\n1. You can't use macro commands that change target.\n\nFor example, these work:\n\n```\n#showtooltip\n/cast [@focus,harm][@mouseover,harm][] Kick\n```\n\n```\n#showtooltip\n/focus [mod:ctrl,nodead,harm]\n/cast [@focus,harm] Kick\n/cast [@mouseover,harm] Kick\n/cast Kick\n```\n\n```\n#showtooltip\n/cast [@mousover,harm][harm] Paralysis\n/cast [@mouseover,help][] Detox\n```\n\nThese __do not work__:\n```\n#showtooltip\n/cast Kick\n/cast [@focus] Tricks of the Trade\n```\n\n```\n#showtooltip\n/cleartarget\n/targetenemyplayer\n/cast Sap\n```\n\n## Support for Blizzard mouseover/focus casting\n\nThere is experimental support for the Blizzard automatic mouseover casting and focus casting. I don't use it,\nI don't know how it works and I never tested it. If you do let me know how it went.\n\n## Comparison with AdiButtonAuras\n\nCompared to AdiButtonAuras (which this addon was modeled on), LiteButtonAuras:\n\n1. matches buffs/debuffs by name, so it doesn't require manually maintaining spells every expansion.\n1. has less code and hopefully uses less CPU (probably not though).\n1. has limited support for custom rules (only \"show aura on ability\").\n1. doesn't show buffs/debuffs on abilities that have a different name unless manually configured.\n1. limited support for customizing (timer appearance, location, show stacks or not).\n1. doesn't show hints for using abilities, except for interrupt, purge and soothe.\n1. doesn't show holy power/chi/combo points/soul shards.\n\nAdiButtonAuras seems to be maintained again, so if you want some extra features give it a look.\n\n## Options Panel\n\nLiteButtonAuras has a configuration panel that you can open from the Blizzard settings or by using the `/lba opt` slash command.\n\nYou can adjust the visual appearance of the ability overlay, as well as add and remove extra aura displays where the name doesn't match.\n\n![](https://i.imgur.com/a3kHH9l.png)\n\n![](https://i.imgur.com/ne7YXhW.png)\n\n![](https://i.imgur.com/8BvBY1l.png)\n\n## Slash Command Options\n\nYou can also adjust the options via slash command.\n\n### Appearance Options\n\n```\n/lba - print current settings\n/lba help - print help\n/lba colortimers on | off | default - turn on/off using colors for timers (default on)\n/lba decimaltimers on | off | default - turn on/off showing 10ths of a second on low timers (default on)\n/lba stacks on | off | default - turn on/off showing buff/debuff stacks (default off)\n/lba font default - set font to default (NumberFontNormal)\n/lba font FontName - set font by name (e.g., GameFontNormalOutline)\n/lba font FontPath - set font by path (e.g., Fonts\\ARIALN.TTF)\n/lba font Size - set font size (default 14)\n/lba font FontFlag - set font flag (OUTLINE or THICKOUTLINE)\n/lba font FontNameOrPath Size FontFlag - set font by name/path, size and flag\n```\n\n### Fonts\n\nIf you are changing the font from the default, you will (almost certainly) want to use\nfonts with the __OUTLINE__ flag (shows a dark border around) for them to be visible.\n\nThe default LBA font `NumberFontNormal` has an outline, but (for example)\n`GameFontNormal` doesn't and you'd need to use `GameFontNormalOutline`\ninstead or explicitly set the __OUTLINE__ flag.\n\nNote that setting colored fonts will __not__ use the color, only the font, size,\nand flags. There is no difference in LBA between `NumberFontNormal` and `NumberFontNormalYellow`.\n\n## Show Highlights for Other Auras\n\nBy default LiteButtonAuras only shows highlights when the name of the buff/debuff:\n- matches the name of the button action; or\n- matches the name of the button action's base spell that was overridden; or\n- matches a hard-coded list of totems/guardians like monk statues.\n\nUsing the `/lba aura` command you can add extra auras that will highlight your abilities (for\nexample, to show a debuff on the ability that triggers it).\n\n```\n/lba aura list - list current extra aura mappings\n/lba aura add <auraSpellID> on <ability>\n/lba aura remove <auraSpellID> on <ability>\n```\n\nIf an ability is in your spell book you can use it by name otherwise by spell ID.\n\nYou can only add auras using this, or remove ones you previously added. You can't use \"hide\" to\nchange the default behaviour of showing buffs/debuffs that match the ability name.\n\n### Never Highlight An Ability\n\nYou can stop an ability from ever getting highlighted due to the default name matching.\n\n```\n/lba ignore list - list abilities never to highlight\n/lba ignore add <ability>\n/lba ignore remove <ability>\n```\n\nIf ability is in your spell book you can use it by name otherwise spell ID.\n\n## How to find spell IDs\n\nEvery ability and every buff/debuff has an associated Spell ID, which you need to know to\nconfigure custom highlights (above).\n\nLiteButtonAuras doesn't include any helpers for finding spell IDs, you'll need to do it\nyourself. Here are three ways to do this:\n\n1. Look up wowhead.com. The spell ID is the number after spell= in the URL.\n1. Get an addon that adds Spell IDs to the tooltip.\n1. If you have the _Details!_ addon, it keeps a list of spells you can view with `/details spells`\n\n## Features I can't or won't support, and why\n\n1. __Non-Auras__. E.g. channeling time, combo/chi/holy power/etc points. A lot of these\n   could be done, but LBA's focus is on auras only and I personally feel those are better\n   done in other ways or by other addons.\n\nIn general a lot of not supporting things involves keeping LiteButtonAuras small and\nsimple enough that when a major WoW release comes out I can update it without causing\nmyself so much stress I give up.\n\n##  If This AddOn Seems Abandoned\n\nIf more than two weeks go by after a major patch and this addon isn't updated, I've probably been\nhit by a bus. In that case I encourage anyone with the necessary ability to take over maintenance of\nthe addon. It is released under the terms of the GNU General Public License, which means anyone can\ntake it and do whatever they want with it, as long as they don't claim they wrote it and they too\nrelease their code under the same terms.",
+  "releases": [
+    {
+      "tag": "5.5.4-4-mists",
+      "published": "2026-08-28",
+      "notes": "# LiteButtonAuras (Classic)\n\n## [5.5.4-4-mists](https://github.com/xod-wow/LiteButtonAuras/tree/5.5.4-4-mists) (2026-08-28)\n[Full Changelog](https://github.com/xod-wow/LiteButtonAuras/compare/5.5.4-3-mists...5.5.4-4-mists) [Previous Releases](https://github.com/xod-wow/LiteButtonAuras/releases)\n\n- ToC refresh, rename to LiteButtonAuras (Classic)"
+    },
+    {
+      "tag": "5.5.4-3-mists",
+      "published": "2026-06-13",
+      "notes": "# LiteButtonAuras\n\n## [5.5.4-3-mists](https://github.com/xod-wow/LiteButtonAuras/tree/5.5.4-3-mists) (2026-06-13)\n[Full Changelog](https://github.com/xod-wow/LiteButtonAuras/compare/5.5.4-2-mists...5.5.4-3-mists) [Previous Releases](https://github.com/xod-wow/LiteButtonAuras/releases)\n\n- Unbreak classic\\_era after classic fix #46  \n- Update github workflow"
+    },
+    {
+      "tag": "5.5.4-2-mists",
+      "published": "2026-06-09",
+      "notes": "# LiteButtonAuras\n\n## [5.5.4-2-mists](https://github.com/xod-wow/LiteButtonAuras/tree/5.5.4-2-mists) (2026-06-09)\n[Full Changelog](https://github.com/xod-wow/LiteButtonAuras/compare/5.5.4-1-mists...5.5.4-2-mists) [Previous Releases](https://github.com/xod-wow/LiteButtonAuras/releases)\n\n- Fix debuff color lua error for mists 5.5.4  \n    Fixes #45"
+    },
+    {
+      "tag": "5.5.4-1-mists",
+      "published": "2026-06-03",
+      "notes": "# LiteButtonAuras\n\n## [5.5.4-1-mists](https://github.com/xod-wow/LiteButtonAuras/tree/5.5.4-1-mists) (2026-06-03)\n[Full Changelog](https://github.com/xod-wow/LiteButtonAuras/compare/11.2.7-5...5.5.4-1-mists) [Previous Releases](https://github.com/xod-wow/LiteButtonAuras/releases)\n\n- Update ToC for mists classic 5.5.4, remove retail  \n- Remove the long-unused channel tracking"
+    },
+    {
+      "tag": "11.2.7-5",
+      "published": "2026-01-16",
+      "notes": "# LiteButtonAuras\n\n## [11.2.7-5](https://github.com/xod-wow/LiteButtonAuras/tree/11.2.7-5) (2026-01-16)\n[Full Changelog](https://github.com/xod-wow/LiteButtonAuras/compare/11.2.7-4...11.2.7-5) [Previous Releases](https://github.com/xod-wow/LiteButtonAuras/releases)\n\n- Add Raise Dead totem back into Mists  \n- All game versions have C\\_Item and C\\_Spell now  \n- Separate game version specific SpellData  \n- Luacheck updates"
+    }
+  ],
+  "stats": {
+    "stars": 12,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-08-28",
+    "releaseDates": [
+      "2026-08-28",
+      "2026-06-13",
+      "2026-06-09",
+      "2026-06-03",
+      "2026-01-16",
+      "2026-01-14",
+      "2026-01-14",
+      "2025-12-16",
+      "2025-12-03",
+      "2025-10-09",
+      "2025-10-08",
+      "2025-08-05",
+      "2025-07-27",
+      "2025-07-12",
+      "2025-06-29",
+      "2025-06-28",
+      "2025-06-18",
+      "2025-06-18",
+      "2025-04-21",
+      "2025-04-01",
+      "2025-02-26",
+      "2025-02-25",
+      "2024-12-18",
+      "2024-12-14",
+      "2024-12-13",
+      "2024-11-09",
+      "2024-11-08",
+      "2024-10-28",
+      "2024-10-26",
+      "2024-10-07",
+      "2024-09-26",
+      "2024-08-12",
+      "2024-07-31",
+      "2024-07-23",
+      "2024-07-15",
+      "2024-07-07",
+      "2024-07-06",
+      "2024-06-28",
+      "2024-06-28",
+      "2024-05-08",
+      "2024-05-07",
+      "2024-05-01",
+      "2024-03-22",
+      "2024-03-20",
+      "2024-02-24",
+      "2024-02-09",
+      "2024-02-05",
+      "2024-01-18",
+      "2024-01-16",
+      "2024-01-16"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "LiteButtonAuras"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era"
+    ],
+    "optional": [
+      "Masque"
+    ],
+    "savedVariables": [
+      "LiteButtonAurasDB"
+    ]
+  }
+}

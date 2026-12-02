@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "hardcorecongrats",
+  "repo": "Mouchoir/HardcoreCongrats",
+  "about": "# Hardcore Congrats for World of Warcraft\n\nThe road to level 60 is a long and perilous one in World of Warcraft Hardcore.\n\nThose who manage to reach the maximum level deserve a little recognition!\n\nHardcoreCongrats is a WoW add-on that lets you congratulate the valiant warriors who have achieved this achievement.\n\n*Keep in mind that lost of player reach level 60 while appearing off-line, so the game won't let you whisper them!*\n\nHere's a little preview of what it looks like :\n\n![enter image description here](https://media.discordapp.net/attachments/157405815429529601/1151595800888086649/image.png)\n\n## Features\n\n- Automatically retrieves the names of people reaching level 60\n- Opens a button to send a private message to congratulate the player\n- Choose from one of the pre-recorded messages, or leave it to chance to select one\n- **Shift + click** to move the congratulation button where you want it to be\n- **Alt + click** or **Ctrl + click** on the button to remove the player from the congratulate list\n- Automatically remove the player from the congratulate list after a certain amount of time\n- **NEW:** Use a preset message of your own \n- **NEW:** Possibility to open whisper chatbox and let you type the message you want\n- Multi-language support\n- Automatically fetches the server alert message for easy localization\n- /hccongrats to display the add-on information\n\n## Download\n![GitHub all releases](https://img.shields.io/github/downloads/Mouchoir/HardcoreCongrats/total?label=GitHub&link=https%3A%2F%2Fgithub.com%2FMouchoir%2FHardcoreCongrats%2Freleases)\n![CurseForge Downloads](https://img.shields.io/curseforge/dt/912849?label=CurseForge&link=https%3A%2F%2Flegacy.curseforge.com%2Fwow%2Faddons%2Fhardcore-congrats)\n\nDownload the .zip from the [latest release](https://github.com/Mouchoir/HardcoreCongrats/releases) or get the add-on from [CurseForge](https://legacy.curseforge.com/wow/addons/hardcore-congrats).\n\n## Installation\n\nManually install the add-on by moving the files to the WoW directory. For example :\n`C:\\Program Files\\Battle.net\\World of Warcraft\\_classic_era_\\Interface\\AddOns\\HardcoreCongrats`.\nThis can vary depending on your WoW installation.\n\n## Add your language\n\nYou can add support for your language by adding a new language file in /Localization/\n\nTo ease the process, the server message is automatically fetched and displayed in the add-on options panel. This will prevent you from having troubles because of the special characters Blizzard throw in there!\nJust replace the name of the character with REGEX (`(.-)` is used for EN and FR language) and translate the few lines.\n\nOnce this is done, save the file in `/Localization/YOURLANGUAGECODE.lua`\nDo not forget to add a line in `HardcoreCongrats.toc`!\nYou can also make a PR or send me the file so I can add your language to the next release.\n\n## Change the messages sent to the players\n\nIf you feel like it, you can easily change the list of message sent to players.\nJust edit `local  congratsMessages = {}` in the `HardcoreCongrats.lua` file.\n## Roadmap\n\n- Ability to congratulate an older character if it hasn't been done\n- Ability to skip a congratulation\n- Remove the test parts of the code\n- Add more languages\n\n## Special thanks\n\n - [Tigralt](https://github.com/tigralt/) for your help, patience and amazing beard!\n - [Tignus](https://github.com/Tignus) who claims he did a better job than Tigralt\n - Anyone who can clean this mess of a code\n\n## License\n\n[GNU GPLv3](https://choosealicense.com/licenses/gpl-3.0/)",
+  "releases": [
+    {
+      "tag": "v2.3",
+      "published": "2026-07-25",
+      "notes": "Patch 1.15.9 compatibility (Edit Mode / raid frame patch).\n\n- Updated Interface to **11509** for WoW Classic 1.15.9.\n- Congratulate button: **right-click now skips** a player (same as Ctrl/Alt+click). Previously right-click did nothing."
+    },
+    {
+      "tag": "v2.2",
+      "published": "2026-07-09",
+      "notes": "## Fixes\n- Corrected the addon's TOC interface version to the current Classic Era build (1.15.8), so the client no longer flags it as out of date and CurseForge classifies it as Classic Era.\n- Fixed a crash on load that broke the options panel, the debug button and the `/hccongrats` slash commands (arithmetic on nil while computing the panel height).\n- Hardened localization: unsupported client languages no longer crash the addon (falls back to English).\n\n## Improvements\n- Skipping a player (Alt/Ctrl + click on the button) now prints a localized confirmation message in chat, instead of doing it silently.\n- Completed the English/French localization (full key parity)."
+    },
+    {
+      "tag": "v2.1",
+      "published": "2026-07-09",
+      "notes": "## Fixes\n- Fixed a crash on load that broke the options panel, the debug button and the `/hccongrats` slash commands with the modern Settings API (arithmetic on nil while computing the panel height).\n- Hardened localization: unsupported client languages no longer crash the addon (falls back to English).\n\n## Improvements\n- Skipping a player (Alt/Ctrl + click on the button) now prints a localized confirmation message in chat, instead of doing it silently.\n- Completed the English/French localization (full key parity); strings that were hardcoded to English are now translated."
+    },
+    {
+      "tag": "v2.0",
+      "name": "Release v2.0",
+      "published": "2023-09-17",
+      "notes": "**Changelog**\n\n_Core mechanics_\n\n- Added the possibility for users to set a custom message\n- Added the option to simply open the whisper chat without sending a message\n\n_Code_\n- Refactored part of the code\n- Better formatting\n- Created a `isDebug` function to trigger certain events only when the debug button is visible\n\n_UI_\n- Added a scrollbar that will appear in the option panel when necessary\n- Fixed spacing between UI elements\n \n_Localization_\n- Updated enUS.lua and frFR.lua to match the added functionalities\n\n_GitHub_\n- Updated README.md"
+    },
+    {
+      "tag": "v1.2",
+      "name": "Release v1.2",
+      "published": "2023-09-14",
+      "notes": "**Changelog**\n\n_Localization_\n- Minor changes to the French localization\n\n_GitHub_\n- Updated README.md"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-07-25",
+    "releaseDates": [
+      "2026-07-25",
+      "2026-07-09",
+      "2026-07-09",
+      "2023-09-17",
+      "2023-09-14",
+      "2023-09-13"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "HardcoreCongrats"
+    ],
+    "editions": [
+      "classic_era"
+    ],
+    "savedVariables": [
+      "HardcoreCongratsDB"
+    ]
+  }
+}

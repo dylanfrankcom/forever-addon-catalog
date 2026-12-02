@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "hyjalwaves",
+  "repo": "taubut/HyjalWaves",
+  "about": "# HyjalWaves\n\nA small World of Warcraft addon for **TBC Anniversary / TBC Classic** that shows which mobs are in the\ncurrent and next trash wave in the Battle for Mount Hyjal raid, so nobody has to alt-tab to the wiki\nbetween pulls.\n\n![HyjalWaves in the Alliance base during Anetheron wave 3](https://raw.githubusercontent.com/taubut/HyjalWaves/main/screenshot.png)\n\n- The **wave number is automatic.** It is read from the game's own top-of-screen \"Wave\" counter\n  (the same UI widget BigWigs and DBM use), so there is nothing to click between waves.\n- The **boss** you are working towards is picked with the **Start / Prev / Next** buttons. It also\n  advances by itself when a Hyjal boss dies, and corrects itself at wave 1 if you are tracking a boss\n  from the wrong base.\n- Casters and flyers are colour coded (Necromancers purple, Banshees light blue, Gargoyles grey-blue,\n  Frost Wyrms ice blue, Infernals orange, Fel Stalkers green) so the kill-priority mobs stand out.\n- After wave 8 the NEXT column shows the boss, and while the boss is up it shows the next boss's wave 1.\n\n## Install\n\n1. Download `HyjalWaves-x.y.z.zip` from the [Releases page](https://github.com/taubut/HyjalWaves/releases/latest).\n2. Extract it. You get a `HyjalWaves` folder, ready to go, no renaming needed.\n3. Move that folder into your AddOns directory:\n   `World of Warcraft/_anniversary_/Interface/AddOns/HyjalWaves/`\n   (for the original TBC Classic client it is `_classic_/Interface/AddOns/`).\n4. You should end up with `.../AddOns/HyjalWaves/HyjalWaves.toc`. Restart the game or `/reload`.\n\nIf you use GitHub's green **Code → Download ZIP** button instead, the folder comes out as\n`HyjalWaves-main` and you have to rename it to `HyjalWaves` yourself. The release zip avoids that.\n\nThe addon has no dependencies.\n\n## Using it\n\nThe box appears automatically when you zone into Hyjal Summit and hides everywhere else.\n\n1. Before the first pull, press **Start** (tracks Rage Winterchill).\n2. Fight the waves. The counter, progress bar, NOW and NEXT columns update on their own.\n3. When a boss dies the box moves on to the next boss by itself. If it ever gets out of step, press\n   **Next** or **Prev**.\n\nDrag the box anywhere with the left mouse button. Use `/hw lock` to make it click-through.\n\n### Slash commands\n\n| Command | What it does |\n|---|---|\n| `/hw` | Toggle the box (works outside Hyjal too, so you can position it) |\n| `/hw show` / `/hw hide` | Show the box, or hide it until `/hw show` or your next login |\n| `/hw start` | Track Rage Winterchill (same as the Start button) |\n| `/hw next` / `/hw prev` | Step the tracked boss |\n| `/hw boss kaz` | Jump to a boss by name prefix, or `/hw boss 3` by number (1–5) |\n| `/hw wave 3` | Preview wave 3 (`0` = boss up); `/hw wave` clears the preview |\n| `/hw lock` | Toggle click-through / drag lock |\n| `/hw scale 1.2` | Frame scale |\n| `/hw width 360` | Frame width in pixels (200–800) |\n| `/hw resetpos` | Reset position, width and scale |\n\n`/hyjalwaves` works as well if `/hw` collides with another addon.\n\n## How it works\n\nMount Hyjal shows two counters at the top of the screen during the trash events: the current wave and\nthe number of remaining enemies. Those are UI widgets, and the addon listens for `UPDATE_UI_WIDGET`\nand reads widget **3121** (\"Wave: N\", where 0 means the boss has spawned). Widgets **3092** and\n**3093** are the \"Invading Enemies\" counters for the Alliance and Horde bases, which is how the addon\nknows which base you are in at wave 1. Boss kills are detected with `ENCOUNTER_END` / `BOSS_KILL`\n(encounter IDs 618–621).\n\nWhich boss comes next is not exposed by the game, which is why that part is a button.\n\n## Wave data\n\nWave compositions come from the\n[wowwiki Battle for Mount Hyjal table](https://wowwiki-archive.fandom.com/wiki/Battle_for_Mount_Hyjal),\ncross-checked against the BigWigs and DBM Hyjal trash modules. Two rows differ between sources\n(Anetheron wave 7 and Azgalor wave 8); the values used are the ones the wiki and DBM agree on.\nAll of it lives in the `BOSSES` table near the top of `HyjalWaves.lua` if you want to change anything.",
+  "releases": [
+    {
+      "tag": "v1.0.0",
+      "name": "HyjalWaves 1.0.0",
+      "published": "2026-09-05",
+      "notes": "# Changelog\n\n## 1.0.0 (2026-09-05)\n\nFirst release.\n\n- Movable panel showing the current and next Mount Hyjal trash wave, one mob per line.\n- Wave number read automatically from the game's wave counter widget.\n- Start / Prev / Next buttons pick the boss; auto-advances on boss kills and\n  self-corrects at wave 1 if the wrong base is selected.\n- Top-center wave plate, 8-segment wave progress bar, NOW / NEXT columns, mob colours.\n- Slash commands: `/hw`, show, hide, start, next, prev, boss, wave, lock, scale, width, resetpos."
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/taubut/HyjalWaves/main/screenshot.png"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-09-05",
+    "releaseDates": [
+      "2026-09-05"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "HyjalWaves"
+    ],
+    "editions": [
+      "anniversary"
+    ],
+    "savedVariables": [
+      "HyjalWavesDB"
+    ]
+  }
+}

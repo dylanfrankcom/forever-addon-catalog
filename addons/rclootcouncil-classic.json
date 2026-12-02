@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "id": "rclootcouncil-classic",
+  "repo": "evil-morfar/RCLootCouncil_Classic",
+  "about": "[![GitHub release (latest by date including pre-releases)](https://img.shields.io/github/v/release/evil-morfar/RCLootCouncil_Classic?include_prereleases)](https://www.curseforge.com/wow/addons/rclootcouncil-classic)\n[![Discord](https://img.shields.io/discord/427445230870986752?color=%237289DA&label=Discord)](http://discord.rclootcouncil.com/)\n[![Patreon](https://img.shields.io/badge/patreon-donate-orange.svg)](https://patreon.com/rclootcouncil)\n\n# RCLootCouncil Classic\nWorld of Warcraft Classic port of [RCLootCouncil](https://www.curseforge.com/wow/addons/rclootcouncil).\n\nLatest release is available at [Curse](https://www.curseforge.com/wow/addons/rclootcouncil-classic/), [Wago](https://addons.wago.io/addons/rclootcouncil-classic), or [GitHub](https://github.com/evil-morfar/RCLootCouncil_Classic/releases).\n\nThe [RCLootCouncil Wiki](https://github.com/evil-morfar/RCLootCouncil2/wiki) is also the official documentation source of features, although a few things have been removed from this version.\n\n## Description\n\nThis project is an direct extension to RCLootCouncil, so that it may be updated without any changes to the core project. Instead patches, hooks, and replacements are implemented to modify the core addon to function within the Classic environment.\n\nThis also allows for future updates of RCLootCouncil to be easily implemented, as it's mostly core features that need changing for Classic.\n\nRefer to main addon for feature details. For general support, head on over to the [discord](http://discord.rclootcouncil.com/).\n\n## Git Flow\n\nRCLootCouncil Classic is developed using the [Git Flow](https://nvie.com/posts/a-successful-git-branching-model/) branching model.\n\n## Developers\n\nFor those interested, RCLootCouncil Classic contains several development scripts located in the *.scripts* folder. Most of these relies on a **.env** file being present in the root folder, which can contain the following fields:\n* **WOW_LOCATION=\"wow_path\"**  \nWoW install location - used in the *deploy* script to copy the development files into the WoW AddOns folder.\n\n* **CF_API_KEY=\"key\"**  \nCurseForge API key. Used by the *release* script to upload new files. You probably don't need this.\n\n* **GITHUB_OAUTH=\"key\"**  \nGitHub OAUTH key. Used by the *release* script to manage GitHub releases. You probably don't need this.\n\n### Build process\n\nRCLootCouncil uses slightly modified version of [BigWigsMods release.sh](https://github.com/BigWigsMods/packager) which allows it to run on Git submodules, and more importantly, fetch the localization files for the retail version of RCLootCouncil bundled into the addon. See *build.sh* for details.\n\n#### Dependencies\n\ngit, bash and sed.",
+  "releases": [
+    {
+      "tag": "1.6.0",
+      "published": "2026-11-06",
+      "notes": "# 1.6.0\n\n## RCLootCouncil v3.25 updates\n\n### Bonus Rolls Display\n\nBonus rolls are now divided from non-tradeables and aligned to the bottom right side of the Voting Frame.\n\nBoth groups now dynamically scales up to half the width of the frame, and adds additional rows when required (looking at you Ula'tek bonus roll mayham!).\n\n### Loot History\n\nAdded number of items displayed to the Loot History frame, as well as in the Loot History options.\n\nUpdated filter and right-click menus to use BlizzardMenu. These are way newer and supports scrolling, finally fixing the old problem of not being able to select candidates when changing winners.  \n*Implementing this also fixed a number of bugs with the old system.*\n\n- Added filter for bonus rolls (previously part of \"Status\")\n- Added filter for award reasons\n- Each button group can now be filtered seperately.\n\n*Note: when you have a mix of responses from the same button group and button (e.g. default, button 1) that are different (can be caused by two different leaders with different settings), the button name and visuals are resolved in this order: Your settings, your leaders settings (if present), the loot db.*\n\nBecause of these changes, saved filters have been reset."
+    },
+    {
+      "tag": "1.5.1",
+      "published": "2026-09-01",
+      "notes": "# 1.5.1\n\n## RCLootCouncil v3.23.3 updates\n\n### Refactored Logging\n\nRoughly a 15 times throughput increase.\n\n### Bugfixes\n\n- *Trading should be more stable (#281).*\n- *Fixed error involving Session Data frame and auto hiding in combat.*\n- *Starting a test and cancelling the session frame now properly clears the test flag.*\n- *Fixed issue causing BoE items not to always be sent.*"
+    },
+    {
+      "tag": "1.5.0",
+      "published": "2026-08-11",
+      "notes": "# 1.5.0\n\n## RCLootCouncil v3.23.0 updates\n\n### Column API\n\n*For developers.*  \nThe voting frame now has an official API for adding, updating, moving, and removing columns.\nThis should make it a lot easier for you guys developing 3rd party RCLootCouncil modules.\n\nThe ways of adding columns are preserved for backwards compatibility, but it will probably be removed in the feature to streamline control of columns - you will have plenty of time to update to using the new API.\n\n### Session Data storage\n\nThe history can now store relevant session data such as responses, rolls and more. Session data is viewable per award (session) through a new column in the history (`/rc h`). \n\nThis does consume a rather large amount of both comms bandwidth and storage in the history - for this reason the system is opt-in through two new settings in the history section of the options menu (`/rc c`):\n- Send Session Data **Off by default**  \nThe Master Looter/Group Leader will need to enable this to send out the data when awarding items.\n- Save Session Data **On by default**  \nCauses any sent session data to be saved in the history - turn off if increased storage worries you.\n\nNote: Only responses you click on the Loot Frame (except pass) is saved, i.e. (auto)passes and various status texts are not.\n\n*Huge shoutout to [groeterud](https://github.com/groeterud) for his work on this (#277)*\n\n### Simulationcraft integration\n\nIf you have Simulationcraft installed and run the `/simc` command during a RCLootCouncil session, all items in the session are now included in the Simulationcraft output!\n\n## Changes\n\n### Options\n\nRemoved history personal loot options for Classic/TBC versions as it doesn't exist there."
+    },
+    {
+      "tag": "1.4.4",
+      "published": "2026-08-01",
+      "notes": "# 1.4.4\n\nUpdated interface versions.\n\n## Bugfixes\n\n- *Fixed issue with histories sent to guild - again..*"
+    },
+    {
+      "tag": "1.4.3",
+      "published": "2026-07-06",
+      "notes": "# 1.4.3\n\n## Bugfixes\n\n- *Fixed issue in v1.4.2 causing gear and other comms not to be received.*"
+    }
+  ],
+  "stats": {
+    "stars": 9,
+    "openIssues": 2,
+    "contributors": 10,
+    "lastRelease": "2026-11-06",
+    "releaseDates": [
+      "2026-11-06",
+      "2026-09-01",
+      "2026-08-11",
+      "2026-08-01",
+      "2026-07-06",
+      "2026-07-02",
+      "2026-06-04",
+      "2026-05-18",
+      "2026-05-10",
+      "2026-05-03",
+      "2026-04-21",
+      "2026-01-30",
+      "2026-01-30",
+      "2026-01-24",
+      "2026-01-15",
+      "2025-11-02",
+      "2025-09-14",
+      "2025-09-04",
+      "2025-08-27",
+      "2025-08-27",
+      "2025-08-10",
+      "2025-07-22",
+      "2025-07-15",
+      "2025-07-10",
+      "2025-07-08",
+      "2025-07-02",
+      "2025-03-27",
+      "2025-03-01",
+      "2025-02-26",
+      "2024-12-01",
+      "2024-11-04",
+      "2024-10-24",
+      "2024-10-03",
+      "2024-08-30",
+      "2024-08-05",
+      "2024-07-04",
+      "2024-07-04",
+      "2024-06-21",
+      "2024-06-12",
+      "2024-06-11",
+      "2024-06-08",
+      "2024-05-02",
+      "2024-02-24",
+      "2024-01-08",
+      "2023-11-15",
+      "2023-10-12",
+      "2023-07-23",
+      "2023-05-05",
+      "2023-04-30",
+      "2023-03-31"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "RCLootCouncil_Classic"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era"
+    ],
+    "optional": [
+      "LibStub",
+      "CallbackHandler-1.0",
+      "Ace3",
+      "lib-st",
+      "LibWindow-1.1",
+      "LibDialog-1.0"
+    ],
+    "savedVariables": [
+      "RCLootCouncilDB",
+      "RCLootCouncilLootDB"
+    ]
+  }
+}

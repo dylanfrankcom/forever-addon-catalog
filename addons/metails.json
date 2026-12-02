@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "metails",
+  "repo": "Pwizzlard/Metails",
+  "about": "# Metails!\n\nA personal combat meter for WoW Forever. It shows you and your pets, and nobody else.\n\nNo raid syncing, no comparing yourself to the group, no plugin system. One small window that answers \"how did I do?\" and gets out of the way.\n\n## How it works\n\nWoW Forever runs on the Midnight client, where addons can no longer read the combat log. Blizzard's own damage meter does the collecting and exposes it through the `C_DamageMeter` API. Metails! is a personal view over that data: it finds your row in each of Blizzard's meters and shows your spells, your targets and your deaths. That means it only ever shows what Blizzard tracks, and it costs almost nothing while you play.\n\nDuring a fight the client hands addons locked numbers. Metails! still draws them live, straight onto the bars and text, and fills in sorting, percentages and tooltips the moment the numbers unlock.\n\n## Features\n\n- Nine views: damage done, damage taken by spell or by attacker, avoidable damage, healing, absorbs, interrupts, dispels and a death log.\n- Per-second rates for damage and healing, overall and per spell.\n- Hover a row for per-second, overkill and the top five targets or attackers.\n- Pet spells show with the pet's name on the row.\n- Fights: the current fight, the previous one, an overall total, and every fight Blizzard still holds, named after the encounter.\n- Report any view to say, party, raid, guild or a whisper.\n- Open a second window to watch damage and healing at once.\n- Hide automatically in or out of combat, change rows, opacity, bar texture and font size.\n- Minimap button, a keybind, and an entry under Options, AddOns with the command list and the main buttons.\n- Boss records: kill a dungeon or raid boss without dying and your damage, rate, time and spells are saved. Next time that boss starts, a separate movable box shows up to three damage bars on one scale: Best, Previous kill, and Current, live. Previous is left out when it is the same kill as Best. Best and Previous fill by elapsed time at an even pace, so a longer Current bar means you are ahead. Turn it off with `/metails racing off`.\n- Real curves from your combat log: Metails turns combat logging on whenever you enter a raid or dungeon and off when you leave. With Sam's WoW Helper running (a small program that ships separately and installs with one double-click, no Python needed), a boss kill makes Metails flash a few coded pixels in the corner of the game window, the watcher sees them and rebuilds your records within seconds. Reload and the curve is there. Without it you still get the meter and the pace race. It reads the log, builds a per-second damage curve for every boss kill, and writes them into a small `Metails_Records` addon next to Metails. After a reload, the race box plays your record's actual damage second by second instead of an even pace. The kill prints how you did and updates the record if you beat it.\n\n## Views\n\n| View | What it shows |\n| --- | --- |\n| Damage Done | Your damage by spell, with DPS |\n| Damage Taken | Damage you took, by spell |\n| Damage Taken by Source | Damage you took, by attacker |\n| Avoidable Damage Taken | Damage Blizzard flags as avoidable, by spell |\n| Healing Done | Your healing by spell, with HPS |\n| Absorbs | Shields you cast, by spell |\n| Interrupts | Your interrupts by spell |\n| Dispels | Your dispels by spell |\n| Deaths | Your most recent death, hit by hit, with your health after each |\n\n## Controls\n\n| Action | Result |\n| --- | --- |\n| Left-click | Next view (shift for previous) |\n| Right-click | Menu: pick a view or fight, report to chat, lock, reset |\n| Mouse wheel | Next or previous fight |\n| Drag | Move the window |\n| Hover a row | Details for that spell |\n\nThe minimap button shows or hides the window on left-click, opens the menu on right-click, and can be dragged around the minimap. A keybind to show or hide the window is under Key Bindings, AddOns, Metails!. The same command list and the main buttons live under Options, AddOns, Metails!.\n\n## Commands\n\n```\n/metails                      Show or hide the window\n/metails report [where] [n]   Post the top n rows (default 5) to say, party, raid, guild, or a player name\n/metails new                  Open another window\n/metails close                Close the last window\n/metails reset                Clear Blizzard's combat data\n/metails lock                 Lock or unlock window positions\n/metails scale 1.2            Resize the windows\n/metails rows 15              Rows per window\n/metails alpha 0.4            Background opacity, 0 to 1\n/metails fontsize 12          Row font size\n/metails texture smooth       Bar texture: smooth, flat or raid\n/metails autohide combat      Hide in combat, out of combat (ooc), or off\n/metails minimap              Show or hide the minimap button\n/metails diag                 Print whether the game is handing over readable numbers\n/metails bests                List your boss records\n/metails forget Hogger        Delete a boss record\n/metails racing off           Turn the race box off (or on)\n/metails autolog off          Stop logging automatically in raids and dungeons (or on)\npython records.py             Import boss kill curves by hand instead\n```\n\n## Install\n\nGrab the latest release from the [releases page](https://github.com/Pwizzlard/Metails/releases) and unzip it into `World of Warcraft\\_forever_\\Interface\\AddOns` (`_classic_beta_` instead of `_forever_` on the older beta client). You should end up with `Interface\\AddOns\\Metails\\Metails.toc`. Restart the game client if it was running.\n\nAddon managers that read GitHub releases, like Forever Addon Manager, can install and update it for you.\n\n## Development\n\nThe addon is one Lua file with no dependencies. A quick self-check runs outside the game against a fake `C_DamageMeter`:\n\n```\npip install lupa\npython test_metails.py\n```\n\nTo cut a release, bump `## Version` in the TOC and run `python release.py`. It builds the zip and `release.json` and publishes them with the GitHub CLI.\n\n## License\n\nMIT. See [LICENSE](https://github.com/Pwizzlard/Metails/blob/main/LICENSE).",
+  "releases": [
+    {
+      "tag": "v2.14.0",
+      "name": "Metails 2.14.0",
+      "published": "2026-10-09",
+      "notes": "## Metails 2.14.0\n\nEverything since 2.9.4, which was mislabelled as further 2.9.4 uploads:\n\n- Boss records with real damage curves imported from your combat log: records.py reads the log the game writes, builds a per-second curve for each boss kill, and the race box plays it against your live total\n- Combat logging turns on automatically in raids and dungeons and off when you leave\n- After a boss kill Metails flashes a coded pixel strip; the shared WoW Watcher sees it and rebuilds your records within seconds\n- Metails ships watcher.py (the handler) and records.py; WoW Watcher is a separate small program\n- The race box appears for any boss you have a record for"
+    },
+    {
+      "tag": "v2.9.4",
+      "name": "Metails 2.9.4",
+      "published": "2026-10-07",
+      "notes": "Metails 2.9.4"
+    },
+    {
+      "tag": "v2.9.3",
+      "name": "Metails 2.9.3",
+      "published": "2026-10-04",
+      "notes": "Metails 2.9.3"
+    },
+    {
+      "tag": "v2.9.2",
+      "name": "Metails 2.9.2",
+      "published": "2026-10-04",
+      "notes": "Metails 2.9.2"
+    },
+    {
+      "tag": "v2.9.1",
+      "name": "Metails 2.9.1",
+      "published": "2026-10-04",
+      "notes": "Metails 2.9.1"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-10-09",
+    "releaseDates": [
+      "2026-10-09",
+      "2026-10-07",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-04",
+      "2026-10-03",
+      "2026-10-03",
+      "2026-10-03",
+      "2026-10-03",
+      "2026-10-03",
+      "2026-10-03"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Metails"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "MetailsDB"
+    ]
+  }
+}

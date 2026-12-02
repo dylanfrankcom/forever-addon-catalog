@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "resourceding",
+  "repo": "Ironship/ResourceDing",
+  "about": "# ResourceDing\n\n![icon_resourceding](https://raw.githubusercontent.com/Ironship/ResourceDing/main/art/icon_resourceding.png)\n\nA small World of Warcraft addon that plays one sound when your class finisher resource reaches maximum.\n\nIt is useful when you are watching the fight instead of the resource bar: build five Combo Points, hear the cue, use a finisher. It only fires on the transition to full, so it does not repeat until you spend some resource and fill it again.\n\nIt also shows the points as dots under the target's nameplate, filling as you build them. On WoW Forever the count is hidden from addons in combat; each dot is a small bar the game fills itself, so the dots work in combat too.\n\nFor casters: a warlock on the Classic game (Classic Era, Forever) hears a Soul Shard come in and sees the shards as purple diamonds in the same place, and any caster can have a sound when mana climbs to a level: 80% for a warlock, who takes the rest with Life Tap, 100% for others. Mana is only read while the game shows it.\n\n## Supported resources\n\n- Rogue and Feral Druid — Combo Points\n- Monk — Chi *(Retail)*\n- Paladin — Holy Power *(Retail)*\n- Warlock — Soul Shards *(Retail)*\n- Arcane Mage — Arcane Charges *(Retail)*\n- Evoker — Essence *(Retail)*\n\nUnsupported specs get no finisher sound; the Soul Shard and mana sounds above are separate.\n\nOn Classic Era only combo points exist. Chi, Holy Power, Arcane Charges and the\nSoul Shard bar all arrived with later expansions, and Monk and Evoker are not in\nthat game at all, so `Core.lua` drops every entry but Rogue and Druid when it\nloads there — the settings never offer a resource the client cannot have.\n\nWoW Forever is that same game on the Retail client, which reports itself as\nRetail and loads the Retail manifest. The addon goes by the client's version\ninstead (1.60.x) and behaves as it does on Classic Era. That game also keeps\nthe combo point count secret from addons during a fight, so there the addon\nreads the game's own combo point display -- which points are lit -- rather\nthan the number.\n\n## Settings\n\nOpen **Esc → Options → AddOns → ResourceDing** or type `/rding`.\n\n- Enable/disable\n- Combat-only mode (enabled by default)\n- Auction House, Ready Check, Quest Complete, Level Up, Bell, Coins, and Raid Warning sounds\n- Test sound button\n- Combo point dots under the target's nameplate, their size and distance below the health bar\n- Soul Shards: the sound when one comes in, and the purple diamonds\n- Mana: the sound at a level you choose, with its own sound\n\nThe panel follows the game: it shows the resource your current spec actually\nuses and updates when you change spec or form. **Defaults** restores the saved\nsettings.\n\n`/rding test`, `/rding on`, `/rding off` are also available.\n\nRetail 12.1 and WoW Forever share one manifest (`Interface 120100, 16001`);\nClassic Era 1.15.9 has its own (`11509`). MIT licence.",
+  "releases": [
+    {
+      "tag": "v1.2.3",
+      "name": "1.2.3",
+      "published": "2026-09-04",
+      "notes": "Classic Era moved to 1.15.9. The Classic manifest named 11507, which is 1.15.7, and a client past that point reads it as an addon to warn about. Nothing else changed: the addon files are the same as the previous version.\n\nEach addon now carries one manifest per game, so the interface numbers live in the repository instead of in a build argument."
+    },
+    {
+      "tag": "v1.2.2",
+      "name": "1.2.2 — audit fixes",
+      "published": "2026-09-01",
+      "notes": "From a full code audit.\n\n**The settings panel no longer lists resources your game does not have.** On Classic Era only Rogue and Druid combo points exist, and the addon already knew that — but the panel spelled out Chi, Holy Power, Soul Shards, Arcane Charges and Essence in a fixed line that ignored it. The list is built from what the addon actually watches.\n\n**Retail druids out of cat form are correctly silent.** They report no combo bar, which happened to be the exact condition that sent the addon down the Classic path, where combo points belong to your target rather than to you. It reported a bar that spec does not have.\n\n**The sound falls back rather than erroring** if the one it was set to is missing from your client."
+    },
+    {
+      "tag": "v1.2.1",
+      "name": "1.2.1",
+      "published": "2026-08-31",
+      "notes": "Opening from stealth was silent. The fight would start on four combo points and the fifth would pass without a sound.\n\n**Combat only**, which is on by default, was doing two jobs where it should have done one. It skipped the sound — correct — and it also recorded the full bar as already announced. Ambush and Cheap Shot award their points in the same instant the fight begins, and the game routinely still reports you as out of combat when the addon hears about them. So the addon saw a full bar, stayed quiet because combat had not registered yet, and marked it done. The fight then began with the points already there and no rise left to announce.\n\nNow the state is left alone when the sound is held back, so the ding still happens the moment the fight starts. Entering combat is also watched in its own right, since that is exactly when a bar filled a moment earlier deserves a second look.\n\nA bar that is already full when the addon loads still announces nothing — there was no moment of filling to have missed."
+    },
+    {
+      "tag": "v1.2.0",
+      "name": "1.2.0",
+      "published": "2026-08-30",
+      "notes": "Runs on Classic Era and Season of Discovery.\n\nOne line was fatal there. `PLAYER_SPECIALIZATION_CHANGED` does not exist on a client with no specialisations, and registering an unknown event raises an error — during load, before the addon has done anything. A single absent name did not cost a feature, it took the whole addon down. Every registration is guarded now.\n\nThe rest follows from what vanilla actually has:\n\n- **Combo points belong to the target there**, not to the player, and `UnitPower` reports none of them. `GetComboPoints` is what answers, and `UNIT_COMBO_POINTS` is what fires when they change — no `UNIT_POWER` event does. Retail is untouched.\n- **Only the two combo point classes are offered on Classic.** Chi, Holy Power, Arcane Charges and the Soul Shard bar were all added by later expansions, and Monk and Evoker do not exist in vanilla. Listing them would have the settings panel announce a resource your class cannot have in that game.\n- **Sounds the client cannot play are dropped** from the list rather than offered as a choice that silently does nothing.\n\nRetail behaviour is unchanged.\n\nTwo files: `-Classic` for Classic Era and Season of Discovery, `-Retail` for the current game."
+    },
+    {
+      "tag": "v1.1.0",
+      "name": "1.1.0",
+      "published": "2026-08-28",
+      "notes": "Adds an addon icon and fixes the settings panel.\n\nThe panel now refreshes when the game opens it, so the detected resource and the\ncheckboxes follow spec and form changes instead of showing whatever they held\nwhen the panel was built. **Defaults** restores the saved settings, and the sound\ndropdown falls back gracefully on clients without the old menu template.\n\nThe addon list now shows an icon for ResourceDing.\n\n**Install:** unzip so the folder lands at `Interface\\AddOns\\ResourceDing\\` inside\nyour `_retail_` directory."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-09-04",
+    "releaseDates": [
+      "2026-09-04",
+      "2026-09-01",
+      "2026-08-31",
+      "2026-08-30",
+      "2026-08-28",
+      "2026-08-27"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "ResourceDing"
+    ],
+    "editions": [
+      "classic_era",
+      "forever",
+      "retail"
+    ],
+    "savedVariables": [
+      "ResourceDingDB"
+    ]
+  }
+}

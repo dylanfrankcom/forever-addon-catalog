@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "gsfhub",
+  "repo": "VhelCodez/GSFHub",
+  "about": "# GSFHub (Guild Self-Found Hub) for WoW Classic TBC\n\n[![CurseForge](https://img.shields.io/badge/CurseForge-1685824-f16436.svg?logo=curseforge&logoColor=white)](https://www.curseforge.com/wow/addons/gsfhub)\n[![Latest Release](https://img.shields.io/github/v/release/VhelCodez/GSFHub?color=blue&label=Release)](https://github.com/VhelCodez/GSFHub/releases)\n[![WoW Classic](https://img.shields.io/badge/WoW%20Classic-TBC%202.5.6%20(20506)-orange.svg)](https://wago.tools/)\n[![Locales](https://img.shields.io/badge/Locales-English%20%7C%20Deutsch-brightgreen.svg)](https://github.com/VhelCodez/GSFHub/blob/main/Locales)\n[![Web Guide](https://img.shields.io/badge/Web%20Guide-Live%20Docs-9333ea.svg)](https://vhelcodez.github.io/GSFHub/)\n[![Blizzard Sync](https://img.shields.io/github/actions/workflow/status/VhelCodez/GSFHub/check-client-version.yml?label=Blizzard%20Sync)](https://github.com/VhelCodez/GSFHub/actions)\n[![License](https://img.shields.io/github/license/VhelCodez/GSFHub?color=yellow)](https://github.com/VhelCodez/GSFHub/blob/main/LICENSE)\n\n**GSFHub** is a decentralized, peer-to-peer World of Warcraft Classic TBC addon designed specifically for **Guild Self-Found (GSF)** and **Solo Self-Found (SSF)** guilds. It provides an all-in-one suite for profession coordination, recipe lookups, crafting requests, surplus material sharing, recipe drop distribution, and alt management.\n\n\uD83D\uDC49 **[Explore the Interactive Web Guide & Documentation](https://vhelcodez.github.io/GSFHub/)**\n\n---\n\n## \uD83C\uDF1F Key Features\n\n### 1. \uD83D\uDCD6 Unified Guild Recipe Book & Search\n- **Auto-Scanning:** Automatically indexes known recipes, spell IDs, and required reagents whenever you open your Trade Skill or Craft windows (Alchemy, Blacksmithing, Enchanting, Engineering, Leatherworking, Tailoring, Jewelcrafting, Cooking, First Aid, Rogue Lockpicking).\n- **Offline & Online Directory:** Search any recipe, crafted item, or reagent to see which guild members can craft it, their current skill level (`375/375`), and their online status—even if they are currently offline!\n- **One-Click Actions:** Whisper crafters directly or open a pre-filled Work Order with one click.\n\n### 2. \uD83D\uDCCB Work Orders & Crafting Requests\n- **Post Work Orders:** Request items, gear, bags, enchants, or gems with quantity, notes, and a toggle for whether you provide materials.\n- **Order Claiming:** Online crafters can claim orders to prevent duplicate work.\n- **Smart Toast Notifications:** Crafters receive subtle toast and audio notifications when someone posts a work order matching their profession.\n- **Order Lifecycle:** Track requests through `OPEN` ➔ `CLAIMED` ➔ `COMPLETED` stages.\n\n### 3. \uD83D\uDCE6 Surplus Material Exchange & Stockpile\n- **Share Surplus Materials:** Easily offer surplus ores, herbs, cloth, gems, consumables, or BoE items directly from your bags.\n- **Virtual Guild Stockpile:** Browse what materials guildies have available to give away without needing a central bank alt.\n- **One-Click Requests & Fast Staging:** Request items with instant whisper prompts or stage them automatically into Mail and Trade windows.\n\n### 4. \uD83C\uDFB2 Recipe Drop Coordinator & Wishlist\n- **Loot Monitor:** Detects when recipes, patterns, plans, schematics, or formulas drop in party/raid.\n- **Intelligent Matching:** Cross-references the dropped pattern against your guild's database to immediately identify which guild crafters do not know it yet.\n- **Personal Wishlists:** Add coveted patterns to your wishlist so the group knows who wants them most.\n- **Party/Raid Announcements:** Optional automated group chat announcements highlighting eligible crafters.\n\n### 5. \uD83C\uDFAD Main & Alt Account Linking\n- Set your primary Main character identity.\n- In all lists, crafters and requesters are cleanly displayed as `AltName (MainName)` so everyone knows who is who.\n\n### 6. \uD83D\uDD04 Decentralized P2P Sync with Multi-Guild & Solo Isolation\n- Automatically synchronizes data over the hidden `GUILD` addon communication channel using compact serialization and `LibDeflate` compression.\n- Data is saved in partitioned persistent `SavedVariables` (`GSFHubCache.scopes`), strictly isolating your guild knowledge from unguilded characters or characters in other guilds.\n- Non-guild characters and non-guild orders are firewalled and never leaked to guildmates.\n\n---\n\n## \uD83D\uDE80 Installation\n\n### Option 1: CurseForge App (Recommended)\n1. Open the **[CurseForge App](https://download.curseforge.com/)**.\n2. Select **World of Warcraft** and search for **GSFHub**.\n3. Click **Install** for 1-click automatic installation and future version updates.\n\n### Option 2: Manual Installation\n1. Download the latest release from **[CurseForge](https://www.curseforge.com/wow/addons/gsfhub)** or **[GitHub Releases](https://github.com/VhelCodez/GSFHub/releases)**.\n2. Extract the `GSFHub` folder into your World of Warcraft directory:\n   ```\n   World of Warcraft/_classic_/Interface/AddOns/GSFHub\n   ```\n3. Restart or reload World of Warcraft (`/reload`).\n4. Ensure **GSFHub** is checked in your AddOns menu on the character selection screen.\n\n---\n\n## ⌨️ Slash Commands\n\n| Command | Description |\n| :--- | :--- |\n| `/gsf` or `/gsfhub` | Toggle the main GSFHub window |\n| `/gsf settings` | Open addon settings and preferences |\n| `/gsf atlas` | Open Resource Farming Atlas & Bounties |\n| `/gsf hud` | Toggle onscreen Goals HUD tracker |\n| `/gsf scan` | Force-scan the currently open profession window |\n| `/gsf sync` | Request a full synchronization broadcast from online guild members |\n| `/gsf main <Name>` | Set your Main character's name |\n| `/gsf bug` | Open bug report and diagnostic modal |\n| `/gsf help` | Show in-game command help |\n\n---\n\n## \uD83D\uDDA5️ UI Navigation\n\n- **Header Cog Button (`[⚙]`):** Convenient 1-click shortcut in the top-right header next to Close to toggle the dedicated Settings view from anywhere.\n- **Minimap Button:** Left-click toggles the main window; right-click scans the open profession; hover over the icon to view active orders and sync status.\n- **TradeSkill Frame Integration:** A dedicated **\"GSF Sync\"** button appears in the top-right corner of standard TradeSkill and Craft frames.\n- **Tabs:**\n  - **Professions:** Search recipes by name or reagent, filter by trade skill, view required reagents, and browse crafters.\n  - **Work Orders:** Active requests board, \"+ New Work Order\" dialog, and order editing for own open orders.\n  - **Surplus Pool:** Guild material exchange and bag item listing modal.\n  - **Drops & Wishlist:** Recent group recipe drops log and personal wishlist manager.\n  - **Resource Atlas:** 1–375 pure ID-driven encyclopedic catalog powered by the decoupled `AtlasJournal` (`LibAtlasJournal-1.1`) library, featuring 236 items across 8 disciplines, 13 polymorphic acquisition sources (mining, herbalism, skinning, crafting conversions, disenchanting, gas extraction, transmutes, mob drops, fishing), zero-string client API localization, and 1-click Pin to HUD.\n  - **Roster & Sync:** Role badges, Main/Alt linking, sync statistics, and expanded guild member roster table.\n  - **Settings (`[⚙]`):** Symmetrical 2x2 preferences grid featuring Language selector, minimap toggle, decoupled audio alerts, auto-scan on open, Goals HUD settings with position reset, and Data & Cache Management (Rebuild Guild Cache, Clear Character Data, Safe Full Reset).\n\n---\n\n## \uD83D\uDDFA️ Roadmap & Upcoming Features\n\nCheck out our full **[ROADMAP.md](https://github.com/VhelCodez/GSFHub/blob/main/ROADMAP.md)** for detailed milestone plans.\n\n- **v1.0.0 (Released):** Core profession directory, work orders, surplus exchange, recipe drops & P2P sync.\n- **v1.1.0 (Released):** Multi-Language architecture (English & German), in-game language switcher, P2P version gossip & update reminders, and in-game diagnostic bug report helper.\n- **v1.2.0 (Released):** Gathering Suite & Guild Supply Chain (1–375 Resource Atlas, Bounties with in-transit mail tracking & 3-Factor Handshake, Role hierarchy badges, and draggable Goals HUD).\n- **v1.2.1 (Released):** Critical container API fixes, UI layout collision adjustments, and localization parity.\n- **v1.2.2 (Released):** Dedicated Settings view via header cog, Goals HUD two-way state sync, decoupled audio alerts, localized node names, German drop detection, and live translations.\n- **v1.2.3 (Released):** Test Phase 2 live test polish: universal Shift-click paste & drag-and-drop `ItemSlot` preview, Escape key close, bounty lifecycle & Option B request modal, surplus soulbound filter, Atlas German localization, and layout collision fixes.\n- **v1.2.4 (Released):** Comprehensive UI Harmonization: pixel-calibrated 12px checkbox gaps, Beute & Wunsch dual-column redesign, symmetrical Professions action bar, right-aligned Atlas navigation, empty state indicators across all views, dynamic modal localization, FrameStrata layering, and Goal HUD note/button parity.\n- **v1.2.5 (Released):** Multi-Guild & Solo Character Scope Isolation: Partitioned cache database by Guild and Solo scope keys, automated guild roster verification and non-guild member pruning, P2P network sync firewall, and per-character profession scoping.\n- **v1.2.6 (Released):** Character Scope Isolation for Wishlists & Goals: Partitioned recipe wishlists and personal goals by character key (`wishlistByChar` & `goalsByChar`), smart non-destructive legacy migration, and peer wishlist drop tracking.\n- **v1.2.7 (Released):** Settings Data & Cache Management Suite: Non-destructive guild cache rebuilder, active character data reset, safe ghost-order-preventing factory reset, symmetrical Settings view layout, and pure character scoping with complete elimination of legacy migration technical debt.\n- **v1.3.0 (Released):** Universal Resource Atlas & Multi-Source Gathering Compendium (Pure ID-driven relational schema, 13 polymorphic source types, cross-discipline filtering, and complete Classic & TBC gathering data).\n- **v1.3.1 (Released):** AtlasJournal Master Catalog Audit & Expansion (236 verified items across 8 categories, dedicated `CRAFT` source architecture with input & multi-unit yield tracking, 93 bilingual strategic farming tips, TBC fish and ore bugfixes).\n- **v1.3.2 (Released):** Guild Supply Chain, Two-Sided Bounties & Goal Management Suite (Two-Sided delivery verification handshake, live bag inventory counter, insufficient inventory safeguards, interactive Goals ➔ Bounties linking with golden card glow, top-5 HUD clamping, self-claiming support, and 3-line card layout overhaul).\n- **v1.3.3 (Released):** Recipe Drops Revamp, Robust Profession Persistence & Reactive Item Resolution Suite (Modern 64px card architecture with Blizzard rarity borders and dismiss buttons, 24-hour auto-pruning, accurate \"Needed By\" crafter detection, standardized \"1d 2h 34m\" time display, localized client profession persistence fix, bulk crafting chat silence, work order spell collision fix, reactive uncached item preview loading, and tooltip crash prevention).\n- **v1.3.4 (Released):** Inter-Addon Library Standardization & Ecosystem Compatibility (Replaced custom skeleton library mocks with canonical Ace3 and LibDeflate community releases, eliminating the alphabetical load-order collision that caused Questie v11.37.1 and other Ace3 addons to freeze silently on login; added `ChatThrottleLib` for disconnect-safe P2P syncing).\n- **v1.3.5 (Released):** Guild Roster Interactive Sorting, Class Color Mapping & Recipe Drop Anti-Spam Suite (Clickable column headers with Blizzard sort arrows, unified online sorting, diacritic normalization for accented names, German female class color mappings, roster layout polish & golden border, scrollbar clearance fix, TradeSkillFrame button fix, 60s group drop announcement throttle, vendor buy suppression, and German \"Alchimie\" localization & DB migration).\n- **v1.4.0 (Next Up):** Navigation Overhaul (Hybrid Pinned + Overflow `[ ⋯ More ▼ ]`), Cross-Character Account Cooldown Alarms, Active Gatherer Radar & Universal Search.\n- **v1.5.0 (Planned):** Crafting Specializations, Specialization Planning with In-Game Quest Roadmaps, Shared Guild Cooldown Monitor.\n- **v1.6.0 (Planned):** TBC Guild Bank & Vault Suite (Silent Snapshot Scanner, Remote Mirror, Smart Tab Surplus Sync, Reserve Alerts).\n- **v1.7.0 (Planned):** Guild Intelligence, Macro Economy Analytics, Streamlined Stockpile Shortage Watcher & Activity Honor Roll.\n\n---\n\n## \uD83D\uDEE0️ Architecture & Compatibility\n\n- **Target Engine:** Modern WoW Classic TBC (`Interface: 20506`, compatible with modern Classic Lua/FrameXML).\n- **Libraries Embedded:** `LibStub`, `CallbackHandler-1.0`, `AceAddon-3.0`, `AceEvent-3.0`, `AceComm-3.0`, `AceSerializer-3.0`, `AceTimer-3.0`, `AceConsole-3.0`, `LibDataBroker-1.1`, `LibDBIcon-1.0`, `LibDeflate`.\n\n---\n\n## \uD83D\uDCDC Credits & License\n\n- **Author:** VhelCodez\n- **Project Icon / Logo:** Created with AI assistance\n- **License:** MIT License (see [LICENSE](https://github.com/VhelCodez/GSFHub/blob/main/LICENSE))",
+  "releases": [
+    {
+      "tag": "v1.3.5",
+      "name": "Release v1.3.5",
+      "published": "2026-09-09",
+      "notes": "**Full Changelog**: https://github.com/VhelCodez/GSFHub/compare/v1.3.4...v1.3.5"
+    },
+    {
+      "tag": "v1.3.4",
+      "name": "Release v1.3.4",
+      "published": "2026-09-08",
+      "notes": "**Full Changelog**: https://github.com/VhelCodez/GSFHub/compare/v1.3.3...v1.3.4"
+    },
+    {
+      "tag": "v1.3.3",
+      "name": "Release v1.3.3",
+      "published": "2026-09-07",
+      "notes": "**Full Changelog**: https://github.com/VhelCodez/GSFHub/compare/v1.3.2...v1.3.3"
+    },
+    {
+      "tag": "v1.3.2",
+      "name": "Release v1.3.2",
+      "published": "2026-08-31",
+      "notes": "**Full Changelog**: https://github.com/VhelCodez/GSFHub/compare/v1.3.0...v1.3.2"
+    },
+    {
+      "tag": "v1.3.0",
+      "name": "Release v1.3.0",
+      "published": "2026-08-30",
+      "notes": "**Full Changelog**: https://github.com/VhelCodez/GSFHub/compare/v1.2.7...v1.3.0"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 1,
+    "contributors": 1,
+    "lastRelease": "2026-09-09",
+    "releaseDates": [
+      "2026-09-09",
+      "2026-09-08",
+      "2026-09-07",
+      "2026-08-31",
+      "2026-08-30",
+      "2026-08-30",
+      "2026-08-30",
+      "2026-08-30",
+      "2026-08-29",
+      "2026-08-28",
+      "2026-08-28",
+      "2026-08-28",
+      "2026-08-22",
+      "2026-08-22",
+      "2026-08-22",
+      "2026-08-22"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "GSFHub"
+    ],
+    "editions": [
+      "anniversary"
+    ],
+    "optional": [
+      "Ace3",
+      "LibDataBroker-1.1",
+      "LibDBIcon-1.0",
+      "LibDeflate"
+    ],
+    "savedVariables": [
+      "GSFHubDB",
+      "GSFHubCache"
+    ]
+  }
+}

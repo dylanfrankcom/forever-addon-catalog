@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "krowi-brokers-currency",
+  "repo": "TheKrowi/Krowi_Brokers_Currency",
+  "about": "![Retail](https://img.shields.io/badge/Retail-12.1.0-008833?style=for-the-badge) ![Mists](https://img.shields.io/badge/Mists-5.5.4-28ae7e?style=for-the-badge) ![TBC](https://img.shields.io/badge/TBC-2.5.6-62c907?style=for-the-badge) ![Classic](https://img.shields.io/badge/Classic-1.15.9-c39361?style=for-the-badge)\n\n[![CurseForge](https://img.shields.io/badge/curseforge-download-F16436?style=for-the-badge&logo=curseforge&logoColor=white)](https://www.curseforge.com/wow/addons/krowi-brokers-currency) [![Wago](https://img.shields.io/badge/Wago-Download-c1272d?style=for-the-badge)](https://addons.wago.io/addons/krowi-brokers-currency)\n\n[![Discord](https://img.shields.io/badge/discord-join-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/mdBFQJYeQZ) [![PayPal](https://img.shields.io/badge/paypal-donate-002991.svg?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/donate/?hosted_button_id=9QEDV37APQ6YJ)\n\nKrowi's Brokers [Currency] is a DataBroker addon that displays your gold and currencies in a clean, customizable way. Track gold across all characters, monitor session earnings, and organize currencies exactly how you want them.\n\n### Display Modes\nChoose what appears on your data broker bar:\n- **Character Gold**  Current character's money only.\n- **Current Faction Total**  All Alliance or Horde characters combined.\n- **Realm Total**  Everything on your current realm.\n- **Account Total**  All characters across all realms plus Warband Bank.\n- **Warband Bank**  Shared account bank balance only.\n\n### Tooltip Views\nSwitch between three tooltip styles with modifier keys:\n- **Money Tooltip**  All characters listed with their gold, sorted by wealth. Includes faction totals, session tracking, and WoW Token price (optional).\n- **Currency Tooltip**  All currencies organized by expansion or type.\n- **Combined Tooltip**  Both money and currencies in one view.\n\nHold **Shift** or **Ctrl** while hovering to cycle between tooltips. The hints update based on your default setting.\n\n### Session Tracking\nWatch your gold changes in real-time:\n- Track for 1 to 48 hours with automatic extension while you play.\n- Shows earned and spent amounts in the tooltip.\n- Updates instantly with loot, trades, repairs, mail, and vendor purchases.\n- Survives reloads and disconnects.\n- Toggle off to clear and reset.\n\n### Character Overview\nAll your characters at a glance:\n- Listed in the money tooltip, sorted by wealth.\n- Class colors for easy identification.\n- Green indicator marks your active character.\n- Cross-realm support with realm names shown when needed.\n- Separate faction totals for Alliance and Horde.\n- Warband Bank included in account totals.\n\n### Money Options\n- **Labels**  None, text (g/s/c), or icon.\n- **Abbreviation**  None, 1k, or 1m format.\n- **Separators**  Space, period, or comma for thousands.\n- **Gold Only**  Hide silver and copper completely.\n- **Colored Coins**  Toggle gold/silver/copper colors.\n- **Character Limit**  Display 5 to 30 characters in tooltips.\n- **WoW Token**  Show current market price in money tooltip.\n\n### Currency Options\n- **Group by Header**  Organize currencies by expansion or type.\n- **Hide Unused**  Only show currencies you have.\n- **Abbreviation**  None, 1k, or 1m format.\n- **Header Visibility**  Show or hide specific currency groups.\n- **Alphabetical Sorting**  Currencies sorted by name within each group.\n\n### Configuration\n- **Default Tooltip**  Choose which tooltip shows by default.\n- **Realm Tracking**  Track all realms or current realm only.\n- **Session Duration**  Select from 1, 2, 4, 8, 12, 24, or 48 hours.\n- **Activity Check**  Configurable interval to extend active sessions.\n- Right-click the broker button to access all settings quickly.\n\n### Compatibility\nWorks with any DataBroker display addon:\n- Bazooka\n- ChocolateBar\n- Titan Panel\n- Fortress\n- And more!\n\nMore features can be requested via the issues system or discord.\n\nFeel free to join discord and say hi: [https://discord.gg/mdBFQJYeQZ](https://discord.gg/mdBFQJYeQZ).\n\nCreating and maintaining addons takes a lot of time. If you can miss something, feel free to drop a donation!",
+  "releases": [
+    {
+      "tag": "9.1",
+      "published": "2026-09-20",
+      "notes": "### Added\n- Support for WoW 12.0.0 (Midnight)\n- Library rework changes integrated (dev note: this change affects all addons and is a preparation for a better unified system for long term support)\n\n### Added (9.1)\n- Currencies that are at their maximum quantity are now shown in red in the tooltip\n\n### Changed (9.1)\n- Updated supported game versions: Retail 12.1.0, Mists of Pandaria Classic 5.5.4, Burning Crusade Anniversary 2.5.6 and Classic Era 1.15.9\n\n### Fixed (9.1)\n- Fixed the addon tainting the C_CurrencyInfo namespace on clients without the modern currency list API, which could block protected actions (dev note: the legacy GetCurrencyListSize/GetCurrencyListInfo shims are now file-local instead of being assigned into C_CurrencyInfo)"
+    },
+    {
+      "tag": "9.0",
+      "published": "2026-01-15",
+      "notes": "### Added\n- Support for WoW 12.0.0 (Midnight)\n- Library rework changes integrated (dev note: this change affects all addons and is a preparation for a better unified system for long term support)"
+    },
+    {
+      "tag": "8.0",
+      "published": "2026-01-07",
+      "notes": "### Added\n- Character list menu with visibility toggles for individual characters\n- Select All / Deselect All buttons for character visibility\n- Character list automatically splits into submenus of 20 characters when exceeding 20 total characters\n- 'Show New Characters' option to control default visibility for newly discovered characters\n- Combined tooltip variants: 'Combined (Money First)' and 'Combined (Currency First)' as separate options"
+    },
+    {
+      "tag": "7.2",
+      "published": "2026-01-06",
+      "notes": "### Changed\n- Extracted broker initialization logic into new Krowi_Brokers-1.0 library for reuse across addons\n- Refactored event registration and initialization flow to use centralized broker library\n- Improved code organization by consolidating broker setup into standardized library calls\n\n### Added (7.1)\n- \"Right-Click: Options\" hint to tooltip\n\n### Changed (7.1)\n- Removed unused self parameter from OnEvent function\n- Updated Krowi_Brokers library\n- Updated Krowi_Menu library\n\n### Fixed (7.1)\n- Removed obsolete Krowi_PopupDialog submodule references from .gitmodules\n\n### Fixed (7.2)\n- Fixed Krowi_Brokers library to properly handle multiple addon instances by passing addon context as parameters\n- Fixed Menu.ShowPopup to accept caller parameter for proper context menu positioning\n\n### Changed (7.2)\n- Simplified InitBroker call by removing redundant parameters now handled by the library\n- Updated Krowi_Brokers library to version with multi-addon support\n- Improved menu refresh callback organization"
+    },
+    {
+      "tag": "7.1",
+      "published": "2026-01-04",
+      "notes": "### Changed\n- Extracted broker initialization logic into new Krowi_Brokers-1.0 library for reuse across addons\n- Refactored event registration and initialization flow to use centralized broker library\n- Improved code organization by consolidating broker setup into standardized library calls\n\n### Added (7.1)\n- \"Right-Click: Options\" hint to tooltip\n\n### Changed (7.1)\n- Removed unused self parameter from OnEvent function\n- Updated Krowi_Brokers library\n- Updated Krowi_Menu library\n\n### Fixed (7.1)\n- Removed obsolete Krowi_PopupDialog submodule references from .gitmodules"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 2,
+    "lastRelease": "2026-09-20",
+    "releaseDates": [
+      "2026-09-20",
+      "2026-01-15",
+      "2026-01-07",
+      "2026-01-06",
+      "2026-01-04",
+      "2026-01-03",
+      "2026-01-02",
+      "2026-01-02",
+      "2026-01-02",
+      "2025-12-29",
+      "2025-12-08",
+      "2025-12-07"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Krowi_Brokers_Currency"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era"
+    ],
+    "savedVariables": [
+      "KrowiBCU_Options",
+      "KrowiBCU_SavedData"
+    ]
+  }
+}

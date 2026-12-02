@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "arenalogviewer",
+  "repo": "boyaloxer/ArenaLogViewer",
+  "about": "# Arena Log Viewer\n\nIn-game WCL-style arena timeline viewer for **WoW TBC Classic / Anniversary**.\n\nRecords arena matches live via `COMBAT_LOG_EVENT_UNFILTERED` (no file I/O in the Lua sandbox) and stores timelines in SavedVariables. Open with `/alv`.\n\n## Features (0.1)\n\n- Auto-starts recording when you enter an arena; stops and builds a timeline when you leave\n- Tracks casts, auras, damage, heals, interrupts, dispels, deaths\n- Per-spell rows with cast ticks + aura duration bars (school-colored)\n- Match list sidebar + scrollable timeline\n- Spell icons from `GetSpellTexture`\n\n## Install\n\n1. Copy the `ArenaLogViewer` folder into `Interface\\AddOns\\`\n2. Enable **Arena Log Viewer** at the character select screen\n3. Queue arenas — matches are saved automatically\n4. Click the **minimap clock icon**, or type `/alv`, to open the viewer\n\n## Related\n\n- **ArenaCombatLog** — toggles WoW’s advanced combat log to disk (for the web viewer)\n- **tbc-arena-logs** — web app that splits/analyzes `WoWCombatLog*.txt` session files\n\nThis addon is the in-game counterpart: same timeline idea, recorded live instead of from a log file.\n\n## Slash commands\n\n| Command | Action |\n|---------|--------|\n| `/alv` | Toggle the viewer window |\n| `/alv minimap` | Show / hide the minimap button |\n\n## License\n\nGPL-2.0",
+  "releases": [
+    {
+      "tag": "v0.3.5",
+      "name": "Arena Log Viewer 0.3.5",
+      "published": "2026-08-03",
+      "notes": "Aura filter dropdown rows are icon + name only (no checkmark between them)."
+    },
+    {
+      "tag": "v0.3.4",
+      "name": "Arena Log Viewer 0.3.4",
+      "published": "2026-08-03",
+      "notes": "Fix right arrow on the horizontal timeline scrollbar pointing the wrong way."
+    },
+    {
+      "tag": "v0.3.3",
+      "name": "Arena Log Viewer 0.3.3",
+      "published": "2026-08-03",
+      "notes": "## 0.3.3\n\n- Horizontal timeline scrollbar now uses the same Blizzard `UIPanelScrollBarTemplate` look as the vertical one"
+    },
+    {
+      "tag": "v0.3.2",
+      "name": "Arena Log Viewer 0.3.2",
+      "published": "2026-08-03",
+      "notes": "## 0.3.2\n\n- Horizontal scrollbar on the timeline\n- `Shift + mousewheel` pans left/right (normal wheel still scrolls vertically)"
+    },
+    {
+      "tag": "v0.3.1",
+      "name": "Arena Log Viewer 0.3.1",
+      "published": "2026-08-03",
+      "notes": "## 0.3.1\n\n- Aura filters moved into a **dropdown** (icon + name, click to toggle) so they no longer run off-screen\n- Timeline row labels use **spell icons** instead of two-letter abbreviations"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-08-03",
+    "releaseDates": [
+      "2026-08-03",
+      "2026-08-03",
+      "2026-08-03",
+      "2026-08-03",
+      "2026-08-03",
+      "2026-08-02",
+      "2026-08-02",
+      "2026-08-02",
+      "2026-08-02",
+      "2026-08-02",
+      "2026-08-02"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "ArenaLogViewer"
+    ],
+    "editions": [
+      "anniversary"
+    ],
+    "savedVariables": [
+      "ArenaLogViewerDB"
+    ]
+  }
+}

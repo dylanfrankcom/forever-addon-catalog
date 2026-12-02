@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "bgledger",
+  "repo": "FabioSM46/wow-bg-ledger",
+  "about": "# BG Ledger\n\nA World of Warcraft: Forever addon that keeps a permanent record of your battlegrounds: games\nplayed, wins, losses, draws and early leaves, honor, marks, and statistics and charts over time.\n\n- Client: WoW Forever 1.60.x (`## Interface: 16001`)\n- Slash command: `/bgl`\n\n## Status\n\nVersion 0.5.1: every battleground is recorded automatically (result, honor, marks, reputation,\nyour scoreboard line) and shown in `/bgl` and in a window with history, summary, charts,\ntrends and goals, per character or for the whole account; mark turn-ins are recorded too, and\nthe history can be exported as CSV or JSON. See [ROADMAP.md](https://github.com/FabioSM46/wow-bg-ledger/blob/develop/ROADMAP.md) for what each version\ncovers.\n\n### Known limitations\n\n- A **draw** has not been seen in game yet: the value the client reports for it is unverified,\n  so a draw may be recorded with the wrong result.\n- A `/reload` **inside a battleground that has already ended** is unverified: the match may not\n  be told apart from a new one on the same map. A `/reload` or a rejoin during a match is meant\n  to continue the same entry; that is not verified in game yet either.\n- Without an instance ID on WoW Forever, a match whose end the addon never saw (a crash or a\n  disconnect right at the end) is continued by the next match on the same map.\n\n## Install\n\nOnce a release exists: download `BGLedger-<version>.zip` from the\n[Releases](https://github.com/FabioSM46/wow-bg-ledger/releases) page and extract it into\n`World of Warcraft/_forever_/Interface/AddOns`, so that you get `AddOns/BGLedger/BGLedger.toc`.\nAddon managers that install from a GitHub link can use this repository's URL.\n\n## Development\n\nThe repository root is the addon folder. To try your changes in game, link it into the client\nas `Interface/AddOns/BGLedger` and `/reload`.\n\n### Requirements\n\n| Tool | Version | Needed for |\n| ----- | ------------------------------- | ------------------ |\n| Lua   | 5.1 (the version the game embeds) | `busted` |\n| luarocks | any recent one               | installing `luacheck` and `busted` |\n| luacheck | 1.2.0                        | lint |\n| busted | 2.3.0                          | unit tests |\n| StyLua | 2.6.0                          | formatting |\n| gh    | 2.18.0 or later                 | pipeline scripts |\n| jq    | any recent one                  | pipeline scripts, `scripts/test/` |\n| python3 | 3.12 recommended              | DeepSeek reviewer tests |\n\nOn Ubuntu/Debian:\n\n```bash\nsudo apt install lua5.1 liblua5.1-0-dev luarocks\nluarocks --lua-version=5.1 --local install luacheck 1.2.0\nluarocks --lua-version=5.1 --local install busted 2.3.0\n# StyLua: download the 2.6.0 binary from its GitHub releases and put it on PATH\n```\n\n### Gates\n\n```bash\nluacheck .\nstylua --check .\nbusted\n```\n\nCI runs the same commands with the same versions (`.github/workflows/ci.yml`).\n\n### Workflow\n\nThe integration branch is `develop` (the default branch); `main` receives only releases. Work\ngoes issue → PR against `develop` → CI and automated DeepSeek review → merge. The rules for AI\nagents and the pipeline details are in [AGENTS.md](https://github.com/FabioSM46/wow-bg-ledger/blob/develop/AGENTS.md).\n\n## Release\n\nA `v<version>` tag on a `main` commit starts `.github/workflows/release.yml`, which builds\n`BGLedger-<version>.zip` and attaches it to a draft GitHub release. The tag must match the\n`## Version:` line of `BGLedger.toc`. The release is published by hand after checking it.\n\n## Documentation\n\n- [Roadmap](https://github.com/FabioSM46/wow-bg-ledger/blob/develop/ROADMAP.md)\n- [Decisions](https://github.com/FabioSM46/wow-bg-ledger/blob/develop/docs/decisions.md)\n- [Rules for contributors and agents](https://github.com/FabioSM46/wow-bg-ledger/blob/develop/AGENTS.md)\n\n## Notes\n\nWorld of Warcraft is a trademark of Blizzard Entertainment. BG Ledger is an independent project,\nneither affiliated with nor endorsed by Blizzard.\n\n## Licence\n\nBG Ledger is distributed under the [MIT License](https://github.com/FabioSM46/wow-bg-ledger/blob/develop/LICENSE).",
+  "releases": [
+    {
+      "tag": "v0.5.1",
+      "name": "BG Ledger v0.5.1",
+      "published": "2026-12-02",
+      "notes": "Patch release of BG Ledger for WoW Forever (client 1.60.x, interface 16001).\n\n## Install\nDownload `BGLedger-0.5.1.zip` below and extract it into `World of Warcraft/_forever_/Interface/AddOns`, replacing the old `BGLedger` folder. Your recorded matches are kept: the saved data is unchanged.\n\n## Fixed\n- **Honor at the honor cap (#105):** once your honor reaches the 25000 cap, a match no longer shows `+0` honor or a cut-short value. A match's honor is now the larger of the honor the game credited and the scoreboard's own Honor value, so the matches you already recorded at the cap are corrected in the history, summary, charts, trends and `/bgl` as soon as you update.\n\n## Known limitations\nUnchanged from 0.5.0: a draw, a `/reload` inside a finished battleground and a rejoin are not verified in game yet; a match whose end was never seen is continued by the next match on the same map. At the cap, a match without a scoreboard line still shows the cut-short value.\n\nLicence: MIT."
+    },
+    {
+      "tag": "v0.5.0",
+      "name": "BG Ledger v0.5.0",
+      "published": "2026-11-30",
+      "notes": "First release of BG Ledger for WoW Forever (client 1.60.x, interface 16001).\n\n## Install\nDownload `BGLedger-0.5.0.zip` below and extract it into `World of Warcraft/_forever_/Interface/AddOns`, so that you get `AddOns/BGLedger/BGLedger.toc`. Type `/bgl help` in game.\n\n## What it does\n- **Match log:** every battleground is recorded automatically per character: map, time, duration, faction, result (win, loss, left early), the honor the game credited, marks, reputation with the battleground's faction, and your scoreboard line. `/bgl` prints a summary.\n- **Window:** sortable history, summary, filters (map, result, period), charts per map, trends per day and week, recent form, streaks and records.\n- **Account-wide:** switch between one character and the whole account in `/bgl` and in the window.\n- **Goals:** honor and reputation targets with progress and projections (`/bgl goal`), counting the mark turn-ins you made.\n- **Mark turn-ins:** recorded with the marks spent and the honor and reputation the game gave, shown in the Summary tab and in `/bgl`.\n- **Export:** copyable CSV or JSON from the window's Export button or `/bgl export [csv|json]`.\n- **Minimap button** to open and close the window, collected by minimap button addons.\n\n## Known limitations\n- A draw has not been seen in game yet: the value the client reports for it is unverified, so a draw may be recorded with the wrong result.\n- A `/reload` inside a battleground that has already ended, and a rejoin or `/reload` during a match, are not verified in game yet.\n- Without an instance ID on WoW Forever, a match whose end the addon never saw (a crash or a disconnect right at the end) is continued by the next match on the same map.\n\nLicence: MIT."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 2,
+    "contributors": 1,
+    "lastRelease": "2026-12-02",
+    "releaseDates": [
+      "2026-12-02",
+      "2026-11-30"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "BGLedger"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "BGLedgerDB"
+    ]
+  }
+}

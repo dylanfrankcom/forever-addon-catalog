@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "killwindow",
+  "repo": "boyaloxer/KillWindow",
+  "about": "# Kill Window\n\nKill-window cue for **TBC Anniversary** arena. When the enemy healer’s outs **and** the kill-target’s outs are spent, a **death-frame rim** appears around that enemy’s [Gladdy](https://github.com/XiconQoo/Gladdy-TBC) row with a **countdown** for how long the window lasts.\n\nFormerly named **GoTime**. Companion to Gladdy — not a fork.\n\n## Requirements\n\n- **Gladdy** (hard dependency)\n- WoW TBC Classic / Anniversary (`Interface` 20504–20506)\n\n## Install\n\n1. Copy the `KillWindow` folder into `World of Warcraft\\_anniversary_\\Interface\\AddOns\\`.\n2. Enable **Gladdy** and **Kill Window** at the character select addon list (disable old **GoTime** if present).\n3. `/reload`\n\nFolder must be named exactly `KillWindow`.\n\n## How the kill window works\n\nFires when **both** are true:\n\n1. **Healer outs spent** — PvP trinket **or** a Tier-A save  \n   (Pain Suppression / Divine Shield / Nature’s Swiftness)\n2. **Kill-target outs spent** — PvP trinket **or** a major personal  \n   (Ice Block / Cloak / Evasion / Shield Wall / Last Stand / Deterrence / Bubble / BoP)\n\n…and neither unit currently has a tracked immunity/wall **buff active** (don’t flash into Block/PS).\n\n**Rogues + Preparation:** optional gate (`/killwindow prep on`) — while Prep is ready, don’t flash GO (they can reset Vanish / Evasion; Cloak is **not** reset by Prep in TBC). **Off by default.**\n\n## Options UI\n\n- **Minimap button** — left-click opens the conditions panel; right-click toggles on/off; drag to move\n- **`/killwindow config`** — same panel\n\nToggle which outs count, Prep gate, and immunity blocking.\n\n## Commands\n\n| Command | Description |\n| --- | --- |\n| `/killwindow` or `/kw` | Status |\n| `/killwindow config` | Open conditions panel |\n| `/killwindow minimap` | Show / hide minimap button |\n| `/killwindow on` / `off` | Enable / disable |\n| `/killwindow preview` `[2-5]` | Show real Gladdy frames (quiet preview) |\n| `/killwindow preview hide` | Hide the preview |\n| `/killwindow test` | Preview + force bloom on `arena1` |\n| `/killwindow test off` | Stop test overlay |\n| `/killwindow prep on` / `off` | Gate on rogue Preparation |\n| `/killwindow eval` | Print healer / kill-target board state |\n| `/killwindow sim` | Preview + fake spent outs → evaluate |\n\n**Do not use `/gladdy test`.** Use `/killwindow preview` instead.\n\n## Notes\n\n- Overlays are mouse-transparent; Gladdy clicks still work.\n- Cooldown tracking is Kill Window’s own (combat log + Gladdy `TRINKET_USED`).\n- Settings migrate automatically from old `GoTimeDB` if present.",
+  "releases": [
+    {
+      "tag": "v1.0.0",
+      "name": "Kill Window 1.0.0",
+      "published": "2026-08-04",
+      "notes": "## Kill Window 1.0.0\n\nRenamed from **GoTime**. Same kill-window Gladdy rim + countdown.\n\n### Install\n- Enable **Kill Window**, disable old **GoTime** if listed\n- Requires **Gladdy**\n- `/killwindow` or `/kw` · `/killwindow config` for the conditions panel\n\n### Features\n- Configurable healer / kill-target outs\n- Minimap button + options panel\n- Optional rogue Preparation gate\n- Settings migrate from `GoTimeDB` automatically"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-08-04",
+    "releaseDates": [
+      "2026-08-04"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "KillWindow"
+    ],
+    "editions": [
+      "anniversary"
+    ],
+    "requires": [
+      "Gladdy"
+    ],
+    "savedVariables": [
+      "KillWindowDB"
+    ]
+  }
+}

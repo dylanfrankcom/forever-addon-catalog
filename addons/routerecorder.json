@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "routerecorder",
+  "repo": "kemayo/wow-routerecorder",
+  "about": "# RouteRecorder\n\nWoW developer tool for recording a route that your character follows. Every second, a new point in the route will be recorded if you've moved at least 10 yards from the last point. Once you're done, a box will pop up so you can copy the coordinates to somewhere else.\n\nClick the icon in the addon compartment to open the recorder window, which has buttons to start and stop recording and shows live progress (time, points, distance). Once you stop, the window expands to show the route's data, with a button to re-run the straightening pass at a different tolerance and one to copy the coordinates out. Right-click the addon compartment icon for some options about the route.\n\nRoutes from the current session will appear on your world map.\n\nIf the route went round the same loop more than once in a row, the extra laps show in orange on the map. Click one to cut the repeats and keep a single lap, or right-click it to keep that lap instead. The route's right-click menu can remove or restore all of them. The laps don't have to match exactly, so this also works for a route you walked yourself.\n\nI use this to work on my HandyNotes plugins, because eyeballing coordinates on the world map is a pain.",
+  "releases": [
+    {
+      "tag": "v5",
+      "published": "2026-08-23",
+      "notes": "# RouteRecorder\n\n## [v5](https://github.com/kemayo/wow-routerecorder/tree/v5) (2026-08-23)\n[Full Changelog](https://github.com/kemayo/wow-routerecorder/compare/v4...v5) [Previous Releases](https://github.com/kemayo/wow-routerecorder/releases)\n\n- Better UI: show a window for the recording status and route tweaks  \n- TOC for 12.1.0  \n- Shallow checkout could give the package a wrong version  \n    The build checked out at the default depth of one commit, so git describe  \n    had no tags to work from and the packager could not find the previous tag  \n    to build its changelog from. Alpha builds from a branch push were the worst  \n    affected. Updates the checkout action from v2 to v7, which was still  \n    running a node version GitHub is retiring; nothing in that range affects a  \n    push-triggered workflow. Pins the packager to v2 rather than master, so an  \n    upstream change can no longer land in a release without warning; v2 is the  \n    maintained major tag, so fixes within the v2 line still arrive."
+    },
+    {
+      "tag": "v4",
+      "published": "2026-01-20",
+      "notes": "# RouteRecorder\n\n## [v4](https://github.com/kemayo/wow-routerecorder/tree/v4) (2025-12-20)\n[Full Changelog](https://github.com/kemayo/wow-routerecorder/commits/v4) [Previous Releases](https://github.com/kemayo/wow-routerecorder/releases)\n\n- TOC for Midnight beta and PTR, 11.2.7"
+    },
+    {
+      "tag": "v3",
+      "published": "2025-03-01",
+      "notes": "# RouteRecorder\n\n## [v3](https://github.com/kemayo/wow-routerecorder/tree/v3) (2025-03-01)\n[Full Changelog](https://github.com/kemayo/wow-routerecorder/commits/v3) [Previous Releases](https://github.com/kemayo/wow-routerecorder/releases)\n\n- TOC for 11.1.0"
+    },
+    {
+      "tag": "v2",
+      "published": "2024-12-29",
+      "notes": "# RouteRecorder\n\n## [v2](https://github.com/kemayo/wow-routerecorder/tree/v2) (2024-12-29)\n[Full Changelog](https://github.com/kemayo/wow-routerecorder/commits/v2) [Previous Releases](https://github.com/kemayo/wow-routerecorder/releases)\n\n- TOC for 11.0.7"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-08-23",
+    "releaseDates": [
+      "2026-08-23",
+      "2026-01-20",
+      "2025-03-01",
+      "2024-12-29"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "RouteRecorder"
+    ],
+    "editions": [
+      "forever",
+      "retail"
+    ],
+    "optional": [
+      "LibTextDump-1.0",
+      "HereBeDragons"
+    ],
+    "savedVariables": [
+      "RouteRecorderDB"
+    ]
+  }
+}

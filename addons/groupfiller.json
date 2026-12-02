@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "groupfiller",
+  "repo": "Cheaplogic/GroupFiller",
+  "about": "# GroupFiller\n\nWorld of Warcraft addon (TBC Classic / Anniversary realms, Interface 2.5.5+) that finds players on your realm and whispers them for you — to **fill your group** or to **recruit for your guild**. Class/level/GearScore filters, per-class recruiting messages, smart target priority, reply tracking, and a bundled ~140,000-character realm database so it works the moment you install it.\n\n**No dependencies. No accounts, no API keys, nothing else to install — it's a pure addon.** Identical on Windows, Mac, and Linux.\n\n## Install\n\n**Easiest (one click + auto-updates):** install [WowUp](https://wowup.io/), then *Get Addons → Install from URL* and paste:\n\n```\nhttps://github.com/Cheaplogic/GroupFiller\n```\n\n**Manual:** download `GroupFiller.zip` from the [latest release](https://github.com/Cheaplogic/GroupFiller/releases/latest) and extract it into `Interface/AddOns/` — you should end up with both `Interface/AddOns/GroupFiller/` and `Interface/AddOns/GroupFiller_Data/`. Restart the game or `/reload`, then type `/gf`.\n\n## The one rule\n\nThe game only lets addons search the realm (`/who`) at the moment you click. While a Scan runs, keep clicking in the game world — the window flashes **\"CLICK IN THE GAME WORLD\"** whenever it's waiting on you. Sending whispers needs no clicks; only searching does.\n\n## Features\n\n- **Group Finder tab** — tick classes, set level/GearScore bounds, write one message.\n  - *Scan*: search the whole realm and save everyone found (no whispers).\n  - *Blast DB*: instantly whisper the best saved candidates — players who replied before rank first, then people you've grouped with, then regulars, then by gear.\n  - *Scan+Send*: whisper matches live as they're found.\n- **Guild Invites tab** — recruit for your guild. Each ticked class gets its own message and its own GearScore floor (\"unguilded only\" toggle included). Works from the database or live; targets with unknown gear are saved and offered as a confirmed second wave once their scores fill in.\n- **Replies window** — everyone who writes back, classified, with one-click *Reply*, *+Group/+Guild* invite, and a (confirmed, permanent) blacklist.\n- **Bundled database** — ~140k characters with class, level, GearScore, activity, and guild status included, so Blast works before your first scan.\n- **Self-updating GearScore** — mouse over or target players and their gear is scored automatically in the background. No setup.\n- **Built-in help** — the **?** button explains everything step by step, plus every chat command with examples (`/gf help`).\n\n## Commands\n\n`/gf` main window · `/gf db` database browser · `/gf replies` reply log · `/gf black` blacklist · `/gf help` full guide\n\n## Privacy note\n\nThe bundled database contains only publicly visible character info (name, class, level, gear, guild, last-seen) — the kind of data anyone gets from `/who` and the armory.",
+  "releases": [
+    {
+      "tag": "v2.3.1",
+      "name": "GroupFiller v2.3.1",
+      "published": "2026-07-15",
+      "notes": "**Fix:** guild recruiting whispers now reach players inside dungeons, raids, and battlegrounds — a recruit can read your message anywhere. Group-finding whispers still skip them (they can't join a group mid-run).\n\nInstall: [WowUp](https://wowup.io/) → Install from URL → `https://github.com/Cheaplogic/GroupFiller`, or extract `GroupFiller.zip` below into `Interface/AddOns/`."
+    },
+    {
+      "tag": "v2.3.0",
+      "name": "GroupFiller v2.3.0 — Guild Invites, new UI, works out of the box",
+      "published": "2026-07-14",
+      "notes": "## What's new\n- **Guild Invites tab** — recruit for your guild: per-class messages, per-class GearScore floors, unguilded-only filter, database + live modes, and a confirmed second wave for targets whose gear score arrives later.\n- **Completely new UI** — two tabs, cleaner look, tooltips on every control, a pulsing reminder whenever scanning needs your clicks, and a built-in **?** help guide.\n- **Bundled realm database (~140k characters)** — Blast works the moment you install.\n- **Self-updating GearScore** — mouse over or target players and their gear is scored automatically.\n- **Replies window** — one-click Reply, +Group/+Guild invite, and a confirmed permanent blacklist.\n\n## Install\n**One click:** [WowUp](https://wowup.io/) → Get Addons → Install from URL → `https://github.com/Cheaplogic/GroupFiller`\n**Manual:** download `GroupFiller.zip` below, extract into `Interface/AddOns/` (you get two folders: `GroupFiller` and `GroupFiller_Data`), restart or /reload, type `/gf`.\n\nNo dependencies. Windows/Mac/Linux identical."
+    },
+    {
+      "tag": "v2.2.0",
+      "name": "GroupFiller v2.2.0",
+      "published": "2026-07-14",
+      "notes": "First public release.\n\n**Install:** download `GroupFiller.zip` below, extract into `Interface/AddOns/` (you should end up with `Interface/AddOns/GroupFiller/GroupFiller.toc`), restart or /reload, type `/gf`."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-07-15",
+    "releaseDates": [
+      "2026-07-15",
+      "2026-07-14",
+      "2026-07-14"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "GroupFiller",
+      "GroupFiller_Data"
+    ],
+    "editions": [
+      "anniversary"
+    ],
+    "optional": [
+      "GroupFiller_Data"
+    ],
+    "savedVariables": [
+      "GroupFillerDB"
+    ]
+  }
+}

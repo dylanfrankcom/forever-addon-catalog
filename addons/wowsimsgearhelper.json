@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "wowsimsgearhelper",
+  "repo": "martinhoite/WowSimsGearHelper",
+  "about": "# WowSims Gear Helper\n\n![Alpha](https://img.shields.io/github/v/release/martinhoite/WowSimsGearHelper?filter=*-alpha.*&include_prereleases&sort=semver&label=alpha&color=blue)\n![Beta](https://img.shields.io/github/v/release/martinhoite/WowSimsGearHelper?filter=*-beta.*&include_prereleases&sort=semver&label=beta&color=orange)\n![Release](https://img.shields.io/github/v/release/martinhoite/WowSimsGearHelper?sort=semver&label=release&color=success)\n===================\n\n![WowSims Gear Helper icon](https://raw.githubusercontent.com/martinhoite/WowSimsGearHelper/main/WowSimsGearHelper_icon.png)\n\nWorld of Warcraft addon for Classic clients that helps you apply WowSims\nexports by showing what to change and guiding you through the steps ingame.\n\nFeatures\n--------\n- Import WowSims exports and build a gear plan.\n- Highlight sockets, enchants, upgrades, and shopping needs.\n- Support for extra sockets and tinkers.\n- Optional ReforgeLite Classic import sync for WowSims reforges.\n- Bag/character slot highlighting to guide actions.\n- Live shopping list updates as items are bought / obtained from mailbox.\n- Customizable UI colors for buttons, windows, rows, shopping text, highlights, and settings states.\n- Built-in quick help plus a more detailed import walkthrough.\n\nSupported Bag Addons\n--------------------\n- ElvUI Bags\n- ArkInventory\n- Baganator (single + category views)\n- Bagnon\n- BetterBags\n\nIf your bag addon is not listed, open a feature request.\n\nInstallation\n------------\n### For testers (recommended)\n1) Install via CurseForge client.\n2) Search for `WowSims Gear Helper` and install.\n\n### Manual zip install\n1) Download the latest release zip from GitHub Releases.\n2) Extract so the folder layout is:\n   `World of Warcraft/_classic_/Interface/AddOns/WowSimsGearHelper/`\n3) Launch the game and enable the addon.\n\nUsage\n-----\n1) Open the addon with `/wsgh`.\n2) Click Import and paste your WowSims ReforgeLite export, or the `Export -> JSON` output.\n3) Use the `?` or `Help` buttons if you need a quick walkthrough.\n4) Follow the guided steps for sockets, enchants, items, upgrades, and ReforgeLite-backed reforging.\n\nReport Bugs / Request Features\n------------------------------\nPlease use GitHub Issues and include as much context as possible.\n\n- Bug reports: [https://github.com/martinhoite/WowSimsGearHelper/issues/new?template=bug_report.md](https://github.com/martinhoite/WowSimsGearHelper/issues/new?template=bug_report.md)\n- Feature requests: [https://github.com/martinhoite/WowSimsGearHelper/issues/new?template=feature_request.md](https://github.com/martinhoite/WowSimsGearHelper/issues/new?template=feature_request.md)\n\nLimitations\n-----------\n- English clients are fully supported, and Russian clients have localized tooltip support for upgrade levels and engineering tinkers. Support for more locales is welcome; please open a feature request with your game client locale, and I'll follow up with the exact tooltip text needed.\n- Reforging is handled by syncing to ReforgeLite Classic when it is installed and enabled; WSGH only guides and confirms from item links.\n- The addon follows the data you import and attempts to flag issues, but you should still verify the result yourself.\n\nContributors\n------------\n- **Webbuster** from Discord provided the Russian tooltip phrases used to detect item upgrade levels, Nitro Boosts, Goblin Glider, and Synapse Springs.\n\nAttribution\n-----------\nWowSims Gear Helper is built to work with WowSims exports, huge thanks to the WowSims team and contributors.\nSee the WowSims projects: [https://github.com/wowsims](https://github.com/wowsims)\nThis addon primarily focuses on the MoP version at this time, live here: [https://www.wowsims.com/mop](https://www.wowsims.com/mop)\n\nDevelopment Notes\n-----------------\n- The addon targets Classic clients.\n- Integration points for bag addons live in `Integrations/BagAdapters.lua`.\n\nLicense\n-------\nSee [LICENSE](https://github.com/martinhoite/WowSimsGearHelper/blob/main/LICENSE).",
+  "releases": [
+    {
+      "tag": "v1.4.1",
+      "published": "2026-08-03",
+      "notes": "## [1.4.1] - 03 Aug, 2026\n\n### Added\n- Added localized tooltip support for Russian clients when detecting item upgrade levels and engineering tinkers.\n- Upgrade level detection now prefers the client's localized tooltip format when Blizzard exposes it.\n\n### Fixed\n- Upgrade shopping now uses Valor for non-Warforged Siege of Orgrimmar items and Justice for Warforged items, with a manual currency override in settings (defaults to Auto).\n\n## What's Changed\n* Release/v1.4.1 by @martinhoite in https://github.com/martinhoite/WowSimsGearHelper/pull/27\n\n**Full Changelog**: https://github.com/martinhoite/WowSimsGearHelper/compare/v1.4.0...v1.4.1"
+    },
+    {
+      "tag": "v1.4.0",
+      "published": "2026-07-14",
+      "notes": "## [1.4.0] - 14 Jul, 2026\n\n### Added\n- Added a Colors settings section with focused previews, per-color help icons, swatches, preset dropdowns, per-color resets, and a confirmed reset-all action.\n- Added customizable color roles for action button text presets, window backgrounds, row titles, shopping text, highlight glow/labels, and settings task-priority states.\n\n### Changed\n- Replaced the separate opaque-background setting with customizable window background colors.\n\n## What's Changed\n* Added MoP perfect gem equivalence support by @martinhoite in https://github.com/martinhoite/WowSimsGearHelper/pull/24\n* Feature/color customization by @martinhoite in https://github.com/martinhoite/WowSimsGearHelper/pull/25\n* Release/v1.4.0 by @martinhoite in https://github.com/martinhoite/WowSimsGearHelper/pull/26\n\n**Full Changelog**: https://github.com/martinhoite/WowSimsGearHelper/compare/v1.3.1...v1.4.0"
+    },
+    {
+      "tag": "v1.3.1",
+      "published": "2026-06-18",
+      "notes": "## [1.3.1] - 18 Jun, 2026\n\n### Fixed\n- Reforge removal tasks now appear when an imported item expects no reforge but the equipped item is currently reforged.\n\n## What's Changed\n* Feature/allow user controlled task ordering by @martinhoite in https://github.com/martinhoite/WowSimsGearHelper/pull/21\n* Release/v1.3.1 by @martinhoite in https://github.com/martinhoite/WowSimsGearHelper/pull/23\n\n**Full Changelog**: https://github.com/martinhoite/WowSimsGearHelper/compare/v1.2.0...v1.3.1"
+    },
+    {
+      "tag": "v1.2.0",
+      "published": "2026-06-14",
+      "notes": "## [1.2.0] - 15 Jun, 2026\n\n### Added\n- Added optional ReforgeLite Classic sync for successful manual WowSims imports.\n- Added reforge diff tasks that confirm current reforges from equipped item links.\n- Added Reforge row actions after sockets, enchants, and upgrades, handing reforges off to ReforgeLite instead of applying them directly.\n- Added ReforgeLite-backed reforge labels such as `281 Mastery > Crit` when ReforgeLite method data is available.\n- Added Reforge details to row badges and action tooltips, including ReforgeLite and manual fallback guidance.\n- Added Reforge NPC window behavior settings, including default WSGH minimization and optional restore after the NPC closes.\n- Added a compact header collapse/expand control for keeping WSGH out of the way during reforging.\n- Added WowSims ReforgeLite export guidance while keeping `Export -> JSON` as a supported import path.\n- Added manual reforge reminders as a fallback only when ReforgeLite Classic is not available.\n\n### Changed\n- Main window resizing now snaps to full row heights with consistent bottom padding.\n\n### Fixed\n- Row item tooltips now use the live equipped inventory item so item level and upgrade state match the character panel.\n- Import warning tooltips now show existing gems as item-colored, socket-numbered lines.\n\n## What's Changed\n* Feature/14  profession assisted apply flow by @martinhoite in https://github.com/martinhoite/WowSimsGearHelper/pull/19\n* Feature/4  reforgelite integration by @martinhoite in https://github.com/martinhoite/WowSimsGearHelper/pull/20\n\n**Full Changelog**: https://github.com/martinhoite/WowSimsGearHelper/compare/v1.0.0...v1.2.0"
+    },
+    {
+      "tag": "v1.0.0",
+      "published": "2026-06-03",
+      "notes": "## [1.0.0] - 04 Jun, 2026\n\n### Snapshot\n- First full stable release of WowSims Gear Helper.\n- Guided WowSims import flow with gear, socket, enchant, upgrade, and shopping guidance.\n- Built-in help, bag addon highlights, and import/restoration quality-of-life options.\n\n### Planned\n- [Feature] Add profession-assisted apply flow for Enchanting and Blacksmithing sockets.\n- [Feature?] ReforgeLite integration.\n\n## What's Changed\n* Bumped addon metadata to 0.1.3 by @martinhoite in https://github.com/martinhoite/WowSimsGearHelper/pull/16\n* Feature/6  basic usage guidance by @martinhoite in https://github.com/martinhoite/WowSimsGearHelper/pull/17\n* Release/1.0.0 first full release by @martinhoite in https://github.com/martinhoite/WowSimsGearHelper/pull/18\n\n**Full Changelog**: https://github.com/martinhoite/WowSimsGearHelper/compare/v0.1.2-beta.3...v1.0.0"
+    }
+  ],
+  "stats": {
+    "stars": 1,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-08-03",
+    "releaseDates": [
+      "2026-08-03",
+      "2026-07-14",
+      "2026-06-18",
+      "2026-06-14",
+      "2026-06-03",
+      "2026-03-05",
+      "2026-02-23",
+      "2026-02-23",
+      "2026-02-23",
+      "2026-02-23"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "WowSimsGearHelper"
+    ],
+    "editions": [
+      "classic"
+    ],
+    "optional": [
+      "Masque",
+      "ReforgeLite"
+    ],
+    "savedVariablesPerCharacter": [
+      "WowSimsGearHelperDB"
+    ]
+  }
+}

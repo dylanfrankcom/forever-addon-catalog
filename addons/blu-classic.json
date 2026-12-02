@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "id": "blu-classic",
+  "repo": "RGXMods/BLU_Classic",
+  "about": "![BLU Classic logo](https://raw.githubusercontent.com/RGXMods/BLU_Classic/main/media/BLU_Logo.png)\n\n# Better Level-Up! Classic\n\n### Iconic game sounds across the Classic World of Warcraft family\n\n[![Release](https://img.shields.io/github/v/release/RGXMods/BLU_Classic?style=for-the-badge&logo=github&color=FFD700)](https://github.com/RGXMods/BLU_Classic/releases)\n[![WoW Classic](https://img.shields.io/badge/WoW-Classic-05dffa?style=for-the-badge&logo=worldofwarcraft&logoColor=white)](https://worldofwarcraft.blizzard.com/)\n[![License](https://img.shields.io/github/license/RGXMods/BLU_Classic?style=for-the-badge&color=2dc26b)](https://github.com/RGXMods/BLU_Classic/blob/main/LICENSE)\n\n[![CurseForge](https://img.shields.io/badge/CurseForge-Download-f16436?style=flat-square&logo=curseforge&logoColor=white)](https://www.curseforge.com/wow/addons/blu-classic)\n[![Wago](https://img.shields.io/badge/Wago-Download-b96ad9?style=flat-square)](https://addons.wago.io/addons/blu-classic)\n[![Discord](https://img.shields.io/badge/Discord-RealmGX-5865f2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/N7kdKAHVVF)\n\n**[Features](#features) | [Installation](#installation) | [Commands](#commands) | [Compatibility](#compatibility) | [Languages](#languages) | [Support](#support)**\n\n---\n\n## What Is BLU Classic?\n\n**BLU Classic** brings memorable sounds from more than 50 games to Classic World of Warcraft. Replace repetitive cues for level-ups, quests, reputation, achievements, and battle pets while keeping each client flavor's capabilities in mind.\n\nBLU Classic is the **Classic** edition. Retail players should install [BLU](https://github.com/RGXMods/BLU).\n\n## Features\n\n| | Feature | What it provides |\n|---|---|---|\n| | **50+ game sound libraries** | Favorites from Final Fantasy, Zelda, Mario, Skyrim, Pokemon, Warcraft, and many more |\n| | **Classic event coverage** | Level-up, quest, reputation, combat, loot, deaths, PvP rank, and collection cues |\n| | **Volume variants** | Low, Medium, and High choices for bundled sounds |\n| | **Smart sound handling** | Replaces matching WoW cues without leaving default sounds muted after shutdown |\n| | **Organized options** | Nested game menus, previews, persistent profiles, and a movable minimap button |\n| | **Multi-client package** | One unified TOC with guarded behavior for each supported client family |\n\n## Event Coverage\n\nBLU Classic keeps its event set focused on features available across the\nsupported Classic family.\n\n| Event | Availability |\n|---|---|\n| **Character level-up** | All supported clients |\n| **Quest accepted and turned in** | All supported clients |\n| **Reputation rank increase** | All supported clients |\n| **PvP rank up** (Honor tab) | Clients that report PvP rank changes |\n| **Mount and toy learned** (Collectibles tab) | Each event appears only if the client knows it |\n\nHonor and Collectibles rows are hidden when the game client does not know the\nevent they use, so the tab set matches what your client can actually fire.\n\nRetail-only systems such as Delves, Honor Levels (Retail's honor system),\nRenown, Housing, and the Trading Post are intentionally not included. Install\n[BLU](https://github.com/RGXMods/BLU) for Retail event coverage.\n\n## Sound Library\n\nThe bundled library contains memorable cues from more than 50 games, including\nFinal Fantasy, Zelda, Mario, Pokemon, Skyrim, Warcraft III, Minecraft,\nMorrowind, Path of Exile, RuneScape, Sonic the Hedgehog, and The Witcher 3.\nSelections are organized into nested game menus.\n\nBundled sounds provide Low, Medium, and High variants. Each event can be\nconfigured independently and previewed from the options panel.\n\n## Installation\n\n1. Install BLU Classic from [CurseForge](https://www.curseforge.com/wow/addons/blu-classic), [Wago](https://addons.wago.io/addons/blu-classic), or [GitHub Releases](https://github.com/RGXMods/BLU_Classic/releases).\n2. Launch your supported Classic client.\n3. Type `/blu` to open options.\n4. Choose and preview a sound for each available event.\n\nManual installs belong in the matching client folder, such as:\n\n```text\nWorld of Warcraft/_classic_/Interface/AddOns/BLU_Classic\nWorld of Warcraft/_classic_era_/Interface/AddOns/BLU_Classic\nWorld of Warcraft/_anniversary_/Interface/AddOns/BLU_Classic\n```\n\nFor manual installation, extract a single folder named `BLU_Classic` into the\nAddOns directory used by the client you launch. Restart WoW or run `/reload`,\nthen enable the addon at character select.\n\n### Requirements\n\nBLU Classic requires [RGX-Framework](https://www.curseforge.com/wow/addons/rgx-framework)\n(`## RequiredDeps: RGX-Framework` in the TOC). Install it alongside BLU Classic;\naddon managers that read the TOC dependency line install it automatically.\nVersion 1.4.0 and later need RGX-Framework 2.12.0 or newer. The betas\n1.4.0-beta.7 to beta.13 need 2.11.0 or newer.\n\nBLU Classic embeds no libraries: events, timers, settings, the slash command\nand the options all run on RGX-Framework.\n\n## Configuration\n\n1. Open the options panel with `/blu`.\n2. Enable the event types you want to replace.\n3. Choose a game sound and volume variant for each event.\n4. Preview selections before closing the panel.\n5. Use profiles when you need different settings for different characters or\n   play styles.\n\nThe movable minimap button also opens options. Its position and visibility are\nsaved in the Classic-specific `BLUClassicDB`, separate from Retail BLU.\n\n## Commands\n\n| Command | Description |\n|---|---|\n| `/blu` | Open options |\n| `/blu help` | Show command help |\n| `/blu debug` | Toggle diagnostics |\n| `/blu welcome` | Toggle the welcome message |\n| `/blu icon on` | Show the minimap button |\n| `/blu icon off` | Hide the minimap button |\n\n## Compatibility\n\nThe current unified `BLU_Classic.toc` supports Classic Era and Burning Crusade\nAnniversary. Interface values are maintained in\nthe TOC rather than duplicated here, keeping this page accurate as clients\nupdate.\n\nHardcore and Season of Discovery use the Classic Era client family. Retail is\nnot supported by BLU Classic.\n\n## Languages\n\nBLU Classic ships complete user-facing translations for every supported WoW\nclient language. The addon's text (options panel, chat and slash-command\noutput, minimap tooltip, and diagnostic messages) is localized in:\n\n- English (enUS) - base language\n- German (deDE)\n- Spanish (esES) - also covers the Latin American Spanish client (esMX)\n- French (frFR)\n- Italian (itIT)\n- Korean (koKR)\n- Brazilian Portuguese (ptBR)\n- European Portuguese (ptPT)\n- Russian (ruRU)\n- Simplified Chinese (zhCN)\n- Traditional Chinese (zhTW)\n\nThis matches the `X-Localizations` list in `BLU_Classic.toc` exactly:\nenUS, deDE, esES, esMX, frFR, itIT, koKR, ptBR, ptPT, ruRU, zhCN, zhTW.\nThe English strings always load first, and any client locale outside this\nlist falls back to English automatically.\n\n## Your Own Sounds\n\nBLU_Classic also ships an empty `sounds\\user` folder inside its own folder, beside its built-in `sounds\\wow_default` (the game's own sounds) and `sounds\\game` (sounds from other games). Files you put in `sounds\\user` work the same way, but a BLU_Classic update replaces that folder, so keep a copy or use `BLU_Sounds`.\n\nCreate a folder named `BLU_Sounds` in `Interface\\AddOns\\`, beside the BLU_Classic folder and not inside it, and put your sound files (`.ogg`, `.mp3`, `.wav`) there. BLU_Classic updates replace everything inside their own folder, but never touch `BLU_Sounds`. Add a file from the Sounds page with the Add Custom Sound button, using just its name (`myfile` or `myfile.ogg`), then pick it on any event. Type the name however you remember it: the extension can be left off or wrong (a file that Windows shows as `boop.ogg` but is really `boop.ogg.ogg` is found too), spaces, underscores and hyphens count as the same, and a sound in a subfolder of `BLU_Sounds` (such as `sounds`, `media\\sounds`, or `BLU_Sounds` unzipped inside itself) is found by its name alone. You can also paste the full path.\n\nWoW only sees files that existed when the game started, so fully restart after adding files (a `/reload` is not enough). `/blu folder` shows the folder and how many custom sounds are in your profile. When a name is not found, BLU_Classic says where to put the file.\n\n## Troubleshooting\n\n- Open `/blu` and verify the event is enabled with a sound selected.\n- Confirm WoW's Master volume is enabled.\n- Install the addon in the folder for the client you are actually launching.\n- Some audio may pause briefly the first time WoW caches it.\n- If options do not open, confirm the current release is installed and run\n  `/reload` before trying `/blu` again.\n- Use `/blu debug` when collecting details for a reproducible report.\n\n## Support\n\n- [GitHub Issues](https://github.com/RGXMods/BLU_Classic/issues) for reproducible bugs\n- [RealmGX Discord](https://discord.gg/N7kdKAHVVF) for help, feedback, and sound suggestions\n- [Release history](https://github.com/RGXMods/BLU_Classic/blob/main/docs/CHANGES.md) for detailed changes\n- [GitHub Sponsors](https://github.com/sponsors/donniedice) or [Buy Me a Coffee](https://buymeacoffee.com/donniedice) to support development\n\n## Contributing\n\nBug reports, translations, feature ideas, and sound suggestions are welcome. Include the client flavor and reproduction steps with bug reports.\n\nDevelopment is maintained in the\n[RGXMods GitHub repository](https://github.com/RGXMods/BLU_Classic),\nthe source of truth for code and CI/CD. Public packages and release notes are\npublished through [RGXMods GitHub Releases](https://github.com/RGXMods/BLU_Classic/releases).\n\nThe project uses one unified TOC for the active Classic families, with guarded\nruntime behavior for client-specific APIs. See [release history](https://github.com/RGXMods/BLU_Classic/blob/main/docs/CHANGES.md)\nfor compatibility and packaging changes.\n\n- Framework-first addon development: the [agent directives](https://github.com/RGXMods/BLU_Classic/blob/main/docs/AGENT-DIRECTIVES.md)\n  document the MCP tool loop, the declarative `RGXAddon` contract surface,\n  forbidden raw-WoW patterns, this addon's dependency posture, and the release\n  discipline enforced by `AGENTS.md`.\n\n## License\n\nBLU Classic is available under the [MIT License](https://github.com/RGXMods/BLU_Classic/blob/main/LICENSE).\n\n---\n\n### RealmGX Mods\n\n**Made by [DonnieDice](https://github.com/donniedice) for the [RealmGX](https://realmgx.com/) community.**\n\n[BLU Retail](https://github.com/RGXMods/BLU) | [Simple Quest Plates](https://github.com/RGXMods/SimpleQuestPlates) | [Remove Nameplate Debuffs](https://github.com/RGXMods/RemoveNameplateDebuffs)\n\n_Make every level count with sounds that matter._",
+  "releases": [
+    {
+      "tag": "v1.4.4",
+      "name": "Better Level-Up! (Classic) v1.4.4",
+      "published": "2026-11-18",
+      "notes": "# BLU Classic v1.4.4\n\n- BLU Classic no longer bundles any libraries. The addon lifecycle, events and timers run on RGX-Framework (the addon object, its event handlers and its timers are framework-managed), and the TOC lists no optional dependencies. No gameplay changes.\n- Custom sounds have a folder updates never touch: create `Interface\\AddOns\\BLU_Sounds\\` beside the addon folder and put your .ogg, .mp3 or .wav files there. Updates never touch it, and a name you add is looked for there first. `/blu folder` shows the folder and what was found. The not-found message and the Add Custom Sound dialog say where to put files and that a full game restart is needed. Older folders keep working.\n- BLU Classic's sounds are in folders: `sounds\\wow_default` (the game's own sounds), `sounds\\game` (sounds from other games) and an empty `sounds\\user` for your own files. `BLU_Sounds` beside the addon stays the folder updates never touch; BLU Classic looks in both.\n- Typing a custom sound's name is forgiving: the extension can be left off, wrong or doubled (Windows hides extensions), spaces, underscores and hyphens count as the same, files in subfolders of `BLU_Sounds` are found by name, and a pasted full path works.\n- BLU Classic follows the RGX-Framework theme override (beta, off by default): while it is on, the brand cyan in the options becomes the framework's main colour, and the options change as soon as the theme changes, without a reload. With it off BLU Classic looks exactly as before. Requires RGX-Framework 2.19.0."
+    },
+    {
+      "tag": "v1.4.3",
+      "name": "Better Level-Up! (Classic) v1.4.3",
+      "published": "2026-11-09",
+      "notes": "## v1.4.3 - 2026-11-09\n- Declared Mists of Pandaria Classic in the TOC (`## Interface: 11509,20506,50504`). The build already ran on the Mists client, but the TOC only listed Classic Era and TBC Anniversary, so CurseForge and the client treated it as those flavors only.\n- No runtime changes."
+    },
+    {
+      "tag": "v1.4.2",
+      "name": "Better Level-Up! (Classic) v1.4.2",
+      "published": "2026-11-07",
+      "notes": "## v1.4.2 - 2026-11-06\n- Adding a sound by name no longer searches other addons' folders. BLU looks in its own documented folders (user\\sounds and friends); anything else needs its full Interface\\AddOns path. When a name cannot be found, BLU says where to put the file and that new files need a full game restart."
+    },
+    {
+      "tag": "v1.4.1",
+      "name": "Better Level-Up! (Classic) v1.4.1",
+      "published": "2026-11-06",
+      "notes": "## v1.4.1 - 2026-11-06\n- Adding a sound by name now also searches the sound folders of every other installed addon (sound packs and media addons first), after BLU's own folders. The search is bounded so it cannot stall the game, and a full Interface\\AddOns path still works for sounds in unusual folders."
+    },
+    {
+      "tag": "v1.4.0",
+      "name": "Better Level-Up! (Classic) v1.4.0",
+      "published": "2026-11-04",
+      "notes": "## v1.4.0 - 2026-11-03\n- Supports Classic Era (11509) and Burning Crusade Classic (20506). Mists of Pandaria Classic is not supported.\n- Sound pages for Level Up, Quest, Reputation, Combat, Loot, Hardcore, Honor and Collectibles. Each page has an ON/OFF switch in its header.\n- Combat: 11 triggers, including combat start and end, low health, execute window, critical hits and heals, resource capped and low, target lost, and encounter end and victory on clients that report encounters.\n- Loot: uncommon, rare, epic and legendary items, and coin. Only your own loot counts.\n- Hardcore: your death, and party, raid and other player deaths. Honor: PvP rank up. Collectibles: mount learned and toy learned.\n- Every sound menu has a Play button next to each sound. Play previews the sound at the row's volume without choosing it.\n- Profiles page with presets and the shared profile editor. Add your own sound files as User Custom Sounds.\n- Settings box for General, Profiles, Debug and Sounds, with BLU's brand colour for highlights.\n- Profile page buttons use BLU's brand colour on hover, not the RGX-Framework theme colour.\n- The AddOns list icon is aligned with the addon name.\n- Slash command: /blu only. Chat messages say BLU.\n- Requires RGX-Framework 2.12.0 or newer.\n- Profile dropdown hover and the name dialogs still follow the RGX-Framework theme colour.\n- Known limits: the Honor and Collectibles events and the Loot tab icon are not yet confirmed on every Classic client. New option labels, including the ON and OFF text, are English only."
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/RGXMods/BLU_Classic/main/media/BLU_Logo.png"
+  ],
+  "stats": {
+    "stars": 1,
+    "openIssues": 0,
+    "contributors": 8,
+    "lastRelease": "2026-11-18",
+    "releaseDates": [
+      "2026-11-18",
+      "2026-11-09",
+      "2026-11-07",
+      "2026-11-06",
+      "2026-11-04",
+      "2026-10-23",
+      "2026-10-23",
+      "2026-10-16",
+      "2026-09-29",
+      "2026-08-23",
+      "2026-08-08",
+      "2026-04-17",
+      "2026-04-16",
+      "2026-03-24",
+      "2026-01-28",
+      "2026-01-12",
+      "2026-01-12",
+      "2025-12-30",
+      "2025-12-11",
+      "2025-12-11",
+      "2025-12-11",
+      "2025-12-10",
+      "2025-11-20",
+      "2025-10-19",
+      "2025-10-17",
+      "2025-10-17",
+      "2025-10-17",
+      "2025-10-17",
+      "2025-10-17",
+      "2025-10-16",
+      "2025-08-12",
+      "2025-08-12",
+      "2025-08-12",
+      "2025-08-12",
+      "2025-08-12",
+      "2025-08-12",
+      "2025-08-11",
+      "2025-07-21"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "BLU_Classic"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era"
+    ],
+    "requires": [
+      "RGX-Framework"
+    ],
+    "savedVariables": [
+      "BLUClassicDB"
+    ]
+  }
+}

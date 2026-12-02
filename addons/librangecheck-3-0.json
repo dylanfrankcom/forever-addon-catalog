@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "librangecheck-3-0",
+  "repo": "WeakAuras/LibRangeCheck-3.0",
+  "about": "# LibRangeCheck-3.0\n\nA library to determine estimated range in World of Warcraft",
+  "releases": [
+    {
+      "tag": "1.0.17",
+      "published": "2024-08-25",
+      "notes": "# Lib: RangeCheck-3.0\n\n## [1.0.17](https://github.com/WeakAuras/LibRangeCheck-3.0/tree/1.0.17) (2024-08-25)\n[Full Changelog](https://github.com/WeakAuras/LibRangeCheck-3.0/compare/1.0.16...1.0.17) [Previous Releases](https://github.com/WeakAuras/LibRangeCheck-3.0/releases)\n\n- Hero Talent spell overrides don't check range.  \n    Living Flame, Smite and Lightning Bolt can be temporarily replaced by an override spell, rendering the spell useless for range checks.  \n    This adds \"fallback\" spells with a higher priority which will be picked instead.  \n    Emerald Blossom is available and unmodified for Pres and Aug Evoker.  \n    Mind Blast is available for Disc Priest, where the override happens and no SW:P is available.  \n    Earth Shock and Elemental blast share the same choice node and act as a replacement for Lightning Bold in this case for Elemental Shaman.  \n- Offspec spells won't work either. (#33)  \n    * Offspec spells won't work either.\n  \n    This covers unlearned spells from off-specs which appear in the spellbook.  \n- Remove \"Future Spells\" from available checks. (#32)  \n    * Remove \"Future Spells\" from available checks.\n  \n    With 11.0.2.56196 unlearned spells don't work anymore with `C\\_Spell.IsSpellInRange`, similar to how `C\\_SpellBook.IsSpellBookItemInRange` works."
+    },
+    {
+      "tag": "1.0.16",
+      "published": "2024-08-25",
+      "notes": "# Lib: RangeCheck-3.0\n\n## [1.0.16](https://github.com/WeakAuras/LibRangeCheck-3.0/tree/1.0.16) (2024-07-16)\n[Full Changelog](https://github.com/WeakAuras/LibRangeCheck-3.0/compare/1.0.15...1.0.16) [Previous Releases](https://github.com/WeakAuras/LibRangeCheck-3.0/releases)\n\n- Shadowflame can have a unique range in Season of Discovery  \n- Fix LUA error on using a Portal  \n    I can't reproduce the actual issue, but the fix is trivial.  \n    Fixes: #29  \n- Workaround for unlearned spellbook spells in TWW (#30)  \n    * Switching to `C\\_Spell.IsSpellInRange` for TWW\n  \n    This replaces `C\\_SpellBook.IsSpellBookItemInRange` with `C\\_Spell.IsSpellInRange` in the TWW fallback, to ensure even unlearned spells can be used for range check. `IsSpellBookItemInRange` does not check unlearned spells.\n  \n    To make this work, the spell index used and returned from `findSpellIdx` is now the `spellID` in retail, but still the spellbook index for classic/era."
+    },
+    {
+      "tag": "1.0.15",
+      "published": "2024-07-24",
+      "notes": "# Lib: RangeCheck-3.0\n\n## [1.0.15](https://github.com/WeakAuras/LibRangeCheck-3.0/tree/1.0.15) (2024-07-24)\n[Full Changelog](https://github.com/WeakAuras/LibRangeCheck-3.0/compare/1.0.14...1.0.15) [Previous Releases](https://github.com/WeakAuras/LibRangeCheck-3.0/releases)\n\n- Fix error with IsSpellBookItemInRange when loadDepractionFallbacks cvar is enable  \n    Fixes #26"
+    },
+    {
+      "tag": "1.0.14",
+      "published": "2024-07-23",
+      "notes": "# Lib: RangeCheck-3.0\n\n## [1.0.14](https://github.com/WeakAuras/LibRangeCheck-3.0/tree/1.0.14) (2024-07-23)\n[Full Changelog](https://github.com/WeakAuras/LibRangeCheck-3.0/compare/1.0.13...1.0.14) [Previous Releases](https://github.com/WeakAuras/LibRangeCheck-3.0/releases)\n\n- Bump retail toc"
+    },
+    {
+      "tag": "1.0.13",
+      "published": "2024-07-08",
+      "notes": "# Lib: RangeCheck-3.0\n\n## [1.0.13](https://github.com/WeakAuras/LibRangeCheck-3.0/tree/1.0.13) (2024-06-11)\n[Full Changelog](https://github.com/WeakAuras/LibRangeCheck-3.0/compare/1.0.12...1.0.13) [Previous Releases](https://github.com/WeakAuras/LibRangeCheck-3.0/releases)\n\n- proper fix for IsSpellInRange  \n- proper fix for IsSpellInRange on TWW  \n- Workaround IsSpellInRange & GetSpellBookItemName moved to C_* namespace on TWW  \n- Fix spellbook functions bookType arg on TWW  \n- Fix IsItemInRange error on TWW  \n- Update toc for 10.2.7  \n- Cataclysm toc file  \n- Use C\\_Item api and get ready for TWW  \n- Register PLAYER\\_TALENT\\_UPDATE event on cataclysm  \n- InCombatLockdownRestriction now applies to all version of the game"
+    }
+  ],
+  "stats": {
+    "stars": 11,
+    "openIssues": 1,
+    "contributors": 14,
+    "lastRelease": "2024-08-25",
+    "releaseDates": [
+      "2024-08-25",
+      "2024-08-25",
+      "2024-07-24",
+      "2024-07-23",
+      "2024-07-08",
+      "2024-03-24",
+      "2024-02-16",
+      "2024-01-26",
+      "2023-12-18",
+      "2023-12-10",
+      "2023-11-24",
+      "2023-11-23",
+      "2023-11-22",
+      "2023-11-17",
+      "2023-07-11"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "LibRangeCheck-3.0"
+    ],
+    "editions": [
+      "classic"
+    ]
+  }
+}

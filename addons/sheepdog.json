@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "sheepdog",
+  "repo": "frostbolt/Sheepdog",
+  "about": "# Sheepdog Arena Frames\n\nEnemy arena frames for World of Warcraft TBC Anniversary, built around what a mage needs to see: who is casting, who is sitting in CC and for how long, which CC is still safe to use, and whose trinket is down. Other classes work too; the defaults are just tuned for a mage.\n\n## What you see\n\nEach enemy gets a square frame:\n\n- **Health bar** on top, class colored, with the percent.\n- **Portrait** in the middle, a live 3D model. It is replaced by whatever matters more: a breakable CC (Polymorph, Sap, fear, stun) shows its icon with a big red countdown; an active cast shows the spell icon with a cast bar; a root or silence shows below those.\n- **Power bar** on the bottom: mana, rage or energy.\n- **Diminishing returns** in the column on the right, one slot per category. Green border: a fresh CC lasts full duration. Yellow: half. Orange: quarter. Red: immune. The number is seconds until the category resets.\n- **Trinket** at the bottom of the column. When the enemy uses the PvP trinket or Will of the Forsaken the whole frame flashes and the slot counts down the cooldown.\n\nClick casting is built in: left click targets, right click casts Polymorph, middle click Counterspell, Shift + right click Frost Nova. Every binding is editable.\n\n## Install\n\nFrom CurseForge, or copy the `Sheepdog` folder into `World of Warcraft/_anniversary_/Interface/AddOns/`.\n\n## Commands\n\n| Command | What it does |\n| --- | --- |\n| `/sheep` | Open the settings panel (also `/sheepdog`) |\n| `/sheep test` | Toggle test mode with fake opponents |\n| `/sheep test 5` | Test mode with 2 to 5 opponents |\n| `/sheep unlock` / `/sheep lock` | Show or hide the drag box |\n| `/sheep reset` | Reset the position |\n| `/sheep debug` | Print status for bug reports |\n\n## Settings\n\n`/sheep` opens the panel. Six tabs; the rarely used knobs sit under \"Advanced\" at the bottom of each.\n\n- **Setup**: the annotated frame picture, test mode and opponent count, unlock and drag, reset position, size, growth direction, spacing. Advanced: hide Blizzard arena frames, show in battlegrounds, drag box width.\n- **Look**: bar texture and height, health text, class color, portrait style, name, icon column width, font and outline, one text size multiplier, and the CC countdown's own font, size and color. Advanced: per-text sizes, countdown outline.\n- **Tracking**: casts (style, colors, interrupt flash), which auras take over the portrait (breakable CC, stuns, roots and silences, immunities, big defensives), diminishing-returns slots and their order, trinket flash. Advanced: DR window start, tracking on/off switches.\n- **Click casting**: one row per binding: modifier, mouse button, action, spell or macro (`%unit%` in a macro becomes the clicked unit).\n- **Announce**: post your interrupts, your CC landing (with its real duration and DR state) and enemy trinket uses to group chat, say, or only your own chat frame. Arena-only by default. Lines look like `Kicked Thrall (Greater Heal)`, `Polymorph on Thrall 5s (1/2)`, `Thrall used trinket`.\n- **Profiles**: standard profiles.\n\n## Notes\n\n- Frames are secure unit buttons, so layout and binding changes made in combat apply when combat ends.\n- Diminishing returns data comes from DRList-1.0.\n- Every Man for Himself is not in TBC; the trinket table lists it for later expansions only.\n\nDeveloper notes are in `DEVELOPMENT.md`.\n\n## License\n\nMIT. Embedded libraries keep their own licenses: Ace3 and LibSharedMedia (BSD), DRList-1.0 (MIT). The bundled Oswald font is SIL OFL.\n\nThe CC countdown defaults to the FORCED SQUARE font, which Details and several SharedMedia packs provide. Without it the countdown uses Oswald.",
+  "releases": [
+    {
+      "tag": "v0.1.2",
+      "published": "2026-11-02",
+      "notes": "# Changelog\n\n## 0.1.2\n\n- Settings panel reorganized into six tabs (Setup, Look, Tracking, Click casting, Announce, Profiles) with rare knobs under Advanced. One Size slider, one bar height, one text size multiplier, and a single list of what takes over the portrait. Saved settings migrate automatically.\n- Frames are arena-only by default. Battlegrounds expose flag carriers as arena units, which made the frames pop up there; a toggle under Setup › Advanced brings them back on purpose.\n- Announce tab: post your interrupts, your CC landing with its real duration and DR state, and enemy trinket uses to group chat (or say, or just yourself).\n\n## 0.1.1\n\n- First CurseForge release. Tuned defaults (frame size 80, Oswald font, FORCED SQUARE countdown), bundled Oswald font, drag box and DR badge fixes.\n\n## 0.1.0\n\nFirst release for TBC Anniversary (interface 20506).\n\n- Enemy arena frames with class-colored health, power bar and a live 3D portrait.\n- Portrait takeover: active cast with a cast bar (three styles, interrupt flash), or the active CC with a big countdown. Silences and roots show too.\n- Diminishing-returns slots per category with green, yellow, orange, red borders and reset countdown, tracked through DRList-1.0.\n- PvP trinket and Will of the Forsaken tracking with a frame flash and cooldown countdown.\n- Click casting: modifier plus mouse button bindings to target, focus, spell or macro.\n- Settings panel with a Welcome tab, layout (scale, growth direction, spacing, lock), bar texture, fonts, profiles.\n- Test mode with 2 to 5 fake opponents.\n- Hides the default Blizzard arena frames."
+    },
+    {
+      "tag": "v0.1.1",
+      "published": "2026-10-20",
+      "notes": "# Changelog\n\n## 0.1.1\n\n- First CurseForge release. Tuned defaults (frame size 80, Oswald font, FORCED SQUARE countdown), bundled Oswald font, drag box and DR badge fixes.\n\n## 0.1.0\n\nFirst release for TBC Anniversary (interface 20506).\n\n- Enemy arena frames with class-colored health, power bar and a live 3D portrait.\n- Portrait takeover: active cast with a cast bar (three styles, interrupt flash), or the active CC with a big countdown. Silences and roots show too.\n- Diminishing-returns slots per category with green, yellow, orange, red borders and reset countdown, tracked through DRList-1.0.\n- PvP trinket and Will of the Forsaken tracking with a frame flash and cooldown countdown.\n- Click casting: modifier plus mouse button bindings to target, focus, spell or macro.\n- Settings panel with a Welcome tab, layout (scale, growth direction, spacing, lock), bar texture, fonts, profiles.\n- Test mode with 2 to 5 fake opponents.\n- Hides the default Blizzard arena frames."
+    },
+    {
+      "tag": "v0.1.0",
+      "published": "2026-10-20",
+      "notes": "# Changelog\n\n## 0.1.0\n\nFirst release for TBC Anniversary (interface 20506).\n\n- Enemy arena frames with class-colored health, power bar and a live 3D portrait.\n- Portrait takeover: active cast with a cast bar (three styles, interrupt flash), or the active CC with a big countdown. Silences and roots show too.\n- Diminishing-returns slots per category with green, yellow, orange, red borders and reset countdown, tracked through DRList-1.0.\n- PvP trinket and Will of the Forsaken tracking with a frame flash and cooldown countdown.\n- Click casting: modifier plus mouse button bindings to target, focus, spell or macro.\n- Settings panel with a Welcome tab, layout (scale, growth direction, spacing, lock), bar texture, fonts, profiles.\n- Test mode with 2 to 5 fake opponents.\n- Hides the default Blizzard arena frames."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-02",
+    "releaseDates": [
+      "2026-11-02",
+      "2026-10-20",
+      "2026-10-20"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Sheepdog"
+    ],
+    "editions": [
+      "anniversary"
+    ],
+    "optional": [
+      "OmniCC"
+    ],
+    "savedVariables": [
+      "SheepdogDB"
+    ]
+  }
+}

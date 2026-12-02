@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "gabbaguildcraft",
+  "repo": "Gabbajoe/GabbaGuildCraft",
+  "about": "![GabbaGuildCraft – Hammer und Rezeptbuch](https://raw.githubusercontent.com/Gabbajoe/GabbaGuildCraft/main/curseforge/logo.png)\n\n# GabbaGuildCraft\n\nDeine Rezepte. Deine Gilde. Alles griffbereit.\n\n[![CI](https://github.com/Gabbajoe/GabbaGuildCraft/actions/workflows/ci.yml/badge.svg)](https://github.com/Gabbajoe/GabbaGuildCraft/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/Gabbajoe/GabbaGuildCraft)](https://github.com/Gabbajoe/GabbaGuildCraft/releases/latest) ![MIT](https://img.shields.io/badge/license-MIT-gold)\n\n[English](https://github.com/Gabbajoe/GabbaGuildCraft/blob/main/README.en.md) · [Download](https://github.com/Gabbajoe/GabbaGuildCraft/releases/latest) · [GabbaCraft](https://kellerkind.info/gabbacraft/) · [Fehler melden](https://github.com/Gabbajoe/GabbaGuildCraft/issues)\n\nGabbaGuildCraft liest deine **gelernten Berufsrezepte** in WoW Classic ein und macht daraus übersichtliche Listen für Discord und eine teilbare Rezeptseite. Entwickelt für Saftladen auf Soulseeker.\n\n## Was kann das Addon?\n\n- Rezepte mit Zutaten, Herstellungsmengen, Werten und Effekten einlesen.\n- Nach Rezepten suchen und nach Relevanz oder Ausrüstungslevel filtern.\n- Discord-Text in passenden Nachrichtenlängen kopieren, auf Wunsch mit Wowhead-Links.\n- Einen HTML-Export in WoWs SavedVariables vorbereiten und in GabbaCraft hochladen.\n- Über das eigene **Minimap-Symbol** das Fenster öffnen und schließen; per Ziehen verschieben.\n- Mit **„Jetzt /reload“** den gespeicherten Export auf die Festplatte schreiben.\n\nKeine zusätzlichen Addon-Bibliotheken nötig. Das Addon selbst verbindet sich weder mit Discord noch mit einem Webserver. Die deutsche Spieloberfläche funktioniert auch mit englischen Rezeptdaten; die Website bietet Deutsch und Englisch.\n\nDie Oberfläche und Exporttexte folgen der WoW-Sprache: Deutsch bei deDE, sonst Englisch. Der gespeicherte Haken **„Materialien & Transmutationen anzeigen“** ist standardmäßig aktiv und berücksichtigt auch Öle, Treibstoffe und Transmutationen.\n\n## Installation\n\n1. Lade **GabbaGuildCraft-1.8.2.zip** unter [Releases](https://github.com/Gabbajoe/GabbaGuildCraft/releases/latest) herunter. Verwende das fertige Addon-ZIP, nicht GitHubs „Source code“.\n2. Beende WoW und entpacke die ZIP-Datei.\n3. Kopiere den enthaltenen Ordner **GabbaGuildCraft** in `Interface/AddOns` deiner Spielinstallation. Für Classic Era zum Beispiel:\n\n   ```text\n   C:\\Program Files (x86)\\World of Warcraft\\_classic_era_\\Interface\\AddOns\\GabbaGuildCraft\n   ```\n\n   Im deutschen Explorer kann `Program Files (x86)` als `Programme (x86)` erscheinen. Über Battle.net → Zahnrad neben „Spielen“ → „Im Explorer anzeigen“ findest du deinen tatsächlichen WoW-Ordner. Unter Linux und macOS gilt dieselbe Ordnerstruktur innerhalb deiner Installation.\n4. Prüfe, dass `GabbaGuildCraft.toc` **direkt** in diesem Ordner liegt – keine doppelte GabbaGuildCraft-Ordnerebene.\n5. Starte WoW neu und aktiviere GabbaGuildCraft in der Addon-Liste der Charakterauswahl.\n\nUnterstützt wird **WoW Classic Hardcore** mit dem **Classic-Era-Client 1.15.9**. Burning Crusade Classic und Retail werden nicht unterstützt. Die neuen Bedienelemente sind automatisiert mit nachgebildeten WoW-APIs geprüft; ein Spieltest dieser Version steht noch aus.\n\n## Rezepte veröffentlichen\n\n1. Öffne deinen Beruf und setze die Filter im Berufsfenster zurück.\n2. Klicke auf das Hammer-Buch-Symbol an der Minimap oder gib `/ggc` ein.\n3. Klicke **„Rezepte einlesen“** und prüfe Suche und Filter.\n4. Klicke **„Export speichern“** und anschließend **„Jetzt /reload“**. Der zweite Button wird erst nach erfolgreichem Speichern aktiv. Änderungen an Suche oder Filtern erfordern erneutes Speichern. Im Kampf wartet der Button auf das Kampfende.\n5. Öffne [GabbaCraft](https://kellerkind.info/gabbacraft/), melde dich mit Discord an und lade unter **„Meine Werkstatt“** diese Datei hoch:\n\n   ```text\n   C:\\Program Files (x86)\\World of Warcraft\\_classic_era_\\WTF\\Account\\DEIN_ACCOUNT\\SavedVariables\\GabbaGuildCraft.lua\n   ```\n\n   Wähle deinen tatsächlichen Account-Ordner und die Datei ohne `.bak`. Das Addon-Verzeichnis ist nicht der Exportordner. Die Saftladen-Website benötigt für Uploads die Discord-Rolle **Crafter**; öffentliche Rezeptseiten kannst du ohne diese Rolle lesen.\n6. Teile den Link zu deiner Rezeptseite. Für einen anderen Beruf oder neue Rezepte wiederholst du den Export.\n\n**Nur für Discord:** „Text markieren“ → `Strg+C` → in Discord einfügen. Bei mehreren Nachrichten mit „Weiter“ umblättern. Dafür sind Website und Anmeldung nicht nötig.\n\n`/gts`, `/schneiderdiscord`, `/gildenrezepte` und `/gabbaguildcraft` öffnen das Fenster ebenfalls. Der Minimap-Button merkt sich seine Position accountweit. Wie alle SavedVariables wird auch diese beim Ausloggen oder Neuladen gespeichert.\n\n## Wenn etwas fehlt\n\n| Problem | Lösung |\n| --- | --- |\n| Addon fehlt in der Liste | ZIP entpacken, Ordnerstruktur und Spielversion prüfen, WoW vollständig neu starten. |\n| Rezepte fehlen | Beruf öffnen, dessen Filter zurücksetzen, im Addon Suche und Relevanzfilter prüfen. |\n| Itemdaten noch nicht geladen | Kurz warten und erneut „Rezepte einlesen“ klicken. |\n| Exportdatei fehlt oder ist alt | Erst „Export speichern“, dann „Jetzt /reload“; den richtigen Account unter SavedVariables wählen. |\n| Jetzt /reload ist ausgegraut | Zuerst einen gültigen Export mit „Export speichern“ vorbereiten. |\n| Kein Zugriff auf die Werkstatt | Discord-Konto und Rolle „Crafter“ auf Saftladen prüfen. |\n\nBeim Umstieg vom alten GuildTailor das Spiel beenden und den alten Addon-Ordner entfernen. Vorhandene Exportvariablen bleiben kompatibel. Nicht mehrere Versionen gleichzeitig installieren.\n\n## Entwicklung & Releases\n\n```sh\nLUA=lua5.1 LUAC=luac5.1 bash tests/run_tests.sh\npython3 -m unittest discover -s tests -p 'test_*.py'\npython3 tools/build_package.py --output-dir dist --tag v1.8.2\n```\n\nDie Pipeline prüft Lua und Exportverhalten und baut ein reproduzierbares ZIP mit SHA-256-Prüfsumme. Ein Versions-Tag erzeugt einen GitHub-Release; ein eingerichtetes CurseForge-Projekt erhält dasselbe Paket. Einrichtung und Veröffentlichung: **[RELEASING.md](https://github.com/Gabbajoe/GabbaGuildCraft/blob/main/RELEASING.md)**. Projektbeschreibung und Logo: **[curseforge/SETUP.md](https://github.com/Gabbajoe/GabbaGuildCraft/blob/main/curseforge/SETUP.md)**.\n\nDies ist ausschließlich das Addon-Repository. Website, Discord-Bot, Companion-App und deren Zugangsdaten sind nicht enthalten.\n\n## Lizenz & Artwork\n\n[MIT](https://github.com/Gabbajoe/GabbaGuildCraft/blob/main/LICENSE). Das eigene Hammer-und-Rezeptbuch-Motiv wurde mit KI-Unterstützung erstellt; [Motiv und Prompt](https://github.com/Gabbajoe/GabbaGuildCraft/blob/main/docs/artwork/PROMPT.md). World of Warcraft ist eine Marke von Blizzard Entertainment. Dieses Community-Projekt ist nicht mit Blizzard verbunden.\n\nFehlende Daten lädt das Addon bis zu 20 Sekunden nach. Bleiben Lücken, zeigt es Rezeptnamen und fehlende Angaben an. Export und Textkopie bleiben gesperrt, bis die ausgewählten Rezepte vollständig sind; der letzte gespeicherte Export bleibt erhalten. Danach erneut einlesen oder die betroffenen Rezepte gezielt herausfiltern.",
+  "releases": [
+    {
+      "tag": "v1.8.2",
+      "name": "GabbaGuildCraft 1.8.2",
+      "published": "2026-10-22",
+      "notes": "## 1.8.2 — 2026-10-22\n\n- Accept name-only tooltips for crafting materials, including alchemy dyes and transmutation outputs, so they no longer block export as missing stats. Empty or mismatched tooltips and incomplete equipment, consumable, device and explosive tooltips still require loading.\n\n- Regression tests cover title-only material tooltips and missing data. In-game verification is still pending."
+    },
+    {
+      "tag": "v1.8.1",
+      "name": "GabbaGuildCraft 1.8.1",
+      "published": "2026-10-18",
+      "notes": "## 1.8.1 — 2026-10-18\n\n- Correct supported clients to WoW Classic Hardcore (Classic Era 1.15.9). Burning Crusade Classic 2.5.6 was listed by mistake and is not supported.\n- Remove the 20506 interface and reject non-Era interfaces during packaging and CurseForge uploads.\n- Includes the 1.8.0 improvements: German/English UI, materials and transmutation filter, automatic retries for missing recipe data, and complete reagent exports.\n- Existing SavedVariables and recipe exports remain unchanged. Automated regression tests pass; an in-game test of the new version is still pending."
+    },
+    {
+      "tag": "v1.7.0",
+      "name": "GabbaGuildCraft 1.7.0",
+      "published": "2026-10-17",
+      "notes": "# Changelog\n\n## 1.7.0 — 2026-10-18\n\n- Add a movable minimap button with an original crafting icon and persistent position.\n- Add “Neu laden” after a successful HTML save, with a combat guard.\n- Replace outdated export-helper instructions in the addon with direct SavedVariables upload guidance.\n- Publish the addon as an independent GitHub project with German and English documentation.\n- Add Lua regression tests, reproducible release ZIPs, SHA-256 checksums and optional CurseForge publishing.\n- Existing recipe exports and SavedVariables remain compatible.\n\nAutomated tests use simulated WoW APIs; an in-game smoke test of the new controls is still pending."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-10-22",
+    "releaseDates": [
+      "2026-10-22",
+      "2026-10-18",
+      "2026-10-17"
+    ]
+  },
+  "languages": [
+    "deDE"
+  ],
+  "technical": {
+    "folders": [
+      "GabbaGuildCraft"
+    ],
+    "editions": [
+      "classic_era"
+    ],
+    "savedVariables": [
+      "GabbaGuildCraftDB",
+      "GuildTailorHTML",
+      "GuildTailorHTMLTailor",
+      "GuildTailorHTMLEngineering"
+    ]
+  }
+}

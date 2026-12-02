@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "minegoldplanner",
+  "repo": "Landrage/MineGoldPlanner",
+  "about": "# MineGoldPlanner\n\nMineGoldPlanner is a lightweight gold goal tracker for World of Warcraft: TBC Anniversary.\n\nSet a daily gold goal, track your progress throughout the month, and mark completed days using a simple in-game calendar.\n\n## Screenshots\n\n### Main window\n\n![MineGoldPlanner main interface](https://raw.githubusercontent.com/Landrage/MineGoldPlanner/main/screenshots/minegoldplanner-interface.png)\n\n### GatherMate2 resource timers\n\n![MineGoldPlanner resource timers](https://raw.githubusercontent.com/Landrage/MineGoldPlanner/main/screenshots/minegoldplanner-interface2.png)\n\n## Features\n\n- Custom daily gold goal\n- Automatic tracking of earned gold\n- Remaining gold calculation for the current day\n- Monthly remaining goal calculation\n- Automatic completion of daily goals\n- Manual daily completion checkboxes\n- Calendar history with month navigation\n- Movable interface windows\n- Draggable minimap button\n- Saved progress and window positions\n- Automatic restoration of the main window after `/reload`\n- GatherMate2 resource respawn tracking\n- Per-resource herb and mining selection by zone\n- Timers on the minimap and world map\n- Automatic 20–45 minute respawn estimates\n- Optional advanced per-resource timer controls\n- GatherMate2 connection status\n\n## Installation\n\n1. Download `MineGoldPlanner-v0.2.0.zip` from the latest release.\n2. Extract the archive.\n3. Copy the `MineGoldPlanner` folder into:\n\n```text\nWorld of Warcraft/_anniversary_/Interface/AddOns/\n```\n\n4. The final path should look like:\n\n```text\nWorld of Warcraft/_anniversary_/Interface/AddOns/MineGoldPlanner/MineGoldPlanner.toc\n```\n\n5. Start World of Warcraft and enable MineGoldPlanner in the AddOns menu.\n\n## How It Works\n\n### Daily Goal\n\nUse the gear button next to **Daily Goal** to change your current gold target.\n\n### Remaining Today\n\nShows how much more gold is required to complete all unfinished goals up to the current day.\n\nIf the required amount has already been earned, the addon displays **Extra Today** instead.\n\n### Month Remaining\n\nShows the total amount of gold still required for the current month. It includes unfinished previous days, the current day, and future daily goals.\n\n### Daily Goals Calendar\n\nPress **Days** to open the calendar.\n\n- Green dates are completed.\n- Red dates are unfinished.\n- Gray dates cannot be edited.\n- Past months can be viewed but cannot be changed.\n- Calendar history is limited to one year backward and one year forward.\n\nWhen enough gold is earned, the addon automatically completes the oldest unfinished available day.\n\n### Reset Today\n\n**Reset Today** clears the gold progress tracked during the current day and starts tracking again from the character's current balance.\n\nAutomatically added checkmarks from the current day are also removed. Manually selected checkmarks are preserved.\n\n## Gold Tracking\n\nMineGoldPlanner tracks increases from each character's starting balance for the current day.\n\nThe addon remembers the highest balance reached by each character. This prevents ordinary purchases, bank withdrawals, and moving gold between characters from being counted repeatedly as new earnings.\n\nGold earned before the addon establishes its daily starting balance is not counted.\n\n## Controls\n\n- Click the minimap button to show or hide the main window.\n- Drag the minimap button to move it.\n- Drag addon windows to reposition them.\n- Press `Esc` to close an open addon window.\n- Press **Reload** to reload the game interface.\n\n## GatherMate2 Resource Timers\n\nOpen the resource-timer settings with the gear button in the top-left corner of the main window.\n\nThe addon lists GatherMate2 resources available in your current zone. Select herbs or mining nodes to track them.\n\nAfter gathering a selected resource, MineGoldPlanner places a timer on that exact GatherMate2 map pin:\n\n- Before the early threshold: countdown\n- Between the early and late thresholds: red overdue timer\n- After the late threshold: timer is hidden\n\nDefault timing starts at 20 minutes and hides after 45 minutes. Advanced mode allows per-resource adjustments.\n\nGatherMate2 is optional. Without it, MineGoldPlanner still tracks gold goals but resource timers are unavailable.\n\n## Compatibility\n\nDesigned for World of Warcraft: TBC Anniversary.\n\nInterface version:\n\n```text\n20506\n```\n\n## Version\n\nCurrent release: `v0.2.0`\n\n## Development\n\nDesigned, tested, and iteratively developed with AI-assisted implementation.\n\n## License\n\nThis project is available under the [MIT License](https://github.com/Landrage/MineGoldPlanner/blob/main/LICENSE).",
+  "releases": [
+    {
+      "tag": "v0.2.0",
+      "name": "MineGoldPlanner v0.2.0",
+      "published": "2026-08-05",
+      "notes": "Added GatherMate2 resource respawn tracking.\n\n- Track selected herbs and mining nodes\n- Timers on minimap and world map\n- Automatic 20–45 minute timing window\n- Separate resource settings window\n- Optional advanced manual timer controls"
+    },
+    {
+      "tag": "v0.1.0",
+      "name": "MineGoldPlanner v0.1.0",
+      "published": "2026-07-17",
+      "notes": "Initial release of MineGoldPlanner for World of Warcraft: TBC Anniversary.\n\nFeatures:\n- Daily gold goal tracking\n- Automatic tracking of earned gold\n- Daily completion calendar\n- Monthly progress calculation\n- Calendar history with month navigation\n- Movable interface windows\n- Minimap button\n- Saved window positions and progress"
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/Landrage/MineGoldPlanner/main/screenshots/minegoldplanner-interface.png",
+    "https://raw.githubusercontent.com/Landrage/MineGoldPlanner/main/screenshots/minegoldplanner-interface2.png"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-08-05",
+    "releaseDates": [
+      "2026-08-05",
+      "2026-07-17"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "MineGoldPlanner"
+    ],
+    "editions": [
+      "anniversary"
+    ],
+    "optional": [
+      "GatherMate2"
+    ],
+    "savedVariables": [
+      "MineGoldPlannerDB"
+    ]
+  }
+}

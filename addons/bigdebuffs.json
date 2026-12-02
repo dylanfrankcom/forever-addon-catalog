@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "id": "bigdebuffs",
+  "repo": "jordonwow/bigdebuffs",
+  "about": "# BigDebuffs\nBigDebuffs is an _extremely lightweight_ addon that hooks the Blizzard raid frames to increase the debuff size of crowd control effects. Additionally, it replaces unit frame portraits with debuff durations when important debuffs are present.\n\n[Open a ticket to report any issues](https://github.com/jordonwow/bigdebuffs/issues)\n\n[Submit a pull request](https://github.com/jordonwow/bigdebuffs/pulls)\n\n## Features\n\n### Anchor\nAnchor BigDebuffs to the inner (default), left, or right of the raid frames.\n\n### Increase Maximum Buffs\nSets the maximum buffs displayed to 6.\n\n### Scale\nSet the scale of the various types of debuffs.\n\n### Warning Debuffs\nAlways show warning debuffs when BigDebuffs are displayed.\n\n### Unit Frames\nShow BigDebuffs on the unit frames.\n\n### Third Party Support\nBigDebuffs is fully compatible with the followings mods:\n\n*   Z-Perl UnitFrames\n*   Shadowed Unit Frames\n*   ElvUI\n*   Adapt\n*   bUnitFrames\n\n### Profiles\nCreate custom profiles with dual specialization support.\n\n## Configuration\nTo open the options panel, type `/bd`",
+  "releases": [
+    {
+      "tag": "v68",
+      "published": "2026-07-16",
+      "notes": "# BigDebuffs\n\n## [v68](https://github.com/jordonwow/bigdebuffs/tree/v68) (2026-07-16)\n[Full Changelog](https://github.com/jordonwow/bigdebuffs/compare/v67...v68) [Previous Releases](https://github.com/jordonwow/bigdebuffs/releases)\n\n- Update LibDeflate dependency to use GitHub URL with latest tag  \n- Remove StaticPopupDialogs from read\\_globals and add it to globals  \n- Disable mouse click events on BigDebuffs button during OnLoad (Fixes #931)  \n- Add import/export for custom spells and overrides (#943)  \n    Add a Spells > Import / Export sub-tab that lets players share their setup  \n    as a single copy/paste string, serialized with AceSerializer and compressed  \n    with LibDeflate (print-encoded, prefixed \"!BD:1!\" for versioning).  \n    The export always includes custom spells, preset category re-categorizations  \n    and preset ID replacements; the per-spell visibility/priority/size settings  \n    are included only when \"Include settings\" is enabled. Import merges into the  \n    current profile by default (same-ID entries overwritten, everything else  \n    kept) or, with \"Replace my spells\", resets the profile first after a  \n    confirmation. Field-level merge avoids wiping the importer's own settings  \n    when a shared string only carries a category change.  \n    The copy/paste boxes use standalone AceGUI windows rather than inline  \n    options edit boxes, which go blank when AceConfigDialog recycles the widget  \n    on a sub-tab switch."
+    },
+    {
+      "tag": "v67",
+      "published": "2026-07-14",
+      "notes": "# BigDebuffs\n\n## [v67](https://github.com/jordonwow/bigdebuffs/tree/v67) (2026-07-14)\n[Full Changelog](https://github.com/jordonwow/bigdebuffs/compare/v66...v67) [Previous Releases](https://github.com/jordonwow/bigdebuffs/releases)\n\n- Add additional globals to luacheck configuration  \n- Add custom spells and per-spell category/ID overrides (#939)  \n    * Add custom spells and per-spell category/ID overrides  \n    Let players correct and extend the built-in spell list when a preset has  \n    the wrong ID or category, or when an important aura is missing entirely.  \n    - New \"Custom Spells\" options page: add a buff/debuff by spell ID and  \n      assign it a category (validated against existing/tracked IDs), then  \n      edit or remove it later. An optional duration drives the icon timer.  \n    - Category dropdown on every spell card to move a preset into another  \n      category (updates its priority/size group accordingly).  \n    - Editable Spell ID on spell cards to re-map a preset onto a different  \n      ID; entering the original ID resets it. Parent (shared-rank) presets  \n      are locked to avoid orphaning their children.  \n    - BuildSpellList() merges the static presets with category overrides,  \n      ID replacements and custom spells into the effective spell table,  \n      rebuilt on any edit and on profile change.  \n    - SavedVariables: customSpells, spellReplacements and spells[id].type,  \n      all stored per profile.  \n    - The Custom Spells tab is ordered last and its title is highlighted  \n      while it is not the active sub-tab.  \n    * Widen Spell ID and Category to half the row each  \n    Use relative width (0.5) instead of the fixed \"half\" size so the Spell ID  \n    input and Category dropdown fill the row 50/50 and the category names are  \n    no longer truncated.  \n    * Fix custom spell add form: no confirm step, row alignment, status hint  \n    The Spell ID field required pressing Enter/the checkmark to commit, and  \n    that uncommitted text was silently discarded if Category was changed  \n    first. Also fix vertical alignment of Spell ID/Category/Add Spell, and  \n    explain why Add Spell is disabled instead of leaving it unexplained.  \n    - BigDebuffsLiveEditBox: a trimmed EditBox with no confirm button that  \n      commits the option's `set` directly on every keystroke, bypassing  \n      AceConfigDialog's Enter-only commit path so no full panel rebuild  \n      (and focus loss) happens while typing, and no value is ever lost to  \n      a sibling widget's refresh.  \n    - Fix its alignoffset (was missing, defaulting to the wrong value) so  \n      it lines up with the Category dropdown in the same row.  \n    - BigDebuffsAlignedButton: wraps Add Spell so it reserves the same  \n      header space as the labeled fields instead of sitting higher on its  \n      own shorter, label-less height.  \n    - Since Add Spell's disabled state no longer gets refreshed by a full  \n      redraw on every keystroke, sync it directly on the live widget  \n      (SyncAddSpellForm) instead of letting it go stale.  \n    - BigDebuffsStatusLabel: live status line explaining why Add Spell is  \n      disabled (invalid ID, or already tracked and in which category),  \n      instead of a silently greyed-out button."
+    },
+    {
+      "tag": "v66",
+      "published": "2026-07-14",
+      "notes": "# BigDebuffs\n\n## [v66](https://github.com/jordonwow/bigdebuffs/tree/v66) (2026-07-14)\n[Full Changelog](https://github.com/jordonwow/bigdebuffs/compare/v65...v66) [Previous Releases](https://github.com/jordonwow/bigdebuffs/releases)\n\n- Fix raid frames on Midnight-era CompactUnitFrame clients (MoP Classic 5.5.4) (#938)  \n    * Fix raid frame buff/debuff size on Midnight-era clients  \n    MoP Classic 5.5.4 and TBC Anniversary 2.5.6 ship the Midnight-era  \n    CompactUnitFrame: native aura icons render in C with no buffFrames  \n    array, CompactUnitFrame\\_UpdateAuras no longer exists, and the only  \n    lever for icon size is the frame.auraSize field.  \n    Moving the RaidFrames \"Buffs\" slider had no effect: Refresh() only  \n    resized via CompactUnitFrame\\_UpdateAuras (nil here) or the buffFrames  \n    array (absent), so frame.auraSize was never pushed and the C aura  \n    layout never re-read it.  \n    Add a capability-gated branch in Refresh() that writes frame.auraSize  \n    and forces a CompactUnitFrame\\_UpdateAll so the change is applied  \n    immediately, but only when the buff size actually changed. auraSize  \n    drives both native buffs and debuffs, and a full UpdateAll re-runs the  \n    native aura layout (which fights the custom BigDebuffs icons and  \n    flickers), so unrelated sliders must not trigger it every Refresh tick.  \n    Gated on client capabilities rather than WOW\\_PROJECT\\_ID, so legacy and  \n    Dragonflight-era clients keep their existing path unchanged while both  \n    Midnight-era clients are fixed.  \n    * Fix Narrow Escape spell ID on MoP Classic  \n    The Spells table used 128405, the Narrow Escape talent, which is never  \n    applied as an aura, so the root was never detected. Use the applied  \n    root aura ID 136634 instead.  \n    * Draw raid-frame BigDebuffs above native debuff icons  \n    On Midnight-era clients (MoP Classic 5.5.4, TBC Anniversary 2.5.6) the  \n    native raid-frame debuff icons are rendered in C and sit on a strata  \n    above the compact frame, so a BigDebuff anchored over them was drawn  \n    underneath the small native duplicate.  \n    Raise each raid-frame BigDebuff to HIGH strata (plus a higher frame  \n    level) in AddBigDebuffs so it draws on top of the native icons, matching  \n    what the nameplate BigDebuffs already do. This avoids fighting the  \n    native debuff display, which can't be hidden per-frame on these clients."
+    },
+    {
+      "tag": "v65",
+      "published": "2026-07-11",
+      "notes": "# BigDebuffs\n\n## [v65](https://github.com/jordonwow/bigdebuffs/tree/v65) (2026-07-11)\n[Full Changelog](https://github.com/jordonwow/bigdebuffs/compare/v64...v65) [Previous Releases](https://github.com/jordonwow/bigdebuffs/releases)\n\n- Add CompactUnitFrame\\_UpdateAll to read\\_globals  \n- Fix BigDebuffs for TBC Anniversary 2.5.6 (#933)  \n    Fixes #932  \n    TBC Anniversary 2.5.6 adopted Midnight-era CompactUnitFrame changes:  \n    - Classic portrait globals (PlayerPortrait, TargetFramePortrait, etc.)  \n      were removed in favor of modern frame names (PlayerFrame, TargetFrame)  \n    - CompactUnitFrame\\_UpdateAuras and CompactUnitFrame\\_HideAllDebuffs  \n      globals no longer exist  \n    - Raid frame buff/debuff icons are no longer in buffFrames/debuffFrames  \n      arrays; the frame uses an internal auraSize property instead  \n    Changes:  \n    - TOC: add interface 20506 for TBC Anniversary 2.5.6  \n    - Use hasModernBlizzardFrames (based on hasLegacyCUF) to detect modern  \n      Blizzard frame structure instead of checking WOW\\_PROJECT\\_MAINLINE only,  \n      so TBC Anniversary and future modernized Classic clients use the correct  \n      anchor names (PlayerFrame, TargetFrame, etc.)  \n    - Auto-detect arena frame name prefix (ArenaEnemyMatchFrame vs  \n      ArenaEnemyFrame) at load time  \n    - Extract CompactUnitFrame\\_UpdateAll hook into a named function and guard  \n      it with a type check for forward compatibility  \n    - Resize raid frame buff/debuff icons via frame.auraSize property in both  \n      the CompactUnitFrame\\_UpdateAll post-hook and ShowBigDebuffs, since TBC  \n      Anniversary no longer exposes buffFrames/debuffFrames for direct sizing  \n    Known limitation: On TBC Anniversary 2.5.6, buff/debuff icons are  \n    rendered entirely by C code with no Lua-accessible frame containers.  \n    Resizing is done via frame.auraSize which controls icon size but not  \n    layout positioning — increasing Buff Size above the default may cause  \n    icons to overlap. This is a Blizzard-side limitation.  \n    Co-authored-by: Claude Opus 4.6 <noreply@anthropic.com>"
+    },
+    {
+      "tag": "v64",
+      "published": "2026-06-14",
+      "notes": "# BigDebuffs\n\n## [v64](https://github.com/jordonwow/bigdebuffs/tree/v64) (2026-06-14)\n[Full Changelog](https://github.com/jordonwow/bigdebuffs/compare/v63...v64) [Previous Releases](https://github.com/jordonwow/bigdebuffs/releases)\n\n- Anchor INNER raid debuffs to healthBar (#926)"
+    }
+  ],
+  "stats": {
+    "stars": 54,
+    "openIssues": 557,
+    "contributors": 88,
+    "lastRelease": "2026-07-16",
+    "releaseDates": [
+      "2026-07-16",
+      "2026-07-14",
+      "2026-07-14",
+      "2026-07-11",
+      "2026-06-14",
+      "2026-06-14",
+      "2026-06-12",
+      "2026-03-27",
+      "2026-02-28",
+      "2026-02-21",
+      "2026-02-20",
+      "2026-01-28",
+      "2026-01-27",
+      "2025-08-20",
+      "2025-08-11",
+      "2025-08-10",
+      "2025-08-10",
+      "2025-07-04",
+      "2025-06-29",
+      "2025-06-06",
+      "2025-06-02",
+      "2025-05-09",
+      "2025-03-07",
+      "2025-03-06",
+      "2024-11-06",
+      "2024-11-03",
+      "2024-10-23",
+      "2024-10-09",
+      "2024-09-24",
+      "2024-09-14",
+      "2024-09-11",
+      "2024-09-09",
+      "2024-08-31",
+      "2024-08-25",
+      "2024-08-15",
+      "2024-08-14",
+      "2024-08-14",
+      "2024-08-11",
+      "2024-07-28",
+      "2024-07-25",
+      "2024-07-22",
+      "2024-07-09",
+      "2024-07-06",
+      "2024-07-05",
+      "2024-07-05",
+      "2024-06-30",
+      "2024-06-17",
+      "2024-06-14",
+      "2024-06-10",
+      "2024-06-10"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "BigDebuffs"
+    ],
+    "editions": [
+      "anniversary",
+      "classic"
+    ],
+    "optional": [
+      "Masque"
+    ],
+    "savedVariables": [
+      "BigDebuffsDB"
+    ]
+  }
+}

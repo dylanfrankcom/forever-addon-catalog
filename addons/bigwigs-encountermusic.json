@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "bigwigs-encountermusic",
+  "repo": "ZelionGG/BigWigs_EncounterMusic",
+  "about": "[![Contributors][contributors-shield]][contributors-url]\n[![Forks][forks-shield]][forks-url]\n[![Stargazers][stars-shield]][stars-url]\n[![Issues][issues-shield]][issues-url]\n[![Discord][discord-shield]][discord-url]\n[![License][license-shield]][license-url]\n\n  ![BigWigs Encounter Music Logo](https://raw.githubusercontent.com/ZelionGG/BigWigs_EncounterMusic/refs/heads/main/logo.png)\n  \n\n  \n### BigWigs Encounter Music\n\n  \n\n    `BigWigs_EncounterMusic` is a BigWigs plugin that automatically plays a selected music track when a boss encounter starts.\n    \n\n    \n\n    [Report Bug](https://github.com/ZelionGG/BigWigs_EncounterMusic/issues)\n    ·\n    [Request Feature](https://github.com/ZelionGG/BigWigs_EncounterMusic/issues)\n  \n\n  \nTable of Contents\n\n  \n\n    \n[About The Project](#about-the-project)\n\n    \n[Features](#features)\n\n    \n[Requirements](#requirements)\n\n    \n[Installation](#installation)\n\n    \n[How to configure](#how-to-configure)\n\n    \n[How it works](#how-it-works)\n\n    \n[Architecture](#architecture)\n\n    \n[Shared API](#shared-api)\n\n    \n[Creating a custom music pack](#creating-a-custom-music-pack)\n\n    \n[Current behavior](#current-behavior)\n\n    \n[Localization](#localization)\n\n    \n[Notes for development](#notes-for-development)\n\n    \n[Troubleshooting](#troubleshooting)\n\n    \n[Project structure](#project-structure)\n\n  \n\n## About The Project\n\nThe addon is designed to stay lightweight, configurable, and extensible:\n\n- It integrates into the BigWigs options UI.\n- It lets you choose a single global encounter track.\n- It can stop the music automatically when the fight ends.\n- It exposes a shared track registry so external music pack addons can register additional tracks.\n\n**DMCA/Content notice:** the bundled example track is “no copyright music” / royalty-free, provided only as a sample. If you ship custom packs, ensure you have rights to the audio you include.\n\nThis addon is not affiliated with, endorsed by, or officially maintained by the BigWigs team.\n\nAll rights related to BigWigs, including its name, branding, and associated assets, belong to their respective owners.\n\n([back to top](#readme-top))\n\n## Features\n\n- Automatic music playback on BigWigs boss engage\n- Preview and stop buttons in the BigWigs options panel\n- Global track selector\n- Optional stop-on-encounter-end behavior\n- Support for external music packs through `BigWigsEncounterMusicAPI`\n- Built-in localization structure via `Locales.lua`\n\n([back to top](#readme-top))\n\n## Requirements\n\n- `BigWigs`\n\n([back to top](#readme-top))\n\n## Installation\n\nInstall the addon into your WoW AddOns folder:\n\n```text\nWorld of Warcraft/_retail_/Interface/AddOns/BigWigs_EncounterMusic\n```\n\n([back to top](#readme-top))\n\n## How to configure\n\nIn game:\n\n- Open the BigWigs options\n- Go to the `Encounter Music` plugin panel\n- Select the track you want to use\n- Optionally enable or disable automatic stop at the end of the encounter\n- Use `Preview track` to test the selected music\n- Use `Stop track` to stop playback manually\n\n([back to top](#readme-top))\n\n## How it works\n\nWhen BigWigs fires a boss engage event, the plugin:\n\n- Reads the selected global track from the plugin profile\n- Resolves the track from the shared registry\n- Starts playback with `PlayMusic()` when possible\n- Falls back to `plugin:PlaySoundFile()` when needed\n\nWhen the encounter ends, the plugin stops the currently active track if `stopOnEnd` is enabled.\n\n([back to top](#readme-top))\n\n## Architecture\n\n### Core addon\n\n`BigWigs_EncounterMusic` contains:\n\n- `Core.lua`\n  - BigWigs plugin lifecycle\n  - option panel definition\n  - playback and stop logic\n  - encounter event handling\n- `Registry.lua`\n  - global track registry\n  - registration and sorting helpers\n  - API exposed through `_G.BigWigsEncounterMusicAPI`\n- `Locales.lua`\n  - base English strings\n  - locale overrides\n\n### External music packs\n\nAdditional packs can register tracks without modifying the core addon.\n\nThe current example is:\n\n- `BigWigs_EncounterMusic_EpicMusicPack`\n\nThis companion addon registers tracks into the shared registry during load.\n\n([back to top](#readme-top))\n\n## Shared API\n\nThe core addon exposes a global registry object:\n\n```lua\n_G.BigWigsEncounterMusicAPI\n```\n\nAvailable functions:\n\n- `RegisterTrack(id, data)`\n- `GetTrack(id)`\n- `GetTrackIds()`\n- `GetTrackValues()`\n\nA registered track looks like this:\n\n```lua\napi.RegisterTrack(\"my_track_id\", {\n\tname = \"My Track Name\",\n\tpath = \"Interface\\\\AddOns\\\\MyAddon\\\\Music\\\\MyTrack.mp3\",\n\tsource = \"MyAddon\",\n\tchannel = \"Music\",\n})\n```\n\n### Track fields\n\n- `id`\n  - unique string identifier\n- `name`\n  - display name shown in the selector\n- `path`\n  - full in-game file path\n- `source`\n  - addon or pack name\n- `channel`\n  - audio channel, usually `Music`\n\n([back to top](#readme-top))\n\n## Creating a custom music pack\n\nTo create your own pack:\n\n- Create a new addon folder\n- Add a `.toc` file with a dependency on `BigWigs_EncounterMusic`\n- Load a Lua file that calls `BigWigsEncounterMusicAPI.RegisterTrack(...)`\n- Store your audio files inside your addon folder\n\nExample layout:\n\n```text\nBigWigs_EncounterMusic_MyPack/\n  BigWigs_EncounterMusic_MyPack.toc\n  Tracks.lua\n  Music/\n    BossTheme.mp3\n```\n\n([back to top](#readme-top))\n\n## Current behavior\n\n- The plugin uses one global selected track for all encounters\n- There is no boss-specific music mapping\n- If the selected track is missing, the profile is normalized to a valid fallback\n- If no track is selected, the plugin does nothing on engage\n\n([back to top](#readme-top))\n\n## Localization\n\nLocalization is defined in `Locales.lua` using the same simple pattern used by other BigWigs companion addons:\n\n- English strings are the base\n- Other locales override only the strings they need\n\n([back to top](#readme-top))\n\n## Notes for development\n\n- The addon is loaded on demand by BigWigs\n- The plugin is created with `BigWigs:NewPlugin(\"EncounterMusic\")`\n- Do not manually call `plugin:Initialize()`\n- Music packs should register tracks through the shared registry, not by editing the core addon\n\n([back to top](#readme-top))\n\n## Troubleshooting\n\n### The panel does not appear\n\nCheck that:\n\n- `BigWigs` is enabled\n- the addon folder name is exactly `BigWigs_EncounterMusic`\n- the plugin loaded without Lua errors\n\n### No music plays\n\nCheck that:\n\n- a track is selected in the options\n- the registered file path is correct\n- the audio file exists in the expected addon folder\n- your in-game audio settings allow music playback\n\n### The music pack tracks do not appear\n\nCheck that:\n\n- the music pack addon is enabled\n- its file paths point to the correct `Music` folder\n\n([back to top](#readme-top))\n\n## Project structure\n\n```text\nBigWigs_EncounterMusic/\n  BigWigs_EncounterMusic.toc\n  Core.lua\n  Registry.lua\n  Locales.lua\n  README.md\n```\n\n([back to top](#readme-top))\n\n[contributors-shield]: https://img.shields.io/github/contributors/ZelionGG/BigWigs_EncounterMusic.svg?style=for-the-badge\n[contributors-url]: https://github.com/ZelionGG/BigWigs_EncounterMusic/graphs/contributors\n[forks-shield]: https://img.shields.io/github/forks/ZelionGG/BigWigs_EncounterMusic.svg?style=for-the-badge\n[forks-url]: https://github.com/ZelionGG/BigWigs_EncounterMusic/network/members\n[stars-shield]: https://img.shields.io/github/stars/ZelionGG/BigWigs_EncounterMusic.svg?style=for-the-badge\n[stars-url]: https://github.com/ZelionGG/BigWigs_EncounterMusic/stargazers\n[issues-shield]: https://img.shields.io/github/issues/ZelionGG/BigWigs_EncounterMusic.svg?style=for-the-badge\n[issues-url]: https://github.com/ZelionGG/BigWigs_EncounterMusic/issues\n[discord-shield]: https://img.shields.io/badge/Discord-7289DA?style=for-the-badge&logo=discord&logoColor=white\n[discord-url]: https://discord.gg/g7JZNGSU32\n[license-shield]: https://img.shields.io/github/license/ZelionGG/BigWigs_EncounterMusic.svg?style=for-the-badge\n[license-url]: https://github.com/ZelionGG/BigWigs_EncounterMusic/blob/main/LICENSE.txt",
+  "releases": [
+    {
+      "tag": "1.0.7",
+      "published": "2026-10-18",
+      "notes": "# BigWigs Encounter Music\n\n## [1.0.7](https://github.com/ZelionGG/BigWigs_EncounterMusic/releases/1.0.7) (2026-10-18)\n\n[Full Changelog](https://github.com/ZelionGG/BigWigs_EncounterMusic/compare/1.0.6...1.0.7) [Previous Releases](https://github.com/ZelionGG/BigWigs_EncounterMusic/releases)\n\n- TOC update for **Retail 12.1.5**."
+    },
+    {
+      "tag": "1.0.6",
+      "published": "2026-09-02",
+      "notes": "# BigWigs Encounter Music\n\n## [1.0.6](https://github.com/ZelionGG/BigWigs_EncounterMusic/releases/1.0.6) (2026-09-02)\n\n[Full Changelog](https://github.com/ZelionGG/BigWigs_EncounterMusic/compare/1.0.5...1.0.6) [Previous Releases](https://github.com/ZelionGG/BigWigs_EncounterMusic/releases)\n\n- TOC update for **Retail 12.1**, **Wrath Titan Reforged 3.8.2**, **TBC Anniversary 2.5.6** and **Classic SoD 1.15.9**."
+    },
+    {
+      "tag": "1.0.5",
+      "published": "2026-06-18",
+      "notes": "# BigWigs Encounter Music\n\n## [1.0.5](https://github.com/ZelionGG/BigWigs_EncounterMusic/releases/1.0.5) (2026-06-19)\n\n[Full Changelog](https://github.com/ZelionGG/BigWigs_EncounterMusic/compare/1.0.4...1.0.5) [Previous Releases](https://github.com/ZelionGG/BigWigs_EncounterMusic/releases)\n\n- TOC update for **Retail 12.0.7** and **Mists of Pandaria Classic 5.5.4**."
+    },
+    {
+      "tag": "1.0.4",
+      "published": "2026-05-13",
+      "notes": "# BigWigs Encounter Music\n\n## [1.0.4](https://github.com/ZelionGG/BigWigs_EncounterMusic/releases/1.0.3) (2026-05-13)\n\n[Full Changelog](https://github.com/ZelionGG/BigWigs_EncounterMusic/compare/1.0.3...1.0.4) [Previous Releases](https://github.com/ZelionGG/BigWigs_EncounterMusic/releases)\n\n- TOC update for **Retail 12.0.5** and **Wrath Titan 3.8.1**."
+    },
+    {
+      "tag": "1.0.3",
+      "published": "2026-03-10",
+      "notes": "# BigWigs Encounter Music\n\n## [1.0.3](https://github.com/ZelionGG/BigWigs_EncounterMusic/releases/1.0.3) (2026-03-10)\n\n[Full Changelog](https://github.com/ZelionGG/BigWigs_EncounterMusic/compare/1.0.2...1.0.3) [Previous Releases](https://github.com/ZelionGG/BigWigs_EncounterMusic/releases)\n\n- Non-affiliated disclaimer wording update"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-10-18",
+    "releaseDates": [
+      "2026-10-18",
+      "2026-09-02",
+      "2026-06-18",
+      "2026-05-13",
+      "2026-03-10",
+      "2026-03-10",
+      "2026-03-10",
+      "2026-03-10"
+    ]
+  },
+  "languages": [
+    "deDE",
+    "esES",
+    "esMX",
+    "frFR",
+    "itIT",
+    "koKR",
+    "ptBR",
+    "ruRU",
+    "zhCN",
+    "zhTW"
+  ],
+  "technical": {
+    "folders": [
+      "BigWigs_EncounterMusic"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era",
+      "retail"
+    ],
+    "requires": [
+      "BigWigs"
+    ]
+  }
+}

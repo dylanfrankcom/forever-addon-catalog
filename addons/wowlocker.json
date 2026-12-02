@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "wowlocker",
+  "repo": "salty-max/wow-locker",
+  "about": "# WoWLocker\n\nWoWLocker lets you check your World of Warcraft Classic characters on your\nphone. Browse gear and talents, see what changed during a session, check\nbags and mail, or look back at a Hardcore character's deaths and close calls.\nIt is an installable web app at **[wow-locker.app](https://wow-locker.app/)**,\nwith an interface based on the game.\n\nThe website supports Classic Era, Hardcore, Season of Discovery, TBC\nAnniversary and MoP Classic. The addon supports Classic Era, including Hardcore and Season of Discovery.\nWoWLocker is on hold until World of Warcraft: Forever is supported.\n\n## Getting started\n\n1. Open [wow-locker.app](https://wow-locker.app/), sign in with Battle.net and\n   import your characters. You can also add a character by realm and name.\n2. For details Battle.net cannot provide, install the\n   [WoWLocker addon](https://www.curseforge.com/projects/1724925) and\n   [Ravenpost](https://ravenpost-site.vercel.app/), the companion app for\n   Windows and macOS. Both are available from\n   [wow-locker.app/addon](https://wow-locker.app/addon).\n3. Add the website to your phone's Home Screen. Turn on notifications in\n   Settings if you want reminders.\n\nRavenpost is not code-signed yet, so Windows SmartScreen and macOS Gatekeeper\nwarn on first launch. The addon page includes setup instructions.\n\n## What you can see\n\nBattle.net provides a character's level and XP, gear with item tooltips,\ntalents, stats, guild, Hardcore status and Self-Found status. The site keeps\na timeline of changes such as levels, gear swaps, respecs and guild changes.\n\nFor your own characters, the addon and Ravenpost add:\n\n- **A detailed timeline.** Gear swaps, levels, talent points, quests, notable\n  loot, skills, reputation, dungeon runs, pets, deaths and close calls,\n  with timestamps.\n- **Session summaries.** Time played, levels, XP, gold, quests, loot and\n  dangerous fights, also available as a notification after logout.\n- **Inventory and progress.** Bags, bank, mail, gold, played time, skills,\n  reputation, levelling pace, hunter pets and the stable. Search for items\n  across your characters and see how much rested XP they gain offline.\n- **Zone maps.** Fully explored maps with your position, deaths and close calls.\n- **Today.** Ready crafting cooldowns, fully rested characters, new or expiring\n  mail and upcoming reminders across your roster.\n- **Memorial.** Fallen characters and their last hour, with deaths and close\n  calls grouped by enemy, place and dungeon.\n- **Offline reminders.** Notifications for expiring mail, full rested XP and\n  ready crafting cooldowns.\n\nBank contents update when you visit the bank. Mail updates when you open a\nmailbox. Logging in with Battle.net keeps your roster, language and\nnotification preferences available on each device.\n\nBags, bank, mail, gold and position are private unless you share the\ncharacter. Shared links have preview cards for Discord and other chats.\nRead more on the [privacy page](https://wow-locker.app/privacy).\n\n## How it works\n\n```text\nWoW addon -> Saved file -> Ravenpost -> wow-locker.app\nBattle.net API ----------------------> wow-locker.app\n```\n\nThe **addon**, in `addon/WowLocker`, records events in the background. WoW\nwrites its saved file when you log out or use `/reload`. Addons cannot\nconnect to the internet themselves.\n\n**Ravenpost** watches `SavedVariables/WowLocker.lua` and uploads it a few\nseconds after the game writes it. Linking through Battle.net identifies\nyour characters, and the server only accepts uploads for those characters.\nThe file is parsed as data and never executed. Upload status is shown\nin Ravenpost's window and its tray menu. Ravenpost has its\n[own page](https://ravenpost-site.vercel.app/) and [repository](https://github.com/salty-max/ravenpost), and also uploads\nHearthtale journals.\n\nThe **API**, in `apps/api`, checks Battle.net for changes and turns those\nchanges and addon uploads into timeline events, session summaries and\nreminders. It applies privacy per viewer, limits requests and removes\nroutine timeline noise after 90 days.\n\nThe **web app**, in `apps/web`, is a React PWA. Its interface textures, maps\nand icons come from the game files through [wago.tools](https://wago.tools/)\nand belong to Blizzard Entertainment.\n\n## Development\n\nThe repository uses Bun workspaces and Turborepo. The API uses Hono,\nDrizzle and Postgres. The web app uses React 19, Vite, Tailwind v4,\nTanStack Router and Query, and vite-plugin-pwa. Shared types live in\n`packages/shared`. The addon uses Lua 5.1. Ravenpost is written in Go with\nWails.\n\n```bash\nbun install\nbun run db             # Start Postgres in Docker on port 5434\nbun run db:migrate\n# Add BNET_CLIENT_ID and BNET_CLIENT_SECRET to apps/api/.env.local (see .env.example)\nbun run --filter @wow-locker/api vapid   # Generate push keys for .env.local\nbun run dev            # API on port 3001, web on port 5174\n```\n\nCI runs these checks on every push and pull request:\n\n```bash\nbun run typecheck\nbun run lint\nbun run test\nbun run build\nluajit addon/test/sim.lua\n```\n\nThe addon simulation replays a game session. Ravenpost's checks live in\nits own repository.\n\n## Releases and operations\n\nThe site is hosted on Vercel with Supabase Postgres. A push to `main`\ndeploys the site and runs database migrations. See [DEPLOY.md](https://github.com/salty-max/wow-locker/blob/main/DEPLOY.md).\n\n`scripts/release.sh [--addon X.Y.Z] NOTES.md` updates versions, runs checks,\ntags and pushes. GitHub Actions publishes a GitHub release and uploads the\naddon to CurseForge and Wago when the addon version changes. Use `--hold`\nto publish only on GitHub. Ravenpost releases from its own repository.\n\nAn uptime check calls `/api/status` every 30 minutes. Dependabot opens\nweekly update pull requests.\n\nThe addon store description is in [addon/CURSEFORGE.md](https://github.com/salty-max/wow-locker/blob/main/addon/CURSEFORGE.md).\n\n## License\n\n[MIT](https://github.com/salty-max/wow-locker/blob/main/LICENSE). World of Warcraft and Battle.net are trademarks of Blizzard\nEntertainment, Inc. WoWLocker is a fan project and is not affiliated with\nor endorsed by Blizzard.",
+  "releases": [
+    {
+      "tag": "v0.1.15",
+      "published": "2026-10-17",
+      "notes": "### WoWLocker addon 0.3.11\n\n- Saves your full equipped loadout, including items you were already wearing when you installed the addon.\n- Equipment can now appear on the website even when Blizzard has no public profile for your character.\n- Handles unequipping items, item data still loading, and turning off gear recording.\n\n### Website fixes\n\n- A new Battle.net login now lets an existing Ravenpost link recognise characters created since it was paired.\n- Characters listed on your Battle.net account can upload their addon data before their public profile is available.\n- The equipment page and item search use the newer of your addon loadout and Blizzard's profile. Equipped items get icons and item details through the same cache used for bags.\n\nInstall the updated addon, then log into your character and run `/reload` to send the complete loadout. Ravenpost does not need an update."
+    },
+    {
+      "tag": "v0.1.14",
+      "published": "2026-10-11",
+      "notes": "WoWLocker 0.1.14\n\n- **The addon download carries its version in its name** (WowLocker-addon-v0.3.10.zip), and the download page finds the newest files on its own, their versions shown."
+    },
+    {
+      "tag": "v0.1.13",
+      "published": "2026-10-10",
+      "notes": "WoWLocker 0.1.13\n\n- The addon (0.3.10) is on Wago Addons too, published with GitHub and CurseForge from each release.\n- Its line in the game's addon list now says in one sentence what it records, for wow-locker.app."
+    },
+    {
+      "tag": "v0.1.12",
+      "published": "2026-10-10",
+      "notes": "WoWLocker 0.1.12\n\n- The companion app is now Ravenpost, the same app that carries Hearthtale's journals: the addon and its page say so.\n- `/wowlocker` lists its filters and the login message option."
+    },
+    {
+      "tag": "v0.1.11",
+      "published": "2026-10-03",
+      "notes": "WoWLocker companion 0.1.5. Setup guide: https://wow-locker.app/addon\n\n**Changes**\n- The settings page shows the new WoWLocker icon in its header.\n\nAlso on wow-locker.app:\n- Reorder your characters by dragging them in the list (or with the arrow keys); the Move up / Move down buttons are gone.\n- Better with a keyboard and screen readers: page headings and titles, a \"Skip to content\" link, dialogs that keep focus and close with Escape, labelled equipment slots and tooltips.\n- Pages show their shape while loading, and say so clearly when something can't load (with a button to try again).\n\nThe addon is unchanged (0.3.8). Replace the companion with the new download; it keeps its settings and link.\n\n**Downloads**\n- `WowLocker-addon.zip`: the addon, for Classic Era, Hardcore, Season of Discovery and TBC Anniversary (also on CurseForge).\n- `wow-locker-companion-windows-x64.exe` (and `-arm64.exe`), `wow-locker-companion-macos.zip`: the companion."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 2,
+    "lastRelease": "2026-10-17",
+    "releaseDates": [
+      "2026-10-17",
+      "2026-10-11",
+      "2026-10-10",
+      "2026-10-10",
+      "2026-10-03",
+      "2026-10-03",
+      "2026-10-03",
+      "2026-10-03",
+      "2026-10-03",
+      "2026-10-03",
+      "2026-10-03",
+      "2026-10-03",
+      "2026-10-03",
+      "2026-10-03",
+      "2026-10-03",
+      "2026-10-02"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "WowLocker"
+    ],
+    "editions": [
+      "classic_era",
+      "forever"
+    ],
+    "savedVariables": [
+      "WowLockerDB",
+      "WowLockerSettings"
+    ]
+  }
+}

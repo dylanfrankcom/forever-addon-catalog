@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "kackla",
+  "repo": "soderstrom-rikard/kackla",
+  "about": "# Introduction\n\nKackla is a minimal wow-addon that aims at helping with social interactions.\n\n## Versions\n\nThe changes in each version are listed in [ChangeLog.md](https://github.com/soderstrom-rikard/kackla/blob/main/ChangeLog.md).\n\n## Installation\n\nFrom 0.0.6 onwards each GitHub release has a `kackla-VERSION.zip` and a `release.json`, so addon managers\nthat install from GitHub releases can install and update kackla from the repository URL, for example\n[strongbox](https://github.com/ogri-la/strongbox), [WowUp](https://wowup.io/),\n[CurseBreaker](https://github.com/AcidWeb/CurseBreaker) and [instawow](https://github.com/layday/instawow).\n\nYou can also download the zip from the latest release and extract it into your Interface/AddOns\nWorld of Warcraft directory, it contains the `kackla` folder.\n\nOnce installed you likely want to run\n\n```\n/kackla setAlias YOUR_ALIAS\n```\n\nReplacing `YOUR_ALIAS` with whatever alias you are looking for.\n\nIf you have a character where you don't want an alias, log into it and run\n\n```\n/kackla setPlayerAlias\n/kackla setPlayerFormat %s%s\n```\n\n## Making a release\n\n```\nmake dist\n```\n\nThis runs the tests and creates `dist/kackla-VERSION.zip` and `dist/release.json`, the version and the\ninterface numbers are read from the .toc files. Create a GitHub release (not a draft or pre-release) and\nattach both files as release assets.\n\n## Commands\n\n```txt\n/kackla [COMMAND] ([ARGS])\n  Without COMMAND opens the settings window\nCOMMANDS\n  emoticons\n    Lists the :name: shortcuts that are replaced\n    with their symbol in channels where the alias\n    is used\n  getAlias\n    Gets the global alias\n  getChannels\n    Gets the global channels\n  getFormat\n    Gets the global format\n  getPlayerAlias\n    Gets the player alias\n  getPlayerChannels\n    Gets the player channels\n  getPlayerFormat\n    Gets the player format\n  help [COMMAND]\n    Print help, if command is supplied shows help for\n    that command\n  setAlias ALIAS\n    Sets the global alias\n  setChannels [CHANNELS]\n    Sets the comma-separated global channels\n    where the alias is used, e.g. GUILD,SAY,MyChannel\n    Without CHANNELS, or with ALL, the alias is used\n    in all channels\n  setFormat FORMAT\n    Sets the global format\n  setPlayerAlias ALIAS\n    Sets the player alias\n  setPlayerChannels [CHANNELS]\n    Sets the comma-separated player channels where\n    the alias is used, overriding the global channels\n    ALL uses the alias in all channels, even when the\n    global channels are restricted\n    Without CHANNELS the global channels are used\n  setPlayerFormat FORMAT\n    Sets the player format\n```\n\n## Formatting\n\nThe `setFormat` and `setPlayerFormat` takes a FORMAT string.\nIt expects 2 `%s` switches in the format. The first is where your alias\n(global or player specific) goes. The second is the actual chat message.\n\nExample\n```txt\n\n/kackla setFormat [ %s ]\\10%s\n\n```\nAs you can see you can use \\NUMBER to insert a character by its char code.\n\nHere are some common once.\n\n| Character Code    | Character Name        |\n| :---------        | :--------             |\n|  9                | tab character         |\n| 10                | new-line character    |\n| 32                | space character       |\n| 37                | procent % character   |\n\n## Colors\n\nColor tokens color the text after them, for everyone with kackla. Players\nwithout kackla see the message without the tokens.\n\n```txt\n/g loot: :#epic:Thunderfury:#: is mine\n/p :#red:pull:#: in 10, :#ff8000:stay out of fire\n```\n\n| Token | Color |\n| :--------- | :-------- |\n| `:#red:` | a basic color: red, green, blue, yellow, orange, purple, pink, cyan, white, gray, black |\n| `:#mage:` | a class color: warrior, paladin, hunter, rogue, priest, deathknight, shaman, mage, warlock, monk, druid, demonhunter, evoker |\n| `:#epic:` | an item quality color: poor, common, uncommon, rare, epic, legendary, artifact, heirloom |\n| `:#ff8000:` | a hex color, also short as `:#f80:` |\n| `:#:` | back to the channel's color |\n\nColors work in guild, officer, party, raid, instance, whisper and custom\nchannels, not in say, yell or emotes, where the tokens are just removed.\n\nThe Colors tab of the ☺ picker (below the chat menu button) inserts the\nnamed colors. Any other color can be picked on the color wheel in the\nsettings window (`/kackla` or right-click ☺), which inserts its hex token.\n\n## Bumping version\n\n```\nsed -i 's/## Version: [0-9.]\\+/## Version: 0.0.3/g' kackla*.toc\n```\n\nand add a section for the new version at the top of [ChangeLog.md](https://github.com/soderstrom-rikard/kackla/blob/main/ChangeLog.md).",
+  "releases": [
+    {
+      "tag": "v0.0.8",
+      "name": "Colorized alias for kackla users added",
+      "published": "2026-11-15",
+      "notes": "For users using the addon kackla, the aliases can now be displayed in different colors"
+    },
+    {
+      "tag": "v0.0.7",
+      "name": "Support for changing settings using a GUI",
+      "published": "2026-11-15",
+      "notes": "**Full Changelog**: https://github.com/soderstrom-rikard/kackla/compare/v0.0.6...v0.0.7"
+    },
+    {
+      "tag": "v0.0.6",
+      "name": "v0.0.6 - Basic emoticons support and channel selection",
+      "published": "2026-11-14",
+      "notes": "**Full Changelog**: https://github.com/soderstrom-rikard/kackla/compare/v0.0.4...v0.0.6"
+    },
+    {
+      "tag": "v0.0.4",
+      "name": "v0.0.4 - Testing to make a release",
+      "published": "2026-11-09",
+      "notes": "**Full Changelog**: https://github.com/soderstrom-rikard/kackla/commits/v0.0.4"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-15",
+    "releaseDates": [
+      "2026-11-15",
+      "2026-11-15",
+      "2026-11-14",
+      "2026-11-09"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "kackla"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era",
+      "forever"
+    ],
+    "savedVariables": [
+      "KacklaDb"
+    ],
+    "savedVariablesPerCharacter": [
+      "KacklaPerCharacterDb"
+    ]
+  }
+}

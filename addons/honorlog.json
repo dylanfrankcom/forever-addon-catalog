@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "id": "honorlog",
+  "repo": "adbergen/honor-log",
+  "about": "# HonorLog\n\n[![CurseForge Downloads](https://img.shields.io/curseforge/dt/1442154?style=flat&logo=curseforge&label=Downloads&color=f16436)](https://www.curseforge.com/wow/addons/honorlog)\n\nBattleground and world PvP stats, a PvP rank planner and gear goals for **WoW Forever**\n(client 1.60.1).\n\n**Playing TBC Classic Anniversary?** Stay on HonorLog 1.2.3. Version 2.0 is built for Forever only and\nis not meant for the TBC client.\n\n## Features\n\n### One window, five screens\n\nOpen it with `/honorlog`, the minimap button, a key binding (Key Bindings, AddOns) or the game's\naddon menu.\n\n- **Overview:** your rank and honor, today's games, honor, rank points and marks, what to do next,\n  your next gear goal and your recent games.\n- **Rank plan:** the season charted against the weekly rank cap, with your points and a projection\n  at your pace; the 14 ranks with what each unlocks, shown as the real items; a planner to a target\n  rank (points to go, games at your pace, when the cap opens it, what holds you back); your\n  measured rank points per win and loss for each battleground; and the season's weekly quest.\n  A battleground that gives no rank points is flagged, and so is character level 40 (a\n  player-reported gate on rank 4) when it is what blocks the next rank.\n- **Gear goals:** about 900 Forever PvP items with honor, marks, gold, rank gates, level and\n  reputation. Your goals in order, each with what it still takes and a \"ready on\" date; the chosen\n  goal in detail, with an epic's two purchases (blue piece plus Seal) or a blue piece's epic\n  upgrade; what you can buy today and what the next ranks open. **Add a goal** opens the vendor\n  browser: every PvP vendor, its stock for your class or all classes, set filters, and a star on\n  each item that adds or removes the goal.\n  - **Level requirement:** a goal whose item needs a higher character level shows \"Level 35 / 55\"\n    and reads \"Ready at level 55\" instead of a date.\n  - **Reputation forecast:** a reputation goal shows your standing with the amounts (\"Honored\n    4,200 / 12,000\"). Every battleground game records the reputation it gave with that\n    battleground's faction, and the date comes from your average over your last 20 games. Until a\n    game has measured it, the goal asks you to play one and shows no date.\n  - **Battleground reputation gear:** the Arathi Basin, Alterac Valley and Warsong Gulch\n    reputation items are listed with a \"price unconfirmed\" tag until a vendor scan has seen them.\n- **Battlegrounds:** a card for Alterac Valley, Warsong Gulch, Arathi Basin and Darkspear Islands\n  with your record, your last ten results, win rate, honor a game, average length and measured rank\n  points; honor for each of the last seven days; win rate by time of day; and the table of every\n  recorded game, with filters for battleground, result and character or account, and export. A new\n  battleground is tracked from its first game.\n- **Quests:** the PvP quests the game data names for your faction, grouped as ready to hand in, in\n  your log (with objectives), not picked up and done. HonorLog remembers what each quest paid\n  (honor, rank points, marks, money, experience) and where you handed it in. Titles and objectives\n  come from the game, so they are in your language.\n\n### Show on map\n\nEvery vendor and every quest hand-in has a \"Show on map\" button, and clicking an item's icon does\nthe same for the vendor that sells it: the map opens on the spot with a pulsing pin, and an arrow\non screen points the way with the distance. `/honorlog vendor <item or goal number>` does it from\nthe chat line, and Alt+Click on a goal in the small frame's goals list does it too. The quartermasters and the Warsong Gulch, Arathi Basin and Alterac Valley supply\nofficers are built in; any other vendor is remembered the first time you open it.\n\n### Pop-up cards\n\nA **game report** after each battleground (result, honor against your average, rank points with the\nreason for a zero, marks, your next goal, the honor cap), a **rank-up** card (the new rank, what it\nunlocks, what comes next) and an **honor cap** card (how close the cap is and what to buy first).\nEach can be switched off in the options, waits for the end of a fight and goes away by itself.\n`/honorlog moment report|rank|cap` shows one now.\n\n### Measured, not guessed\n\n- **Per game:** honor, marks and rank points come from your own currency, bags and rank, not from\n  fixed guesses. Each game is saved as a win, loss, draw or left early, with why it gave the rank\n  points it did, and a game you joined in progress is flagged. Games played at the honor cap do not\n  pull your honor per game down.\n- **Scoreboard stats:** killing blows, honorable kills, deaths, damage, healing and objectives,\n  saved once the client lets addons read the scoreboard.\n- **Vendor scan:** reads real vendor prices, automatically (see below).\n- **Honor cap advice:** when the cap is close, or about 20 games away at your own honor per game,\n  and nothing on your goal list can be bought yet because of level, rank or reputation, HonorLog\n  says so and lists up to three items you could buy now (`/honorlog goal advice`).\n\n### Also\n\n- **World PvP:** kills, killing blows, deaths, honor (from kills and from awards) and the\n  opponents you meet most, without the combat log.\n- **The small tracker frame** (`/honorlog mini`): today's stats, honor today, this week and this\n  session, and honor per hour over the time you spent in battlegrounds.\n- **Export:** every saved game, world PvP and opponents, as text or CSV (comma-separated, with\n  quoting). `/honorlog export csv` opens the CSV; plain `/honorlog export` uses the Export Format\n  option.\n- **Scope:** per-character or account-wide views, up to 500 games of history.\n- **LDB and minimap button** for Titan Panel, ChocolateBar, Bazooka and the like.\n\n## Slash commands\n\n`/honorlog` or `/hl` (use `/honorlog` if another addon also claims `/hl`).\n\n| Command | Result |\n| --- | --- |\n| `/honorlog` | Open or close the HonorLog window (also the minimap button, a key binding and the addon menu) |\n| `/honorlog mini` | Show or hide the small tracker frame |\n| `/honorlog stats [bg]` | Print a stats summary |\n| `/honorlog history [n]` | Recent games |\n| `/honorlog honor` | Honor today, this week and this session |\n| `/honorlog cap [on\\|off\\|percent]` | Honor cap warning |\n| `/honorlog rank [n]` | Rank summary, or the plan to rank n |\n| `/honorlog goal [add\\|list\\|clear\\|advice]` | Gear goals |\n| `/honorlog vendor [item or goal number]` | Put the vendor that sells an item on the map |\n| `/honorlog export [text\\|csv]` | Open the export window |\n| `/honorlog view [character\\|account]` | Switch scope |\n| `/honorlog reset [today\\|character\\|account]` | Reset stats |\n| `/honorlog scan [export\\|clear\\|status]` | Vendor scan tools |\n| `/honorlog moment report\\|rank\\|cap` | Show a pop-up card now |\n| `/honorlog probe [on\\|off\\|status\\|clear\\|guild\\|group\\|ui]` | Record what the client exposes to addons |\n| `/honorlog config` | Options |\n| `/honorlog status`, `debug`, `test` | Tracking state, debug prints, fake game |\n| `/honorlog help` | List commands |\n\n## Vendor prices\n\nCosts in the gear database come from game data and can lag a hotfix. When you open a PvP\nvendor that sells any item HonorLog knows, it reads what the vendor charges, stores it in\n`HonorLogDB.scannedGear` (these prices override the built-in ones) and prints\n\"HonorLog: updated prices for N PvP items from \". The same vendor is not scanned\nagain for 10 minutes. Switch it off under Options, \"Scan PvP Vendors\". You can still run\n`/honorlog scan` by hand, and `/honorlog scan export` lists where the vendor and the built-in\ndata disagree.\n\n## How the gear data is generated\n\n`Data/GearDatabase.lua` is generated, never edited by hand:\n\n```\npython3 tools/build_gear.py            # write the file\npython3 tools/build_gear.py --report   # also print coverage and checks\npython3 tools/build_gear.py --refresh  # redownload the sources first\n```\n\nIt joins wago.tools DB2 tables for the live Forever build (items, extended costs, item sets)\nwith Wowhead Forever tooltips for rank and reputation requirements. The rules in\n`tools/gear_rules.py` (verified cost rows, Seal ranks) are checked on every run, and the\nscript stops if a price changed. Details are in `tools/README.md`.\n\n## Development\n\n```\nlua Tests/run.lua    # headless load test under a Forever-shaped mock\nluacheck .           # lint, config in .luacheckrc\n```\n\nTests and tools are not part of the release zip.\n\n## Install\n\nDownload from CurseForge and extract to\n`World of Warcraft/_forever_/Interface/AddOns/HonorLog`, then `/reload` or restart the game.\n\n## Feedback\n\n[GitHub issues](https://github.com/adbergen/honor-log/issues)",
+  "releases": [
+    {
+      "tag": "v1.2.3",
+      "published": "2026-02-05",
+      "notes": "**Full Changelog**: https://github.com/adbergen/honor-log/compare/v1.2.2...v1.2.3"
+    },
+    {
+      "tag": "v1.2.2",
+      "published": "2026-02-04",
+      "notes": "**Full Changelog**: https://github.com/adbergen/honor-log/compare/v1.2.1...v1.2.2"
+    },
+    {
+      "tag": "v1.2.1",
+      "published": "2026-02-03",
+      "notes": "**Full Changelog**: https://github.com/adbergen/honor-log/compare/v1.2.0...v1.2.1"
+    },
+    {
+      "tag": "v1.2.0",
+      "published": "2026-02-03",
+      "notes": "**Full Changelog**: https://github.com/adbergen/honor-log/compare/v1.1.26...v1.2.0"
+    },
+    {
+      "tag": "v1.1.26",
+      "published": "2026-02-02",
+      "notes": "**Full Changelog**: https://github.com/adbergen/honor-log/compare/v1.1.25...v1.1.26"
+    }
+  ],
+  "stats": {
+    "stars": 2,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-02-05",
+    "releaseDates": [
+      "2026-02-05",
+      "2026-02-04",
+      "2026-02-03",
+      "2026-02-03",
+      "2026-02-02",
+      "2026-02-01",
+      "2026-02-01",
+      "2026-01-30",
+      "2026-01-30",
+      "2026-01-30",
+      "2026-01-29",
+      "2026-01-29",
+      "2026-01-29",
+      "2026-01-28",
+      "2026-01-28",
+      "2026-01-28",
+      "2026-01-28",
+      "2026-01-28",
+      "2026-01-28",
+      "2026-01-28",
+      "2026-01-27",
+      "2026-01-27",
+      "2026-01-27",
+      "2026-01-27",
+      "2026-01-27",
+      "2026-01-27",
+      "2026-01-27",
+      "2026-01-27",
+      "2026-01-26",
+      "2026-01-26",
+      "2026-01-26"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "HonorLog"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "LibStub",
+      "LibDataBroker-1.1",
+      "CallbackHandler-1.0",
+      "LibDBIcon-1.0"
+    ],
+    "savedVariables": [
+      "HonorLogDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "HonorLogCharDB"
+    ]
+  }
+}

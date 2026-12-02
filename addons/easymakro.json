@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "easymakro",
+  "repo": "Cobas91/EasyMakro",
+  "about": "# EasyMakro\n\nEin WoW Classic Era Addon (getestet auf Client-Version 1.15.9), das das\nErstellen von Zauber-Makros per Mausklick statt per Handarbeit ermöglicht.\n\nKein Nachschlagen von `/cast`-Syntax, Mouseover-Bedingungen oder\n`/petattack`/`/startattack` mehr: EasyMakro zeigt dir alle aktuell\nerlernten Zauber (inklusive Begleiter-Zauber) sowie nützliche Befehle in\neiner Liste. Per Checkbox wählst du aus, wie das Makro funktionieren soll,\nund EasyMakro erstellt daraus ein **echtes WoW-Makro** (inklusive Icon und\nTooltip via `#showtooltip`), das du direkt aus dem Addon-Fenster in deine\nAktionsleiste ziehen kannst.\n\nDie Oberfläche folgt automatisch der Sprache deines WoW-Clients\n(`GetLocale()`); aktuell vollständig übersetzt sind Deutsch (`deDE`) und\nEnglisch (Standard-Fallback für alle anderen Clients).\n\n## Beispiel\n\nSchlangenbiss (Hunter) soll auf das aktuelle Ziel gewirkt werden, aber auf\ndas Ziel unter dem Mauszeiger ausweichen, sobald man über ein anderes Ziel\nmouseovert:\n\n1. `/em` oder `/easymakro` öffnet die Oberfläche.\n2. \"Schlangenbiss\" in der Liste anklicken.\n3. Häkchen bei **Mouseover-Ziel verwenden (Gegner)** setzen.\n4. Auf **Makro erstellen** klicken.\n\nErzeugt wird:\n\n```\n#showtooltip Schlangenbiss\n/cast [@mouseover,harm,nodead][] Schlangenbiss\n```\n\n## Funktionen\n\n- Liste aller aktuell erlernten (aktiven) Zauber des Charakters und seines\n  Begleiters.\n- Zusätzliche Befehle: Auto-Attack, Pet-Attack, Pet folgen, Zauber\n  abbrechen, Ziel folgen.\n- Checkboxen für:\n  - Mouseover-Ziel (Gegner)\n  - Mouseover-Ziel (Freund/Heilung)\n  - Fallback auf sich selbst\n  - Auto-Attack (`/startattack`) davor einfügen\n  - Pet zum Angriff schicken (`/petattack`) davor einfügen\n  - Laufenden Zauber vorher abbrechen (`/stopcasting`)\n  - Makro nur für diesen Charakter statt allgemein speichern\n- Live-Vorschau des generierten Makrotexts.\n- Übersicht aller mit EasyMakro erstellten Makros: anklicken lädt sie\n  zurück in den Editor, per Drag landen sie direkt auf einer Aktionsleiste.\n\n## Installation (Entwicklung/Test)\n\n```powershell\nscripts\\Build.ps1\n```\n\nKopiert den Ordner `EasyMakro` in\n`D:\\Games\\World of Warcraft\\_classic_era_\\Interface\\AddOns` und baut\nzusätzlich ein releasefertiges Zip in `dist\\`. Mit `-SkipZip` bzw.\n`-SkipInstall` lässt sich jeweils ein Schritt überspringen.\n\n## Release-Paket für CurseForge bauen\n\n```powershell\nscripts\\Build.ps1 -SkipInstall\n```\n\nErzeugt `dist\\EasyMakro-<version>.zip` mit dem Ordner `EasyMakro` auf\noberster Ebene, genau wie von CurseForge erwartet.\n\nBei jedem auf GitHub veröffentlichten Release baut der Workflow\n[`.github/workflows/release-zip.yml`](https://github.com/Cobas91/EasyMakro/blob/master/.github/workflows/release-zip.yml)\nautomatisch dieselbe Zip, hängt sie als Release-Asset an **und lädt sie\ndirekt ins bestehende CurseForge-Projekt hoch** (via\n[`itsmeow/curseforge-upload`](https://github.com/itsmeow/curseforge-upload)).\nFür einen neuen Release reicht also `gh release create vX.Y.Z --title ...\n--notes ...` (Version vorher in `EasyMakro/EasyMakro.toc` hochzählen) -\nZip, GitHub-Asset und CurseForge-Upload passieren danach von selbst.\n\nVoraussetzung: Das Repo-Secret `CURSEFORGE_TOKEN` muss gesetzt sein\n(API-Token von [curseforge.com/account/api-tokens](https://www.curseforge.com/account/api-tokens)):\n\n```bash\ngh secret set CURSEFORGE_TOKEN\n```\n\n## Slash-Befehle\n\n- `/easymakro`\n- `/em`\n\n## Lizenz\n\nMIT, siehe [LICENSE](https://github.com/Cobas91/EasyMakro/blob/master/LICENSE).",
+  "releases": [
+    {
+      "tag": "v1.1.1",
+      "name": "EasyMakro v1.1.1",
+      "published": "2026-08-21",
+      "notes": "Wartungs-Release: keine Änderungen am Addon selbst.\n\nDieses Release testet/aktiviert die neue automatisierte Release-Pipeline:\n- Die CurseForge-taugliche Zip wird jetzt automatisch von GitHub Actions gebaut und als Release-Asset angehängt.\n- Die Zip wird außerdem automatisch direkt ins CurseForge-Projekt hochgeladen (kein manueller Upload mehr nötig).\n\nAlle Funktionen entsprechen [v1.1.0](https://github.com/Cobas91/EasyMakro/releases/tag/v1.1.0)."
+    },
+    {
+      "tag": "v1.1.0",
+      "name": "EasyMakro v1.1.0",
+      "published": "2026-08-21",
+      "notes": "Neues Feature: Fernkampf-Autoattacke (Auto Shot / Shoot) wird jetzt korrekt erkannt und verwendet.\n\n## Neu\n\n- **Neuer Befehl \"Start Auto Shot\"** in der Liste: erstellt ein Makro, das die Fernkampf-Autoattacke (Auto Shot bei Hunter, Shoot bei Zauberstab-Klassen) startet. Wird automatisch anhand des Spellbooks erkannt, taucht nur auf, wenn der Charakter einen solchen Zauber kennt.\n- **\"Auto-Attack aktivieren\"-Checkbox ist jetzt schlau:** Bei Zauber-Makros (z.B. Serpent Sting) fügt sie `/cast Auto Shot` statt `/startattack` ein, wenn der Charakter Fernkampf-Autoattacke hat – `/startattack` startet naemlich nur den Nahkampfschlag, nicht Auto Shot. Das Checkbox-Label zeigt live an, welcher Befehl tatsächlich eingefügt wird.\n- Beide Features arbeiten mit fest verifizierten, sprachunabhängigen Spell-IDs (75 = Auto Shot, 5019 = Shoot), funktionieren also unabhängig vom Client-Sprachclient korrekt.\n\n## Fixes\n\n- Berufe (Alchemie, Erste Hilfe, Kürschnern, Bergbau, ...) werden zuverlässig aus der Zauberliste ausgeschlossen, auch wenn sie (wie in Classic Era üblich) im selben Spellbook-Tab wie normale Fähigkeiten stecken.\n- Ein Lua-Syntaxfehler, der Makro erstellen/bearbeiten/löschen zwischenzeitlich komplett lahmgelegt hat, ist behoben.\n- Neuer versteckter Diagnose-Befehl `/em debug` für zukünftiges Troubleshooting.\n\n## Alle Funktionen\n\n- Makro-Baukasten: Liste aller erlernten Zauber (inkl. Begleiter), Checkboxen für Mouseover (Gegner/Freund), Selbst-Fallback, Auto-Attack (jetzt Auto-Shot-fähig), Pet-Attack, Stop-Casting, global vs. pro Charakter (Standard: pro Charakter)\n- Erzeugt echte Blizzard-Makros via `CreateMacro`/`EditMacro` inkl. `#showtooltip`\n- Verwaltungsliste: Klick lädt zurück in den Editor, Drag-and-Drop direkt auf die Aktionsleiste, Löschen mit Bestätigung\n- Minimap-Button: Linksklick öffnet EasyMakro, Rechtsklick öffnet Blizzards Makro-Fenster, frei verschiebbar\n- Automatische Sprachanpassung an den WoW-Client (Deutsch/Englisch)\n- Slash-Befehle `/easymakro` und `/em`\n\n## Installation\n\n1. `EasyMakro-1.1.0.zip` herunterladen\n2. Inhalt (Ordner `EasyMakro`) nach `World of Warcraft/_classic_era_/Interface/AddOns` entpacken\n3. Getestet mit WoW Classic Era Client-Version 1.15.9\n\n**Full Changelog**: https://github.com/Cobas91/EasyMakro/compare/v1.0.1...v1.1.0"
+    },
+    {
+      "tag": "v1.0.1",
+      "name": "EasyMakro v1.0.1",
+      "published": "2026-08-21",
+      "notes": "Patch-Release: Berufe werden jetzt korrekt aus der Zauberliste ausgeschlossen.\n\n## Fix\n\n- **Berufe (Alchemie, Erste Hilfe, Kürschnern, Bergbau, ...) werden nicht mehr in der Zauberliste angezeigt.** In Classic Era haben Berufe keinen eigenen Spellbook-Tab, sondern stecken als einzelne Einträge im \"General\"-Tab zusammen mit Attack/Auto Shot. Der Filter arbeitet jetzt auf Ebene einzelner Zauber statt ganzer Tabs und erkennt Berufs-Fähigkeiten zuverlässig anhand der Skill-Liste des Charakters – unabhängig von Client-Sprache oder Klasse.\n- Neuer versteckter Diagnose-Befehl `/em debug` (listet Spellbook-Tabs und Skill-Liste im Chat auf) für zukünftiges Troubleshooting.\n\n## Alle Funktionen (seit v1.0.0 unverändert)\n\n- Makro-Baukasten: Liste aller erlernten Zauber (inkl. Begleiter), Checkboxen für Mouseover (Gegner/Freund), Selbst-Fallback, Auto-Attack, Pet-Attack, Stop-Casting, global vs. pro Charakter (Standard: pro Charakter)\n- Erzeugt echte Blizzard-Makros via `CreateMacro`/`EditMacro` inkl. `#showtooltip`\n- Verwaltungsliste: Klick lädt zurück in den Editor, Drag-and-Drop direkt auf die Aktionsleiste, Löschen mit Bestätigung\n- Minimap-Button: Linksklick öffnet EasyMakro, Rechtsklick öffnet Blizzards Makro-Fenster, frei verschiebbar\n- Automatische Sprachanpassung an den WoW-Client (Deutsch/Englisch)\n- Slash-Befehle `/easymakro` und `/em`\n\n## Installation\n\n1. `EasyMakro-1.0.1.zip` herunterladen\n2. Inhalt (Ordner `EasyMakro`) nach `World of Warcraft/_classic_era_/Interface/AddOns` entpacken\n3. Getestet mit WoW Classic Era Client-Version 1.15.9\n\n**Full Changelog**: https://github.com/Cobas91/EasyMakro/compare/v1.0.0...v1.0.1"
+    },
+    {
+      "tag": "v1.0.0",
+      "name": "EasyMakro v1.0.0",
+      "published": "2026-08-21",
+      "notes": "Erste Version von **EasyMakro** – erstellt echte WoW-Makros (Mouseover, Auto-Attack, Pet-Attack u.v.m.) per Mausklick statt per Hand.\n\n## Funktionen\n\n**Makro-Baukasten**\n- Liste aller aktuell erlernten (aktiven) Zauber des Charakters inklusive Begleiter-Zauber (Hunter-/Warlock-Pet)\n- Zusätzliche Befehle ohne eigenen Zauber: Auto-Attack starten, Pet: Angriff, Pet: Folgen, Ziel folgen, Zauber abbrechen\n- Such-/Filterfeld über der Liste\n- Checkboxen pro Makro:\n  - Mouseover-Ziel verwenden (Gegner)\n  - Mouseover-Ziel verwenden (Freund/Heilung)\n  - Fallback: sonst auf mir selbst wirken\n  - Auto-Attack aktivieren (`/startattack`)\n  - Pet zum Angriff schicken (`/petattack`)\n  - Laufenden Zauber vorher abbrechen (`/stopcasting`)\n  - Global speichern (Standard: nur für diesen Charakter)\n- Live-Vorschau des generierten Makrotexts\n- Erzeugt **echte Blizzard-Makros** via `CreateMacro`/`EditMacro` inkl. `#showtooltip`, damit Icon und Tooltip wie gewohnt aussehen\n\n**Makro-Verwaltung**\n- Übersicht aller mit EasyMakro erstellten Makros\n- Anklicken lädt ein Makro zurück in den Editor (Checkboxen + Name direkt änderbar, kein extra \"Bearbeiten\"-Klick nötig)\n- Direktes Ziehen des Icons aus dem EasyMakro-Fenster auf eine Aktionsleiste (`PickupMacro`)\n- Löschen mit Bestätigungsdialog\n\n**Minimap-Button**\n- Linksklick öffnet die EasyMakro-Oberfläche\n- Rechtsklick öffnet Blizzards eigenes Makro-Fenster\n- Frei um die Minimap ziehbar, Position wird gespeichert\n\n**Sonstiges**\n- Automatische Sprachanpassung an den WoW-Client (`GetLocale()`): Deutsch (`deDE`) und Englisch (Fallback für alle anderen Sprachen) vollständig übersetzt\n- Slash-Befehle `/easymakro` und `/em`\n- PowerShell-Build-Skript (`scripts/Build.ps1`): installiert das Addon direkt ins lokale AddOns-Verzeichnis und/oder packt ein CurseForge-fertiges Zip\n\n## Installation\n\n1. `EasyMakro-1.0.0.zip` herunterladen\n2. Inhalt (Ordner `EasyMakro`) nach `World of Warcraft/_classic_era_/Interface/AddOns` entpacken\n3. Getestet mit WoW Classic Era Client-Version 1.15.9"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-08-21",
+    "releaseDates": [
+      "2026-08-21",
+      "2026-08-21",
+      "2026-08-21",
+      "2026-08-21"
+    ]
+  },
+  "languages": [
+    "deDE"
+  ],
+  "technical": {
+    "folders": [
+      "EasyMakro"
+    ],
+    "editions": [
+      "classic_era"
+    ],
+    "savedVariables": [
+      "EasyMakroDB"
+    ]
+  }
+}

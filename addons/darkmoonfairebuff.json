@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "darkmoonfairebuff",
+  "repo": "Mouchoir/DarkmoonFaireBuff",
+  "about": "![Darkmoon Faire Buff](https://raw.githubusercontent.com/Mouchoir/DarkmoonFaireBuff/main/docs/logo.png)\n\n# Darkmoon Faire Buff\n\nWorld of Warcraft Classic Era addon that automates Sayge's Darkmoon Faire buff dialogue.\n\n## Features\n\n- Automatically follows Sayge's dialogue path for the selected buff.\n- Keeps localized in-game strings for supported clients.\n- Recommends buffs from the player's class, level, and detected talents.\n- Optional final click to request the written Darkmoon Faire Fortune.\n- Per-character cooldown timer based on an absolute expiration timestamp.\n- Options panel in the in-game Add-ons settings.\n- Slash commands: `/dfb`, `/dfb status`, `/dfb debug`, and `/dfb reset`.\n\n## Project Layout\n\n- `addon/DarkmoonFaireBuff/` contains the files loaded by WoW.\n- `scripts/dev.ps1` syncs the addon into the local WoW Classic Era AddOns folder.\n- `scripts/build.ps1` creates `dist/DarkmoonFaireBuff.zip`.\n- `dev.cmd` runs the development deploy script by double-click.\n\n## Development Deploy\n\nFrom this project directory:\n\n```powershell\n.\\scripts\\dev.ps1\n```\n\nThe script auto-detects standard Battle.net installs (Classic Era and MoP Classic) and deploys to\neach. For non-standard locations, pass one or more paths via `-WowAddOnsPath`, set the\n`DFB_WOW_ADDONS_PATH` environment variable (`;`-separated), or create a local `scripts\\dev.local.ps1`\n(gitignored) that sets `$WowAddOnsPaths` (an array, one entry per flavour).\n\nAfter deployment, run `/reload` in game.\n\n## Package\n\n```powershell\n.\\scripts\\build.ps1\n```\n\nThe zip package is generated at `dist/DarkmoonFaireBuff.zip`.",
+  "releases": [
+    {
+      "tag": "v1.0.2",
+      "name": "Darkmoon Faire Buff 1.0.2 — Updated for MoP",
+      "published": "2026-08-10",
+      "notes": "## Updated for Mists of Pandaria Classic\n\n- Added **MoP Classic (5.5.4)** support — the addon now loads in-date on both Classic Era and MoP Classic.\n- Fixed a crash when opening the options panel on MoP: `GetNumTalentTabs()` throws there (\"API unsupported\"), so the buff recommendation now uses the specialization API, with a safe fallback to the classic talent API on Era (behaviour unchanged on Classic Era).\n\nSayge's Dark Fortune buffs, questions, and answers are identical between Classic Era and MoP (same NPC, same spells, same answer paths, 2h buff / 4h cooldown), so the automation itself is unchanged.\n\n**Install:** download `DarkmoonFaireBuff.zip`, extract into `World of Warcraft\\<flavour>\\Interface\\AddOns\\`, and `/reload`."
+    },
+    {
+      "tag": "v1.0.1",
+      "published": "2026-07-25",
+      "notes": "Patch 1.15.9 compatibility (Edit Mode / raid frame patch).\n\n- Updated Interface to **11509** for WoW Classic 1.15.9.\n- The options panel (`/dfb`) now registers on Classic Era, which gained the Settings API in 1.15.9."
+    },
+    {
+      "tag": "v1.0.0",
+      "name": "Darkmoon Faire Buff 1.0.0",
+      "published": "2026-07-10",
+      "notes": "![](https://raw.githubusercontent.com/Mouchoir/DarkmoonFaireBuff/v1.0.0/docs/logo.png)\n\nFirst public release of **Darkmoon Faire Buff (DFB)** — a World of Warcraft Classic Era addon that automatically walks Sayge's Darkmoon Faire dialogue to obtain the buff you choose.\n\n## Features\n\n- **Automatic buff selection** — follows Sayge's dialogue path for your chosen buff, in any client language (matched by NPC and spell ID, not text).\n- **Smart recommendation** — suggests a buff from your class, level, and talents; the recommended card wears a gold **Reco** crown, alternatives a silver **Alt** crown.\n- **Darkmoon Faire Fortune** — optional final click to request the written fortune.\n- **Cooldown timer** — per-character, based on an absolute 4-hour expiry.\n- **Options panel** in the in-game AddOns settings, plus `/dfb`, `/dfb status`, `/dfb debug`, and `/dfb reset`.\n- **Localized** for enUS, frFR, deDE, esES/esMX, itIT, ptBR/ptPT, ruRU, koKR, zhCN, and zhTW.\n\n## Install\n\n1. Download `DarkmoonFaireBuff.zip` below.\n2. Extract it into `World of Warcraft\\_classic_era_\\Interface\\AddOns\\` — you should get an `AddOns\\DarkmoonFaireBuff\\` folder.\n3. Launch the game and `/reload` (or restart the client).\n\nRequires WoW Classic Era (Interface 11508)."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-08-10",
+    "releaseDates": [
+      "2026-08-10",
+      "2026-07-25",
+      "2026-07-10"
+    ]
+  },
+  "languages": [
+    "frFR"
+  ],
+  "technical": {
+    "folders": [
+      "DarkmoonFaireBuff"
+    ],
+    "editions": [
+      "classic",
+      "classic_era"
+    ],
+    "savedVariablesPerCharacter": [
+      "DFBCharSettings"
+    ]
+  }
+}

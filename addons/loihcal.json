@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "id": "loihcal",
+  "repo": "ahakola/LOIHCal",
+  "about": "![Release](https://github.com/ahakola/LOIHCal/actions/workflows/release.yml/badge.svg)\n\n# LOIHCal\n\nLOIHCal is in game raid event signup role management addon created for guild &lt;Lords of Ironhearts&gt; of Arathor EU, but can be used by anyone. Addon was designed to be easy and fast to use with every button and action being (almost) self-explanatory.\n\n### What it does?\n\n* Works for all Player or Guild Event type raid events you can make calendar event for.\n* Helps you visualize the raid setup by role view and by numbers at the bottom of the Frame.\n  * Counter on the bottom of the Frame shows the total number of players with role, per role, combined number of DPS as well separated melee and ranged DPS and `Standby`.\n  * Total counter is colored either `RED` or `GREEN` depending on your total `Accepted`/`Signed up`/`Confirmed` players and selected raid difficulty.\n    * Mythic: `Green` when you have 20 players with role and `RED` when you have more or less than 20 players with role.\n    * Other difficulties: `Green` when you have between 10 and 30 players with role and `RED` when you have more than 30 or less than 10 players with role.\n\n* Opens and closes automatically when you view or close Player or Guild Event type event and can be set to attach on top of the Default Calendar event view.\n* Can be set to automatically change players sign up status to `Confirmed` when you give them role or to `Standby` if you put them to the `Standby` group.\n* Mass Invite tries to invite everyone with a role to a raid and set it up with your event settings.\n* Skins nicely with ElvUI.\n* Everything is saved per event so you can manage different type and size events without messing the settings.\n  * 20man Mythic main raid and 10man Normal or 30man Heroic alt raid? No problem!\n  * Guild raid and non-guild raid with friends? No problem!\n\n### What is new?\n\nThis is only short memo on changes, and doesn't include all changes and fixes.\n\n* NEW 7.2.4: Mark players without role or decayed autorole with red '@'-signs (`@Playername@`) when viewing event in LOIHCal and autoroledecay is turned on.\n* NEW 70100-1.1: Mark players in current raid group with corner brackets ([Playername]) when viewing event in LOIHCal.\n* NEW 60200-1.2: Almost full refactoring and multiple new features including: Config moved into Interface menu, slash handler, Auto-Roles, Quick Mode, ContextMenu, you can always sign yourself in LOIHCal now, even if you haven't `Signed up` yet...\n* NEW 60200-1.1: Whisper settings in the Config.\n* NEW 60100-1.2: Option to disable Auto-Confirm for players with role.\n* NEW 60000-1.9: `Accepted`, `Signed up` and `Confirmed` are on top of the list, added Mass Invite progress bar and every loot method is onw available as an option for events.\n* NEW 60000-1.8: Try to filter some of the invite spam.\n* NEW 60000-1.3: Config, Attach on top of the Default Blizzard view, default settings for new events, skinning...\n* NEW 60000-1.0: Updated pre-WoD raid difficulties into WoD difficulties.\n\n### How to use it?\n\nThis describes the usage of the LOIHCals own view on raid events.\n\n#### Old style\n\nIn the old style you pre-select the role for players and then start moving them into that rolelist until you change the role to different one.\n\n1. Open raid event in Calendar.\n2. Select the role you want to give to players by clicking the **title** of the rolelist.\n3. Now the title bar should change color and you can start moving players into that role by clicking their name on any list you see (You cannot move `Declined`, `Tentative` or invited players unless it is yourself, use the ContextMenu instead).\n4. Select new role by clicking other **title** or deselect your current selection by clicking the selected **title**.\n\n#### Quick Mode\n\nIn Quick Mode you don't pre-select the role by clicking the titles of the rolelists, but you select them on the fly by using your keyboard and mouse.\n\nModifier | LeftButton | RightButton\n-------- | ---------- | -----------\nShift | Tanks | Healers\nNone | Melee | Ranged\nCtrl | Signups | Standby\n\n1. Open raid event in Calendar.\n2. Select the role using **Shift**/**None**/**Ctrl** keys while clicking the names with **LeftButton**/**RightButton** according to table above.\n\n#### Event settings\n\nYou can change the default settings for new events from the Config\n\n* Use dropdown menus to select raid difficulty, loot method and threshold.\n\n#### Misc.\n\n* You can open the **EventInviteContextMenu** by clicking with **Alt+RightButton** on name in any rolelist (works also for `Declined`, `Tentative` and invited players) for all that goodness you previously needed to go to the Default Blizzard view.\n  * You need to be either **creator** or **moderator** in the event for the ContextMenu to pop out.\n\n* You can set your own signup status to `Tentative`/`Declined` with **Alt+LeftButton** on your own name on any rolelist (The click combination alternates between `Tentative` and `Declined`).\n* **+** next to player name indicates event **creator** and **^** indicates event **moderator**.\n* Mass Invite button will invite everyone `Accepted`/`Signed up`/`Confirmed` with role to the raid and set up the raid the way you wanted.\n  * Players without a role (in Signups group) **won't be invited** even if they are `Accepted`/`Signed up`/`Confirmed` by Mass Invite. If you want them to your raid, give them role.\n  * You need to be either **creator** or **moderator** in the event for the button to be enabled.\n  * Players already in your raid group are marked with corner brackets for you to easily tell who is still missing from your raid group ([Playerinraid] vs Playernotinraid).\n\n### Roles\n\nUnder roles tab you can check and alter the Auto-Roles LOIHCal has recorded.\n\n* Scrollbar section lists all the players in the database and their most used role.\n* Clicking the name opens you option to change their default role and shows latest event where they have `Signed up`.\n* When player is selected buttons for different roles are enabled and by pressing them you can set players default role.\n  * Changing players default role won't change their role in events where the player has been already given a role and this change can be over written automaticly by opening too many newer events (after the date and time of manual change) where the player has different role.\n\n* When player is selected you can also remove all role data related to that player from database.\n  * Player will be added back to database if you open up any events where the player has been given any roles.\n\n### Slash commands\n\nUse `/loihcal` or your own translated slashcommand to list available parameters like `config` to open LOIHCal config or `reset` to reset database and **reload UI**.\n\n### Config\n\nYou can find config under `Interface -&gt; Addons -&gt; LOIHCal`\n\n* General settings\n  * LOIHCals attach point, either on the side or on the top of the Default Blizzard view.\n  * Default view to be opened when shown, either LOIHCal or Default Blizzard view (enabled only when attached on top)\n  * Enable Quick Mode (See \"How to use it?\" for explanation on Quick Mode).\n\n* Automation settings\n  * Auto-Roles, LOIHCal can keep track and set up previously used roles for players on raids if they are `Accepted`/`Signed up`/`Confirmed`.\n  * Auto-Roles decay, automaticly remove any player who haven't `Signed up` for any of the raids in past 2 months to reduce the size of saved data (enabled only when Auto-Roles is enabled).\n  * Auto-Confirm, confirms automaticly any player with role. `Confirmed` players can't change their sign up status later (they can remove the event), while `Accepted`/`Signed up` players can.\n\n* Default settings for new raid events\n  * Set up default difficulty, loot method and threshold for newly created events. You can still change them by event basis without messing anything, but with this you can set up the settings to match your guilds default way of doing things and save time when creating new events.\n\n* Whispers Settings\n  * LOIHCal can send whispers to players informing them why you are inviting them to raid on Mass Invite.\n  * When editing the whisper remember:\n    * Press **Enter** or **Save**-button to save it.\n    * Press **Esc** to cancel any unsaved changes.\n    * If you want to go back to default, just press the \"**Reset to Default**\"-button.\n    * Use **%s** as a placeholder for event title on the whisper.\n    * Line can't be empty, disable Send Whispers instead if you don't want to bother others.\n\n* Skinning settings\n  * LOIHCal can skin itself with ElvUI (ElvUI required)\n  * Skinning will be applied as soon as you tick the box.\n  * To remove skinning you have to press the Reload UI for the changes to take effect.\n\n* Reset DB\n  * If for any reason you want to remove all settigs and saved data you can **Shift+Click** the button to reset everything and **Reload UI**\n\n### Now what?\n\n* Download and use it\n* Send me feedback and suggestions\n* If you run into bugs, errors or any other weird situations, you can make a ticket or PM me at Curseforge.com (your Curse account should work there as well)\n  * Try to give as much info about the error as possible and if you send ticket, **please check the ticket later in case I have asked you some extra information** about the error.\n  * LOIHCal's Curseforge page: https://www.curseforge.com/wow/addons/loihcal\n  * LUA error reports and/or screenshots are the hot stuff when fixing bugs\n  * You can PM me also at Curse.com, but I don't check my PM:s in Curse.com as often as I do on Curseforge.com\n\n* **If you are using any other language client than English, please consider translating this addon**\n  * Drop your localizations at https://www.curseforge.com/wow/addons/loihcal/localization\n\n* If you know LUA, take a look at the source and send me feedback how to make things work and look better!\n\n### Translations\n\nLanguage | Translator\n-------- | ----------\nGerman (deDE) | SpeedsharkX, pas06, Bommel2k9\nRussian (ruRU) | mednik\nTraditional Chinese (zhTW) | BNSSNB\nKorean (koKR) | yuk6196",
+  "releases": [
+    {
+      "tag": "12.1.5",
+      "published": "2026-10-14",
+      "notes": "# LOIH Cal\n\n## [12.1.5](https://github.com/ahakola/LOIHCal/tree/12.1.5) (2026-10-14)\n[Full Changelog](https://github.com/ahakola/LOIHCal/compare/12.1.0...12.1.5) [Previous Releases](https://github.com/ahakola/LOIHCal/releases)\n\n- Update TOC Interface version  \n- Update TOC Interface version"
+    },
+    {
+      "tag": "12.1.0",
+      "published": "2026-08-12",
+      "notes": "# LOIH Cal\n\n## [12.1.0](https://github.com/ahakola/LOIHCal/tree/12.1.0) (2026-08-12)\n[Full Changelog](https://github.com/ahakola/LOIHCal/compare/12.0.7...12.1.0) [Previous Releases](https://github.com/ahakola/LOIHCal/releases)\n\n- Update TOC Interface version  \n- Update TOC Interface version  \n- Workflow update  \n- montly is enough  \n- Merge pull request #10 from ahakola/interface-version  \n    Automated: Update TOC Interface version  \n- Update TOC Interface version  \n- Automate workflows  \n- Create dependabot.yml  \n- Update license  \n- Update Github workflow"
+    },
+    {
+      "tag": "12.0.7",
+      "published": "2026-07-01",
+      "notes": "# LOIH Cal\n\n## [12.0.7](https://github.com/ahakola/LOIHCal/tree/12.0.7) (2026-07-01)\n[Full Changelog](https://github.com/ahakola/LOIHCal/compare/12.0.5...12.0.7) [Previous Releases](https://github.com/ahakola/LOIHCal/releases)\n\n- .toc bump"
+    },
+    {
+      "tag": "12.0.5",
+      "published": "2026-06-15",
+      "notes": "# LOIH Cal\n\n## [12.0.5](https://github.com/ahakola/LOIHCal/tree/12.0.5) (2026-06-15)\n[Full Changelog](https://github.com/ahakola/LOIHCal/compare/12.0.1...12.0.5) [Previous Releases](https://github.com/ahakola/LOIHCal/releases)\n\n- .toc bump"
+    },
+    {
+      "tag": "12.0.1",
+      "published": "2026-04-18",
+      "notes": "# LOIH Cal\n\n## [12.0.1](https://github.com/ahakola/LOIHCal/tree/12.0.1) (2026-04-18)\n[Full Changelog](https://github.com/ahakola/LOIHCal/compare/12.0.0...12.0.1) [Previous Releases](https://github.com/ahakola/LOIHCal/releases)\n\n- Don't need these fixes to the Settings Panel anymore  \n- Remove some old code that was commented out  \n- .toc bump"
+    }
+  ],
+  "stats": {
+    "stars": 1,
+    "openIssues": 0,
+    "contributors": 2,
+    "lastRelease": "2026-10-14",
+    "releaseDates": [
+      "2026-10-14",
+      "2026-08-12",
+      "2026-07-01",
+      "2026-06-15",
+      "2026-04-18",
+      "2026-01-21",
+      "2026-01-18",
+      "2025-11-03",
+      "2025-10-13",
+      "2025-08-05",
+      "2025-07-02",
+      "2025-05-08",
+      "2025-03-07",
+      "2025-01-09",
+      "2024-11-03",
+      "2024-08-29",
+      "2024-08-20",
+      "2024-07-25",
+      "2024-05-25",
+      "2024-04-09",
+      "2024-01-17",
+      "2023-11-08",
+      "2023-11-08",
+      "2023-10-31",
+      "2023-10-20",
+      "2023-09-07",
+      "2023-07-16",
+      "2023-05-04",
+      "2023-05-03",
+      "2023-04-14",
+      "2023-04-08",
+      "2023-04-08",
+      "2023-04-05",
+      "2023-03-25",
+      "2023-02-22",
+      "2023-02-22",
+      "2022-11-17",
+      "2022-10-29",
+      "2022-10-06",
+      "2022-08-04",
+      "2022-06-07",
+      "2022-05-21",
+      "2022-05-20",
+      "2022-05-20",
+      "2022-05-19",
+      "2022-03-05",
+      "2021-11-08",
+      "2021-09-18",
+      "2021-09-17",
+      "2021-07-01"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "LOIHCal"
+    ],
+    "editions": [
+      "classic",
+      "retail"
+    ],
+    "requires": [
+      "Blizzard_Calendar"
+    ],
+    "optional": [
+      "ElvUI"
+    ],
+    "savedVariables": [
+      "LOIHCalDB"
+    ]
+  }
+}

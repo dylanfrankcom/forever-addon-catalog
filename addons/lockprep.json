@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "lockprep",
+  "repo": "boyaloxer/LockPrep",
+  "about": "# LockPrep\n\nA warlock **arena prep helper** for WoW TBC Anniversary (2.5.x). It turns the\nwhole pre-gates routine (healthstones, spellstone, pet summons, buffs, Shadow\nWard, Tainted Blood, mount) into a single button you spam, plus a checklist that\ncounts down to the gate.\n\nNo `/castsequence`. Nothing gets automated that the game doesn't allow. You still\npress the key for every action; the addon just always picks the *right next\naction* for you.\n\n## How it works\n\nLockPrep has two parts:\n\n1. **A state-aware \"next step\" button.** Bind one key to it. Each press performs\n   the **first step that isn't done yet**, decided by reading your actual game\n   state: bags, buffs, your pet, weapon/relic slot, and group size. If a step\n   fails (out of range, interrupted, etc.) it simply stays \"not done,\" so your\n   next press just retries it. No sequence to desync.\n\n2. **A bracket-aware checklist** with a gate countdown display (parsed from the\n   \"One minute / Thirty seconds / ...\" messages). It shows what's done and what's\n   next, and highlights the current step.\n\nMost steps are gated by **state and order** — a failed cast just stays \"not\ndone,\" so your next press retries it. The time-sensitive **finish** (Felhunter,\nSacrifice, Soul Link, Shadow Ward, Tainted Blood, mount) is additionally held\nuntil **~12 seconds before the gates** so mashing early doesn't waste your\nshort-duration shields; it then unlocks on its own. If no gate countdown is\ndetected, the finish falls back to order-only so a missing timer never locks you\nout.\n\nThe routine scales with the bracket via **presets** (2s, 3s/5s, BGs, Custom).\n\n## Important: it reacts to what it can see\n\nBecause every press is a **state check**, the addon can only advance once the\nresult of your last action has actually registered in the game, i.e. once the\n**healthstone is visibly in your bag**, the **pet is actually summoned**, the\n**buff icon is up**, and so on.\n\nThere's a brief delay between casting something and the game reporting it. If you\nmash the button *faster than the game updates*, LockPrep still sees the previous\nstep as \"not done\" and will **repeat that action**.\n\n**Rule of thumb: give each step a beat.** Wait until you see the healthstone\nappear, the pet pop, or the buff light up before driving the next step. When in\ndoubt, watch the checklist; it updates the instant the game does, so it's your\nsignal that it's safe to press again.\n\nThis is by design, and it's what makes the button robust (a failed cast just\nretries instead of skipping ahead). It just means \"spam smart,\" not \"spam blind.\"\n\n## Quick start\n\n1. `/lp bind SHIFT-E` binds the one key you'll spam during prep.\n2. (optional) Set your wand with `/lp wand <your wand name>`, then bind the\n   spellstone dispel/swap to its own key with `/lp bindss SHIFT-R`.\n3. **Left-click the minimap icon** for options/presets. **Right-click** it to\n   toggle the checklist (same as `/lp test`).\n4. In the arena, mash your bound key. It does each step in order, pausing where\n   your state hasn't caught up yet (see the note above).\n\n## Presets\n\nPick one from the **Preset** dropdown (or `/lp preset ...`). A preset just\nchecks/unchecks the right boxes:\n\n| Preset | What it sets up |\n| --- | --- |\n| **2s** | Conjure healthstones one by one and trade them; no Ritual of Souls. Master Spellstone and Major Healthstone are left **off** by default (personal preference; tick them if you use them). |\n| **3s / 5s** | Ritual of Souls (soulwell) instead of individual stones. |\n| **BGs** | Ritual of Souls, Imp, buffs, Felhunter, Soul Link, mount. No Voidwalker, Sacrifice, or Shadow Ward (you're not engaging before the shield falls off). |\n| **Custom** | Leaves your checkboxes exactly as they are so you can build your own. Hand-editing any box also flips you to Custom. |\n\n## Healthstone trading (2s)\n\n- When a teammate opens a trade with you (or you open one), your healthstones are\n  auto-dropped into the trade window. You still accept it yourself with your\n  normal button or the `/lp bindaccept` key; nothing is accepted without a real\n  key press.\n- Already-traded teammates are tracked for the match so you don't double-hand a\n  stone to the same person.\n- **Warlock partners are skipped** for stone trades (they conjure their own, so a\n  trade would never get accepted). They still get your buffs, and in 3s/5s they\n  grab from the soulwell like everyone else. If a warlock ever *does* want one,\n  they can open the trade and your stone still auto-fills.\n\n## Spellstone dispel/swap (optional)\n\nMaster Spellstone in TBC is a **relic in the wand/ranged slot** with an on-use\nthat dispels all harmful magic from you (off-GCD, 3-min cooldown). LockPrep's\nprep equips it early so the equip cooldown is gone by the gates. Bind the swap\nbutton (`/lp bindss <KEY>`) and set your wand name (`/lp wand <name>`); pressing\nit dispels and swaps back to your wand, and pressing again re-arms the stone.\n\n## Commands\n\n```\n/lp show | hide | test    show/hide the checklist (or right-click the minimap icon)\n/lp minimap               show/hide the minimap icon\n/lp options               choose which steps to include (or left-click the icon)\n/lp preset 2s|3s5s|bg|custom   apply a preset (custom keeps your boxes)\n/lp trade                 arm one trade to auto-fill your healthstones (auto in arena)\n/lp mount <name>          set the gate-sprint mount (or pick it in /lp options)\n/lp bind <KEY>            bind the next-step button (e.g. /lp bind 0)\n/lp bindss <KEY>          bind the spellstone dispel/swap button\n/lp bindaccept <KEY>      bind a key to accept a trade (when stones are in)\n/lp wand <name>           set your wand's exact name (for the spellstone swap)\n/lp unlock | lock         move / pin the checklist window\n/lp spellstone            explain the spellstone dispel/swap button\n/lp status                show your keybinds + what the next press will cast\n```\n\nThe **mount dropdown** in options is populated from mount items in your bags.\n\n## Notes\n\n- Built for **TBC Anniversary (2.5.6)**, enUS. If a spell/item/pet name differs\n  on your client or locale, edit the `CFG` table at the top of `LockPrep.lua`.\n- The checklist window is **off by default**; use the minimap icon or `/lp test`.\n- Settings and keybinds persist per-character in `LockPrepDB`.\n\n## Changelog\n\n### 0.15.20\n\n- **Changed:** Options background art restored to original `wreynolds`.\n\n### 0.15.19\n\n- **Changed:** Options background art swapped to `wreynolds2`.\n\n### 0.15.18\n\n- **Changed:** Options background art swapped to `voidwalker` (better fit with\n  the purple UI than baga07).\n\n### 0.15.17\n\n- **Changed:** Options background art swapped to `baga07` (replaces wreynolds).\n\n### 0.15.16\n\n- **Changed:** Centered the keybind button, gate mount dropdown, and Felhunter\n  unlock slider in options (section labels stay left-aligned).\n\n### 0.15.15\n\n- **Changed:** Options background art (`wreynolds`) re-baked edge-to-edge so it\n  fills the whole panel like MagePrep (removed letterbox padding in the TGA).\n\n### 0.15.10\n\n- **Changed:** Restyled the checklist and options UI (dark purple theme, countdown\n  pill, key chip, felhunter cast bar, clearer step rows).\n- **Changed:** Checklist fades out when you start mounting or when the gates open,\n  instead of lingering on \"All set\" after prep finishes.\n- **Changed:** Options slider renamed to **Felhunter unlock**; each preset\n  (2s / 3s-5s / BGs / Custom) stores its own unlock time.\n- **Fixed:** Custom preset no longer gets overwritten when you switch to 2s,\n  3s/5s, or BGs. Your Custom checkbox set is remembered and restored when you\n  come back.\n\n### 0.15.9\n\n- **Changed:** Restyled the checklist and options UI (dark purple theme, countdown\n  pill, key chip, felhunter cast bar, clearer step rows).\n- **Changed:** Checklist now fades out when you start mounting or when the gates\n  open, instead of lingering on \"All set\" after prep finishes.\n\n### 0.15.8\n\n- **Added:** Options slider to set when the finish sequence unlocks (Felhunter\n  through mount). Default stays 12 seconds left on the countdown; range is 0-30,\n  and 0 disables the time gate entirely.\n\n### 0.15.7\n\n- **Added:** Close (X) button on the checklist window so you can dismiss it mid-match\n  without using a slash command.\n- **Added:** Checklist auto-closes shortly after the last prep step finishes\n  (\"All set - good luck!\"), so it gets out of the way once prep is done.\n\n### 0.15.6\n\n- **Fixed:** Ritual of Souls now advances reliably. Completion is detected from the\n  spell going on its real cooldown when the Soulwell spawns, instead of the channel\n  ending or a combat-log event (the channel ends early when teammates click, and the\n  well has no create event). A cancelled or interrupted ritual leaves no cooldown, so\n  the step correctly re-offers instead of skipping ahead.\n- **Fixed:** This also removes the case where Ritual of Souls was skipped in BGs and\n  jumped straight to Summon Imp.\n- **Changed:** Debug logging (`/lp debug`) now traces only casts/channels and no\n  longer needs the combat log, so it works in the open world for testing too. It is\n  off by default.\n\n### 0.15.5\n\n- **Removed:** The `/say` \"open trade\" announce option (and the `/lp announce`\n  command). LockPrep opens trades itself now, so the shout was redundant.\n\n### 0.15.4\n\n- **Fixed:** Rare case where a healthstone could be offered again to a partner who\n  already got one. A completed trade is now credited from the accept state (both\n  sides accepted with your stone in the window) instead of guessing from bag\n  counts, so a conjure landing mid-trade or a bag-update lag can no longer hide it.\n- **Fixed:** Getting stuck unable to re-accept after a teammate adds or removes\n  items mid-trade (for example a mage handing back food/water). Any change to the\n  trade now resets the accept state, so your next press accepts once Blizzard's\n  anti-scam lockout clears.\n- **Fixed:** Mashing right as Ritual of Souls begins could hiccup the channel;\n  channels now blank the button instantly, the same as timed casts.\n- **Changed:** Spell names used by the mid-cast safeguards are re-resolved on\n  login (cold-cache / non-English insurance).\n\n### 0.15.3\n\n- **Fixed:** Entering the arena with a pet already out no longer breaks the early\n  prep. Carrying in a higher-rank demon (e.g. a Felhunter) used to mark Summon Imp\n  and Summon Voidwalker as already done, which stranded Fire Shield (needs the Imp)\n  and Sacrifice (needs the Voidwalker). The routine now runs the full chain in\n  order regardless of which pet you zone in with.\n\n### 0.15.11\n\n- **New:** Options panel background uses a soft Wayne Reynolds / Blizzard\n  warlock illustration (`Textures/wreynolds.tga`) so the settings window matches\n  the addon’s theme without washing out the controls.\n\n### 0.15.2\n\n- **New:** The gate mount works out of the box — if you haven't picked one,\n  LockPrep auto-uses the first ground mount in your bags instead of a hardcoded\n  name.\n- **New:** Warlock class mounts (Summon Felsteed / Summon Dreadsteed) can be\n  chosen as your gate mount; the step casts them instead of using an item.\n- **Changed:** The mount picker now lists only ground mounts — flying mounts\n  (unusable in the arena) are filtered out.\n\n### 0.15.1\n\n- **Changed:** The `/say` \"open trade\" announce is now **off by default** (opt in\n  from options). LockPrep opens trades itself now, so the shout isn't needed.\n\n### 0.15.0\n\n- **New:** LockPrep now opens the trade for you (2s). Press your prep key and it\n  opens a trade with the next partner who still needs a healthstone — previously\n  the window had to be opened manually (by you or them). Your stones are still\n  auto-filled and accepted on your next press, so you can keep mashing through\n  prep.\n- **New:** Auto-accepts a teammate's gift trade (e.g. a mage handing back\n  food/water) on your key press.\n- **New:** Warlock partners are no longer offered healthstone trades (they make\n  their own); buffs and Ritual of Souls still cover them.\n- **Changed:** The finish (Felhunter through mount) is now held until ~12s before\n  the gates so mashing early doesn't waste short-duration shields, then unlocks\n  automatically. Falls back to order-only if no countdown is detected.\n- **Fixed:** No more double-cast when mashing the key during a pet summon or\n  healthstone conjure.\n- **Fixed:** Felhunter / Soul Link / Tainted Blood stay in the right order\n  through the pet spawn gap.\n- **Fixed:** Trade accept no longer flickers green/gray, respects Blizzard's\n  anti-scam accept lockout, and no longer re-opens an empty window right after a\n  completed trade.\n\n### 0.14.0\n\n- Initial CurseForge release.\n\n## Art credit\n\nThe options-panel background (`Textures/wreynolds.tga`) is a Wayne Reynolds /\nBlizzard *World of Warcraft* warlock illustration, included as a low-opacity UI\nbackdrop. All rights to the artwork belong to their respective owners.\n\n## License\n\nGPL-2.0. See the [LICENSE](https://github.com/boyaloxer/LockPrep/blob/main/LICENSE) file. Copyright (C) 2026 boyaloxer.\n(Artwork is not covered by this license — see Art credit above.)",
+  "releases": [
+    {
+      "tag": "v0.15.21",
+      "name": "LockPrep 0.15.21",
+      "published": "2026-08-01",
+      "notes": "## LockPrep 0.15.21\n\n### Changed\n- Step checkboxes now save **per preset** (2s / 3s·5s / BGs / Custom). Editing a box no longer jumps you to Custom; switching tabs restores each tab's own set (same as the Felhunter unlock slider)."
+    },
+    {
+      "tag": "v0.15.20",
+      "name": "LockPrep 0.15.20",
+      "published": "2026-07-31",
+      "notes": "## LockPrep 0.15.20\n\n### Changed\n- Options panel background restored to original **wreynolds** art"
+    },
+    {
+      "tag": "v0.15.19",
+      "name": "LockPrep 0.15.19",
+      "published": "2026-07-31",
+      "notes": "## LockPrep 0.15.19\n\n### Changed\n- Options panel background now uses **wreynolds2** art (replaces voidwalker)"
+    },
+    {
+      "tag": "v0.15.18",
+      "name": "LockPrep 0.15.18",
+      "published": "2026-07-31",
+      "notes": "## LockPrep 0.15.18\n\n### Changed\n- Options panel background now uses **voidwalker** art (replaces baga07)"
+    },
+    {
+      "tag": "v0.15.17",
+      "name": "LockPrep 0.15.17",
+      "published": "2026-07-31",
+      "notes": "## LockPrep 0.15.17\n\n### Changed\n- Options panel background now uses **baga07** art (replaces wreynolds)"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-08-01",
+    "releaseDates": [
+      "2026-08-01",
+      "2026-07-31",
+      "2026-07-31",
+      "2026-07-31",
+      "2026-07-31",
+      "2026-07-30",
+      "2026-07-30",
+      "2026-07-30",
+      "2026-07-30",
+      "2026-07-30",
+      "2026-07-24",
+      "2026-07-24",
+      "2026-07-24",
+      "2026-07-23",
+      "2026-07-21",
+      "2026-07-19",
+      "2026-07-19",
+      "2026-07-19",
+      "2026-07-18",
+      "2026-07-17",
+      "2026-07-17",
+      "2026-07-15"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "LockPrep"
+    ],
+    "editions": [
+      "anniversary"
+    ],
+    "savedVariables": [
+      "LockPrepDB"
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "inventorian-searchpresets",
+  "repo": "kemayo/wow-inventorian-searchpresets",
+  "releases": [
+    {
+      "tag": "v10",
+      "published": "2026-08-22",
+      "notes": "# Inventorian: Search Presets\n\n## [v10](https://github.com/kemayo/wow-inventorian-searchpresets/tree/v10) (2026-08-22)\n[Full Changelog](https://github.com/kemayo/wow-inventorian-searchpresets/compare/v9...v10) [Previous Releases](https://github.com/kemayo/wow-inventorian-searchpresets/releases)\n\n- Cope with being run in lower expansion levels  \n- TOC for 12.0.7  \n- Shallow checkout could give the package a wrong version  \n    The build checked out at the default depth of one commit, so git describe  \n    had no tags to work from and the packager could not find the previous tag  \n    to build its changelog from. Alpha builds from a branch push were the worst  \n    affected. The packager was fetched as release.sh from its master branch and  \n    piped into bash; it now runs as BigWigsMods/packager@v2, the maintained  \n    major tag. Adds the Wago token the other addons already pass. The lint job  \n    ran apt-get install with no apt-get update ahead of it, which fails  \n    whenever the runner image package index is stale. lunarmodules/luacheck@v1  \n    replaces those three steps and runs the same luacheck . --no-color -q. Also  \n    updates the checkout action from v2 to v7, which was still running a node  \n    version GitHub is retiring; nothing in that range affects a push-triggered  \n    workflow."
+    },
+    {
+      "tag": "v9",
+      "published": "2026-01-21",
+      "notes": "# Inventorian: Search Presets\n\n## [v9](https://github.com/kemayo/wow-inventorian-searchpresets/tree/v9) (2026-01-21)\n[Full Changelog](https://github.com/kemayo/wow-inventorian-searchpresets/commits/v9) [Previous Releases](https://github.com/kemayo/wow-inventorian-searchpresets/releases)\n\n- Midnight TOC"
+    },
+    {
+      "tag": "v8",
+      "published": "2024-07-29",
+      "notes": "# Inventorian: Search Presets\n\n## [v8](https://github.com/kemayo/wow-inventorian-searchpresets/tree/v8) (2024-07-29)\n[Full Changelog](https://github.com/kemayo/wow-inventorian-searchpresets/commits/v8) [Previous Releases](https://github.com/kemayo/wow-inventorian-searchpresets/releases)\n\n- Update for 11.0.0"
+    },
+    {
+      "tag": "v7",
+      "published": "2022-11-15",
+      "notes": "# Inventorian: Search Presets\n\n## [v7](https://github.com/kemayo/wow-inventorian-searchpresets/tree/v7) (2022-11-15)\n[Full Changelog](https://github.com/kemayo/wow-inventorian-searchpresets/commits/v7) [Previous Releases](https://github.com/kemayo/wow-inventorian-searchpresets/releases)\n\n- TOC for 10.0.2"
+    },
+    {
+      "tag": "v6",
+      "published": "2021-03-24",
+      "notes": "# Inventorian: Search Presets\n\n## [v6](https://github.com/kemayo/wow-inventorian-searchpresets/tree/v6) (2021-03-24)\n[Full Changelog](https://github.com/kemayo/wow-inventorian-searchpresets/commits/v6) [Previous Releases](https://github.com/kemayo/wow-inventorian-searchpresets/releases)\n\n- Update to package with github actions"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-08-22",
+    "releaseDates": [
+      "2026-08-22",
+      "2026-01-21",
+      "2024-07-29",
+      "2022-11-15",
+      "2021-03-24"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Inventorian_SearchPresets"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era"
+    ],
+    "requires": [
+      "Inventorian"
+    ]
+  }
+}

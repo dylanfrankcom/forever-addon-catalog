@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "foreverfogbegone",
+  "repo": "Ironship/ForeverFogBeGone",
+  "about": "# ForeverFogBeGone!\n\nOne button on the minimap. Click it and the volumetric fog is gone from the\nnext start of the game; click it again and it is back.\n\n![the addon's icon: fog bands with a red stroke through them](https://raw.githubusercontent.com/Ironship/ForeverFogBeGone/main/curseforge/foreverfogbegone-400.png)\n\nThat is the whole addon. It does what `/console volumeFog 0` does, without\nyour having to remember the name of the setting or type it again after every\ntime the console settings are wiped.\n\n## Using it\n\n![image](https://github.com/user-attachments/assets/6fb6549f-263e-42ed-b12e-98482a50662d)\n\n![image](https://github.com/user-attachments/assets/32961dc4-38e8-43aa-8920-28b1e7460e05)\n\n**Left-click** for the fog. The mist is crossed out when the fog is off and unstruck when it is back.\nThe button shows the state you chose.\nDrag it to move it around the minimap; where you put it is remembered.\n\n**Right-click** for sharpening. `ResampleAlwaysSharpen` decides whether the\npicture is sharpened after being resampled, which is what happens whenever the\ngame is not drawing at the monitor's own resolution. There is no tick box for\nit. The icon does not change for this one: it says the fog.\n\nNeither setting is changed while you play. A click records your choice, and\nthe addon writes it when you log out or quit, so the game starts with it next\ntime. On Forever build 1.60.1.70009, turning the fog on in the world froze the\ngame until it was closed; a game that starts with the setting never did. The\ntooltip shows what is waiting, and `/ffbg log` shows what was written and\nwhether it stuck. `/ffbg now!` writes it straight away, for a client where\nthat is safe again.\n\n`/ffbg cvars <text>` lists the client's own console variables whose name\ncontains that text, with their current value and the client's description of\neach. Nothing on disk knows what a client supports — `Config.wtf` holds only\nwhat somebody has already changed — so the client is asked instead. That is\nhow to find the next setting worth a button.\n\n## What is in it\n\n`Core.lua`, one icon, and nothing else — no libraries. LibDBIcon would be four\nfiles and a dependency for one button, and this addon *is* one button.\n\n`Tools/make_icon.py` exports the approved PNG artwork in `Tools/` as 64-pixel\nTGA textures and CurseForge images. Both fog states use the same square, painted\nicon: crossed-out mist means fog is off; plain mist means fog is on.\n\n`tests/button.test.lua` covers the button, the picture following the choice,\nthe missing-setting case, the slash commands, and the write itself: never on a\nclick, never on a `/reload`, once at logout, checked at the next load.\n\n```\nlua tests/button.test.lua\npython Tools/make_icon.py --preview\n```\n\n## Where it runs\n\nWorld of Warcraft: Forever (interface 16001) and Retail 12.1 share a manifest;\nClassic Era has its own. The setting exists wherever the client has volumetric\nfog; where it does not, the button says so.\n\n![image](https://github.com/user-attachments/assets/618cb84d-3a8c-4adf-a952-78cd610f3dbc)\n\n![image](https://github.com/user-attachments/assets/0327fdaf-57c1-4766-a5ae-d597b5943afc)\n\n![image](https://github.com/user-attachments/assets/f58bd104-dafc-4a17-aa03-490b893a2c48)\n\n![image](https://github.com/user-attachments/assets/30f863b2-0a99-4dc7-9798-806546722d63)\n\n![image](https://github.com/user-attachments/assets/97fb06ff-6406-4974-938e-01de4d116d75)",
+  "releases": [
+    {
+      "tag": "1.0.0",
+      "name": "ForeverFogBeGone",
+      "published": "2026-09-20",
+      "notes": "ready to paste package"
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/Ironship/ForeverFogBeGone/main/curseforge/foreverfogbegone-400.png",
+    "https://github.com/user-attachments/assets/6fb6549f-263e-42ed-b12e-98482a50662d",
+    "https://github.com/user-attachments/assets/32961dc4-38e8-43aa-8920-28b1e7460e05",
+    "https://github.com/user-attachments/assets/618cb84d-3a8c-4adf-a952-78cd610f3dbc",
+    "https://github.com/user-attachments/assets/0327fdaf-57c1-4766-a5ae-d597b5943afc",
+    "https://github.com/user-attachments/assets/f58bd104-dafc-4a17-aa03-490b893a2c48",
+    "https://github.com/user-attachments/assets/30f863b2-0a99-4dc7-9798-806546722d63",
+    "https://github.com/user-attachments/assets/97fb06ff-6406-4974-938e-01de4d116d75"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-09-20",
+    "releaseDates": [
+      "2026-09-20"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "ForeverFogBeGone"
+    ],
+    "editions": [
+      "classic_era",
+      "forever",
+      "retail"
+    ],
+    "savedVariables": [
+      "ForeverFogBeGoneDB"
+    ]
+  }
+}

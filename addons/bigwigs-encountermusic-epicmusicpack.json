@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "bigwigs-encountermusic-epicmusicpack",
+  "repo": "ZelionGG/BigWigs_EncounterMusic_EpicMusicPack",
+  "about": "[![Contributors][contributors-shield]][contributors-url]\n[![Forks][forks-shield]][forks-url]\n[![Stargazers][stars-shield]][stars-url]\n[![Issues][issues-shield]][issues-url]\n[![Discord][discord-shield]][discord-url]\n[![License][license-shield]][license-url]\n\n  ![BigWigs Encounter Music Logo](https://raw.githubusercontent.com/ZelionGG/BigWigs_EncounterMusic/refs/heads/main/logo.png)\n  \n\n  \n### BigWigs Encounter Music: Epic Music Pack\n\n  \n\n    `BigWigs_EncounterMusic_EpicMusicPack` is a companion addon for `BigWigs_EncounterMusic` that registers epic music tracks into the shared BigWigs Encounter Music track registry.\n    \n\n    \n\n    [Report Bug](https://github.com/ZelionGG/BigWigs_EncounterMusic/issues)\n    ·\n    [Request Feature](https://github.com/ZelionGG/BigWigs_EncounterMusic/issues)\n  \n\n  \nTable of Contents\n\n  \n\n    \n[About The Project](#about-the-project)\n\n    \n[Features](#features)\n\n    \n[Requirements](#requirements)\n\n    \n[Installation](#installation)\n\n    \n[How it works](#how-it-works)\n\n    \n[Custom track workflow](#custom-track-workflow)\n\n    \n[Music naming conventions](#music-naming-conventions)\n\n    \n[Architecture](#architecture)\n\n    \n[Notes for development](#notes-for-development)\n\n    \n[Troubleshooting](#troubleshooting)\n\n    \n[Project structure](#project-structure)\n\n    \n[Rights and content notice](#rights-and-content-notice)\n\n  \n\n## About The Project\n\nThis addon is an external music pack for `BigWigs_EncounterMusic`.\n\nIt is designed to stay simple and maintainable:\n\n- It registers bundled epic tracks into the shared track registry.\n- It supports user-added custom tracks through a generated Lua file.\n- It keeps official tracks and custom tracks separated.\n- It provides a lightweight Windows generation workflow for contributors and personal pack maintenance.\n\n**DMCA/Content notice:** only include audio you are allowed to distribute or use. You are responsible for the rights to any custom audio added to this pack.\n\n([back to top](#readme-top))\n\n## Features\n\n- Registers Epic Music Pack tracks into `BigWigs_EncounterMusic`\n- Load-on-demand companion addon\n- Auto-generated `CustomTracks.lua` for user tracks\n- `GenerateMusicAutoList.bat` launcher for Windows\n- `GenerateMusicAutoList.ps1` generator for scanning `Music/custom/`\n- Optional `music_overrides.csv` for exact display names\n- Optional `artist_map.csv` for artist code mapping\n\n([back to top](#readme-top))\n\n## Requirements\n\n- `BigWigs`\n- `BigWigs_EncounterMusic`\n\n([back to top](#readme-top))\n\n## Installation\n\nInstall the addon into your WoW AddOns folder:\n\n```text\nWorld of Warcraft/_retail_/Interface/AddOns/BigWigs_EncounterMusic_EpicMusicPack\n```\n\nMake sure the core addon is also installed:\n\n```text\nWorld of Warcraft/_retail_/Interface/AddOns/BigWigs_EncounterMusic\n```\n\n([back to top](#readme-top))\n\n## How it works\n\nWhen this pack loads:\n\n- `CustomTracks.lua` is loaded first\n- `Tracks.lua` registers the official Epic Music Pack tracks\n- `Tracks.lua` also registers generated custom tracks from `BWGSEMP_CUSTOM_TRACKS`\n- all tracks become available in the `BigWigs_EncounterMusic` selector\n\nThis addon does not provide its own UI. Configuration happens through the main `BigWigs_EncounterMusic` addon.\n\n([back to top](#readme-top))\n\n## Custom track workflow\n\nTo add custom tracks:\n\n1. Put your `.mp3` files inside `Music/custom/`\n2. Run `GenerateMusicAutoList.bat`\n3. Choose whether you want auto-guess enabled\n4. If auto-guess is disabled, the script can prompt for `Artist` and `Title`\n5. `CustomTracks.lua` is regenerated automatically\n6. Launch the game or use `/reload`\n7. Select the generated tracks in `BigWigs Encounter Music`\n\nRelated files:\n\n- `GenerateMusicAutoList.bat`\n- `GenerateMusicAutoList.ps1`\n- `CustomTracks.lua`\n- `music_overrides.csv`\n- `artist_map.csv`\n- `MUSIC_ADDING_GUIDE.md`\n\n([back to top](#readme-top))\n\n## Music naming conventions\n\nRecommended format:\n\n```text\nEMP_<ArtistCodeOrName>_<Title_With_Underscores>.mp3\n```\n\nAlso supported for better manual prompting and auto parsing:\n\n```text\nArtist - Title.mp3\nArtist_Name - Title.mp3\n```\n\nNotes:\n\n- `music_overrides.csv` takes priority over auto-guess\n- `artist_map.csv` is used when parsing artist codes such as `RSM` or `ES`\n- for the `Artist - Title` format, artist underscores can be preserved\n\n([back to top](#readme-top))\n\n## Architecture\n\n### Runtime files\n\n- `BigWigs_EncounterMusic_EpicMusicPack.toc`\n  - addon metadata\n  - dependency declaration\n  - load order for `CustomTracks.lua` and `Tracks.lua`\n- `Tracks.lua`\n  - official bundled tracks\n  - registration helper\n  - registration of generated custom tracks\n- `CustomTracks.lua`\n  - generated track table used at load time\n\n### Generation files\n\n- `GenerateMusicAutoList.ps1`\n  - scans `Music/custom/`\n  - generates `CustomTracks.lua`\n  - handles auto-guess, manual prompts, overrides, and artist mapping\n- `GenerateMusicAutoList.bat`\n  - convenience launcher for Windows\n- `music_overrides.csv`\n  - exact label overrides by filename key\n- `artist_map.csv`\n  - mappings for artist codes used by filename parsing\n\n([back to top](#readme-top))\n\n## Notes for development\n\n- Official pack tracks should stay in `Tracks.lua`\n- Custom user tracks should live in `Music/custom/`\n- `CustomTracks.lua` should be treated as generated output\n- If you edit `CustomTracks.lua` manually, the generator may overwrite it\n- The pack depends on `BigWigs_EncounterMusic` and should not duplicate core logic from the main addon\n\n([back to top](#readme-top))\n\n## Troubleshooting\n\n### The tracks do not appear in game\n\nCheck that:\n\n- `BigWigs_EncounterMusic` is installed and enabled\n- `BigWigs_EncounterMusic_EpicMusicPack` is enabled\n- the generated `CustomTracks.lua` file exists\n- the audio files are present in the expected folder\n\n### Custom tracks are missing\n\nCheck that:\n\n- your files are in `Music/custom/`\n- you ran `GenerateMusicAutoList.bat`\n- your filenames match the expected conventions\n- your `music_overrides.csv` keys match the filename without extension\n\n### A track name is wrong\n\nCheck that:\n\n- `music_overrides.csv` contains the correct key and label\n- `artist_map.csv` contains the expected code mapping\n- your filename uses either `EMP_<Code>_<Title>` or `Artist - Title`\n\n([back to top](#readme-top))\n\n## Project structure\n\n```text\nBigWigs_EncounterMusic_EpicMusicPack/\n  BigWigs_EncounterMusic_EpicMusicPack.toc\n  Tracks.lua\n  CustomTracks.lua\n  GenerateMusicAutoList.bat\n  GenerateMusicAutoList.ps1\n  MUSIC_ADDING_GUIDE.md\n  artist_map.csv\n  music_overrides.csv\n  Music/\n    custom/\n```\n\n([back to top](#readme-top))\n\n## Rights and content notice\n\nOnly use music you are legally allowed to include.\n\nThis addon is not affiliated with, endorsed by, or officially maintained by the BigWigs team.\n\nAll rights related to BigWigs, including its name, branding, and associated assets, belong to their respective owners.\n\nIf you distribute this pack publicly:\n\n- verify the license of every bundled track\n- keep attribution when required\n- do not assume that user-added music is safe to redistribute\n\n([back to top](#readme-top))\n\n[contributors-shield]: https://img.shields.io/github/contributors/ZelionGG/BigWigs_EncounterMusic_EpicMusicPack.svg?style=for-the-badge\n[contributors-url]: https://github.com/ZelionGG/BigWigs_EncounterMusic_EpicMusicPack/graphs/contributors\n[forks-shield]: https://img.shields.io/github/forks/ZelionGG/BigWigs_EncounterMusic_EpicMusicPack.svg?style=for-the-badge\n[forks-url]: https://github.com/ZelionGG/BigWigs_EncounterMusic_EpicMusicPack/network/members\n[stars-shield]: https://img.shields.io/github/stars/ZelionGG/BigWigs_EncounterMusic_EpicMusicPack.svg?style=for-the-badge\n[stars-url]: https://github.com/ZelionGG/BigWigs_EncounterMusic_EpicMusicPack/stargazers\n[issues-shield]: https://img.shields.io/github/issues/ZelionGG/BigWigs_EncounterMusic_EpicMusicPack.svg?style=for-the-badge\n[issues-url]: https://github.com/ZelionGG/BigWigs_EncounterMusic_EpicMusicPack/issues\n[discord-shield]: https://img.shields.io/badge/Discord-7289DA?style=for-the-badge&logo=discord&logoColor=white\n[discord-url]: https://discord.gg/g7JZNGSU32\n[license-shield]: https://img.shields.io/github/license/ZelionGG/BigWigs_EncounterMusic_EpicMusicPack.svg?style=for-the-badge\n[license-url]: https://github.com/ZelionGG/BigWigs_EncounterMusic_EpicMusicPack/blob/main/LICENSE",
+  "releases": [
+    {
+      "tag": "1.0.4",
+      "published": "2026-10-18",
+      "notes": "# BigWigs Encounter Music - Epic Music Pack\n\n## [1.0.4](https://github.com/ZelionGG/BigWigs_EncounterMusic_EpicMusicPack/releases/1.0.4) (2026-10-18)\n\n[Full Changelog](https://github.com/ZelionGG/BigWigs_EncounterMusic_EpicMusicPack/compare/1.0.3...1.0.4) [Previous Releases](https://github.com/ZelionGG/BigWigs_EncounterMusic_EpicMusicPack/releases)\n\n- TOC update for **Retail 12.1.5**."
+    },
+    {
+      "tag": "1.0.3",
+      "published": "2026-09-02",
+      "notes": "# BigWigs Encounter Music - Epic Music Pack\n\n## [1.0.3](https://github.com/ZelionGG/BigWigs_EncounterMusic_EpicMusicPack/releases/1.0.3) (2026-09-02)\n\n[Full Changelog](https://github.com/ZelionGG/BigWigs_EncounterMusic_EpicMusicPack/compare/1.0.2...1.0.3) [Previous Releases](https://github.com/ZelionGG/BigWigs_EncounterMusic_EpicMusicPack/releases)\n\n- TOC update for **Retail 12.1**, **Wrath Titan Reforged 3.8.2**, **TBC Anniversary 2.5.6** and **Classic SoD 1.15.9**."
+    },
+    {
+      "tag": "1.0.2",
+      "published": "2026-06-18",
+      "notes": "# BigWigs Encounter Music - Epic Music Pack\n\n## [1.0.2](https://github.com/ZelionGG/BigWigs_EncounterMusic_EpicMusicPack/releases/1.0.2) (2026-06-19)\n\n[Full Changelog](https://github.com/ZelionGG/BigWigs_EncounterMusic_EpicMusicPack/compare/1.0.1...1.0.2) [Previous Releases](https://github.com/ZelionGG/BigWigs_EncounterMusic_EpicMusicPack/releases)\n\n- TOC update for **Retail 12.0.7** and **Mists of Pandaria Classic 5.5.4**."
+    },
+    {
+      "tag": "1.0.1",
+      "published": "2026-05-13",
+      "notes": "# BigWigs Encounter Music - Epic Music Pack\n\n## [1.0.1](https://github.com/ZelionGG/BigWigs_EncounterMusic_EpicMusicPack/releases/1.0.1) (2026-05-13)\n\n[Full Changelog](https://github.com/ZelionGG/BigWigs_EncounterMusic_EpicMusicPack/compare/1.0...1.0.1) [Previous Releases](https://github.com/ZelionGG/BigWigs_EncounterMusic_EpicMusicPack/releases)\n\n- TOC update for **Retail 12.0.5** and **Wrath Titan 3.8.1**."
+    },
+    {
+      "tag": "1.0",
+      "published": "2026-03-10",
+      "notes": "# BigWigs Encounter Music - Epic Music Pack\n\n## [1.0](https://github.com/ZelionGG/BigWigs_EncounterMusic_EpicMusicPack/releases/1.0) (2026-03-10)\n\n- Initial release"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-10-18",
+    "releaseDates": [
+      "2026-10-18",
+      "2026-09-02",
+      "2026-06-18",
+      "2026-05-13",
+      "2026-03-10"
+    ]
+  },
+  "languages": [
+    "deDE",
+    "esES",
+    "esMX",
+    "frFR",
+    "itIT",
+    "koKR",
+    "ptBR",
+    "ruRU",
+    "zhCN",
+    "zhTW"
+  ],
+  "technical": {
+    "folders": [
+      "BigWigs_EncounterMusic_EpicMusicPack"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era",
+      "retail"
+    ],
+    "requires": [
+      "BigWigs",
+      "BigWigs_EncounterMusic"
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "ilevel",
+  "repo": "ahakola/iLevel",
+  "about": "![Release](https://github.com/ahakola/iLevel/actions/workflows/release.yml/badge.svg)\n\n# iLevel\n\nShows equiped items itemlevel on Paperdoll frame view, nothing more, nothing less. ~~No other features~~, ~~no bloat~~, these days the addon can show you missing enchants, gems and upgrades and also supports Inspect frame and has only little bit of fancy stuff (Average itemlevel on InspectFrame is extra fancy).\n\nI know there are 13 of these addons in a dozen, but this is my version. While leveling I wanted a quick and easy way to see what itemslot I had the item with lowest itemlevel equiped so I wrote this small addon without any extra features to keep it simple and light and added features along the way while trying to keep the original vision.\n\n---\n\n```\n/ilevel ( 0 | 1 | 2 | inside | color | colormode | inspect | enchants [#] | resetenchants )\n\n0 - Only show item levels.\n1 - Show item levels and upgrades.\n2 - Show item levels, upgrades and enchants and gems.\ninside - Change anchoring of the item levels between INSIDE and OUTSIDE of the slot icons.\ncolor - ENABLE/DISABLE coloring.\ncolormode - Change coloring based on item RARITY and itemlevel DIFFERENCE to averate item level.\ninspect - ENABLE/DISABLE showing itemLevels on IspectFrame (Requires /reloadui to take effect).\nenchants [#] - ENABLE/DISABLE show missing Enchants for slot number #.\n   - Ommit # to list slot numbers and their current settings.\nresetenchants - reset \"Show missing Enchants for slots\" -settings back to defaults.\n```\n\n---\n\n* NEW v3.0: Complete rewrite of the addon! Should be more accurate on detecting itemlevels and different type of gems and other socketables.\n* NEW v2.13: Added option to color the items based on the item's itemlevel difference to your average itemlevel. If item's itemlevel is below average less than 10 levels it will be colored green, 10-19 levels it will be colored orange and 20 or more levels it will be colored red. Also added support for Wrath Classic.\n* NEW v2.3: Added option to show tooltips for Enchants and Gems when hovering over the itemlevel text (N.B.: This feature is **OFF** by default). Also added option to enable/disable the missing enchant warning per itemslot. These are only warnings of missing enchants, the addon will still show all applied enchants for all itemslots like before. By default the addon will show warnings for BfA enchantable itemslots.\n* NEW v2.0: Rewrote the addon. The addon should detect all sockets (except Azerite Essences) without hardcoding and the addon should also detect all enchants, but only shows missing enchants for the slots with BfA enchants.\n* NEW v1.18: Fixed Offhand Artifacts. Added Average itemlevel text for InspectFrame. Added option to color itemlevel texts with the color of itemrarity instead of default color.\n* NEW v1.15: Added option to anchor item levels inside the slot icons. Fixed few bugs and the addon should now update missing texts and socketed gems more often if the data wasn't available right away when PaperDollFrame was first opened.\n* NEW v1.13: Fixed the non-persistent setting bug and added support for Inspect-frame.\n* NEW v1.7: Added slash command /ilevel to give you control on how much addons shows information.\n* NEW v1.5: Added indicators for missing Enchants and empty Gem sockets. Please report to me if you know any missing bonusIDs for sockets in gear.\n* NEW v1.3: Now shows also small green arrow next to items with unused itemlevel upgrades. Added this feature just to make my life easier with tracking item level upgrades between different item sets.\n\n---",
+  "releases": [
+    {
+      "tag": "3.5",
+      "published": "2026-10-14",
+      "notes": "# iLevel\n\n## [3.5](https://github.com/ahakola/iLevel/tree/3.5) (2026-10-14)\n[Full Changelog](https://github.com/ahakola/iLevel/compare/3.4...3.5) [Previous Releases](https://github.com/ahakola/iLevel/releases)\n\n- Update TOC Interface version  \n- Update TOC Interface version"
+    },
+    {
+      "tag": "3.4",
+      "published": "2026-08-12",
+      "notes": "# iLevel\n\n## [3.4](https://github.com/ahakola/iLevel/tree/3.4) (2026-08-12)\n[Full Changelog](https://github.com/ahakola/iLevel/compare/3.3...3.4) [Previous Releases](https://github.com/ahakola/iLevel/releases)\n\n- Update TOC Interface version  \n- Update TOC Interface version"
+    },
+    {
+      "tag": "3.3",
+      "published": "2026-08-08",
+      "notes": "# iLevel\n\n## [3.3](https://github.com/ahakola/iLevel/tree/3.3) (2026-08-08)\n[Full Changelog](https://github.com/ahakola/iLevel/compare/3.2...3.3) [Previous Releases](https://github.com/ahakola/iLevel/releases)\n\n- montly is enough  \n- Merge pull request #14 from AndyMM22/fix/gem-still-loading  \n    Keep a slot uncached while its gem is still loading  \n- Keep a slot uncached while its gem is still loading  \n    A socketed gem can have no line.gemIcon until its item data loads, so  \n    \\_\\_parseTooltip caches an empty socket for the session.  \n    Use C\\_Item.GetItemGemID to detect that state, leave the result uncached,  \n    and redraw the slot from ContinueOnItemLoad. Each slot and gem is watched  \n    once.  \n- Merge pull request #13 from ahakola/interface-version  \n    Automated: Update TOC Interface version  \n- Merge pull request #12 from ahakola/update-license  \n    Automated: Update license to current year  \n- Update TOC Interface version  \n- Update license to current year  \n- Automate workflows  \n- Merge remote-tracking branch 'origin/master'  \n- Create dependabot.yml  \n- Update license  \n- Update Github workflow"
+    },
+    {
+      "tag": "3.2",
+      "published": "2026-07-15",
+      "notes": "# iLevel\n\n## [3.2](https://github.com/ahakola/iLevel/tree/3.2) (2026-07-15)\n[Full Changelog](https://github.com/ahakola/iLevel/compare/3.1...3.2) [Previous Releases](https://github.com/ahakola/iLevel/releases)\n\n- Add ground work for ProfessionCraftingQuality lineType in the future, incase we need it  \n- Cleaning up some old comments I missed in the past  \n- Set up ground work for other lineTypes in the future, if we run into them  \n- Add ItemUpgradeLevel to the parsed lineTypes  \n    This should detect \"Upgrade Level: Myth 6/6\" and similar lines for item upgrades."
+    },
+    {
+      "tag": "3.1",
+      "published": "2026-07-01",
+      "notes": "# iLevel\n\n## [3.1](https://github.com/ahakola/iLevel/tree/3.1) (2026-07-01)\n[Full Changelog](https://github.com/ahakola/iLevel/compare/3.0...3.1) [Previous Releases](https://github.com/ahakola/iLevel/releases)\n\n- .toc bump"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 4,
+    "contributors": 2,
+    "lastRelease": "2026-10-14",
+    "releaseDates": [
+      "2026-10-14",
+      "2026-08-12",
+      "2026-08-08",
+      "2026-07-15",
+      "2026-07-01",
+      "2026-06-15",
+      "2026-04-18",
+      "2026-01-21",
+      "2026-01-19",
+      "2025-11-03",
+      "2025-10-13",
+      "2025-08-05",
+      "2025-07-08",
+      "2025-07-02",
+      "2025-05-08",
+      "2025-03-07",
+      "2025-02-24",
+      "2025-02-24",
+      "2025-01-09",
+      "2024-11-03",
+      "2024-08-20",
+      "2024-05-25",
+      "2024-05-25",
+      "2024-04-09",
+      "2024-01-17",
+      "2023-11-08",
+      "2023-10-20",
+      "2023-09-07",
+      "2023-07-16",
+      "2023-05-03",
+      "2023-03-25",
+      "2023-02-22",
+      "2022-11-17",
+      "2022-10-29",
+      "2022-06-07",
+      "2022-03-05",
+      "2021-11-08",
+      "2021-07-01"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "iLevel"
+    ],
+    "editions": [
+      "classic",
+      "retail"
+    ],
+    "savedVariables": [
+      "iLevelSetting"
+    ]
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "fieldjournal",
+  "repo": "salty-max/yonder",
+  "about": "# Yonder: Riddles, Rare Hunts & an Explorer's Journal\n\nYonder gives you riddles to solve, rare creatures to hunt\nand a record of what you find along the way. Follow a clue to a forgotten\ngrave, track down a rare you've never fought, or fill in your bestiary while\nlevelling. Notes from an Explorers' League naturalist accompany your finds.\n\nFor Classic Era, Hardcore, Season of Discovery and World of\nWarcraft: Forever. One download covers all of them.\n\nYonder was called Explorer's Field Journal until version 0.8.0: another\naddon used the same folder. A character's old journal moves over on its own\nat its first login with Yonder, through the small FieldJournal folder in the\ndownload (on Classic Era, removed in a later update).\n\n## What's in the journal\n\n- **Expeditions.** 162 riddles and 38 rare hunts across the original world.\n  Forever adds four riddles and a hunt on Zephras Isle. Riddles lead to\n  overlooked places and are solved by reaching a spot, speaking to someone,\n  reading something or working out a gesture from the verse. They never\n  require a kill.\n- **Bestiary.** Around 3,500 creatures in 96 families, each with a\n  naturalist's note. Creature pages keep your first sighting, observed levels,\n  kill counts, loot and drop rates. Rares and bosses become trophies.\n- **Finds.** Fish, plants, ores and gems, cloth and leather in one tab,\n  with a naturalist's note for every item. Gathering professions open their\n  collections, while cloth is available to everyone. Once opened, a collection\n  stays with you even if you change professions.\n- **Atlas.** The zones you've visited, with maps, explored places, surveyor's\n  notes, flights, deaths and close calls.\n- **Achievements.** For exploring, completing expeditions, collecting\n  trophies, fishing and gathering.\n\nEach riddle has two optional hints: a clearer clue, then a location marked\non the world map. Solve it without hints for a gold seal and an extra piece\nof the story. Rare hunts have posters describing the creature and its\nhaunts. Track a hunt to mark those haunts on your map, or complete it without\ntracking for a gold seal. You can pin a riddle or a poster to your screen.\n\nCreatures join the Bestiary when you first kill them. Kills by you, your pet\nor your group count, including damage over time and area spells. A tagged\ncreature finished by another player also counts when your quest credits\nthe kill. A chat link announces each new creature, without a banner or sound.\nRares and bosses have a trophy sound.\n\nSearch by family or creature name, sort your records and browse trophies.\nTooltips show whether you've recorded a creature and how many you've killed.\nEach character has its own journal. Undiscovered creatures stay hidden,\nwith no count showing how many remain.\n\nForever hides creatures inside dungeons and raids from addons, so the\njournal cannot record them there.\n\nYonder reads in English and French. Other clients get English, with the game's own names in their\nlanguage: creatures, places, flight points, fish, and the riddles' and\nquarries' answers. The journal keeps everything\nby the game's ids, so what you recorded follows your client's language, even\nafter you switch.\n\n## Opening the journal\n\nType `/yonder` or click the minimap button. The journal opens on Expeditions.\nEach login says in chat what the journal holds.\nSettings are under **Options > AddOns > Yonder**, or `/yonder settings`.\n\nThe settings also offer the book's size (four steps) and paper colours (dark ink on tan paper, applied by a\nreload: the page ends with a Reload button). **Options > Key Bindings** lists **Open Yonder**: one key,\nor on Forever a controller button, opens and closes the journal. Nothing is bound until you choose.\n\n- `/yonder welcome` reopens the welcome page.\n- `/yonder where` shows your current map and position.\n- `/yonder minimap` shows or hides the minimap button.\n- `/yonder export` and `/yonder import CODE` transfer settings.\n- `/yonder reset` clears this character's journal after confirmation.\n\nThe full store description is in [addon/CURSEFORGE.md](https://github.com/salty-max/yonder/blob/main/addon/CURSEFORGE.md).\n[docs/expeditions.md](https://github.com/salty-max/yonder/blob/main/docs/expeditions.md) records the expedition rules.\n\n## Development\n\n```bash\nbun run build      # Build Data_Classic.lua and Data_Forever.lua\nbun run check      # Run tests, Lua checks, data checks and both game simulations\nbun run package    # Create dist/Yonder-<version>.zip\npython3 scripts/expeditions.py   # Update locations after changing a riddle or hunt\nbun run kit:sync   # Copy the shared kit from ../addon-kit\nscripts/release.sh --version X.Y.Z [--hold] NOTES.md   # Tag and publish a release\n```\n\nFamily notes and matching rules live in `content/<type>/<family>.md`.\nSurveyor's notes are in `atlas/`, fish and herb notes in `notes/`, and riddles,\nhints, notes and hunt posters in `expeditions/<zone>.md`.\n\nThe game data comes through [wow-data](https://github.com/salty-max/wow-data)'s\ndatabases. Creature data comes from [QuestieDB](https://github.com/Questie/QuestieDB)\nand the CMaNGOS Classic database through `scripts/creatures.py`.\n`scripts/rare_zones.py` assigns rares to zones by Questie's spawns, else the\nClassic database's spawn points. Forever's own rares come from QuestieDB's\nForever records, their ranks from Wowhead, through `scripts/forever_rares.py`.\nFish and herbs use `scripts/flora.py`, materials use `scripts/materials.py`,\nand zones use `scripts/zones.py`.\n\n`scripts/expeditions.py` checks locations against the CMaNGOS data and\nWowhead. On Zephras Isle, it uses pinned\n[QuestieDB](https://github.com/Questie/QuestieDB) beta records and Wowhead's\nForever data. It rejects riddles that require a kill, duplicate a discovery or have an\nunreviewed overlap with Forever's new quests. A quest location may hold a\nseparate discovery, with the overlap documented in the authored source. `scripts/expeditions.ts` checks\nthe verse during the build and stores answers as fingerprints.\n\n## License\n\n[MIT](https://github.com/salty-max/yonder/blob/main/LICENSE) for code and text. World of Warcraft is a trademark of\nBlizzard Entertainment, Inc. Not affiliated with Blizzard Entertainment.",
+  "releases": [
+    {
+      "tag": "v0.16.0",
+      "published": "2026-11-14",
+      "notes": "Yonder 0.16.0\n\n- New: **Book size** makes the whole window larger, in four steps from Normal to Largest, and **Paper colours** show dark ink on tan paper instead of the dark look. Both are in the settings. Paper colours apply after a reload, and the settings page now ends with a Reload button and a line saying so.\n- New: a key binding. **Options > Key Bindings** lists **Open Yonder** under a heading of its own, so one key, or on Forever a controller button, opens and closes the journal. Nothing is bound until you choose.\n- On Forever, the window now tells the Gamepad UI that it is open, so a controller's D-pad can move across its buttons.\n- On Forever with the Gamepad UI on, the game can show its blocked-action popup after an options page opens. That is a bug in the game's own Gamepad UI. A reload clears it, and the settings page now says so.\n- The game's data is brought up to date."
+    },
+    {
+      "tag": "v0.15.1",
+      "published": "2026-11-04",
+      "notes": "Fixes for Forever's launch.\n\n- Skinning and meeting creatures no longer risk an error when the game hides a creature's name or position."
+    },
+    {
+      "tag": "v0.15.0",
+      "published": "2026-11-02",
+      "notes": "Yonder 0.15.0\n\n- The riddles accept the gestures their verses invite, and the verses say which gesture they mean.\n- The bestiary's empty page tells you a creature is recorded when you slay it.\n- The atlas speaks as the dwarf surveyor on every page, and the naturalist's notes end on a plain fact more often.\n- Three riddles the tests missed are fixed, and two paid hints now name a place.\n- One spelling, one number style and shorter sentences across the journal.\n- French is finished, with the client's spacing, no riddle naming a French emote, and the bestiary and finds following the English.\n- The interface is in English and French. German and Spanish stay English for now."
+    },
+    {
+      "tag": "v0.14.2",
+      "published": "2026-10-28",
+      "notes": "The family's look, second and third pass\n- The pinned expedition card is a banner's width, and its glow lights its head alone.\n- Map pins and the zone maps' tooltips are set in the theme's ink.\n- The achievement sound is a choice of its own, and the hints that promised the fanfare now name it. Banner time is a setting.\n- A riddle's buttons are the page's own, and the finds' list shares the family's kinds.\n- The book opens where you left it, and the addon's name in chat wears the theme's accent.\n- German, Spanish and French read again for the new words."
+    },
+    {
+      "tag": "v0.14.1",
+      "published": "2026-10-26",
+      "notes": "Yonder 0.15.0\n\n- **Achievements for the road**, and the family's slash command and options page.\n- **Latin American Spanish** takes its names from the game's data, with Spanish from Spain where the Latin American client has none.\n- German and Spanish wording read cold and fixed: the German reset line and two calques, and \"Recoge algún botín\" in Spanish. The Spanish export button now gives a code."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-14",
+    "releaseDates": [
+      "2026-11-14",
+      "2026-11-04",
+      "2026-11-02",
+      "2026-10-28",
+      "2026-10-26",
+      "2026-10-22",
+      "2026-10-21",
+      "2026-10-18",
+      "2026-10-17",
+      "2026-10-16",
+      "2026-10-16",
+      "2026-10-15",
+      "2026-10-15",
+      "2026-10-15",
+      "2026-10-15",
+      "2026-10-15",
+      "2026-10-14",
+      "2026-10-14",
+      "2026-10-13",
+      "2026-10-13",
+      "2026-10-13",
+      "2026-10-11",
+      "2026-10-11",
+      "2026-10-11",
+      "2026-10-10",
+      "2026-10-10",
+      "2026-10-10",
+      "2026-10-10",
+      "2026-10-07",
+      "2026-10-06",
+      "2026-10-05",
+      "2026-10-05",
+      "2026-10-05",
+      "2026-10-05",
+      "2026-10-05",
+      "2026-10-05",
+      "2026-10-05",
+      "2026-10-05",
+      "2026-10-05",
+      "2026-10-05",
+      "2026-10-05"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "FieldJournal",
+      "Yonder"
+    ],
+    "editions": [
+      "classic_era"
+    ],
+    "savedVariables": [
+      "FieldJournalSettings"
+    ],
+    "savedVariablesPerCharacter": [
+      "FieldJournalChar"
+    ]
+  }
+}

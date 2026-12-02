@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "dailysync",
+  "repo": "Bennylavaa/DailySync",
+  "about": "# DailySync\n\n> Automatically shares today's rotating daily quests with every other player who has this addon, so your whole guild or party knows the daily the moment anyone picks it up.\n\n---\n\n## What it does\n\nIn Burning Crusade Classic the normal dungeon daily, heroic dungeon daily, cooking daily, fishing\u00A0\ndaily, and PvP daily all rotate each day. DailySync detects whichever ones you encounter and silently\u00A0\nbroadcasts them over guild, party, and yell channels using a hidden addon message.\u00A0\n\nThe minimap button opens a popup listing every known daily for the day — rotating quests, both PvP tower quests, Ogri'la, and Sha'tari Skyguard — with clickable quest links, completion ticks, and a live reset timer.\n\n---\n\n## Features\n\n- **Auto-detect & broadcast** — fires as soon as you open or accept a tracked daily quest\n- **Popup UI** — minimap button opens a scrollable panel showing all five rotating dailies, PvP towers, Ogri'la, and Skyguard quests with rich tooltips and rep rewards\n- **Completion ticks** — green checkmark next to any quest you've already completed today\n- **Oceanic / realm-offset support** — `/dsync offset 7` for AEST realms where the daily cycle doesn't align with the server reset\n- **Smart dedup** — won't spam the same data twice; staggered random delays prevent addon-message floods when multiple players are online\n\n---\n\n## Installation\n\n1. Download the latest release zip\n2. Extract the `DailySync` folder into `Interface\\AddOns\\`\n3. Reload WoW or log in — DailySync will announce itself in chat\n\nThe required libraries (LibStub, LibDataBroker-1.1, LibDBIcon-1.0) are bundled — no separate downloads needed.\n\n---\n\n## Usage\n\n| Command | Description |\n|---|---|\n| `/dsync` | Toggle the daily quests popup |\n| `/dsync reset` | Clear all stored daily data for today |\n| `/dsync offset N` | Set daily-change offset in hours (default `0` for US; use `7` for Oceanic/AEST) |\n| `/dsync debug` | Toggle verbose debug output to chat |\n\nThe **Share** button in the popup manually re-broadcasts everything you know to all available channels.\n\n---\n\n## How syncing works\n\nOn login DailySync waits 8 seconds, then broadcasts to guild, party, and yell with a request for any data you're missing. When you move to a new outdoor zone it yells again (at most every 5 minutes). When you join a group it pings the party. Incoming messages from other players are validated against the current day's reset window before being stored, so stale data from a previous rotation is never accepted.\n\n---\n\n## Tracked quests\n\n| Category | Source |\n|---|---|\n| Normal Dungeon daily | Nether-Stalker Mah'duun, Shattrath Lower City |\n| Heroic Dungeon daily | Wind Trader Zhareem, Shattrath Lower City |\n| Cooking daily | The Rokk, Shattrath Lower City |\n| Fishing daily | Old Man Barlo, Silmyr Lake |\n| PvP daily | Alliance Brigadier General / Horde Warbringer |\n| PvP Towers | Hellfire Fortifications, Spirits of Auchindoun |\n| Ogri'la | The Relic's Emanation, Banish More Demons, Bomb Them Again!, Wrangle More Aether Rays! |\n| Sha'tari Skyguard | Fires Over Skettis, Escape from Skettis, and more |\n\n---\n\n## Compatibility\n\n- **WoW Anniversary / TBC Classic** — Interface version 20505\n\n---\n\n## Author\n\n**Beckylava** (Dreamscythe)",
+  "releases": [
+    {
+      "tag": "1.2.0",
+      "published": "2026-07-22",
+      "notes": "**Full Changelog**: https://github.com/Bennylavaa/DailySync/compare/1.1.1...1.2.0"
+    },
+    {
+      "tag": "1.1.1",
+      "published": "2026-07-08",
+      "notes": "**Full Changelog**: https://github.com/Bennylavaa/DailySync/compare/1.1.0...1.1.1"
+    },
+    {
+      "tag": "1.1.0",
+      "published": "2026-06-03",
+      "notes": "**Full Changelog**: https://github.com/Bennylavaa/DailySync/compare/1.0.9...1.1.0\n\n**Full Changelog**: https://github.com/Bennylavaa/DailySync/compare/1.0.9...1.1.0"
+    },
+    {
+      "tag": "1.0.9",
+      "published": "2026-06-03",
+      "notes": "**Full Changelog**: https://github.com/Bennylavaa/DailySync/compare/1.0.8...1.0.9"
+    },
+    {
+      "tag": "1.0.8",
+      "published": "2026-05-19",
+      "notes": "**Full Changelog**: https://github.com/Bennylavaa/DailySync/compare/1.0.7...1.0.8"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-07-22",
+    "releaseDates": [
+      "2026-07-22",
+      "2026-07-08",
+      "2026-06-03",
+      "2026-06-03",
+      "2026-05-19",
+      "2026-05-06",
+      "2026-04-24",
+      "2026-04-24",
+      "2026-04-24",
+      "2026-04-20",
+      "2026-04-18",
+      "2026-04-18",
+      "2026-04-18"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "DailySync"
+    ],
+    "editions": [
+      "anniversary"
+    ],
+    "savedVariables": [
+      "DailySync_Data"
+    ]
+  }
+}

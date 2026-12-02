@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "oathbound",
+  "repo": "Jemi-WoW/Oathbound",
+  "about": "# [Oathbound (Hardcore Challenge Addon)](https://www.curseforge.com/wow/addons/oathbound)\n\n![Oathboundimg1](https://raw.githubusercontent.com/Jemi-WoW/Oathbound/main/externals/img/obScreenshot1.png)\n\n**Oathbound** is a World of Warcraft Classic addon designed to create a unique, self-imposed challenge focused on discipline, restriction, and mastery.\n\nChoose a **single damaging spell or ability every 10 levels** and build your entire run around it.\n\nBreak your oath… and your transgressions will be seen and answered.\n\n## **The Challenge**\n\n*   Lock your damage to one chosen ability per level bracket\n*   Commit to a single talent tree\n*   Play under strict restrictions with real consequences\n*   Reach level 60 to complete the challenge\n\n## \u00A0**Features**\n\n*   Real-time violation detection & warnings\n*   Real-time Character stats tracking - Available with [JemiStats!](https://www.curseforge.com/wow/addons/jemistats)\n*   Immersive sound alerts\n*   Screen darkening with tunnel vision effect at low health \\*Inspired by [Ultra Hardcore](https://www.curseforge.com/wow/addons/ultra)\\*\n*   Detailed violation log with breakdown\n*   Talent & ability oath tracking\n*   Many toggleable settings\n*   Lightweight, clean interface\n\nDownload here: [CurseForge](https://www.curseforge.com/wow/addons/oathbound)\n\nIf you would like to send feedback please do so\u00A0[here!](https://forms.gle/B675sincX6vzQYae6)\n\nCreated with love by\u00A0**Jemi <3**",
+  "releases": [
+    {
+      "tag": "v1.6.0",
+      "name": "Oathbound v1.6.0",
+      "published": "2026-08-08",
+      "notes": "### **Oathbound v1.6.0**\n\n#### **Stats moved to [JemiStats](https://www.curseforge.com/wow/addons/jemistats)**\n\n*   Stats now live in [JemiStats](https://www.curseforge.com/wow/addons/jemistats). With both addons installed, the Stats tab looks and works exactly as before.\n*   Your existing stats are imported automatically on first login. Keep Oathbound installed for that one login.\n*   /oath statsreset still works. /oath reset now clears oaths, violations, and the log only.\n*   Without JemiStats, Oathbound simply runs without a Stats tab.\n\n#### **Settings**\n\n*   With JemiStats installed, the Settings tab gains Oathbound and JemiStats buttons that swap which addon's settings are shown.\n\n#### **Fixes**\n\n*   The main window now stops at the edge of the screen instead of being dragged off it.\n\nMuch Love  \n/ Jemi <3"
+    },
+    {
+      "tag": "v1.5.0",
+      "name": "Oathbound v1.5.0",
+      "published": "2026-08-02",
+      "notes": "#### **Compatibility**\n\n*   Updated for the new Classic UI update (patch 1.15.9).\n*   Oathbound no longer shows as \"Out of date\" and loads normally again.\n\n#### **Fixes**\n\n*   Fixed the minimap icon never appearing. A bundled library failed to load, so the icon was never created.\n*   Fixed Lua errors when using items from your action bar, caused by item functions moving in the new UI.\n*   Fixed consumable detection for items used straight from your bags.\n*   Fixed talent tracking to use the new Classic talent API, so sealing your tree and respec detection keep working.\n*   Fixed the settings checkboxes to use the current template so they render correctly.\n*   Improved spell and damage detection reliability on the new tooltip system.\n\n#### **Performance**\n\n*   Big improvement to combat log handling. Each event is now read once instead of five times, and only the trackers that care about it run.\n*   Removed a per-frame update loop. Stat sampling now runs on a one second timer.\n*   Health and spell cast events are now filtered to your character by the game instead of by the addon.\n*   Faster settings and stat lookups.\n\nMuch Love\n/ Jemi <3"
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/Jemi-WoW/Oathbound/main/externals/img/obScreenshot1.png"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 3,
+    "contributors": 1,
+    "lastRelease": "2026-08-08",
+    "releaseDates": [
+      "2026-08-08",
+      "2026-08-02"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Oathbound"
+    ],
+    "editions": [
+      "classic_era"
+    ],
+    "optional": [
+      "JemiStats",
+      "LibStub",
+      "CallbackHandler-1.0",
+      "LibDataBroker-1.1",
+      "LibDBIcon-1.0"
+    ],
+    "savedVariables": [
+      "OathboundDB"
+    ]
+  }
+}

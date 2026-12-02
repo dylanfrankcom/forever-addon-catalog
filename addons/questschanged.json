@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "id": "questschanged",
+  "repo": "kemayo/wow-questschanged",
+  "about": "# QuestsChanged\n\nDeveloper tool for tracking quests as you complete them... including the hidden behind the scenes tracking quests for objects/mobs.\n\nI use it to work on my HandyNotes plugins, because the tracking quests are hard to work out otherwise.\n\nThis provides a DataBroker plugin to display the data.\n\nIf you don't have a broker viewer installed, type /questschanged to show the log.\n\nYou can also type /questschanged icon to toggle a minimap icon.",
+  "releases": [
+    {
+      "tag": "v30",
+      "published": "2026-08-23",
+      "notes": "# QuestsChanged\n\n## [v30](https://github.com/kemayo/wow-questschanged/tree/v30) (2026-08-23)\n[Full Changelog](https://github.com/kemayo/wow-questschanged/compare/v29...v30) [Previous Releases](https://github.com/kemayo/wow-questschanged/releases)\n\n- Wrong check was being used for showing the account quest icon  \n    IsQuestFlaggedCompletedOnAccount only tells whether any character has  \n    completed it, not whether it's an account-level quest. IsAccountQuest  \n    does the thing I wanted.  \n- Bump TOC  \n- Shallow checkout could give the package a wrong version  \n    The build checked out at the default depth of one commit, so git describe  \n    had no tags to work from and the packager could not find the previous tag  \n    to build its changelog from. Alpha builds from a branch push were the worst  \n    affected. Updates the checkout action from v2 to v7, which was still  \n    running a node version GitHub is retiring; nothing in that range affects a  \n    push-triggered workflow. Pins the packager to v2 rather than master, so an  \n    upstream change can no longer land in a release without warning; v2 is the  \n    maintained major tag, so fixes within the v2 line still arrive."
+    },
+    {
+      "tag": "v29",
+      "published": "2026-08-01",
+      "notes": "# QuestsChanged\n\n## [v29](https://github.com/kemayo/wow-questschanged/tree/v29) (2026-02-07)\n[Full Changelog](https://github.com/kemayo/wow-questschanged/commits/v29) [Previous Releases](https://github.com/kemayo/wow-questschanged/releases)\n\n- Filter out quests that have uncompleted from the tooltip  \n    There's a lot of wild quest-toggling happening in Midnight..."
+    },
+    {
+      "tag": "v28",
+      "published": "2026-01-22",
+      "notes": "# QuestsChanged\n\n## [v28](https://github.com/kemayo/wow-questschanged/tree/v28) (2026-01-22)\n[Full Changelog](https://github.com/kemayo/wow-questschanged/commits/v28) [Previous Releases](https://github.com/kemayo/wow-questschanged/releases)\n\n- Allow middle-clicking the icon to log a ping"
+    },
+    {
+      "tag": "v27",
+      "published": "2026-01-11",
+      "notes": "# QuestsChanged\n\n## [v27](https://github.com/kemayo/wow-questschanged/tree/v27) (2025-12-26)\n[Full Changelog](https://github.com/kemayo/wow-questschanged/commits/v27) [Previous Releases](https://github.com/kemayo/wow-questschanged/releases)\n\n- New logged data: minimap pings  \n    ...it makes the skyriding glyphs so much simpler, okay?"
+    },
+    {
+      "tag": "v26",
+      "published": "2025-12-21",
+      "notes": "# QuestsChanged\n\n## [v26](https://github.com/kemayo/wow-questschanged/tree/v26) (2025-12-20)\n[Full Changelog](https://github.com/kemayo/wow-questschanged/commits/v26) [Previous Releases](https://github.com/kemayo/wow-questschanged/releases)\n\n- Style adjustments to the log: padding, spacing, hide bar if not needed"
+    }
+  ],
+  "stats": {
+    "stars": 5,
+    "openIssues": 1,
+    "contributors": 3,
+    "lastRelease": "2026-08-23",
+    "releaseDates": [
+      "2026-08-23",
+      "2026-08-01",
+      "2026-01-22",
+      "2026-01-11",
+      "2025-12-21",
+      "2025-12-14",
+      "2025-10-07",
+      "2025-07-08",
+      "2025-07-05",
+      "2025-07-05",
+      "2025-03-01",
+      "2024-12-29",
+      "2024-09-21",
+      "2024-09-19",
+      "2024-09-18",
+      "2024-09-01",
+      "2024-08-01",
+      "2023-05-05",
+      "2022-12-02",
+      "2022-02-22",
+      "2022-02-13"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "QuestsChanged"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "forever"
+    ],
+    "optional": [
+      "LibDBIcon-1.0"
+    ],
+    "savedVariables": [
+      "QuestsChangedDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "QuestsChangedDBPC"
+    ]
+  }
+}

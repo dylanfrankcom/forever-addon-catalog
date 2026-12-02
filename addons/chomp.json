@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "chomp",
+  "repo": "wow-rp-addons/Chomp",
+  "about": "Chomp Message Library\n=====================\nThe Chomp Message Library is a more-advanced and more-complex rewrite of the older (still maintained) ChatThrottleLib by mikk. The primary features that separate Chomp from CTL are the inclusion of Battle.net messaging functions and throttling, and advanced prefix handling and message splitting.\n\nThe Battle.net features are a logical extension of ChatThrottleLib's current capabilities, however the advanced prefix handling and message splitting for addon messages move significantly away from ChatThrottleLib's narrower, lightweight scope.\n\nIncluding Chomp in Your AddOn\n=============================\nEmbedding Chomp in your addon is supported, so long as your addon is not a LoadOnDemand addon. Chomp *must* be loaded prior to the PLAYER_LOGIN event firing, for safe handling of messages. Including Chomp in your loader addon is the preferred method of handling things, if you have to use LoadOnDemand.\n\nTo include Chomp, please add an entry for \"Chomp\\Chomp.xml\" (note the file extension) to your addon's .toc file, with the proper extra path for where your addon keeps copies of libraries. Chomp is *not* guaranteed to always remain a single file of code.\n\nCopyright and Permissions Notices\n=================================\nCopyright and permission notices are included in the headers of all substantial files. Files without copyright or permission notices are considered by the author to not meet the theshold of originality required for copyright, thus consisting solely of non-copyrightable material, and may be treated as such.\n\nThe year is *not* necessarily included in these copyright notices, as it is not required under the Berne Convention, and makes little sense for an author clearly identified by their legal name in a country where copyright term for an individual-authored work is limited based on the author's life. In the event of an author's death, the notices will be updated to reflect the year of death for that individual, assuming anyone is capable of doing so. Otherwise, obituaries and official records will need to be relied upon in the distant future.\n\nIn the cases of anonymous or pseudonymous contributions that cannot be tied to a legal name or a lifespan, the year of the contribution will be included in the notices for that particular author.",
+  "releases": [
+    {
+      "tag": "v24",
+      "published": "2023-05-04",
+      "notes": "# Chomp Message Library\n\n## [v24](https://github.com/wow-rp-addons/Chomp/tree/v24) (2023-05-04)\n[Full Changelog](https://github.com/wow-rp-addons/Chomp/compare/v23...v24) [Previous Releases](https://github.com/wow-rp-addons/Chomp/releases)\n\n- Swap to automatic changelog generation  \n- Merge pull request #52 from wow-rp-addons/patch/raise-filter-aggression  \n    Only use character names for error filtering  \n- TOC version bump  \n- Version bump  \n- -print  \n- Only use character names for error filtering  \n    Chomp (and a lot of other RP-related stuff) incorrectly use the  \n    localized realm name in a lot of stuff relating to comms rather  \n    than normalized realm names.  \n    For realms in the latin alphabet this works fine largely as we've been  \n    performing rudimentary normalization, however for realms in non-latin  \n    alphabets this approach for normalization doesn't work.  \n    As changing to normalized realm names would be a wide-ranging and  \n    broadly painful change, the message filter for offline player messages  \n    will now only use the lowercased character name as the filter key.  \n    This should be fine as it's not likely that someone will be sending  \n    messages to two identically named characters on different realms at  \n    once."
+    },
+    {
+      "tag": "v23",
+      "published": "2023-01-25",
+      "notes": "## v23\n\n- Resolved various errors that could occur after a loading screen transition."
+    },
+    {
+      "tag": "v22",
+      "published": "2023-01-17",
+      "notes": "## v21\n\n- Removed embedded libraries. Consumers must now themselves load LibStub, CallbackHandler-1.0, and ChatThrottleLib before loading Chomp."
+    },
+    {
+      "tag": "v21",
+      "published": "2023-01-17",
+      "notes": "## v21\n\n- Removed embedded libraries. Consumers must now themselves load LibStub, CallbackHandler-1.0, and ChatThrottleLib before loading Chomp."
+    },
+    {
+      "tag": "v20",
+      "published": "2022-08-28",
+      "notes": "# Chomp Message Library\n\n## [v20](https://github.com/wow-rp-addons/Chomp/tree/v20) (2022-08-28)\n[Full Changelog](https://github.com/wow-rp-addons/Chomp/compare/v19...v20) [Previous Releases](https://github.com/wow-rp-addons/Chomp/releases)\n\n- Merge pull request #49 from wow-rp-addons/patch/always-use-codecv2  \n    Use v2 serialization codec by default  \n- Use v2 serialization codec by default  \n    This removes the ability for us to communicate with pre-v16 versions  \n    of Chomp by enforcing that all serialization goes through the new  \n    codec version. This will, in turn, allow us to deprecate and remove  \n    the old v1 codec later on down the line when nothing on the network  \n    should be sending us v1 codec data. Unfortunately that can't be done  \n    now due to the nature of codec autonegotiation starting off with  \n    v1 and upgrading to v2 based upon received bitflags.  \n- TOC bump  \n- Merge pull request #44 from wow-rp-addons/patch/deduplicate-filter-errors  \n    Prevent emission of duplicate error events  \n- Prevent emission of duplicate error events  \n    Chat filters are executed once per chat frame that is registered for  \n    a given event; if a message is sent through Chomp to an offline player  \n    the SYSTEM message filter can trigger the OnError callback multiple  \n    times if there exists multiple chat frames all registered for that  \n    message type.  \n    This changeset makes it so that the OnError callback is only executed  \n    once per message by deduplicating with the unique line ID.  \n- Merge pull request #48 from wow-rp-addons/patch/fix-comms-throttle-retail  \n    Make reduced comms throughput only affect Classic  \n- Version bump  \n- Make reduced comms throughput only affect Classic  \n    We were testing a constant that's never defined, thus actually limiting  \n    comms bandwidth on all clients to the levels supported by Classic."
+    }
+  ],
+  "stats": {
+    "stars": 2,
+    "openIssues": 0,
+    "contributors": 6,
+    "lastRelease": "2023-05-04",
+    "releaseDates": [
+      "2023-05-04",
+      "2023-01-25",
+      "2023-01-17",
+      "2023-01-17",
+      "2022-08-28",
+      "2022-02-26",
+      "2021-05-10",
+      "2019-01-12",
+      "2018-08-20",
+      "2018-07-30",
+      "2018-07-20",
+      "2018-07-17",
+      "2018-07-17",
+      "2018-07-15",
+      "2018-07-12"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Chomp"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era",
+      "forever",
+      "retail"
+    ],
+    "optional": [
+      "CallbackHandler-1.0",
+      "ChatThrottleLib",
+      "LibStub"
+    ]
+  }
+}

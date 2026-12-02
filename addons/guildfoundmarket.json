@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "id": "guildfoundmarket",
+  "repo": "barondigital/GuildFoundMarket",
+  "about": "# Guild Found Market\n\nA private, cross-guild marketplace for **guild-locked communities** in World of Warcraft\n(Classic Era / Season of Discovery, e.g. Hardcore guild-locked or self-found confederations).\n\nThe real Auction House can't restrict who you buy from or sell to. Guild Found Market\nkeeps everything inside your **confederation**, a set of guilds you define in your guild\ninformation, and lets you find live offers from other members. The actual handover happens\nface-to-face through the normal trade window.\n\n## How it works\n\n- **Search (Buy tab):** type an item, pick it from the autocomplete, and online sellers in\n  your confederation answer privately. You see who is selling, the quantity, the price (or\n  \"Bid\"), and their current location, sorted cheapest first. Click a name to whisper them.\n- **My Items tab:** list what you offer (item + quantity + price; leave the price empty to\n  take bids). This is private to you and is what your client uses to answer other people's\n  searches automatically; you are never spammed with notifications.\n- **No central catalog, no spam:** searches go out over a hidden channel, and answers come\n  straight back to the searcher only. This scales to large confederations without the lag\n  that broadcast-everything addons cause.\n\nIt does **not** depend on any other addon and is not tied to any specific game mode or\ncommunity: any group of guilds can use it.\n\n## Setup (guild officers)\n\nAccess is controlled by a **single line** in the **Guild Information** text\n(`Guild` window → `J` → Information tab):\n\n```\nGFMc:MyMarket:somesharedsecret\n```\n\n`GFMc:<name>:<secret>` defines the private marketplace channel. GFM derives a hidden\nbroadcast channel from this line, and everyone whose guild information contains the\n**identical** line joins the same marketplace. Pick any secret string.\n\nThe trust boundary is simply *who can read it*: only a guild's own members can read that\nguild's information, so only the guilds you paste the line into take part. Put the same\n`GFMc` line in **every** guild that should trade together, including **sister guilds**\noutside your GreenWall confederation. Nothing else is needed; peer-guild lines (`GFMp`/`GWp`)\nare not used by GFM.\n\n**Already running GreenWall?** GFM reuses GreenWall's `GWc` channel automatically, so a\nconfederation works with no extra setup. When both are present, **`GFMc` takes precedence\nover `GWc`**, so keep `GWc` for the GreenWall chat bridge (confederation only) and add a\nshared `GFMc` line wherever you want the marketplace, sister guilds included. On login GFM\nprints which config it picked up.\n\n## Usage\n\n- `/gfm` (or `/market`): open the window. Also available via the minimap button.\n- `/gfm minimap`: hide or show the minimap button. (The button is a standard\n  LibDBIcon launcher, so addons like Leatrix Plus can also collect/hide it.)\n- **Search:** start typing, use the arrow keys to navigate the dropdown, Enter to pick.\n  You can also shift-click an item (bags, character sheet, chat link, AtlasLoot, …) into the\n  focused search box.\n- **Build full item database:** the first time, the autocomplete only knows items it has\n  seen. Use the *Build full DB* button (Buy tab) once to scan in every item name in your\n  language. It runs in the background and is resumable.\n\n## Installation\n\n1. Download from CurseForge (or extract the zip into\n   `World of Warcraft\\_classic_era_\\Interface\\AddOns\\`).\n2. Make sure the folder is named `GuildFoundMarket`.\n3. Enable it on the character-select AddOns screen.\n\n## Credits\n\nThe bundled Season of Discovery item-ID list (`SoDItems.lua`) is derived from the SoD item\ndatabase of the [Questie](https://github.com/Questie/Questie) addon (`sodBaseItems.lua`).\nThe list is generated once and shipped with this addon; **Questie is not required at runtime.**\nThe IDs let the database scan fetch only real SoD items instead of brute-forcing tens of\nthousands of non-existent IDs. Item names still resolve in your client's language via\n`GetItemInfo`, so the database stays multilingual.\n\n## License\n\nMIT: see [LICENSE](https://github.com/barondigital/GuildFoundMarket/blob/main/LICENSE).",
+  "releases": [
+    {
+      "tag": "v0.22.1",
+      "published": "2026-07-24",
+      "notes": "# Guild Found Market\n\n## [v0.22.1](https://github.com/barondigital/GuildFoundMarket/tree/v0.22.1) (2026-07-24)\n[Full Changelog](https://github.com/barondigital/GuildFoundMarket/commits/v0.22.1) [Previous Releases](https://github.com/barondigital/GuildFoundMarket/releases)\n\n- Release 0.22.1: fix shift-click item insert on client 1.15.9, Buy tab auto-focus and Browse filter shift-click"
+    },
+    {
+      "tag": "v0.22.0",
+      "published": "2026-07-24",
+      "notes": "# Guild Found Market\n\n## [v0.22.0](https://github.com/barondigital/GuildFoundMarket/tree/v0.22.0) (2026-07-24)\n[Full Changelog](https://github.com/barondigital/GuildFoundMarket/commits/v0.22.0) [Previous Releases](https://github.com/barondigital/GuildFoundMarket/releases)\n\n- Release 0.22.0: BYOM tag on craft-on-request listings, Browse jumps to the searched item's category"
+    },
+    {
+      "tag": "v0.21.2",
+      "published": "2026-07-22",
+      "notes": "# Guild Found Market\n\n## [v0.21.2](https://github.com/barondigital/GuildFoundMarket/tree/v0.21.2) (2026-07-22)\n[Full Changelog](https://github.com/barondigital/GuildFoundMarket/commits/v0.21.2) [Previous Releases](https://github.com/barondigital/GuildFoundMarket/releases)\n\n- Release 0.21.2: fix tooltip SetText error on client 1.15.9"
+    },
+    {
+      "tag": "v0.21.1",
+      "published": "2026-07-22",
+      "notes": "# Guild Found Market\n\n## [v0.21.1](https://github.com/barondigital/GuildFoundMarket/tree/v0.21.1) (2026-07-22)\n[Full Changelog](https://github.com/barondigital/GuildFoundMarket/commits/v0.21.1) [Previous Releases](https://github.com/barondigital/GuildFoundMarket/releases)\n\n- Release 0.21.1: updated for game client 1.15.9"
+    },
+    {
+      "tag": "v0.21.0",
+      "published": "2026-07-17",
+      "notes": "# Guild Found Market\n\n## [v0.21.0](https://github.com/barondigital/GuildFoundMarket/tree/v0.21.0) (2026-07-17)\n[Full Changelog](https://github.com/barondigital/GuildFoundMarket/commits/v0.21.0) [Previous Releases](https://github.com/barondigital/GuildFoundMarket/releases)\n\n- Release 0.21.0: WTB seller scan, [WTB]/[WTS] whisper tags, Bag sync skips bound copies"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-07-24",
+    "releaseDates": [
+      "2026-07-24",
+      "2026-07-24",
+      "2026-07-22",
+      "2026-07-22",
+      "2026-07-17",
+      "2026-07-12",
+      "2026-07-11",
+      "2026-07-11",
+      "2026-07-07",
+      "2026-07-05",
+      "2026-07-05",
+      "2026-07-05",
+      "2026-07-05",
+      "2026-07-04",
+      "2026-07-04",
+      "2026-07-04",
+      "2026-07-04",
+      "2026-07-01",
+      "2026-07-01",
+      "2026-06-30",
+      "2026-06-30",
+      "2026-06-29",
+      "2026-06-29",
+      "2026-06-29",
+      "2026-06-28",
+      "2026-06-28",
+      "2026-06-28",
+      "2026-06-28",
+      "2026-06-27",
+      "2026-06-27",
+      "2026-06-27",
+      "2026-06-27",
+      "2026-06-27",
+      "2026-06-26",
+      "2026-06-26",
+      "2026-06-26",
+      "2026-06-26",
+      "2026-06-25",
+      "2026-06-24",
+      "2026-06-24",
+      "2026-06-24",
+      "2026-06-24",
+      "2026-06-24",
+      "2026-06-23",
+      "2026-06-23",
+      "2026-06-23"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "GuildFoundMarket"
+    ],
+    "editions": [
+      "classic_era"
+    ],
+    "savedVariables": [
+      "GuildFoundMarketDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "GuildFoundMarketCharDB"
+    ]
+  }
+}

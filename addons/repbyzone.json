@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "id": "repbyzone",
+  "repo": "Myrroddin/repbyzone",
+  "about": "# RepByZone\n\nRepByZone automatically updates the watched reputation bar to match the faction most relevant to your current location. When you move between cities, quest hubs, dungeons, raids, and battlegrounds, the addon switches to the reputation mapped for that area instead of leaving the bar on whichever faction was watched last.\n\nThat includes city reputations such as Stormwind and Orgrimmar, battleground reputations such as Silverwing Sentinels and Warsong Outriders, and instance reputations such as Hydraxian Waterlords and Brood of Nozdormu.\n\n## Highlights\n\n- Automatically switches the watched reputation for zones, subzones, instances, and battlegrounds\n- Falls back to a configurable default watched reputation when an area has no specific mapping\n- Can print a chat message whenever the watched reputation changes\n- Can keep switching while you are on taxi flights\n- Supports Classic Era variants, The Burning Crusade Classic, Wrath of the Lich King Classic, Mists of Pandaria Classic, and Retail\n\n## Version-specific features\n\n- Classic Era variants, including Hardcore, Fresh, and Season of Discovery, support zone, subzone, instance, battleground, fallback, taxi, and verbose handling\n- The Burning Crusade Classic supports the same core switching behavior as Classic Era\n- Wrath of the Lich King Classic adds faction tabard support in older 5-player dungeons\n- Mists of Pandaria Classic adds Pandaren handling and includes the same faction tabard support in older 5-player dungeons\n- Retail adds faction tabard support in older 5-player dungeons, optional WoD garrison bodyguard tracking, and other retail-specific reputation handling\n\n### Wrath of the Lich King Classic AKA Titan Reforged\n\nThis is an exclusive client for China, of which I have no access, and cannot test. Please report any errors via [GitHub Issues](https://github.com/Myrroddin/repbyzone/issues).\n\n### 巫妖王之怒经典版（又名 Titan Reforged）\n\n这是中国地区的专属客户端，我无法访问，也无法进行测试。如发现任何错误，请通过 [GitHub Issues](https://github.com/Myrroddin/repbyzone/issues) 进行反馈。\n\n### 巫妖王之怒經典版（又名 Titan Reforged）\n\n這是中國地區的專屬客戶端，我無法存取，也無法進行測試。如發現任何錯誤，請透過 [GitHub Issues](https://github.com/Myrroddin/repbyzone/issues) 回報。\n\n## How it works\n\n1. If subzone tracking is enabled, RepByZone checks for a mapped subzone first.\n2. If you are in an instance, it checks the instance mapping.\n3. Otherwise it checks the current zone and then the parent zone.\n4. If no mapping exists, it uses your configured default watched reputation.\n5. If the default is set to None, the watched reputation bar is cleared when no mapped reputation exists.\n\nOn supported clients, special rules can also take precedence:\n\n- Faction tabards in older 5-player dungeons\n- WoD garrison bodyguards in Draenor zones when that option is enabled\n\n## Open the options\n\n- `/rbz`\n- `/repbyzone`\n- Blizzard's AddOns settings panel for RepByZone\n\n## Configuration\n\n- Enable or disable the addon\n- Watch subzones\n- Print chat messages when the watched reputation changes\n- Switch reputations while on taxi flights\n- Adjust the delay used after zone changes before reading reputation data\n- Choose a default watched reputation per character\n- Use the Profiles tab to keep separate settings for alts or different play styles\n- Wrath of the Lich King Classic, Mists of Pandaria Classic, and Retail: use faction tabards in supported dungeons\n- Wrath of the Lich King Classic, Mists of Pandaria Classic, and Retail: stop using tabard reputations after Exalted\n- Retail: prefer active WoD garrison bodyguard reputations in selected Draenor zones\n\n## Installation\n\n1. Download the addon package from CurseForge.\n2. Extract it into the `Interface/AddOns` folder for the WoW client you play.\n3. Make sure the final folder is named `RepByZone`.\n4. Reload the UI or restart the client.\n\nProject pages:\n\n- CurseForge: [RepByZone](https://www.curseforge.com/wow/addons/repbyzone)\n- GitHub: [Myrroddin/repbyzone](https://github.com/Myrroddin/repbyzone)\n- Wowinterface: [RepByZone](https://www.wowinterface.com/downloads/info25407-RepByZone.html)\n- Wago AddOns: [RepByZone](https://addons.wago.io/addons/repbyzone)\n\n## Localization\n\nRepByZone ships with translations for English, German, Spanish (ES and MX), French, Italian, Korean, Brazilian Portuguese, Russian, Simplified Chinese, and Traditional Chinese.\n\nLocalization contributions can be made through CurseForge's [online localization page](https://legacy.curseforge.com/wow/addons/repbyzone/localization).\n\n## Support\n\nReport bugs or missing reputation mappings on [GitHub Issues](https://github.com/Myrroddin/repbyzone/issues).\n\nHelpful details to include in a report:\n\n- WoW client and version\n- Character faction and race\n- Exact zone, subzone, or instance\n- Expected reputation and actual watched reputation\n\n## Limitations\n\n- The WoW API does not let addons watch a reputation your character has not discovered yet.\n- After a character first gains or loses reputation with that faction, RepByZone can switch to it normally.\n- Blizzard's API can lag briefly after zone changes, so the addon uses a configurable delay before updating the watched bar.",
+  "releases": [
+    {
+      "tag": "1.35.11",
+      "published": "2026-09-06",
+      "notes": "# RepByZone\n\n## [1.35.11](https://github.com/Myrroddin/repbyzone/tree/1.35.11) (2026-09-06)\n[Full Changelog](https://github.com/Myrroddin/repbyzone/compare/1.35.10...1.35.11) [Previous Releases](https://github.com/Myrroddin/repbyzone/releases)\n\n- [All] Update some subzone and instance data"
+    },
+    {
+      "tag": "1.35.10",
+      "published": "2026-08-12",
+      "notes": "# RepByZone\n\n## [1.35.10](https://github.com/Myrroddin/repbyzone/tree/1.35.10) (2026-08-12)\n[Full Changelog](https://github.com/Myrroddin/repbyzone/compare/1.35.9...1.35.10) [Previous Releases](https://github.com/Myrroddin/repbyzone/releases)\n\n- [Retail] Update instance and zone data  \n- [Retail] Bump ToC for patch 12.1"
+    },
+    {
+      "tag": "1.35.9",
+      "published": "2026-08-01",
+      "notes": "# RepByZone\n\n## [1.35.9](https://github.com/Myrroddin/repbyzone/tree/1.35.9) (2026-08-01)\n[Full Changelog](https://github.com/Myrroddin/repbyzone/compare/1.35.8...1.35.9) [Previous Releases](https://github.com/Myrroddin/repbyzone/releases)\n\n- [Wrath] Bump ToC for patch 3.8.2"
+    },
+    {
+      "tag": "1.35.8",
+      "published": "2026-07-22",
+      "notes": "# RepByZone\n\n## [1.35.8](https://github.com/Myrroddin/repbyzone/tree/1.35.8) (2026-07-22)\n[Full Changelog](https://github.com/Myrroddin/repbyzone/compare/1.35.7...1.35.8) [Previous Releases](https://github.com/Myrroddin/repbyzone/releases)\n\n- [Classic] Bump ToC for patch 1.15.9"
+    },
+    {
+      "tag": "1.35.7",
+      "published": "2026-07-13",
+      "notes": "# RepByZone\n\n## [1.35.7](https://github.com/Myrroddin/repbyzone/tree/1.35.7) (2026-07-13)\n[Full Changelog](https://github.com/Myrroddin/repbyzone/compare/1.35.6...1.35.7) [Previous Releases](https://github.com/Myrroddin/repbyzone/releases)\n\n- [All] Poke for updated libs to fix errors"
+    }
+  ],
+  "stats": {
+    "stars": 3,
+    "openIssues": 0,
+    "contributors": 3,
+    "lastRelease": "2026-09-06",
+    "releaseDates": [
+      "2026-09-06",
+      "2026-08-12",
+      "2026-08-01",
+      "2026-07-22",
+      "2026-07-13",
+      "2026-07-09",
+      "2026-06-22",
+      "2026-06-17",
+      "2026-06-10",
+      "2026-04-24",
+      "2026-04-15",
+      "2026-04-12",
+      "2025-07-21",
+      "2025-07-19",
+      "2025-07-18",
+      "2024-08-17",
+      "2024-08-15",
+      "2024-07-24",
+      "2024-07-19",
+      "2024-06-09",
+      "2024-05-13",
+      "2024-05-08",
+      "2024-05-07",
+      "2024-05-07",
+      "2024-05-07",
+      "2024-04-26",
+      "2024-04-26",
+      "2024-04-11",
+      "2024-04-06",
+      "2024-03-29",
+      "2024-03-24",
+      "2024-03-21",
+      "2024-02-28",
+      "2024-02-22",
+      "2024-02-07",
+      "2024-01-28",
+      "2024-01-17",
+      "2023-12-20",
+      "2023-11-25",
+      "2023-11-23",
+      "2023-11-16",
+      "2023-11-08",
+      "2023-10-16",
+      "2023-10-10",
+      "2023-09-26",
+      "2023-09-15",
+      "2023-09-11",
+      "2023-09-11",
+      "2023-09-09",
+      "2023-08-28"
+    ]
+  },
+  "languages": [
+    "deDE",
+    "esES",
+    "esMX",
+    "frFR",
+    "itIT",
+    "koKR",
+    "ptBR",
+    "ruRU",
+    "zhCN",
+    "zhTW"
+  ],
+  "technical": {
+    "folders": [
+      "RepByZone"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era"
+    ],
+    "optional": [
+      "LibStub",
+      "CallbackHandler-1.0",
+      "Ace3",
+      "LibAboutPanel-2.0"
+    ],
+    "savedVariables": [
+      "RepByZoneDB"
+    ]
+  }
+}
