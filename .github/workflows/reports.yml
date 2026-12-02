@@ -215,16 +215,16 @@ jobs:
           done
           list reports/dossier/ "$RUNNER_TEMP/dossiers.json"
           list reports/claim/ "$RUNNER_TEMP/claims.json"
-          key='((.body // "") | capture("<!-- (exception|claim): (?<k>[^ ]+) -->") | if .k | test("^(claim|entry|sites|repo|contested):") then .k else "claim:" + .k end)?'
           jq -r '.[] | select(.state == "OPEN") | .headRefName | select(startswith("reports/dossier/")) | ltrimstr("reports/dossier/")' "$RUNNER_TEMP/dossiers.json" > "$RUNNER_TEMP/exceptions-open.txt"
           jq -r '.[] | select(.state == "OPEN") | .headRefName | select(startswith("reports/claim/")) | split("/")[3]' "$RUNNER_TEMP/claims.json" >> "$RUNNER_TEMP/exceptions-open.txt"
-          jq -r --arg cut "$cut" ".[] | select(.state == \"CLOSED\") | select((any(.labels[]; .name == \"not-for-now\") | not) or .closedAt > \$cut) | $key" \
-            "$RUNNER_TEMP/dossiers.json" "$RUNNER_TEMP/claims.json" > "$RUNNER_TEMP/exceptions-closed.txt"
-          # Closed as no, only by the maintainer (who closed it, not just that it's closed): the maintainer's pull request
-          # records them in rejected.json (Propose the rest).
-          jq -r '.[] | select(.state == "CLOSED" and (any(.labels[]; .name == "not-for-now") | not)) | .number' "$RUNNER_TEMP/dossiers.json" | while read -r n; do
+          # Not proposed again: every closed one, but one closed as "not for now" (lapsed, or the owner's /later) only
+          # for four weeks (.github/closed-keys.sh).
+          bash .github/closed-keys.sh closed "$cut" "$RUNNER_TEMP/dossiers.json" "$RUNNER_TEMP/claims.json" > "$RUNNER_TEMP/exceptions-closed.txt"
+          # Closed as no, only by the maintainer (who closed it, not just that it's closed) and not as "not for now": the
+          # maintainer's pull request records them in rejected.json (Propose the rest).
+          bash .github/closed-keys.sh declinable "$RUNNER_TEMP/dossiers.json" | while read -r n; do
             if [ "$(gh api "repos/$GITHUB_REPOSITORY/issues/$n" --jq '.closed_by.login // ""')" = "$OWNER" ]; then
-              jq -r --argjson n "$n" ".[] | select(.number == \$n) | $key" "$RUNNER_TEMP/dossiers.json"
+              bash .github/closed-keys.sh key "$n" "$RUNNER_TEMP/dossiers.json"
             fi
           done > "$RUNNER_TEMP/declined.txt"
           # The day's new ones (dossiers and claims) count against the exceptions' own daily limit, apart from automatic

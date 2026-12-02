@@ -150,7 +150,9 @@ waits for the maintainer to write a summary.
 page players named that the add-on's files don't declare, or a GitHub repo players' copies name without full proof that
 it's the add-on's own. It's written once and never overwritten, so the maintainer can correct it before merging; new
 evidence is added as a comment, as progress, never counts. Merging is yes. Closing is no, and it isn't proposed again.
-One left alone for four weeks, or that no longer has what opened it, closes itself as "not for now", which isn't held against it.
+For "not now" (too early to tell, or just tidying up), the maintainer comments `/later` instead: it closes as "not for
+now", which isn't held against it, and it may be proposed again after four weeks. One left alone for four weeks, or that
+no longer has what opened it, closes itself the same way.
 How many new ones open in a day is limited.
 
 ## Other ways to help
