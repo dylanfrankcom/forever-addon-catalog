@@ -3312,7 +3312,16 @@ static class Versions
             // A contested entry's releases as last published, unchanged (Generator.HoldContested).
             if (result.HeldVersions.TryGetValue(id, out var held))
             {
-                addons[id] = held.DeepClone();
+                var kept = held.DeepClone().AsObject();
+                foreach (var (_, release) in kept)
+                {
+                    // Published before the exact time was recorded: the day's start.
+                    if (release is JsonObject r && r["publishedAt"] is null && PublishedAt(Generator.Str(r["published"])) is { } at)
+                    {
+                        r["publishedAt"] = at;
+                    }
+                }
+                addons[id] = kept;
                 continue;
             }
             var editions = new JsonObject();
@@ -3344,7 +3353,12 @@ static class Versions
                 {
                     release["scripts"] = scripts.DeepClone();
                 }
-                release["published"] = (Generator.Str(g["published"]) ?? "")[..Math.Min(10, (Generator.Str(g["published"]) ?? "").Length)];
+                var stamp = Generator.Str(g["published"]) ?? "";
+                release["published"] = stamp[..Math.Min(10, stamp.Length)];
+                if (PublishedAt(stamp) is { } publishedAt)
+                {
+                    release["publishedAt"] = publishedAt;
+                }
                 editions[edition] = release;
             }
             if (editions.Count > 0)
@@ -3354,6 +3368,15 @@ static class Versions
         }
         return addons;
     }
+
+    /// <summary>
+    /// When the release was published, to the second in UTC (<c>2026-11-20T10:00:00Z</c>), from the check's timestamp, or the
+    /// day's start from a day alone; null when it can't be read. The app measures its waits from it.
+    /// </summary>
+    public static string? PublishedAt(string? published) =>
+        DateTimeOffset.TryParse(published, System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal, out var at)
+            ? at.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", System.Globalization.CultureInfo.InvariantCulture) : null;
 
     /// <summary>The new versions.json, or null when its add-ons are the same as the previous file's (then it isn't rewritten).</summary>
     public static string? Write(Result result, JsonObject catalog, string? previous, DateTime now)
@@ -5258,7 +5281,8 @@ static class SelfTest
         var heldContested = Generator.Build(contestedInputs with { Overrides = contestedMark, Versions = lastVersions }, new DateOnly(2026, 11, 26));
         var heldVersions = Versions.Addons(heldContested, contestedInputs.Catalog);
         Check("contested: held at its last published version per edition, its editions listed as that release's, and the repo's newer release named as waiting",
-            heldVersions["other"]?["forever"] is JsonObject heldRow && JsonNode.DeepEquals(heldRow, lastVersions["addons"]!["other"]!["forever"])
+            heldVersions["other"]?["forever"] is JsonObject heldRow && Str(heldRow["publishedAt"]) == "2026-10-01T00:00:00Z" && heldRow.Remove("publishedAt")
+            && JsonNode.DeepEquals(heldRow, lastVersions["addons"]!["other"]!["forever"])
             && heldContested.Addons is [var heldEntry] && Str(heldEntry["editions"]?["forever"]?["interface"]) == "11508"
             && heldEntry["editions"]?["forever"]?["upToDate"]?.GetValue<bool>() == false && Str(heldEntry["editions"]?["forever"]?["released"]) == "2026-10-01"
             && heldEntry["trust"]?["careful"]?.GetValue<bool>() == true
@@ -5476,6 +5500,7 @@ static class SelfTest
             && versions["questie"]!.AsObject().Select(e => e.Key).SequenceEqual(["classic_era", "forever"]));
         var q1 = versions["questie"]!["forever"]!;
         Check("versions: a release's fields", Generator.Str(q1["file"]) == "x.zip" && q1["size"]!.GetValue<long>() == 1234 && Generator.Str(q1["published"]) == "2026-11-20"
+            && Generator.Str(q1["publishedAt"]) == "2026-11-20T10:00:00Z" && Versions.PublishedAt("2026-10-01") == "2026-10-01T00:00:00Z" && Versions.PublishedAt("") is null
             && Generator.Str(q1["interface"]) == "16001" && q1["upToDate"]!.GetValue<bool>());
         var versionsText = Versions.Write(result, previous, null, new DateTime(2026, 11, 26, 4, 0, 0, DateTimeKind.Utc))!;
         Check("versions: written with the run's time", versionsText.Contains("\"checked\": \"2026-11-26T04:00:00Z\"", StringComparison.Ordinal) && versionsText.EndsWith("}\n", StringComparison.Ordinal));
