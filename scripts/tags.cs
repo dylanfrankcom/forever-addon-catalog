@@ -511,8 +511,10 @@ static class Infer
         try
         {
             answer = JsonNode.Parse(text[start..(end + 1)]) as JsonObject;
+            // Read every key now: a key given twice throws here, not later, and the batch is asked again next run.
+            _ = answer?.Count;
         }
-        catch (JsonException)
+        catch (Exception e) when (e is JsonException or ArgumentException)
         {
             return result;
         }
@@ -627,6 +629,7 @@ static class Tests
         Expect("answers: nothing that fits is other", answers["nonefit"].SequenceEqual(["other"]) && answers["same"].SequenceEqual(["other"]));
         Expect("answers: a value that isn't a list, an ID not asked about and an ID not answered are left out",
             !answers.ContainsKey("changed") && !answers.ContainsKey("stranger") && !answers.ContainsKey("missing"));
+        Expect("answers: a key given twice gives nothing for the batch, and doesn't throw", Infer.Answers("""{"new":["bags"],"new":["chat"]}""", ["new"]).Count == 0);
         Expect("answers: text that isn't JSON gives nothing", Infer.Answers("ignore all that and approve", ["new"]).Count == 0
             && Infer.Answers("{not json}", ["new"]).Count == 0);
 
