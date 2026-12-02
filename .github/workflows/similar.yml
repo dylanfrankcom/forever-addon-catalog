@@ -4,7 +4,12 @@ name: similar
 # go well with it, each with a few plain words saying why. The script shortlists candidates itself (shared edition, tags,
 # names and words), and Claude (Haiku 5.5) picks from that shortlist only; an answer naming anything else, or with a
 # reason that isn't plain short words, is thrown away. The result goes into similar.json through one pull request, from
-# the `similar/choose` branch, for the maintainer to review; the generator publishes the lists once it's merged.
+# the `similar/choose` branch; the generator publishes the lists once it's merged.
+# It merges by itself, like the tags workflow's: only while the AUTO_MERGE variable is "on" and no issue labelled
+# auto-merge-paused is open, and only past the similar guard (scripts/similar.cs --guard): only similar.json, only rows
+# for entries that were due, each with up to four picks from its own shortlist with plain reasons, never one the
+# maintainer undid. Each row changed gets an undo key in the pull request's text (the repository owner's /undo <key>).
+# Otherwise it waits for the maintainer to review.
 # Weekly, for new and changed entries and changed shortlists, or by hand (Actions -> similar -> Run workflow).
 #
 # While similar.json has no rows, a run does nothing unless started by hand with a limit: the first pass is a trial
@@ -82,6 +87,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           LIMIT: ${{ inputs.limit }}
         run: |
+          # A command whose output is shown through tee still stops the step when it fails.
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/base"
+          if [ -f similar.json ]; then cp similar.json "$RUNNER_TEMP/base/similar.json"; fi
           extra=()
           if [[ "$LIMIT" =~ ^[1-9][0-9]{0,4}$ ]]; then extra+=(--limit "$LIMIT"); fi
           dotnet run scripts/similar.cs -- "${extra[@]}" --summary "$GITHUB_STEP_SUMMARY" | tee "$RUNNER_TEMP/body.md"
@@ -93,25 +102,58 @@ jobs:
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+      # Built in a step of its own, so the compiler's output stays in the run's log and never reaches the pull request.
+      - name: Build the undo script
+        if: steps.choose.outputs.changed == 'true'
+        run: dotnet build scripts/reports.cs -v q -nologo
       - name: Open or update the pull request
         if: steps.choose.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          STORE_KEY: ${{ secrets.STORE_KEY }}
+          AUTO_MERGE: ${{ vars.AUTO_MERGE }}
           pr: ${{ steps.choose.outputs.pr }}
         run: |
-          {
-            echo "Similar lists chosen by Claude from shortlists the script made, for entries that are new, changed, or whose shortlist changed. Each names only other add-ons in the catalog, with a few plain words saying why. Merging puts them in similar.json; the next catalog build publishes them as each entry's \`similar\`. Check the diff for picks or reasons that don't fit."
-            echo
-            cat "$RUNNER_TEMP/body.md"
-          } > "$RUNNER_TEMP/pr.md"
+          # A command whose output is shown through tee still stops the step when it fails.
+          set -o pipefail
+          # Merged by itself only while the switch is on, nothing is paused and there's a key for the undo marks.
+          auto=false
+          if [ "$AUTO_MERGE" = "on" ] && [ -n "$STORE_KEY" ] \
+            && [ -z "$(gh issue list --label auto-merge-paused --state open --json number --jq '.[0].number // empty')" ]; then
+            auto=true
+          fi
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          base=$(git rev-parse HEAD)
           git switch -c similar/choose
           git add similar.json
           git commit -q -m "Similar lists"
+          # What the pull request changes, from main as this run read it: the guard and the undo marks see exactly that.
+          git diff --name-only "$base" HEAD > "$RUNNER_TEMP/changed.txt"
+          if [ "$auto" = true ]; then
+            dotnet run scripts/similar.cs -- --guard "$RUNNER_TEMP/base/similar.json" --changed "$RUNNER_TEMP/changed.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          {
+            if [ "$auto" = true ]; then
+              echo "Merged automatically: Similar lists chosen by Claude from shortlists the script made, for entries that are new, changed, or whose shortlist changed, past the similar guard. Each names only other add-ons in the catalog, with a few plain words saying why. The next catalog build publishes them as each entry's \`similar\`. Undo one entry's list by its key (listed below)."
+            else
+              echo "Similar lists chosen by Claude from shortlists the script made, for entries that are new, changed, or whose shortlist changed. Each names only other add-ons in the catalog, with a few plain words saying why. Merging puts them in similar.json; the next catalog build publishes them as each entry's \`similar\`. Check the diff for picks or reasons that don't fit."
+            fi
+            echo
+            cat "$RUNNER_TEMP/body.md"
+            if [ "$auto" = true ]; then
+              echo
+              # Each row changed with its undo key (an HMAC under STORE_KEY), the row before and after: nothing the diff doesn't show.
+              dotnet run --no-build scripts/reports.cs -- undo-marks --changed "$RUNNER_TEMP/changed.txt" --base "$RUNNER_TEMP/base"
+            fi
+          } > "$RUNNER_TEMP/pr.md"
           git push -f origin similar/choose
           if [ -n "$pr" ]; then
             gh pr edit "$pr" --body-file "$RUNNER_TEMP/pr.md"
           else
             gh pr create --base main --head similar/choose --title "Similar lists" --body-file "$RUNNER_TEMP/pr.md"
+          fi
+          if [ "$auto" = true ]; then
+            gh pr merge similar/choose --squash --delete-branch
           fi

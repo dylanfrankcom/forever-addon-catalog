@@ -111,7 +111,8 @@ listed (a guard refuses anything else), and each is a pull request that can be r
 reports just waits. One the rules leave to a person opens a pull request of its own, as an add-on's `.toc` details do:
 the maintainer confirms it by merging it, or turns it down by closing it, and `/later` puts it off. Each automatic pull
 request lists its changes, each with a key: the repository owner can undo one change by commenting `/undo` and its key
-on that pull request. The undo is a pull request of its own that puts back only what that change replaced, records the no
+on that pull request. The tags and Similar lists Claude chooses merge the same way, behind guards of their own, and can
+be undone one entry at a time. The undo is a pull request of its own that puts back only what that change replaced, records the no
 so it isn't proposed again, and says who asked and when.
 
 **The pages an entry links to.** Version reports say which site a zip came from, so each page gets a state from what

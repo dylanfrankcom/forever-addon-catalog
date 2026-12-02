@@ -1,7 +1,7 @@
 name: undo
 
 # Undoes one automatic change at the repository owner's request: the owner's comment "/undo <key>" on the merged
-# automatic pull request that made it (reports/auto, reports/list, tags/infer), one key per comment, a key from that pull
+# automatic pull request that made it (reports/auto, reports/list, tags/infer, similar/choose), one key per comment, a key from that pull
 # request's own list (scripts/reports.cs undo-marks writes it, with a marker for each change; a key from another pull
 # request is refused). It restores only the values the change replaced, records the owner's no in
 # rejected.json so the change isn't proposed again, and merges that as its own pull request from reports/undo-<key>,
@@ -76,7 +76,8 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           { gh pr list --state all --limit 1000 --search "head:reports/" --json number,state,headRefName,mergedAt,url,body
-          gh pr list --state merged --limit 300 --head tags/infer --json number,state,headRefName,mergedAt,url,body; } | jq -s add > "$RUNNER_TEMP/prs.json"
+          gh pr list --state merged --limit 300 --head tags/infer --json number,state,headRefName,mergedAt,url,body
+          gh pr list --state merged --limit 300 --head similar/choose --json number,state,headRefName,mergedAt,url,body; } | jq -s add > "$RUNNER_TEMP/prs.json"
           set +e
           dotnet run scripts/reports.cs -- undo --key "$KEY" --prs "$RUNNER_TEMP/prs.json" --on "$ON" --login "$LOGIN" --asked "$ASKED" --comment-url "$COMMENT_URL" \
             --body "$RUNNER_TEMP/undo.md" > "$RUNNER_TEMP/undo.txt"
@@ -91,7 +92,7 @@ jobs:
           dotnet run scripts/validate.cs -- rejected.json
           if [ -f "$file" ]; then dotnet run scripts/validate.cs -- "$file"; fi
           git switch -c "reports/undo-$KEY"
-          git add -A -- confirmed.json listed tags.json rejected.json
+          git add -A -- confirmed.json listed tags.json similar.json rejected.json
           git commit -q -m "Undo the automatic change $KEY"
           git diff --name-only origin/main HEAD > "$RUNNER_TEMP/changed.txt"
           mkdir -p "$RUNNER_TEMP/base"
