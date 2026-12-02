@@ -45,7 +45,7 @@ for (var i = 0; i < args.Length; i++)
 // With no file named: catalog.json, and versions.json too once the release check writes one.
 var paths = catalogArg is not null
     ? new List<string> { Path.GetFullPath(catalogArg) }
-    : new[] { "catalog.json", "versions.json", "optout.json", "confirmed.json", "tags.json", "similar.json", "wanted.json", "checksums.json", "rejected.json", "ids.json" }.Select(Path.GetFullPath).Where((p, i) => i == 0 || File.Exists(p))
+    : new[] { "catalog.json", "versions.json", "editions.json", "optout.json", "confirmed.json", "tags.json", "similar.json", "wanted.json", "checksums.json", "rejected.json", "ids.json" }.Select(Path.GetFullPath).Where((p, i) => i == 0 || File.Exists(p))
         .Concat(new[] { "overrides", "listed" }.Where(Directory.Exists).SelectMany(d => Directory.GetFiles(d, "*.json").Order(StringComparer.Ordinal)).Select(Path.GetFullPath)).ToList();
 var exit = 0;
 if (catalogArg is null && Directory.Exists("addons"))
@@ -656,6 +656,7 @@ static class CatalogValidator
         return Path.GetFileName(Path.GetDirectoryName(path)) == "addons" || name.Contains("details-file", StringComparison.OrdinalIgnoreCase) ? "details"
             : Path.GetFileName(Path.GetDirectoryName(path)) == "listed" || name.Contains("listed-file", StringComparison.OrdinalIgnoreCase) ? "listed"
             : name == "rejected.json" || name.Contains("rejected-file", StringComparison.OrdinalIgnoreCase) ? "rejected"
+            : name == "editions.json" || name.Contains("editions-file", StringComparison.OrdinalIgnoreCase) ? "editions"
             : name == "ids.json" || name.Contains("ids-file", StringComparison.OrdinalIgnoreCase) || Path.GetFileName(Path.GetDirectoryName(path)) == "ids" ? "ids"
             : name.Contains("checksums", StringComparison.OrdinalIgnoreCase) ? "checksums"
             : name.Contains("versions", StringComparison.OrdinalIgnoreCase) ? "versions"

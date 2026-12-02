@@ -112,7 +112,7 @@ powershell -ExecutionPolicy Bypass -File ..\app\dev.ps1 dotnet run scripts/check
 powershell -ExecutionPolicy Bypass -File ..\app\dev.ps1 dotnet run scripts/check.cs -- --self-test           # made-up releases, offline
 ```
 
-**Scope** (`--scope`, default `forever`): only candidates that support that edition are checked, each for every edition its release ships for. `--scope all` checks every candidate.
+**Scope** (`--scope`, default: the open editions in `editions.json`, read with `--editions <file>`, or `forever` without the file): only candidates that support one of those editions are checked, each for every edition its release ships for. `--scope` takes one edition ID or several separated by commas (`forever,classic_era`); `--scope all` checks every candidate.
 
 **Repos that release several add-ons** (an override in `--overrides`, default `overrides/`, with `repo` and `tagPrefix` for each): the repo isn't read by its Latest release. Its newest 100 releases are read once (REST), and each prefix's newest stable release whose tag starts with it (case-sensitive, by publish date) is checked as a row of its own, with `tagPrefix` after `repo`. `--repo` checks every prefix of that repo.
 
@@ -243,7 +243,7 @@ powershell -ExecutionPolicy Bypass -File ..\app\dev.ps1 dotnet run scripts/gener
 powershell -ExecutionPolicy Bypass -File ..\app\dev.ps1 dotnet run scripts/validate.cs
 ```
 
-**Scope:** the first generated catalog lists Forever add-ons only. The scope is one setting (`Settings.Scope`); every edition's results are already in `checks.json`.
+**Scope:** the open editions, one setting in `editions.json` (`open`, in order; `--editions <file>`), which the release check reads too. An add-on is listed when its release passed for an open edition, with every edition its release passed for; the first open edition it passed for gives its folders. One listed from its declared pages is listed for each open edition its own `.toc` lists (at HEAD and at its newest tag). Only live editions open, never a test client, and the run stops on an unknown one. Opening an edition is a one-line pull request; closing it again takes off the add-ons listed only for it on the next build.
 
 **Icons:** the main `.toc`'s IconTexture, only when it points into the add-on's own folders (never game art). It's read from the checked release file (TGA, BLP or PNG), converted to PNG and kept as `icons/<id>.png`; `icons/icons.json` remembers which release each came from, so an icon is read again only when the release changes. An icon that can't be read is left out.
 

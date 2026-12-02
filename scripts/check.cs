@@ -9,8 +9,9 @@
 //   ... dotnet run scripts/check.cs -- --repo owner/name             # one repo (repeatable), checked again even if unchanged
 //   ... dotnet run scripts/check.cs -- --self-test                   # offline tests with made-up releases
 // Options: --catalog <file> (default ./catalog.json), --candidates <file> (default ./candidates.json), --out <file>
-// (default ./checks.json, also read as the previous run), --scope <edition id | all> (default forever: only candidates
-// that support that edition are checked, each for every edition its release ships for), --hold-hours <n> (default 6),
+// (default ./checks.json, also read as the previous run), --scope <edition ids, comma-separated | all> (default: the
+// open editions in --editions <file>, default ./editions.json, or Forever without it: only candidates that support one
+// of them are checked, each for every edition its release ships for), --hold-hours <n> (default 6),
 // --summary <file> (also append the report there, as the workflow does with $GITHUB_STEP_SUMMARY), --overrides <dir>
 // (default ./overrides: where a repo that releases several add-ons names each one's tag prefix).
 //
@@ -44,8 +45,8 @@ if (args is ["--self-test"])
     return await SelfTest.Run();
 }
 
-string catalogArg = "catalog.json", candidatesArg = "candidates.json", outArg = "checks.json", overridesArg = "overrides", scope = "forever";
-string? summaryArg = null;
+string catalogArg = "catalog.json", candidatesArg = "candidates.json", outArg = "checks.json", overridesArg = "overrides", editionsArg = "editions.json";
+string? summaryArg = null, scope = null;
 var holdHours = 6.0;
 var onlyRepos = new List<string>();
 for (var i = 0; i < args.Length; i++)
@@ -59,10 +60,11 @@ for (var i = 0; i < args.Length; i++)
         case "--overrides" when value is not null: overridesArg = value; i++; break;
         case "--summary" when value is not null: summaryArg = value; i++; break;
         case "--scope" when value is not null: scope = value.Trim(); i++; break;
+        case "--editions" when value is not null: editionsArg = value; i++; break;
         case "--repo" when value is not null: onlyRepos.Add(value.Trim()); i++; break;
         case "--hold-hours" when double.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, out var h) && h >= 0: holdHours = h; i++; break;
         default:
-            Console.Error.WriteLine("Usage: dotnet run scripts/check.cs [--scope <edition|all>] [--repo <owner/name>]... [--hold-hours <n>] [--catalog <file>] [--candidates <file>] [--out <file>] [--overrides <dir>] [--summary <file>] | --self-test");
+            Console.Error.WriteLine("Usage: dotnet run scripts/check.cs [--scope <editions|all>] [--editions <file>] [--repo <owner/name>]... [--hold-hours <n>] [--catalog <file>] [--candidates <file>] [--out <file>] [--overrides <dir>] [--summary <file>] | --self-test");
             return 2;
     }
 }
@@ -92,9 +94,26 @@ catch (Exception e) when (e is IOException or UnauthorizedAccessException or Jso
     Console.Error.WriteLine($"Can't read the inputs: {e.Message}");
     return 1;
 }
-if (scope != "all" && editions.All(e => e.Id != scope))
+// The open editions (editions.json, the same list the generator lists from) unless --scope names others.
+if (scope is null)
 {
-    Console.Error.WriteLine($"No edition '{scope}' in the catalog (it has {string.Join(", ", editions.Select(e => e.Id))}), and it isn't 'all'.");
+    try
+    {
+        scope = File.Exists(editionsArg)
+            ? string.Join(",", (JsonNode.Parse(File.ReadAllText(editionsArg))?["open"] as JsonArray ?? []).Select(e => e?.GetValue<string>()))
+            : "forever";
+    }
+    catch (Exception e) when (e is IOException or JsonException or InvalidOperationException)
+    {
+        Console.Error.WriteLine($"Can't read {editionsArg}: {e.Message}");
+        return 1;
+    }
+}
+var named = Checker.Scopes(scope);
+if (scope != "all" && (named.Count == 0 || named.Any(s => editions.All(e => e.Id != s))))
+{
+    var unknown = named.FirstOrDefault(s => editions.All(e => e.Id != s)) ?? scope;
+    Console.Error.WriteLine($"No edition '{unknown}' in the catalog (it has {string.Join(", ", editions.Select(e => e.Id))}), and it isn't 'all'.");
     return 2;
 }
 
@@ -715,8 +734,11 @@ static partial class Checker
     /// <summary>The largest release file downloaded.</summary>
     public const long MaxFileBytes = 512L << 20;
 
+    /// <summary>The editions a scope names: one ID, or several separated by commas.</summary>
+    public static List<string> Scopes(string scope) => scope.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+
     public static bool InScope(JsonObject candidate, string scope) =>
-        scope == "all" || (candidate["editions"]?.AsArray().Any(e => e!.GetValue<string>() == scope) ?? false);
+        scope == "all" || (candidate["editions"]?.AsArray().Any(e => Scopes(scope).Contains(e!.GetValue<string>())) ?? false);
 
     /// <summary>A fingerprint of the checks and the editions they read: when it changes, every release is checked again.</summary>
     public static string Rules(IEnumerable<Edition> editions)
@@ -1643,6 +1665,8 @@ static class SelfTest
         Check("pick: unclear", Checker.Pick(["T-a.zip", "T-b.zip"], null, Forever) is null);
         Check("pre-release tags", Checker.IsPreRelease("v1.2-beta2") && Checker.IsPreRelease("1.0.Alpha") && !Checker.IsPreRelease("v1.2.3") && !Checker.IsPreRelease("alphabet-1"));
         Check("scope", Checker.InScope(Candidate("forever"), "forever") && !Checker.InScope(Candidate("retail"), "forever") && Checker.InScope(Candidate("retail"), "all"));
+        Check("scope: several open editions", Checker.InScope(Candidate("classic_era"), "forever,classic_era") && Checker.InScope(Candidate("forever"), "forever, classic_era")
+            && !Checker.InScope(Candidate("retail"), "forever,classic_era") && Checker.Scopes(" forever ,classic_era,").SequenceEqual(["forever", "classic_era"]));
 
         // Warning signs and build records.
         var blob = new string('A', 300) + "+/" + new string('z', 200);

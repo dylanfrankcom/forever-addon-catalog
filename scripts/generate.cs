@@ -17,8 +17,9 @@
 // --tags <file> (default ./tags.json: tags chosen for entries whose author set none), --checksums <file> (default
 // ./checksums.json: the checksum history, read and kept as it goes), --summary <file>.
 //
-// The listing scope is one setting, Scope below: only add-ons whose release passed for that edition are listed, each
-// with every edition its release was checked for. Widening it is a one-line change.
+// The listing scope is one setting, the open editions in editions.json (--editions <file>, default ./editions.json;
+// without the file, Forever alone): only add-ons whose release passed for an open edition are listed, each with every
+// edition its release was checked for. Opening or closing an edition is a one-line change to that file.
 // Exit code 0 when catalog.json and versions.json are up to date, 1 when an input can't be read or the run would drop
 // more than half the listed add-ons (a broken run: nothing is written, the last good files stay), 2 for bad arguments.
 
@@ -38,6 +39,7 @@ if (args is ["--self-test"])
 string catalogArg = "catalog.json", candidatesArg = "candidates.json", checksArg = "checks.json", overridesArg = "overrides", listedArg = "listed",
     optoutArg = "optout.json", iconsArg = "icons", versionsArg = "versions.json", confirmedArg = "confirmed.json", tagsArg = "tags.json", checksumsArg = "checksums.json", idsArg = "ids.json", similarArg = "similar.json";
 string? rankingsArg = null;
+var editionsArg = "editions.json";
 string? summaryArg = null, heldArg = null, heldOutArg = null;
 var icons = true;
 var declaredCap = 0;
@@ -56,6 +58,7 @@ for (var i = 0; i < args.Length; i++)
         case "--optout" when value is not null: optoutArg = value; i++; break;
         case "--icons" when value is not null: iconsArg = value; i++; break;
         case "--summary" when value is not null: summaryArg = value; i++; break;
+        case "--editions" when value is not null: editionsArg = value; i++; break;
         case "--versions" when value is not null: versionsArg = value; i++; break;
         case "--confirmed" when value is not null: confirmedArg = value; i++; break;
         case "--tags" when value is not null: tagsArg = value; i++; break;
@@ -71,7 +74,7 @@ for (var i = 0; i < args.Length; i++)
         case "--declared-out" when value is not null: declaredOutArg = value; i++; break;
         case "--no-icons": icons = false; break;
         default:
-            Console.Error.WriteLine("Usage: dotnet run scripts/generate.cs [--catalog <file>] [--candidates <file>] [--checks <file>] [--overrides <dir>] [--listed <dir>] [--optout <file>] [--icons <dir>] [--no-icons] [--versions <file>] [--confirmed <file>] [--tags <file>] [--checksums <file>] [--held <file>] [--held-out <file>] [--declared-cap <n>] [--declared-per-owner <n>] [--declared-new-accounts <n>] [--declared-out <file>] [--summary <file>] | --self-test");
+            Console.Error.WriteLine("Usage: dotnet run scripts/generate.cs [--catalog <file>] [--candidates <file>] [--checks <file>] [--overrides <dir>] [--listed <dir>] [--optout <file>] [--icons <dir>] [--no-icons] [--versions <file>] [--confirmed <file>] [--tags <file>] [--checksums <file>] [--held <file>] [--held-out <file>] [--declared-cap <n>] [--declared-per-owner <n>] [--declared-new-accounts <n>] [--declared-out <file>] [--editions <file>] [--summary <file>] | --self-test");
             return 2;
     }
 }
@@ -80,6 +83,7 @@ Inputs inputs;
 try
 {
     inputs = Inputs.Read(catalogArg, candidatesArg, checksArg, overridesArg, optoutArg, listedArg);
+    Settings.Open = Settings.ReadOpen(editionsArg, inputs.Catalog["editions"] as JsonObject);
     if (File.Exists(confirmedArg))
     {
         inputs = inputs with { Confirmed = JsonNode.Parse(File.ReadAllText(confirmedArg))!.AsObject() };
@@ -397,8 +401,37 @@ static class SiteLinks
 /// <summary>The listing scope: the one setting that decides which add-ons are listed.</summary>
 static class Settings
 {
-    /// <summary>Only add-ons whose latest release passed (or isn't updated yet) for this edition are listed.</summary>
-    public const string Scope = "forever";
+    /// <summary>
+    /// The open editions, in order: only add-ons whose latest release passed (or isn't updated yet) for one of them are
+    /// listed, and the first one it passed for gives its entry's folders. Set from editions.json at the start of a run.
+    /// </summary>
+    public static IReadOnlyList<string> Open { get; set; } = ["forever"];
+
+    /// <summary>
+    /// editions.json's "open" list, checked against the catalog's editions: at least one, none twice, and only live
+    /// editions (a test client, which has "of", never opens by itself). Without the file, Forever alone.
+    /// </summary>
+    public static IReadOnlyList<string> ReadOpen(string path, JsonObject? known)
+    {
+        if (!File.Exists(path))
+        {
+            return ["forever"];
+        }
+        var open = (JsonNode.Parse(File.ReadAllText(path))?["open"] as JsonArray ?? throw new InvalidOperationException($"{path} has no \"open\" list."))
+            .Select(e => e is JsonValue v && v.TryGetValue<string>(out var id) ? id : "").ToList();
+        if (open.Count == 0 || open.Distinct(StringComparer.Ordinal).Count() != open.Count)
+        {
+            throw new InvalidOperationException($"{path}: \"open\" needs at least one edition, each once.");
+        }
+        foreach (var id in open)
+        {
+            if (known?[id] is not JsonObject edition || edition["of"] is not null)
+            {
+                throw new InvalidOperationException($"{path}: '{id}' isn't a live edition in the catalog.");
+            }
+        }
+        return open;
+    }
 
     /// <summary>The catalog format this generator writes.</summary>
     public const int SchemaVersion = 4;
@@ -844,7 +877,7 @@ sealed class Result
     public string Report()
     {
         var md = new StringBuilder("## Generated catalog\n\n");
-        md.AppendLine($"{Addons.Count} add-ons (scope {Settings.Scope}), {Authors.Count} authors, {Addons.Count(a => a["icon"] is not null)} with an icon.").AppendLine();
+        md.AppendLine($"{Addons.Count} add-ons (open editions {string.Join(", ", Settings.Open)}), {Authors.Count} authors, {Addons.Count(a => a["icon"] is not null)} with an icon.").AppendLine();
         foreach (var (reason, list) in Dropped)
         {
             md.AppendLine($"- Not listed, {reason}: {list.Count}" + (list.Count <= 10 ? $" ({string.Join(", ", list)})" : ""));
@@ -1042,12 +1075,12 @@ static class Generator
             result.Notices.Add("The list of add-ons players have couldn't be read, so no new GitHub entry was added this run (existing entries are unchanged).");
         }
 
-        // 1. Every add-on whose release passed for the scope edition.
+        // 1. Every add-on whose release passed for an open edition (the first of them in editions.json's order gives its folders).
         var listings = new List<Listing>();
         foreach (var check in inputs.Checks.OrderBy(c => c["repo"]!.GetValue<string>(), StringComparer.OrdinalIgnoreCase))
         {
             var repo = check["repo"]!.GetValue<string>();
-            if (check["good"]?[Settings.Scope] is not JsonObject main)
+            if (Settings.Open.FirstOrDefault(e => check["good"]?[e] is JsonObject) is not { } mainEdition || check["good"]![mainEdition] is not JsonObject main)
             {
                 continue;
             }
@@ -2015,12 +2048,14 @@ static class Generator
             ["listed"] = new JsonArray(), ["waitedForCap"] = new JsonArray(), ["toMaintainer"] = new JsonArray(), ["withdrawn"] = new JsonArray(), ["moved"] = new JsonArray(),
         };
         result.Declared = log;
-        var iface = Str(inputs.Catalog["editions"]?[Settings.Scope]?["interface"]);
-        if (iface is null)
+        // The open editions with a current Interface: an add-on is listed for each of them its own .toc lists.
+        var openEditions = Settings.Open
+            .Select(e => (Id: e, Interface: Str(inputs.Catalog["editions"]?[e]?["interface"]), Name: Str(inputs.Catalog["editions"]?[e]?["shortName"]) ?? e))
+            .Where(e => e.Interface is not null).ToList();
+        if (openEditions.Count == 0)
         {
             return listed;
         }
-        var edition = Str(inputs.Catalog["editions"]?[Settings.Scope]?["shortName"]) ?? Settings.Scope;
         var suffixes = (inputs.Catalog["editions"]?.AsObject() ?? []).SelectMany(e => Strings(e.Value?["tocSuffixes"]))
             .Distinct(StringComparer.OrdinalIgnoreCase).OrderByDescending(s => s.Length).ToList();
         var before = previous.Where(p => Str(p["from"]?["entry"]) == "declared").ToList();
@@ -2098,9 +2133,9 @@ static class Generator
                 }
             }
             if (inputs.OptedOut(repo) || Str(toc["catalog"])?.Trim().Equals("no", StringComparison.OrdinalIgnoreCase) == true
-                || inputs.Overrides.Values.Any(o => string.Equals(Str(o["repo"]), repo, StringComparison.OrdinalIgnoreCase)) || !Strings(row["editions"]).Contains(Settings.Scope))
+                || inputs.Overrides.Values.Any(o => string.Equals(Str(o["repo"]), repo, StringComparison.OrdinalIgnoreCase)) || !Strings(row["editions"]).Intersect(Settings.Open, StringComparer.Ordinal).Any())
             {
-                continue; // never listed, listed by hand, or not for this edition
+                continue; // never listed, listed by hand, or not for an open edition
             }
             if (row["fork"]?.GetValue<bool>() == true)
             {
@@ -2138,7 +2173,9 @@ static class Generator
                 result.Drop("nothing to download on GitHub, and the repo holds several add-ons: listed only by hand", repo);
                 continue;
             }
-            if (!(row["tocs"]?.AsArray() ?? []).OfType<JsonObject>().Any(t => Belongs(Str(t["path"]) ?? "", folder, rootCounts: true) && Strings(t["interfaces"]).Contains(iface)))
+            var ownTocs = (row["tocs"]?.AsArray() ?? []).OfType<JsonObject>().Where(t => Belongs(Str(t["path"]) ?? "", folder, rootCounts: true)).ToList();
+            var claimed = openEditions.Where(e => ownTocs.Any(t => Strings(t["interfaces"]).Contains(e.Interface!))).ToList();
+            if (claimed.Count == 0)
             {
                 result.Drop("nothing to download on GitHub, and its own .toc doesn't list the edition's current Interface", repo);
                 continue;
@@ -2150,11 +2187,16 @@ static class Generator
             }
             // A page's files are built from the author's tags: with tags, the edition must be in its .toc at the newest one
             // too, not only at HEAD (work not released yet). A repo with no tags, or whose tag wasn't read, is read as before.
-            if (row["tagTocs"] is JsonObject atTag && Str(atTag["tag"]) is { } newestTag
-                && !(atTag["tocs"]?.AsArray() ?? []).OfType<JsonObject>().Any(t => Belongs(Str(t["path"]) ?? "", folder, rootCounts: true) && Strings(t["interfaces"]).Contains(iface)))
+            if (row["tagTocs"] is JsonObject atTag && Str(atTag["tag"]) is { } newestTag)
             {
-                Hold("untagged", $"{edition} isn't in its newest tagged version ({newestTag})");
-                continue;
+                var tagTocs = (atTag["tocs"]?.AsArray() ?? []).OfType<JsonObject>().Where(t => Belongs(Str(t["path"]) ?? "", folder, rootCounts: true)).ToList();
+                var atTagClaimed = claimed.Where(e => tagTocs.Any(t => Strings(t["interfaces"]).Contains(e.Interface!))).ToList();
+                if (atTagClaimed.Count == 0)
+                {
+                    Hold("untagged", $"{claimed[0].Name} isn't in its newest tagged version ({newestTag})");
+                    continue;
+                }
+                claimed = atTagClaimed;
             }
             var keys = pages.Select(p => p.Key).ToList();
             if (old is not null)
@@ -2297,7 +2339,7 @@ static class Generator
             SiteLinks.Add(links, from, toc, fork: false);
             entry["links"] = links;
             entry["folders"] = Array(folders);
-            entry["editions"] = new JsonObject { [Settings.Scope] = new JsonObject { ["interface"] = iface, ["upToDate"] = true } };
+            entry["editions"] = new JsonObject(claimed.Select(e => KeyValuePair.Create(e.Id, (JsonNode?)new JsonObject { ["interface"] = e.Interface, ["upToDate"] = true })));
             entry["standing"] = "provisional";
             entry["places"] = new JsonArray(pages.Select(p => (JsonNode)new JsonObject { ["site"] = p.Site, ["state"] = "unseen", ["evidence"] = "declared" }).ToArray());
             if (Tagged.From(row, row["repoId"]) is { } tagged)
@@ -2462,9 +2504,9 @@ static class Generator
         return null;
     }
 
-    /// <summary>The release check found nothing to download: no release, or a latest release with no .zip for the scope edition.</summary>
-    static bool NothingToDownload(JsonObject check) => check["good"]?[Settings.Scope] is null
-        && (Str(check["state"]) == "no-release" || Str(check["results"]?[Settings.Scope]?["reason"]) == "the release has no .zip file");
+    /// <summary>The release check found nothing to download: no release, or a latest release with no .zip for an open edition (and none passed).</summary>
+    static bool NothingToDownload(JsonObject check) => Settings.Open.All(e => check["good"]?[e] is null)
+        && (Str(check["state"]) == "no-release" || Settings.Open.Any(e => Str(check["results"]?[e]?["reason"]) == "the release has no .zip file"));
 
     /// <summary>
     /// The folder a .toc is for: its name without an edition suffix ("Thing_Forever.toc" and "Thing/Thing.toc" give
@@ -4604,6 +4646,52 @@ static class SelfTest
         var inputs = new Inputs(previous, rows, checks, overrides, curated, ["g/Gone"]);
         var result = Generator.Build(inputs, new DateOnly(2026, 11, 26));
         var byId = result.Addons.ToDictionary(a => a["id"]!.GetValue<string>());
+
+        // The open editions (editions.json): listed for an open edition its release passed for, never for a closed one alone.
+        var openRows = new[] { Row("h/RetailOnly", "Retail Only", "Only for Retail."), Row("n/ForeverToo", "Forever Too", "For Forever and Retail."), Row("o/EraOnly", "Era Only", "Only for Classic Era.") }
+            .ToDictionary(r => r["repo"]!.GetValue<string>(), r => r, StringComparer.OrdinalIgnoreCase);
+        var openChecks = new List<JsonObject> { Check_("h/RetailOnly", ["RetailOnly"], "retail"), Check_("n/ForeverToo", ["ForeverToo"], "forever", "retail"), Check_("o/EraOnly", ["EraOnly"], "classic_era") };
+        List<(string Folder, string Editions)> Opened(params string[] open)
+        {
+            Settings.Open = open;
+            try
+            {
+                return Generator.Build(new Inputs(Obj("""{"editions":{"retail":{},"classic_era":{},"forever":{}},"authors":{},"addons":[]}"""), openRows, openChecks,
+                        new Dictionary<string, JsonObject>(StringComparer.Ordinal), Obj("{}"), []), new DateOnly(2026, 11, 26)).Addons
+                    .Select(a => (List(a["folders"])[0], string.Join(",", (a["editions"] as JsonObject ?? []).Select(e => e.Key).Order(StringComparer.Ordinal))))
+                    .OrderBy(a => a.Item1, StringComparer.Ordinal).ToList();
+            }
+            finally
+            {
+                Settings.Open = ["forever"];
+            }
+        }
+        var foreverOpen = Opened("forever");
+        var twoOpen = Opened("forever", "retail");
+        Check("open editions: Forever alone lists what passed for it, with every edition it passed for, and nothing only for a closed edition",
+            foreverOpen.SequenceEqual([("ForeverToo", "forever,retail")]));
+        Check("open editions: opening Retail lists the add-on only for Retail too, and closing it again takes it off, with nothing else changed",
+            twoOpen.SequenceEqual([("ForeverToo", "forever,retail"), ("RetailOnly", "retail")]) && Opened("forever").SequenceEqual(foreverOpen)
+            && Opened("retail", "forever").SequenceEqual(twoOpen));
+        var editionsFile = Path.GetTempFileName();
+        try
+        {
+            var liveEditions = Obj("""{"retail":{},"forever":{},"retail_ptr":{"of":"retail"}}""");
+            bool Refused(string text)
+            {
+                File.WriteAllText(editionsFile, text);
+                try { Settings.ReadOpen(editionsFile, liveEditions); return false; } catch (InvalidOperationException) { return true; }
+            }
+            File.WriteAllText(editionsFile, """{"open":["forever","retail"]}""");
+            Check("open editions: editions.json's list in its order; no file is Forever alone; unknown, test-client, repeated or no editions are refused",
+                Settings.ReadOpen(editionsFile, liveEditions).SequenceEqual(["forever", "retail"]) && Settings.ReadOpen(editionsFile + ".missing", liveEditions).SequenceEqual(["forever"])
+                && Refused("""{"open":["classic"]}""") && Refused("""{"open":["retail_ptr"]}""") && Refused("""{"open":["forever","forever"]}""")
+                && Refused("""{"open":[]}""") && Refused("{}"));
+        }
+        finally
+        {
+            File.Delete(editionsFile);
+        }
         var qt = byId["questie"]["trust"]!;
         var combinedCf = Listed.Combine(Obj("""{"summary":"The bot's summary.","languages":["enUS","deDE"],"editions":{"forever":{"interface":"1"},"retail":{"interface":"120105"}},"sources":[{"type":"curseforge","projectId":99},{"type":"wago","id":"Wg12abcd"}]}"""),
             Obj("""{"summary":"Mine.","languages":["enUS"],"editions":{"forever":{"interface":"16001"}},"sources":[{"type":"curseforge","projectId":5}]}"""));
