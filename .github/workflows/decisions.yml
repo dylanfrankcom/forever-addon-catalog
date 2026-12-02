@@ -57,8 +57,10 @@ jobs:
             echo "@$OWNER: what the reports workflow decided by itself since $since."
             echo
             echo "### Merged automatically"
-            gh pr list --state merged --search "head:reports/auto merged:>=$since" --limit 200 --json number,title,mergedAt \
-              --jq 'if length == 0 then "Nothing." else .[] | "- #\(.number) \(.mergedAt[:10])" end'
+            { gh pr list --state merged --search "head:reports/auto merged:>=$since" --limit 200 --json number,title,mergedAt
+              gh pr list --state merged --search "head:tags/infer merged:>=$since" --limit 200 --json number,title,mergedAt,body \
+                --jq '[.[] | select(.body | startswith("Merged automatically")) | del(.body)]'; } \
+              | jq -rs 'add | sort_by(.mergedAt) | if length == 0 then "Nothing." else .[] | "- #\(.number) \(.mergedAt[:10])" end'
             echo
             echo "### Each automatic change, with its key"
             if [ "$UNDO" = "on" ]; then
@@ -67,7 +69,8 @@ jobs:
               echo "Undo is off: a change is undone by reverting its pull request."
             fi
             echo
-            gh pr list --state all --limit 1000 --search "head:reports/" --json number,state,headRefName,mergedAt,url,body > "$RUNNER_TEMP/prs.json"
+            { gh pr list --state all --limit 1000 --search "head:reports/" --json number,state,headRefName,mergedAt,url,body
+            gh pr list --state merged --limit 300 --head tags/infer --json number,state,headRefName,mergedAt,url,body; } | jq -s add > "$RUNNER_TEMP/prs.json"
             dotnet run --no-build scripts/reports.cs -- undo-list --prs "$RUNNER_TEMP/prs.json" --since "$since" || echo "Can't be listed this week (the run's log has why)."
             echo
             echo "### Waiting for the maintainer"

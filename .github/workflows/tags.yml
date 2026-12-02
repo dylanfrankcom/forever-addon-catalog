@@ -3,8 +3,15 @@ name: tags
 # Chooses tags from the closed list (scripts/tags.cs): for new entries, and ones whose name, summary or folders changed
 # since their tags were chosen. Claude (Haiku 5.5) picks from the closed list only, from each entry's name, summary,
 # folders and the start of its README; anything else in the answer is thrown away. The result goes into tags.json through
-# one pull request, from the `tags/infer` branch, for the maintainer to review; the generator uses the file once it's
-# merged. Daily, or by hand (Actions -> tags -> Run workflow).
+# one pull request, from the `tags/infer` branch, rebuilt on main each run; the generator uses the file once it's merged.
+# Daily, or by hand (Actions -> tags -> Run workflow).
+#
+# It merges by itself, like the reports workflow's automatic changes: only while the AUTO_MERGE variable is "on" and no
+# issue labelled auto-merge-paused is open, and only past the tags guard (scripts/tags.cs --guard): only tags.json
+# changed, each row added or changed is for an entry due to be asked about, chosen against the entry as it is, with 1 to
+# 3 tags from the closed list and none the maintainer undid, and each row removed is for an entry no longer listed. Each
+# row changed gets an undo key (STORE_KEY) in the pull request, listed in the weekly summary; undoing one records its
+# tags in rejected.json, so they aren't given again. Otherwise the pull request waits for the maintainer, as before.
 #
 # When the list changes, the daily run does nothing until every entry is tagged again: that re-tag is started by hand
 # with "Tag every entry again" ticked, a trial first with a limit (say 50), then one run with a limit above the number
@@ -89,6 +96,8 @@ jobs:
           RETAG: ${{ inputs.retag == true }}
           LIMIT: ${{ inputs.limit }}
         run: |
+          mkdir -p "$RUNNER_TEMP/base"
+          if [ -f tags.json ]; then cp tags.json "$RUNNER_TEMP/base/tags.json"; fi
           extra=()
           if [ "$RETAG" = "true" ]; then extra+=(--retag); fi
           if [[ "$LIMIT" =~ ^[1-9][0-9]{0,4}$ ]]; then extra+=(--limit "$LIMIT"); fi
@@ -101,25 +110,56 @@ jobs:
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+      # Built in a step of its own, so the compiler's output stays in the run's log and never reaches the pull request.
+      - name: Build the undo script
+        if: steps.infer.outputs.changed == 'true'
+        run: dotnet build scripts/reports.cs -v q -nologo
       - name: Open or update the pull request
         if: steps.infer.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          STORE_KEY: ${{ secrets.STORE_KEY }}
+          AUTO_MERGE: ${{ vars.AUTO_MERGE }}
           pr: ${{ steps.infer.outputs.pr }}
         run: |
-          {
-            echo "Tags chosen by Claude from the closed list only, for entries that are new, changed since their tags were chosen, or tagged against an earlier list. Merging puts them in tags.json; the next catalog build puts the author's own tags first and fills up to 3 from these (marked \`from.tags: \"inferred\"\` when the author set none). Check the diff for tags that don't fit the add-on."
-            echo
-            cat "$RUNNER_TEMP/body.md"
-          } > "$RUNNER_TEMP/pr.md"
+          # Merged by itself only while the switch is on, nothing is paused and there's a key for the undo marks.
+          auto=false
+          if [ "$AUTO_MERGE" = "on" ] && [ -n "$STORE_KEY" ] \
+            && [ -z "$(gh issue list --label auto-merge-paused --state open --json number --jq '.[0].number // empty')" ]; then
+            auto=true
+          fi
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          base=$(git rev-parse HEAD)
           git switch -c tags/infer
           git add tags.json
           git commit -q -m "Tags from the closed list"
+          # What the pull request changes, from main as this run read it: the guard and the undo marks see exactly that.
+          git diff --name-only "$base" HEAD > "$RUNNER_TEMP/changed.txt"
+          if [ "$auto" = true ]; then
+            dotnet run scripts/tags.cs -- --guard "$RUNNER_TEMP/base/tags.json" --changed "$RUNNER_TEMP/changed.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          {
+            if [ "$auto" = true ]; then
+              echo "Merged automatically: tags chosen by Claude from the closed list only, for entries that are new, changed since their tags were chosen, or tagged against an earlier list, past the tags guard. The next catalog build puts the author's own tags first and fills up to 3 from these (marked \`from.tags: \"inferred\"\` when the author set none). Undo one entry's tags by its key from the weekly summary, or set them in its override."
+            else
+              echo "Tags chosen by Claude from the closed list only, for entries that are new, changed since their tags were chosen, or tagged against an earlier list. Merging puts them in tags.json; the next catalog build puts the author's own tags first and fills up to 3 from these (marked \`from.tags: \"inferred\"\` when the author set none). Check the diff for tags that don't fit the add-on."
+            fi
+            echo
+            cat "$RUNNER_TEMP/body.md"
+            if [ "$auto" = true ]; then
+              echo
+              # Each row changed with its undo key (an HMAC under STORE_KEY), the row before and after: nothing the diff doesn't show.
+              dotnet run --no-build scripts/reports.cs -- undo-marks --changed "$RUNNER_TEMP/changed.txt" --base "$RUNNER_TEMP/base"
+            fi
+          } > "$RUNNER_TEMP/pr.md"
           git push -f origin tags/infer
           if [ -n "$pr" ]; then
             gh pr edit "$pr" --title "Tags from the closed list" --body-file "$RUNNER_TEMP/pr.md"
           else
             gh pr create --base main --head tags/infer --title "Tags from the closed list" --body-file "$RUNNER_TEMP/pr.md"
+          fi
+          if [ "$auto" = true ]; then
+            gh pr merge tags/infer --squash --delete-branch
           fi

@@ -71,7 +71,8 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          gh pr list --state all --limit 1000 --search "head:reports/" --json number,state,headRefName,mergedAt,url,body > "$RUNNER_TEMP/prs.json"
+          { gh pr list --state all --limit 1000 --search "head:reports/" --json number,state,headRefName,mergedAt,url,body
+          gh pr list --state merged --limit 300 --head tags/infer --json number,state,headRefName,mergedAt,url,body; } | jq -s add > "$RUNNER_TEMP/prs.json"
           set +e
           dotnet run scripts/reports.cs -- undo --key "$KEY" --prs "$RUNNER_TEMP/prs.json" --login "$LOGIN" --asked "$ASKED" --comment-url "$COMMENT_URL" \
             --body "$RUNNER_TEMP/undo.md" > "$RUNNER_TEMP/undo.txt"
@@ -86,7 +87,7 @@ jobs:
           dotnet run scripts/validate.cs -- rejected.json
           if [ -f "$file" ]; then dotnet run scripts/validate.cs -- "$file"; fi
           git switch -c "reports/undo-$KEY"
-          git add -A -- confirmed.json listed rejected.json
+          git add -A -- confirmed.json listed tags.json rejected.json
           git commit -q -m "Undo the automatic change $KEY"
           git diff --name-only origin/main HEAD > "$RUNNER_TEMP/changed.txt"
           mkdir -p "$RUNNER_TEMP/base"

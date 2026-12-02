@@ -607,7 +607,8 @@ jobs:
           auto=false; if [ "$AUTO_MERGE" = "on" ]; then auto=true; fi
           gh issue list --label auto-merge-paused --state open --json url,createdAt,author \
             --jq '.[0] // null | if . then {url, createdAt, author: .author.login} else null end' > "$RUNNER_TEMP/pause.json"
-          gh pr list --state all --limit 1000 --search "head:reports/" --json number,state,headRefName,title,createdAt,mergedAt,url,body > "$RUNNER_TEMP/prs.json"
+          { gh pr list --state all --limit 1000 --search "head:reports/" --json number,state,headRefName,title,createdAt,mergedAt,url,body
+            gh pr list --state merged --limit 300 --head tags/infer --json number,state,headRefName,title,createdAt,mergedAt,url,body; } | jq -s add > "$RUNNER_TEMP/prs.json"
           [ -f "$RUNNER_TEMP/counts.json" ] || echo '{"mergedToday":0,"mergedRecent":0,"outsideToday":0,"outsideRecent":0}' > "$RUNNER_TEMP/counts.json"
           # This run's own merges count today too.
           extra=0; extraout=0

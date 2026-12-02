@@ -11,12 +11,19 @@
 // When the list changes, every row is from the earlier list: a run then does nothing unless started with --retag, so
 // the re-tag of every entry (which costs) is started by hand, a trial first (--limit 50).
 //
+// A tag the maintainer undid for an entry (rejected.json, field "tags") is never given to it again. --guard base checks
+// a run's result before the workflow merges it by itself: only tags.json changed (--changed f lists the changed files),
+// every row added or changed is for an entry that was due to be asked about (none in base, or one that no longer
+// matches it on the current list), chosen against the current list and the entry as it is, with tags from the closed
+// list only (at most 3, other alone) and none the maintainer undid; a row removed is for an entry no longer listed.
+//
 //   ... dotnet run scripts/tags.cs                    # needs ANTHROPIC_API_KEY; without it, changes nothing
 //   ... dotnet run scripts/tags.cs -- --dry-run       # lists the entries it would ask about
 //   ... dotnet run scripts/tags.cs -- --self-test     # offline tests
 // Options: --catalog f (catalog.json), --tags f (tags.json), --details dir (addons), --batch n (50),
 // --max-batches n (10), --limit n (up to n entries this run, past --max-batches), --retag (ask about rows from an earlier list),
-// --summary f (appends what it did).
+// --summary f (appends what it did), --rejected f (rejected.json).
+//   ... dotnet run scripts/tags.cs -- --guard base/tags.json --changed changed.txt   # 0: allowed, 1: refused
 // Exit code 0 on success (also with no key), 1 when a file or the API can't be read, 2 for bad arguments.
 
 using System.Net;
@@ -32,8 +39,8 @@ if (args is ["--self-test"])
     return Tests.Run();
 }
 
-string catalogPath = "catalog.json", tagsPath = "tags.json", detailsDir = "addons";
-string? summaryPath = null;
+string catalogPath = "catalog.json", tagsPath = "tags.json", detailsDir = "addons", rejectedPath = "rejected.json";
+string? summaryPath = null, guardBase = null, changedPath = null;
 int batchSize = 50, maxBatches = 10, limit = int.MaxValue;
 bool dryRun = false, retag = false;
 for (var i = 0; i < args.Length; i++)
@@ -45,27 +52,50 @@ for (var i = 0; i < args.Length; i++)
         case "--tags" when value is not null: tagsPath = value; i++; break;
         case "--details" when value is not null: detailsDir = value; i++; break;
         case "--summary" when value is not null: summaryPath = value; i++; break;
+        case "--rejected" when value is not null: rejectedPath = value; i++; break;
+        case "--guard" when value is not null: guardBase = value; i++; break;
+        case "--changed" when value is not null: changedPath = value; i++; break;
         case "--batch" when int.TryParse(value, out var b) && b is >= 1 and <= 100: batchSize = b; i++; break;
         case "--max-batches" when int.TryParse(value, out var m) && m >= 1: maxBatches = m; i++; break;
         case "--limit" when int.TryParse(value, out var l) && l >= 1: limit = l; i++; break;
         case "--dry-run": dryRun = true; break;
         case "--retag": retag = true; break;
         default:
-            Console.Error.WriteLine("Usage: dotnet run scripts/tags.cs [--catalog f] [--tags f] [--details dir] [--batch n] [--max-batches n] [--limit n] [--retag] [--summary f] [--dry-run] | --self-test");
+            Console.Error.WriteLine("Usage: dotnet run scripts/tags.cs [--catalog f] [--tags f] [--details dir] [--batch n] [--max-batches n] [--limit n] [--retag] [--summary f] [--rejected f] [--dry-run] | --guard base --changed f | --self-test");
             return 2;
     }
 }
 
 JsonObject catalog, file;
+Dictionary<string, HashSet<string>> noes;
 try
 {
     catalog = JsonNode.Parse(File.ReadAllText(catalogPath))!.AsObject();
     file = File.Exists(tagsPath) ? JsonNode.Parse(File.ReadAllText(tagsPath))!.AsObject() : new JsonObject { ["addons"] = new JsonObject() };
+    noes = Infer.Noes(File.Exists(rejectedPath) ? JsonNode.Parse(File.ReadAllText(rejectedPath)) : null);
 }
 catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
 {
     Console.Error.WriteLine($"Can't read the inputs: {e.Message}");
     return 1;
+}
+
+if (guardBase is not null)
+{
+    if (changedPath is null)
+    {
+        Console.Error.WriteLine("--guard needs --changed.");
+        return 2;
+    }
+    var before = File.Exists(guardBase) ? JsonNode.Parse(File.ReadAllText(guardBase))!.AsObject() : new JsonObject { ["addons"] = new JsonObject() };
+    var changed = File.ReadAllLines(changedPath).Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
+    var problems = Infer.Check(changed, catalog, before, file, noes);
+    foreach (var problem in problems)
+    {
+        Console.WriteLine($"refused: {problem}");
+    }
+    Console.WriteLine(problems.Count == 0 ? $"Tags guard: {Infer.Differ(before, file).Count} rows changed, all allowed." : "Tags guard refused the pull request.");
+    return problems.Count == 0 ? 0 : 1;
 }
 
 var pending = Infer.Pending(catalog, file);
@@ -124,6 +154,7 @@ foreach (var batch in pending.Chunk(batchSize).Take(Infer.Batches(batchSize, max
             unanswered++; // asked again next run
             continue;
         }
+        tags = Infer.Without(tags, noes.GetValueOrDefault(id));
         rows[id] = new JsonObject { ["tags"] = new JsonArray(tags.Select(t => (JsonNode)JsonValue.Create(t)!).ToArray()), ["fingerprint"] = Infer.Fingerprint(entry), ["list"] = Infer.ListVersion };
         if (tags.SequenceEqual(["other"])) { none++; } else { tagged++; }
         foreach (var t in tags)
@@ -225,6 +256,76 @@ static class Infer
     }
 
     static bool Current(JsonObject row) => row["list"] is JsonValue v && v.TryGetValue<int>(out var list) && list == ListVersion;
+
+    /// <summary>The tags the maintainer undid, by entry: rejected.json's rows with field "tags".</summary>
+    public static Dictionary<string, HashSet<string>> Noes(JsonNode? rejected) =>
+        (rejected?["rejected"] as JsonArray ?? []).OfType<JsonObject>()
+            .Where(n => Str(n["field"]) == "tags" && Str(n["addon"]) is not null && Str(n["value"]) is not null)
+            .GroupBy(n => Str(n["addon"])!, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.Select(n => Str(n["value"])!).ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal);
+
+    /// <summary>An answer without the tags the maintainer undid for the entry; other when none is left.</summary>
+    public static List<string> Without(List<string> tags, HashSet<string>? undone)
+    {
+        var kept = undone is null ? tags : tags.Where(t => !undone.Contains(t)).ToList();
+        return kept.Count == 0 ? ["other"] : kept;
+    }
+
+    /// <summary>The IDs whose rows differ between two tags.json files.</summary>
+    public static List<string> Differ(JsonObject before, JsonObject after)
+    {
+        var (old, now) = (before["addons"] as JsonObject ?? [], after["addons"] as JsonObject ?? []);
+        return old.Select(p => p.Key).Union(now.Select(p => p.Key), StringComparer.Ordinal).Where(id => !JsonNode.DeepEquals(old[id], now[id]))
+            .Order(StringComparer.Ordinal).ToList();
+    }
+
+    /// <summary>
+    /// The tags guard: what keeps a run's result to what a run may write, before it merges by itself. Recomputed from
+    /// main's files (before, the catalog, rejected.json), never read from the run.
+    /// </summary>
+    public static List<string> Check(List<string> changed, JsonObject catalog, JsonObject before, JsonObject after, Dictionary<string, HashSet<string>> noes)
+    {
+        var problems = changed.Where(f => f != "tags.json").Select(f => $"{f} can't change in a tags pull request (only tags.json)").ToList();
+        if (after.Any(p => p.Key is not ("$schema" or "$comment" or "addons")) || !JsonNode.DeepEquals(before["$schema"], after["$schema"]) || !JsonNode.DeepEquals(before["$comment"], after["$comment"]))
+        {
+            problems.Add("tags.json changed outside its rows");
+        }
+        var entries = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>().Where(e => Str(e["id"]) is not null).ToDictionary(e => Str(e["id"])!, StringComparer.Ordinal);
+        var due = Pending(catalog, before).Select(e => Str(e["id"])!).ToHashSet(StringComparer.Ordinal);
+        var now = after["addons"] as JsonObject ?? [];
+        foreach (var id in Differ(before, after))
+        {
+            if (now[id] is null)
+            {
+                if (entries.ContainsKey(id))
+                {
+                    problems.Add($"{id}: its row was removed, but it's still listed");
+                }
+                continue;
+            }
+            if (!entries.TryGetValue(id, out var entry) || !due.Contains(id))
+            {
+                problems.Add($"{id}: its row changed, but it wasn't due to be asked about");
+                continue;
+            }
+            if (now[id] is not JsonObject row || row.Any(p => p.Key is not ("tags" or "fingerprint" or "list"))
+                || Str(row["fingerprint"]) != Fingerprint(entry) || !Current(row))
+            {
+                problems.Add($"{id}: its row isn't for the entry as it is on the current list");
+                continue;
+            }
+            var tags = (row["tags"] as JsonArray ?? []).Select(t => t is JsonValue v && v.TryGetValue<string>(out var s) ? s : null).ToList();
+            if (tags.Count is 0 or > 3 || tags.Any(t => t is null || !Fixed.Contains(t)) || tags.Distinct().Count() != tags.Count || (tags.Contains("other") && tags.Count > 1))
+            {
+                problems.Add($"{id}: its tags aren't 1 to 3 from the closed list, other alone");
+            }
+            else if (noes.GetValueOrDefault(id) is { } undone && tags.Any(t => undone.Contains(t!)))
+            {
+                problems.Add($"{id}: it was given a tag the maintainer undid");
+            }
+        }
+        return problems;
+    }
 
     /// <summary>How many listed entries have a row from an earlier list: while any do, only --retag asks.</summary>
     public static int Stale(JsonObject catalog, JsonObject file)
@@ -446,6 +547,42 @@ static class Tests
             && content.EndsWith("}\n</addons>", StringComparison.Ordinal) && content.Split('\n').Length == 3);
         Expect("readme: images and link targets dropped, cut to 500", Infer.Readme("![x](http://i) see [docs](http://d)  now") == "see docs now"
             && Infer.Readme(new string('a', 900)).Length == 500);
+
+        var noes = Infer.Noes(JsonNode.Parse("""
+            {"rejected":[{"addon":"new","field":"tags","value":"bags"},{"addon":"new","field":"summary","value":"x"},{"addon":"lib","field":"tags","value":"nameplates"}]}
+            """));
+        Expect("noes: only tags rows, by entry", noes["new"].SetEquals(["bags"]) && noes["lib"].SetEquals(["nameplates"]) && noes.Count == 2);
+        Expect("without: a tag the maintainer undid is left out, other when none is left",
+            Infer.Without(["map-travel", "bags"], noes["new"]).SequenceEqual(["map-travel"]) && Infer.Without(["nameplates"], noes["lib"]).SequenceEqual(["other"])
+            && Infer.Without(["bags"], null).SequenceEqual(["bags"]));
+
+        // The guard, against the file above as main's (before the prune below).
+        JsonObject Row(string id, params string[] tags) => new() { ["tags"] = new JsonArray(tags.Select(t => (JsonNode)JsonValue.Create(t)!).ToArray()), ["fingerprint"] = Infer.Fingerprint(byId[id]), ["list"] = Infer.ListVersion };
+        List<string> Guard(Action<JsonObject> change, List<string>? changed = null, Dictionary<string, HashSet<string>>? undone = null)
+        {
+            var after = file.DeepClone().AsObject();
+            change((JsonObject)after["addons"]!);
+            return Infer.Check(changed ?? ["tags.json"], catalog, file, after, undone ?? []);
+        }
+        Expect("guard: a due entry's row, a changed entry's re-tag, an earlier-list row and an unlisted entry's removal pass",
+            Guard(a => { a["new"] = Row("new", "map-travel"); a["changed"] = Row("changed", "chat", "nameplates"); a["earlier"] = Row("earlier", "bags"); a.Remove("gone"); }).Count == 0);
+        Expect("guard: nothing changed passes", Guard(_ => { }).Count == 0);
+        Expect("guard: another file refused", Guard(a => a["new"] = Row("new", "nameplates"), ["tags.json", "catalog.json"]).Count == 1);
+        Expect("guard: a row for an entry not due refused", Guard(a => a["same"] = Row("same", "nameplates")).Count == 1
+            && Guard(a => a["stranger"] = new JsonObject { ["tags"] = new JsonArray("nameplates"), ["fingerprint"] = "0000000000000000", ["list"] = Infer.ListVersion }).Count == 1);
+        Expect("guard: a listed entry's row removed refused", Guard(a => a.Remove("same")).Count == 1);
+        Expect("guard: a row with the wrong fingerprint, an old list or an extra field refused",
+            Guard(a => { a["new"] = Row("new", "nameplates"); a["new"]!["fingerprint"] = "0000000000000000"; }).Count == 1
+            && Guard(a => { a["new"] = Row("new", "nameplates"); a["new"]!["list"] = Infer.ListVersion - 1; }).Count == 1
+            && Guard(a => { a["new"] = Row("new", "nameplates"); a["new"]!["note"] = "hi"; }).Count == 1);
+        Expect("guard: tags off the list, too many, repeated or other beside a tag refused",
+            Guard(a => a["new"] = Row("new", "hacking")).Count == 1 && Guard(a => a["new"] = Row("new", "nameplates", "bags", "chat", "map-travel")).Count == 1
+            && Guard(a => a["new"] = Row("new", "nameplates", "nameplates")).Count == 1 && Guard(a => a["new"] = Row("new", "nameplates", "other")).Count == 1
+            && Guard(a => a["new"] = Row("new")).Count == 1);
+        Expect("guard: a tag the maintainer undid refused", Guard(a => a["new"] = Row("new", "bags"), undone: noes).Count == 1
+            && Guard(a => a["new"] = Row("new", "nameplates"), undone: noes).Count == 0);
+        Expect("guard: a change outside the rows refused", Guard(a => { }, null, null) is { Count: 0 }
+            && Infer.Check(["tags.json"], catalog, file, new JsonObject { ["addons"] = file["addons"]!.DeepClone(), ["extra"] = 1 }, []).Count == 1);
 
         Expect("prune: rows for unlisted entries go", Infer.Prune(file, catalog) == 1 && file["addons"]!["gone"] is null);
         var written = Infer.Write(new JsonObject { ["addons"] = new JsonObject { ["b"] = new JsonObject(), ["a"] = new JsonObject() } });
