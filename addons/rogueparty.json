@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "rogueparty",
+  "repo": "ggrnpro/musterbell",
+  "about": "![Musterbell icon](https://raw.githubusercontent.com/ggrnpro/musterbell/main/release/Musterbell.png)\n\n# Musterbell\n\nFind five-player dungeon groups with room for your role in **World of Warcraft: Forever 1.60.1**.\n\n[Latest release](https://github.com/ggrnpro/musterbell/releases/latest) · [Report an issue](https://github.com/ggrnpro/musterbell/issues) · [English](#english-guide) · [Русский](#russian-guide)\n\n## English\n\n### Install\n\n  \nInstall [ForeverLFG: Groups &amp; Quests](https://www.curseforge.com/wow/addons/foreverlfg) for WoW Forever. It is a required, separate add-on.\n\n  \nDownload `Musterbell-&lt;version&gt;.zip` from the [latest release](https://github.com/ggrnpro/musterbell/releases/latest) and extract it into `Interface/AddOns` in your WoW Forever installation.\n\n  \nCheck that `Interface/AddOns/RogueParty/RogueParty.toc` exists, then enable both add-ons and log in. The folder keeps its original `RogueParty` name so that upgrades retain existing character settings and recent contacts. The AddOns list shows **Musterbell**.\n\n### Find a party\n\n  \nRun `/rparty settings` and choose your role. Musterbell reads your class from the game. You can set your talent tree and choose whether to mention food, tactics, and DPS. Introductions and requests for an invite are always in English. Choose English or Russian independently for the interface and other automated replies.\n\n  \nChoose your dungeons in ForeverLFG and click **Find party**. The search follows changes to the selected dungeons and reads fresh listings as the game delivers them. After ten seconds it offers **Refresh list**. Click it to request fresh results from the server.\n\n  \nMusterbell sends introductions to eligible leaders one at a time through WoW whispers. It can answer common questions and shows unfamiliar ones in the search log. If WoW requires a click to send a whisper, use the button with the leader’s name. Musterbell rechecks the listing and role before accepting an invitation from a contacted leader. Joining a party ends the search.\n\n**Role priority.** As DPS, you first contact groups with both a tank and a healer, then solo tanks, then groups with a tank or healer. Tanks prioritize listings with a healer, and healers prioritize listings with a tank. Within a priority tier, fuller parties come first.\n\n**Local data.** Musterbell saves your profile and recent-contact timestamps in WoW’s per-character SavedVariables. The search log stays in memory during the session, and player messages go through WoW whispers.\n\n### Chat commands\n\n  \n`/rparty` starts or stops the search. `/musterbell` is an alias for all commands.\n\n  \n`/rparty settings` opens settings. `/rparty ui` toggles the standalone search panel. `/rparty log` prints recent activity.\n\n  \n`/rparty test` previews sample introductions and replies in your own chat. Try `/rparty test What spec are you?` for a custom phrase or `/rparty test solo Sure` for a solo organizer’s reply.\n\n## Русский\n\nMusterbell ищет группы с местом под твою роль в подземельях на пять игроков в **World of Warcraft: Forever 1.60.1**.\n\n### Установка\n\n  \nОтдельно установи обязательный аддон [ForeverLFG: Groups &amp; Quests](https://www.curseforge.com/wow/addons/foreverlfg) для WoW Forever.\n\n  \nСкачай `Musterbell-&lt;версия&gt;.zip` со страницы [последнего релиза](https://github.com/ggrnpro/musterbell/releases/latest) и распакуй его в `Interface/AddOns` клиента WoW Forever.\n\n  \nПроверь, что появился файл `Interface/AddOns/RogueParty/RogueParty.toc`, включи оба аддона и войди в игру. Имя папки `RogueParty` сохраняет настройки персонажа и недавние контакты при обновлении. В списке аддонов ищи **Musterbell**.\n\n### Поиск группы\n\n  \nУкажи роль в `/rparty settings`. Класс определяется по персонажу. В настройках можно выбрать ветку талантов и указать, стоит ли упоминать еду, тактику и урон. Первые сообщения и просьбы об инвайте всегда на английском. Язык интерфейса и остальных автоответов настраивается отдельно.\n\n  \nВыбери подземелья в ForeverLFG и нажми **Искать пати**. Поиск продолжится при смене подземелья и учтёт свежие объявления по мере их поступления. Через десять секунд появится кнопка **Обновить список**. Нажми её, чтобы запросить новую выдачу с сервера.\n\n  \nАддон по очереди пишет лидерам подходящих групп в личку WoW, отвечает на знакомые вопросы и выводит остальные в журнал. Если для отправки нужен щелчок, нажми кнопку с именем лидера. Перед принятием приглашения от лидера, которому уже написали, аддон повторно проверяет объявление и роль. Вступление в группу завершает поиск.\n\n**Приоритет по ролям.** Для ДД первыми идут группы с танком и хилом, затем одиночные танки, затем группы с танком или хилом. Танк ищет прежде всего объявления с хилом, а хил — с танком. При равном приоритете первыми идут более полные группы.\n\n**Хранение данных.** Настройки и время последних обращений к лидерам сохраняются в локальных SavedVariables персонажа. Журнал ведётся в памяти до конца сеанса, а сообщения игрокам отправляются через личный чат WoW.\n\n### Команды в чате\n\n  \n`/rparty` запускает и останавливает поиск. Вместо `/rparty` в любой команде можно писать `/musterbell`.\n\n  \n`/rparty settings` открывает настройки, `/rparty ui` показывает или скрывает отдельную панель, `/rparty log` выводит недавние действия.\n\n  \n`/rparty test` показывает примеры первых сообщений и ответов в твоём чате. Проверь свою фразу через `/rparty test Какой спек?` или реплику одиночного лидера через `/rparty test solo Да, давай!`.\n\n## Development / Разработка\n\nFrom the repository root, run the tests with **Lua 5.1** and build the ZIP with **Python 3**. If your Lua 5.1 executable is named `lua5.1`, use that in the test commands.\n\nЗапусти тесты на **Lua 5.1** и сборку на **Python 3** из корня репозитория. Если исполняемый файл называется `lua5.1`, используй это имя в командах тестов.\n\nlua tests/finder_roles.lua\nlua tests/messages_public.lua\nlua tests/search.lua\nlua tests/ui.lua\npython tools/package.py\n\nThe package version comes from `RogueParty/RogueParty.toc`. The build writes `release/Musterbell-&lt;version&gt;.zip`.\n\nВерсия берётся из `RogueParty/RogueParty.toc`. Скрипт создаёт архив `release/Musterbell-&lt;версия&gt;.zip`.",
+  "releases": [
+    {
+      "tag": "v2.0.2",
+      "name": "Musterbell 2.0.2",
+      "published": "2026-12-01",
+      "notes": "For World of Warcraft: Forever 1.60.1. Requires [ForeverLFG: Groups &amp; Quests](https://www.curseforge.com/wow/addons/foreverlfg).\n\nIntroductions and follow-up requests for an invite are always in English, regardless of the reply language setting.\n\nFlasks were removed from whispers and automated replies. You can still opt to mention food. Flask and general consumables questions are left for a manual reply.\n\nDownload **Musterbell-2.0.2.zip**, replace `Interface/AddOns/RogueParty` in your WoW Forever installation, and use `/reload`.\n\nПервые сообщения и просьбы об инвайте всегда на английском. Фласки убраны из заготовок, а еда осталась отдельной опцией. После обновления введи `/reload`."
+    },
+    {
+      "tag": "v2.0.1",
+      "name": "Musterbell 2.0.1",
+      "published": "2026-12-01",
+      "notes": "Installable build for **World of Warcraft: Forever 1.60.1**. Requires [ForeverLFG: Groups &amp; Quests](https://www.curseforge.com/wow/addons/foreverlfg).\n\n## What changed\n\nChanging dungeons during an active search switches the search to the new selection and cancels queued messages for the old one.\n\nMusterbell reads listing updates from the client and offers a refresh after ten seconds. A new search request requires a click.\n\nWhen searching as DPS, solo tanks now come immediately after groups that already have a tank and healer.\n\n## Install\n\nDownload **Musterbell-2.0.1.zip** under Assets. Extract the `RogueParty` folder into `World of Warcraft/_forever_/Interface/AddOns`, then start WoW. For an update, replace the files in the existing folder and use `/reload`. Open ForeverLFG, select a dungeon, and click **Find party**.\n\n## Установка\n\nСкачайте **Musterbell-2.0.1.zip** в Assets и распакуйте папку `RogueParty` в `World of Warcraft/_forever_/Interface/AddOns`. После обновления введите `/reload`. Настройки доступны через `/rparty settings`, журнал — через `/rparty log`."
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/ggrnpro/musterbell/main/release/Musterbell.png"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-01",
+    "releaseDates": [
+      "2026-12-01",
+      "2026-12-01"
+    ]
+  },
+  "languages": [
+    "ruRU"
+  ],
+  "technical": {
+    "folders": [
+      "RogueParty"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "requires": [
+      "ForeverLFG"
+    ],
+    "savedVariablesPerCharacter": [
+      "RoguePartyRecent",
+      "RoguePartyProfile"
+    ]
+  }
+}
