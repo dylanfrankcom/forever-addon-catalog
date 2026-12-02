@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dylanfrankcom/forever-addon-catalog/schema/support.schema.json",
+  "title": "Forever Add-on Catalog: the maintainer's decisions on README support links",
+  "description": "support.json: donation links found in an author's README that the generator doesn't list by itself (another name than the GitHub account, an opaque PayPal button, or the same link in another author's README). The maintainer okays or refuses each, with why.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["okayed", "refused"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "$comment": { "type": "string" },
+    "okayed": { "description": "Listed in the author's support links.", "$ref": "#/$defs/decisions" },
+    "refused": { "description": "Never listed, and not shown again for an okay.", "$ref": "#/$defs/decisions" }
+  },
+  "$defs": {
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["author", "url", "reason"],
+        "properties": {
+          "author": { "description": "The author's ID in the catalog.", "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "url": { "description": "The link as the report gives it.", "type": "string", "pattern": "^https://[^\\s]+$", "maxLength": 500 },
+          "reason": { "description": "Why: what the maintainer saw (for an okay, where the author links to it).", "type": "string", "minLength": 1, "maxLength": 500 }
+        }
+      }
+    }
+  }
+}

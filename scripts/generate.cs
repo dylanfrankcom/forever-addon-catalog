@@ -45,6 +45,7 @@ var icons = true;
 var declaredCap = 0;
 int? declaredPerOwner = null, declaredNewAccounts = null;
 string? declaredOutArg = null;
+string supportArg = "support.json", detailsArg = "addons";
 for (var i = 0; i < args.Length; i++)
 {
     var value = i + 1 < args.Length ? args[i + 1] : null;
@@ -72,6 +73,8 @@ for (var i = 0; i < args.Length; i++)
         case "--declared-per-owner" when int.TryParse(value, out var perOwner) && perOwner >= 0: declaredPerOwner = perOwner; i++; break;
         case "--declared-new-accounts" when int.TryParse(value, out var newAccounts) && newAccounts >= 0: declaredNewAccounts = newAccounts; i++; break;
         case "--declared-out" when value is not null: declaredOutArg = value; i++; break;
+        case "--support" when value is not null: supportArg = value; i++; break;
+        case "--details" when value is not null: detailsArg = value; i++; break;
         case "--no-icons": icons = false; break;
         default:
             Console.Error.WriteLine("Usage: dotnet run scripts/generate.cs [--catalog <file>] [--candidates <file>] [--checks <file>] [--overrides <dir>] [--listed <dir>] [--optout <file>] [--icons <dir>] [--no-icons] [--versions <file>] [--confirmed <file>] [--tags <file>] [--checksums <file>] [--held <file>] [--held-out <file>] [--declared-cap <n>] [--declared-per-owner <n>] [--declared-new-accounts <n>] [--declared-out <file>] [--editions <file>] [--summary <file>] | --self-test");
@@ -95,6 +98,13 @@ try
     // What players have that the catalog doesn't list (reports.cs held): without a readable list, no new GitHub entry.
     // How many add-ons may be listed from their declared pages a day (a rule, passed by the workflow): none without it.
     inputs = inputs with { Held = Generator.ReadHeld(heldArg), DeclaredCap = declaredCap, DeclaredPerOwner = declaredPerOwner, DeclaredNewAccounts = declaredNewAccounts, DeclaredHour = DateTime.UtcNow.Hour };
+    // Donation links in the listed add-ons' READMEs (details.cs's addons/ files, from the last build) and the
+    // maintainer's okays and refusals for the ones that can't be matched (support.json).
+    inputs = inputs with
+    {
+        Readmes = Support.ReadReadmes(detailsArg),
+        SupportDecisions = File.Exists(supportArg) ? JsonNode.Parse(File.ReadAllText(supportArg))!.AsObject() : null,
+    };
     // For finding add-ons: Similar lists (similar.json, kept in the repo) and the download orders (worked out by the run).
     if (File.Exists(similarArg))
     {
@@ -445,7 +455,8 @@ static class Settings
 sealed record Inputs(JsonObject Catalog, Dictionary<string, JsonObject> Candidates, List<JsonObject> Checks,
     Dictionary<string, JsonObject> Overrides, JsonObject CuratedAuthors, List<string> OptOut, JsonObject? Confirmed = null, JsonObject? InferredTags = null,
     Generator.Hold? Held = null, JsonObject? Versions = null, JsonObject? Ids = null, JsonObject? Similar = null, JsonObject? Rankings = null,
-    int DeclaredCap = 0, int? DeclaredPerOwner = null, int? DeclaredNewAccounts = null, int? DeclaredHour = null)
+    int DeclaredCap = 0, int? DeclaredPerOwner = null, int? DeclaredNewAccounts = null, int? DeclaredHour = null,
+    IReadOnlyDictionary<string, string>? Readmes = null, JsonObject? SupportDecisions = null)
 {
     /// <summary>
     /// overrides/ laid over listed/ (Listed.Combine), by ID: from here on the generator sees one override per entry, as
@@ -824,8 +835,176 @@ static class Support
         var ordered = links.Where(l => l.StartsWith("https://github.com/sponsors/", StringComparison.Ordinal))
             .Concat(links.Where(l => !l.StartsWith("https://github.com/sponsors/", StringComparison.Ordinal)))
             .Concat(listings)
-            .DistinctBy(l => l.TrimEnd('/').ToLowerInvariant()).ToList();
+            .DistinctBy(Key).ToList();
         return (ordered, all.SelectMany(a => a.Refused).Distinct().ToList());
+    }
+
+    /// <summary>
+    /// A donation link in a README: the page, and the account name it names (null for an opaque PayPal button, which
+    /// doesn't say whose it is).
+    /// </summary>
+    public sealed record Found(string Url, string? Name);
+
+    static readonly System.Text.RegularExpressions.Regex ReadmeLinkPattern = new(
+        @"https?://(?:www\.)?(ko-fi\.com|patreon\.com|buymeacoffee\.com|paypal\.me|paypal\.com|liberapay\.com|opencollective\.com|streamlabs\.com|github\.com/sponsors)/([^\s)\]""'<>]*)",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    static readonly System.Text.RegularExpressions.Regex Handle = new("^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$");
+    /// <summary>First path parts that are a site's own pages or images (buttons and badges), never someone's page.</summary>
+    static readonly HashSet<string> NotAPage = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "img", "image", "images", "assets", "static", "cdn", "api", "home", "login", "signup", "explore", "join", "donate", "c", "s", "widget", "widgets",
+    };
+
+    /// <summary>The same link however it's written: case, "www." and a final "/" ignored.</summary>
+    public static string Key(string url) =>
+        url.TrimEnd('/').ToLowerInvariant() is var key && key.StartsWith("https://www.", StringComparison.Ordinal) ? "https://" + key[12..] : key;
+
+    /// <summary>
+    /// The donation links in a README (Ko-fi, Patreon, Buy Me a Coffee, PayPal, Liberapay, Open Collective, Streamlabs,
+    /// GitHub Sponsors), each as its page, once. Button images and badges (ko-fi.com/img/..., buymeacoffee.com/assets/...)
+    /// aren't pages and are left out.
+    /// </summary>
+    public static List<Found> InReadme(string? text)
+    {
+        var found = new List<Found>();
+        foreach (System.Text.RegularExpressions.Match m in ReadmeLinkPattern.Matches(text ?? ""))
+        {
+            var host = m.Groups[1].Value.ToLowerInvariant();
+            var path = m.Groups[2].Value.TrimEnd('.', ',', ';', ':', '!', '*', '_');
+            if (host == "paypal.com")
+            {
+                if (System.Text.RegularExpressions.Regex.IsMatch(path, @"^(donate/?|cgi-bin/webscr)\?\S*\b(hosted_button_id|business)=[A-Za-z0-9@._%-]+"))
+                {
+                    found.Add(new($"https://www.paypal.com/{path}", null));
+                }
+                else if (System.Text.RegularExpressions.Regex.Match(path, "^paypalme/([^/?#]+)") is { Success: true } me && Handle.IsMatch(me.Groups[1].Value))
+                {
+                    found.Add(new($"https://paypal.me/{me.Groups[1].Value}", me.Groups[1].Value));
+                }
+                continue;
+            }
+            var parts = path.Split('?', '#')[0].Split('/', StringSplitOptions.RemoveEmptyEntries);
+            var name = host == "patreon.com" && parts is ["c", var named, ..] ? named : parts.FirstOrDefault();
+            if (name is null || NotAPage.Contains(name) || !Handle.IsMatch(name))
+            {
+                continue;
+            }
+            found.Add(new(host switch
+            {
+                "github.com/sponsors" => $"https://github.com/sponsors/{name}",
+                "streamlabs.com" => $"https://streamlabs.com/{name}/tip",
+                _ => $"https://{host}/{name}",
+            }, name));
+        }
+        return found.DistinctBy(f => Key(f.Url)).ToList();
+    }
+
+    /// <summary>The README of each listed GitHub add-on's repo, from details.cs's files (repo and about); none without them.</summary>
+    public static Dictionary<string, string> ReadReadmes(string dir)
+    {
+        var readmes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (!Directory.Exists(dir))
+        {
+            return readmes;
+        }
+        foreach (var file in Directory.GetFiles(dir, "*.json").Order(StringComparer.Ordinal))
+        {
+            try
+            {
+                var node = JsonNode.Parse(File.ReadAllText(file));
+                if (Generator.Str(node?["repo"]) is { } repo && Generator.Str(node?["about"]) is { } about)
+                {
+                    readmes[repo] = readmes.TryGetValue(repo, out var other) ? other + "\n" + about : about;
+                }
+            }
+            catch (JsonException)
+            {
+            }
+        }
+        return readmes;
+    }
+
+    /// <summary>Which authors' READMEs carry each link (by <see cref="Key"/>).</summary>
+    public static Dictionary<string, HashSet<string>> ReadmeIndex(Dictionary<string, List<JsonObject>> reposOf, IReadOnlyDictionary<string, string>? readmes)
+    {
+        var index = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        foreach (var (author, rows) in reposOf)
+        {
+            foreach (var row in rows)
+            {
+                if (readmes is null || Generator.Str(row["repo"]) is not { } repo || !readmes.TryGetValue(repo, out var text))
+                {
+                    continue;
+                }
+                foreach (var f in InReadme(text))
+                {
+                    if (!index.TryGetValue(Key(f.Url), out var set))
+                    {
+                        index[Key(f.Url)] = set = new(StringComparer.Ordinal);
+                    }
+                    set.Add(author);
+                }
+            }
+        }
+        return index;
+    }
+
+    /// <summary>
+    /// An author's donation links from their repos' READMEs. Ports often keep the original author's README, links and all,
+    /// and some READMEs link someone else's page, and a wrong link sends a player's money to the wrong person: one is
+    /// listed by itself only when it names the repo's own GitHub account and no other author's README has it. Anything
+    /// else (another name, an opaque PayPal button, a link another author's README has too) waits for the maintainer's
+    /// okay in support.json ("okayed", with a reason); one the maintainer refused ("refused") isn't shown again. The
+    /// owner's own GitHub Sponsors page is left to its listing (discovery's ownerSponsors).
+    /// </summary>
+    public static (List<string> Links, List<(string Url, string Reason)> Waiting) FromReadmes(string author, IEnumerable<JsonObject> rows,
+        IReadOnlyDictionary<string, string>? readmes, Dictionary<string, HashSet<string>> index, JsonObject? decisions)
+    {
+        HashSet<string> Decided(string list) => (decisions?[list]?.AsArray() ?? []).OfType<JsonObject>()
+            .Where(o => Generator.Str(o["author"]) == author).Select(o => Key(Generator.Str(o["url"]) ?? "")).ToHashSet(StringComparer.Ordinal);
+        var (okayed, refused) = (Decided("okayed"), Decided("refused"));
+        var links = new List<string>();
+        var waiting = new List<(string Url, string Reason)>();
+        foreach (var row in rows.OrderBy(r => Generator.Str(r["repo"]), StringComparer.OrdinalIgnoreCase))
+        {
+            if (readmes is null || Generator.Str(row["repo"]) is not { } repo || repo.IndexOf('/') <= 0 || !readmes.TryGetValue(repo, out var text))
+            {
+                continue;
+            }
+            var owner = repo[..repo.IndexOf('/')];
+            foreach (var f in InReadme(text))
+            {
+                var key = Key(f.Url);
+                var others = index.GetValueOrDefault(key)?.Where(a => a != author).Order(StringComparer.Ordinal).ToList() ?? [];
+                if (refused.Contains(key))
+                {
+                    continue;
+                }
+                if (okayed.Contains(key))
+                {
+                    links.Add(f.Url);
+                }
+                else if (f.Name is null)
+                {
+                    waiting.Add((f.Url, $"in {repo}'s README: a PayPal button doesn't say whose it is"));
+                }
+                else if (others.Count > 0)
+                {
+                    waiting.Add((f.Url, $"in {repo}'s README, and in {string.Join(", ", others)}'s too"));
+                }
+                else if (!f.Name.Equals(owner, StringComparison.OrdinalIgnoreCase))
+                {
+                    waiting.Add((f.Url, $"in {repo}'s README: {f.Name} isn't the GitHub account {owner}"));
+                }
+                else if (!f.Url.StartsWith("https://github.com/sponsors/", StringComparison.Ordinal))
+                {
+                    links.Add(f.Url);
+                }
+            }
+        }
+        var listed = links.DistinctBy(Key).ToList();
+        var shown = listed.Select(Key).ToHashSet(StringComparer.Ordinal);
+        return (listed, waiting.Where(w => shown.Add(Key(w.Url))).ToList());
     }
 
     static readonly System.Text.RegularExpressions.Regex GitHubAccount = new(@"^https://github\.com/sponsors/[A-Za-z0-9][A-Za-z0-9-]{0,38}$");
@@ -865,6 +1044,8 @@ sealed class Result
     public Dictionary<string, JsonObject> HeldVersions { get; } = new(StringComparer.Ordinal);
     public SortedDictionary<string, List<string>> Dropped { get; } = new(StringComparer.Ordinal);
     public List<string> Notices { get; } = [];
+    /// <summary>README support links that need the maintainer's okay in support.json, each with its author and why.</summary>
+    public List<string> SupportWaiting { get; } = [];
     /// <summary>
     /// New GitHub repos held for the maintainer to review. The report gives the number only: which repos and why stay out of
     /// public text, so a hold never tells anyone what players have.
@@ -906,6 +1087,15 @@ sealed class Result
         foreach (var notice in Notices)
         {
             md.AppendLine($"- {notice}");
+        }
+        if (SupportWaiting.Count > 0)
+        {
+            md.AppendLine().AppendLine("### Support links waiting for the maintainer's okay").AppendLine()
+                .AppendLine("From READMEs, not listed until `support.json` okays them (or refuses them, so they aren't shown again):").AppendLine();
+            foreach (var waiting in SupportWaiting)
+            {
+                md.AppendLine($"- {waiting}");
+            }
         }
         return md.AppendLine().ToString();
     }
@@ -1424,6 +1614,7 @@ static class Generator
         };
         var deps = new Dictionary<JsonObject, (List<string> Required, List<string> Optional)>();
         var reposOf = new Dictionary<string, List<JsonObject>>(StringComparer.Ordinal);
+        Dictionary<string, HashSet<string>>? readmeIndex = null;
         // Parts of another entry (an override's "partOf"): checked like any release, but their folders join that entry.
         var parts = new List<(string Id, string Into, List<string> Folders)>();
         foreach (var l in kept)
@@ -1642,6 +1833,11 @@ static class Generator
             else if (authors.Record(author) is { } record)
             {
                 var (links, refused) = Support.ForAuthor(reposOf.GetValueOrDefault(author) ?? []);
+                readmeIndex ??= Support.ReadmeIndex(reposOf, inputs.Readmes);
+                var (fromReadme, waiting) = Support.FromReadmes(author, reposOf.GetValueOrDefault(author) ?? [], inputs.Readmes, readmeIndex, inputs.SupportDecisions);
+                var have = links.Select(Support.Key).ToHashSet(StringComparer.Ordinal);
+                links = links.Concat(fromReadme.Where(l => have.Add(Support.Key(l)))).ToList();
+                result.SupportWaiting.AddRange(waiting.Where(w => !have.Contains(Support.Key(w.Url))).Select(w => $"{author}: {w.Url} ({w.Reason})"));
                 if (links.Count > 0)
                 {
                     record["sponsor"] = Array(links);
@@ -5310,6 +5506,40 @@ static class SelfTest
         var (already, _) = Support.ForAuthor([WithListing(Fund("A/x", "User", """[{"platform":"GITHUB","url":"https://github.com/a","sponsors":true,"ownerOrMember":true}]"""), true)]);
         Check("support: a listing FUNDING.yml already names isn't added twice", already.SequenceEqual(["https://github.com/sponsors/a"]));
         Check("support: no listing, or none read, adds nothing", Support.ForAuthor([WithListing(Fund("a/x", "User", "null"), false), WithListing(Fund("b/x", "User", "null"), null)]).Links.Count == 0);
+        var found = Support.InReadme("""
+            [![Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/Me) and https://www.patreon.com/c/Me/posts, https://buymeacoffee.com/assets/x.png,
+            <a href="https://www.paypal.com/donate/?hosted_button_id=ABC123">give</a>, https://www.paypal.com/paypalme/Me. https://liberapay.com/me/ https://github.com/sponsors/Me
+            https://streamlabs.com/me/tip https://ko-fi.com/me
+            """);
+        Check("support: a README's donation links, as pages, once; buttons and badges left out", found.Select(f => f.Url).SequenceEqual([
+            "https://ko-fi.com/Me", "https://patreon.com/Me", "https://www.paypal.com/donate/?hosted_button_id=ABC123", "https://paypal.me/Me", "https://liberapay.com/me",
+            "https://github.com/sponsors/Me", "https://streamlabs.com/me/tip"]) && found[2].Name is null && found[0].Name == "Me");
+        var readmes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["me/a"] = "Support me: https://ko-fi.com/me, https://patreon.com/someoneelse, https://github.com/sponsors/me",
+            ["port/b"] = "Original by Me. https://ko-fi.com/me https://www.paypal.com/donate?hosted_button_id=X1",
+            ["solo/c"] = "https://liberapay.com/okay https://patreon.com/nope",
+        };
+        var reposOfReadme = new Dictionary<string, List<JsonObject>>(StringComparer.Ordinal)
+        {
+            ["me"] = [Fund("me/a", "User", "null")], ["port"] = [Fund("port/b", "User", "null")], ["solo"] = [Fund("solo/c", "User", "null")],
+        };
+        var readmeIndex = Support.ReadmeIndex(reposOfReadme, readmes);
+        var decided = Obj("""{"okayed":[{"author":"solo","url":"https://liberapay.com/okay","reason":"on the author's page"}],"refused":[{"author":"solo","url":"https://patreon.com/nope","reason":"someone else"}]}""");
+        var (meLinks, meWaiting) = Support.FromReadmes("me", reposOfReadme["me"], readmes, readmeIndex, decided);
+        Check("support: a README link naming the account waits when another author's README has it too", meLinks.Count == 0
+            && meWaiting.Any(w => w.Url == "https://ko-fi.com/me" && w.Reason.Contains("port's too", StringComparison.Ordinal)));
+        Check("support: a README link naming someone else waits", meWaiting.Any(w => w.Url == "https://patreon.com/someoneelse" && w.Reason.Contains("isn't the GitHub account me", StringComparison.Ordinal)));
+        Check("support: the owner's own Sponsors page in a README is left to its listing", !meWaiting.Any(w => w.Url.Contains("sponsors", StringComparison.Ordinal)));
+        var (portLinks, portWaiting) = Support.FromReadmes("port", reposOfReadme["port"], readmes, readmeIndex, decided);
+        Check("support: a port carrying the original author's links gets none of them by itself", portLinks.Count == 0 && portWaiting.Count == 2
+            && portWaiting.Any(w => w.Reason.Contains("PayPal button", StringComparison.Ordinal)));
+        var (soloLinks, soloWaiting) = Support.FromReadmes("solo", reposOfReadme["solo"], readmes, readmeIndex, decided);
+        Check("support: the same link with or without www. is one", Support.Key("https://www.paypal.me/A/") == Support.Key("https://paypal.me/a"));
+        Check("support: an okayed link is listed and a refused one isn't shown again", soloLinks.SequenceEqual(["https://liberapay.com/okay"]) && soloWaiting.Count == 0);
+        var alone = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["me/a"] = "https://ko-fi.com/Me" };
+        var (ownLinks, _) = Support.FromReadmes("me", reposOfReadme["me"], alone, Support.ReadmeIndex(reposOfReadme, alone), null);
+        Check("support: a README link naming the repo's account, in no one else's README, is listed by itself", ownLinks.SequenceEqual(["https://ko-fi.com/Me"]));
         var (orgListing, _) = Support.ForAuthor([WithListing(Fund("team/x", "Organization", "null"), true)]);
         Check("support: an organisation's listing is the organisation's own", orgListing.SequenceEqual(["https://github.com/sponsors/team"]));
         var changes = Support.Changes(Obj("""{"a":{"name":"A","sponsor":["https://ko-fi.com/a"]},"b":{"name":"B","sponsor":["https://patreon.com/b"]},"c":{"name":"C"}}"""),
