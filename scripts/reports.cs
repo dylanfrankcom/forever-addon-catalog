@@ -2403,7 +2403,7 @@ static class RunState
         var undone = gh.Prs.Where(p => (Json.Str(p["headRefName"]) ?? "").StartsWith("reports/undo-", StringComparison.Ordinal) && Json.Str(p["state"]) == "MERGED")
             .Select(p => (Pr: p, Key: Regex.Match(Json.Str(p["body"]) ?? "", "<!-- undone: ([a-z]-[0-9a-f]{4,12}) -->").Groups[1].Value)).Where(u => u.Key.Length > 0).ToList();
         var rowPattern = new Regex("^\\| `(?<key>[^`]+)` \\| (?<name>.*?) \\| merged automatically \\|", RegexOptions.Multiline);
-        foreach (var p in gh.Prs.Where(p => Json.Str(p["state"]) == "MERGED" && Json.Str(p["headRefName"]) is "reports/auto" or "reports/list" && DayOf(Json.Str(p["mergedAt"])) is not null)
+        foreach (var p in gh.Prs.Where(p => Undo.Automatic(p) && DayOf(Json.Str(p["mergedAt"])) is not null)
             .OrderByDescending(p => Json.Str(p["mergedAt"]), StringComparer.Ordinal))
         {
             if ((secret is null ? [] : Undo.Read(Json.Str(p["body"]), secret)) is { Count: > 0 } changes)
@@ -6853,12 +6853,17 @@ static class Undo
     static readonly Regex MarkLine = new("<!-- undo: (\\{.*?\\}) -->");
     static readonly Regex ListedFile = new("^listed/([a-z0-9][a-z0-9-]*)\\.json$");
     static readonly string[] LinkFields = ["repo", "repoId", "githubWithdrawn"];
+    /// <summary>The tags workflow's file: a row changed in its pull request when that merged by itself (kind t).</summary>
+    public const string TagsFile = "tags.json";
+    /// <summary>The branches whose merged pull requests carry undo keys, and the kinds each may carry.</summary>
+    static string? BranchFor(string kind) => kind switch { "n" => "reports/list", "t" => "tags/infer", _ => "reports/auto" };
+    public static bool Automatic(JsonObject pr) => Json.Str(pr["headRefName"]) is "reports/auto" or "reports/list" or "tags/infer" && Json.Str(pr["state"]) == "MERGED";
 
     public sealed record Part(string[] Path, JsonNode? Was, JsonNode? Now);
     public sealed record Change(string Key, string At, string File, bool Created, List<Part> Parts)
     {
         public string Kind => Key[..1];
-        public string Addon => File == "confirmed.json" ? Parts[0].Path[1] : ListedFile.Match(File).Groups[1].Value;
+        public string Addon => File is "confirmed.json" or TagsFile ? Parts[0].Path[1] : ListedFile.Match(File).Groups[1].Value;
     }
 
     public static string DoneMark(string key) => $"{DoneStart}{key} -->";
@@ -6872,7 +6877,7 @@ static class Undo
         }).ToArray()),
     };
 
-    static string KindOf(string file, List<Part> parts) => file == "confirmed.json" ? "v"
+    static string KindOf(string file, List<Part> parts) => file == TagsFile ? "t" : file == "confirmed.json" ? "v"
         : parts.Any(p => p.Path is ["standing"] && p.Was is null && Json.Str(p.Now) == "provisional") ? "n"
         : parts.FirstOrDefault(p => p.Path is ["repo"]) is { } repo ? (repo.Now is null ? "w" : "l") : "d";
 
@@ -6897,6 +6902,16 @@ static class Undo
                 {
                     groups.Add([new Part(full, was?.DeepClone(), then?.DeepClone())]);
                 }
+            }
+        }
+        else if (file == TagsFile)
+        {
+            // One change per entry's row: its tags, chosen again or for the first time, or its row removed.
+            var (old, now) = (before?["addons"] as JsonObject ?? [], after?["addons"] as JsonObject ?? []);
+            foreach (var id in old.Select(p => p.Key).Union(now.Select(p => p.Key), StringComparer.Ordinal).Order(StringComparer.Ordinal)
+                .Where(id => !JsonNode.DeepEquals(old[id], now[id])))
+            {
+                groups.Add([new Part(["addons", id], old[id]?.DeepClone(), now[id]?.DeepClone())]);
             }
         }
         else if (ListedFile.IsMatch(file) && before is null && Json.Str(after?["standing"]) == "provisional")
@@ -6932,7 +6947,7 @@ static class Undo
                 }
             }
         }
-        var created = before is null && file != "confirmed.json";
+        var created = before is null && file is not ("confirmed.json" or TagsFile);
         return groups.Select(parts => new Change(KeyOf(secret, at, file, created, parts), at, file, created, parts)).ToList();
     }
 
@@ -6974,14 +6989,15 @@ static class Undo
                 var o = JsonNode.Parse(m.Groups[1].Value) as JsonObject;
                 var (key, at, file) = (Json.Str(o?["key"]), Json.Str(o?["at"]), Json.Str(o?["file"]));
                 if (o is null || key is null || at is null || file is null || o["created"] is not JsonValue cv || !cv.TryGetValue<bool>(out var created)
-                    || o["parts"] is not JsonArray list || list.Count == 0 || (file != "confirmed.json" && !ListedFile.IsMatch(file)))
+                    || o["parts"] is not JsonArray list || list.Count == 0 || (file is not ("confirmed.json" or TagsFile) && !ListedFile.IsMatch(file)))
                 {
                     continue;
                 }
                 var parts = list.OfType<JsonObject>().Select(p => new Part(
                     (p["path"] as JsonArray ?? []).Select(s => Json.Str(s) ?? "").ToArray(), p["was"]?.DeepClone(), p["now"]?.DeepClone())).ToList();
                 if (parts.Count != list.Count || parts.Any(p => p.Path.Length == 0 || p.Path.Any(s => s.Length == 0))
-                    || (file == "confirmed.json" && (parts.Count != 1 || parts[0].Path is not ["addons", _, _, _])))
+                    || (file == "confirmed.json" && (parts.Count != 1 || parts[0].Path is not ["addons", _, _, _]))
+                    || (file == TagsFile && (parts.Count != 1 || parts[0].Path is not ["addons", _])))
                 {
                     continue;
                 }
@@ -6999,7 +7015,7 @@ static class Undo
 
     /// <summary>Markers for every change in the changed files (an automatic pull request's), from main (base) to now (head).</summary>
     public static List<Change> Marks(byte[] secret, string at, IEnumerable<string> changed, Func<string, JsonNode?> before, Func<string, JsonNode?> after) =>
-        changed.Where(f => f == "confirmed.json" || ListedFile.IsMatch(f)).SelectMany(f => Changes(secret, at, f, before(f), after(f))).ToList();
+        changed.Where(f => f is "confirmed.json" or TagsFile || ListedFile.IsMatch(f)).SelectMany(f => Changes(secret, at, f, before(f), after(f))).ToList();
 
     /// <summary>What a change did, in words.</summary>
     public static string Describe(Change c)
@@ -7011,6 +7027,8 @@ static class Undo
             "n" => $"{c.Addon}: listed from players (provisional)",
             "v" => $"{c.Addon}: {p.Path[2]} {p.Path[3]} version {Version(p.Now)}" + (p.Was is null ? "" : $" (was {Version(p.Was)})") + (p.Now is null ? " removed" : " confirmed"),
             "l" => $"{c.Addon}: linked to GitHub repo {Json.Str(p.Now) ?? "?"}",
+            "t" => p.Now is null ? $"{c.Addon}: its tags removed (no longer listed)"
+                : $"{c.Addon}: tagged {string.Join(", ", Tags(p.Now))}" + (p.Was is null ? "" : $" (was {string.Join(", ", Tags(p.Was))})"),
             "w" => $"{c.Addon}: the link to GitHub repo {Json.Str(c.Parts.First(x => x.Path is ["repo"]).Was) ?? "?"} withdrawn",
             _ => p.Path switch
             {
@@ -7021,6 +7039,8 @@ static class Undo
             },
         };
     }
+
+    static List<string> Tags(JsonNode? row) => (row?["tags"] as JsonArray ?? []).Select(t => Json.Str(t) ?? "").ToList();
 
     static IEnumerable<string> Added(Part p) => (p.Now as JsonArray ?? []).Where(x => !(p.Was as JsonArray ?? []).Any(w => JsonNode.DeepEquals(w, x)))
         .Select(x => Json.Str(x) ?? x?.ToJsonString() ?? "");
@@ -7036,6 +7056,8 @@ static class Undo
             "v" when Json.Str(p.Now?["version"]) is { Length: > 0 } v => [No("version", $"{p.Path[2]}/{p.Path[3]}/{v}")],
             "l" when Json.Str(p.Now) is { Length: > 0 } repo => [No("repo", repo)],
             "n" => [new JsonObject { ["addon"] = c.Addon, ["field"] = "entry", ["date"] = day }],
+            // Each tag it gave that the row didn't have, so the next run asks again without them; other is never a no.
+            "t" when p.Now is not null && Tags(p.Now).Except(Tags(p.Was)).Where(t => t != "other").ToList() is { Count: > 0 } given => given.Select(t => No("tags", t)).ToList(),
             "d" => p.Path switch
             {
                 ["editions", var e] when p.Was is null && p.Now is not null => [No("editions", e)],
@@ -7090,13 +7112,13 @@ static class Undo
             }
         }
         // A listed/ file left with nothing but its schema is removed, as the proposer does.
-        return c.File != "confirmed.json" && result.AsObject().All(k => k.Key.StartsWith('$')) ? (null, null) : (result, null);
+        return c.File is not ("confirmed.json" or TagsFile) && result.AsObject().All(k => k.Key.StartsWith('$')) ? (null, null) : (result, null);
     }
 
     public sealed record Found(Change Change, JsonObject Pr);
 
     /// <summary>
-    /// The undo for a key: the change in a merged automatic pull request (reports/auto) that marks it, or why there's none.
+    /// The undo for a key: the change in a merged automatic pull request (reports/auto, reports/list or tags/infer) that marks it, or why there's none.
     /// prs: pull requests from reports/ branches with their text; one from reports/undo- that names the key means it's done.
     /// </summary>
     public static (Found? Found, string? Problem) Find(string key, JsonArray prs, byte[] secret)
@@ -7111,12 +7133,12 @@ static class Undo
         {
             return (null, "that change has already been undone, or its undo is open");
         }
-        foreach (var p in list.Where(p => Json.Str(p["headRefName"]) is "reports/auto" or "reports/list" && Json.Str(p["state"]) == "MERGED"))
+        foreach (var p in list.Where(Automatic))
         {
             if (Read(Json.Str(p["body"]), secret).FirstOrDefault(c => c.Key == key) is { } c)
             {
-                // A listing comes only from reports/list, and nothing else from it.
-                if ((c.Kind == "n") != (Json.Str(p["headRefName"]) == "reports/list"))
+                // A listing comes only from reports/list and tags only from tags/infer, and nothing else from either.
+                if (BranchFor(c.Kind) != Json.Str(p["headRefName"]))
                 {
                     return (null, "that change can't be undone this way: undo it by hand");
                 }
@@ -7210,7 +7232,7 @@ static class Undo
             .Select(p => (Pr: p, Key: Regex.Match(Json.Str(p["body"]) ?? "", "<!-- undone: ([a-z]-[0-9a-f]{4,12}) -->").Groups[1].Value)).Where(u => u.Key.Length > 0).ToList();
         var b = new StringBuilder();
         var shown = 0;
-        foreach (var p in list.Where(p => Json.Str(p["headRefName"]) is "reports/auto" or "reports/list" && Json.Str(p["state"]) == "MERGED"
+        foreach (var p in list.Where(p => Automatic(p)
                 && string.CompareOrdinal(Json.Str(p["mergedAt"]) ?? "", since) >= 0)
             .OrderBy(p => Json.Str(p["mergedAt"]), StringComparer.Ordinal))
         {
@@ -8131,6 +8153,34 @@ static class Tests
                 listChange, today).Count == 0
             && Undo.Check(["listed/tidybags.json", "rejected.json"], p => p == "rejected.json" ? listRejected : listFile, p => p == "rejected.json" ? listRejected : null,
                 listChange, today).Count > 0);
+        // A tag change's undo key (kind t): one entry's row, only from tags/infer; its noes are the tags it gave.
+        var tagsBefore = Obj("""{"addons":{"bagger":{"tags":["chat"],"fingerprint":"0000000000000000"},"gone":{"tags":["map-travel"],"fingerprint":"1111111111111111","list":2},"same":{"tags":["bags"],"fingerprint":"2222222222222222","list":2}}}""");
+        var tagsAfter = Obj("""{"addons":{"bagger":{"tags":["bags","chat"],"fingerprint":"3333333333333333","list":2},"fresh":{"tags":["other"],"fingerprint":"4444444444444444","list":2},"same":{"tags":["bags"],"fingerprint":"2222222222222222","list":2}}}""");
+        var tagChanges = Undo.Marks(listKey, "2026-12-01T09:00:00Z", ["tags.json"], _ => tagsBefore, _ => tagsAfter);
+        var tagPr = Obj("""{"number":31,"state":"MERGED","headRefName":"tags/infer","mergedAt":"2026-12-01T09:01:00Z","url":"https://github.com/o/r/pull/31"}""")
+            .With("body", string.Join("\n", tagChanges.Select(Undo.Marker)));
+        Expect("undo: tags.json is one change of kind t per row changed, described",
+            tagChanges.Select(c => (c.Kind, c.Addon)).SequenceEqual([("t", "bagger"), ("t", "fresh"), ("t", "gone")])
+            && Undo.Describe(tagChanges[0]) == "bagger: tagged bags, chat (was chat)" && Undo.Describe(tagChanges[1]) == "fresh: tagged other"
+            && Undo.Describe(tagChanges[2]) == "gone: its tags removed (no longer listed)" && Undo.Read(Json.Str(tagPr["body"]), listKey).Count == 3);
+        Expect("undo: a tag change's noes are the tags it gave, never other; a removed row or only other can't be undone this way",
+            Undo.Noes(tagChanges[0], today) is [var tagNo] && Json.Str(tagNo["field"]) == "tags" && Json.Str(tagNo["value"]) == "bags"
+            && Undo.Noes(tagChanges[1], today) is null && Undo.Noes(tagChanges[2], today) is null);
+        Expect("undo: a tag change's key is found only in a merged tags/infer pull request, and listed in the summary",
+            Undo.Find(tagChanges[0].Key, new JsonArray(tagPr.DeepClone()), listKey).Found is not null
+            && Undo.Find(tagChanges[0].Key, new JsonArray(tagPr.DeepClone().AsObject().With("headRefName", "reports/auto")), listKey).Found is null
+            && Undo.Find(listChange.Key, new JsonArray(listPr.DeepClone().AsObject().With("headRefName", "tags/infer")), listKey).Found is null
+            && Undo.Find(tagChanges[1].Key, new JsonArray(tagPr.DeepClone()), listKey).Found is null
+            && Undo.List(new JsonArray(tagPr.DeepClone()), listKey, "2026-11-30").Contains(tagChanges[0].Key, StringComparison.Ordinal));
+        var tagsRestored = Undo.Apply(tagsAfter, tagChanges[0]);
+        Expect("undo: a tag change puts the row back while it's unchanged, and the guard takes exactly that with the no",
+            tagsRestored.Problem is null && JsonNode.DeepEquals(tagsRestored.File!["addons"]!["bagger"], tagsBefore["addons"]!["bagger"])
+            && tagsRestored.File!["addons"]!["fresh"] is not null
+            && Undo.Apply(tagsAfter.DeepClone().AsObject().With("addons", Obj("""{"bagger":{"tags":["quests"],"fingerprint":"3333333333333333","list":2}}""")), tagChanges[0]).Problem is not null
+            && Undo.Check(["tags.json", "rejected.json"], p => p == "rejected.json" ? listRejected : tagsAfter, p => p == "rejected.json" ? Undo.WithNoes(listRejected, tagChanges[0], today) : tagsRestored.File,
+                tagChanges[0], today).Count == 0
+            && Undo.Check(["tags.json", "rejected.json", "catalog.json"], p => p == "rejected.json" ? listRejected : tagsAfter, p => p == "rejected.json" ? Undo.WithNoes(listRejected, tagChanges[0], today) : tagsRestored.File,
+                tagChanges[0], today).Count > 0);
         var lpReport = Report(90, "1.0", A, 60, "2026-11-22T00:00:00Z").With("networks", 10L);
         Expect("largest provider: kept when it fits its networks, above them only when capped; absent, null, negative or too big is left out",
             Check.Report(lpReport.With("largestProvider", 4L), catalog).Row?["largestProvider"]?.GetValue<long>() == 4
