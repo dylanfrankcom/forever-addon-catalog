@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# later.sh: closes one of the reports workflow's pull requests for the maintainer (reports/dossier/..., reports/claim/...)
+# later.sh: closes one of the reports workflow's pull requests for the maintainer (reports/dossier/..., reports/claim/...,
+# reports/version/..., reports/details/...)
 # as "not for now" at the repository owner's comment "/later", without recording a no. It's labelled not-for-now and
 # closed, as a dossier left alone for four weeks is: the reports workflow then neither records it in rejected.json
 # (only an unlabelled one the owner closed is a no) nor proposes it again for four weeks.
@@ -15,7 +16,7 @@ if ! [[ "${BODY:-}" =~ ^[[:space:]]*/later[[:space:]]*$ ]]; then
 fi
 pr=$(gh pr view "$PR" --json state,headRefName,author --jq '[.state, .headRefName, .author.login] | join(" ")') || { echo "::error::Couldn't read pull request $PR."; exit 1; }
 read -r state ref author <<< "$pr"
-if [ "$state" != OPEN ] || [ "$author" != "app/github-actions" ] || ! [[ "$ref" =~ ^reports/(dossier|claim)/ ]]; then
+if [ "$state" != OPEN ] || [ "$author" != "app/github-actions" ] || ! [[ "$ref" =~ ^reports/(dossier|claim|version|details)/ ]]; then
   echo "Not an open pull request of the reports workflow's for the maintainer: nothing done."; exit 0
 fi
 gh label create not-for-now --color EDEDED --description "Closed by itself after four weeks untouched; may be proposed again" 2>/dev/null || true

@@ -8,7 +8,7 @@
 #                            owner closed are recorded in rejected.json (the workflow asks GitHub who closed each).
 #   key <number> <list>      that pull request's key.
 set -u
-key='((.body // "") | capture("<!-- (exception|claim): (?<k>[^ ]+) -->") | if .k | test("^(claim|entry|sites|repo|contested):") then .k else "claim:" + .k end)?'
+key='((.body // "") | capture("<!-- (exception|claim): (?<k>[^ ]+) -->") | if .k | test("^(claim|entry|sites|repo|contested|version|details):") then .k else "claim:" + .k end)?'
 later='any(.labels[]; .name == "not-for-now")'
 case "${1:-}" in
   closed) cut=$2; shift 2; jq -r --arg cut "$cut" ".[] | select(.state == \"CLOSED\") | select(($later | not) or .closedAt > \$cut) | $key" "$@" ;;

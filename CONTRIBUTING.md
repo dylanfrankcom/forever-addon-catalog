@@ -107,8 +107,9 @@ that looks like one already listed.
 Claude (Sonnet) reviews from the checked facts alone, and can only answer merge, wait for more players, or ask the
 maintainer; it runs nothing and changes nothing. Anything unusual also pauses all automatic merging until the maintainer
 has looked. Automatic merges are capped per day, can change only `confirmed.json` and add to the `listed/` files of add-ons already
-listed (a guard refuses anything else), and each is a pull request that can be reverted. Everything else waits in
-the confirmation pull request, where the maintainer confirms it by merging, or for more reports. Each automatic pull
+listed (a guard refuses anything else), and each is a pull request that can be reverted. A version that needs more
+reports just waits. One the rules leave to a person opens a pull request of its own, as an add-on's `.toc` details do:
+the maintainer confirms it by merging it, or turns it down by closing it, and `/later` puts it off. Each automatic pull
 request lists its changes, each with a key: the repository owner can undo one change by commenting `/undo` and its key
 on that pull request. The undo is a pull request of its own that puts back only what that change replaced, records the no
 so it isn't proposed again, and says who asked and when.
@@ -116,7 +117,7 @@ so it isn't proposed again, and says who asked and when.
 **The pages an entry links to.** Version reports say which site a zip came from, so each page gets a state from what
 players actually got there: behind when another page has a newer confirmed version, quiet when no file has been seen from
 it lately, and current otherwise. Current pages are listed first, and a file seen from a page again makes it current
-again. Nothing is removed this way; the change goes into the confirmation pull request.
+again. Nothing is removed this way; the change goes into a pull request for the maintainer, one per add-on.
 
 **Linking to GitHub.** When an add-on listed by hand has a `.toc` that names its GitHub repo, the catalog looks at the repo
 itself (never at CurseForge or Wago) and links the entry to it only on proof that someone else couldn't fake: the repo's own

@@ -12,7 +12,7 @@
 //   ... dotnet run scripts/reports.cs -- collect [--catalog f] [--store f] [--collected f] [--answer f]
 //   ... dotnet run scripts/reports.cs -- done [--collected f]
 //   ... dotnet run scripts/reports.cs -- propose [--catalog f] [--confirmed f] [--store f] [--overrides dir] [--body f] [--facts f]
-//                                              [--rules f] [--only f | --skip f]
+//                                              [--rules f] [--only f | --skip f | --human f]
 //   ... dotnet run scripts/reports.cs -- review [--facts f] [--answers f]     # needs ANTHROPIC_API_KEY; without it, no answers
 //   ... dotnet run scripts/reports.cs -- decide [--facts f] [--answers f] [--rules f] [--decision f] [--body f]
 //                                             [--auto on|off] [--paused] [--merged-today n] [--merged-recent n]
@@ -39,7 +39,8 @@
 //   (every threshold met, newer than what's confirmed), "review" (the thresholds met, but something only a reader can
 //   judge: .toc details, a version whose order can't be told), "wait" (not enough players, providers or days yet) or
 //   "human" (a confirmed version reported with another checksum, a version going backwards, a burst), with why. With
-//   --only f or --skip f (a decision file), only the items it merges, or all but those, are written.
+//   --only f or --skip f (a decision file), only the items it merges, or all but those, are written; --human f, only
+//   those it leaves to the maintainer.
 // - review: asks Claude (Sonnet) about the "review" items in the facts, and only those, and keeps from its answer one of
 //   merge, wait or ask-human and a short reason per item it was asked about. Nothing else in the answer is used.
 // - decide: the final outcome of each item from its verdict and the review answers: merged automatically ("auto"), left
@@ -67,8 +68,14 @@
 //   records, or changes the bot's file other than by the CurseForge Project ID the maintainer fills in (--changed, --base
 //   as the reports workflow wrote them, --head now, --id the add-on).
 // - claim-guard: the same for a claim's pull request from before (reports/claim/), only the Project ID.
-// propose --declined f: the keys of exceptions the maintainer closed as no, recorded in rejected.json (the maintainer's
-// pull request only).
+// - split: after propose --human, splits what it wrote against main's files (--base dir) into one folder under --out for
+//   each version and add-on's .toc details the decision (--decision) leaves to the maintainer, each a pull request of its
+//   own (branch, key, title, body.md, files/), under the exceptions' daily limit (--opened-today, --paused; --closed the
+//   keys not to propose again, --open the open branches, those no longer needed listed in lapsed.txt), and house/: the
+//   housekeeping (confirmed versions of add-ons no longer listed, old counts, and --declined, the keys of the workflow's
+//   pull requests the maintainer closed as no, recorded in rejected.json).
+// - house-guard: refuses a housekeeping pull request that's anything but exactly that, recomputed from main's files
+//   (--changed, --base, --head, --declined).
 // - undo-marks: the changes an automatic pull request makes, each with its undo key (--changed, --base, --head;
 //   STORE_KEY), printed for the pull request's text: a list the owner reads the keys from, and a hidden marker for each (Undo).
 // - undo: undoes one automatic change by its key (--key, --prs the reports/ pull requests with their text, --on the
@@ -99,7 +106,7 @@ if (args.Length == 0 || args[0] is not ("collect" or "done" or "propose" or "rev
 }
 string command = args[0], catalogPath = "catalog.json", confirmedPath = "confirmed.json", storePath = "relay.json",
     collectedPath = "collected.json", bodyPath = "body.md", factsPath = "facts.json";
-string? answerPath = null, onlyPath = null, skipPath = null, changedPath = null, baseDir = null;
+string? answerPath = null, onlyPath = null, skipPath = null, humanPath = null, changedPath = null, baseDir = null;
 var headDir = ".";
 string? rulesPath = null; string answersPath = "answers.json", decisionPath = "decision.json", outPath = "wanted.json";
 string? linksPath = null, requestedPath = null, closedPath = null, openPath = null, declinedPath = null, guardId = null;
@@ -162,6 +169,7 @@ for (var i = 1; i < args.Length; i++)
         case "--requested" when value is not null: requestedPath = value; i++; break;
         case "--only" when value is not null && skipPath is null: onlyPath = value; i++; break;
         case "--skip" when value is not null && onlyPath is null: skipPath = value; i++; break;
+        case "--human" when value is not null && onlyPath is null && skipPath is null: humanPath = value; i++; break;
         case "--changed" when value is not null: changedPath = value; i++; break;
         case "--base" when value is not null: baseDir = value; i++; break;
         case "--head" when value is not null: headDir = value; i++; break;
@@ -602,7 +610,10 @@ try
                 var text = Json.Write(restored);
                 File.WriteAllText(change.File, crlf ? text.Replace("\n", "\r\n", StringComparison.Ordinal) : text);
             }
-            File.WriteAllText(rejectedPath, Json.Write(Undo.WithNoes(File.Exists(rejectedPath) ? Read(rejectedPath) : null, change, today)));
+            if (Undo.Noes(change, today) is { Count: > 0 })
+            {
+                File.WriteAllText(rejectedPath, Json.Write(Undo.WithNoes(File.Exists(rejectedPath) ? Read(rejectedPath) : null, change, today)));
+            }
             File.WriteAllText(bodyPath, Undo.Body(found, login!, asked!, commentUrl, today));
             Console.WriteLine($"Undone: {change.Key}, {Undo.Describe(change)}.");
             Console.WriteLine($"file={change.File}");
@@ -635,6 +646,108 @@ try
                 Console.WriteLine($"refused: {problem}");
             }
             Console.WriteLine(problems.Count == 0 ? $"List guard: {changed.Count} new entries, all allowed." : "List guard refused the pull request.");
+            return problems.Count == 0 ? 0 : 1;
+        }
+        case "split":
+        {
+            if (baseDir is null)
+            {
+                return Usage();
+            }
+            var catalog = Read(catalogPath)!.AsObject();
+            var rules = Rules.Read(Read(rulesPath ?? throw new ArgumentException("--rules is required: the thresholds aren't in the repository.")));
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            static HashSet<string> Lines(string? path) => path is not null && File.Exists(path)
+                ? File.ReadAllLines(path).Select(l => l.Trim()).Where(l => l.Length > 0).ToHashSet(StringComparer.Ordinal) : [];
+            var baseConfirmed = File.Exists(Path.Combine(baseDir, "confirmed.json")) ? Read(Path.Combine(baseDir, "confirmed.json"))!.AsObject() : new JsonObject();
+            var listed = ReadOverrides(listedDir);
+            var items = ForMaintainer.Items(Read(decisionPath)!.AsObject(), catalog, baseConfirmed, Read(confirmedPath)!.AsObject(),
+                ReadOverrides(Path.Combine(baseDir, "listed")), listed, listed.Keys.ToDictionary(id => id, id => File.ReadAllText(Path.Combine(listedDir, $"{id}.json")), StringComparer.Ordinal));
+            var (closed, open) = (Lines(closedPath), Lines(openPath));
+            // New ones count against the exceptions' daily limit, with the dossiers and claims opened today; none while paused.
+            var budget = paused ? 0 : rules.ExceptionsLimit - openedToday;
+            if (Directory.Exists(outPath))
+            {
+                Directory.Delete(outPath, true);
+            }
+            Directory.CreateDirectory(outPath);
+            var (written, opening, held) = (0, 0, 0);
+            foreach (var item in items.Where(i => !closed.Contains(i.Key)))
+            {
+                var isOpen = open.Contains(item.Branch);
+                if (!isOpen && opening >= budget)
+                {
+                    held++;
+                    continue;
+                }
+                opening += isOpen ? 0 : 1;
+                var dir = Path.Combine(outPath, $"{++written:D3}");
+                foreach (var (path, text) in item.Files)
+                {
+                    var full = Path.Combine(dir, "files", path);
+                    Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+                    File.WriteAllText(full, text);
+                }
+                File.WriteAllText(Path.Combine(dir, "branch"), item.Branch);
+                File.WriteAllText(Path.Combine(dir, "key"), item.Key);
+                File.WriteAllText(Path.Combine(dir, "title"), item.Title);
+                File.WriteAllText(Path.Combine(dir, "body.md"), item.Body);
+                if (isOpen)
+                {
+                    File.WriteAllText(Path.Combine(dir, "open"), "");
+                }
+            }
+            // An open one that's no longer an item (the rules settled it since, or its reports are too old) closes as not for now.
+            var branches = items.Select(i => i.Branch).ToHashSet(StringComparer.Ordinal);
+            var lapsed = open.Where(b => !branches.Contains(b)).Order(StringComparer.Ordinal).ToList();
+            File.WriteAllLines(Path.Combine(outPath, "lapsed.txt"), lapsed);
+            // Housekeeping: main's confirmed.json without what the catalog no longer lists and the old counts, and main's
+            // rejected.json with the noes the maintainer gave by closing the workflow's pull requests.
+            var (house, unlisted, counts) = ForMaintainer.House(catalog, baseConfirmed);
+            var houseFiles = Path.Combine(outPath, "house", "files");
+            Directory.CreateDirectory(houseFiles);
+            var houseRejected = Path.Combine(houseFiles, "rejected.json");
+            if (File.Exists(Path.Combine(baseDir, "rejected.json")))
+            {
+                File.Copy(Path.Combine(baseDir, "rejected.json"), houseRejected);
+            }
+            var declined = declinedPath is not null && File.Exists(declinedPath) ? Exceptions.Declined(houseRejected, File.ReadAllLines(declinedPath), today) : 0;
+            if (declined == 0)
+            {
+                File.Delete(houseRejected);
+            }
+            if (unlisted.Count > 0 || counts > 0)
+            {
+                File.WriteAllText(Path.Combine(houseFiles, "confirmed.json"), Json.Write(house));
+            }
+            if (unlisted.Count == 0 && counts == 0 && declined == 0)
+            {
+                Directory.Delete(Path.Combine(outPath, "house"), true);
+            }
+            else
+            {
+                var at = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
+                File.WriteAllText(Path.Combine(outPath, "house", "body.md"), ForMaintainer.HouseBody(unlisted, counts, declined,
+                    unlisted.Count > 0 ? Undo.Section(Undo.Removals(StoreFile.Key(), at, baseConfirmed, house)) : ""));
+            }
+            Console.WriteLine($"For the maintainer: {items.Count} versions and details ({opening - open.Count(b => branches.Contains(b) && items.Any(i => i.Branch == b && !closed.Contains(i.Key)))} new, {held} held by today's limit), {lapsed.Count} no longer needed; housekeeping: {unlisted.Count} add-ons no longer listed, {counts} old counts, {declined} noes.");
+            return 0;
+        }
+        case "house-guard":
+        {
+            if (changedPath is null || baseDir is null)
+            {
+                return Usage();
+            }
+            var changed = File.ReadAllLines(changedPath).Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
+            JsonNode? Load(string dir, string path) => File.Exists(Path.Combine(dir, path)) ? Read(Path.Combine(dir, path)) : null;
+            var keys = declinedPath is not null && File.Exists(declinedPath) ? File.ReadAllLines(declinedPath) : [];
+            var problems = ForMaintainer.HouseGuard(changed, p => Load(baseDir, p), p => Load(headDir, p), Read(catalogPath)!.AsObject(), keys, DateOnly.FromDateTime(DateTime.UtcNow));
+            foreach (var problem in problems)
+            {
+                Console.WriteLine($"refused: {problem}");
+            }
+            Console.WriteLine(problems.Count == 0 ? $"Housekeeping guard: {changed.Count} changed files, exactly the housekeeping." : "Housekeeping guard refused the pull request.");
             return problems.Count == 0 ? 0 : 1;
         }
         case "guard":
@@ -679,11 +792,12 @@ try
             {
                 verdicts[Links.Key(l.Id)] = new(l.Verdict, l.Why);
             }
-            // --only: just what the decision merges (the automatic pull request); --skip: everything else.
-            if ((onlyPath ?? skipPath) is { } filterPath)
+            // --only: just what the decision merges (the automatic pull request); --skip: everything else; --human: only what
+            // it leaves to the maintainer, each item split into a pull request of its own (split), with the housekeeping.
+            if ((onlyPath ?? skipPath ?? humanPath) is { } filterPath)
             {
-                var merge = Read(filterPath)!["merge"]!.AsArray().Select(k => Json.Str(k)).ToHashSet(StringComparer.Ordinal);
-                bool Keep(string key) => merge.Contains(key) == (onlyPath is not null);
+                var named = Read(filterPath)![humanPath is not null ? "human" : "merge"]!.AsArray().Select(k => Json.Str(k)).ToHashSet(StringComparer.Ordinal);
+                bool Keep(string key) => named.Contains(key) == (skipPath is null);
                 proposals = proposals.Where(p => Keep(Decide.Key(p))).ToList();
                 updates = updates.Where(u => Keep(Decide.TocKey(u.Id))).ToList();
                 changed = changed.Where(c => Keep(Decide.TocKey(c.Key))).ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal);
@@ -735,7 +849,7 @@ try
             var declined = onlyPath is null && declinedPath is not null && File.Exists(declinedPath) ? Exceptions.Declined(rejectedPath, File.ReadAllLines(declinedPath), today) : 0;
             // Shadow mode: what the ratio rules would decide, kept in the store only (the first run of a workflow, never
             // --only or --skip), changing nothing.
-            if (rules.Ratios is { } ratios && onlyPath is null && skipPath is null)
+            if (rules.Ratios is { } ratios && onlyPath is null && skipPath is null && humanPath is null)
             {
                 var shadowed = Shadow.Run(catalog, store, proposals, updates, entries, ratios, today);
                 store.NoteMix(today);
@@ -775,7 +889,7 @@ catch (Exception e) when (e is IOException or HttpRequestException or TaskCancel
 
 static int Usage()
 {
-    Console.Error.WriteLine("Usage: dotnet run scripts/reports.cs -- collect|done|propose|review|decide|guard|wanted|exceptions|dossier-guard|claim-guard|held [--closed f] [--open f] [--declined f] [--id id] [--catalog f] [--confirmed f] [--store f] [--collected f] [--answer f] [--overrides dir] [--listed dir] [--rejected f] [--body f] [--facts f] [--rules f] [--only f | --skip f] [--answers f] [--decision f] [--auto on|off] [--paused] [--merged-today n] [--merged-recent n] [--out f] [--prs f] [--changed f --base dir [--head dir]] | --self-test");
+    Console.Error.WriteLine("Usage: dotnet run scripts/reports.cs -- collect|done|propose|review|decide|guard|wanted|exceptions|dossier-guard|claim-guard|split|house-guard|held [--closed f] [--open f] [--declined f] [--id id] [--catalog f] [--confirmed f] [--store f] [--collected f] [--answer f] [--overrides dir] [--listed dir] [--rejected f] [--body f] [--facts f] [--rules f] [--only f | --skip f | --human f] [--answers f] [--declined f] [--decision f] [--auto on|off] [--paused] [--merged-today n] [--merged-recent n] [--out f] [--prs f] [--changed f --base dir [--head dir]] | --self-test");
     return 2;
 }
 
@@ -2362,17 +2476,17 @@ static class RunState
                 ["text"] = Cut(title, 500), ["since"] = Json.Str(p["createdAt"]), ["pr"] = Url(Json.Str(p["url"])),
             });
         }
-        var confirmPr = openPrs.FirstOrDefault(p => Json.Str(p["headRefName"]) == "reports/confirm");
-        foreach (var (itemKey, item) in decision?["items"]?.AsObject() ?? [])
+        foreach (var p in openPrs.Where(p => Json.Str(p["headRefName"]) is { } h && (h.StartsWith("reports/version/", StringComparison.Ordinal) || h.StartsWith("reports/details/", StringComparison.Ordinal))))
         {
-            if (Json.Str(item?["outcome"]) != "human" || confirmPr is null || !KeyPattern.IsMatch(KeyFor(itemKey.Split('/')[0])))
+            var id = Json.Str(p["headRefName"])!.Split('/')[2];
+            if (!KeyPattern.IsMatch(KeyFor(id)) || DayOf(Json.Str(p["createdAt"])) is null)
             {
                 continue;
             }
             waiting.Add(new JsonObject
             {
-                ["addon"] = KeyFor(itemKey.Split('/')[0]), ["kind"] = "confirm", ["text"] = Cut($"{Json.Str(item?["name"]) ?? itemKey}: {Json.Str(item?["why"]) ?? "for the maintainer"}", 500),
-                ["since"] = Json.Str(confirmPr["createdAt"]), ["pr"] = Url(Json.Str(confirmPr["url"])),
+                ["addon"] = KeyFor(id), ["kind"] = "confirm", ["text"] = Cut(Json.Str(p["title"]) ?? "A version for the maintainer", 500),
+                ["since"] = Json.Str(p["createdAt"]), ["pr"] = Url(Json.Str(p["url"])),
             });
         }
 
@@ -2448,7 +2562,7 @@ static class RunState
         var merged = gh.Prs.Where(p => Json.Str(p["state"]) == "MERGED").ToList();
         var dossiersMerged = merged.Select(p => Json.Str(p["headRefName"]) ?? "").Where(h => h.StartsWith("reports/dossier/", StringComparison.Ordinal))
             .Select(h => h["reports/dossier/".Length..]).ToHashSet(StringComparer.Ordinal);
-        var confirmDays = merged.Where(p => Json.Str(p["headRefName"]) == "reports/confirm").Select(p => DayOf(Json.Str(p["mergedAt"]))).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var confirmDays = merged.Where(p => Json.Str(p["headRefName"]) is "reports/confirm" || (Json.Str(p["headRefName"]) ?? "").StartsWith("reports/version/", StringComparison.Ordinal)).Select(p => DayOf(Json.Str(p["mergedAt"]))).OfType<string>().ToHashSet(StringComparer.Ordinal);
 
         // What the trial rules would have done, against what happened (only where the catalog can tell what happened),
         // and how it came about.
@@ -3156,7 +3270,16 @@ static class Proposer
                 byEdition[p.Edition]!["declares"] = p.Declares.DeepClone();
             }
         }
-        // Sorted, so the file's diff shows only what changed.
+        SortAddons(confirmed);
+    }
+
+    /// <summary>confirmed.json's add-ons sorted, so the file's diff shows only what changed.</summary>
+    public static void SortAddons(JsonObject confirmed)
+    {
+        if (confirmed["addons"] is not JsonObject addons)
+        {
+            return;
+        }
         var sorted = addons.OrderBy(a => a.Key, StringComparer.Ordinal).Select(a => KeyValuePair.Create(a.Key, (JsonNode?)Sort(a.Value!.AsObject()))).ToList();
         addons.Clear();
         foreach (var (key, value) in sorted)
@@ -6361,6 +6484,17 @@ static class Exceptions
         var added = 0;
         foreach (var key in keys.Select(k => k.Trim()).Where(k => k.Length > 0).Distinct(StringComparer.Ordinal))
         {
+            // A version or an add-on's .toc details: what its key says a no records.
+            if (ForMaintainer.Parse(key) is { } item)
+            {
+                foreach (var (itemField, itemValue) in item.Noes.Where(n => !Rejected.Has(noes, item.Id, n.Field, n.Value)))
+                {
+                    list.Add(new JsonObject { ["addon"] = item.Id, ["field"] = itemField, ["value"] = itemValue, ["date"] = today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) });
+                    noes.Add(new(item.Id, itemField, itemValue));
+                    added++;
+                }
+                continue;
+            }
             var (addon, field, value) = key switch
             {
                 _ when key.StartsWith("entry:", StringComparison.Ordinal) => (key[6..], "entry", (string?)null),
@@ -6876,8 +7010,8 @@ static class Undo
     /// <summary>The tags workflow's file: a row changed in its pull request when that merged by itself (kind t).</summary>
     public const string TagsFile = "tags.json";
     /// <summary>The branches whose merged pull requests carry undo keys, and the kinds each may carry.</summary>
-    static string? BranchFor(string kind) => kind switch { "n" => "reports/list", "t" => "tags/infer", _ => "reports/auto" };
-    public static bool Automatic(JsonObject pr) => Json.Str(pr["headRefName"]) is "reports/auto" or "reports/list" or "tags/infer" && Json.Str(pr["state"]) == "MERGED";
+    static string? BranchFor(string kind) => kind switch { "n" => "reports/list", "t" => "tags/infer", "u" => "reports/housekeeping", _ => "reports/auto" };
+    public static bool Automatic(JsonObject pr) => Json.Str(pr["headRefName"]) is "reports/auto" or "reports/list" or "tags/infer" or "reports/housekeeping" && Json.Str(pr["state"]) == "MERGED";
 
     public sealed record Part(string[] Path, JsonNode? Was, JsonNode? Now);
     public sealed record Change(string Key, string At, string File, bool Created, List<Part> Parts)
@@ -6897,7 +7031,7 @@ static class Undo
         }).ToArray()),
     };
 
-    static string KindOf(string file, List<Part> parts) => file == TagsFile ? "t" : file == "confirmed.json" ? "v"
+    static string KindOf(string file, List<Part> parts) => file == TagsFile ? "t" : file == "confirmed.json" ? (parts[0].Path.Length == 2 ? "u" : "v")
         : parts.Any(p => p.Path is ["standing"] && p.Was is null && Json.Str(p.Now) == "provisional") ? "n"
         : parts.FirstOrDefault(p => p.Path is ["repo"]) is { } repo ? (repo.Now is null ? "w" : "l") : "d";
 
@@ -7016,7 +7150,7 @@ static class Undo
                 var parts = list.OfType<JsonObject>().Select(p => new Part(
                     (p["path"] as JsonArray ?? []).Select(s => Json.Str(s) ?? "").ToArray(), p["was"]?.DeepClone(), p["now"]?.DeepClone())).ToList();
                 if (parts.Count != list.Count || parts.Any(p => p.Path.Length == 0 || p.Path.Any(s => s.Length == 0))
-                    || (file == "confirmed.json" && (parts.Count != 1 || parts[0].Path is not ["addons", _, _, _]))
+                    || (file == "confirmed.json" && (parts.Count != 1 || parts[0].Path is not (["addons", _, _, _] or ["addons", _])))
                     || (file == TagsFile && (parts.Count != 1 || parts[0].Path is not ["addons", _])))
                 {
                     continue;
@@ -7037,6 +7171,15 @@ static class Undo
     public static List<Change> Marks(byte[] secret, string at, IEnumerable<string> changed, Func<string, JsonNode?> before, Func<string, JsonNode?> after) =>
         changed.Where(f => f is "confirmed.json" or TagsFile || ListedFile.IsMatch(f)).SelectMany(f => Changes(secret, at, f, before(f), after(f))).ToList();
 
+    /// <summary>Housekeeping's changes (kind u): each add-on whose confirmed versions went because the catalog no longer lists it.</summary>
+    public static List<Change> Removals(byte[] secret, string at, JsonObject before, JsonObject after) =>
+        (before["addons"] as JsonObject ?? []).Where(a => (after["addons"] as JsonObject)?.ContainsKey(a.Key) != true).OrderBy(a => a.Key, StringComparer.Ordinal)
+            .Select(a =>
+            {
+                List<Part> parts = [new(["addons", a.Key], a.Value?.DeepClone(), null)];
+                return new Change(KeyOf(secret, at, "confirmed.json", false, parts), at, "confirmed.json", false, parts);
+            }).ToList();
+
     /// <summary>What a change did, in words.</summary>
     public static string Describe(Change c)
     {
@@ -7045,6 +7188,7 @@ static class Undo
         return c.Kind switch
         {
             "n" => $"{c.Addon}: listed from players (provisional)",
+            "u" => $"{c.Addon}: its confirmed versions removed (the catalog no longer lists it)",
             "v" => $"{c.Addon}: {p.Path[2]} {p.Path[3]} version {Version(p.Now)}" + (p.Was is null ? "" : $" (was {Version(p.Was)})") + (p.Now is null ? " removed" : " confirmed"),
             "l" => $"{c.Addon}: linked to GitHub repo {Json.Str(p.Now) ?? "?"}",
             "t" => p.Now is null ? $"{c.Addon}: its tags removed (no longer listed)"
@@ -7076,6 +7220,8 @@ static class Undo
             "v" when Json.Str(p.Now?["version"]) is { Length: > 0 } v => [No("version", $"{p.Path[2]}/{p.Path[3]}/{v}")],
             "l" when Json.Str(p.Now) is { Length: > 0 } repo => [No("repo", repo)],
             "n" => [new JsonObject { ["addon"] = c.Addon, ["field"] = "entry", ["date"] = day }],
+            // Its versions put back, for an add-on listed again: nothing to turn down.
+            "u" => [],
             // Each tag it gave that the row didn't have, so the next run asks again without them; other is never a no.
             "t" when p.Now is not null && Tags(p.Now).Except(Tags(p.Was)).Where(t => t != "other").ToList() is { Count: > 0 } given => given.Select(t => No("tags", t)).ToList(),
             "d" => p.Path switch
@@ -7210,7 +7356,14 @@ static class Undo
         {
             problems.Add($"{c.File} isn't exactly the change's values before put back");
         }
-        if (!changed.Contains("rejected.json") || !JsonNode.DeepEquals(WithNoes(before("rejected.json"), c, today), after("rejected.json")))
+        if (Noes(c, today) is { Count: 0 })
+        {
+            if (changed.Contains("rejected.json"))
+            {
+                problems.Add("rejected.json can't change in this undo: it records no no");
+            }
+        }
+        else if (!changed.Contains("rejected.json") || !JsonNode.DeepEquals(WithNoes(before("rejected.json"), c, today), after("rejected.json")))
         {
             problems.Add("rejected.json isn't exactly main's with this change's no added");
         }
@@ -7397,6 +7550,251 @@ static class Guard
         JsonArray a => now is JsonArray n && a.All(x => n.Any(y => JsonNode.DeepEquals(x, y))),
         _ => JsonNode.DeepEquals(old, now),
     };
+}
+
+/// <summary>
+/// What the reports workflow leaves after its automatic merge (split, from main's files and what propose --human wrote):
+/// one pull request for each version (reports/version/<id>/<source>/<edition>) and each add-on's .toc details or places
+/// (reports/details/<id>) its rules leave to the maintainer, under the exceptions' daily limit; and the housekeeping that
+/// needs no one (House, reports/housekeeping): confirmed versions of add-ons the catalog no longer lists, the report counts
+/// earlier runs kept, and the noes the maintainer gave by closing the workflow's pull requests. A version still waiting for
+/// players opens nothing: it's in the store and the run's state. An item's key, in its text as an exception's is, says
+/// what closing it records as a no (Parse, Exceptions.Declined) and keeps it from being proposed again.
+/// </summary>
+static class ForMaintainer
+{
+    public sealed record Item(string Branch, string Key, string Title, string Body, Dictionary<string, string> Files);
+
+    static readonly string[] TocFields = ["editions", "languages", "optional", "summary"];
+    static readonly Regex Id = new("^[a-z0-9][a-z0-9-]*$");
+    static readonly Regex VersionKey = new("^([a-z0-9][a-z0-9-]*)/([a-z0-9-]+)/([a-z0-9-]+)$");
+
+    /// <summary>An item's key: its kind (version or details), the add-on, the noes closing it records ([field, value] pairs, base64url), and for details a hash of the file.</summary>
+    public static string Key(string kind, string id, IEnumerable<(string Field, string Value)> noes, string? hash = null)
+    {
+        var pairs = new JsonArray(noes.Select(n => (JsonNode)new JsonArray(JsonValue.Create(n.Field), JsonValue.Create(n.Value))).ToArray());
+        var text = Convert.ToBase64String(Encoding.UTF8.GetBytes(pairs.ToJsonString())).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        return $"{kind}:{id}:{text}" + (hash is null ? "" : $":{hash}");
+    }
+
+    /// <summary>A version or details key read back, or null for anything else (only the fields such a pull request adds).</summary>
+    public static (string Kind, string Id, List<(string Field, string Value)> Noes)? Parse(string key)
+    {
+        var parts = key.Split(':');
+        if (parts.Length is < 3 or > 4 || parts[0] is not ("version" or "details") || !Id.IsMatch(parts[1]) || !Regex.IsMatch(parts[2], "^[A-Za-z0-9_-]+$")
+            || (parts.Length == 4 && !Regex.IsMatch(parts[3], "^[0-9a-f]{12}$")))
+        {
+            return null;
+        }
+        try
+        {
+            var text = parts[2].Replace('-', '+').Replace('_', '/');
+            var pairs = JsonNode.Parse(Encoding.UTF8.GetString(Convert.FromBase64String(text.PadRight(text.Length + ((4 - (text.Length % 4)) % 4), '=')))) as JsonArray;
+            var noes = new List<(string Field, string Value)>();
+            foreach (var pair in pairs ?? [])
+            {
+                if (pair is not JsonArray { Count: 2 } p || Json.Str(p[0]) is not { } field || Json.Str(p[1]) is not { Length: > 0 and <= 400 } value
+                    || (parts[0] == "version" ? field != "version" || !Regex.IsMatch(value, "^[a-z0-9-]+/[a-z0-9-]+/.+$") : !TocFields.Contains(field)))
+                {
+                    return null;
+                }
+                noes.Add((field, value));
+            }
+            return pairs is null || (parts[0] == "version" && noes.Count != 1) ? null : (parts[0], parts[1], noes);
+        }
+        catch (Exception e) when (e is FormatException or JsonException or InvalidOperationException or DecoderFallbackException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>What a listed/ file adds to the add-on's .toc details, as the noes closing its pull request records.</summary>
+    public static List<(string Field, string Value)> Additions(JsonObject? before, JsonObject? after)
+    {
+        var (old, now) = (before ?? [], after ?? []);
+        var added = new List<(string Field, string Value)>();
+        foreach (var edition in (now["editions"] as JsonObject ?? []).Select(p => p.Key).Where(e => (old["editions"] as JsonObject)?.ContainsKey(e) != true))
+        {
+            added.Add(("editions", edition));
+        }
+        foreach (var field in new[] { "languages", "optional" })
+        {
+            foreach (var value in (now[field] as JsonArray ?? []).Where(x => !(old[field] as JsonArray ?? []).Any(o => JsonNode.DeepEquals(o, x))).Select(x => Json.Str(x)).OfType<string>())
+            {
+                added.Add((field, value));
+            }
+        }
+        if (old["summary"] is null && Json.Str(now["summary"]) is { Length: > 0 } summary)
+        {
+            added.Add(("summary", summary.Length <= 400 ? summary : summary[..400]));
+        }
+        return added.Where(a => a.Value.Length is > 0 and <= 400).ToList();
+    }
+
+    /// <summary>
+    /// The pull requests for the maintainer: each version the decision leaves to them (its confirmed.json is main's with
+    /// that one version), and each add-on whose listed/ file propose --human changed (that file).
+    /// </summary>
+    public static List<Item> Items(JsonObject decision, JsonObject catalog, JsonObject baseConfirmed, JsonObject confirmed,
+        IReadOnlyDictionary<string, JsonObject> baseListed, IReadOnlyDictionary<string, JsonObject> listed, IReadOnlyDictionary<string, string> listedText)
+    {
+        var items = new List<Item>();
+        var decided = decision["items"] as JsonObject ?? [];
+        string Name(string key, string id) => Json.Str(decided[key]?["name"])
+            ?? (catalog["addons"] as JsonArray ?? []).OfType<JsonObject>().Where(a => Json.Str(a["id"]) == id).Select(a => Json.Str(a["name"])).FirstOrDefault() ?? id;
+        foreach (var key in (decision["human"] as JsonArray ?? []).Select(k => Json.Str(k)).OfType<string>().Order(StringComparer.Ordinal))
+        {
+            if (VersionKey.Match(key) is not { Success: true } m)
+            {
+                continue;
+            }
+            var (id, source, edition) = (m.Groups[1].Value, m.Groups[2].Value, m.Groups[3].Value);
+            var before = (baseConfirmed["addons"] as JsonObject)?[id]?[source]?[edition];
+            if ((confirmed["addons"] as JsonObject)?[id]?[source]?[edition] is not JsonObject leaf || JsonNode.DeepEquals(leaf, before)
+                || Json.Str(leaf["version"]) is not { Length: > 0 } version)
+            {
+                continue;
+            }
+            var file = baseConfirmed.DeepClone().AsObject();
+            var addons = file["addons"] as JsonObject ?? (JsonObject)(file["addons"] = new JsonObject());
+            var bySource = addons[id] as JsonObject ?? (JsonObject)(addons[id] = new JsonObject());
+            var byEdition = bySource[source] as JsonObject ?? (JsonObject)(bySource[source] = new JsonObject());
+            byEdition[edition] = leaf.DeepClone();
+            Proposer.SortAddons(file);
+            var name = Name(key, id);
+            var was = Json.Str(before?["version"]);
+            var body = new StringBuilder();
+            body.AppendLine($"Players reported version `{Code(version)}` of {Code(name)} (`{id}`) from {source} for {edition}"
+                + (was is null ? "." : $"; `{Code(was)}` is confirmed now."));
+            body.AppendLine();
+            body.AppendLine($"The catalog's rules leave it to the maintainer: {Code(Json.Str(decided[key]?["why"]) ?? "for a person to decide")}.");
+            body.AppendLine();
+            body.AppendLine($"- The file players have: SHA-256 `{Code(Json.Str(leaf["sha256"]) ?? "?")}`.");
+            if (Json.Str(before?["sha256"]) is { } wasSha && was == version)
+            {
+                body.AppendLine($"- Confirmed before with SHA-256 `{Code(wasSha)}`.");
+            }
+            body.AppendLine();
+            body.Append(Footer("confirms this version in `confirmed.json`", "the version is recorded in `rejected.json`"));
+            var itemKey = Key("version", id, [("version", $"{source}/{edition}/{version}")]);
+            body.AppendLine();
+            body.AppendLine($"<!-- exception: {itemKey} -->");
+            items.Add(new Item($"reports/version/{id}/{source}/{edition}", itemKey, $"Confirm {Code(name)} {Code(version)} ({source}, {edition})?", body.ToString(),
+                new(StringComparer.Ordinal) { ["confirmed.json"] = Json.Write(file) }));
+        }
+        foreach (var (id, now) in listed.OrderBy(l => l.Key, StringComparer.Ordinal))
+        {
+            var before = baseListed.GetValueOrDefault(id);
+            if (!Id.IsMatch(id) || JsonNode.DeepEquals(before, now))
+            {
+                continue;
+            }
+            var added = Additions(before, now);
+            var fields = now.Select(p => p.Key).Union((before ?? []).Select(p => p.Key), StringComparer.Ordinal)
+                .Where(f => !f.StartsWith('$') && !JsonNode.DeepEquals(now[f], before?[f])).Order(StringComparer.Ordinal).ToList();
+            var name = Name(Decide.TocKey(id), id);
+            var body = new StringBuilder();
+            body.AppendLine($"What players' copies of {Code(name)} (`{id}`) say changes `listed/{id}.json`, the workflow's file beside the maintainer's override: {string.Join(", ", fields.Select(f => $"`{f}`"))}.");
+            body.AppendLine();
+            foreach (var (field, value) in added)
+            {
+                body.AppendLine($"- Adds to `{field}`: `{Code(value.Length <= 120 ? value : value[..120] + "…")}`");
+            }
+            if (added.Count > 0)
+            {
+                body.AppendLine();
+            }
+            if (Json.Str(decided[Decide.TocKey(id)]?["why"]) is { } why)
+            {
+                body.AppendLine($"The catalog's rules leave it to the maintainer: {Code(why)}.");
+                body.AppendLine();
+            }
+            body.Append(Footer($"writes it to `listed/{id}.json`", added.Count > 0 ? "what it adds is recorded in `rejected.json`" : null));
+            var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(listedText.GetValueOrDefault(id) ?? now.ToJsonString())))[..12].ToLowerInvariant();
+            var itemKey = Key("details", id, added, hash);
+            body.AppendLine();
+            body.AppendLine($"<!-- exception: {itemKey} -->");
+            items.Add(new Item($"reports/details/{id}", itemKey, added.Count > 0 ? $"Add players' .toc details to {Code(name)}?" : $"Update {Code(name)} from players' reports?",
+                body.ToString(), new(StringComparer.Ordinal) { [$"listed/{id}.json"] = listedText.GetValueOrDefault(id) ?? Json.Write(now) }));
+        }
+        return items;
+    }
+
+    static string Code(string text) => text.Replace('`', '\'').Replace('\r', ' ').Replace('\n', ' ');
+
+    static string Footer(string merging, string? closing) =>
+        $"Merging this {merging}; the next catalog build publishes it. "
+        + (closing is null ? "Closing it says no to exactly this: it isn't proposed again unless something changes." : $"Closing it is a no: {closing}, so it isn't proposed again.")
+        + " To decide later, comment `/later`: it closes without a no and may come back in four weeks.\n";
+
+    /// <summary>Main's confirmed.json without the add-ons the catalog no longer lists and the report counts earlier runs kept.</summary>
+    public static (JsonObject Confirmed, List<string> Unlisted, int Counts) House(JsonObject catalog, JsonObject baseConfirmed)
+    {
+        var confirmed = baseConfirmed.DeepClone().AsObject();
+        var unlisted = Proposer.DropUnlisted(catalog, confirmed);
+        return (confirmed, unlisted, Proposer.DropCounts(confirmed));
+    }
+
+    public static string HouseBody(List<string> unlisted, int counts, int declined, string marks)
+    {
+        var b = new StringBuilder();
+        b.AppendLine("Housekeeping by the reports workflow: nothing here is a player's report, and its guard allows nothing else.");
+        b.AppendLine();
+        if (unlisted.Count > 0)
+        {
+            b.AppendLine($"- Removes from `confirmed.json` the confirmed versions of add-ons the catalog no longer lists: {string.Join(", ", unlisted.Select(u => $"`{u}`"))}. One listed again starts afresh; undo one by its key below.");
+        }
+        if (counts > 0)
+        {
+            b.AppendLine($"- Removes the report counts earlier runs kept in `confirmed.json` for {counts} versions: they're no longer published.");
+        }
+        if (declined > 0)
+        {
+            b.AppendLine($"- Records in `rejected.json` {declined} noes the maintainer gave by closing the workflow's pull requests, so they aren't proposed again.");
+        }
+        b.AppendLine();
+        b.AppendLine("It merges by itself only while automatic merging is on and not paused; otherwise it waits here for the maintainer.");
+        if (marks.Length > 0)
+        {
+            b.AppendLine();
+            b.Append(marks);
+        }
+        return b.ToString();
+    }
+
+    /// <summary>
+    /// The housekeeping guard: only confirmed.json and rejected.json change, each exactly what housekeeping makes of main's
+    /// (recomputed here: never read from the pull request), with only the noes of the keys given.
+    /// </summary>
+    public static List<string> HouseGuard(List<string> changed, Func<string, JsonNode?> before, Func<string, JsonNode?> after, JsonObject catalog, IEnumerable<string> declined, DateOnly today)
+    {
+        var problems = changed.Where(p => p is not ("confirmed.json" or "rejected.json")).Select(p => $"{p} can't change in housekeeping (only confirmed.json and rejected.json)").ToList();
+        if (changed.Contains("confirmed.json") && !JsonNode.DeepEquals(House(catalog, before("confirmed.json") as JsonObject ?? []).Confirmed, after("confirmed.json")))
+        {
+            problems.Add("confirmed.json isn't exactly main's without the add-ons the catalog no longer lists and the old report counts");
+        }
+        if (changed.Contains("rejected.json"))
+        {
+            var temp = Path.Combine(Path.GetTempPath(), $"rejected-{Guid.NewGuid():N}.json");
+            try
+            {
+                if (before("rejected.json") is { } was)
+                {
+                    File.WriteAllText(temp, Json.Write(was));
+                }
+                Exceptions.Declined(temp, declined, today);
+                if (!JsonNode.DeepEquals(File.Exists(temp) ? JsonNode.Parse(File.ReadAllText(temp)) : null, after("rejected.json")))
+                {
+                    problems.Add("rejected.json isn't exactly main's with the noes the maintainer gave by closing the workflow's pull requests");
+                }
+            }
+            finally
+            {
+                File.Delete(temp);
+            }
+        }
+        return problems;
+    }
 }
 
 static class Tests
@@ -9447,6 +9845,73 @@ static class Tests
         finally
         {
             File.Delete(rejectedFile);
+        }
+        // The maintainer's pull requests after the automatic merge: one per version, one per add-on's details; housekeeping.
+        var houseCatalog = Obj("""{"addons":[{"id":"kept","name":"Kept Add-on"},{"id":"tidy","name":"Tidy"}]}""");
+        var mainConfirmed = Obj("""{"$schema":"schema/confirmed.schema.json","addons":{"gone":{"github":{"forever":{"version":"1.0","sha256":"aa","date":"2026-11-01"}}},"kept":{"github":{"forever":{"version":"1.0","sha256":"bb","date":"2026-11-01","reports":3}}}}}""");
+        var proposedConfirmed = mainConfirmed.DeepClone().AsObject();
+        proposedConfirmed["addons"]!["kept"]!["curseforge"] = Obj("""{"forever":{"version":"2.0","sha256":"cc","date":"2026-12-01"}}""");
+        var humanDecision = Obj("""{"merge":[],"wait":[],"human":["kept/curseforge/forever","tidy/toc","kept/github/forever"],"items":{"kept/curseforge/forever":{"name":"Kept Add-on","outcome":"human","why":"a burst of reports from few players"}}}""");
+        var tidyNow = Obj("""{"$schema":"../schema/listed.schema.json","editions":{"tbc":{}},"languages":["deDE"],"summary":"Tidies bags."}""");
+        var forMaintainer = ForMaintainer.Items(humanDecision, houseCatalog, mainConfirmed, proposedConfirmed,
+            new Dictionary<string, JsonObject>(StringComparer.Ordinal) { ["tidy"] = Obj("""{"$schema":"../schema/listed.schema.json","languages":["enUS"]}""") },
+            new Dictionary<string, JsonObject>(StringComparer.Ordinal) { ["tidy"] = tidyNow }, new Dictionary<string, string>(StringComparer.Ordinal) { ["tidy"] = Json.Write(tidyNow) });
+        Expect("for the maintainer: a version left to them is its own pull request, main's confirmed.json with that one version; an unchanged one isn't",
+            forMaintainer.Count == 2 && forMaintainer[0].Branch == "reports/version/kept/curseforge/forever" && forMaintainer[0].Files.Keys.SequenceEqual(["confirmed.json"])
+            && JsonNode.Parse(forMaintainer[0].Files["confirmed.json"]) is JsonObject versionFile
+            && Json.Str(versionFile["addons"]?["kept"]?["curseforge"]?["forever"]?["version"]) == "2.0" && versionFile["addons"]?["gone"] is not null
+            && forMaintainer[0].Body.Contains("a burst of reports", StringComparison.Ordinal) && forMaintainer[0].Body.Contains($"<!-- exception: {forMaintainer[0].Key} -->", StringComparison.Ordinal)
+            && forMaintainer[0].Title == "Confirm Kept Add-on 2.0 (curseforge, forever)?");
+        Expect("for the maintainer: an add-on's details are their own pull request, its listed/ file, and the key names what closing it turns down",
+            forMaintainer[1].Branch == "reports/details/tidy" && forMaintainer[1].Files.Keys.SequenceEqual(["listed/tidy.json"])
+            && ForMaintainer.Parse(forMaintainer[1].Key) is { Kind: "details", Id: "tidy" } detailsKey
+            && detailsKey.Noes.SequenceEqual([("editions", "tbc"), ("languages", "deDE"), ("summary", "Tidies bags.")])
+            && ForMaintainer.Parse(forMaintainer[0].Key) is { Kind: "version", Id: "kept" } versionKey && versionKey.Noes.SequenceEqual([("version", "curseforge/forever/2.0")]));
+        Expect("for the maintainer: only a version or details key is read, with only the fields such a pull request adds",
+            ForMaintainer.Parse("entry:kept") is null && ForMaintainer.Parse("version:Bad:W10") is null && ForMaintainer.Parse("version:kept:!!") is null
+            && ForMaintainer.Parse(ForMaintainer.Key("version", "kept", [("summary", "x")])) is null
+            && ForMaintainer.Parse(ForMaintainer.Key("details", "kept", [("repo", "a/b")], "0123456789ab")) is null
+            && ForMaintainer.Parse(ForMaintainer.Key("details", "kept", [], "0123456789ab")) is { Noes.Count: 0 }
+            && ForMaintainer.Parse(ForMaintainer.Key("details", "kept", [], "nothex")) is null);
+        var itemRejected = Path.Combine(Path.GetTempPath(), $"rejected-{Guid.NewGuid():N}.json");
+        try
+        {
+            File.WriteAllText(itemRejected, """{"$schema":"schema/rejected.schema.json","rejected":[]}""");
+            var itemNoes = Exceptions.Declined(itemRejected, [forMaintainer[0].Key, forMaintainer[1].Key], today);
+            var itemRecorded = Rejected.Read(itemRejected);
+            Expect("for the maintainer: closing a version or details pull request as no records each thing it proposed, once",
+                itemNoes == 4 && Exceptions.Declined(itemRejected, [forMaintainer[0].Key, forMaintainer[1].Key], today) == 0
+                && Rejected.Has(itemRecorded, "kept", "version", "curseforge/forever/2.0") && Rejected.Has(itemRecorded, "tidy", "editions", "tbc")
+                && Rejected.Has(itemRecorded, "tidy", "languages", "deDE") && Rejected.Has(itemRecorded, "tidy", "summary", "Tidies bags."));
+            var (house, houseUnlisted, houseCounts) = ForMaintainer.House(houseCatalog, mainConfirmed);
+            var mainRejected = Obj("""{"$schema":"schema/rejected.schema.json","rejected":[]}""");
+            var withNoes = JsonNode.Parse(File.ReadAllText(itemRejected));
+            JsonNode? Main(string p) => p switch { "confirmed.json" => mainConfirmed, "rejected.json" => mainRejected, _ => null };
+            string[] closedAsNo = [forMaintainer[0].Key, forMaintainer[1].Key];
+            Expect("housekeeping: main's confirmed.json without what the catalog no longer lists and the old counts, the maintainer's noes added, passes its guard",
+                houseUnlisted.SequenceEqual(["gone"]) && houseCounts == 1 && house["addons"]?["gone"] is null && house["addons"]?["kept"]?["github"]?["forever"]?["reports"] is null
+                && ForMaintainer.HouseGuard(["confirmed.json", "rejected.json"], Main, p => p == "confirmed.json" ? house : withNoes, houseCatalog, closedAsNo, today).Count == 0);
+            var tooMuch = house.DeepClone().AsObject();
+            tooMuch["addons"]!.AsObject().Remove("kept");
+            Expect("housekeeping guard: another file, more removed than housekeeping removes, or a no nobody gave is refused",
+                ForMaintainer.HouseGuard(["confirmed.json", "listed/kept.json"], Main, _ => house, houseCatalog, [], today).Count == 1
+                && ForMaintainer.HouseGuard(["confirmed.json"], Main, _ => tooMuch, houseCatalog, [], today).Count == 1
+                && ForMaintainer.HouseGuard(["rejected.json"], Main, _ => withNoes, houseCatalog, [forMaintainer[0].Key], today).Count == 1);
+            var houseSecret = new byte[32];
+            var removals = Undo.Removals(houseSecret, "2026-12-01T00:00:00Z", mainConfirmed, house);
+            var housePr = new JsonArray(Obj("""{"number":9,"state":"MERGED","headRefName":"reports/housekeeping","mergedAt":"2026-12-01T00:00:00Z"}""").With("body", Undo.Section(removals)));
+            var houseFound = removals is [var removal] ? Undo.Find(removal.Key, housePr, houseSecret, 9).Found : null;
+            var (putBack, putBackProblem) = houseFound is null ? (null, "none") : Undo.Apply(house, houseFound.Change);
+            Expect("housekeeping: a removal has an undo key, which puts the add-on's versions back and records no no",
+                houseFound is { Change.Kind: "u" } && putBackProblem is null && JsonNode.DeepEquals(putBack?["addons"]?["gone"], mainConfirmed["addons"]?["gone"])
+                && Undo.Noes(houseFound.Change, today) is { Count: 0 }
+                && Undo.Check(["confirmed.json"], p => p == "confirmed.json" ? house : null, _ => putBack, houseFound.Change, today).Count == 0
+                && Undo.Check(["confirmed.json", "rejected.json"], p => p == "confirmed.json" ? house : mainRejected, p => p == "confirmed.json" ? putBack : withNoes, houseFound.Change, today).Count == 1
+                && Undo.Find(removals[0].Key, new JsonArray(housePr[0]!.DeepClone().AsObject().With("headRefName", "reports/auto")), houseSecret, 9).Found is null);
+        }
+        finally
+        {
+            File.Delete(itemRejected);
         }
         Expect("dossier guard: that add-on's files and the author records pass; another add-on's file is refused",
             Exceptions.Guard(["listed/goodtips.json", "overrides/goodtips.json", "overrides/_authors.json"], "goodtips", _ => Filled(9901), _ => Filled(9901)).Count == 0
