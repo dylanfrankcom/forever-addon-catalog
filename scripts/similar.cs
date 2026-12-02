@@ -12,6 +12,11 @@
 // each once, at most four, each with a reason of plain words (no links or markup, one line, at most 80 characters).
 // Anything else in the answer is dropped, and nothing else from it is used.
 //
+// A pick the maintainer undid for an entry (rejected.json, field "similar") is never on its shortlist again, so it's
+// never offered to Claude or kept. --guard base checks a run's result before its pull request merges by itself: only
+// similar.json, only rows for entries that were due, each with the entry's fingerprint and shortlist as main has them,
+// and up to four picks from that shortlist, each once with a plain reason.
+//
 // An entry is asked about when similar.json has no row for it, or the row's fingerprint (its name, summary, folders and
 // tags) or shortlist (the IDs it was shown) changed. While similar.json has no rows at all, a run asks nothing unless
 // given --limit: the first full pass is started by hand, a trial first (--limit 50).
@@ -19,8 +24,10 @@
 //   ... dotnet run scripts/similar.cs                   # needs ANTHROPIC_API_KEY; without it, changes nothing
 //   ... dotnet run scripts/similar.cs -- --dry-run      # lists the entries it would ask about, with their shortlists
 //   ... dotnet run scripts/similar.cs -- --self-test    # offline tests
+//   ... dotnet run scripts/similar.cs -- --guard base/similar.json --changed changed.txt   # 0: allowed, 1: refused
 // Options: --catalog f (catalog.json), --similar f (similar.json), --details dir (addons), --batch n (5 entries a
-// call), --limit n (at most n entries this run; default 300), --summary f (appends what it did).
+// call), --limit n (at most n entries this run; default 300), --summary f (appends what it did), --rejected f
+// (rejected.json).
 // Exit code 0 on success (also with no key), 1 when a file or the API can't be read, 2 for bad arguments.
 
 using System.Net;
@@ -36,8 +43,8 @@ if (args is ["--self-test"])
     return Tests.Run();
 }
 
-string catalogPath = "catalog.json", similarPath = "similar.json", detailsDir = "addons";
-string? summaryPath = null;
+string catalogPath = "catalog.json", similarPath = "similar.json", detailsDir = "addons", rejectedPath = "rejected.json";
+string? summaryPath = null, guardBase = null, changedPath = null;
 int batchSize = 5, limit = 300;
 bool dryRun = false, limited = false;
 for (var i = 0; i < args.Length; i++)
@@ -49,20 +56,25 @@ for (var i = 0; i < args.Length; i++)
         case "--similar" when value is not null: similarPath = value; i++; break;
         case "--details" when value is not null: detailsDir = value; i++; break;
         case "--summary" when value is not null: summaryPath = value; i++; break;
+        case "--rejected" when value is not null: rejectedPath = value; i++; break;
+        case "--guard" when value is not null: guardBase = value; i++; break;
+        case "--changed" when value is not null: changedPath = value; i++; break;
         case "--batch" when int.TryParse(value, out var b) && b is >= 1 and <= 10: batchSize = b; i++; break;
         case "--limit" when int.TryParse(value, out var l) && l >= 1: limit = l; limited = true; i++; break;
         case "--dry-run": dryRun = true; break;
         default:
-            Console.Error.WriteLine("Usage: dotnet run scripts/similar.cs [--catalog f] [--similar f] [--details dir] [--batch n] [--limit n] [--summary f] [--dry-run] | --self-test");
+            Console.Error.WriteLine("Usage: dotnet run scripts/similar.cs [--catalog f] [--similar f] [--details dir] [--batch n] [--limit n] [--summary f] [--rejected f] [--dry-run] | --guard base --changed f | --self-test");
             return 2;
     }
 }
 
 JsonObject catalog, file;
+Dictionary<string, HashSet<string>> noes;
 try
 {
     catalog = JsonNode.Parse(File.ReadAllText(catalogPath))!.AsObject();
     file = File.Exists(similarPath) ? JsonNode.Parse(File.ReadAllText(similarPath))!.AsObject() : new JsonObject { ["addons"] = new JsonObject() };
+    noes = Pick.Noes(File.Exists(rejectedPath) ? JsonNode.Parse(File.ReadAllText(rejectedPath)) : null);
 }
 catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
 {
@@ -71,7 +83,24 @@ catch (Exception e) when (e is IOException or UnauthorizedAccessException or Jso
 }
 
 var entries = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>().ToList();
-var shortlists = entries.ToDictionary(e => Pick.Str(e["id"])!, e => Pick.Shortlist(e, entries));
+if (guardBase is not null)
+{
+    if (changedPath is null)
+    {
+        Console.Error.WriteLine("--guard needs --changed.");
+        return 2;
+    }
+    var before = File.Exists(guardBase) ? JsonNode.Parse(File.ReadAllText(guardBase))!.AsObject() : new JsonObject { ["addons"] = new JsonObject() };
+    var changed = File.ReadAllLines(changedPath).Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
+    var problems = Pick.Check(changed, entries, before, file, noes);
+    foreach (var problem in problems)
+    {
+        Console.WriteLine($"refused: {problem}");
+    }
+    Console.WriteLine(problems.Count == 0 ? $"Similar guard: {Pick.Differ(before, file).Count} rows changed, all allowed." : "Similar guard refused the pull request.");
+    return problems.Count == 0 ? 0 : 1;
+}
+var shortlists = Pick.Shortlists(entries, noes);
 var pending = Pick.Pending(entries, shortlists, file);
 var report = new StringBuilder();
 report.AppendLine($"Entries to ask about: {pending.Count}.");
@@ -254,6 +283,80 @@ static partial class Pick
             .Take(ShortlistSize).Select(s => s.Entry).ToList();
     }
 
+    /// <summary>The picks the maintainer undid, by entry: rejected.json's rows with field "similar" (the other add-on's ID).</summary>
+    public static Dictionary<string, HashSet<string>> Noes(JsonNode? rejected) =>
+        (rejected?["rejected"] as JsonArray ?? []).OfType<JsonObject>()
+            .Where(n => Str(n["field"]) == "similar" && Str(n["addon"]) is not null && Str(n["value"]) is not null)
+            .GroupBy(n => Str(n["addon"])!, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.Select(n => Str(n["value"])!).ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal);
+
+    /// <summary>Every entry's shortlist, without the picks the maintainer undid for it.</summary>
+    public static Dictionary<string, List<JsonObject>> Shortlists(List<JsonObject> entries, Dictionary<string, HashSet<string>> noes) =>
+        entries.Where(e => Str(e["id"]) is not null).ToDictionary(e => Str(e["id"])!,
+            e => Shortlist(e, entries).Where(c => noes.GetValueOrDefault(Str(e["id"])!)?.Contains(Str(c["id"])!) != true).ToList(), StringComparer.Ordinal);
+
+    /// <summary>The IDs whose rows differ between two similar.json files.</summary>
+    public static List<string> Differ(JsonObject before, JsonObject after)
+    {
+        var (old, now) = (before["addons"] as JsonObject ?? [], after["addons"] as JsonObject ?? []);
+        return old.Select(p => p.Key).Union(now.Select(p => p.Key), StringComparer.Ordinal).Where(id => !JsonNode.DeepEquals(old[id], now[id]))
+            .Order(StringComparer.Ordinal).ToList();
+    }
+
+    /// <summary>
+    /// The similar guard: what keeps a run's result to what a run may write, before it merges by itself. Recomputed from
+    /// main's files (before, the catalog, rejected.json), never read from the run.
+    /// </summary>
+    public static List<string> Check(List<string> changed, List<JsonObject> entries, JsonObject before, JsonObject after, Dictionary<string, HashSet<string>> noes)
+    {
+        var problems = changed.Where(f => f != "similar.json").Select(f => $"{f} can't change in a Similar pull request (only similar.json)").ToList();
+        if (after.Any(p => p.Key is not ("$schema" or "$comment" or "addons")) || !JsonNode.DeepEquals(before["$schema"], after["$schema"]) || !JsonNode.DeepEquals(before["$comment"], after["$comment"]))
+        {
+            problems.Add("similar.json changed outside its rows");
+        }
+        var byId = entries.Where(e => Str(e["id"]) is not null).ToDictionary(e => Str(e["id"])!, StringComparer.Ordinal);
+        var shortlists = Shortlists(entries, noes);
+        var due = Pending(entries, shortlists, before).Select(e => Str(e["id"])!).ToHashSet(StringComparer.Ordinal);
+        var now = after["addons"] as JsonObject ?? [];
+        foreach (var id in Differ(before, after))
+        {
+            if (now[id] is null)
+            {
+                if (byId.ContainsKey(id))
+                {
+                    problems.Add($"{id}: its row was removed, but it's still listed");
+                }
+                continue;
+            }
+            if (!byId.TryGetValue(id, out var entry) || !due.Contains(id))
+            {
+                problems.Add($"{id}: its row changed, but it wasn't due to be asked about");
+                continue;
+            }
+            var picks = (now[id]?["similar"] as JsonArray ?? []).ToList();
+            var named = picks.Select(p => (p as JsonObject)?["id"] is { } n ? Str(n) : null).ToList();
+            if (noes.GetValueOrDefault(id) is { } undone && named.Any(n => n is not null && undone.Contains(n)))
+            {
+                problems.Add($"{id}: it names an add-on the maintainer undid for it");
+                continue;
+            }
+            if (now[id] is not JsonObject row || row.Any(p => p.Key is not ("similar" or "fingerprint" or "shortlist"))
+                || Str(row["fingerprint"]) != Fingerprint(entry) || Str(row["shortlist"]) != ShortlistHash(shortlists[id]))
+            {
+                problems.Add($"{id}: its row isn't for the entry and its shortlist as they are");
+                continue;
+            }
+            var allowed = shortlists[id].Select(c => Str(c["id"])!).ToHashSet(StringComparer.Ordinal);
+            if (row["similar"] is not JsonArray || picks.Count > MaxSimilar || named.Distinct().Count() != named.Count
+                || picks.Any(p => p is not JsonObject o || o.Any(k => k.Key is not ("id" or "why")) || Str(o["id"]) is not { } other || other == id
+                    || !allowed.Contains(other) || !PlainReason(Str(o["why"]))))
+            {
+                problems.Add($"{id}: its list isn't up to four add-ons from its shortlist, each once with a plain reason");
+            }
+        }
+        return problems;
+    }
+
     /// <summary>Entries with no row, or whose fingerprint or shortlist changed since their row was written.</summary>
     public static List<JsonObject> Pending(List<JsonObject> entries, Dictionary<string, List<JsonObject>> shortlists, JsonObject file)
     {
@@ -430,6 +533,21 @@ static partial class Pick
     }
 }
 
+static class Extensions
+{
+    public static JsonObject Also(this JsonObject o, Action<JsonObject> change)
+    {
+        change(o);
+        return o;
+    }
+
+    public static JsonObject With(this JsonObject o, string key, JsonNode? value)
+    {
+        o[key] = value;
+        return o;
+    }
+}
+
 static class Tests
 {
     static int failures;
@@ -512,6 +630,50 @@ static class Tests
         var content = (string)request["messages"]![0]!["content"]!;
         Expect("request: one line per entry inside the addons tag, with its candidates", content.StartsWith("<addons>\n{", StringComparison.Ordinal)
             && content.EndsWith("}\n</addons>", StringComparison.Ordinal) && content.Split('\n').Length == 3 && described["candidates"]!.AsArray().Count == 2);
+
+        // Undone picks: never on the entry's shortlist again.
+        var undone = Pick.Noes(Obj("""{"rejected":[{"addon":"bagsort","field":"similar","value":"onebag"},{"addon":"bagsort","field":"tags","value":"bags"}]}"""));
+        var withoutNo = Pick.Shortlists(entries, undone);
+        Expect("noes: an undone pick is off that entry's shortlist only; other fields are ignored",
+            ids(withoutNo["bagsort"]).SequenceEqual(["bankview"]) && ids(withoutNo["bankview"]).Contains("onebag") && undone.Count == 1 && undone["bagsort"].Count == 1);
+
+        // The guard, against main's file: bagsort is up to date, onebag, bankview and the rest are due.
+        var main = Obj("""{"addons":{}}""");
+        var all = Pick.Shortlists(entries, []);
+        JsonObject Row(string id, params (string Id, string Why)[] picks) => new()
+        {
+            ["similar"] = new JsonArray(picks.Select(p => (JsonNode)new JsonObject { ["id"] = p.Id, ["why"] = p.Why }).ToArray()),
+            ["fingerprint"] = Pick.Fingerprint(entries.First(e => Pick.Str(e["id"]) == id)),
+            ["shortlist"] = Pick.ShortlistHash(all[id]),
+        };
+        main["addons"]!["bagsort"] = Row("bagsort", ("onebag", "Also one window."));
+        main["addons"]!["gone"] = new JsonObject { ["similar"] = new JsonArray(), ["fingerprint"] = "0000000000000000", ["shortlist"] = "0000000000000000" };
+        List<string> Guard(Action<JsonObject> change, List<string>? changed = null, Dictionary<string, HashSet<string>>? noes = null)
+        {
+            var after = main.DeepClone().AsObject();
+            change(after["addons"]!.AsObject());
+            return Pick.Check(changed ?? ["similar.json"], entries, main, after, noes ?? []);
+        }
+        Expect("guard: a due entry's list, an empty list and an unlisted entry's removal pass",
+            Guard(a => { a["onebag"] = Row("onebag", ("bagsort", "Also one bag window.")); a["questy"] = Row("questy"); a.Remove("gone"); }).Count == 0);
+        Expect("guard: nothing changed passes", Guard(_ => { }).Count == 0);
+        Expect("guard: another file refused", Guard(a => a["questy"] = Row("questy"), ["similar.json", "catalog.json"]).Count == 1);
+        Expect("guard: a row for an entry not due, or a listed entry's row removed, refused",
+            Guard(a => a["bagsort"] = Row("bagsort", ("bankview", "Adds the bank."))).Count == 1 && Guard(a => a.Remove("bagsort")).Count == 1);
+        Expect("guard: a pick off the shortlist, itself, twice, five, a reason with a link or an extra field refused",
+            Guard(a => a["onebag"] = Row("onebag", ("questy", "Quests."))).Count == 1
+            && Guard(a => a["onebag"] = Row("onebag", ("onebag", "Itself."))).Count == 1
+            && Guard(a => a["onebag"] = Row("onebag", ("bagsort", "One."), ("bagsort", "Two."))).Count == 1
+            && Guard(a => { a["onebag"] = Row("onebag", ("bagsort", "Also one bag window.")); a["onebag"]!["similar"]![0]!["why"] = "see https://example.com"; }).Count == 1
+            && Guard(a => { a["onebag"] = Row("onebag", ("bagsort", "Also one bag window.")); a["onebag"]!["note"] = "x"; }).Count == 1);
+        Expect("guard: a row with a stale fingerprint or shortlist refused",
+            Guard(a => { a["onebag"] = Row("onebag"); a["onebag"]!["fingerprint"] = "0000000000000000"; }).Count == 1
+            && Guard(a => { a["onebag"] = Row("onebag"); a["onebag"]!["shortlist"] = "0000000000000000"; }).Count == 1);
+        Expect("guard: a pick the maintainer undid refused, with the shortlist as main's noes make it",
+            Pick.Check(["similar.json"], entries, main, main.DeepClone().AsObject().Also(f => f["addons"]!["bankview"] = Row("bankview", ("onebag", "One bag window."))),
+                new() { ["bankview"] = ["onebag"] }) is [var refusedNo] && refusedNo.Contains("undid", StringComparison.Ordinal));
+        Expect("guard: changed outside its rows refused", Guard(_ => { }).Count == 0
+            && Pick.Check(["similar.json"], entries, main, main.DeepClone().AsObject().Also(f => f["extra"] = 1), []).Count == 1);
 
         Expect("prune: rows for unlisted entries go", Pick.Prune(file, entries) == 1 && file["addons"]!["gone"] is null);
         var written = Pick.Write(new JsonObject { ["addons"] = new JsonObject { ["b"] = new JsonObject(), ["a"] = new JsonObject() } });
