@@ -8,12 +8,11 @@ name: similar
 # It merges by itself, like the tags workflow's: only while the AUTO_MERGE variable is "on" and no issue labelled
 # auto-merge-paused is open, and only past the similar guard (scripts/similar.cs --guard): only similar.json, only rows
 # for entries that were due, each with up to four picks from its own shortlist with plain reasons, never one the
-# maintainer undid. Each row changed gets an undo key in the pull request's text (the repository owner's /undo <key>).
-# Otherwise it waits for the maintainer to review.
+# maintainer undid. Its pull request has no undo keys: the maintainer fixes a wrong list by hand and adds a no to
+# rejected.json. Otherwise it waits for the maintainer to review.
 # Every two hours, for new and changed entries and changed shortlists, or by hand (Actions -> similar -> Run workflow).
 # Claude is asked through the Message Batches API (half the price, answered within 24 hours): each run first collects
-# the batch the previous run submitted, once it has ended, then submits the entries still due, at most 40 a run so the
-# pull request's undo keys fit in its text. While a batch runs, a run changes nothing. The batch's ID and what each
+# the batch the previous run submitted, once it has ended, then submits the entries still due. While a batch runs, a run changes nothing. The batch's ID and what each
 # request asked are kept in the workflow's cache between runs; a batch that's lost only means its entries are asked again.
 #
 # While similar.json has no rows, a run does nothing unless started by hand with a limit: the first pass is a trial
@@ -31,7 +30,7 @@ on:
   workflow_dispatch:
     inputs:
       limit:
-        description: "Up to this many entries this run, at most 40 (empty: 40)"
+        description: "Up to this many entries this run (empty: every entry due)"
         type: string
         default: ""
 
@@ -126,24 +125,19 @@ jobs:
         with:
           path: ${{ runner.temp }}/batch
           key: similar-batch-${{ github.run_id }}-${{ github.run_attempt }}
-      # Built in a step of its own, so the compiler's output stays in the run's log and never reaches the pull request.
-      - name: Build the undo script
-        if: steps.choose.outputs.changed == 'true'
-        run: dotnet build scripts/reports.cs -v q -nologo
       - name: Open or update the pull request
         if: steps.choose.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          STORE_KEY: ${{ secrets.STORE_KEY }}
           AUTO_MERGE: ${{ vars.AUTO_MERGE }}
           pr: ${{ steps.choose.outputs.pr }}
         run: |
           # A command whose output is shown through tee still stops the step when it fails.
           set -o pipefail
-          # Merged by itself only while the switch is on, nothing is paused and there's a key for the undo marks.
+          # Merged by itself only while the switch is on and nothing is paused.
           auto=false
-          if [ "$AUTO_MERGE" = "on" ] && [ -n "$STORE_KEY" ] \
+          if [ "$AUTO_MERGE" = "on" ] \
             && [ -z "$(gh issue list --label auto-merge-paused --state open --json number --jq '.[0].number // empty')" ]; then
             auto=true
           fi
@@ -153,24 +147,19 @@ jobs:
           git switch -c similar/choose
           git add similar.json
           git commit -q -m "Similar lists"
-          # What the pull request changes, from main as this run read it: the guard and the undo marks see exactly that.
+          # What the pull request changes, from main as this run read it: the guard sees exactly that.
           git diff --name-only "$base" HEAD > "$RUNNER_TEMP/changed.txt"
           if [ "$auto" = true ]; then
             dotnet run scripts/similar.cs -- --guard "$RUNNER_TEMP/base/similar.json" --changed "$RUNNER_TEMP/changed.txt" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
           {
             if [ "$auto" = true ]; then
-              echo "Merged automatically: Similar lists chosen by Claude from shortlists the script made, for entries that are new, changed, or whose shortlist changed, past the similar guard. Each names only other add-ons in the catalog, with a few plain words saying why. The next catalog build publishes them as each entry's \`similar\`. Undo one entry's list by its key (listed below)."
+              echo "Merged automatically: Similar lists chosen by Claude from shortlists the script made, for entries that are new, changed, or whose shortlist changed, past the similar guard. Each names only other add-ons in the catalog, with a few plain words saying why. The next catalog build publishes them as each entry's \`similar\`. A list that doesn't fit is fixed by hand in similar.json, with a no in rejected.json."
             else
               echo "Similar lists chosen by Claude from shortlists the script made, for entries that are new, changed, or whose shortlist changed. Each names only other add-ons in the catalog, with a few plain words saying why. Merging puts them in similar.json; the next catalog build publishes them as each entry's \`similar\`. Check the diff for picks or reasons that don't fit."
             fi
             echo
             cat "$RUNNER_TEMP/body.md"
-            if [ "$auto" = true ]; then
-              echo
-              # Each row changed with its undo key (an HMAC under STORE_KEY), the row before and after: nothing the diff doesn't show.
-              dotnet run --no-build scripts/reports.cs -- undo-marks --changed "$RUNNER_TEMP/changed.txt" --base "$RUNNER_TEMP/base"
-            fi
           } > "$RUNNER_TEMP/pr.md"
           git push -f origin similar/choose
           if [ -n "$pr" ]; then

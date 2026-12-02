@@ -26,7 +26,7 @@
 // runs, a run changes nothing. A re-tag started by hand with no limit goes on by itself, a batch a run, until every row
 // is current.
 // Options: --catalog f (catalog.json), --tags f (tags.json), --details dir (addons), --limit n (up to n entries this
-// run, never past Infer.MaxPerRun, what one pull request's text can carry with its undo keys), --state f (the waiting
+// run; otherwise every entry due), --state f (the waiting
 // batch; default tags-batch.json in the temp folder), --retag (ask about rows from an earlier list),
 // --candidates f (discovery's candidates.json, for the author's Category and topics; without it, no hint),
 // --summary f (appends what it did), --rejected f (rejected.json).
@@ -111,7 +111,7 @@ var report = new StringBuilder();
 report.AppendLine($"Entries to tag: {pending.Count}.");
 if (dryRun)
 {
-    foreach (var entry in pending.Take(Math.Min(limit, Infer.MaxPerRun)))
+    foreach (var entry in pending.Take(limit))
     {
         report.AppendLine($"- {entry["id"]}: {Infer.Str(entry["name"])}");
     }
@@ -176,7 +176,7 @@ if (Batch.Str(state["batch"]) is { } batchId)
 // Then the entries still due, as the next batch: one request each. While any row is from an earlier list, only a re-tag asks.
 pending = Infer.Pending(catalog, file);
 var stale = Infer.Stale(catalog, file);
-var ask = !retag && stale > 0 ? new List<JsonObject>() : pending.Take(Math.Min(limit, Infer.MaxPerRun)).ToList();
+var ask = !retag && stale > 0 ? new List<JsonObject>() : pending.Take(limit).ToList();
 if (!retag && stale > 0)
 {
     report.AppendLine($"{stale} entries were tagged against an earlier tag list: nothing asked. The re-tag is started by hand (--retag) and goes on by itself.");
@@ -274,12 +274,6 @@ static class Infer
     ];
 
     public static readonly string[] Fixed = List.Select(t => t.Tag).ToArray();
-
-    /// <summary>
-    /// The most rows one run writes: its pull request's text carries an undo key for each (about 330 characters), and
-    /// GitHub refuses a text past 65,536 characters, so a run past about 190 rows couldn't open its pull request.
-    /// </summary>
-    public const int MaxPerRun = 150;
 
 
     static readonly JsonSerializerOptions Options = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
@@ -475,7 +469,8 @@ static class Infer
     {
         ["model"] = "claude-haiku-5-5",
         ["max_tokens"] = 4000,
-        ["system"] = System,
+        // The same for every entry, and long enough to cache: the requests in a batch share it.
+        ["system"] = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = System, ["cache_control"] = new JsonObject { ["type"] = "ephemeral" } }),
         ["messages"] = new JsonArray(new JsonObject
         {
             ["role"] = "user",
@@ -653,7 +648,9 @@ static class Tests
             && Infer.Describe(declared, "nowhere", hints)["author"] is not null && !hints.ContainsKey("o/Quiet")
             && Infer.Describe(withRepo, "nowhere")["author"] is null && Infer.Describe(byId["new"], "nowhere", hints)["author"] is null
             && Infer.Request([Infer.Describe(withRepo, "nowhere", hints)])["system"]!.ToString().Contains("not as tags to copy", StringComparison.Ordinal));
-        Expect("max per run: one pull request's text carries every row's undo key", Infer.MaxPerRun * 330 + 10_000 < 65_536);
+        var system = Infer.Request([Infer.Describe(withRepo, "nowhere")])["system"]![0]!;
+        Expect("request: the system prompt is marked for caching, and long enough to be cached (512 tokens, about 2,000 characters)",
+            Infer.Str(system["cache_control"]?["type"]) == "ephemeral" && Infer.Str(system["text"])!.Length > 2_500);
 
         // The Batches API: answers by custom ID, in any order; only what finished counts.
         var results = string.Join("\n",

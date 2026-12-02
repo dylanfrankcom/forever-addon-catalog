@@ -27,10 +27,9 @@
 //   ... dotnet run scripts/similar.cs -- --guard base/similar.json --changed changed.txt   # 0: allowed, 1: refused
 // Claude is asked through the Message Batches API, one request per entry (the Batch class): a run first collects the
 // batch the previous run submitted, once it has ended, then submits the entries still due as the next. While a batch
-// runs, a run changes nothing. A run asks about at most Pick.MaxPerRun entries: what one pull request's text can carry
-// with their undo keys.
+// runs, a run changes nothing.
 // Options: --catalog f (catalog.json), --similar f (similar.json), --details dir (addons), --limit n (at most n entries
-// this run, never past Pick.MaxPerRun), --state f (the waiting batch; default similar-batch.json in the temp folder),
+// this run; otherwise every entry due), --state f (the waiting batch; default similar-batch.json in the temp folder),
 // --summary f (appends what it did), --rejected f (rejected.json).
 // Exit code 0 on success (also with no key), 1 when a file or the API can't be read, 2 for bad arguments.
 
@@ -111,7 +110,7 @@ var report = new StringBuilder();
 report.AppendLine($"Entries to ask about: {pending.Count}.");
 if (dryRun)
 {
-    foreach (var entry in pending.Take(Math.Min(limit, Pick.MaxPerRun)))
+    foreach (var entry in pending.Take(limit))
     {
         var id = Pick.Str(entry["id"])!;
         report.AppendLine($"- {id}: {string.Join(", ", shortlists[id].Select(c => Pick.Str(c["id"])))}");
@@ -171,7 +170,7 @@ if (Batch.Str(state["batch"]) is { } batchId)
 }
 // Then the entries still due, as the next batch: one request each.
 pending = Pick.Pending(entries, shortlists, file);
-var ask = firstPass ? new List<JsonObject>() : pending.Take(Math.Min(limit, Pick.MaxPerRun)).ToList();
+var ask = firstPass ? new List<JsonObject>() : pending.Take(limit).ToList();
 if (firstPass)
 {
     report.AppendLine("similar.json has no rows yet: nothing asked. The first pass is started by hand (--limit, a trial first).");
@@ -212,12 +211,6 @@ void Finish()
 static partial class Pick
 {
     public const int MaxSimilar = 4, MaxReason = 80, ShortlistSize = 25;
-
-    /// <summary>
-    /// The most entries one run asks about: its pull request's text carries an undo key for each row it changes, with the
-    /// row before and after (about 950 characters, at most about 1,300), and GitHub refuses a text past 65,536 characters.
-    /// </summary>
-    public const int MaxPerRun = 40;
     public const string LibraryTag = "addon-dev";
 
     static readonly JsonSerializerOptions Options = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
@@ -754,8 +747,6 @@ static class Tests
             Batch.Trusted("https://api.anthropic.com/v1/messages/batches/msgbatch_1/results") && !Batch.Trusted("https://example.com/results")
             && !Batch.Trusted("https://api.anthropic.com.example.com/x"));
         Expect("batch: a state file that can't be read means no batch is waiting", Batch.Load(Path.Combine(Path.GetTempPath(), "no-such-similar-batch.json")).Count == 0);
-        Expect("max per run: one pull request's text carries every row's undo key (about 950 characters a row, at most about 1,300)",
-            Pick.MaxPerRun * 1_300 + 10_000 < 65_536);
 
         Console.WriteLine(failures == 0 ? "similar.cs self-test passed." : $"similar.cs self-test: {failures} failed.");
         return failures == 0 ? 0 : 1;
