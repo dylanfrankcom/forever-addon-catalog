@@ -6,6 +6,18 @@
   "aboutTruncated": true,
   "releases": [
     {
+      "tag": "v0.2.4",
+      "name": "ForeverCrafter v0.2.4",
+      "published": "2026-12-02",
+      "notes": "feat(ui): one tab strip, a control row per tab, Filters/Settings popups\n\nThe tab buttons were spread over two rows with hard-coded offsets and\ntoggled their text to \"Crafts\"/\"Back to crafts\", so the Vendor shuffles\nlabel covered the Level button.\n\n- Tabs Crafts, Level, Sniper, Shelves, Farm, Reputation, Cooldowns with\n  fixed labels: PanelTabButtonTemplate under the frame when the client\n  has PanelTemplates, else one row right of the title; active tab\n  highlighted.\n- Row 2 shows only the active tab's controls, each anchored to the one\n  before (layoutRow), so labels cannot overlap.\n- Crafts: Min profit, Min AH listings, Min sold/day, Min batch and Vendor\n  shuffles move into a Filters... popup; Overrides... uses the same popup.\n- Level: Overtime, Min sold/d and Min sale % move into Settings...\n- Scan AH and Close stay top right on every tab.\n- Stub: anchors, text widths and STUB.rect; tests check no overlap per\n  tab, per-tab visibility, tooltips, both popups and the template path.\n\nMerge pull request #24 from oskar-v-karlsson/oskar-v-karlsson/ui-tab-strip\n\nOne tab strip, a control row per tab, Filters/Settings popups"
+    },
+    {
+      "tag": "v0.2.3",
+      "name": "ForeverCrafter v0.2.3",
+      "published": "2026-12-02",
+      "notes": "fix(level): training rows break the Level tab past a rank cap\n\nTraining rows had no net, so CellText \"lnet\" compared nil with a number.\nThe error aborted UI.Refresh: the list stopped before \"Train Journeyman\"\nand the details stayed on \"Calculating the route...\".\n\nTraining rows now carry net = cost, Level cells and sort keys are\nnil-safe, and UI.Refresh draws a failing cell, sort or detail as a\nmarker (logged once) instead of aborting.\n\nMerge pull request #23 from oskar-v-karlsson/oskar-v-karlsson/level-train-row-fix\n\nLevel tab: fix training rows breaking the list and details past a rank cap"
+    },
+    {
       "tag": "v0.2.2",
       "name": "ForeverCrafter v0.2.2",
       "published": "2026-12-02",
@@ -22,18 +34,6 @@
       "name": "ForeverCrafter v0.2.0",
       "published": "2026-11-21",
       "notes": "Sniper: scroll to buy, estimated cost, stop searching met reagents; v0.2.0 (#20)\n\nScroll to buy button and Sniper: buy key binding; Est. cost column and est./spent status; met reagents are not searched again unless the target increases. Version 0.2.0."
-    },
-    {
-      "tag": "v0.1.9",
-      "name": "ForeverCrafter v0.1.9",
-      "published": "2026-11-20",
-      "notes": "Add built-in farms with Wowhead loot tables, incl. lower-level nodes (#19)\n\nFarm tab: 53 built-in farms (21 zone farms + 32 any-zone ore/herb nodes) from pinned Wowhead Forever loot tables, valued at current prices; kills/nodes per hour learned from sessions."
-    },
-    {
-      "tag": "v0.1.8",
-      "name": "ForeverCrafter v0.1.8",
-      "published": "2026-11-20",
-      "notes": "Empty shelves tab and farm session tracker (#18)\n\nShelves tab: realm-empty items with region demand from TSM, with price and stack suggestions. Farm tab: loot and money tracking per zone with gold/hour and a best-farms list."
     }
   ],
   "stats": {
@@ -42,6 +42,8 @@
     "contributors": 1,
     "lastRelease": "2026-12-02",
     "releaseDates": [
+      "2026-12-02",
+      "2026-12-02",
       "2026-12-02",
       "2026-12-02",
       "2026-11-21",

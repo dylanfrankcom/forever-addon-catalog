@@ -5,6 +5,12 @@
   "about": "Really simple and small addon which shows icon over herb, mining node or fishing bobber instead of glow or sparks. I just like the look. Also shows expected value of gathered nodes based on AH values.\n\n- No minimap changes\n- No map changes\n\nThis way its compatibile with any gathering addon you like.\n\n*   **Herbs** — herbalism gather cursor icon\n*   **Ore veins** — mining pickaxe cursor icon\n*   **Skinnable corpses** — skinning knife cursor icon\n*   **Treasure chests** — loot / lockpick cursor icon\n*   **Fishing bobber** — fishing hook cursor icon\n\n![alt text](https://i.imgur.com/UNzE0nV.png)\n\n# Features\n\n*   auction hause values\n*   required skill level\n*   gamepad mode support\n\n![alt text](https://i.imgur.com/Eq50JEc.png)\n\n![alt text](https://i.imgur.com/RSMkJfK.png)\n\n# WARNING: THIS ADDON DOES NOT SHOW NODES FROM FAR AWAY. ITS COMPLETELY VANILLA REPLACEMENT OF ICONS. I USE IT MAINLY BECAUSE I HAVE BAD SIGHT AND DEFAULT SPARKLES or OTHER ADDONS WERE NOT HELPFUL FOR ME.\n\n# Simple settings\n\n## Type /ni or /nodeicons\n\n![alt text](https://i.imgur.com/PWZurEi.png)\n\n## Slash Commands\n\n- `/ni` or `/nodeicons` — toggle the settings window\n- `/ni on` / `/ni off` — enable or disable NodeIcons\n- `/ni preview [herb|ore|skin|treasure|fish|bobber]` — preview the real overlay in the center of your screen\n- `/ni status` — print target classification, nameplate anchoring, and CVar diagnostics\n- `/ni reset` — reset all settings to defaults\n\n## Install\n\nExtract the release ZIP into `Interface/AddOns` (the folder must be named `NodeIcons`), then launch or restart WoW.\n\n## Development\n\n- `python tools/make_ui_textures.py` — generates `Media/Rounded.tga`\n- `python tools/test_addon.py` — runs the addon on the Lua 5.1 mock client (`pip install lupa`)\n- `python tools/package.py --check | --zip dist | --install <AddOns\\NodeIcons>`\n- `tools/mock/settings-mock.html` — interactive browser mockup of the `/ni` settings window and in-world icon states\n\nLicense: GPL-3.0 (see `LICENSE`).",
   "releases": [
     {
+      "tag": "v0.1.3",
+      "name": "NodeIcons 0.1.3",
+      "published": "2026-12-02",
+      "notes": "- Added **Skinning** icon support for skinnable corpses (both soft-targeted `softinteract` and hard-targeted `target` dead creatures with a nameplate), using WoW's native skinning cursor art (`Cursor_Skin_*` -> `Interface\\Cursor\\Skin` -> `INV_Misc_Pelt_Wolf_01`).\n- Displays color-coded required **Skinning** skill (from live `C_TooltipInfo.GetUnit` when present, or computed from mob level for Classic/Forever/TBC/Wrath), automatically updates on `LOOT_CLOSED` / `UNIT_DYNAMIC_FLAGS` / `PLAYER_TARGET_CHANGED`, and hides cleanly once skinned.\n- Added **Skinnable corpses** toggle, `Only my professions` Skinning check, `/ni preview skin`, and a Skinning tile in the `/ni` Live Preview."
+    },
+    {
       "tag": "v0.1.2",
       "name": "NodeIcons 0.1.2",
       "published": "2026-11-28",
@@ -27,8 +33,9 @@
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-11-28",
+    "lastRelease": "2026-12-02",
     "releaseDates": [
+      "2026-12-02",
       "2026-11-28",
       "2026-11-28",
       "2026-11-28"
