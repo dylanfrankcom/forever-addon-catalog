@@ -5,6 +5,11 @@
   "about": "# ZacUI\n\nA complete, fully customizable interface for WoW Classic Era, TBC Anniversary and WoW Forever: unit frames,\nnameplates, action bars, bags, damage and threat meter, class HUDs, raid mods, raid tools, maps and more.\n\n**Download:** [ZacUI on CurseForge](https://www.curseforge.com/wow/addons/zacui) (or the CurseForge app).\nEach `Zacui*` folder goes in `Interface\\AddOns`. Type `/zacui` in game to open the settings.\n\n`/zacui flavor` lists what works differently on the game version you're playing.\n\nCredits for the libraries and OpenMap's seamless world map (MIT) are in\n[`Zacui/CREDITS.md`](https://github.com/Zac175/ZacUI/blob/main/Zacui/CREDITS.md). All rights reserved for ZacUI's own code.",
   "releases": [
     {
+      "tag": "3.0.23",
+      "published": "2026-12-02",
+      "notes": "# ZacUI 3.0.23: New on-screen pieces, and nothing over an open window\n\n## Added\n- Quality of life > On screen: a bar for your target's next swing on you, with parry haste.\n- Quality of life > On screen: a list of your group's healers and their mana.\n- Quality of life > On screen: a combat timer that shows how long the fight has run.\n- Type /zui cvars for a window with every game setting: search, change, pin the ones you want put back at login, and share them as text. It also has the spell queue window as a slider.\n- Type /zcopy to get the text under your mouse in a box, ready to copy.\n- Quality of life > Automation: keep the mouse inside the game window while you are in a fight.\n- Consumable bars: ZacUI can ask to add a consumable it does not know when one lands in your bags.\n\n## Changed\n- Threat meter: with a friendly target, it shows the enemy that player is fighting.\n- Threat meter settings: drag the corner of the sample window to size the real one.\n\n## Fixed\n- Bars, icons, reminders and texts no longer draw over an open window: the game's options, the game menu, bags, panels and other addons' windows cover them, as the map already did. They come back when the window closes.\n- Threat meter and nameplates: when a boss is hitting you while the game still counts a player it cannot hit as the tank (an Invulnerability potion, Ice Block, a bubble), they now show the boss is on you, with the aggro warning. That player's row says immune."
+    },
+    {
       "tag": "3.0.22",
       "published": "2026-12-01",
       "notes": "# ZacUI 3.0.22: Make it yours: effects, your own text, your own files and Lua\n\n## Added\n- Nameplates > Scripts > Effects: when something is true of a plate (a certain NPC or cast, low health, your target, a boss, a raid mark, aggro), the plate can glow, change colour, show a word or a picture, grow, fade or play a sound. No code needed. There are ready-made ones, and an effect can be shared as text.\n- Nameplates > NPCs & casts: for one creature, the name its plate shows, its size, or hide it. For one spell, the name on the cast bar and a sound when the cast starts. Add a spell by name to cover every rank. The NPC colours and cast alerts moved here from the Look tab.\n- Unit frames > Effects: the same for unit frames. Low health or power, a buff or debuff, a class, a raid group, aggro, out of range, dead or offline can make a frame glow, change colour, show a word or a picture, or play a sound.\n- Unit frames > Text: the name and the health text can also show level, class, race, raid group and power. You can write text pieces of your own in Lua.\n- Fonts & Textures > Your files: add a font, bar texture, sound, border or background of your own once, and it is in every list.\n- Profiles > Custom Lua: a few lines of your own Lua, run at login or when something happens in the game. An error in one never breaks the rest.\n- Buffs: choose when the buff rows show (always, in or out of combat, in a group, with a target and more).\n- Warrior HUD: choose when each piece shows.\n- Priest HUD: choose when each piece shows.\n\n## Changed\n- Consumable bars: your settings carry over to and from Zac's Consumable Bars.\n- Crosshair: your settings carry over to and from Zac's Crosshair.\n\n## Fixed\n- Pull and break timers: a timer that was already running when you logged back in or joined the raid late did not show.\n- Classic raid frames: in a raid, your own party was drawn over Group 1."
@@ -23,19 +28,15 @@
       "tag": "3.0.19",
       "published": "2026-11-23",
       "notes": "# ZacUI 3.0.19: Timers that catch up when you join late, and easier bag pins\n\n## Added\n- Pull and break timers: join a group late, or log in while one is running, and the bar catches up. A running break is asked from the group's ZacUI and DBM users, a pull countdown from its ZacUI users.\n- /zui timers shows what the pull and break timers asked for and what came back, for when a bar does not show.\n- Bags: take an item out of the pinned row with the x in its corner while you hold Alt, or right-click the + for a list of everything pinned. The Bags page, Look tab, picks the key.\n\n## Fixed\n- A cooldown that began before your PC was restarted showed as a full, greyed cooldown on bag items, bars and trackers. It shows the time really left.\n- Warrior HUD: the second trinket's icon shows its active time, and each trinket icon shows its own trinket's buff. Any trinket you use shows its active time.\n- Party frames under the Classic, WoW Forever and Blizzard styles: the samples in move mode and in the settings look like the real frames, and the real ones no longer sit off to one side after a size change.\n- Seamless map: an error that could come up while the map window changed size."
-    },
-    {
-      "tag": "3.0.18",
-      "published": "2026-11-21",
-      "notes": "# ZacUI 3.0.18: A chat window that stays put in raids\n\n## Fixed\n- With \"Same chat size and spot on every character\" on, the chat window could jump to the game's default place and back over and over in a raid, and the raid or party frames in the chat box went with it or were left out of place until the fight ended. The window stays on its spot."
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-12-01",
+    "lastRelease": "2026-12-02",
     "releaseDates": [
+      "2026-12-02",
       "2026-12-01",
       "2026-11-27",
       "2026-11-27",

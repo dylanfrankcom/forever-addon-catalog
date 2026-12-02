@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "id": "goldstocksummary",
+  "repo": "Oppzippy/GoldStockSummary",
+  "about": "# Gold Stock Summary\n\nTracks gold across all characters on an account and exports to csv/json. Guild bank money is included for characters that are guild masters.\n\n## Download\n\n[CurseForge](https://www.curseforge.com/wow/addons/gold-stock-summary)  \n[Wago](https://addons.wago.io/addons/gold-stock-summary)  \n[WoWInterface](https://www.wowinterface.com/downloads/info26374-GoldStockSummary.html)  \n[GitHub](https://github.com/Oppzippy/GoldStockSummary/releases)\n\n## Commands\n\n/goldstocksummary (or /gss) to show the Gold Stock Summary UI.\n\n## Export\n\n### CSV\n\nWhen using CSV export, the unit used for money is gold. Note that the column names are localized.\n\n### JSON\n\nWhen using JSON export, the unit used for money is copper. All money fields will be strings since the gold cap (in copper) is larger than the maximum value of a 32 bit integer.\n\nSchema:\n\n```ts\ntype JSONExport =\n  | {\n      type: \"characters\";\n      data: Character[];\n    }\n  | {\n      type: \"realms\";\n      data: Realm[];\n    };\n\ntype Character = {\n  name: string; // Character name\n  realm: string; // Character realm name\n  faction: \"alliance\" | \"horde\" | \"neutral\"; // Character faction\n  totalMoney: string; // Money in bags plus money in the guild bank if the character is the guild master.\n  personalMoney: string; // Money in bags.\n  guildMoney?: string; // Money in the guild bank if the character is the guild master.\n  lastUpdate?: string; // Date and time of the last time this character's money was updated as ISO 8601.\n};\n\ntype Realm = {\n  realm: string; // Realm name\n  faction: \"alliance\" | \"horde\" | \"neutral\"; // Alliance and horde are separated per realm\n  totalMoney: string; // Sum of total money for all characters on the realm and faction.\n  personalMoney: string; // Sum of personal money for all characters on the realm and faction.\n  guildMoney: string; // Sum of guild money for all characters on the realm and faction.\n};\n```",
+  "releases": [
+    {
+      "tag": "v1.7.16",
+      "published": "2026-12-02",
+      "notes": "# Gold Stock Summary\n\n## [v1.7.16](https://github.com/Oppzippy/GoldStockSummary/tree/v1.7.16) (2026-11-19)\n[Full Changelog](https://github.com/Oppzippy/GoldStockSummary/compare/v1.7.15...v1.7.16) [Previous Releases](https://github.com/Oppzippy/GoldStockSummary/releases)\n\n- Replace json.lua with C\\_EncodingUtil.SerializeJSON  \n    The primary reason is to drop a dependeny, but it should also be more  \n    performant.  \n- Add support for wow forever  \n- Disable packager toc creation  \n    nolib defaults to no, so that line is also removed  \n- Update Interface version (#53)  \n- Remove old toc entries  \n- Switch to p3lim's toc updater"
+    },
+    {
+      "tag": "v1.7.15",
+      "published": "2026-10-14",
+      "notes": "# Gold Stock Summary\n\n## [v1.7.15](https://github.com/Oppzippy/GoldStockSummary/tree/v1.7.15) (2026-10-14)\n[Full Changelog](https://github.com/Oppzippy/GoldStockSummary/compare/v1.7.14...v1.7.15) [Previous Releases](https://github.com/Oppzippy/GoldStockSummary/releases)\n\n- Update Interface version (#52)  \n    Co-authored-by: Oppzippy <Oppzippy@users.noreply.github.com>"
+    },
+    {
+      "tag": "v1.7.14",
+      "published": "2026-08-13",
+      "notes": "# Gold Stock Summary\n\n## [v1.7.14](https://github.com/Oppzippy/GoldStockSummary/tree/v1.7.14) (2026-08-13)\n[Full Changelog](https://github.com/Oppzippy/GoldStockSummary/compare/v1.7.13...v1.7.14) [Previous Releases](https://github.com/Oppzippy/GoldStockSummary/releases)\n\n- Update Interface version (#51)  \n    Co-authored-by: Oppzippy <Oppzippy@users.noreply.github.com>  \n- Update Interface version (#50)  \n    Co-authored-by: Oppzippy <Oppzippy@users.noreply.github.com>"
+    },
+    {
+      "tag": "v1.7.13",
+      "published": "2026-06-19",
+      "notes": "# Gold Stock Summary\n\n## [v1.7.13](https://github.com/Oppzippy/GoldStockSummary/tree/v1.7.13) (2026-06-17)\n[Full Changelog](https://github.com/Oppzippy/GoldStockSummary/compare/v1.7.12...v1.7.13) [Previous Releases](https://github.com/Oppzippy/GoldStockSummary/releases)\n\n- Update Interface version (#49)  \n    Co-authored-by: Oppzippy <Oppzippy@users.noreply.github.com>  \n- Update Interface version (#48)  \n    Co-authored-by: Oppzippy <Oppzippy@users.noreply.github.com>"
+    },
+    {
+      "tag": "v1.7.12",
+      "published": "2026-06-03",
+      "notes": "# Gold Stock Summary\n\n## [v1.7.12](https://github.com/Oppzippy/GoldStockSummary/tree/v1.7.12) (2026-04-23)\n[Full Changelog](https://github.com/Oppzippy/GoldStockSummary/compare/v1.7.10...v1.7.12) [Previous Releases](https://github.com/Oppzippy/GoldStockSummary/releases)\n\n- Update Interface version (#47)  \n    Co-authored-by: Oppzippy <Oppzippy@users.noreply.github.com>"
+    }
+  ],
+  "stats": {
+    "stars": 1,
+    "openIssues": 0,
+    "contributors": 2,
+    "lastRelease": "2026-12-02",
+    "releaseDates": [
+      "2026-12-02",
+      "2026-10-14",
+      "2026-08-13",
+      "2026-06-19",
+      "2026-06-03",
+      "2026-04-23",
+      "2026-02-11",
+      "2026-01-22",
+      "2026-01-22",
+      "2025-10-19",
+      "2025-09-24",
+      "2025-07-03",
+      "2025-03-11",
+      "2025-02-28",
+      "2025-02-21",
+      "2024-10-30",
+      "2024-08-21",
+      "2024-08-02",
+      "2024-07-24",
+      "2024-07-13",
+      "2024-05-08",
+      "2024-05-01",
+      "2024-03-22",
+      "2024-02-07",
+      "2024-01-17",
+      "2023-11-08",
+      "2023-10-11",
+      "2023-09-06",
+      "2023-07-12",
+      "2023-05-04",
+      "2023-04-20",
+      "2023-04-14",
+      "2023-04-14",
+      "2023-02-05",
+      "2022-11-17",
+      "2022-11-01",
+      "2022-10-29",
+      "2022-10-26",
+      "2022-10-22",
+      "2022-09-30",
+      "2022-09-30",
+      "2022-09-30",
+      "2022-09-20",
+      "2022-09-12",
+      "2022-08-31",
+      "2022-08-17",
+      "2022-07-28",
+      "2022-07-28",
+      "2022-07-27"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "GoldStockSummary"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era",
+      "forever",
+      "retail"
+    ],
+    "optional": [
+      "Ace3",
+      "lib-st",
+      "LibDBIcon-1.0"
+    ],
+    "savedVariables": [
+      "GoldStockSummaryDB"
+    ]
+  }
+}
