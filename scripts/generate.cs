@@ -1039,16 +1039,18 @@ static class Generator
     }
 
     /// <summary>
-    /// The entry a new GitHub repo looks like: an established one (not provisional) whose name or main folder the repo's
-    /// name or main folder equals or contains, compared as lower-case letters and digits (at least 4 of them), or any
-    /// listed one, provisional too, with exactly its main folder. Entries from the repo's own GitHub owner are skipped.
-    /// Holding is the safe direction, so this public rule has no edit distance: near misses are left to the reports
-    /// workflow's look-alike measure.
+    /// The entry a new GitHub repo looks like: any listed one, provisional too, with exactly its main folder; or an
+    /// established one (not provisional) whose name or main folder, compared as words (<see cref="Words"/>, at least 4
+    /// letters and digits), the repo's name or main folder is the same as, one letter off (6 or more of them), or has with
+    /// only variant words added ("Bagnon Plus", "WeakAuras2"). A shared word alone ("Guild Roster" and "Guild") or a word
+    /// inside another ("DragonflightUI" and "OnFlight") is no match, and an entry the repo's add-on requires (in
+    /// <paramref name="needs"/>, its .toc's required add-ons) is skipped, as the repo is a plugin for it. Entries from the
+    /// repo's own GitHub owner are skipped. Other near misses are left to the reports workflow's look-alike measure.
     /// </summary>
-    public static string? LookAlike(string name, string mainFolder, string repo, IEnumerable<JsonObject> previous)
+    public static string? LookAlike(string name, string mainFolder, string repo, IEnumerable<JsonObject> previous, IEnumerable<string>? needs = null)
     {
-        static string Plain(string? s) => new((s ?? "").ToLowerInvariant().Where(char.IsAsciiLetterOrDigit).ToArray());
-        var mine = new[] { Plain(name), Plain(mainFolder) }.Where(s => s.Length > 0).ToList();
+        var mine = new[] { Words(name), Words(mainFolder) }.Where(w => w.Length > 0).ToList();
+        var required = new HashSet<string>(needs ?? [], StringComparer.OrdinalIgnoreCase);
         var owner = repo.Split('/')[0];
         foreach (var a in previous)
         {
@@ -1061,13 +1063,99 @@ static class Generator
             {
                 return Str(a["id"]);
             }
-            var theirs = Str(a["standing"]) == "provisional" ? [] : new[] { Plain(Str(a["name"])), Plain(Str(a["folders"]?[0])) }.Where(s => s.Length >= 4);
-            if (theirs.Any(t => mine.Any(m => m.Contains(t, StringComparison.Ordinal))))
+            if (Str(a["standing"]) == "provisional" || required.Contains(Str(a["folders"]?[0]) ?? ""))
+            {
+                continue;
+            }
+            var theirs = new[] { Words(Str(a["name"])), Words(Str(a["folders"]?[0])) }.Where(w => string.Concat(w).Length >= 4);
+            if (theirs.Any(t => mine.Any(m => Alike(m, t))))
             {
                 return Str(a["id"]);
             }
         }
         return null;
+    }
+
+    /// <summary>
+    /// The first of a repo's folders a listed entry's own app installs (its <c>ownApp</c> folders: a name, or a prefix
+    /// ending in *), with that entry's ID, as validate.cs compares them.
+    /// </summary>
+    public static (string Folder, string Id)? OwnAppCovers(IEnumerable<string> folders, IEnumerable<JsonObject> previous)
+    {
+        foreach (var a in previous)
+        {
+            foreach (var pattern in (a["ownApp"]?["folders"]?.AsArray() ?? []).Select(p => Str(p)).OfType<string>())
+            {
+                if (folders.FirstOrDefault(f => pattern.EndsWith('*') ? f.StartsWith(pattern[..^1], StringComparison.OrdinalIgnoreCase)
+                    : string.Equals(f, pattern, StringComparison.OrdinalIgnoreCase)) is { } folder && Str(a["id"]) is { } id)
+                {
+                    return (folder, id);
+                }
+            }
+        }
+        return null;
+    }
+
+    /// <summary>Words that make a name a variant of another ("Bagnon Plus", "Bagnon Classic"), not a name of its own; a number or "v2" too.</summary>
+    public static readonly HashSet<string> VariantWords = new(StringComparer.Ordinal)
+    {
+        "plus", "classic", "forever", "era", "tbc", "wotlk", "wrath", "cata", "mop", "retail", "anniversary", "vanilla", "hardcore", "sod",
+        "fixed", "fix", "continued", "updated", "update", "reborn", "redux", "reloaded", "remastered", "revived", "edition", "port",
+        "backport", "new", "lite", "addon", "wow", "mod", "fork", "the", "for", "and", "of",
+    };
+
+    /// <summary>
+    /// A name as lower-case words of letters and digits: split at spaces and punctuation, before a capital that starts a
+    /// word, and between letters and digits ("WeakAuras2 [Classic]" gives weak, auras, 2, classic).
+    /// </summary>
+    public static string[] Words(string? s)
+    {
+        var spaced = System.Text.RegularExpressions.Regex.Replace(s ?? "",
+            "(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=[A-Za-z])(?=[0-9])|(?<=[0-9])(?=[A-Za-z])", " ");
+        return System.Text.RegularExpressions.Regex.Split(spaced.ToLowerInvariant(), "[^a-z0-9]+").Where(w => w.Length > 0).ToArray();
+    }
+
+    /// <summary>Whether a name (as <see cref="Words"/>) looks like another: the same letters, one letter off, or its words with only variant words added.</summary>
+    static bool Alike(string[] mine, string[] theirs)
+    {
+        var (m, t) = (string.Concat(mine), string.Concat(theirs));
+        if (m == t || OneLetterOff(m, t))
+        {
+            return true;
+        }
+        static bool Variant(string w) => VariantWords.Contains(w) || w.All(char.IsAsciiDigit) || (w.Length > 1 && w[0] == 'v' && w[1..].All(char.IsAsciiDigit));
+        for (var i = 0; i + theirs.Length <= mine.Length; i++)
+        {
+            if (mine.AsSpan(i, theirs.Length).SequenceEqual(theirs) && mine.Take(i).Concat(mine.Skip(i + theirs.Length)).All(Variant))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Whether two names, as lower-case letters and digits, are one letter off (6 or more of them): one added, dropped or changed.</summary>
+    public static bool OneLetterOff(string a, string b)
+    {
+        if (Math.Abs(a.Length - b.Length) > 1 || Math.Min(a.Length, b.Length) < 6)
+        {
+            return false;
+        }
+        var (i, j, edits) = (0, 0, 0);
+        while (i < a.Length && j < b.Length)
+        {
+            if (a[i] == b[j])
+            {
+                (i, j) = (i + 1, j + 1);
+                continue;
+            }
+            if (++edits > 1)
+            {
+                return false;
+            }
+            (i, j) = a.Length > b.Length ? (i + 1, j) : a.Length < b.Length ? (i, j + 1) : (i + 1, j + 1);
+        }
+        return edits + (a.Length - i) + (b.Length - j) <= 1;
     }
 
     public static Result Build(Inputs inputs, DateOnly today)
@@ -1168,7 +1256,14 @@ static class Generator
                     continue;
                 }
             }
-            if (isNew && LookAlike(Text.Untag(Text.Clean(Str(OwnToc(row, mainFolder)["title"]), dropVersions: true)), mainFolder, repo, previous) is { } like)
+            // A folder another entry's own app installs: listing it would give that folder two owners.
+            if (isNew && OwnAppCovers(folders, previous) is ({ } covered, { } app))
+            {
+                result.Hold(repo, $"its folder {covered} is one the entry {app}'s own app installs");
+                continue;
+            }
+            if (isNew && LookAlike(Text.Untag(Text.Clean(Str(OwnToc(row, mainFolder)["title"]), dropVersions: true)), mainFolder, repo, previous,
+                    (main["needs"]?.AsArray() ?? []).Select(n => Str(n)).OfType<string>()) is { } like)
             {
                 result.Hold(repo, $"its name or main folder is like the established entry {like}");
                 continue;
@@ -2494,28 +2589,6 @@ static class Generator
     public static string? NearAlike(string name, string mainFolder, string repo, IEnumerable<JsonObject> addons)
     {
         static string Plain(string? s) => new((s ?? "").ToLowerInvariant().Where(char.IsAsciiLetterOrDigit).ToArray());
-        static bool OneOff(string a, string b)
-        {
-            if (Math.Abs(a.Length - b.Length) > 1 || Math.Min(a.Length, b.Length) < 6)
-            {
-                return false;
-            }
-            var (i, j, edits) = (0, 0, 0);
-            while (i < a.Length && j < b.Length)
-            {
-                if (a[i] == b[j])
-                {
-                    (i, j) = (i + 1, j + 1);
-                    continue;
-                }
-                if (++edits > 1)
-                {
-                    return false;
-                }
-                (i, j) = a.Length > b.Length ? (i + 1, j) : a.Length < b.Length ? (i, j + 1) : (i + 1, j + 1);
-            }
-            return edits + (a.Length - i) + (b.Length - j) <= 1;
-        }
         var mine = new[] { Plain(name), Plain(mainFolder) }.Where(s => s.Length > 0).Distinct().ToList();
         var owner = repo.Split('/')[0];
         foreach (var a in addons)
@@ -2531,7 +2604,7 @@ static class Generator
                 return Str(a["id"]);
             }
             var theirs = Str(a["standing"]) == "provisional" ? [] : new[] { Plain(Str(a["name"])), Plain(Str(a["folders"]?[0])) }.Where(s => s.Length > 0);
-            if (theirs.Any(t => mine.Any(m => m == t || OneOff(m, t))))
+            if (theirs.Any(t => mine.Any(m => m == t || OneLetterOff(m, t))))
             {
                 return Str(a["id"]);
             }
@@ -5037,6 +5110,24 @@ static class SelfTest
             && Generator.LookAlike("Tidy", "TidyBar", "y/TidyBar", [Obj("""{"id":"ui","name":"UI","folders":["UI"]}""")]) is null
             && Generator.LookAlike("Bag", "Bag", "y/Bag", [Obj("""{"id":"bagnon","name":"Bagnon","folders":["Bagnon"]}""")]) is null
             && Generator.LookAlike("Other Name", "NewOne", "y/NewOne", [Obj("""{"id":"newone","name":"New One","standing":"provisional","folders":["NewOne"]}""")]) == "newone");
+        JsonObject[] spokenApp = [Obj("""{"id":"spoken","name":"Spoken","folders":["Spoken"],"ownApp":{"name":"M","url":"https://example.com","folders":["Spoken*","Extra"]}}""")];
+        Check("own app: a new repo's folder another entry's own app installs (a name, or a prefix ending in *) is found",
+            Generator.OwnAppCovers(["Other", "Spoken_Playlist"], spokenApp) == ("Spoken_Playlist", "spoken")
+            && Generator.OwnAppCovers(["extra"], spokenApp) == ("extra", "spoken")
+            && Generator.OwnAppCovers(["ExtraMore", "Other"], spokenApp) is null);
+        JsonObject[] spoken = [Obj("""{"id":"spoken","name":"Spoken","sources":[{"type":"github","repo":"r/spoken-wow"}],"folders":["Spoken"]}""")];
+        Check("look-alike: words: the same name, one letter off or the name with only variant words is held; a shared word, a word inside another or a plugin that requires the entry isn't",
+            Generator.LookAlike("Spoken Playlist", "Spoken_Playlist", "a/Spoken_Playlist", spoken) is null
+            && Generator.LookAlike("Spoken Classic", "SpokenClassic", "a/SpokenClassic", spoken) == "spoken"
+            && Generator.LookAlike("Spoken Classic", "SpokenClassic", "a/SpokenClassic", spoken, ["spoken"]) is null
+            && Generator.LookAlike("Other", "Spoken", "a/Spoken", spoken, ["Spoken"]) == "spoken"
+            && Generator.LookAlike("DragonflightUI", "DragonflightUI", "a/DragonflightUI", [Obj("""{"id":"onflight","name":"OnFlight","folders":["OnFlight"]}""")]) is null
+            && Generator.LookAlike("Darkmoon Faire Buff", "DarkmoonFaireBuff", "a/DarkmoonFaireBuff", [Obj("""{"id":"rebuff","name":"Rebuff","folders":["Rebuff"]}""")]) is null
+            && Generator.LookAlike("Mentor Forever", "MentorForever", "a/MentorForever", [Obj("""{"id":"forever","name":"Forever","folders":["Forever"]}""")]) is null
+            && Generator.LookAlike("Forever Classic", "ForeverClassic", "a/ForeverClassic", [Obj("""{"id":"forever","name":"Forever","folders":["Forever"]}""")]) == "forever"
+            && Generator.LookAlike("WeakAuras 2", "WeakAuras2", "a/WeakAuras2", [Obj("""{"id":"weakauras","name":"Musca Auras","folders":["WeakAuras"]}""")]) == "weakauras"
+            && Generator.LookAlike("Bagnom", "Bagnom", "a/Bagnom", [Obj("""{"id":"bagnon","name":"Bagnon","folders":["Bagnon"]}""")]) == "bagnon"
+            && Generator.Words("WeakAuras2 [Classic]").SequenceEqual(["weak", "auras", "2", "classic"]));
         // Several owners ship one add-on, none listed: only a clear original (oldest and most starred, enough stars).
         JsonObject Starred(string repo, int stars, string created)
         {
