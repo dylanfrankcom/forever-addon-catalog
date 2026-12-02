@@ -20,8 +20,10 @@
 // Official APIs only, read-only:
 // 1. Code search for .toc files listing each edition's current Interface, split by file size so no query passes the
 //    1,000-result cap. Code search allows 10 requests a minute, so searches are paced under it and refusals are waited
-//    out as GitHub says (Pacing). The Interface searched longest ago goes first; one whose search didn't finish (out of
-//    time, or a request that still failed) keeps its date, so the next run starts with it. Its repos found before are kept.
+//    out as GitHub says (Pacing). The Interfaces take turns: the one tried longest ago goes first, so one slow search
+//    (Forever's) can't keep the others from ever running. A search out of time resumes at the size it stopped at on its
+//    next turn (turns in candidates.json); one with a request that still failed starts again from the smallest size on
+//    its next turn. Its repos found before are kept.
 // 2. GraphQL, 10 repos a query: last push, archived or fork, description and topics, the latest release and its files,
 //    the newest tags, .pkgmeta, and the .toc files themselves (read again at HEAD, so a stale search index doesn't count).
 // 3. README.md's first sentence, only for repos whose main .toc has no Notes and that have no description: the
@@ -90,6 +92,7 @@ SortedDictionary<string, string> editions;
 OptOut optout;
 Dictionary<string, JsonObject> previous;
 Dictionary<string, string> searched;
+Dictionary<string, Search.Turn> turns;
 JsonObject? previousEditions;
 List<string> seeds, forks;
 try
@@ -104,6 +107,7 @@ try
     var previousText = File.Exists(outArg) ? File.ReadAllText(outArg) : null;
     previous = previousText is null ? new(StringComparer.OrdinalIgnoreCase) : Candidates.Read(previousText);
     searched = previousText is null ? [] : Candidates.Searched(previousText);
+    turns = previousText is null ? [] : Candidates.Turns(previousText);
     previousEditions = previousText is null ? null : JsonNode.Parse(previousText)!["editions"] as JsonObject;
 }
 catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or NullReferenceException or FormatException)
@@ -125,8 +129,9 @@ if (part == "stats")
     await github.ReadDownloadsAsync(statRows, previous);
     await github.CheckSponsorsAsync(statRows, previous);
     await Funding.ResolveShortLinksAsync(statRows, previous);
-    File.WriteAllText(outArg, Candidates.Write(editions, statRows, searched));
+    File.WriteAllText(outArg, Candidates.Write(editions, statRows, searched, turns));
     log.Searched = searched;
+    log.Turns = turns;
     var statReport = log.Report(statRows, editions, false, "stats");
     Console.Write(statReport);
     if (summaryArg is not null)
@@ -138,18 +143,29 @@ if (part == "stats")
 var found = new Dictionary<string, SortedSet<string>>(StringComparer.OrdinalIgnoreCase);
 if (search)
 {
-    var interfaces = Search.Order(editions.Where(e => onlyEditions.Count == 0 || onlyEditions.Contains(e.Key)).Select(e => e.Value), searched);
+    var interfaces = Search.Order(editions.Where(e => onlyEditions.Count == 0 || onlyEditions.Contains(e.Key)).Select(e => e.Value),
+        turns.ToDictionary(t => t.Key, t => t.Value.Tried));
     var deadline = DateTime.UtcNow + (searchTime ?? TimeSpan.MaxValue - TimeSpan.FromDays(1));
     foreach (var iface in interfaces)
     {
-        Console.Error.WriteLine($"Searching for .toc files listing {iface} ...");
-        if (await Search.CollectAsync(github.SearchCodeAsync, $"Interface {iface} extension:toc", found, log, () => DateTime.UtcNow > deadline))
+        var from = turns.TryGetValue(iface, out var turn) ? turn.From ?? 0 : 0;
+        long? stopped = null;
+        Console.Error.WriteLine($"Searching for .toc files listing {iface}{(from > 0 ? $" from size {from}" : "")} ...");
+        var whole = await Search.CollectAsync(github.SearchCodeAsync, $"Interface {iface} extension:toc", found, log, () => DateTime.UtcNow > deadline, from, at => stopped = at);
+        if (stopped == from)
         {
-            searched[iface] = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
+            continue; // out of time before it began: its turn waits
+        }
+        var now = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
+        turns[iface] = new(now, stopped);
+        if (whole)
+        {
+            searched[iface] = now;
         }
     }
 }
 log.Searched = searched;
+log.Turns = turns;
 foreach (var (repo, row) in previous)
 {
     var paths = found.TryGetValue(repo, out var p) ? p : found[repo] = new(StringComparer.Ordinal);
@@ -231,7 +247,7 @@ if (onlyRepos.Count > 0)
     var read = rows.Select(r => r["repo"]!.GetValue<string>()).ToHashSet(StringComparer.OrdinalIgnoreCase);
     rows.AddRange(previous.Where(p => !onlyRepos.Contains(p.Key) && !read.Contains(p.Key)).Select(p => p.Value.DeepClone().AsObject()));
 }
-File.WriteAllText(outArg, Candidates.Write(editions, rows, searched));
+File.WriteAllText(outArg, Candidates.Write(editions, rows, searched, turns));
 
 var report = log.Report(rows, editions, search, part);
 Console.Write(report);
@@ -251,6 +267,7 @@ sealed class RunLog
     public List<string> Unfinished { get; } = [];
     public int Unchanged { get; set; }
     public IReadOnlyDictionary<string, string> Searched { get; set; } = new Dictionary<string, string>();
+    public IReadOnlyDictionary<string, Search.Turn> Turns { get; set; } = new Dictionary<string, Search.Turn>();
     public List<(string Query, int Total)> Capped { get; } = [];
     public SortedDictionary<string, List<string>> Dropped { get; } = new(StringComparer.Ordinal);
     public List<string> Kept { get; } = [];
@@ -280,10 +297,11 @@ sealed class RunLog
         {
             md.AppendLine($"- Unchanged since the last read (kept, not read again): {Unchanged}");
         }
-        md.AppendLine("| Edition | Interface | Repos | Last full search |").AppendLine("|---|---|---|---|");
+        md.AppendLine("| Edition | Interface | Repos | Last full search | Last turn | Resumes at size |").AppendLine("|---|---|---|---|---|---|");
         foreach (var (id, iface) in editions)
         {
-            md.AppendLine($"| {id} | {iface} | {rows.Count(r => r["editions"]!.AsArray().Any(e => e!.GetValue<string>() == id))} | {(Searched.TryGetValue(iface, out var at) ? at : "never")} |");
+            var turn = Turns.GetValueOrDefault(iface);
+            md.AppendLine($"| {id} | {iface} | {rows.Count(r => r["editions"]!.AsArray().Any(e => e!.GetValue<string>() == id))} | {(Searched.TryGetValue(iface, out var at) ? at : "never")} | {turn?.Tried ?? "never"} | {(turn?.From is { } from ? from.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")} |");
         }
         md.AppendLine();
         foreach (var (reason, repos) in Dropped)
@@ -300,11 +318,11 @@ sealed class RunLog
         }
         foreach (var query in Failed)
         {
-            md.AppendLine($"- **Failed:** `{query}` (its Interface is searched again first next run)");
+            md.AppendLine($"- **Failed:** `{query}` (its Interface is searched again from the start on its next turn)");
         }
         foreach (var query in Unfinished)
         {
-            md.AppendLine($"- **Out of time:** `{query}` wasn't searched in full (its Interface goes first next run)");
+            md.AppendLine($"- **Out of time:** `{query}` wasn't searched in full (its Interface resumes there on its next turn)");
         }
         return md.AppendLine().ToString();
     }
@@ -436,28 +454,33 @@ static class Search
     /// <summary>The first size range: most .toc files are a few hundred bytes.</summary>
     const long FirstWidth = 256;
 
-    /// <summary>The Interfaces to search, each once: never searched in full first, then the one searched longest ago.</summary>
-    public static List<string> Order(IEnumerable<string> interfaces, IReadOnlyDictionary<string, string> searched) =>
+    /// <summary>An Interface's last turn: when its search last ran, and the size an unfinished one resumes at (null: from the start).</summary>
+    public sealed record Turn(string Tried, long? From);
+
+    /// <summary>The Interfaces to search, each once, taking turns: never tried first, then the one tried longest ago.</summary>
+    public static List<string> Order(IEnumerable<string> interfaces, IReadOnlyDictionary<string, string> tried) =>
         interfaces.Distinct().Select((iface, i) => (iface, i))
-            .OrderBy(x => searched.TryGetValue(x.iface, out var at) ? at : "", StringComparer.Ordinal).ThenBy(x => x.i)
+            .OrderBy(x => tried.TryGetValue(x.iface, out var at) ? at : "", StringComparer.Ordinal).ThenBy(x => x.i)
             .Select(x => x.iface).ToList();
 
     /// <summary>
     /// Collects every file the query finds, walking up the file sizes in ranges that stay under the cap: a range over it
     /// is halved and asked again, and after one well under it the next is twice as wide. A request that still fails is
-    /// reported and the walk goes on; when <paramref name="outOfTime"/> says so, it stops. Returns whether the search
-    /// finished with nothing missed. What it found is kept either way.
+    /// reported and the walk goes on; when <paramref name="outOfTime"/> says so, it stops and tells <paramref name="stopped"/>
+    /// the size to resume at. It starts at <paramref name="from"/>. Returns whether the search reached the largest size with
+    /// nothing missed. What it found is kept either way.
     /// </summary>
     public static async Task<bool> CollectAsync(Func<string, int, Task<SearchPage?>> page, string query, Dictionary<string, SortedSet<string>> found, RunLog log,
-        Func<bool>? outOfTime = null)
+        Func<bool>? outOfTime = null, long from = 0, Action<long>? stopped = null)
     {
         var complete = true;
-        long lo = 0, width = FirstWidth;
+        long lo = Math.Clamp(from, 0, MaxSize), width = FirstWidth;
         while (lo <= MaxSize)
         {
             if (outOfTime?.Invoke() == true)
             {
                 log.Unfinished.Add($"{query} size:{lo}..{MaxSize}");
+                stopped?.Invoke(lo);
                 return false;
             }
             var hi = Math.Min(lo + width - 1, MaxSize);
@@ -486,6 +509,7 @@ static class Search
                 {
                     log.Unfinished.Add($"{q} (page {n})");
                     Add(items);
+                    stopped?.Invoke(lo);
                     return false;
                 }
                 var more = await page(q, n);
@@ -551,8 +575,14 @@ static class Candidates
     public static Dictionary<string, string> Searched(string json) =>
         (JsonNode.Parse(json)!["searched"]?.AsObject() ?? []).ToDictionary(p => p.Key, p => p.Value!.GetValue<string>());
 
-    /// <summary>The file. <paramref name="searched"/> keeps only the editions' current Interfaces.</summary>
-    public static string Write(IReadOnlyDictionary<string, string> editions, IEnumerable<JsonObject> rows, IReadOnlyDictionary<string, string>? searched = null)
+    /// <summary>Each Interface's last turn, from <c>turns</c>.</summary>
+    public static Dictionary<string, Search.Turn> Turns(string json) =>
+        (JsonNode.Parse(json)!["turns"]?.AsObject() ?? []).ToDictionary(p => p.Key,
+            p => new Search.Turn(p.Value!["tried"]!.GetValue<string>(), p.Value["from"] is JsonValue f && f.TryGetValue<long>(out var n) ? n : null));
+
+    /// <summary>The file. <paramref name="searched"/> and <paramref name="turns"/> keep only the editions' current Interfaces.</summary>
+    public static string Write(IReadOnlyDictionary<string, string> editions, IEnumerable<JsonObject> rows, IReadOnlyDictionary<string, string>? searched = null,
+        IReadOnlyDictionary<string, Search.Turn>? turns = null)
     {
         var root = new JsonObject
         {
@@ -561,6 +591,9 @@ static class Candidates
             ["searched"] = new JsonObject((searched ?? new Dictionary<string, string>())
                 .Where(p => editions.Values.Contains(p.Key)).OrderBy(p => p.Key, StringComparer.Ordinal)
                 .Select(p => KeyValuePair.Create(p.Key, (JsonNode?)p.Value))),
+            ["turns"] = new JsonObject((turns ?? new Dictionary<string, Search.Turn>())
+                .Where(p => editions.Values.Contains(p.Key)).OrderBy(p => p.Key, StringComparer.Ordinal)
+                .Select(p => KeyValuePair.Create(p.Key, (JsonNode?)new JsonObject { ["tried"] = p.Value.Tried, ["from"] = p.Value.From }))),
             ["candidates"] = new JsonArray(rows.OrderBy(r => r["repo"]!.GetValue<string>(), StringComparer.OrdinalIgnoreCase)
                 .Select(r => (JsonNode)r.DeepClone()).ToArray()),
         };
@@ -1936,11 +1969,24 @@ static class SelfTest
         var timeFound = new Dictionary<string, SortedSet<string>>(StringComparer.OrdinalIgnoreCase);
         var timeDone = await Search.CollectAsync((q, n) => { asked++; return Fake(q, n); }, "Interface 16001 extension:toc", timeFound, timeLog, () => asked >= 3);
         Check("search: out of time, it stops and keeps what it found", !timeDone && asked == 3 && timeLog.Unfinished.Count == 1 && timeFound.Count > 0);
+        long? resumeAt = null;
+        var askedFirst = 0;
+        var split = new Dictionary<string, SortedSet<string>>(StringComparer.OrdinalIgnoreCase);
+        await Search.CollectAsync((q, n) => { askedFirst++; return Fake(q, n); }, "Interface 16001 extension:toc", split, new RunLog(), () => askedFirst >= 6, 0, at => resumeAt = at);
+        var resumedQueries = new List<string>();
+        var resumed = await Search.CollectAsync((q, n) => { resumedQueries.Add(q); return Fake(q, n); }, "Interface 16001 extension:toc", split, new RunLog(), null, resumeAt ?? -1);
+        Check("search: an unfinished search resumes at the size it stopped at, and with what it found before finds everything",
+            resumeAt is { } at && resumed && resumedQueries[0].Contains($"size:{at}..", StringComparison.Ordinal)
+            && files.Where(f => f.Size != 5000).All(f => split.TryGetValue(f.Repo, out var p) && p.Contains(f.Path)));
+        var turnsBack = Candidates.Turns(Candidates.Write(new Dictionary<string, string> { ["forever"] = "16001", ["retail"] = "120105" }, [], null,
+            new Dictionary<string, Search.Turn> { ["16001"] = new("2026-12-02T10:00:00Z", 576), ["120105"] = new("2026-12-02T11:00:00Z", null), ["99999"] = new("x", null) }));
+        Check("search: turns are kept in the file for the editions' Interfaces, with where an unfinished one resumes",
+            turnsBack.Count == 2 && turnsBack["16001"] == new Search.Turn("2026-12-02T10:00:00Z", 576) && turnsBack["120105"].From is null);
         var under = new List<string>();
         await Search.CollectAsync((q, n) => { if (n == 1) { under.Add(q); } return Task.FromResult<SearchPage?>(new(10, [])); }, "Interface 2 extension:toc", new(), new RunLog());
         Check("search: under the cap, one request per range, each twice as wide", under.Count == 11 && under[0].EndsWith("size:0..255") && under[1].EndsWith("size:256..767")
             && under[^1].EndsWith($"..{Search.MaxSize}"));
-        Check("search: never searched first, then the oldest", Search.Order(["16001", "120105", "11509", "16001", "50504"],
+        Check("search: turns: never tried first, then the one tried longest ago", Search.Order(["16001", "120105", "11509", "16001", "50504"],
             new Dictionary<string, string> { ["16001"] = "2026-11-20T00:00:00Z", ["11509"] = "2026-11-25T00:00:00Z", ["120105"] = "2026-11-01T00:00:00Z" })
             .SequenceEqual(["50504", "120105", "16001", "11509"]));
 
