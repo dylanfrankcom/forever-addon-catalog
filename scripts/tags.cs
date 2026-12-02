@@ -462,7 +462,7 @@ static class Infer
         LIST
         The first tag is the add-on's main purpose; add a second or third only when it really helps someone find it. Judge by what the add-on does, not by words that merely appear ("Accountant" tracks gold, it isn't class; "Account Played" tracks time played, it isn't map-travel). A library or developer tool with nothing for a player to use directly is addon-dev. Use other only when nothing else fits: that is better than a wrong tag.
 
-        Reply with only one JSON object mapping every id to its list of tags, for example {"some-addon": ["map-travel", "quests"], "another": ["other"]}.
+        Answer with the add-on's tags, the main purpose first, for example {"tags": ["map-travel", "quests"]}, or {"tags": ["other"]} when nothing else fits.
         """.Replace("LIST", string.Join("\n", List.Select(t => $"- {t.Tag}: {t.About}.")) + "\n");
 
     public static JsonObject Request(List<JsonObject> described) => new()
@@ -476,7 +476,44 @@ static class Infer
             ["role"] = "user",
             ["content"] = "<addons>\n" + string.Join("\n", described.Select(d => d.ToJsonString(Options).Replace("\n", "").Replace("\r", ""))) + "\n</addons>",
         }),
+        // The answer's shape (structured outputs): only tags from the closed list. How many, and other alone, the schema
+        // can't say, so Answer still checks them.
+        ["output_config"] = new JsonObject { ["format"] = new JsonObject { ["type"] = "json_schema", ["schema"] = Schema() } },
     };
+
+    /// <summary>The answer's shape for one entry: {"tags": [...]}, each a tag from the closed list.</summary>
+    public static JsonObject Schema() => new()
+    {
+        ["type"] = "object",
+        ["properties"] = new JsonObject
+        {
+            ["tags"] = new JsonObject
+            {
+                ["type"] = "array",
+                ["items"] = new JsonObject { ["type"] = "string", ["enum"] = new JsonArray(Fixed.Select(t => (JsonNode?)JsonValue.Create(t)).ToArray()) },
+            },
+        },
+        ["required"] = new JsonArray("tags"),
+        ["additionalProperties"] = false,
+    };
+
+    /// <summary>
+    /// One entry's answer, {"tags": [...]}, checked as Answers checks a list; null when it can't be read. An answer to a
+    /// request sent before structured outputs ({"id": [...]}) is still read the old way.
+    /// </summary>
+    public static List<string>? Answer(string text, string id)
+    {
+        JsonNode? tags;
+        try
+        {
+            tags = (JsonNode.Parse(text) as JsonObject)?["tags"];
+        }
+        catch (Exception e) when (e is JsonException or ArgumentException or InvalidOperationException)
+        {
+            return null;
+        }
+        return Answers(tags is JsonArray ? new JsonObject { [id] = tags.DeepClone() }.ToJsonString() : text, [id]).GetValueOrDefault(id);
+    }
 
     /// <summary>A batch's requests, one per entry, and what each asked: the entry, its fingerprint and the list then.</summary>
     public static (JsonObject Create, JsonObject Asked) Requests(List<JsonObject> ask, string detailsDir, Dictionary<string, JsonObject>? hints = null)
@@ -515,7 +552,7 @@ static class Infer
                 changed++;
                 continue;
             }
-            if (texts.GetValueOrDefault(customId) is not { } text || !Answers(text, [id]).TryGetValue(id, out var tags))
+            if (texts.GetValueOrDefault(customId) is not { } text || Answer(text, id) is not { } tags)
             {
                 unanswered++;
                 continue;
@@ -655,12 +692,12 @@ static class Tests
         // The Batches API: answers by custom ID, in any order; only what finished counts.
         var results = string.Join("\n",
             """{"custom_id":"e1","result":{"type":"errored","error":{"type":"server_error"}}}""",
-            """{"custom_id":"e0","result":{"type":"succeeded","message":{"stop_reason":"end_turn","content":[{"type":"text","text":"{\"new\":[\"map-travel\"]}"}]}}}""",
+            """{"custom_id":"e0","result":{"type":"succeeded","message":{"stop_reason":"end_turn","content":[{"type":"text","text":"{\"tags\":[\"map-travel\"]}"}]}}}""",
             """{"custom_id":"e3","result":{"type":"succeeded","message":{"stop_reason":"refusal","content":[]}}}""",
             "not JSON", "");
         var texts = Batch.Texts(results);
         Expect("batch: texts by custom ID in any order; an error or a refusal is null; a line that can't be read is skipped",
-            texts.Count == 3 && texts["e0"] == """{"new":["map-travel"]}""" && texts["e1"] is null && texts["e3"] is null);
+            texts.Count == 3 && texts["e0"] == """{"tags":["map-travel"]}""" && texts["e1"] is null && texts["e3"] is null);
         var (create, asked) = Infer.Requests([byId["new"], byId["changed"], byId["earlier"], byId["same"]], "nowhere");
         Expect("batch: one request per entry, by custom ID, asking about that entry alone",
             create["requests"]!.AsArray().Count == 4 && Infer.Str(create["requests"]![1]!["custom_id"]) == "e1" && Infer.Str(asked["e1"]!["id"]) == "changed"
@@ -700,6 +737,13 @@ static class Tests
             && Infer.Answers("{not json}", ["new"]).Count == 0);
 
         var request = Infer.Request([Infer.Describe(byId["new"], "no-such-dir")]);
+        Expect("schema: tags only from the closed list, in its order",
+            Infer.Str(request["output_config"]!["format"]!["type"]) == "json_schema"
+            && request["output_config"]!["format"]!["schema"]!["properties"]!["tags"]!["items"]!["enum"]!.AsArray().Select(t => (string)t!).SequenceEqual(Infer.Fixed));
+        Expect("answer: the tags as Answers checks them; the old shape still read; anything else gives nothing",
+            Infer.Answer("""{"tags":["bags","chat"]}""", "x") is ["bags", "chat"] && Infer.Answer("""{"x":["bags"]}""", "x") is ["bags"]
+            && Infer.Answer("""{"y":["bags"]}""", "x") is null
+            && Infer.Answer("not JSON", "x") is null && Infer.Answer("""{"tags":["bags"],"tags":[]}""", "x") is null);
         var content = (string)request["messages"]![0]!["content"]!;
         Expect("request: one line per entry inside the addons tag", content.StartsWith("<addons>\n{", StringComparison.Ordinal)
             && content.EndsWith("}\n</addons>", StringComparison.Ordinal) && content.Split('\n').Length == 3);

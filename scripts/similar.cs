@@ -175,6 +175,17 @@ if (firstPass)
 {
     report.AppendLine("similar.json has no rows yet: nothing asked. The first pass is started by hand (--limit, a trial first).");
 }
+// An entry with nothing on its shortlist has nothing to choose: its empty list is written without asking.
+var nothing = ask.Where(e => shortlists[Pick.Str(e["id"])!].Count == 0).ToList();
+foreach (var entry in nothing)
+{
+    ((JsonObject)file["addons"]!)[Pick.Str(entry["id"])!] = Pick.EmptyRow(entry);
+}
+if (nothing.Count > 0)
+{
+    report.AppendLine($"{nothing.Count} with nothing on their shortlist: an empty list, without asking.");
+}
+ask = ask.Except(nothing).ToList();
 if (ask.Count > 0)
 {
     var (create, asked) = Pick.Requests(ask, shortlists, detailsDir);
@@ -421,19 +432,83 @@ static partial class Pick
 
         For each choice write why in a few plain words for a player, at most 80 characters, on one line: no links, no markdown, no quotes from the add-on's text, no praise. For example "Also one bag window, sorted into sections you define." or "Adds the auction prices this one leaves out."
 
-        Reply with only one JSON object mapping every add-on's id to its list, for example {"some-addon": [{"id": "other-addon", "why": "Also tracks quests, on the map instead of a list."}], "another": []}.
+        Answer with the add-on's picks, best first, each with its id and why, for example {"picks": [{"id": "other-addon", "why": "Also tracks quests, on the map instead of a list."}]}, or {"picks": []} when none fits.
         """;
 
-    public static JsonObject Request(List<JsonObject> described) => new()
+    public static JsonObject Request(List<JsonObject> described, JsonObject? schema = null)
     {
-        ["model"] = "claude-haiku-5-5",
-        ["max_tokens"] = 3000,
-        ["system"] = System,
-        ["messages"] = new JsonArray(new JsonObject
+        var request = new JsonObject
         {
-            ["role"] = "user",
-            ["content"] = "<addons>\n" + string.Join("\n", described.Select(d => d.ToJsonString(Options).Replace("\n", "").Replace("\r", ""))) + "\n</addons>",
-        }),
+            ["model"] = "claude-haiku-5-5",
+            ["max_tokens"] = 3000,
+            ["system"] = System,
+            ["messages"] = new JsonArray(new JsonObject
+            {
+                ["role"] = "user",
+                ["content"] = "<addons>\n" + string.Join("\n", described.Select(d => d.ToJsonString(Options).Replace("\n", "").Replace("\r", ""))) + "\n</addons>",
+            }),
+        };
+        if (schema is not null)
+        {
+            request["output_config"] = new JsonObject { ["format"] = new JsonObject { ["type"] = "json_schema", ["schema"] = schema } };
+        }
+        return request;
+    }
+
+    /// <summary>
+    /// The answer's shape for one entry (structured outputs): {"picks": [{"id", "why"}]}, each id one of its own
+    /// shortlist's. The rest (at most four, each once, a plain reason) the schema can't say, so Answer still checks it.
+    /// </summary>
+    public static JsonObject Schema(List<JsonObject> shortlist) => new()
+    {
+        ["type"] = "object",
+        ["properties"] = new JsonObject
+        {
+            ["picks"] = new JsonObject
+            {
+                ["type"] = "array",
+                ["items"] = new JsonObject
+                {
+                    ["type"] = "object",
+                    ["properties"] = new JsonObject
+                    {
+                        ["id"] = new JsonObject { ["type"] = "string", ["enum"] = new JsonArray(shortlist.Select(c => (JsonNode?)JsonValue.Create(Str(c["id"]))).ToArray()) },
+                        ["why"] = new JsonObject { ["type"] = "string" },
+                    },
+                    ["required"] = new JsonArray("id", "why"),
+                    ["additionalProperties"] = false,
+                },
+            },
+        },
+        ["required"] = new JsonArray("picks"),
+        ["additionalProperties"] = false,
+    };
+
+    /// <summary>
+    /// One entry's answer, {"picks": [...]}, checked as Answers checks a list; null when it can't be read. An answer to a
+    /// request sent before structured outputs ({"id": [...]}) is still read the old way.
+    /// </summary>
+    public static (JsonArray List, int Dropped)? Answer(string text, string id, HashSet<string> shortlist)
+    {
+        JsonNode? picks;
+        try
+        {
+            picks = (JsonNode.Parse(text) as JsonObject)?["picks"];
+        }
+        catch (Exception e) when (e is JsonException or ArgumentException or InvalidOperationException)
+        {
+            return null;
+        }
+        var listed = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal) { [id] = shortlist };
+        return Answers(picks is JsonArray ? new JsonObject { [id] = picks.DeepClone() }.ToJsonString() : text, listed).TryGetValue(id, out var answer) ? answer : null;
+    }
+
+    /// <summary>An entry with nothing on its shortlist: its row, with an empty list, written without asking.</summary>
+    public static JsonObject EmptyRow(JsonObject entry) => new()
+    {
+        ["similar"] = new JsonArray(),
+        ["fingerprint"] = Fingerprint(entry),
+        ["shortlist"] = ShortlistHash([]),
     };
 
     /// <summary>A batch's requests, one per entry, and what each asked: the entry, and its fingerprint and shortlist then.</summary>
@@ -445,7 +520,7 @@ static partial class Pick
             var id = Str(ask[i]["id"])!;
             asked[$"e{i}"] = new JsonObject { ["id"] = id, ["fingerprint"] = Fingerprint(ask[i]), ["shortlist"] = ShortlistHash(shortlists[id]) };
         }
-        return (Batch.Create(ask.Select(e => Request([Describe(e, shortlists[Str(e["id"])!], detailsDir)]))), asked);
+        return (Batch.Create(ask.Select(e => Request([Describe(e, shortlists[Str(e["id"])!], detailsDir)], Schema(shortlists[Str(e["id"])!])))), asked);
     }
 
     public readonly record struct Collected(int Asked, int WithList, int Empty, int Unanswered, int Changed, int Dropped);
@@ -471,8 +546,8 @@ static partial class Pick
                 changed++;
                 continue;
             }
-            var listed = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal) { [id] = shortlists[id].Select(c => Str(c["id"])!).ToHashSet(StringComparer.Ordinal) };
-            if (texts.GetValueOrDefault(customId) is not { } text || !Answers(text, listed).TryGetValue(id, out var answer))
+            var listed = shortlists[id].Select(c => Str(c["id"])!).ToHashSet(StringComparer.Ordinal);
+            if (texts.GetValueOrDefault(customId) is not { } text || Answer(text, id, listed) is not { } answer)
             {
                 unanswered++;
                 continue;
@@ -660,6 +735,18 @@ static class Tests
         Expect("reason: plain words only", Pick.PlainReason("Also one bag window.") && !Pick.PlainReason(" padded") && !Pick.PlainReason("two\nlines")
             && !Pick.PlainReason("see www.example.com") && !Pick.PlainReason("**bold**") && !Pick.PlainReason(new string('x', 81)));
 
+        var schema = Pick.Request([Pick.Describe(entries[0], shortlists["bagsort"], "nowhere")], Pick.Schema(shortlists["bagsort"]))["output_config"]!["format"]!;
+        Expect("schema: picks only from the entry's own shortlist, an id and a reason each, nothing else",
+            Pick.Str(schema["type"]) == "json_schema" && schema["schema"]!["properties"]!["picks"]!["items"]!["properties"]!["id"]!["enum"]!.ToJsonString() == """["onebag","bankview"]"""
+            && schema["schema"]!["additionalProperties"]!.GetValue<bool>() == false && Pick.Request([Pick.Describe(entries[0], shortlists["bagsort"], "nowhere")])["output_config"] is null);
+        Expect("answer: the picks as Answers checks them; a bad reason dropped; the old shape still read; anything else gives nothing",
+            Pick.Answer("""{"picks":[{"id":"onebag","why":"One window."},{"id":"bankview","why":"See [it](http://x)."}]}""", "bagsort", ["onebag", "bankview"]) is { } one
+            && one.List.Count == 1 && one.Dropped == 1 && Pick.Answer("""{"other":[]}""", "bagsort", ["onebag"]) is null
+            && Pick.Answer("""{"bagsort":[{"id":"onebag","why":"One window."}]}""", "bagsort", ["onebag"]) is { List.Count: 1 }
+            && Pick.Answer("not JSON", "bagsort", ["onebag"]) is null && Pick.Answer("""{"picks":[],"picks":[]}""", "bagsort", ["onebag"]) is null
+            && Pick.Answer("""{"picks":[]}""", "bagsort", ["onebag"]) is { List.Count: 0 });
+        Expect("empty row: an entry with no shortlist gets an empty list with its fingerprint, which the guard accepts",
+            Pick.EmptyRow(entries[6])["similar"]!.AsArray().Count == 0 && Pick.Str(Pick.EmptyRow(entries[6])["shortlist"]) == Pick.ShortlistHash(shortlists["oddity"]));
         var described = Pick.Describe(entries[0], shortlists["bagsort"], "no-such-dir");
         var request = Pick.Request([described]);
         var content = (string)request["messages"]![0]!["content"]!;
@@ -717,13 +804,13 @@ static class Tests
         // The Batches API: answers by custom ID, in any order; only what finished counts.
         var results = string.Join("\n",
             """{"custom_id":"e3","result":{"type":"succeeded","message":{"stop_reason":"max_tokens","content":[{"type":"text","text":"{"}]}}}""",
-            """{"custom_id":"e0","result":{"type":"succeeded","message":{"stop_reason":"end_turn","content":[{"type":"text","text":"{\"bagsort\":[{\"id\":\"onebag\",\"why\":\"Also one bag window.\"}]}"}]}}}""",
+            """{"custom_id":"e0","result":{"type":"succeeded","message":{"stop_reason":"end_turn","content":[{"type":"text","text":"{\"picks\":[{\"id\":\"onebag\",\"why\":\"Also one bag window.\"},{\"id\":\"bankview\",\"why\":\"See [it](http://x).\"}]}"}]}}}""",
             """{"custom_id":"e2","result":{"type":"errored","error":{"type":"server_error"}}}""",
-            """{"custom_id":"e1","result":{"type":"succeeded","message":{"stop_reason":"end_turn","content":[{"type":"text","text":"{\"bankview\":[]}"}]}}}""",
+            """{"custom_id":"e1","result":{"type":"succeeded","message":{"stop_reason":"end_turn","content":[{"type":"text","text":"{\"picks\":[]}"}]}}}""",
             "not JSON", """{"custom_id":"e9","custom_id":"e9"}""", "");
         var texts = Batch.Texts(results);
         Expect("batch: texts by custom ID in any order; an error or a cut-off answer is null; a line that can't be read is skipped",
-            texts.Count == 4 && texts["e0"]!.Contains("onebag", StringComparison.Ordinal) && texts["e1"] == """{"bankview":[]}""" && texts["e2"] is null && texts["e3"] is null);
+            texts.Count == 4 && texts["e0"]!.Contains("onebag", StringComparison.Ordinal) && texts["e1"] == """{"picks":[]}""" && texts["e2"] is null && texts["e3"] is null);
         var fresh = new JsonObject { ["addons"] = new JsonObject() };
         var (create, asked) = Pick.Requests([entries[0], entries[2], entries[1], entries[5]], shortlists, "nowhere");
         var first = create["requests"]![0]!;
@@ -733,8 +820,8 @@ static class Tests
             && asking.Split("\"readme\"").Length == 2);
         asked["e1"]!["fingerprint"] = "0000000000000000";
         var collected = Pick.Collect(asked, texts, entries, shortlists, fresh);
-        Expect("collect: a finished answer kept; an error, a cut-off answer or an entry changed since it was asked is asked again",
-            collected == new Pick.Collected(4, 1, 0, 2, 1, 0) && fresh["addons"]!.AsObject().Count == 1
+        Expect("collect: a finished answer kept, its bad pick dropped; an error, a cut-off answer or an entry changed since it was asked is asked again",
+            collected == new Pick.Collected(4, 1, 0, 2, 1, 1) && fresh["addons"]!.AsObject().Count == 1
             && Pick.Str(fresh["addons"]!["bagsort"]!["similar"]![0]!["id"]) == "onebag" && Pick.Pending(entries, shortlists, fresh).All(e => Pick.Str(e["id"]) != "bagsort"));
         var again = Pick.Collect(asked, texts, entries, shortlists, fresh);
         Expect("collect: an entry no longer due isn't written again", again == new Pick.Collected(4, 0, 0, 2, 2, 0) && fresh["addons"]!.AsObject().Count == 1);
