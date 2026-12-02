@@ -5,6 +5,11 @@
   "about": "# Overlord Forever\n\nWorld PvP addon for **World of Warcraft Forever**. Capture territory, fight over guild keeps and outposts, and track your faction's weekly campaign with map objectives and player rankings.\n\nSelect **Forever** in WowUp and search for **Overlord Forever**. In game, use `/ov show` to open the panel or `/ov guide` for the guide.\n\n[WowUp](https://wowup.io/addons/2797957) · [CurseForge](https://www.curseforge.com/wow/addons/overlord-forever) · [Download](https://github.com/leliondoc/overlord-forever-addon/releases/latest)",
   "releases": [
     {
+      "tag": "2.8.3",
+      "published": "2026-12-01",
+      "notes": "2.8.3\n\n**Overlord Forever 2.8.3**\n\nCapital sieges: when a point of the chain is taken back behind a siege, the siege is no longer cancelled. It goes on hold for up to 5 minutes (a little longer while every such point is being retaken), the chat names the point to retake, and the siege resumes where it stood once that point is yours again.\n\nSiege timers: everyone following a capture now sees the same frozen time as the capturer while it is on hold, and their timer goes down when the capturer's does.\n\nGuild keeps now need at least 5 players of your faction on the keep to be captured (outposts still need 1). With fewer, the capture does not start and one under way slowly falls back; the chat says how many are needed and how many are counted. Group or raid members are counted, so form a group.\n\nGuild captures: when several players of one guild finish the same keep or outpost capture together, it now counts once for the guild, and everyone sees the same capturer.\n\nNetwork and sync hardening.\n\nUpdate required: players still on 2.8.2 can capture keeps alone, count shared captures twice and keep their own siege timers."
+    },
+    {
       "tag": "2.8.2",
       "published": "2026-12-01",
       "notes": "2.8.2\n\n**Overlord Forever 2.8.2**\n\nGurubashi Arena: every player of a ruleset now sees the same board. Captures travel through the whole network (member list, Battle.net friends), and every client catches up in the background every 10 minutes, asking another neighbour when the first one knew less.\n\nArena board: \"taken ... ago\" and \"held for ...\" now show under one hour too (in minutes; they were blank).\n\nThe arena stays last on the network and never takes anything from the rest: it never uses the channel or the group, it only sends what kills, killing blows and the other tables leave unused, and it backs off on its own when the server refuses a message.\n\nNetwork and sync hardening.\n\nUpdate required to share the same arena board: players still on 2.8.1 keep a board of their own."
@@ -23,11 +28,6 @@
       "tag": "2.7.0",
       "published": "2026-11-23",
       "notes": "2.7.0\n\n**Overlord Forever 2.7.0**\n\nLayers OL: since game hotfix 1.60.1 the layer of a creature can no longer be read, and Overlord's layer numbers were gone. Overlord now names layers itself. Overlord players who see each other share a code such as #OL137, shown at the top left of the panel and in capture alerts (\"layer #OL137\", with \"(yours)\" when the capture happens on your layer). A code appears after a few seconds in sight of another Overlord player, or when you start a capture. The Layers OL button opens a window that explains how to read it. Overlord no longer offers any way to move to another player's layer.\n\nCapturer spotted: when an enemy who is capturing a point of the front you stand on shows up on your screen (nameplate or target), their faction banner appears next to their health bar and one chat line tells you they are on your layer.\n\nRoleplay PvP: a player whose realm rules were not yet known when Overlord loaded could be counted in the PvP campaign for the whole session, and their group's kills reached the PvP ranking with them. Overlord now reads the rules again after login; if they turn out different, it pauses for the session and asks for a /reload. Rows that already reached the PvP ranking leave it at the weekly reset.\n\nCapture alerts name the capturer by first and last name only.\n\nPlayers still on 2.6.0 show a long number instead of the #OL code in their alerts; captures, the map and the ranking pass between both versions as before.\n\nThe tutorial describes Layers OL and Capturer spotted in every language.\n\nNetwork and sync hardening."
-    },
-    {
-      "tag": "2.6.0",
-      "published": "2026-11-18",
-      "notes": "2.6.0\n\n**Overlord Forever 2.6.0**\n\nNew front: Tanaris, the eighth front of the campaign. Ten points on two roads across the desert, the Alliance capital at Lost Rigger Cove, the Horde capital in Thistleshrub Valley, and an outpost at the Broken Pillar. Gnome against Goblin. The tutorial describes it in every language.\n\nUpdate required: the map now holds one more front, so players on 2.5.5 or older no longer exchange the map, the capture history or the keep and outpost history with players on 2.6.0, and Tanaris is unknown to them. Live captures of the other fronts and the ranking still pass between versions meanwhile.\n\nSmoothness: a round of fixes against the small stutters some players felt, at the end of a fight, while scrolling the ranking, when an action bar changes, while reading the faction channel's member list, and in dungeons and battlegrounds, where more of Overlord now stops completely.\n\nChat: with a translation addon (Ukrainian for instance), the game's \"no player named ... is currently playing\" lines for Overlord's own whispers were no longer hidden and could repeat for minutes after a player logged off. They are hidden again whatever the language, and that player is no longer whispered.\n\nNetwork and sync hardening."
     }
   ],
   "stats": {
@@ -36,6 +36,7 @@
     "contributors": 2,
     "lastRelease": "2026-12-01",
     "releaseDates": [
+      "2026-12-01",
       "2026-12-01",
       "2026-11-29",
       "2026-11-26",
@@ -84,7 +85,6 @@
       "2026-10-04",
       "2026-10-04",
       "2026-10-04",
-      "2026-10-03",
       "2026-10-03"
     ]
   },
