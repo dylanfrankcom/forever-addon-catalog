@@ -352,7 +352,7 @@
         "summaries": { "const": "override" },
         "author": { "enum": ["repo-owner", "override"] },
         "tags": { "description": "inferred: chosen by Claude from the add-on's name, summary, folders and README, with its author's Category and topics as a hint (tags.json). toc-category or topics: matched from the author's own words, only for an entry with no chosen tags yet.", "enum": ["toc-category", "topics", "override", "inferred"] },
-        "icon": { "enum": ["toc-icon", "override"] },
+        "icon": { "description": "author-icon: the image the main .toc names as X-Forever-Icon; repo-logo: a logo file in the repo; toc-icon: the .toc's IconTexture; override: set by a person.", "enum": ["author-icon", "repo-logo", "toc-icon", "override"] },
         "curseforge": { "description": "toc: the ID in the add-on's .toc, as its author states it, never checked with the site; source: a CurseForge or Wago source its override lists; override: set by a person.", "enum": ["toc", "source", "override"] },
         "wago": { "description": "As curseforge.", "enum": ["toc", "source", "override"] },
         "wowinterface": { "description": "As curseforge.", "enum": ["toc", "override"] }
@@ -414,7 +414,8 @@
           "required": ["careful"],
           "additionalProperties": false
         },
-        "icon": { "description": "A small square PNG: the main .toc's IconTexture when it's one of the add-on's own files (never game art), converted and kept in this repo's icons/, or an override. Left out otherwise; the app shows its main tag's icon.", "type": "string", "format": "uri", "pattern": "^https://[^/\\s]+(/\\S*)?$" },
+        "icon": { "description": "A square-ish PNG of the add-on's own image (never game art), kept in this repo's icons/: the image its author names for the catalog (X-Forever-Icon), else a logo file in its repo at the release's tag (at least 128 px, at most 5:4), else the main .toc's IconTexture; larger ones are shrunk to 256 px. Or an override. Left out otherwise; the app shows its main tag's icon.", "type": "string", "format": "uri", "pattern": "^https://[^/\\s]+(/\\S*)?$" },
+        "iconSize": { "description": "The icon's shorter side in pixels (icons/ only, never an override's), so the app can show a small one without blowing it up.", "type": "integer", "minimum": 1, "maximum": 512 },
         "sources": {
           "description": "In order of preference.",
           "type": "array",

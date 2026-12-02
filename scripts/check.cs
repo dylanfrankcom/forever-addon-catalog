@@ -190,6 +190,8 @@ foreach (var candidate in split)
             () => Checker.CheckAsync(new(candidate, release, problem, before, editions, rules, now, hold), Counted(key), github.BuiltByAsync)), prefix);
     }
 }
+// The logo files in each release's repo, for the generator's icons: looked up once per release.
+await Logos.FillAsync(results, previous, github.GraphQLAsync);
 foreach (var (key, row) in results)
 {
     Fetched.Set(row, previous.GetValueOrDefault(key)?["fetched"], now, fetched.GetValueOrDefault(key));
@@ -1086,7 +1088,7 @@ static partial class Checker
             var toc = new JsonObject
             {
                 ["title"] = Field("Title"), ["notes"] = Field("Notes"), ["author"] = Field("Author"), ["category"] = Field("Category"),
-                ["iconTexture"] = Field("IconTexture"),
+                ["iconTexture"] = Field("IconTexture"), ["foreverIcon"] = Field("X-Forever-Icon"),
                 ["dependencies"] = Strings(Toc.List(fields, "Dependencies").Concat(Toc.List(fields, "RequiredDeps")).Distinct(StringComparer.OrdinalIgnoreCase)),
                 ["optionalDependencies"] = Strings(Toc.List(fields, "OptionalDeps")),
             };
@@ -1484,6 +1486,126 @@ static class Pacing
     }
 }
 
+/// <summary>
+/// The image files a repo names as its logo or icon, for the catalog's icons (the generator decides whether one is big
+/// and square enough): in the repo's root, the add-on's main folder, or a folder for pictures, at the release's tag.
+/// Looked up once per release: the row keeps them as <c>logos</c>, with the tag they were read at as <c>logosAt</c>.
+/// </summary>
+static class Logos
+{
+    public const int BatchSize = 10;
+    public const int Most = 3;
+    static readonly HashSet<string> PictureFolders = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".github", "art", "assets", "brand", "branding", "docs", "icons", "images", "img", "logo", "logos", "media", "resources", "textures",
+    };
+    static readonly Regex Image = new(@"^(?<stem>[A-Za-z0-9 _.-]+)\.(png|tga|blp)$", RegexOptions.IgnoreCase);
+
+    /// <summary>A file named as a logo or icon: "logo" anywhere in its name, or a name that starts with "icon".</summary>
+    public static bool IsLogo(string file) => Image.Match(file) is { Success: true } m
+        && (m.Groups["stem"].Value.Contains("logo", StringComparison.OrdinalIgnoreCase) || m.Groups["stem"].Value.StartsWith("icon", StringComparison.OrdinalIgnoreCase));
+
+    static string Literal(string s) => JsonSerializer.Serialize(s);
+
+    public static string Query(IReadOnlyList<(string Repo, string Tag)> items)
+    {
+        var q = new StringBuilder("query {\n");
+        for (var i = 0; i < items.Count; i++)
+        {
+            var (repo, tag) = items[i];
+            var slash = repo.IndexOf('/');
+            q.Append($"r{i}: repository(owner: {Literal(repo[..slash])}, name: {Literal(repo[(slash + 1)..])}) {{ object(expression: {Literal(tag + ":")}) {{ ... on Tree {{ entries {{ name type object {{ ... on Tree {{ entries {{ name type }} }} }} }} }} }} }}\n");
+        }
+        return q.Append('}').ToString();
+    }
+
+    /// <summary>
+    /// The logo files in one repo's answer, best first (the root, then the main folder, then a folder for pictures; a
+    /// "logo" before an "icon"; the shorter path), at most <see cref="Most"/>; null when the repo couldn't be read.
+    /// </summary>
+    public static List<string>? Pick(JsonNode? repo, string? mainFolder)
+    {
+        if (repo is not JsonObject)
+        {
+            return null;
+        }
+        var found = new List<(int Rank, string Path)>();
+        foreach (var entry in repo["object"]?["entries"]?.AsArray().OfType<JsonObject>() ?? [])
+        {
+            if (entry["name"]?.GetValue<string>() is not { } name)
+            {
+                continue;
+            }
+            if (entry["type"]?.GetValue<string>() == "blob" && IsLogo(name))
+            {
+                found.Add((0, name));
+            }
+            else if (entry["type"]?.GetValue<string>() == "tree" && (name.Equals(mainFolder, StringComparison.OrdinalIgnoreCase) || PictureFolders.Contains(name)))
+            {
+                var rank = name.Equals(mainFolder, StringComparison.OrdinalIgnoreCase) ? 1 : 2;
+                found.AddRange((entry["object"]?["entries"]?.AsArray().OfType<JsonObject>() ?? [])
+                    .Where(f => f["type"]?.GetValue<string>() == "blob" && f["name"]?.GetValue<string>() is { } n && IsLogo(n))
+                    .Select(f => (rank, name + "/" + f["name"]!.GetValue<string>())));
+            }
+        }
+        return found.OrderBy(f => f.Rank)
+            .ThenBy(f => f.Path[(f.Path.LastIndexOf('/') + 1)..].Contains("logo", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+            .ThenBy(f => f.Path.Length).ThenBy(f => f.Path, StringComparer.Ordinal)
+            .Select(f => f.Path).Take(Most).ToList();
+    }
+
+    /// <summary>
+    /// Fills <c>logos</c> for each row with a good release that has none for that release yet: from the last run's row
+    /// when it read the same tag, otherwise looked up. A repo that can't be read is tried again next run.
+    /// </summary>
+    public static async Task FillAsync(IDictionary<string, JsonObject> rows, IReadOnlyDictionary<string, JsonObject> previous, Func<string, Task<JsonNode?>> query)
+    {
+        var due = new List<(JsonObject Row, string Repo, string Tag, string? Main)>();
+        foreach (var (key, row) in rows)
+        {
+            if (row["good"] is not JsonObject good || good.Count == 0 || Text(row["repo"]) is not { } repo || repo.IndexOf('/') <= 0)
+            {
+                continue;
+            }
+            var results = good.Select(g => g.Value as JsonObject).OfType<JsonObject>().ToList();
+            var tag = results.Select(g => Text(g["release"])).FirstOrDefault(t => t is not null && t == Text(row["release"]))
+                ?? results.Select(g => Text(g["release"])).FirstOrDefault(t => t is not null);
+            if (tag is null || (Text(row["logosAt"]) == tag && row["logos"] is JsonArray))
+            {
+                continue;
+            }
+            if (previous.GetValueOrDefault(key) is { } before && Text(before["logosAt"]) == tag && before["logos"] is JsonArray kept)
+            {
+                row["logos"] = kept.DeepClone();
+                row["logosAt"] = tag;
+                continue;
+            }
+            due.Add((row, repo, tag, results.Select(g => Text(g["main"])).FirstOrDefault(m => m is not null)));
+        }
+        var read = 0;
+        for (var start = 0; start < due.Count; start += BatchSize)
+        {
+            var chunk = due.Skip(start).Take(BatchSize).ToList();
+            var json = await query(Query(chunk.Select(d => (d.Repo, d.Tag)).ToList()));
+            for (var i = 0; i < chunk.Count; i++)
+            {
+                if (Pick(json?["data"]?[$"r{i}"], chunk[i].Main) is { } logos)
+                {
+                    chunk[i].Row["logos"] = new JsonArray(logos.Select(l => (JsonNode)l).ToArray());
+                    chunk[i].Row["logosAt"] = chunk[i].Tag;
+                    read++;
+                }
+            }
+        }
+        if (due.Count > 0)
+        {
+            Console.Error.WriteLine($"Logos: looked up {due.Count} release(s), {read} read.");
+        }
+
+        static string? Text(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var s) && s.Length > 0 ? s : null;
+    }
+}
+
 sealed class GitHub : IDisposable
 {
     readonly HttpClient api = new() { BaseAddress = new Uri("https://api.github.com/"), Timeout = TimeSpan.FromMinutes(2) };
@@ -1540,6 +1662,40 @@ sealed class GitHub : IDisposable
             }
         }
         return (repos.ToDictionary(r => r, r => ((JsonNode?)null, (string?)last), StringComparer.OrdinalIgnoreCase), new(StringComparer.OrdinalIgnoreCase));
+    }
+
+    /// <summary>One GraphQL query's answer, retried like the release query; null when it can't be read.</summary>
+    public async Task<JsonNode?> GraphQLAsync(string query)
+    {
+        var body = new JsonObject { ["query"] = query }.ToJsonString();
+        for (var attempt = 0; attempt < Pacing.Attempts; attempt++)
+        {
+            try
+            {
+                using var response = await api.PostAsync("graphql", new StringContent(body, Encoding.UTF8, "application/json"));
+                if (response.IsSuccessStatusCode)
+                {
+                    return JsonNode.Parse(await response.Content.ReadAsStringAsync());
+                }
+                var status = (int)response.StatusCode;
+                if (await Pacing.RateLimitWait(response, attempt) is { } wait)
+                {
+                    Console.Error.WriteLine($"  graphql: {status}, waiting {wait.TotalSeconds:0} s");
+                    await Task.Delay(wait);
+                    continue;
+                }
+                if (status is not (500 or 502 or 503 or 504))
+                {
+                    return null;
+                }
+                await Task.Delay(TimeSpan.FromSeconds(10 * (attempt + 1)));
+            }
+            catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(10 * (attempt + 1)));
+            }
+        }
+        return null;
     }
 
     /// <summary>A repo's permanent ID (REST), or null when it can't be read.</summary>
@@ -2112,6 +2268,43 @@ static class SelfTest
         Check("pacing: a 429 is a rate limit; a 403 only when it says so", Pacing.IsRateLimit(429, "5", false, "") && Pacing.IsRateLimit(403, "0", false, "")
             && Pacing.IsRateLimit(403, "5", true, "") && Pacing.IsRateLimit(403, "5", false, "You have exceeded a secondary rate limit")
             && !Pacing.IsRateLimit(403, "5", false, "Resource not accessible by integration") && !Pacing.IsRateLimit(500, "0", true, "rate limit"));
+        Check("logos: named as a logo or icon, an image the decoder reads", Logos.IsLogo("logo.png") && Logos.IsLogo("MyAddon-Logo.TGA")
+            && Logos.IsLogo("icon_large.png") && Logos.IsLogo("icon.blp") && !Logos.IsLogo("copy_icon.png") && !Logos.IsLogo("logo.svg")
+            && !Logos.IsLogo("screenshot.png") && !Logos.IsLogo("logo.png.exe"));
+        var tree = JsonNode.Parse("""
+            {"object":{"entries":[
+              {"name":"icon.png","type":"blob"},{"name":"README.md","type":"blob"},
+              {"name":"Thing","type":"tree","object":{"entries":[{"name":"Logo.tga","type":"blob"}]}},
+              {"name":"media","type":"tree","object":{"entries":[{"name":"logo.png","type":"blob"},{"name":"icon2.png","type":"blob"}]}},
+              {"name":"Libs","type":"tree","object":{"entries":[{"name":"logo.png","type":"blob"}]}},
+              {"name":"logo.png","type":"blob"}]}}
+            """);
+        Check("logos: the root first, then the main folder, then a folder for pictures, logos before icons, at most three; never another folder",
+            Logos.Pick(tree, "Thing") is ["logo.png", "icon.png", "Thing/Logo.tga"] && Logos.Pick(JsonNode.Parse("""{"object":null}"""), null) is [] && Logos.Pick(null, null) is null);
+        Check("logos: one query, the release's tag", Logos.Query([("a/one", "v1.2")]).Contains("r0: repository(owner: \"a\", name: \"one\")", StringComparison.Ordinal)
+            && Logos.Query([("a/one", "v1.2")]).Contains("expression: \"v1.2:\"", StringComparison.Ordinal));
+        var logoRows = new Dictionary<string, JsonObject>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["a/new"] = JsonNode.Parse("""{"repo":"a/new","release":"v2","good":{"forever":{"release":"v2","main":"Thing"}}}""")!.AsObject(),
+            ["a/same"] = JsonNode.Parse("""{"repo":"a/same","release":"v1","good":{"forever":{"release":"v1"}}}""")!.AsObject(),
+            ["a/none"] = JsonNode.Parse("""{"repo":"a/none","release":"v1","good":{}}""")!.AsObject(),
+            ["a/gone"] = JsonNode.Parse("""{"repo":"a/gone","release":"v3","good":{"forever":{"release":"v3"}}}""")!.AsObject(),
+        };
+        var logoBefore = new Dictionary<string, JsonObject>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["a/same"] = JsonNode.Parse("""{"logos":["logo.png"],"logosAt":"v1"}""")!.AsObject(),
+            ["a/new"] = JsonNode.Parse("""{"logos":["old.png"],"logosAt":"v1"}""")!.AsObject(),
+        };
+        var asked = new List<string>();
+        await Logos.FillAsync(logoRows, logoBefore, q =>
+        {
+            asked.Add(q);
+            return Task.FromResult(JsonNode.Parse("""{"data":{"r0":{"object":{"entries":[{"name":"Thing","type":"tree","object":{"entries":[{"name":"icon.png","type":"blob"}]}}]}},"r1":null}}"""));
+        });
+        Check("logos: looked up for a new release only, kept for the same one, not for a row with nothing good; a repo not read is left to the next run",
+            asked.Count == 1 && asked[0].Contains("\"v2:\"", StringComparison.Ordinal) && !asked[0].Contains("\"v1:\"", StringComparison.Ordinal)
+            && logoRows["a/new"]["logos"]!.ToJsonString() == """["Thing/icon.png"]""" && Str(logoRows["a/new"]["logosAt"]) == "v2"
+            && logoRows["a/same"]["logos"]!.ToJsonString() == """["logo.png"]""" && logoRows["a/none"]["logos"] is null && logoRows["a/gone"]["logos"] is null);
         Console.WriteLine(failures == 0 ? "check.cs self-test passed." : $"{failures} check(s) failed.");
         return failures == 0 ? 0 : 1;
     }
