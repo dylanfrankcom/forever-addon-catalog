@@ -10,7 +10,7 @@ name: tags
 # issue labelled auto-merge-paused is open, and only past the tags guard (scripts/tags.cs --guard): only tags.json
 # changed, each row added or changed is for an entry due to be asked about, chosen against the entry as it is, with 1 to
 # 3 tags from the closed list and none the maintainer undid, and each row removed is for an entry no longer listed. Each
-# row changed gets an undo key (STORE_KEY) in the pull request, listed in the weekly summary; undoing one records its
+# row changed gets an undo key (STORE_KEY), listed in the pull request's text; undoing one records its
 # tags in rejected.json, so they aren't given again. Otherwise the pull request waits for the maintainer, as before.
 #
 # When the list changes, the daily run does nothing until every entry is tagged again: that re-tag is started by hand
@@ -146,7 +146,7 @@ jobs:
           fi
           {
             if [ "$auto" = true ]; then
-              echo "Merged automatically: tags chosen by Claude from the closed list only, for entries that are new, changed since their tags were chosen, or tagged against an earlier list, past the tags guard. The next catalog build uses these as the entries' tags (marked \`from.tags: \"inferred\"\`); an override's tags still win. Undo one entry's tags by its key from the weekly summary, or set them in its override."
+              echo "Merged automatically: tags chosen by Claude from the closed list only, for entries that are new, changed since their tags were chosen, or tagged against an earlier list, past the tags guard. The next catalog build uses these as the entries' tags (marked \`from.tags: \"inferred\"\`); an override's tags still win. Undo one entry's tags by its key (listed below), or set them in its override."
             else
               echo "Tags chosen by Claude from the closed list only, for entries that are new, changed since their tags were chosen, or tagged against an earlier list. Merging puts them in tags.json; the next catalog build uses these as the entries' tags (marked \`from.tags: \"inferred\"\`), and an override's tags still win. Check the diff for tags that don't fit the add-on."
             fi

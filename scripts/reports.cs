@@ -69,15 +69,13 @@
 // - claim-guard: the same for a claim's pull request from before (reports/claim/), only the Project ID.
 // propose --declined f: the keys of exceptions the maintainer closed as no, recorded in rejected.json (the maintainer's
 // pull request only).
-// - undo-marks: a hidden marker for each change an automatic pull request makes, with its undo key (--changed, --base,
-//   --head; STORE_KEY), printed for the pull request's text (Undo).
-// - undo: undoes one automatic change by its key (--key, --prs the reports/ pull requests with their text, --login and
-//   --asked: who asked and when, --comment-url), in confirmed.json or listed/ and rejected.json, with the pull request's
-//   text in --body; refuses (exit 1, the reason printed) when it can't.
-// - undo-guard: refuses an undo's pull request that changes anything but that (--key, --prs, --changed, --base, --head).
-// - undo-list: the automatic changes merged since --since (a day), with their keys and undos, for the weekly summary (--prs).
-// - digest: the weekly summary's sections from the run's state (--state, sealed; STORE_KEY) since --since: listed from
-//   players, the tenure trial, frozen, step-back in shadow, and how quickly add-ons reached the bar, in words (Digest).
+// - undo-marks: the changes an automatic pull request makes, each with its undo key (--changed, --base, --head;
+//   STORE_KEY), printed for the pull request's text: a list the owner reads the keys from, and a hidden marker for each (Undo).
+// - undo: undoes one automatic change by its key (--key, --prs the reports/ pull requests with their text, --on the
+//   pull request the owner's comment is on, whose own key it must be, --login and --asked: who asked and when,
+//   --comment-url), in confirmed.json or listed/ and rejected.json, with the pull request's text in --body; refuses
+//   (exit 1, the reason printed) when it can't.
+// - undo-guard: refuses an undo's pull request that changes anything but that (--key, --prs, --on, --changed, --base, --head).
 // Exit code 0 on success, 1 when the relay or a file can't be read or guard refuses, 2 for bad arguments.
 
 using System.Globalization;
@@ -95,7 +93,7 @@ if (args is ["--self-test"])
     return Tests.Run();
 }
 
-if (args.Length == 0 || args[0] is not ("collect" or "done" or "propose" or "review" or "decide" or "guard" or "wanted" or "links" or "requests" or "exceptions" or "dossier-guard" or "claim-guard" or "held" or "state" or "held-record" or "undo-marks" or "undo" or "undo-guard" or "undo-list" or "digest" or "list-guard" or "auto-count"))
+if (args.Length == 0 || args[0] is not ("collect" or "done" or "propose" or "review" or "decide" or "guard" or "wanted" or "links" or "requests" or "exceptions" or "dossier-guard" or "claim-guard" or "held" or "state" or "held-record" or "undo-marks" or "undo" or "undo-guard" or "list-guard" or "auto-count"))
 {
     return Usage();
 }
@@ -106,8 +104,8 @@ var headDir = ".";
 string? rulesPath = null; string answersPath = "answers.json", decisionPath = "decision.json", outPath = "wanted.json";
 string? linksPath = null, requestedPath = null, closedPath = null, openPath = null, declinedPath = null, guardId = null;
 string? githubPath = null, heldPath = null, inPath = null, candidatesPath = null, declaredPath = null;
-string? statePath = null;
-string? undoKey = null, prsPath = null, login = null, asked = null, commentUrl = null, since = null;
+string? undoKey = null, prsPath = null, login = null, asked = null, commentUrl = null;
+int? undoOn = null;
 var openedToday = 0;
 var listedToday = 0;
 var autoList = "off";
@@ -151,8 +149,7 @@ for (var i = 1; i < args.Length; i++)
         case "--login" when value is not null: login = value; i++; break;
         case "--asked" when value is not null: asked = value; i++; break;
         case "--comment-url" when value is not null: commentUrl = value; i++; break;
-        case "--since" when value is not null: since = value; i++; break;
-        case "--state" when value is not null: statePath = value; i++; break;
+        case "--on" when int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var onNumber): undoOn = onNumber; i++; break;
         case "--links" when value is not null: linksPath = value; i++; break;
         case "--closed" when value is not null: closedPath = value; i++; break;
         case "--open" when value is not null: openPath = value; i++; break;
@@ -559,10 +556,7 @@ try
             var changed = File.ReadAllLines(changedPath).Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
             JsonNode? Load(string dir, string path) => File.Exists(Path.Combine(dir, path)) ? Read(Path.Combine(dir, path)) : null;
             var at = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
-            foreach (var change in Undo.Marks(key, at, changed, p => Load(baseDir, p), p => Load(headDir, p)))
-            {
-                Console.WriteLine(Undo.Marker(change));
-            }
+            Console.Write(Undo.Section(Undo.Marks(key, at, changed, p => Load(baseDir, p), p => Load(headDir, p))));
             return 0;
         }
         case "undo" or "undo-guard":
@@ -573,7 +567,7 @@ try
             }
             var key = StoreFile.Key();
             var today = DateOnly.FromDateTime(DateTime.UtcNow);
-            var (found, problem) = Undo.Find(undoKey, Read(prsPath) as JsonArray ?? [], key);
+            var (found, problem) = Undo.Find(undoKey, Read(prsPath) as JsonArray ?? [], key, undoOn);
             if (found is null)
             {
                 Console.WriteLine($"refused: {problem}.");
@@ -614,20 +608,6 @@ try
             Console.WriteLine($"file={change.File}");
             return 0;
         }
-        case "digest":
-        {
-            if (statePath is null || since is null)
-            {
-                return Usage();
-            }
-            if (RunState.OpenState(statePath, StoreFile.Key()) is not JsonObject digestState)
-            {
-                Console.WriteLine("No run's state yet, so these sections wait for the next week.");
-                return 0;
-            }
-            Console.Write(Digest.Write(digestState, since));
-            return 0;
-        }
         case "list-guard":
         {
             if (changedPath is null || baseDir is null)
@@ -656,15 +636,6 @@ try
             }
             Console.WriteLine(problems.Count == 0 ? $"List guard: {changed.Count} new entries, all allowed." : "List guard refused the pull request.");
             return problems.Count == 0 ? 0 : 1;
-        }
-        case "undo-list":
-        {
-            if (prsPath is null || since is null)
-            {
-                return Usage();
-            }
-            Console.Write(Undo.List(Read(prsPath) as JsonArray ?? [], StoreFile.Key(), since));
-            return 0;
         }
         case "guard":
         {
@@ -1435,7 +1406,7 @@ sealed class Store
     /// </summary>
     public SortedDictionary<string, JsonObject> Crowd { get; } = new(StringComparer.Ordinal);
 
-    /// <summary>What the ratio rules would have decided (Shadow), by day, for the weekly summary. Never published.</summary>
+    /// <summary>What the ratio rules would have decided (Shadow), by day, for the run's state, for the maintainer. Never published.</summary>
     public SortedDictionary<string, JsonObject> Shadow { get; } = new(StringComparer.Ordinal);
 
     /// <summary>
@@ -6610,7 +6581,7 @@ static class Listed
 
 /// <summary>
 /// Listing add-ons players suggested automatically, as provisional ("From players"), behind its own switch: off, it does
-/// nothing; in shadow, it records what it would list and why (the run's state and the weekly summary) and lists nothing;
+/// nothing; in shadow, it records what it would list and why (the run's state, for the maintainer) and lists nothing;
 /// on (and automatic merging on and not paused), it lists. A suggested new add-on is listable only when every trial rule
 /// is met (floor, spread, mix with its largest provider known, agreement on one page, not a look-alike), its .toc names a
 /// current Interface and an author the catalog already has (NewEntries builds none without both, and a new author waits
@@ -6698,7 +6669,7 @@ static class AutoList
     public static string Body(List<Candidate> listed)
     {
         var b = new StringBuilder();
-        b.AppendLine("Listed automatically from players' suggestions, as provisional (\"From players\"): each met every rule for an automatic listing, and the list guard checked that this only adds their `listed/` files. Each is established only after standing long enough. Undo one by its key from the weekly summary, or revert this pull request.");
+        b.AppendLine("Listed automatically from players' suggestions, as provisional (\"From players\"): each met every rule for an automatic listing, and the list guard checked that this only adds their `listed/` files. Each is established only after standing long enough. Undo one by its key (listed below), or revert this pull request.");
         b.AppendLine();
         foreach (var c in listed)
         {
@@ -7169,8 +7140,9 @@ static class Undo
     /// <summary>
     /// The undo for a key: the change in a merged automatic pull request (reports/auto, reports/list or tags/infer) that marks it, or why there's none.
     /// prs: pull requests from reports/ branches with their text; one from reports/undo- that names the key means it's done.
+    /// on: the pull request the owner's comment is on; the key must be one of that pull request's own changes.
     /// </summary>
-    public static (Found? Found, string? Problem) Find(string key, JsonArray prs, byte[] secret)
+    public static (Found? Found, string? Problem) Find(string key, JsonArray prs, byte[] secret, int? on = null)
     {
         if (!KeyPattern.IsMatch(key))
         {
@@ -7186,6 +7158,10 @@ static class Undo
         {
             if (Read(Json.Str(p["body"]), secret).FirstOrDefault(c => c.Key == key) is { } c)
             {
+                if (on is { } number && p["number"]?.GetValue<int>() != number)
+                {
+                    return (null, "that key isn't one of this pull request's changes: comment it on the pull request that lists it");
+                }
                 // A listing comes only from reports/list and tags only from tags/infer, and nothing else from either.
                 if (BranchFor(c.Kind) != Json.Str(p["headRefName"]))
                 {
@@ -7196,7 +7172,7 @@ static class Undo
                     : Noes(c, DateOnly.FromDateTime(DateTime.UtcNow)) is null ? (null, "that change can't be undone this way: undo it by hand") : (new Found(c, p), null);
             }
         }
-        return (null, "no merged automatic pull request has that key");
+        return (null, on is null ? "no merged automatic pull request has that key" : "that key isn't one of this pull request's changes");
     }
 
     /// <summary>rejected.json with the change's noes added (those not there already).</summary>
@@ -7262,38 +7238,38 @@ static class Undo
         }
         b.AppendLine();
         b.AppendLine("### How it's kept in check");
-        b.AppendLine("- **Safe:** only the owner's `/undo` comment on the weekly summary starts it, for one key from a merged automatic pull request. Its guard checked that this diff is exactly that change's values before and its no in `rejected.json`, and nothing else. It has no undo key of its own, so it can't be undone in turn.");
+        b.AppendLine("- **Safe:** only the owner's `/undo` comment on a merged automatic pull request starts it, for one key that pull request lists. Its guard checked that this diff is exactly that change's values before and its no in `rejected.json`, and nothing else. It has no undo key of its own, so it can't be undone in turn.");
         b.AppendLine("- **Preventable:** undo runs only while the repository's `UNDO` variable is on, which only the maintainer sets.");
-        b.AppendLine("- **Traceable:** this pull request names the key, the change it reverses, who asked and when, and the weekly summary and the run's state list it.");
+        b.AppendLine("- **Traceable:** this pull request names the key, the change it reverses, who asked and when; the pull request it undoes has the reply, and the run's state lists it.");
         b.AppendLine();
         b.AppendLine(DoneMark(c.Key));
         return b.ToString();
     }
 
     /// <summary>
-    /// The weekly summary's list: each change merged automatically since that day, with its key, or that it's since been
-    /// undone (and where). Only changes whose keys are right are listed.
+    /// The automatic pull request's undo section: each change with its key, how to undo one, and a hidden marker for each
+    /// (what the undo reads; the list is only for the owner). Nothing when there are no changes.
     /// </summary>
-    public static string List(JsonArray prs, byte[] secret, string since)
+    public static string Section(IReadOnlyList<Change> changes)
     {
-        var list = prs.OfType<JsonObject>().ToList();
-        var undos = list.Where(p => (Json.Str(p["headRefName"]) ?? "").StartsWith("reports/undo-", StringComparison.Ordinal) && Json.Str(p["state"]) is "OPEN" or "MERGED")
-            .Select(p => (Pr: p, Key: Regex.Match(Json.Str(p["body"]) ?? "", "<!-- undone: ([a-z]-[0-9a-f]{4,12}) -->").Groups[1].Value)).Where(u => u.Key.Length > 0).ToList();
-        var b = new StringBuilder();
-        var shown = 0;
-        foreach (var p in list.Where(p => Automatic(p)
-                && string.CompareOrdinal(Json.Str(p["mergedAt"]) ?? "", since) >= 0)
-            .OrderBy(p => Json.Str(p["mergedAt"]), StringComparer.Ordinal))
+        if (changes.Count == 0)
         {
-            foreach (var c in Read(Json.Str(p["body"]), secret))
-            {
-                var undo = undos.FirstOrDefault(u => u.Key == c.Key);
-                var state = undo.Pr is null ? "" : $", undone in #{undo.Pr["number"]?.ToJsonString()}" + (Json.Str(undo.Pr["state"]) == "OPEN" ? " (open)" : "");
-                b.AppendLine($"- `{c.Key}` {Describe(c).Replace('`', '\'')} (#{p["number"]?.ToJsonString()}, {Json.Str(p["mergedAt"])?[..10]}){state}");
-                shown++;
-            }
+            return "";
         }
-        return shown == 0 ? "Nothing.\n" : b.ToString();
+        var b = new StringBuilder();
+        b.AppendLine("### Undo one change");
+        b.AppendLine("Comment `/undo <key>` on this pull request: the repository owner only, one key per comment, while undo is on. It puts back only that change and records the no, so it isn't proposed again.");
+        b.AppendLine();
+        foreach (var c in changes)
+        {
+            b.AppendLine($"- `{c.Key}` {Describe(c).Replace('`', '\'')}");
+        }
+        b.AppendLine();
+        foreach (var c in changes)
+        {
+            b.AppendLine(Marker(c));
+        }
+        return b.ToString();
     }
 
     static string Short(JsonNode? n)
@@ -7302,80 +7278,6 @@ static class Undo
         text = text.Replace('`', '\'').ReplaceLineEndings(" ");
         return text.Length <= 200 ? text : text[..199] + "…";
     }
-}
-
-/// <summary>
-/// The weekly summary's sections from the run's state (state.json, opened with STORE_KEY), so they agree with what the
-/// runs decided: the add-ons newly listed from players (provisional), those the tenure trial would establish, what's
-/// frozen, how quickly add-ons reached the listing bar (in words, never counts), and step-back in shadow: each
-/// provisional entry players' problem reports would step back off the catalog, the state it held before. Nothing here
-/// changes anything; names are the catalog's or players' text, shown as code.
-/// </summary>
-static class Digest
-{
-    public static string Write(JsonObject state, string since)
-    {
-        var addons = (state["addons"]?.AsArray() ?? []).OfType<JsonObject>().ToList();
-        string Name(JsonObject a) => $"`{(Json.Str(a["name"]) ?? Json.Str(a["key"]) ?? "?").Replace('`', '\'')}`";
-        bool InWeek(string? day) => day is { Length: >= 10 } && string.CompareOrdinal(day[..10], since) >= 0;
-        var b = new StringBuilder();
-        void Section(string title, string? note, IEnumerable<string> lines)
-        {
-            var list = lines.Take(50).ToList();
-            b.AppendLine($"### {title}");
-            if (note is not null)
-            {
-                b.AppendLine(note);
-            }
-            b.AppendLine(list.Count == 0 ? "Nothing." : string.Join("\n", list));
-            b.AppendLine();
-        }
-
-        var listed = addons.Where(a => Json.Str(a["stage"]) == "provisional" && InWeek(Json.Str(a["listed"]))).OrderBy(a => Json.Str(a["listed"]), StringComparer.Ordinal).ToList();
-        Section("Listed from players this week", "Provisional: established once they've stood long enough.", listed.Select(a => $"- {Name(a)} ({Json.Str(a["listed"])})"));
-
-        var established = (state["trials"]?.AsArray() ?? []).OfType<JsonObject>()
-            .Where(t => (Json.Str(t["item"]) ?? "").EndsWith("/tenure", StringComparison.Ordinal) && Json.Str(t["trial"]) == "merge" && InWeek(Json.Str(t["day"])))
-            .Select(t => Json.Str(t["addon"])).OfType<string>().Distinct(StringComparer.Ordinal)
-            .Select(k => addons.FirstOrDefault(a => Json.Str(a["key"]) == k)).OfType<JsonObject>().Where(a => Json.Str(a["stage"]) == "provisional").ToList();
-        Section("Would be established (trial)", "The tenure trial was met; nothing changes until it's switched on.", established.Select(a => $"- {Name(a)}"));
-
-        var listable = (state["trials"]?.AsArray() ?? []).OfType<JsonObject>()
-            .Where(t => (Json.Str(t["item"]) ?? "").EndsWith("/list", StringComparison.Ordinal) && Json.Str(t["trial"]) == "merge" && InWeek(Json.Str(t["day"])))
-            .Select(t => Json.Str(t["addon"])).OfType<string>().Distinct(StringComparer.Ordinal)
-            .Select(k => addons.FirstOrDefault(a => Json.Str(a["key"]) == k) is { } a ? Name(a) : $"`{k.Replace('`', '\'')}`").ToList();
-        Section("Met every rule for an automatic listing", "Listed by themselves only while automatic listing is on; in shadow, nothing is listed.", listable.Select(n => $"- {n}"));
-
-        var frozen = addons.Where(a => a["frozen"] is JsonValue f && f.TryGetValue<bool>(out var on) && on
-            || (a["events"]?.AsArray() ?? []).OfType<JsonObject>().Any(e => Json.Str(e["kind"]) == "frozen" && InWeek(Json.Str(e["at"])))).ToList();
-        Section("Frozen", "Something reported for them didn't add up, so nothing about them merged by itself.",
-            frozen.Select(a => $"- {Name(a)}" + (a["frozen"] is JsonValue f && f.TryGetValue<bool>(out var on) && on ? " (still)" : "")));
-
-        var stepBack = addons.Where(a => Json.Str(a["stage"]) == "provisional"
-            && (a["places"]?.AsArray() ?? []).OfType<JsonObject>().Any(p => Json.Str(p["state"]) == "reported")).ToList();
-        Section("Would step back (shadow)", "Provisional entries with a page players' problem reports marked reported: step-back would take them off the catalog, the state they held before. Nothing is done yet.",
-            stepBack.Select(a => $"- {Name(a)}: its " + string.Join(", ", (a["places"]?.AsArray() ?? []).OfType<JsonObject>()
-                .Where(p => Json.Str(p["state"]) == "reported").Select(p => Json.Str(p["site"]) ?? "?").Distinct(StringComparer.Ordinal)) + " page"));
-
-        b.AppendLine("### How quickly add-ons reached the listing bar");
-        var days = listed.Select(a => (Json.Str(a["firstSeen"]), Json.Str(a["listed"])) is ({ } f, { } l)
-                && DateOnly.TryParseExact(f[..Math.Min(10, f.Length)], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var first)
-                && DateOnly.TryParseExact(l[..Math.Min(10, l.Length)], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var on)
-            ? on.DayNumber - first.DayNumber : (int?)null).OfType<int>().Order().ToList();
-        b.AppendLine(days.Count == 0 ? "None reached it this week."
-            : $"Usually {Words(days[(days.Count - 1) / 2])} after players first sent them" + (Words(days[^1]) != Words(days[(days.Count - 1) / 2]) ? $", the slowest {Words(days[^1])}." : "."));
-        b.AppendLine();
-        return b.ToString();
-    }
-
-    /// <summary>A span of days in words, never a count.</summary>
-    public static string Words(int days) => days switch
-    {
-        <= 1 => "within a day",
-        <= 7 => "within a week",
-        <= 31 => "within a month",
-        _ => "over more than a month",
-    };
 }
 
 static class Guard
@@ -8192,10 +8094,10 @@ static class Tests
             Undo.Apply(listFile, listChange) is (null, null) && Undo.Apply(grown, listChange) is (null, null)
             && Undo.Apply(grown.DeepClone().AsObject().With("standing", "established"), listChange).Problem is not null
             && Undo.Apply(null, listChange).Problem is not null);
-        Expect("undo: a listing's key is found only in a merged reports/list pull request, and listed in the summary",
+        Expect("undo: a listing's key is found only in a merged reports/list pull request, and listed in its text",
             Undo.Find(listChange.Key, new JsonArray(listPr.DeepClone()), listKey).Found is not null
             && Undo.Find(listChange.Key, new JsonArray(listPr.DeepClone().AsObject().With("headRefName", "reports/auto")), listKey).Found is null
-            && Undo.List(new JsonArray(listPr.DeepClone()), listKey, "2026-11-30").Contains(listChange.Key, StringComparison.Ordinal));
+            && Undo.Section([listChange]).Contains($"- `{listChange.Key}`", StringComparison.Ordinal));
         var listRejected = Obj("""{"$schema":"schema/rejected.schema.json","rejected":[]}""");
         Expect("undo guard: removing the listing and recording the no is exactly its undo",
             Undo.Check(["listed/tidybags.json", "rejected.json"], p => p == "rejected.json" ? listRejected : listFile, p => p == "rejected.json" ? Undo.WithNoes(listRejected, listChange, today) : null,
@@ -8215,12 +8117,12 @@ static class Tests
         Expect("undo: a tag change's noes are the tags it gave, never other; a removed row or only other can't be undone this way",
             Undo.Noes(tagChanges[0], today) is [var tagNo] && Json.Str(tagNo["field"]) == "tags" && Json.Str(tagNo["value"]) == "bags"
             && Undo.Noes(tagChanges[1], today) is null && Undo.Noes(tagChanges[2], today) is null);
-        Expect("undo: a tag change's key is found only in a merged tags/infer pull request, and listed in the summary",
+        Expect("undo: a tag change's key is found only in a merged tags/infer pull request, and listed in its text",
             Undo.Find(tagChanges[0].Key, new JsonArray(tagPr.DeepClone()), listKey).Found is not null
             && Undo.Find(tagChanges[0].Key, new JsonArray(tagPr.DeepClone().AsObject().With("headRefName", "reports/auto")), listKey).Found is null
             && Undo.Find(listChange.Key, new JsonArray(listPr.DeepClone().AsObject().With("headRefName", "tags/infer")), listKey).Found is null
             && Undo.Find(tagChanges[1].Key, new JsonArray(tagPr.DeepClone()), listKey).Found is null
-            && Undo.List(new JsonArray(tagPr.DeepClone()), listKey, "2026-11-30").Contains(tagChanges[0].Key, StringComparison.Ordinal));
+            && Undo.Section(tagChanges).Contains($"- `{tagChanges[0].Key}`", StringComparison.Ordinal));
         var tagsRestored = Undo.Apply(tagsAfter, tagChanges[0]);
         Expect("undo: a tag change puts the row back while it's unchanged, and the guard takes exactly that with the no",
             tagsRestored.Problem is null && JsonNode.DeepEquals(tagsRestored.File!["addons"]!["bagger"], tagsBefore["addons"]!["bagger"])
@@ -8744,33 +8646,6 @@ static class Tests
         Expect("held: the main folders players sent that the catalog doesn't list, lower-cased, once each",
             Held.Folders(Obj("""{"addons":[{"id":"auctionator","folders":["Auctionator"]}]}"""), heldStore).SequenceEqual(["newthing"]));
 
-        // The weekly summary's sections from the state.
-        var digestState = Obj("""
-            {"addons":[
-              {"key":"newone","name":"New `One`","stage":"provisional","firstSeen":"2026-11-25","listed":"2026-11-26","frozen":false,"events":[],
-               "places":[{"site":"curseforge","state":"reported"},{"site":"wago","state":"current"}]},
-              {"key":"slow","name":"Slow","stage":"provisional","firstSeen":"2026-10-01","listed":"2026-11-27","frozen":false,"events":[],"places":[]},
-              {"key":"old","name":"Old","stage":"provisional","firstSeen":"2026-09-01","listed":"2026-10-01","frozen":true,"events":[],"places":[]},
-              {"key":"est","name":"Est","stage":"established","firstSeen":"2026-09-01","listed":"2026-09-02","frozen":false,
-               "events":[{"at":"2026-11-28T00:00:00Z","kind":"frozen"}],"places":[{"site":"wago","state":"reported"}]}],
-             "trials":[{"addon":"old","item":"old/tenure","day":"2026-11-27","trial":"merge"},{"addon":"slow","item":"slow/tenure","day":"2026-11-01","trial":"merge"},
-               {"addon":"tidy","item":"tidy/list","day":"2026-11-28","trial":"merge"},{"addon":"held","item":"held/list","day":"2026-11-28","trial":"human"},
-               {"addon":"gone","item":"gone/list","day":"2026-11-01","trial":"merge"}]}
-            """);
-        var digestText = Digest.Write(digestState, "2026-11-24");
-        string DigestSection(string title) => digestText.Split("### ").First(s => s.StartsWith(title, StringComparison.Ordinal));
-        Expect("digest: what met every rule for an automatic listing this week, by its key when it isn't in the state's add-ons; not one held or from before",
-            DigestSection("Met every rule").Contains("- `tidy`", StringComparison.Ordinal) && !DigestSection("Met every rule").Contains("`held`", StringComparison.Ordinal)
-            && !DigestSection("Met every rule").Contains("`gone`", StringComparison.Ordinal));
-        Expect("digest: listed this week, the tenure trial, frozen, step-back in shadow for provisional entries only, speed in words, no counts",
-            DigestSection("Listed from players").Contains("- `New 'One'` (2026-11-26)", StringComparison.Ordinal) && DigestSection("Listed from players").Contains("`Slow`", StringComparison.Ordinal)
-            && !DigestSection("Listed from players").Contains("`Old`", StringComparison.Ordinal)
-            && DigestSection("Would be established").Contains("`Old`", StringComparison.Ordinal) && !DigestSection("Would be established").Contains("`Slow`", StringComparison.Ordinal)
-            && DigestSection("Frozen").Contains("`Old` (still)", StringComparison.Ordinal) && DigestSection("Frozen").Contains("- `Est`", StringComparison.Ordinal) && !DigestSection("Frozen").Contains("`Est` (still)", StringComparison.Ordinal)
-            && DigestSection("Would step back").Contains("`New 'One'`: its curseforge page", StringComparison.Ordinal) && !DigestSection("Would step back").Contains("`Est`", StringComparison.Ordinal)
-            && DigestSection("How quickly").Contains("Usually within a day after players first sent them, the slowest over more than a month.", StringComparison.Ordinal)
-            && Digest.Write(Obj("""{"addons":[],"trials":[]}"""), "2026-11-24").Contains("None reached it this week.", StringComparison.Ordinal)
-            && Digest.Words(0) == "within a day" && Digest.Words(7) == "within a week" && Digest.Words(40) == "over more than a month");
 
         // Undo: keys and markers for automatic changes, the undo and its guard.
         var undoKey = RandomNumberGenerator.GetBytes(32);
@@ -8841,11 +8716,15 @@ static class Tests
             && undoBody.Contains("**Safe:**", StringComparison.Ordinal) && undoBody.Contains("**Preventable:**", StringComparison.Ordinal) && undoBody.Contains("**Traceable:**", StringComparison.Ordinal)
             && undoBody.Contains(Undo.DoneMark(vChange.Key), StringComparison.Ordinal) && Undo.Read(undoBody, undoKey).Count == 0);
         var undoPr = Obj("""{"number":15,"state":"MERGED","headRefName":"reports/undo-x","mergedAt":"2026-12-01T09:01:00Z","url":"https://github.com/o/r/pull/15"}""").With("body", undoBody);
-        var digestList = Undo.List(new JsonArray(autoPr.DeepClone(), undoPr.DeepClone()), undoKey, "2026-11-24");
-        Expect("undo list: each change since the day with its key and pull request, and where it was undone",
-            digestList.Split('\n', StringSplitOptions.RemoveEmptyEntries).Length == marks.Count
-            && digestList.Contains($"- `{vChange.Key}` auctionator: wago forever version 354 (was 353) confirmed (#12, 2026-11-29), undone in #15", StringComparison.Ordinal)
-            && Undo.List(new JsonArray(autoPr.DeepClone()), undoKey, "2026-11-30") == "Nothing.\n");
+        var section = Undo.Section(marks);
+        Expect("undo section: each change with its key for the owner, how to undo one, and the markers the undo reads",
+            section.Contains($"- `{vChange.Key}` auctionator: wago forever version 354 (was 353) confirmed", StringComparison.Ordinal)
+            && section.Contains("Comment `/undo <key>` on this pull request", StringComparison.Ordinal)
+            && Undo.Read(section, undoKey).Select(c => c.Key).SequenceEqual(marks.Select(c => c.Key)) && Undo.Section([]) == "");
+        Expect("undo on a pull request: only a key that pull request lists; another automatic pull request's key is refused",
+            Undo.Find(vChange.Key, undoPrs, undoKey, 12).Found is not null
+            && Undo.Find(vChange.Key, undoPrs, undoKey, 16) is { Found: null, Problem: { } wrongPr } && wrongPr.Contains("isn't one of this pull request's", StringComparison.Ordinal)
+            && Undo.Find("v-000000000000", undoPrs, undoKey, 12).Found is null);
         var undoGh = RunState.GitHub.Read(Obj("""{"auto":true,"pause":null,"mergedToday":0,"mergedRecent":0,"outsideToday":0,"outsideRecent":0,"exceptionsHeld":null,"runUrl":null,"prs":[]}""")
             .With("prs", new JsonArray(autoPr.DeepClone(), undoPr.DeepClone())));
         var undoState = RunState.Build(stateCatalog, confAfter, rejAfter, stateStore, new Dictionary<string, JsonObject>(StringComparer.Ordinal), rules,
