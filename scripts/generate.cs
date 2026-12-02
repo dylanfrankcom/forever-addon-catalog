@@ -2612,9 +2612,12 @@ static class Generator
         return null;
     }
 
-    /// <summary>The release check found nothing to download: no release, or a latest release with no .zip for an open edition (and none passed).</summary>
-    static bool NothingToDownload(JsonObject check) => Settings.Open.All(e => check["good"]?[e] is null)
-        && (Str(check["state"]) == "no-release" || Settings.Open.Any(e => Str(check["results"]?[e]?["reason"]) == "the release has no .zip file"));
+    /// <summary>
+    /// The release check found nothing to download: no release, a latest release with no .zip for an open edition, or
+    /// releases that hold no add-on ("elsewhere"), and none passed.
+    /// </summary>
+    public static bool NothingToDownload(JsonObject check) => Settings.Open.All(e => check["good"]?[e] is null)
+        && (Str(check["state"]) is "no-release" or "elsewhere" || Settings.Open.Any(e => Str(check["results"]?[e]?["reason"]) == "the release has no .zip file"));
 
     /// <summary>
     /// The folder a .toc is for: its name without an edition suffix ("Thing_Forever.toc" and "Thing/Thing.toc" give
@@ -5110,6 +5113,9 @@ static class SelfTest
             && Generator.LookAlike("Tidy", "TidyBar", "y/TidyBar", [Obj("""{"id":"ui","name":"UI","folders":["UI"]}""")]) is null
             && Generator.LookAlike("Bag", "Bag", "y/Bag", [Obj("""{"id":"bagnon","name":"Bagnon","folders":["Bagnon"]}""")]) is null
             && Generator.LookAlike("Other Name", "NewOne", "y/NewOne", [Obj("""{"id":"newone","name":"New One","standing":"provisional","folders":["NewOne"]}""")]) == "newone");
+        Check("nothing to download: a repo whose releases hold no add-on (released elsewhere) is, unless a release passed",
+            Generator.NothingToDownload(Obj("""{"repo":"a/b","state":"elsewhere","results":{},"good":{}}"""))
+            && !Generator.NothingToDownload(Obj("""{"repo":"a/b","state":"elsewhere","results":{},"good":{"forever":{"release":"v1"},"classic_era":{"release":"v1"},"anniversary":{"release":"v1"},"classic":{"release":"v1"},"retail":{"release":"v1"}}}""")));
         JsonObject[] spokenApp = [Obj("""{"id":"spoken","name":"Spoken","folders":["Spoken"],"ownApp":{"name":"M","url":"https://example.com","folders":["Spoken*","Extra"]}}""")];
         Check("own app: a new repo's folder another entry's own app installs (a name, or a prefix ending in *) is found",
             Generator.OwnAppCovers(["Other", "Spoken_Playlist"], spokenApp) == ("Spoken_Playlist", "spoken")

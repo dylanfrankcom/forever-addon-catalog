@@ -22,6 +22,9 @@
 // facts in catalog.json, rules in schema/README.md) listing its Interface. A release is checked once; it's checked
 // again only when the rules or the editions change. A repo whose release can't be read or downloaded keeps its last
 // result, and each edition keeps its last good release ("good") until a newer one passes.
+// When the Latest release has files but none holds an add-on folder (a side tool, an importer), the stable releases before
+// it (the newest 10 with a .zip) are checked, newest first, until one holds the folder discovery found; with none, the repo
+// is recorded as released elsewhere ("elsewhere"), which the generator treats like a repo with nothing to download here.
 // A repo that releases several add-ons (an override with "repo" and "tagPrefix" for each) isn't read by its Latest
 // release: for each prefix, its newest stable release whose tag starts with it (case-sensitive), by publish date, among
 // the repo's newest 100 releases, is checked as a row of its own ("tagPrefix" set). The repo itself isn't checked.
@@ -160,7 +163,8 @@ for (var start = 0; start < inScope.Count; start += Releases.BatchSize)
             before["rules"] = null;
         }
         results[repo] = await Pins.CheckAsync(repo, repoIds.GetValueOrDefault(repo), release is not null, before, pinned, now,
-            () => Checker.CheckAsync(new(candidate, release, problem, before, editions, rules, now, hold), Counted(repo), github.BuiltByAsync));
+            () => Checker.CheckLatestAsync(new(candidate, release, problem, before, editions, rules, now, hold), Counted(repo), github.BuiltByAsync,
+                () => github.ReleasesAsync(repo)));
     }
     if ((start / Releases.BatchSize) % 10 == 0)
     {
@@ -799,8 +803,101 @@ static partial class Checker
         return named.Count == 1 ? named[0] : null;
     }
 
+    /// <summary>The most releases before Latest looked at when Latest holds no add-on.</summary>
+    public const int LookBack = 10;
+
+    /// <summary>
+    /// <see cref="CheckAsync"/> of a repo's Latest release, with one fallback: when Latest has files but none holds an add-on
+    /// folder (a side tool, an importer), the stable releases before it with a .zip, newest first and at most
+    /// <see cref="LookBack"/>, are checked until one holds the folder discovery found (any add-on folder when discovery named
+    /// none); that row is kept, "latest" naming the Latest release. With none, the repo is recorded as released elsewhere
+    /// ("elsewhere"), its good releases kept. Either is looked at again only when Latest or the rules change. A Latest
+    /// release with no files at all isn't looked past: that's a repo released elsewhere already (its declared pages).
+    /// </summary>
+    public static async Task<JsonObject> CheckLatestAsync(CheckInput input, Func<string, Task<Download>> download, Func<string, string, Task<string?>>? builtBy,
+        Func<Task<(JsonArray? Releases, string? Problem)>> releases)
+    {
+        var latest = input.ReleaseProblem is null ? input.Release?["tag_name"]?.GetValue<string>() : null;
+        if (latest is not null && input.Previous is { } prev && prev["latest"]?.GetValue<string>() == latest
+            && prev["rules"]?.GetValue<string>() == input.Rules && prev["state"]?.GetValue<string>() is "checked" or "elsewhere")
+        {
+            return prev; // looked past this Latest release already, with the same rules
+        }
+        var noAddon = false;
+        var row = await CheckAsync(input, download, builtBy, (none, _) => noAddon = none);
+        if (!noAddon)
+        {
+            return row;
+        }
+        var (list, problem) = await releases();
+        if (problem is not null)
+        {
+            row["state"] = "error"; // tried again next run
+            row["reason"] = $"its Latest release, {latest}, holds no add-on, and its other releases couldn't be read ({problem})";
+            return row;
+        }
+        var found = FoundFolder(input.Candidate, input.Editions);
+        var earlier = (list ?? []).OfType<JsonObject>()
+            .Where(r => r["tag_name"] is JsonValue t && t.TryGetValue<string>(out var tag) && tag != latest
+                && r["draft"]?.GetValue<bool>() != true && r["prerelease"]?.GetValue<bool>() != true && !IsPreRelease(tag)
+                && r["published_at"] is JsonValue p && p.TryGetValue<string>(out _)
+                && (r["assets"]?.AsArray() ?? []).Any(a => a?["name"] is JsonValue n && n.TryGetValue<string>(out var name) && name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)))
+            .OrderByDescending(r => DateTimeOffset.Parse(r["published_at"]!.GetValue<string>(), System.Globalization.CultureInfo.InvariantCulture))
+            .Take(LookBack).ToList();
+        foreach (var release in earlier)
+        {
+            IReadOnlySet<string>? folders = null;
+            var none = true;
+            var tried = await CheckAsync(input with { Release = release }, download, builtBy, (n, f) => (none, folders) = (n, f));
+            if (folders is null)
+            {
+                return Behind(tried); // checked already, or kept for a reason of its own (a download that failed)
+            }
+            if (none || (found is not null && !folders.Contains(found)))
+            {
+                continue;
+            }
+            return Behind(tried);
+        }
+        return new JsonObject
+        {
+            ["repo"] = row["repo"]!.GetValue<string>(), ["release"] = latest, ["published"] = row["published"]?.DeepClone(), ["state"] = "elsewhere",
+            ["reason"] = $"its Latest release, {latest}, holds no add-on, and none of the {earlier.Count} releases before it with a .zip does: released elsewhere",
+            ["latest"] = latest, ["checkedAt"] = Stamp(input.Now), ["rules"] = input.Rules, ["results"] = new JsonObject(),
+            ["good"] = input.Previous?["good"]?.DeepClone() ?? new JsonObject(),
+        };
+
+        JsonObject Behind(JsonObject r)
+        {
+            if (r["state"]?.GetValue<string>() == "checked")
+            {
+                r["latest"] = latest;
+                r["reason"] = $"its Latest release, {latest}, holds no add-on: {r["release"]?.GetValue<string>()} is its newest that does";
+            }
+            return r;
+        }
+    }
+
+    /// <summary>The folder discovery found the add-on's .toc in: the file's name without an edition suffix, or null.</summary>
+    public static string? FoundFolder(JsonObject candidate, IReadOnlyList<Edition> editions)
+    {
+        if (candidate["toc"]?["path"] is not JsonValue v || !v.TryGetValue<string>(out var path))
+        {
+            return null;
+        }
+        var stem = Path.GetFileNameWithoutExtension(path.Split('/')[^1]);
+        var suffix = editions.SelectMany(e => e.Suffixes).Where(s => stem.Length > s.Length && stem.EndsWith(s, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(s => s.Length).FirstOrDefault();
+        return suffix is null ? stem : stem[..^suffix.Length];
+    }
+
     /// <param name="builtBy">The workflow in the repo whose build record names a file's SHA-256, or null (see <see cref="Attestation"/>).</param>
-    public static async Task<JsonObject> CheckAsync(CheckInput input, Func<string, Task<Download>> download, Func<string, string, Task<string?>>? builtBy = null)
+    /// <param name="seen">
+    /// Told, when the release was inspected and has files, whether none of them holds an add-on folder (no .zip, or every
+    /// .zip read and none with a .toc), and the folders its zips hold. Not told when the release wasn't inspected this run.
+    /// </param>
+    public static async Task<JsonObject> CheckAsync(CheckInput input, Func<string, Task<Download>> download, Func<string, string, Task<string?>>? builtBy = null,
+        Action<bool, IReadOnlySet<string>>? seen = null)
     {
         var repo = input.Candidate["repo"]!.GetValue<string>();
         var supports = input.Candidate["editions"]?.AsArray().Select(e => e!.GetValue<string>()).ToHashSet() ?? [];
@@ -965,6 +1062,11 @@ static partial class Checker
                     ["release"] = tag, ["published"] = published, ["upToDate"] = result == "passed", ["checkedAt"] = Stamp(input.Now),
                 }.Merge(kept);
             }
+        }
+        if (seen is not null && assets.Count > 0)
+        {
+            var inside = files.Values.Where(f => f.Package is not null).SelectMany(f => f.Package!.Folders).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            seen(zips.Count == 0 || (zips.All(files.ContainsKey) && files.Values.All(f => f.Package is { Tocs.Count: 0 })), inside);
         }
         return new JsonObject
         {
@@ -1792,6 +1894,62 @@ static class SelfTest
         await Blocked("not a zip", Encoding.UTF8.GetBytes("not a zip"), "not a readable zip");
         var noZip = await Run(Candidate("forever"), Release("v3", Old), passed);
         Check("no zip", Result(noZip, "forever") == "failed" && Reason(noZip, "forever").Contains("no .zip", StringComparison.Ordinal) && Str(noZip["good"]?["forever"]?["release"]) == "v2");
+
+        // Latest holds no add-on (a side tool): the newest stable release before it that holds the add-on's folder is checked.
+        var downloads = 0;
+        var listedCalls = 0;
+        async Task<JsonObject> Latest(JsonObject candidate, (JsonNode Release, Dictionary<string, byte[]> Files) latest, JsonObject? previous, string? listProblem,
+            params (JsonNode Release, Dictionary<string, byte[]> Files)[] others)
+        {
+            var files = new Dictionary<string, byte[]>(latest.Files);
+            foreach (var o in others)
+            {
+                foreach (var (url, bytes) in o.Files)
+                {
+                    files[url] = bytes;
+                }
+            }
+            var listed = new JsonArray(others.Select(o => o.Release.DeepClone()).Prepend(latest.Release.DeepClone()).ToArray());
+            return await Checker.CheckLatestAsync(new(candidate, latest.Release, null, previous, Editions, Rules, Now, TimeSpan.FromHours(6)),
+                url =>
+                {
+                    downloads++;
+                    return Task.FromResult(files.TryGetValue(url, out var b) ? new Download(b, null) : new Download(null, "404"));
+                }, null,
+                () =>
+                {
+                    listedCalls++;
+                    return Task.FromResult<(JsonArray?, string?)>(listProblem is null ? (listed, null) : (null, listProblem));
+                });
+        }
+        var withToc = Candidate("forever");
+        withToc["toc"] = new JsonObject { ["path"] = "src/Thing_Forever.toc" };
+        var toolExe = Release("tool-v1", Old, ("Importer.exe", Encoding.UTF8.GetBytes("MZ"), null));
+        var toolZip = Release("tool-v2", Old, ("Importer.zip", Zip(("Importer.exe", "MZ")), null));
+        var addonV2 = Release("v2", "2026-10-01T00:00:00Z", ("Thing.zip", Zip(("Thing/Thing.toc", "## Interface: 16001\n")), null));
+        var otherV3 = Release("v3", "2026-10-10T00:00:00Z", ("Other.zip", Zip(("Other/Other.toc", "## Interface: 16001\n")), null));
+        var betaV4 = Release("v4-beta", "2026-10-20T00:00:00Z", ("Thing.zip", Zip(("Thing/Thing.toc", "## Interface: 16001\n")), null));
+        var fellBack = await Latest(withToc, toolExe, null, null, otherV3, betaV4, addonV2);
+        Check("latest without an add-on: the newest stable release before it with the add-on's folder is checked, Latest named",
+            Str(fellBack["state"]) == "checked" && Str(fellBack["release"]) == "v2" && Str(fellBack["latest"]) == "tool-v1" && Result(fellBack, "forever") == "passed"
+            && Str(fellBack["good"]?["forever"]?["release"]) == "v2" && Str(fellBack["reason"])!.Contains("tool-v1", StringComparison.Ordinal));
+        downloads = 0;
+        var fellBackAgain = await Latest(withToc, toolExe, fellBack, "never read");
+        Check("latest without an add-on: looked past once, not again while Latest and the rules stay", ReferenceEquals(fellBackAgain, fellBack) && downloads == 0);
+        var elsewhere = await Latest(withToc, toolZip, passed, null, otherV3);
+        Check("latest without an add-on, and none before it holds the add-on: released elsewhere, good releases kept",
+            Str(elsewhere["state"]) == "elsewhere" && Str(elsewhere["latest"]) == "tool-v2" && elsewhere["results"]!.AsObject().Count == 0
+            && Str(elsewhere["good"]?["forever"]?["release"]) == "v2");
+        var unlisted = await Latest(withToc, toolExe, null, "GitHub answered 502", addonV2);
+        Check("latest without an add-on, releases unreadable: an error, tried again next run", Str(unlisted["state"]) == "error"
+            && Str(unlisted["reason"])!.Contains("502", StringComparison.Ordinal));
+        listedCalls = 0;
+        var bare = await Latest(withToc, Release("v5", Old), null, null, addonV2);
+        var plain = await Latest(withToc, addonV2, null, null, otherV3);
+        Check("latest with no files, or with the add-on: never looked past", listedCalls == 0 && Str(bare["release"]) == "v5" && bare["latest"] is null
+            && Str(plain["release"]) == "v2" && plain["latest"] is null);
+        Check("found folder: the .toc's name without an edition suffix", Checker.FoundFolder(withToc, Editions) == "Thing"
+            && Checker.FoundFolder(Candidate("forever"), Editions) is null);
 
         // A folder only another folder lists as optional may lack this edition's .toc.
         var optional = await Run(Candidate("forever"), Release("v2", Old, ("T.zip", Zip(("Thing/Thing.toc", "## Interface: 16001\n## OptionalDeps: ThingTrace\n"), ("ThingTrace/ThingTrace_Mainline.toc", "## Interface: 120105\n")), null)));
