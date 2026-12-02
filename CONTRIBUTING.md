@@ -87,7 +87,7 @@ keeps them until the catalog collects them. The relay never writes to GitHub.
   of networks is a rough count of people: a VPN or a phone hotspot counts as another network, and people sharing one connection
   count once, and the number of providers is how many different internet providers those networks belong to.
 
-A workflow that runs every 10 minutes ([`reports.yml`](.github/workflows/reports.yml), [`scripts/reports.cs`](scripts/README.md#reportscs)) collects
+A workflow that runs every 15 minutes ([`reports.yml`](.github/workflows/reports.yml), [`scripts/reports.cs`](scripts/README.md#reportscs)) collects
 them, checks every field again and keeps the good ones. For each add-on, source and edition it proposes the version reported most
 recently, with its most-reported hash, in one pull request that changes only [`confirmed.json`](confirmed.json) and the workflow's own files in
 [`listed/`](listed) (what players' reports add to an entry; the maintainer's corrections in `overrides/` always win, and
