@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "krowi-popupdialog",
+  "repo": "TheKrowi/Krowi_PopupDialog",
+  "about": "![Retail](https://img.shields.io/badge/Retail-12.1.5-008833?style=for-the-badge) ![Mists](https://img.shields.io/badge/Mists-5.5.4-28ae7e?style=for-the-badge) ![TBC](https://img.shields.io/badge/TBC-2.5.6-62c907?style=for-the-badge) ![Classic](https://img.shields.io/badge/Classic-1.15.9-c39361?style=for-the-badge)\n\n[![CurseForge](https://img.shields.io/badge/curseforge-download-F16436?style=for-the-badge&logo=curseforge&logoColor=white)](https://www.curseforge.com/wow/addons/krowi-popup-dialog) [![Wago](https://img.shields.io/badge/Wago-Download-c1272d?style=for-the-badge)](https://addons.wago.io/addons/krowi-popup-dialog)\n\n[![Discord](https://img.shields.io/badge/discord-join-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/mdBFQJYeQZ) [![PayPal](https://img.shields.io/badge/paypal-donate-002991.svg?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/donate/?hosted_button_id=9QEDV37APQ6YJ)\n\nA reusable popup dialog library for World of Warcraft addon development that provides an easy way to display copyable external links and numeric input dialogs to players. Now with full localization support for 11 languages!\n\n## Features\n\n### Popup Dialog Library (`Krowi_PopupDialog_2`)\n- **Copyable Link Display**: Present URLs and other text in a popup dialog with an auto-selected, easy-to-copy text field\n- **Numeric Input Dialog**: Collect numeric input from users with customizable min/max ranges and validation\n- **Full Localization Support**: Native translations for 11 languages (English, German, Spanish, French, Italian, Korean, Portuguese, Russian, Simplified Chinese, Traditional Chinese)\n- **Simple Integration**: Single function calls for all dialog types\n- **User-Friendly**: Automatically selects text for instant copying and validates numeric input\n- **Lightweight**: Focused functionality without bloat\n- **KROWI_LIBMAN Support**: Modern library structure for dependency management\n\n## Usage Examples\n\n### Basic Link Display\n```lua\nlocal PopupDialog = KROWI_LIBMAN:GetLibrary('Krowi_PopupDialog_2')\nPopupDialog.ShowExternalLink(\"https://example.com\")\n```\n\n### Numeric Input Dialog\n```lua\nlocal PopupDialog = KROWI_LIBMAN:GetLibrary('Krowi_PopupDialog_2')\nPopupDialog.ShowNumericInput({\n    text = \"Enter a number:\",\n    acceptText = \"Accept\",\n    cancelText = \"Cancel\",\n    min = 1,\n    max = 100,\n    default = 50,\n    callback = function(value)\n        print(\"User entered: \" .. value)\n    end\n})\n```\n\n### Common Use Cases\n```lua\n-- Discord invite link\nPopupDialog.ShowExternalLink(\"https://discord.gg/your-server\")\n\n-- CurseForge addon page\nPopupDialog.ShowExternalLink(\"https://www.curseforge.com/wow/addons/your-addon\")\n\n-- Wago.io page\nPopupDialog.ShowExternalLink(\"https://addons.wago.io/addons/your-addon\")\n\n-- WoWInterface page\nPopupDialog.ShowExternalLink(\"https://www.wowinterface.com/downloads/info12345\")\n\n-- Documentation or support page\nPopupDialog.ShowExternalLink(\"https://github.com/username/addon/wiki\")\n\n-- Numeric input for settings\nPopupDialog.ShowNumericInput({\n    text = \"Set update interval (seconds):\",\n    min = 5,\n    max = 300,\n    default = 60,\n    callback = function(value)\n        MyAddon.UpdateInterval = value\n    end\n})\n```\n\n## API Reference\n\n### Krowi_PopupDialog_2\n\n#### Main Functions\n\n| Function | Parameters | Description |\n|----------|------------|-------------|\n| `ShowExternalLink(url)` | `url` (string) | Displays a popup dialog with the given URL in a copyable text field |\n| `ShowNumericInput(options)` | `options` (table) | Displays a numeric input dialog with customizable validation |\n\n**ShowExternalLink Parameters:**\n\n| Parameter | Type | Required | Description |\n|-----------|------|----------|-------------|\n| `url` | string | Yes | The URL or text to display in the copyable popup dialog |\n\n**ShowNumericInput Options:**\n\n| Option | Type | Required | Default | Description |\n|--------|------|----------|---------|-------------|\n| `text` | string | No | \"Enter a number:\" | The prompt text displayed in the dialog |\n| `acceptText` | string | No | \"Accept\" | Text for the accept button |\n| `cancelText` | string | No | \"Cancel\" | Text for the cancel button |\n| `min` | number | No | 1 | Minimum allowed value |\n| `max` | number | No | 999 | Maximum allowed value |\n| `default` | number | No | `min` value | Default value displayed in the input field |\n| `callback` | function | Yes | nil | Function called with the entered value when accepted |\n\n**Behavior:**\n- Opens a popup dialog window\n- For link display: Displays the provided URL in an editable text field with automatic text selection\n- For numeric input: Validates input to ensure it's within min/max range before calling callback\n- Automatically selects all text for easy copying (Ctrl+C / Cmd+C) or editing\n- Modal dialog prevents other UI interactions until closed\n- Close button, Cancel button, or ESC key dismisses the dialog\n- All text is automatically localized based on the player's game language\n\n## Use Cases\n- Sharing Discord server invites\n- Directing users to addon download pages (CurseForge, Wago, WoWInterface)\n- Providing GitHub repository or documentation links\n- Displaying support or bug report URLs\n- Sharing patch notes or changelog locations\n- Collecting numeric configuration values from users\n- Input dialogs for item counts, timeouts, or other numeric settings\n- Any scenario requiring players to copy external links or enter numbers\n\n## Requirements\n- KROWI_LIBMAN",
+  "releases": [
+    {
+      "tag": "2.1",
+      "published": "2026-11-28",
+      "notes": "### Changed (2.1)\n- TOC interface numbers for 12.1.5, 5.5.4, 2.5.6 and 1.15.9\n\n### Fixed (2.1)\n- The number input no longer leaves Blizzard's popup edit box taking only digits after a click on Accept or Cancel\n- The link dialog no longer closes as soon as it opens after the number input\n- The number input and link dialogs no longer leave their letter limit on Blizzard's popup edit box"
+    },
+    {
+      "tag": "2.0",
+      "published": "2026-01-14",
+      "notes": "### Added\n- Created complete localization system with 11 language files (enUS, deDE, esES, esMX, frFR, itIT, koKR, ptBR, ruRU, zhCN, zhTW)\n\n### Changed\n- Standardized keyboard shortcut format to \"Ctrl + X\" (with \"Strg + X\" for German) across all languages\n- Renamed main files from Krowi_PopupDialog-1.0.* to Krowi_PopupDialog.* for cleaner structure\n- Updated TOC file with expanded interface version support (12.0.0, 11.0.7, 5.0.5, and Classic versions)\n- Modernized TOC metadata format (X-Slug, X-CurseForge-ID, X-Wago-ID)\n- Updated copyright headers to reference LICENSE file"
+    },
+    {
+      "tag": "1.0.3",
+      "published": "2026-01-01",
+      "notes": "### Changed\n- Codebase for upload\n\n### Added (1.0.3)\n- New numeric input dialog functionality with `ShowNumericInput` function\n- Support for customizable min/max values, default value, and callback in numeric input dialog"
+    },
+    {
+      "tag": "1.0.2",
+      "published": "2025-12-07",
+      "notes": "### Changed\n- Codebase for upload"
+    }
+  ],
+  "stats": {
+    "stars": 4,
+    "openIssues": 0,
+    "contributors": 3,
+    "lastRelease": "2026-11-28",
+    "releaseDates": [
+      "2026-11-28",
+      "2026-01-14",
+      "2026-01-01",
+      "2025-12-07"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Krowi_PopupDialog"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era",
+      "retail"
+    ]
+  }
+}

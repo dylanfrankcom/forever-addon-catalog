@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "minbotbar",
+  "repo": "Zapgun/MinBotBar",
+  "about": "# MinBotBar\n\nMinBotBar is a small, pet-bar-style row of secure group-order buttons for PlayerbotV2 bots on WoW Forever. It sits above the right end of the action bar, opposite the pet bar.\n\n![MinBotBar shown above the right end of the action bar](https://raw.githubusercontent.com/Zapgun/MinBotBar/main/docs/minbotbar-action-bar.png)\n\nIt is a standalone companion to the official `ForeverBots` addon, not part of it. MinBotBar deliberately shares no code with `ForeverBots`; when both are installed, MinBotBar only writes the shared stance setting so joining bots keep the stance selected from the bar.\n\n## Features\n\n- Ten small secure order buttons, listed below.\n- Left-click sends the main order; right-click sends the paired order shown in the tooltip.\n- Secure `/party` or `/raid` macro clicks, so orders still work in combat.\n- Stance lights follow the last selected stance.\n- Shows while grouped, hides while solo.\n- Drag the thin grip at the left edge to move it.\n\n## Buttons\n\nThe current bar has ten buttons, left to right:\n\n| Button | Left-click | Right-click |\n|---|---|---|\n| Attack | Bots attack your target. | Ignore the target so bots do not attack it. |\n| Follow | Bots follow you and only defend. | Come: bots teleport to you. |\n| Stay | Bots hold where they stand. | Resume normal behavior after Stay, Follow, or Fall back. |\n| Pull | Tank bots open on your target; the rest join once it is engaged. | Stop: bots stop attacking and go back to normal. |\n| Pull back | The main tank pulls your target back to the rally point. | Set the rally point where you stand. |\n| Flee | Bots break off and run to you. | Release dead bots after a wipe so they run back and rejoin you. |\n| Fall back | Bots drop the fight, run to the rally point, and re-form there. | Clear the ignored-target list. |\n| Aggressive | Set the aggressive stance: bots also attack nearby hostile enemies. | No separate action. |\n| Defensive | Set the defensive stance: bots fight only what you pull or what attacks the group. | No separate action. |\n| Passive | Set the passive stance: bots attack nothing, but still heal and buff. | No separate action. |\n\n## Commands\n\n```text\n/mbb on      enable the bar\n/mbb off     disable the bar\n/mbb reset   return it to the default position above the action bar\n```\n\n`/minbotbar` is an alias for `/mbb`.\n\n## Installation\n\n1. Download `MinBotBar-1.0.0.zip` from the release page.\n2. Extract it so the files are at:\n\n   ```text\n   <WoW client>\\_forever_\\Interface\\AddOns\\MinBotBar\\MinBotBar.toc\n   <WoW client>\\_forever_\\Interface\\AddOns\\MinBotBar\\MinBotBar.lua\n   ```\n\n   The containing folder name must remain `MinBotBar`.\n3. Restart the client or reload the UI, enable MinBotBar in the AddOns list, and tick \"Load out of date AddOns\" if the client marks it out of date.\n\n## Notes\n\nMinBotBar is written for the WoW Forever Classic client (`Interface: 16001`) and the PlayerbotV2 group-order words used by that server. It does not need the official ForeverBots addon, but works alongside it.",
+  "releases": [
+    {
+      "tag": "v1.0.0",
+      "name": "MinBotBar 1.0.0",
+      "published": "2026-12-02",
+      "notes": "First public release of MinBotBar.\n\nMinBotBar is a standalone, pet-bar-style row of secure group-order buttons for PlayerbotV2 bots on WoW Forever. It can be used alongside the official ForeverBots addon, but does not require it.\n\n### Installation\n\n1. Download `MinBotBar-1.0.0.zip`.\n2. Extract it into `<WoW client>\\_forever_\\Interface\\AddOns\\` so the files are:\n   - `Interface\\AddOns\\MinBotBar\\MinBotBar.toc`\n   - `Interface\\AddOns\\MinBotBar\\MinBotBar.lua`\n3. Enable MinBotBar in the AddOns list. If the client marks it out of date, tick \"Load out of date AddOns\".\n\n### Use\n\nThe bar appears while you are grouped. Left-click sends the main order; right-click sends the paired order shown in the tooltip. Drag the thin grip on the left edge to move the bar.\n\nCommands: `/mbb on`, `/mbb off`, `/mbb reset`.\n\nSHA256: `9ed6b11f1af2b6144d8c393e0ceb96e7dff0f8d17a3c6a721ee1c229528ccab8`"
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/Zapgun/MinBotBar/main/docs/minbotbar-action-bar.png"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-02",
+    "releaseDates": [
+      "2026-12-02"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "MinBotBar"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "MinBotBarDB"
+    ]
+  }
+}
