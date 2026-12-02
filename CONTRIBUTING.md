@@ -108,9 +108,9 @@ Claude (Sonnet) reviews from the checked facts alone, and can only answer merge,
 maintainer; it runs nothing and changes nothing. Anything unusual also pauses all automatic merging until the maintainer
 has looked. Automatic merges are capped per day, can change only `confirmed.json` and add to the `listed/` files of add-ons already
 listed (a guard refuses anything else), and each is a pull request that can be reverted. Everything else waits in
-the confirmation pull request, where the maintainer confirms it by merging, or for more reports. A weekly issue lists
-what was decided automatically, each change with a key: the repository owner can undo one change by commenting `/undo`
-and its key there. The undo is a pull request of its own that puts back only what that change replaced, records the no
+the confirmation pull request, where the maintainer confirms it by merging, or for more reports. Each automatic pull
+request lists its changes, each with a key: the repository owner can undo one change by commenting `/undo` and its key
+on that pull request. The undo is a pull request of its own that puts back only what that change replaced, records the no
 so it isn't proposed again, and says who asked and when.
 
 **The pages an entry links to.** Version reports say which site a zip came from, so each page gets a state from what
@@ -142,7 +142,7 @@ CurseForge project's `X-Wago-ID`). Until then each site is its own proposal, and
 also be on wago …"), so the maintainer can join them by hand. It's checked again each run, and if a newer confirmed `.toc` on
 either side stops naming the other, that version goes to the maintainer instead of being confirmed by itself. A new author is listed by name only, with no links, and is never joined to another author because the names match. A new entry is merged automatically only while the maintainer has automatic listing
 switched on, and it's off: then one from CurseForge or Wago (never GitHub) that meets every rule, with nothing for the
-maintainer to check, is listed as provisional ("From players"), and its key in the weekly issue undoes it like any automatic
+maintainer to check, is listed as provisional ("From players"), and its key on that pull request undoes it like any automatic
 change. Otherwise the maintainer merges it, after checking the add-on's page, whenever they're satisfied. One with no Notes
 waits for the maintainer to write a summary.
 

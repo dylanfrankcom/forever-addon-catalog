@@ -177,7 +177,7 @@ jobs:
       # while automatic merging is paused), and the run's summary says when it holds some. A failure here holds up nothing else.
       #
       # Automatic listing has its own switch, the AUTO_LIST variable, which only the maintainer sets: unset or "off", it
-      # does nothing; "shadow" records what it would list and why (the run's state, the weekly summary) and lists nothing;
+      # does nothing; "shadow" records what it would list and why (the run's state, for the maintainer) and lists nothing;
       # "on" lists, only while AUTO_MERGE is on too and nothing is paused, else it stays in shadow. Its listings count
       # against the same daily limit on new pull requests, and the next step opens and merges them (reports/list).
       - name: Exceptions for the maintainer
@@ -464,7 +464,7 @@ jobs:
           done < "$RUNNER_TEMP/changed.txt"
           dotnet run scripts/reports.cs -- guard --changed "$RUNNER_TEMP/changed.txt" --base "$RUNNER_TEMP/base" --decision "$RUNNER_TEMP/decision.json" | tee -a "$GITHUB_STEP_SUMMARY"
           {
-            echo "Merged automatically: the catalog's rules (and, where they left it open, Claude's review) decided these. Revert this pull request to undo them all, or undo one change by its key from the weekly summary."
+            echo "Merged automatically: the catalog's rules (and, where they left it open, Claude's review) decided these. Revert this pull request to undo them all, or undo one change by its key (listed below)."
             echo
             cat "$RUNNER_TEMP/decision.md"
             echo

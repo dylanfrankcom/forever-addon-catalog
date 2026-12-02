@@ -1,15 +1,16 @@
 name: undo
 
-# Undoes one automatic change at the repository owner's request: the owner's comment "/undo <key>" on the weekly summary
-# issue, one key per comment, a key from the list there (each automatic pull request marks its changes with them,
-# scripts/reports.cs undo-marks). It restores only the values the change replaced, records the owner's no in
+# Undoes one automatic change at the repository owner's request: the owner's comment "/undo <key>" on the merged
+# automatic pull request that made it (reports/auto, reports/list, tags/infer), one key per comment, a key from that pull
+# request's own list (scripts/reports.cs undo-marks writes it, with a marker for each change; a key from another pull
+# request is refused). It restores only the values the change replaced, records the owner's no in
 # rejected.json so the change isn't proposed again, and merges that as its own pull request from reports/undo-<key>,
 # which names the key, the change, who asked and when. Its guard (reports.cs undo-guard) refuses anything else, and an
 # undo has no key of its own, so it can't be undone in turn. A withdrawn link, or a value changed again since, is left to
 # a pull request by hand; the reply says why.
 #
 # Runs only while the UNDO repository variable is "on" (the maintainer's switch, which no workflow can set), and only
-# for a comment by the repository's owner on an issue this repository's workflows opened with the digest label. The
+# for a comment by the repository's owner on a pull request this repository's workflows opened. The
 # comment's text is passed in a file and an environment variable, never into a command line. Needs STORE_KEY: the keys
 # are HMACs under it, so they can't be guessed or pointed at another change.
 
@@ -34,9 +35,9 @@ jobs:
   undo:
     name: Undo an automatic change
     if: >-
-      vars.UNDO == 'on' && !github.event.issue.pull_request
+      vars.UNDO == 'on' && github.event.issue.pull_request
       && github.event.comment.user.login == github.repository_owner && github.event.comment.author_association == 'OWNER'
-      && github.event.issue.user.login == 'github-actions[bot]' && contains(github.event.issue.labels.*.name, 'digest')
+      && github.event.issue.user.login == 'github-actions[bot]'
       && startsWith(github.event.comment.body, '/undo ')
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -68,13 +69,14 @@ jobs:
           LOGIN: ${{ github.event.comment.user.login }}
           ASKED: ${{ github.event.comment.created_at }}
           COMMENT_URL: ${{ github.event.comment.html_url }}
+          ON: ${{ github.event.issue.number }}
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           { gh pr list --state all --limit 1000 --search "head:reports/" --json number,state,headRefName,mergedAt,url,body
           gh pr list --state merged --limit 300 --head tags/infer --json number,state,headRefName,mergedAt,url,body; } | jq -s add > "$RUNNER_TEMP/prs.json"
           set +e
-          dotnet run scripts/reports.cs -- undo --key "$KEY" --prs "$RUNNER_TEMP/prs.json" --login "$LOGIN" --asked "$ASKED" --comment-url "$COMMENT_URL" \
+          dotnet run scripts/reports.cs -- undo --key "$KEY" --prs "$RUNNER_TEMP/prs.json" --on "$ON" --login "$LOGIN" --asked "$ASKED" --comment-url "$COMMENT_URL" \
             --body "$RUNNER_TEMP/undo.md" > "$RUNNER_TEMP/undo.txt"
           status=$?
           set -e
@@ -95,7 +97,7 @@ jobs:
             mkdir -p "$RUNNER_TEMP/base/$(dirname "$f")"
             git show "origin/main:$f" > "$RUNNER_TEMP/base/$f" 2>/dev/null || rm -f "$RUNNER_TEMP/base/$f"
           done < "$RUNNER_TEMP/changed.txt"
-          dotnet run scripts/reports.cs -- undo-guard --key "$KEY" --prs "$RUNNER_TEMP/prs.json" --changed "$RUNNER_TEMP/changed.txt" --base "$RUNNER_TEMP/base" | tee -a "$GITHUB_STEP_SUMMARY"
+          dotnet run scripts/reports.cs -- undo-guard --key "$KEY" --prs "$RUNNER_TEMP/prs.json" --on "$ON" --changed "$RUNNER_TEMP/changed.txt" --base "$RUNNER_TEMP/base" | tee -a "$GITHUB_STEP_SUMMARY"
           git push origin "reports/undo-$KEY"
           url=$(gh pr create --base main --head "reports/undo-$KEY" --title "Undo the automatic change $KEY" --body-file "$RUNNER_TEMP/undo.md")
           gh pr merge "reports/undo-$KEY" --squash --delete-branch
