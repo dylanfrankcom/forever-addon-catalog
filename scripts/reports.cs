@@ -2569,8 +2569,8 @@ static class RunState
             ["generated"] = Time(now),
             ["run"] = new JsonObject
             {
-                // The schedule is every ten minutes (GitHub may start it later).
-                ["next"] = Time(new DateTimeOffset(now.UtcDateTime.Ticks - now.UtcDateTime.Ticks % TimeSpan.FromMinutes(10).Ticks, TimeSpan.Zero).AddMinutes(10)),
+                // A timer outside GitHub starts it at every quarter hour (the hourly cron at :05 is only the fallback; GitHub may start a run later).
+                ["next"] = Time(new DateTimeOffset(now.UtcDateTime.Ticks - now.UtcDateTime.Ticks % TimeSpan.FromMinutes(15).Ticks, TimeSpan.Zero).AddMinutes(15)),
                 ["url"] = Url(gh.RunUrl),
                 ["lastFailure"] = LastFailure(gh, previous, now),
             },
@@ -8522,7 +8522,7 @@ static class Tests
             && stateSkipped == 0 && state["addons"]!.AsArray().Any(a => (Json.Str(a!["key"]) ?? "").Contains("Xk72mPqa", StringComparison.Ordinal))
             && state["held"] is null
             && state["brakes"]!.AsArray().Select(b => $"{Json.Str(b!["name"])}={b["holding"]}").SequenceEqual(["Today's limit on automatic changes=3", "Daily limit on new pull requests for the maintainer=2"])
-            && Json.Str(state["historySince"]) == "2026-11-30" && Json.Str(state["run"]!["next"]) == "2026-11-30T06:10:00Z");
+            && Json.Str(state["historySince"]) == "2026-11-30" && Json.Str(state["run"]!["next"]) == "2026-11-30T06:15:00Z");
         var filledDecision = Obj("""
             {"merge":[],"frozen":[],"volume":false,"limit":7,"items":{
               "auctionator/wago/forever":{"outcome":"wait","why":"needs more players"},
