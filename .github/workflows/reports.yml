@@ -96,7 +96,10 @@ jobs:
           STORE_KEY: ${{ secrets.STORE_KEY }}
           RELAY_URL: ${{ vars.RELAY_URL }}
           RELAY_KEY: ${{ secrets.RELAY_KEY }}
-        run: dotnet run scripts/reports.cs -- collect --store data/relay.json --collected "$RUNNER_TEMP/collected.json" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          # A command whose output is shown through tee still stops the step when it fails.
+          set -o pipefail
+          dotnet run scripts/reports.cs -- collect --store data/relay.json --collected "$RUNNER_TEMP/collected.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save them
         if: steps.setup.outputs.ready == 'true'
         working-directory: data
@@ -124,6 +127,8 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           CATALOG_RULES: ${{ secrets.CATALOG_RULES }}
         run: |
+          # A command whose output is shown through tee still stops the step when it fails.
+          set -o pipefail
           if [ -z "$CATALOG_RULES" ]; then echo "No rules, so no links this run."; exit 0; fi
           printf '%s' "$CATALOG_RULES" > "$RUNNER_TEMP/rules.json"
           dotnet run scripts/reports.cs -- links --store data/relay.json --rules "$RUNNER_TEMP/rules.json" --out "$RUNNER_TEMP/links.json" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -149,6 +154,8 @@ jobs:
           STORE_KEY: ${{ secrets.STORE_KEY }}
           CATALOG_RULES: ${{ secrets.CATALOG_RULES }}
         run: |
+          # A command whose output is shown through tee still stops the step when it fails.
+          set -o pipefail
           if [ -z "$CATALOG_RULES" ]; then echo "::error::The CATALOG_RULES secret isn't set: nothing is proposed without the rules."; exit 1; fi
           printf '%s' "$CATALOG_RULES" > "$RUNNER_TEMP/rules.json"
           links=(); if [ -s "$RUNNER_TEMP/links.json" ]; then links=(--links "$RUNNER_TEMP/links.json"); fi
@@ -192,6 +199,8 @@ jobs:
           AUTO_LIST: ${{ vars.AUTO_LIST }}
           AUTO_MERGE: ${{ vars.AUTO_MERGE }}
         run: |
+          # A command whose output is shown through tee still stops the step when it fails.
+          set -o pipefail
           list() {
             gh pr list --state all --author "app/github-actions" --search "head:$1" --limit 300 \
               --json number,state,headRefName,body,labels,closedAt,createdAt,comments,reviews > "$2"
@@ -356,6 +365,8 @@ jobs:
           AUTO_LIST: ${{ vars.AUTO_LIST }}
           AUTO_MERGE: ${{ vars.AUTO_MERGE }}
         run: |
+          # A command whose output is shown through tee still stops the step when it fails.
+          set -o pipefail
           [ -f "$RUNNER_TEMP/exceptions/list/body.md" ] || exit 0
           # The switches and the pause, read again here.
           if [ "$AUTO_LIST" != on ] || [ "$AUTO_MERGE" != on ]; then exit 0; fi
@@ -400,6 +411,8 @@ jobs:
           AUTO_MERGE: ${{ vars.AUTO_MERGE }}
           GH_TOKEN: ${{ github.token }}
         run: |
+          # A command whose output is shown through tee still stops the step when it fails.
+          set -o pipefail
           facts=$(sha256sum "$RUNNER_TEMP/facts.json" | cut -c1-64)
           if [ -f data/review.json ] && [ "$(jq -r .facts data/review.json)" = "$facts" ]; then
             jq .answers data/review.json > "$RUNNER_TEMP/answers.json"
@@ -470,6 +483,8 @@ jobs:
           STORE_KEY: ${{ secrets.STORE_KEY }}
           GH_TOKEN: ${{ github.token }}
         run: |
+          # A command whose output is shown through tee still stops the step when it fails.
+          set -o pipefail
           links=(); if [ -s "$RUNNER_TEMP/links.json" ]; then links=(--links "$RUNNER_TEMP/links.json"); fi
           dotnet run scripts/reports.cs -- propose --store data/relay.json --rules "$RUNNER_TEMP/rules.json" "${links[@]}" --only "$RUNNER_TEMP/decision.json" --body "$RUNNER_TEMP/auto.md" --facts "$RUNNER_TEMP/auto-facts.json"
           dotnet run scripts/validate.cs -- confirmed.json
@@ -520,6 +535,8 @@ jobs:
           OWNER: ${{ github.repository_owner }}
           AUTO_MERGE: ${{ vars.AUTO_MERGE }}
         run: |
+          # A command whose output is shown through tee still stops the step when it fails.
+          set -o pipefail
           git switch -q -f -C main origin/main; git clean -fdq -- overrides listed
           trap 'git switch -q -f -C main origin/main; git clean -fdq -- overrides listed' EXIT
           links=(); if [ -s "$RUNNER_TEMP/links.json" ]; then links=(--links "$RUNNER_TEMP/links.json"); fi
@@ -650,6 +667,8 @@ jobs:
           # This run's first failed step, kept in the state for a day (run.lastFailure); empty when none failed.
           FAILED: ${{ (steps.links.outcome == 'failure' && 'Check GitHub links') || (steps.discover.outcome == 'failure' && 'Ask discover about suggested GitHub repos') || (steps.exceptions.outcome == 'failure' && 'Exceptions for the maintainer') || (steps.autolist.outcome == 'failure' && 'List from players automatically') || (steps.decide.outcome == 'failure' && 'Decide') || (steps.pause.outcome == 'failure' && 'Pause automatic merging') || (steps.merge.outcome == 'failure' && 'Merge what''s decided') || (steps.rest.outcome == 'failure' && 'For the maintainer') || '' }}
         run: |
+          # A command whose output is shown through tee still stops the step when it fails.
+          set -o pipefail
           auto=false; if [ "$AUTO_MERGE" = "on" ]; then auto=true; fi
           gh issue list --label auto-merge-paused --state open --json url,createdAt,author \
             --jq '.[0] // null | if . then {url, createdAt, author: .author.login} else null end' > "$RUNNER_TEMP/pause.json"

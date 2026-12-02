@@ -71,6 +71,8 @@ jobs:
           COMMENT_URL: ${{ github.event.comment.html_url }}
           ON: ${{ github.event.issue.number }}
         run: |
+          # A command whose output is shown through tee still stops the step when it fails.
+          set -o pipefail
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           { gh pr list --state all --limit 1000 --search "head:reports/" --json number,state,headRefName,mergedAt,url,body

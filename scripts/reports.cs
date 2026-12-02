@@ -100,7 +100,8 @@ if (args is ["--self-test"])
     return Tests.Run();
 }
 
-if (args.Length == 0 || args[0] is not ("collect" or "done" or "propose" or "review" or "decide" or "guard" or "wanted" or "links" or "requests" or "exceptions" or "dossier-guard" or "claim-guard" or "held" or "state" or "held-record" or "undo-marks" or "undo" or "undo-guard" or "list-guard" or "auto-count"))
+// The commands are the cases of the switch below, and only those: anything else prints the usage.
+if (args.Length == 0 || args[0].StartsWith('-'))
 {
     return Usage();
 }
@@ -768,7 +769,7 @@ try
             Console.WriteLine(problems.Count == 0 ? $"Guard: {changed.Count} changed files, all allowed." : "Guard refused the pull request.");
             return problems.Count == 0 ? 0 : 1;
         }
-        default:
+        case "propose":
         {
             var catalog = Read(catalogPath)!.AsObject();
             var confirmed = Read(confirmedPath)!.AsObject();
@@ -879,6 +880,8 @@ try
             }
             return 0;
         }
+        default:
+            return Usage();
     }
 }
 catch (Exception e) when (e is IOException or HttpRequestException or TaskCanceledException or JsonException or InvalidDataException or InvalidOperationException or UnauthorizedAccessException)
