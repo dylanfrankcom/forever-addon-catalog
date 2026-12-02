@@ -4,6 +4,11 @@
   "repo": "sandervspl/BuffTimers",
   "releases": [
     {
+      "tag": "v2.5.2",
+      "published": "2026-12-02",
+      "notes": "# BuffTimers\n\n## [v2.5.2](https://github.com/sandervspl/BuffTimers/tree/v2.5.2) (2026-12-02)\n[Full Changelog](https://github.com/sandervspl/BuffTimers/compare/v2.5.1...v2.5.2) [Previous Releases](https://github.com/sandervspl/BuffTimers/releases)\n\n- Enable the native renderer on Retail 12.1.7 (#41)  \n    * Enable the native renderer on Retail 12.x from 12.1.5 onward  \n    NativeAuras only loaded when the client reported exactly 120105, so  \n    Retail 12.1.7 (120107) silently fell back to the existing renderer.  \n    Accept any Retail 12.x interface from 120105; runtime API checks still  \n    decide whether native mode can start.  \n    Reported in https://www.curseforge.com/wow/addons/bufftimers (comment 100052825).  \n    * Exercise the weapon-enchant icon path on Retail 12.1.7  \n    12.1.7 added C\\_Item.GetWeaponEnchantInfo to Retail, so InitializeButton's  \n    addon-owned enchant icon branch now runs there too. The replay fixture still  \n    modelled Retail without it, leaving that branch untested on Retail."
+    },
+    {
       "tag": "v2.5.1",
       "published": "2026-12-02",
       "notes": "# BuffTimers\n\n## [v2.5.1](https://github.com/sandervspl/BuffTimers/tree/v2.5.1) (2026-12-02)\n[Full Changelog](https://github.com/sandervspl/BuffTimers/compare/v2.5.0...v2.5.1) [Previous Releases](https://github.com/sandervspl/BuffTimers/releases)\n\n- Update Retail interface to 120107 (12.1.7) (#40)  \n- Silence native mode message when buffs are collapsed  \n    - Skip the \"Expand your buffs\" message when native mode falls back because buffs are collapsed  \n    - Other unsupported-state messages still appear once per state change  \n- Fall back to the existing renderer with BlizzBuffsFacade (#39)  \n    - Report BlizzBuffsFacade as unsupported for native mode so its Masque-skinned  \n      Blizzard buff buttons stay visible and clickable  \n    - Keep BetterBlizzFrames priority and resume native mode when the addon is absent  \n    - Extend the native lifecycle replay and record source evidence"
@@ -22,11 +27,6 @@
       "tag": "v2.3.1",
       "published": "2026-10-16",
       "notes": "# BuffTimers\n\n## [v2.3.1](https://github.com/sandervspl/BuffTimers/tree/v2.3.1) (2026-10-16)\n[Full Changelog](https://github.com/sandervspl/BuffTimers/compare/v2.3.0...v2.3.1) [Previous Releases](https://github.com/sandervspl/BuffTimers/releases)\n\n- Update Retail Interface for 12.1.5 (#36)  \n    * Update Retail Interface for 12.1.5  \n    * Synchronize Retail client fixture and reference mapping"
-    },
-    {
-      "tag": "v2.3.0",
-      "published": "2026-09-26",
-      "notes": "# BuffTimers\n\n## [v2.3.0](https://github.com/sandervspl/BuffTimers/tree/v2.3.0) (2026-09-25)\n[Full Changelog](https://github.com/sandervspl/BuffTimers/compare/v2.2.2...v2.3.0) [Previous Releases](https://github.com/sandervspl/BuffTimers/releases)\n\n- Add detailed aura time on hover"
     }
   ],
   "stats": {
@@ -35,6 +35,7 @@
     "contributors": 8,
     "lastRelease": "2026-12-02",
     "releaseDates": [
+      "2026-12-02",
       "2026-12-02",
       "2026-11-16",
       "2026-11-15",
@@ -82,8 +83,7 @@
       "2023-11-12",
       "2023-11-09",
       "2023-10-15",
-      "2023-09-07",
-      "2023-08-24"
+      "2023-09-07"
     ]
   },
   "languages": [

@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "id": "angleur",
+  "repo": "LegolandoBloom/Angleur",
+  "about": "Regarding contributions to the project:\n\nWhile I am not against merging contributions from the community, I haven't done so yet(other than translations) because I often find myself wanting to stick to a particular vision. \n\nObviously, this is quite arbitrary and I can't expect anyone to magically understand how my brain perceives how things \"should be\". My proposal:\n- Please start an issue on GitHub, or message me on my discord server(listen on my curseforge page) before you use your precious time for something I might not be able to add. You can simply describe me the way you wish to implement and I can give you the go-ahead beforehand.\nNote: There are weeks when I'm busy with life stuff and I forget to check GitHub, but I'll always respond discord queries since it's a program I use for non-dev related things as well, so you can just ping me there.",
+  "releases": [
+    {
+      "tag": "2.9.83",
+      "published": "2026-12-02",
+      "notes": "# Angleur\n\n## [2.9.83](https://github.com/LegolandoBloom/Angleur/tree/2.9.83) (2026-12-02)\n[Full Changelog](https://github.com/LegolandoBloom/Angleur/compare/Angleur-2.9.82-ToggleEquipmentColdFix...2.9.83) [Previous Releases](https://github.com/LegolandoBloom/Angleur/releases)\n\n- updated version number retail  \n- fixed xml syntax error  \n- added updated LegoUtil to Angleur"
+    },
+    {
+      "tag": "Angleur-2.9.82-ToggleEquipmentColdFix",
+      "published": "2026-11-22",
+      "notes": "# Angleur\n\n## [Angleur-2.9.82-ToggleEquipmentColdFix](https://github.com/LegolandoBloom/Angleur/tree/Angleur-2.9.82-ToggleEquipmentColdFix) (2026-11-22)\n[Full Changelog](https://github.com/LegolandoBloom/Angleur/compare/2.9.81-EqManAndLuaErrorHotfixes...Angleur-2.9.82-ToggleEquipmentColdFix) [Previous Releases](https://github.com/LegolandoBloom/Angleur/releases)\n\n- fixed taint error from toggling equipment frame"
+    },
+    {
+      "tag": "2.9.81-EqManAndLuaErrorHotfixes",
+      "published": "2026-11-11",
+      "notes": "# Angleur\n\n## [2.9.81-EqManAndLuaErrorHotfixes](https://github.com/LegolandoBloom/Angleur/tree/2.9.81-EqManAndLuaErrorHotfixes) (2026-11-11)\n[Full Changelog](https://github.com/LegolandoBloom/Angleur/compare/2.9.8-AutoEquipFishingRod...2.9.81-EqManAndLuaErrorHotfixes) [Previous Releases](https://github.com/LegolandoBloom/Angleur/releases)\n\n- fixed UI bug caused by search bar taint:  \n    - disabled \"search tags\" in Angleur's Addons Tab entry for the \"Open Config Panel\" button.  \n    May re-enable if this is fixed in the future.  \n- eqMan will no longer equip offhand/mainhand weapons or trinkets in the wrong slots  \n- Legolando\\_HelpTipTemplate:  \n    - removed the superfluous self.partActive field  \n    - added methods: GetActivePartIndex() and GetActivePartTable()  \n- startingPart argument to Activate is now optional(HelpTip)  \n- added addon compartment to Forever(same as Retail)  \n- Big Important Changes to HelpTip Template:  \n    - added method :ResetTutorial()  \n        sets tutorial savedVar to part 1  \n        calls :ResetAttempts()  \n    - added method :ResetAttempts()  \n    - added method :HasRunOutOfAttempts()  \n    now possible to give an optional \"max attempts\" to the HelpTip template. If not completed previously, it will show the user the tutorial again, until the max attempts reached, upon which :SkipTutorial() will be called.  \n    :SkipTutorial() now calls :ResetAttempts()  \n    :Activate() will call :HasRunOutOfAttemts and if true, will call SkipTutorial and return early  \n    Made changes to tiny\\_base.lua and firstInstall.lua to fit new HelpTipTemplate  \n    init.lua -> Init\\_AngleurSavedVariables now also sets AngleurTutorial.attemptsRemaining  \n- Legolando\\_HelpTipTemplate CloseButton now has the same, built-in texture on all flavors with proper normal, pushed and hilight textures.  \n- Renamed AngleurVanilla\\_FishingSpellTable and AngleurVanilla\\_FishingPoleTable to AngleurVanillaForever  \n    Vanilla and Forever fishing spell and pole tables will be merged for now. In case vanilla fishing rods get ported to Forever over the year. Eventually I will separate them."
+    },
+    {
+      "tag": "2.9.8-AutoEquipFishingRod",
+      "published": "2026-11-07",
+      "notes": "# Angleur\n\n## [2.9.8-AutoEquipFishingRod](https://github.com/LegolandoBloom/Angleur/tree/2.9.8-AutoEquipFishingRod) (2026-11-07)\n[Full Changelog](https://github.com/LegolandoBloom/Angleur/compare/2.9.79-Forever-SoftInteractFix...2.9.8-AutoEquipFishingRod) [Previous Releases](https://github.com/LegolandoBloom/Angleur/releases)\n\n- added whereisbobberscanner disclaimer with tooltip  \n    updated CreateSet&Add button tooltip(forever)  \n- reorganized tiny panel ui(forever)  \n- changed ordering of checkboxes on tiny panel (retail) iconoff is now right after offInteract  \n    adding softIcon checkbox to forever  \n- changed \"soft icon off\" to \"soft icon\"(now checked by default, and being checked now means icon is shown aka logic reversed)  \n    softIcon checkbox will now force set the icon CVar permanently according to its checked state(it is on by default)  \n    Note: Can't use TempCVars(Lego version) because we want it to be fully disabled when unchecked, not just \"released\" to previous value  \n- Camelot.toc: moved character saved variables back to their rightful place(no longer in general saved vars)  \n    \\_\\_ Restoring EqMan to Forever \\_\\_  \n    all relevant changes are between/below FOREVER-EQMAN-RESTORATION tag.  \n    Added method: Angleur\\_FixClassicEqSetBugOnLogin, it is currently not used as I discovered a better one. All its relevant code additions and changes are between FOREVER-EQSET-BUGFIX-LOGINMETHOD tags.  \n    Added method: \\_autoAddFishingRodForSupportedVersion  \n    (actively in use for forever)  \n    All its relevant code additions and changes are between FOREVER-AUTOADD-FISHINGROD tags  \n    CreateSet&Add button now calls Angleur\\_AddToEquipmentSet() with OnClick. (was separated for vanilla and forever to see if the set would be force-deleted, still the case for vanilla for now)  \n    No longer force deletes set if all extra items slots are empty. Instead, it is now based on whether a fishing rod is found in the inventory.(uses the vanilla rod list to check for now)  \n    \\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_  \n    NOTE:  \n    When done testing and are confident, add all these changes from forever to TBC and Vanilla"
+    },
+    {
+      "tag": "2.9.79-Forever-SoftInteractFix",
+      "published": "2026-11-05",
+      "notes": "# Angleur\n\n## [2.9.79-Forever-SoftInteractFix](https://github.com/LegolandoBloom/Angleur/tree/2.9.79-Forever-SoftInteractFix) (2026-11-04)\n[Full Changelog](https://github.com/LegolandoBloom/Angleur/compare/2.9.78-DoubleClick-Improvement...2.9.79-Forever-SoftInteractFix) [Previous Releases](https://github.com/LegolandoBloom/Angleur/releases)\n\n- Reaorganized tiny tab(forever)  \n- added offInteract to Forever's tiny panel  \n    added tiny\\_camelot(a copied and modified version of tiny\\_vanilla)  \n    init.lua now initializes ang.camelot with the rest (not used for anything for now)  \n- removed unnecessary @debug flag from Angleur\\_Camelot.toc(we can't test on Retail with this toc version anyway)  \n    Reorganized UI in standard tab(forever)  \n    added \\_load\\_forever() method to init.lua  \n    changed \\_load\\_not\\_retail() method to \\_load\\_not\\_forever\\_or\\_retail() in init.lua  \n    Added txt file: Testing Forever Version on Retail  \n    Updated licence date  \n- added retail based debug option to Camelot.toc  \n    (using #@debug@ and #@end-debug@)(it won't be packaged)  \n- added \"|FOREVER Bobber Scanner Removal|\" tag as comment on top of Forever bobber scanner removal code additions(delete later)  \n    removed bobber scanner related things from the Camelot toc file  \n    fixed a logical error{line 804(or 801 on previous version) of init.lua}  \n    removed forever version from double click's bobber scanner related code  \n    duplicated tabs->standard\\_mists, removed softinteract parts and renamed the copy: standard\\_camelot  \n- removing bobber scanner from forever, and changing soft interact systems to mirror Retail  \n    also added forced Arc tempcvar(forever only) on channel start  \n- changed notes in camelot toc"
+    }
+  ],
+  "stats": {
+    "stars": 10,
+    "openIssues": 5,
+    "contributors": 4,
+    "lastRelease": "2026-12-02",
+    "releaseDates": [
+      "2026-12-02",
+      "2026-11-22",
+      "2026-11-11",
+      "2026-11-07",
+      "2026-11-05",
+      "2026-10-08",
+      "2026-10-02",
+      "2026-09-28",
+      "2026-09-24",
+      "2026-09-20",
+      "2026-09-20",
+      "2026-09-20",
+      "2026-09-20",
+      "2026-09-07",
+      "2026-08-31",
+      "2026-08-12",
+      "2026-08-12",
+      "2026-07-22",
+      "2026-07-10",
+      "2026-07-09",
+      "2026-06-15",
+      "2026-06-15",
+      "2026-06-13",
+      "2026-06-12",
+      "2026-06-05",
+      "2026-05-11",
+      "2026-04-16",
+      "2026-04-12",
+      "2026-04-06",
+      "2026-04-05",
+      "2026-04-04",
+      "2026-03-28",
+      "2026-03-25",
+      "2026-03-20"
+    ]
+  },
+  "languages": [
+    "ruRU"
+  ],
+  "technical": {
+    "folders": [
+      "Angleur"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era"
+    ],
+    "savedVariables": [
+      "AngleurConfig",
+      "Angleur_TinyOptions",
+      "AngleurMinimapButton",
+      "AngleurTutorial",
+      "AngleurClassicConfig",
+      "AngleurBobberScannerUI"
+    ],
+    "savedVariablesPerCharacter": [
+      "AngleurCharacter",
+      "Angleur_SlottedExtraToys",
+      "Angleur_SlottedExtraItems",
+      "Angleur_SwapoutItemsSaved",
+      "Angleur_CVars",
+      "AngleurClassic_CVars",
+      "AngleurAudio"
+    ]
+  }
+}
