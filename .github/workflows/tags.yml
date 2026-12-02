@@ -101,6 +101,10 @@ jobs:
           extra=()
           if [ "$RETAG" = "true" ]; then extra+=(--retag); fi
           if [[ "$LIMIT" =~ ^[1-9][0-9]{0,4}$ ]]; then extra+=(--limit "$LIMIT"); fi
+          # The authors' own Category and topics, a hint for Claude, from discovery's candidates.json (none if it can't be read).
+          if git fetch -q --no-tags --depth 1 origin checker && git show origin/checker:candidates.json > "$RUNNER_TEMP/candidates.json" 2>/dev/null; then
+            extra+=(--candidates "$RUNNER_TEMP/candidates.json")
+          fi
           dotnet run scripts/tags.cs -- "${extra[@]}" --summary "$GITHUB_STEP_SUMMARY" | tee "$RUNNER_TEMP/body.md"
           dotnet run scripts/validate.cs -- tags.json
           pr=$(gh pr list --head tags/infer --state open --json number --jq '.[0].number // empty')

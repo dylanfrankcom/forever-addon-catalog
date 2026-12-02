@@ -18,7 +18,7 @@
         "required": ["tags", "fingerprint"],
         "properties": {
           "tags": { "type": "array", "items": { "$ref": "catalog.schema.json#/$defs/tag" }, "maxItems": 3, "uniqueItems": true },
-          "list": { "description": "The tag list the row was chosen against. A row without it, or with an older one, was chosen against an earlier list and is used only for an entry the author tagged nothing; the re-tag replaces it.", "type": "integer", "minimum": 2 },
+          "list": { "description": "The tag list the row was chosen against. 3: chosen with the author's Category and topics as a hint, and the row decides the entry's tags. 2: the same closed list without that hint; the author's own tags come first. A row without it, or with an older one, was chosen against an earlier list and is used only for an entry the author tagged nothing. The re-tag replaces rows below the current list.", "type": "integer", "minimum": 2 },
           "fingerprint": { "description": "The first 16 hex digits of the SHA-256 of the entry's name, summary and folders, one per line, when the tags were chosen.", "type": "string", "pattern": "^[0-9a-f]{16}$" }
         }
       }
