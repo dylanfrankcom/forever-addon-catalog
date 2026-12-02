@@ -11,7 +11,7 @@
 // Options: --catalog <file> (default ./catalog.json), --candidates <file> (default ./candidates.json), --out <file>
 // (default ./checks.json, also read as the previous run), --scope <edition ids, comma-separated | all> (default: the
 // open editions in --editions <file>, default ./editions.json, or Forever without it: only candidates that support one
-// of them are checked, each for every edition its release ships for), --hold-hours <n> (default 6),
+// of them are checked, each for every edition its release ships for), --hold-hours <n> (default 0: a new release is checked at once),
 // --summary <file> (also append the report there, as the workflow does with $GITHUB_STEP_SUMMARY), --overrides <dir>
 // (default ./overrides: where a repo that releases several add-ons names each one's tag prefix).
 //
@@ -50,7 +50,7 @@ if (args is ["--self-test"])
 
 string catalogArg = "catalog.json", candidatesArg = "candidates.json", outArg = "checks.json", overridesArg = "overrides", editionsArg = "editions.json";
 string? summaryArg = null, scope = null;
-var holdHours = 6.0;
+var holdHours = 0.0;
 var onlyRepos = new List<string>();
 for (var i = 0; i < args.Length; i++)
 {
@@ -1748,8 +1748,8 @@ static class SelfTest
         new() { ["repo"] = "a/thing", ["editions"] = new JsonArray(editions.Select(e => (JsonNode)e).ToArray()) };
 
     static Task<JsonObject> Run(JsonObject candidate, (JsonNode Release, Dictionary<string, byte[]> Files) release, JsonObject? previous = null,
-        string? problem = null, bool offline = false, Func<string, string, Task<string?>>? builtBy = null) =>
-        Checker.CheckAsync(new(candidate, problem is null ? release.Release : null, problem, previous, Editions, Rules, Now, TimeSpan.FromHours(6)),
+        string? problem = null, bool offline = false, Func<string, string, Task<string?>>? builtBy = null, TimeSpan? hold = null) =>
+        Checker.CheckAsync(new(candidate, problem is null ? release.Release : null, problem, previous, Editions, Rules, Now, hold ?? TimeSpan.FromHours(6)),
             url => Task.FromResult(offline ? new Download(null, "offline")
                 : release.Files.TryGetValue(url, out var b) ? new Download(b, null) : new Download(null, "404")), builtBy);
 
@@ -1985,6 +1985,9 @@ static class SelfTest
             && Str(held["good"]?["forever"]?["release"]) == "v2");
         var heldOver = await Run(Candidate("forever"), Release("v3", "2026-11-26T05:00:00Z", ("T.zip", good, null)), passed);
         Check("hold over", Str(heldOver["state"]) == "checked" && Str(heldOver["release"]) == "v3");
+        var fresh = await Run(Candidate("forever"), Release("v3", "2026-11-26T11:59:00Z", ("T.zip", good, null)), passed, hold: TimeSpan.Zero);
+        Check("no hold (the default): a release published a minute ago is checked", Str(fresh["state"]) == "checked" && Str(fresh["release"]) == "v3"
+            && Str(fresh["published"]) == "2026-11-26T11:59:00Z");
         var offline = await Run(Candidate("forever"), Release("v3", Old, ("T.zip", good, null)), passed, offline: true);
         Check("download failed", Str(offline["state"]) == "error" && Str(offline["good"]?["forever"]?["release"]) == "v2" && Result(offline, "forever") == "passed");
         var unread = await Run(Candidate("forever"), Release("v3", Old), passed, problem: "GitHub answered 502");
