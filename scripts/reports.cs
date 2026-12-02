@@ -1892,6 +1892,47 @@ static class Contested
 /// </summary>
 static class RunState
 {
+    /// <summary>
+    /// How a trial item came about: "maintainer" (a pull request the maintainer merged or closed; a no is always theirs),
+    /// "automatic" (an automatic pull request did it), "declared" (listed from its author's pages), "discovered" (listed
+    /// from a GitHub release) or "hand" (an override). Null while it waits, or when the catalog can't tell (the pull
+    /// request that did it is older than those the run reads): never a guess.
+    /// </summary>
+    public static string? TrialHow(string item, string actual, JsonObject? entry, IReadOnlySet<string> automatic, IReadOnlySet<string> dossiersMerged, bool confirmMergedThatDay)
+    {
+        if (actual == "rejected")
+        {
+            return "maintainer";
+        }
+        if (actual != "approved")
+        {
+            return null;
+        }
+        var parts = item.Split('/');
+        if (parts.Length == 3)
+        {
+            return automatic.Contains(item) ? "automatic" : confirmMergedThatDay ? "maintainer" : null;
+        }
+        if (parts is [_, "tenure"])
+        {
+            return "automatic";
+        }
+        if (automatic.Contains($"{parts[0]}/new") || automatic.Contains(item))
+        {
+            return "automatic";
+        }
+        if (dossiersMerged.Contains(parts[0]))
+        {
+            return "maintainer";
+        }
+        return Json.Str(entry?["from"]?["entry"]) switch
+        {
+            "declared" => "declared",
+            "override" => "hand",
+            _ => (entry?["sources"]?.AsArray() ?? []).OfType<JsonObject>().Any(s => Json.Str(s["type"]) == "github") ? "discovered" : null,
+        };
+    }
+
     public const string Envelope = "state";
     public static readonly byte[] Context = Encoding.UTF8.GetBytes("forever-addon-catalog run state v1");
     /// <summary>The context states were sealed with before: still opened, never written.</summary>
@@ -2357,6 +2398,8 @@ static class RunState
         // or, for one without markers, its decision table's rows; and each undo the maintainer asked for.
         var changeRows = new List<JsonObject>();
         var marked = new Dictionary<string, Undo.Change>(StringComparer.Ordinal);
+        // The trial items an automatic pull request did: its decision table's rows, and the changes its markers carry.
+        var automaticItems = new HashSet<string>(StringComparer.Ordinal);
         var undone = gh.Prs.Where(p => (Json.Str(p["headRefName"]) ?? "").StartsWith("reports/undo-", StringComparison.Ordinal) && Json.Str(p["state"]) == "MERGED")
             .Select(p => (Pr: p, Key: Regex.Match(Json.Str(p["body"]) ?? "", "<!-- undone: ([a-z]-[0-9a-f]{4,12}) -->").Groups[1].Value)).Where(u => u.Key.Length > 0).ToList();
         var rowPattern = new Regex("^\\| `(?<key>[^`]+)` \\| (?<name>.*?) \\| merged automatically \\|", RegexOptions.Multiline);
@@ -2383,6 +2426,7 @@ static class RunState
             }
             foreach (Match m in rowPattern.Matches(Json.Str(p["body"]) ?? ""))
             {
+                automaticItems.Add(m.Groups["key"].Value);
                 var addon = KeyFor(m.Groups["key"].Value.Split('/')[0]);
                 if (KeyPattern.IsMatch(addon))
                 {
@@ -2408,7 +2452,24 @@ static class RunState
         }
         var recent = new JsonArray(changeRows.OrderByDescending(r => Json.Str(r["at"]), StringComparer.Ordinal).Take(500).Select(r => (JsonNode)r).ToArray());
 
-        // What the trial rules would have done, against what happened (only where the catalog can tell what happened).
+        foreach (var c in marked.Values)
+        {
+            if (c.Kind == "v" && c.Parts[0].Path is ["addons", var vId, var vSite, var vEdition])
+            {
+                automaticItems.Add($"{vId}/{vSite}/{vEdition}");
+            }
+            else if (c.Kind == "n")
+            {
+                automaticItems.Add($"{c.Addon}/new");
+            }
+        }
+        var merged = gh.Prs.Where(p => Json.Str(p["state"]) == "MERGED").ToList();
+        var dossiersMerged = merged.Select(p => Json.Str(p["headRefName"]) ?? "").Where(h => h.StartsWith("reports/dossier/", StringComparison.Ordinal))
+            .Select(h => h["reports/dossier/".Length..]).ToHashSet(StringComparer.Ordinal);
+        var confirmDays = merged.Where(p => Json.Str(p["headRefName"]) == "reports/confirm").Select(p => DayOf(Json.Str(p["mergedAt"]))).OfType<string>().ToHashSet(StringComparer.Ordinal);
+
+        // What the trial rules would have done, against what happened (only where the catalog can tell what happened),
+        // and how it came about.
         var trials = new JsonArray();
         foreach (var (day, results) in shadowDays)
         {
@@ -2441,6 +2502,8 @@ static class RunState
                     ["unmet"] = new JsonArray((result?["unmet"]?.AsArray() ?? []).Select(u => Json.Str(u)).OfType<string>().Where(u => RuleIds.Contains(u)).Take(12)
                         .Select(u => (JsonNode)JsonValue.Create(u)!).ToArray()),
                     ["hold"] = Json.Str(result?["hold"]) is { } h ? Cut(h, 40) : null, ["actual"] = actual,
+                    ["how"] = TrialHow(item, actual, entries.GetValueOrDefault(addonId), automaticItems, dossiersMerged,
+                        DayOf(Json.Str(confirmed["addons"]?[addonId]?[parts.ElementAtOrDefault(1) ?? ""]?[parts.ElementAtOrDefault(2) ?? ""]?["date"])) is { } cd && confirmDays.Contains(cd)),
                 });
             }
         }
@@ -8408,6 +8471,27 @@ static class Tests
         Expect("state: each listed add-on says where its listing came from: its author's pages, players, or neither; a candidate neither",
             Json.Str(FromOf(declaredState)) == "author" && Json.Str(FromOf(state)) == "players" && FromOf(establishedState) is null
             && state["addons"]!.AsArray().OfType<JsonObject>().Where(a => a["id"] is null).All(a => a.ContainsKey("from") && a["from"] is null));
+        var noKeys = new HashSet<string>(StringComparer.Ordinal);
+        var ghEntry = Obj("""{"id":"x","sources":[{"type":"github","repo":"a/X"}]}""");
+        var playersEntry = Obj("""{"id":"x","sources":[{"type":"wago","id":"aB3dE6fG"}]}""");
+        Expect("state: each trial item says how it came about: a no is always the maintainer's, a wait has no route, and an unknown route is null, never a guess",
+            RunState.TrialHow("x/new", "rejected", null, noKeys, noKeys, false) == "maintainer"
+            && RunState.TrialHow("x/wago/forever", "rejected", null, noKeys, noKeys, false) == "maintainer"
+            && RunState.TrialHow("x/new", "waiting", playersEntry, noKeys, noKeys, false) is null
+            && RunState.TrialHow("x/wago/forever", "approved", null, new HashSet<string> { "x/wago/forever" }, noKeys, false) == "automatic"
+            && RunState.TrialHow("x/wago/forever", "approved", null, noKeys, noKeys, true) == "maintainer"
+            && RunState.TrialHow("x/wago/forever", "approved", null, noKeys, noKeys, false) is null
+            && RunState.TrialHow("x/tenure", "approved", playersEntry, noKeys, noKeys, false) == "automatic"
+            && RunState.TrialHow("x/new", "approved", playersEntry, new HashSet<string> { "x/new" }, noKeys, false) == "automatic"
+            && RunState.TrialHow("x/list", "approved", playersEntry, new HashSet<string> { "x/new" }, noKeys, false) == "automatic"
+            && RunState.TrialHow("x/new", "approved", playersEntry, noKeys, new HashSet<string> { "x" }, false) == "maintainer"
+            && RunState.TrialHow("x/new", "approved", Obj("""{"id":"x","from":{"entry":"declared","repository":"a/X"}}"""), noKeys, noKeys, false) == "declared"
+            && RunState.TrialHow("x/new", "approved", Obj("""{"id":"x","from":{"entry":"override"}}"""), noKeys, noKeys, false) == "hand"
+            && RunState.TrialHow("x/new", "approved", ghEntry, noKeys, noKeys, false) == "discovered"
+            && RunState.TrialHow("x/new", "approved", playersEntry, noKeys, noKeys, false) is null);
+        Expect("state: the run's trials carry how: a version an automatic pull request's table merged, and null for one still waiting",
+            state["trials"]!.AsArray().OfType<JsonObject>().First(t => Json.Str(t["item"]) == "auctionator/wago/forever") is { } autoTrial && Json.Str(autoTrial["how"]) == "automatic"
+            && state["trials"]!.AsArray().OfType<JsonObject>().Where(t => Json.Str(t["actual"]) == "waiting").All(t => t.ContainsKey("how") && t["how"] is null));
         if (Environment.GetEnvironmentVariable("RUN_STATE_SAMPLE") is { Length: > 0 } samplePath)
         {
             File.WriteAllText(samplePath, Json.Write(state));
