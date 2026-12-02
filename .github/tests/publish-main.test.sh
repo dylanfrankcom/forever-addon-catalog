@@ -38,6 +38,9 @@ setup overrides/a.json '{"name":"x"}'
 publish; expect "main changed an override: nothing published, run not failed" "$?/$(remote_catalog)" "0/v1"
 grep -q "overrides/a.json" "$work/out"; expect "it names what changed" "$?" "0"
 
+setup tags.json '{"thing":["bags"]}'
+publish; expect "main changed tags.json (a build input, as the stale check counts it): nothing published" "$?/$(remote_catalog)" "0/v1"
+
 setup catalog.json "v9"
 publish; expect "main changed the generated files: nothing published, no conflict left" "$?/$(remote_catalog)/$(git -C "$work/run" status --porcelain | wc -l)" "0/v9/0"
 

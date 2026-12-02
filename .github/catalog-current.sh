@@ -10,7 +10,8 @@
 
 set -euo pipefail
 
-INPUTS=(scripts/generate.cs scripts/details.cs overrides listed optout.json confirmed.json tags.json similar.json schema)
+# What the build reads: the list publish-main.sh uses too.
+mapfile -t INPUTS < <(grep -v -e '^#' -e '^[[:space:]]*$' "$(dirname "$0")/build-inputs.txt" | tr -d '\r')
 
 check() {
   local built_file=$1 limit=${2:-10800} built now waiting oldest when subject
@@ -38,7 +39,10 @@ check() {
 }
 
 self_test() {
-  local dir failures=0 old new
+  local dir failures=0 old new input
+  for input in listed tags.json similar.json editions.json scripts/generate.cs; do
+    printf '%s\n' "${INPUTS[@]}" | grep -qx "$input" || { echo "FAIL the build inputs name $input"; failures=1; }
+  done
   dir=$(mktemp -d)
   trap 'rm -rf "$dir"' RETURN
   (
