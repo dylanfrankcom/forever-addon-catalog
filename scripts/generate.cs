@@ -602,8 +602,14 @@ static partial class Text
 /// <summary>The catalog's closed tag list, and the author's own tags from the .toc's Category and the repository's topics.</summary>
 static class Tags
 {
-    /// <summary>The list tags.json rows are chosen against (their "list"); a row from an earlier one is used only for an untagged entry.</summary>
-    public const int ListVersion = 2;
+    /// <summary>
+    /// The list tags.json rows are chosen against (their "list"). A row on it decides its entry's tags; one on the
+    /// unhinted list keeps the author's first, as before; one from an earlier list is used only for an untagged entry.
+    /// </summary>
+    public const int ListVersion = 3;
+
+    /// <summary>The same closed list, chosen without the author's words as a hint: the author's own tags come first.</summary>
+    public const int UnhintedListVersion = 2;
 
     /// <summary>The closed list in display order, as published in tagList. The schema's enum names the same IDs.</summary>
 
@@ -2757,12 +2763,13 @@ static class Generator
 /// dropped.
 /// </summary>
 /// <summary>
-/// tags.json (schema/tags.schema.json): tags chosen for every entry from the add-on's name, summary, folders and README.
-/// The author's own (its .toc and topics) come first and the row fills up to 3; an override's tags are never touched. An
-/// entry with none of its author's is marked from.tags "inferred". "other" is used only when nothing else is. A row
-/// chosen against an earlier list (no "list", or an older one) is used only for an entry with no tags of its own, until
-/// the re-tag replaces it. Each row keeps a fingerprint of what its tags were chosen from, so they can be chosen again
-/// when it changes.
+/// tags.json (schema/tags.schema.json): tags chosen for every entry from the add-on's name, summary, folders and README,
+/// with the author's own Category and topics as a hint. A row on the current list decides its entry's tags, marked
+/// from.tags "inferred"; the author's keyword-matched tags are only the fallback for an entry with no row yet. An
+/// override's tags are never touched. "other" is used only when nothing else is. A row on the unhinted list (2) keeps
+/// the author's first and fills up to 3, as before, and one from an earlier list is used only for an entry with no tags
+/// of its own, until the re-tag replaces them. Each row keeps a fingerprint of what its tags were chosen from, so they
+/// can be chosen again when it changes.
 /// </summary>
 static class InferredTags
 {
@@ -2789,8 +2796,8 @@ static class InferredTags
                 continue;
             }
             var own = Generator.Strings(entry["tags"]);
-            var current = row["list"] is JsonValue v && v.TryGetValue<int>(out var list) && list == Tags.ListVersion;
-            if (own.Count > 0 && !current)
+            var list = row["list"] is JsonValue v && v.TryGetValue<int>(out var n) ? n : 0;
+            if (own.Count > 0 && list != Tags.ListVersion && list != Tags.UnhintedListVersion)
             {
                 continue;
             }
@@ -2798,13 +2805,15 @@ static class InferredTags
             {
                 changed++;
             }
-            var tags = Merge(own, Generator.Strings(row["tags"]));
-            if (tags.Count == 0 || tags.SequenceEqual(own))
+            // On the current list the row decides (the author's words were its hint); before it, the author's come first.
+            var decides = list == Tags.ListVersion;
+            var tags = Merge(decides ? [] : own, Generator.Strings(row["tags"]));
+            if (tags.Count == 0 || (!decides && tags.SequenceEqual(own)))
             {
                 continue;
             }
             entry["tags"] = new JsonArray(tags.Select(t => (JsonNode)JsonValue.Create(t)!).ToArray());
-            if (own.Count == 0 && entry["from"] is JsonObject from)
+            if ((decides || own.Count == 0) && entry["from"] is JsonObject from)
             {
                 from["tags"] = "inferred";
             }
@@ -4392,6 +4401,26 @@ static class SelfTest
         Check("inferred tags: used for an untagged entry, marked inferred", List(untagged["tags"]).SequenceEqual(["map-travel", "quests"]) && Str(untagged["from"]!["tags"]) == "inferred");
         Check("inferred tags: a row from an earlier list never adds to the author's", List(authorTagged["tags"]).SequenceEqual(["quests"]) && Str(authorTagged["from"]!["tags"]) == "topics");
         Check("inferred tags: none fit leaves none", noneFit["tags"] is null && noneFit["from"]!["tags"] is null);
+        Check("inferred tags: an unhinted row (list 2) keeps the author's first and fills up to 3, as before; an override wins",
+            List(filled["tags"]).SequenceEqual(["quests", "map-travel", "leveling"]) && Str(filled["from"]!["tags"]) == "toc-category"
+            && List(tagPinned["tags"]).SequenceEqual(["bags"]) && Str(tagPinned["from"]!["tags"]) == "override");
+        var categoryTagged = Obj("""{"id":"h","name":"H","folders":["H"],"tags":["collections"],"from":{"tags":"toc-category"}}""");
+        var topicTagged = Obj("""{"id":"t","name":"T","folders":["T"],"tags":["quests"],"from":{"tags":"topics"}}""");
+        var hintPinned = Obj("""{"id":"q","name":"Q","folders":["Q"],"tags":["bags"],"from":{"tags":"override"}}""");
+        var noRow = Obj("""{"id":"r","name":"R","folders":["R"],"tags":["chat"],"from":{"tags":"topics"}}""");
+        var hinted = new JsonObject { ["addons"] = new JsonObject
+        {
+            ["h"] = new JsonObject { ["tags"] = new JsonArray("class", "combat"), ["fingerprint"] = InferredTags.Fingerprint(categoryTagged), ["list"] = Tags.ListVersion },
+            ["t"] = new JsonObject { ["tags"] = new JsonArray("other"), ["fingerprint"] = InferredTags.Fingerprint(topicTagged), ["list"] = Tags.ListVersion },
+            ["q"] = new JsonObject { ["tags"] = new JsonArray("chat"), ["fingerprint"] = InferredTags.Fingerprint(hintPinned), ["list"] = Tags.ListVersion },
+        } };
+        InferredTags.Apply([categoryTagged, topicTagged, hintPinned, noRow], hinted);
+        Check("inferred tags: a row chosen with the author's hint decides the entry's tags over the author's keyword ones, marked inferred",
+            List(categoryTagged["tags"]).SequenceEqual(["class", "combat"]) && Str(categoryTagged["from"]!["tags"]) == "inferred"
+            && List(topicTagged["tags"]).SequenceEqual(["other"]) && Str(topicTagged["from"]!["tags"]) == "inferred");
+        Check("inferred tags: the author's keyword tags only for an entry with no row yet; an override still wins",
+            List(noRow["tags"]).SequenceEqual(["chat"]) && Str(noRow["from"]!["tags"]) == "topics"
+            && List(hintPinned["tags"]).SequenceEqual(["bags"]) && Str(hintPinned["from"]!["tags"]) == "override");
         Check("inferred tags: when the author's tags miss every chosen one, the chosen main tag goes first, then the author's",
             InferredTags.Merge(["combat", "professions", "quests"], ["map-travel", "tooltips"]).SequenceEqual(["map-travel", "combat", "professions"])
             && InferredTags.Merge(["interface-tweaks"], ["interface-suites"]).SequenceEqual(["interface-suites", "interface-tweaks"])
