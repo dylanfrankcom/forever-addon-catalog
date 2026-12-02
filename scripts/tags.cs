@@ -22,7 +22,8 @@
 //   ... dotnet run scripts/tags.cs -- --dry-run       # lists the entries it would ask about
 //   ... dotnet run scripts/tags.cs -- --self-test     # offline tests
 // Options: --catalog f (catalog.json), --tags f (tags.json), --details dir (addons), --batch n (50),
-// --max-batches n (10), --limit n (up to n entries this run, past --max-batches), --retag (ask about rows from an earlier list),
+// --max-batches n (10), --limit n (up to n entries this run, past --max-batches; never past Infer.MaxPerRun, what one pull
+// request's text can carry with its undo keys), --retag (ask about rows from an earlier list),
 // --candidates f (discovery's candidates.json, for the author's Category and topics; without it, no hint),
 // --summary f (appends what it did), --rejected f (rejected.json).
 //   ... dotnet run scripts/tags.cs -- --guard base/tags.json --changed changed.txt   # 0: allowed, 1: refused
@@ -110,7 +111,7 @@ if (!retag && Infer.Stale(catalog, file) is > 0 and var stale)
     Finish();
     return 0;
 }
-pending = pending.Take(limit).ToList();
+pending = pending.Take(Math.Min(limit, Infer.MaxPerRun)).ToList();
 if (dryRun || pending.Count == 0)
 {
     foreach (var entry in pending.Take(200))
@@ -251,7 +252,15 @@ static class Infer
     public static readonly string[] Fixed = List.Select(t => t.Tag).ToArray();
 
     /// <summary>How many batches a run asks: --max-batches, or with --limit as many as the limit needs, so one run can tag every entry.</summary>
-    public static int Batches(int batchSize, int maxBatches, int limit) => limit == int.MaxValue ? maxBatches : (limit + batchSize - 1) / batchSize;
+    /// <summary>
+    /// The most rows one run writes: its pull request's text carries an undo key for each (about 330 characters), and
+    /// GitHub refuses a text past 65,536 characters, so a run past about 190 rows couldn't open its pull request.
+    /// </summary>
+    public const int MaxPerRun = 150;
+
+    /// <summary>How many batches a run asks: the usual cap, or what --limit needs past it, never past MaxPerRun.</summary>
+    public static int Batches(int batchSize, int maxBatches, int limit) =>
+        Math.Min(limit == int.MaxValue ? maxBatches : (limit + batchSize - 1) / batchSize, (MaxPerRun + batchSize - 1) / batchSize);
 
     static readonly JsonSerializerOptions Options = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
@@ -602,7 +611,10 @@ static class Tests
             && Infer.Describe(withRepo, "nowhere")["author"] is null && Infer.Describe(byId["new"], "nowhere", hints)["author"] is null
             && Infer.Request([Infer.Describe(withRepo, "nowhere", hints)])["system"]!.ToString().Contains("not as tags to copy", StringComparison.Ordinal));
         Expect("batches: the usual cap without a limit; a limit asks up to that many, past the cap",
-            Infer.Batches(50, 10, int.MaxValue) == 10 && Infer.Batches(50, 10, 50) == 1 && Infer.Batches(50, 10, 1500) == 30 && Infer.Batches(50, 10, 51) == 2);
+            Infer.Batches(10, 10, int.MaxValue) == 10 && Infer.Batches(50, 10, 50) == 1 && Infer.Batches(50, 10, 51) == 2);
+        Expect("batches: never more rows than one pull request's text can carry, whatever the limit or the cap",
+            Infer.Batches(50, 10, int.MaxValue) * 50 <= Infer.MaxPerRun + 49 && Infer.Batches(50, 10, 1500) == 3 && Infer.Batches(50, 100, int.MaxValue) == 3
+            && Infer.MaxPerRun * 330 + 10_000 < 65_536);
         Expect("list: the closed list matches the schema's, in order", JsonNode.Parse(File.ReadAllText(Path.Combine("schema", "catalog.schema.json")))!["$defs"]!["tag"]!["enum"]!
             .AsArray().Select(t => (string)t!).SequenceEqual(Infer.Fixed));
         Expect("fingerprint: matches the generator's (name, summary, folders, one per line)",
