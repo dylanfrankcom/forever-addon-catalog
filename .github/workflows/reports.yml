@@ -44,6 +44,8 @@ permissions:
   pull-requests: write
   issues: write
   actions: write
+  # Only to show the dossier guard's result on the pull requests it opens (Exceptions for the maintainer).
+  statuses: write
 
 concurrency:
   group: relay-reports
@@ -254,6 +256,20 @@ jobs:
             done < "$RUNNER_TEMP/exceptions/lapsed.txt"
           fi
           trap 'git switch -q -f -C main origin/main; git clean -fdq -- overrides listed' EXIT
+          # The dossier guard validate.yml runs when a person pushes, run on each commit pushed here (the workflow's own
+          # pushes start no workflow), its result shown on the pull request as the "Dossier guard" status: a refusal is
+          # a failing check, so the pull request doesn't look ready. Never fails the step.
+          show_guard() {
+            local state=success text="Only this add-on's files and the author records"
+            if ! bash .github/pr-guard.sh dossier main "$(git rev-parse HEAD)" "$1" > "$RUNNER_TEMP/guard.txt" 2>&1; then
+              # The first reason, in the guard's own words (a path and what's wrong), within a status's 140 characters.
+              state=failure; text=$(sed -n 's/^refused: //p' "$RUNNER_TEMP/guard.txt" | head -1 | tr -d '`' | cut -c1-140)
+              text=${text:-Refused: the run's log says why}
+              echo "::warning::The dossier guard refused $1."; cat "$RUNNER_TEMP/guard.txt"
+            fi
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$(git rev-parse HEAD)" -f state="$state" -f context="Dossier guard" \
+              -f description="$text" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null || true
+          }
           for dir in "$RUNNER_TEMP"/exceptions/*/; do
             [ -f "$dir/branch" ] || continue
             branch=$(cat "$dir/branch")
@@ -286,6 +302,7 @@ jobs:
                   git commit -q -F "$dir/title"
                   if git push -q --force-with-lease="$branch:$head" origin "$branch"; then
                     gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$number" --input "$dir/update.json" >/dev/null || true
+                    show_guard "$branch"
                     echo "Refreshed $branch to today's main."
                   fi
                 elif [ "$ok" != true ]; then
@@ -316,6 +333,7 @@ jobs:
             git add overrides listed
             git commit -q -F "$dir/title"
             git push -q origin "$branch"
+            show_guard "$branch"
             number=$(gh api "repos/$GITHUB_REPOSITORY/pulls" --input "$dir/pr.json" --jq .number)
             gh api "repos/$GITHUB_REPOSITORY/issues/$number/labels" -f "labels[]=exception" >/dev/null || true
             gh api "repos/$GITHUB_REPOSITORY/issues/$number/comments" --input "$dir/comment.json" >/dev/null || true
