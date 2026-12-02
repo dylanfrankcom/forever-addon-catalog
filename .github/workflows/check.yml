@@ -23,9 +23,9 @@ on:
   workflow_dispatch:
     inputs:
       scope:
-        description: "Edition ID whose add-ons are checked, or all"
+        description: "Edition IDs whose add-ons are checked (comma-separated), or all; empty: the open editions in editions.json"
         type: string
-        default: forever
+        default: ""
 
 permissions:
   contents: write
@@ -71,8 +71,10 @@ jobs:
         if: steps.data.outputs.ready == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          SCOPE: ${{ inputs.scope || 'forever' }}
-        run: dotnet run scripts/check.cs -- --candidates data/candidates.json --out data/checks.json --scope "$SCOPE" --summary "$GITHUB_STEP_SUMMARY"
+          SCOPE: ${{ inputs.scope }}
+        run: |
+          scope=(); if [ -n "$SCOPE" ]; then scope=(--scope "$SCOPE"); fi
+          dotnet run scripts/check.cs -- --candidates data/candidates.json --out data/checks.json "${scope[@]}" --summary "$GITHUB_STEP_SUMMARY"
       - name: Save checks.json
         if: steps.data.outputs.ready == 'true'
         working-directory: data

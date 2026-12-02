@@ -6,7 +6,7 @@
 
 **An open catalog of World of Warcraft add-ons, found and checked from their authors' own releases.**
 
-About 1,370 add-ons for WoW Forever, each one downloaded and inspected before it's listed. [Forever Add-on Manager](https://github.com/dylanfrankcom/forever-addon-manager) uses it to find, install and update add-ons, and any other add-on manager is welcome to use it too.
+About 1,640 add-ons, each one downloaded and inspected before it's listed. Today it lists add-ons for WoW Forever; other editions are opened one at a time, and [`editions.json`](editions.json) says which are open. [Forever Add-on Manager](https://github.com/dylanfrankcom/forever-addon-manager) uses it to find, install and update add-ons, and any other add-on manager is welcome to use it too.
 
 - 🔍 **Found automatically.** Add-ons released on GitHub are found by their `.toc` files, so nobody has to submit them.
 - ✅ **Checked before listed.** Every release is downloaded and inspected the way the app checks a file before installing it.
@@ -27,10 +27,10 @@ You don't need anything from this repository: [Forever Add-on Manager](https://g
 **Version reports.** For add-ons from CurseForge or Wago, the app can, if you agree, report the version you downloaded so the catalog can confirm it. Nothing about you or your PC is sent: see [what's sent and how reports are confirmed](CONTRIBUTING.md#version-reports-from-the-app).
 
 ## For add-on authors
-Thanks for making add-ons for Forever.
+Thanks for making add-ons.
 
 ### How listing works
-Your add-on is listed when its latest GitHub release lists the Forever Interface and passes the check. Its name, summary and links come from what you published, and the app installs and updates it straight from your GitHub release. Add-ons that are only on CurseForge or Wago can be listed too: players then download the zip there and hand it to the app.
+Your add-on is listed when its latest GitHub release lists the current Interface of an edition the catalog lists (the open editions in [`editions.json`](editions.json)) and passes the check. It's listed for each edition its release passes for. Its name, summary and links come from what you published, and the app installs and updates it straight from your GitHub release. Add-ons that are only on CurseForge or Wago can be listed too: players then download the zip there and hand it to the app.
 
 Only your own repository is ever listed. Copies and mirrors of your add-on uploaded by someone else are not.
 
@@ -42,7 +42,7 @@ Only your own repository is ever listed. Copies and mirrors of your add-on uploa
 
 ### Tips
 - **Publish a GitHub release.** That's what gives players one-click installs and updates. The [BigWigs packager](https://github.com/BigWigsMods/packager) can create one in the same run as your CurseForge and Wago uploads.
-- **List the Forever Interface in your `.toc`.** If you ship separate files per game version, a name that says which one is Forever's (ending in `-forever`, say) helps the right one get picked.
+- **List each edition's current Interface in your `.toc`.** If you ship separate files per game version, a name that says which edition each is for (`_Mainline`, `_Vanilla`, ending in `-forever`, say) helps the right one get picked.
 - **Build your release in a workflow and [attest it](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)** to earn the "Built by its own repo" badge.
 - **Several add-ons in one repository?** Give each its own tag prefix (`addon/v1.2.0`, `pack/v2.0.0`) and let us know with the **Task** form.
 - **Something to change** in your entry or your author links (homepage, profiles, support pages)? Open an issue with the **Task** form.
@@ -65,7 +65,7 @@ Nobody writes entries by hand. Four scripts build the catalog, each with its own
 
 1. **Discovery** searches public GitHub repositories for `.toc` files that list a current WoW Interface.
 2. **The release check** downloads each add-on's latest stable release and inspects it. A new release waits 6 hours before it's checked.
-3. **The generator** lists every add-on whose release passed for WoW Forever, taking its details from what the author published. A value the author didn't publish is left out, never guessed. What players' reports add is in [`listed/`](listed), written by the reports workflow; hand corrections live in [`overrides/`](overrides) and always win; the never-add list is in [`optout.json`](optout.json).
+3. **The generator** lists every add-on whose release passed for an open edition ([`editions.json`](editions.json)), taking its details from what the author published. A value the author didn't publish is left out, never guessed. What players' reports add is in [`listed/`](listed), written by the reports workflow; hand corrections live in [`overrides/`](overrides) and always win; the never-add list is in [`optout.json`](optout.json).
 4. **Details** writes each add-on's details file.
 
 Every change is checked by the validator on its pull request. Versions players report for CurseForge and Wago add-ons are confirmed through pull requests: the clear cases by the catalog's rules and a review by Claude, the rest by the maintainer ([`confirmed.json`](confirmed.json), see [CONTRIBUTING.md](CONTRIBUTING.md#version-reports-from-the-app)).

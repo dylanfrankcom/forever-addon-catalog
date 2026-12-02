@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dylanfrankcom/forever-addon-catalog/schema/editions.schema.json",
+  "title": "Forever Add-on Catalog: the open editions",
+  "description": "editions.json: the editions the catalog lists add-ons for, opened one at a time. The release check checks add-ons that support one of them, and the generator lists an add-on when its release passed for one of them. The first one an add-on passed for, in this order, gives its entry's folders.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "open"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "$comment": {
+      "type": "string"
+    },
+    "open": {
+      "description": "Edition IDs from catalog.json's editions: live editions only, never a test client.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      }
+    }
+  }
+}
