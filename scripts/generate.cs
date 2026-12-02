@@ -1183,6 +1183,30 @@ static class Generator
         var kept = new List<Listing>();
         foreach (var group in Groups(listings))
         {
+            // Repos from more than one GitHub owner with one add-on, none of them listed or named by an override: a
+            // re-upload can't be told from the original by what it publishes (a newer release, more editions), so only a
+            // clear original is listed and every other owner's repo is held for the maintainer, the whole group when
+            // there's no clear original. The maintainer lets one in with an override naming its repo.
+            if (!group.Any(l => known[l]) && group.Select(l => l.Owner).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1)
+            {
+                var original = Original(group);
+                foreach (var other in group.Where(l => original is null || !string.Equals(l.Owner, original.Owner, StringComparison.OrdinalIgnoreCase)))
+                {
+                    result.Hold(other.Repo, original is null
+                        ? "repos from several GitHub owners ship this add-on, and none is clearly the original"
+                        : $"another GitHub owner's repo, {original.Repo}, is this add-on's original");
+                }
+                if (original is null)
+                {
+                    continue;
+                }
+                kept.Add(original);
+                foreach (var copy in group.Where(l => l != original && string.Equals(l.Owner, original.Owner, StringComparison.OrdinalIgnoreCase)))
+                {
+                    result.Drop("a copy of another listed add-on (same CurseForge project or folder)", $"{copy.Repo} (kept {original.Repo})");
+                }
+                continue;
+            }
             var ranked = group.OrderByDescending(l => known[l]).ThenByDescending(l => l.Good.Count)
                 .ThenByDescending(l => l.Published, StringComparer.Ordinal).ThenBy(l => l.Repo, StringComparer.OrdinalIgnoreCase).ToList();
             kept.Add(ranked[0]);
@@ -2652,6 +2676,23 @@ static class Generator
         || author.Contains(" others", StringComparison.OrdinalIgnoreCase) || author.Contains("team", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Groups of listings that share a CurseForge project or a folder.</summary>
+    /// <summary>The fewest GitHub stars a repo needs to count as the clear original of an add-on others re-upload.</summary>
+    public const long OriginalStars = 10;
+
+    /// <summary>
+    /// The clear original among repos that ship one add-on: the one repo that is both the oldest and the most starred,
+    /// with at least OriginalStars, or none. Both are hard for a re-upload to fake at once.
+    /// </summary>
+    public static Listing? Original(List<Listing> group)
+    {
+        static long Stars(Listing l) => l.Row["stars"] is not JsonValue v ? 0 : v.TryGetValue<long>(out var n) ? n : v.TryGetValue<int>(out var i) ? i : 0;
+        static string Created(Listing l) => Str(l.Row["created"]) ?? "9999";
+        var starred = group.OrderByDescending(Stars).ToList();
+        var leader = starred[0];
+        var others = group.Where(l => !string.Equals(l.Owner, leader.Owner, StringComparison.OrdinalIgnoreCase)).ToList();
+        return Stars(leader) >= OriginalStars && others.All(o => Stars(o) < Stars(leader) && string.CompareOrdinal(Created(leader), Created(o)) < 0) ? leader : null;
+    }
+
     static List<List<Listing>> Groups(List<Listing> listings)
     {
         var parent = Enumerable.Range(0, listings.Count).ToArray();
@@ -4645,7 +4686,7 @@ static class SelfTest
         rows["Questie/QuestieRenamed"]["toc"]!["catalog"] = " Yes";
         rows["l/NoThanks"]["toc"]!["catalog"] = "No";
         rows["e/LibFoo"]["topics"] = Generator.Array(["wow-forever"]);
-        foreach (var (key, value) in Obj("""{"created":"2026-11-10T00:00:00Z","ownerCreated":"2026-10-01T00:00:00Z","stars":0,"releases":{"count":1,"days":["2026-11-12"]}}"""))
+        foreach (var (key, value) in Obj("""{"created":"2026-11-10T00:00:00Z","ownerCreated":"2026-10-01T00:00:00Z","stars":10,"releases":{"count":1,"days":["2026-11-12"]}}"""))
         {
             rows["a/Thing"][key] = value?.DeepClone();
         }
@@ -4996,6 +5037,37 @@ static class SelfTest
             && Generator.LookAlike("Tidy", "TidyBar", "y/TidyBar", [Obj("""{"id":"ui","name":"UI","folders":["UI"]}""")]) is null
             && Generator.LookAlike("Bag", "Bag", "y/Bag", [Obj("""{"id":"bagnon","name":"Bagnon","folders":["Bagnon"]}""")]) is null
             && Generator.LookAlike("Other Name", "NewOne", "y/NewOne", [Obj("""{"id":"newone","name":"New One","standing":"provisional","folders":["NewOne"]}""")]) == "newone");
+        // Several owners ship one add-on, none listed: only a clear original (oldest and most starred, enough stars).
+        JsonObject Starred(string repo, int stars, string created)
+        {
+            var r = Row(repo, "Details", "The repo's own notes.");
+            r["stars"] = stars;
+            r["created"] = created;
+            return r;
+        }
+        Inputs Pair(JsonObject a, JsonObject b, string overrides = "{}") => new Inputs(Obj("""{"editions":{"forever":{}},"addons":[]}"""),
+            new Dictionary<string, JsonObject>(StringComparer.OrdinalIgnoreCase) { [Str(a["repo"])!] = a, [Str(b["repo"])!] = b },
+            [Check_(Str(a["repo"])!, ["Details"], "forever"), Check_(Str(b["repo"])!, ["Details"], "forever")],
+            JsonNode.Parse(overrides)!.AsObject().ToDictionary(o => o.Key, o => o.Value!.AsObject(), StringComparer.Ordinal), Obj("{}"), [])
+            { Held = new Generator.Hold(true, new HashSet<string>(StringComparer.Ordinal)) };
+        var realOne = Starred("tercioo/Details", 230, "2019-04-04T00:00:00Z");
+        var reupload = Starred("hippuli/Details", 0, "2022-06-27T00:00:00Z");
+        var pairDay = new DateOnly(2026, 12, 2);
+        var clear = Generator.Build(Pair(realOne, reupload), pairDay);
+        var unclear = Generator.Build(Pair(realOne, Starred("hippuli/Details", 0, "2018-01-01T00:00:00Z")), pairDay);
+        var fewStars = Generator.Build(Pair(Starred("tercioo/Details", 9, "2019-04-04T00:00:00Z"), reupload), pairDay);
+        var sameOwner = Generator.Build(Pair(realOne, Starred("tercioo/Details-Classic", 0, "2022-06-27T00:00:00Z")), pairDay);
+        var approved = Generator.Build(Pair(realOne, reupload, """{"details":{"repo":"hippuli/Details"}}"""), pairDay);
+        Check("re-uploads: of several owners' repos with one add-on, none listed, only the clear original is listed; the rest are held",
+            clear.Addons.Count == 1 && Str(clear.Addons[0]["sources"]![0]!["repo"]) == "tercioo/Details" && clear.Held == 1
+            && clear.HeldRepos.Single().Repo == "hippuli/Details");
+        Check("re-uploads: with no clear original (the other is older, or too few stars), the whole group is held",
+            unclear.Addons.Count == 0 && unclear.Held == 2 && fewStars.Addons.Count == 0 && fewStars.Held == 2);
+        Check("re-uploads: one owner's repos are copies as before, never held; a repo the maintainer named in an override is listed",
+            sameOwner.Addons.Count == 1 && sameOwner.Held == 0 && approved.Held == 0 && approved.Addons.Count == 1
+            && Str(approved.Addons[0]["sources"]![0]!["repo"]) == "hippuli/Details");
+        Check("look-alike: a near name (case, spacing, punctuation) of an established entry is held",
+            Generator.LookAlike("deadly boss mods", "DBM_Core", "x/DBM_Core", [Obj("""{"id":"dbm-core","name":"Deadly Boss Mods","folders":["DBM-Core"]}""")]) == "dbm-core");
         var heldDir = Path.Combine(Path.GetTempPath(), $"held-{Guid.NewGuid():N}");
         Directory.CreateDirectory(heldDir);
         try
@@ -5129,7 +5201,7 @@ static class SelfTest
         Check("support: changes are reported", changes.Count == 3 && changes.Any(c => c.StartsWith("a: support links changed", StringComparison.Ordinal))
             && changes.Any(c => c.StartsWith("b: support links removed", StringComparison.Ordinal)) && changes.Any(c => c.StartsWith("d: support links added", StringComparison.Ordinal)));
         Check("ids", byId.Keys.Order(StringComparer.Ordinal).SequenceEqual(["cfonly", "grabber", "libfoo", "linkdown", "questie", "readme", "thing"]));
-        Check("dropped", result.Dropped.Keys.Any(k => k.StartsWith("a copy", StringComparison.Ordinal)) && result.Dropped.Keys.Any(k => k.StartsWith("a compilation", StringComparison.Ordinal))
+        Check("dropped", result.HeldRepos.Any(h => h.Repo == "b/ThingCopy") && result.Dropped.Keys.Any(k => k.StartsWith("a compilation", StringComparison.Ordinal))
             && result.Dropped.Keys.Any(k => k.StartsWith("no summary", StringComparison.Ordinal)) && result.Dropped.ContainsKey("on the never-add list")
             && result.Dropped.Keys.Any(k => k.StartsWith("override for a repo", StringComparison.Ordinal))
             && result.Dropped.TryGetValue("a folder name the catalog can't list", out var odd) && odd.SequenceEqual(["i/Bang (Bang.)"]));
