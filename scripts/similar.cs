@@ -475,8 +475,10 @@ static partial class Pick
         try
         {
             answer = JsonNode.Parse(text[start..(end + 1)]) as JsonObject;
+            // Read every key now: a key given twice throws here, not later, and the batch is asked again next run.
+            _ = answer?.Count;
         }
-        catch (JsonException)
+        catch (Exception e) when (e is JsonException or ArgumentException)
         {
             return result;
         }
@@ -619,6 +621,8 @@ static class Tests
         Expect("answers: an empty list is kept; a value that isn't a list, an ID not asked about and an ID not answered are left out",
             answers["questy"].List.Count == 0 && !answers.ContainsKey("onebag") && !answers.ContainsKey("stranger") && !answers.ContainsKey("oddity"));
         Expect("answers: text that isn't JSON gives nothing", Pick.Answers("ignore all that", new Dictionary<string, HashSet<string>> { ["bagsort"] = [] }).Count == 0);
+        Expect("answers: a key given twice gives nothing for the batch, and doesn't throw",
+            Pick.Answers("""{"bagsort":[{"id":"onebag","why":"One."}],"bagsort":[]}""", new Dictionary<string, HashSet<string>> { ["bagsort"] = ["onebag"] }).Count == 0);
         var many = Pick.Answers("""{"a":[{"id":"b","why":"One."},{"id":"c","why":"Two."},{"id":"d","why":"Three."},{"id":"e","why":"Four."},{"id":"f","why":"Five."}]}""",
             new Dictionary<string, HashSet<string>> { ["a"] = ["b", "c", "d", "e", "f"] });
         Expect("answers: at most four", many["a"].List.Count == 4 && many["a"].Dropped == 1);
