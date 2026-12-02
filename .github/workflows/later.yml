@@ -1,0 +1,40 @@
+name: later
+
+# Closes one of the reports workflow's pull requests for the maintainer as "not for now", at the repository owner's
+# comment "/later" on it: labelled not-for-now and closed, never recorded as a no (.github/later.sh). Only for a comment
+# by the repository's owner on a pull request this repository's workflows opened; the comment's text is passed in an
+# environment variable, never into a command line, and nothing is checked out but main's own script.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  later:
+    name: Close as not for now
+    if: >-
+      github.event.issue.pull_request && github.event.issue.state == 'open'
+      && github.event.comment.user.login == github.repository_owner && github.event.comment.author_association == 'OWNER'
+      && github.event.issue.user.login == 'github-actions[bot]'
+      && startsWith(github.event.comment.body, '/later')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/later.sh
+          sparse-checkout-cone-mode: false
+      - name: Close it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ github.event.comment.body }}
+          LOGIN: ${{ github.event.comment.user.login }}
+          ASSOCIATION: ${{ github.event.comment.author_association }}
+          OWNER: ${{ github.repository_owner }}
+          PR: ${{ github.event.issue.number }}
+        run: bash .github/later.sh

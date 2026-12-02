@@ -6196,7 +6196,7 @@ static class Exceptions
             var files = new Dictionary<string, string>(StringComparer.Ordinal) { [$"listed/{e.Id}.json"] = Bot(e.Id, e.IsNew ? Listed.New(entry) : entry) };
             var body = new StringBuilder(NewEntries.Body([item], []).TrimStart());
             body.AppendLine();
-            body.AppendLine("Merging this lists it (or adds the site). Closing it is a no, remembered so it isn't proposed again. Left alone for four weeks, it's closed as \"not for now\", which isn't remembered.");
+            body.AppendLine("Merging this lists it (or adds the site). Closing it is a no, remembered so it isn't proposed again. For \"not now\", comment `/later` instead: it closes as \"not for now\", which isn't held against it, and may come back after four weeks. Left alone for four weeks, it closes that way by itself.");
             body.AppendLine();
             body.AppendLine(PinLine(e.Id));
             body.AppendLine();
@@ -6216,7 +6216,7 @@ static class Exceptions
             var body = new StringBuilder();
             body.AppendLine($"Players' copies of {Proposer.Cell(l.Name)} (`{l.Id}`), listed by hand, name the GitHub repo `{l.Repo}`. It isn't proven to be the add-on's own yet.");
             body.AppendLine();
-            body.AppendLine("Merging this makes it the entry's download source (its releases are then checked like any other). Check first that the repo is the author's, not a fork or a re-upload, and that its releases are the add-on. Closing it is a no, remembered in `rejected.json`.");
+            body.AppendLine("Merging this makes it the entry's download source (its releases are then checked like any other). Check first that the repo is the author's, not a fork or a re-upload, and that its releases are the add-on. Closing it is a no, remembered in `rejected.json`; comment `/later` instead for \"not now\" (closed, not held against it, may come back after four weeks).");
             body.AppendLine();
             body.AppendLine(PinLine(l.Id));
             body.AppendLine();
@@ -6244,7 +6244,7 @@ static class Exceptions
             var body = new StringBuilder();
             body.AppendLine($"Players' copies of {Proposer.Cell(l.Name)} (`{l.Id}`), listed by hand, name the GitHub repo `{l.Repo}`, which has no release to download.");
             body.AppendLine();
-            body.AppendLine("Merging this adds it to the entry's override as its repository link only: nothing is downloaded from it. It then counts as one of the catalog's own records, so a later release there whose `.toc` names the add-on can become its download source by the usual link rule. Check first that the repo is the author's, not a fork or someone else's copy. Closing it is a no, remembered in `rejected.json`.");
+            body.AppendLine("Merging this adds it to the entry's override as its repository link only: nothing is downloaded from it. It then counts as one of the catalog's own records, so a later release there whose `.toc` names the add-on can become its download source by the usual link rule. Check first that the repo is the author's, not a fork or someone else's copy. Closing it is a no, remembered in `rejected.json`; comment `/later` instead for \"not now\" (closed, not held against it, may come back after four weeks).");
             body.AppendLine();
             body.AppendLine(PinLine(l.Id));
             body.AppendLine();
