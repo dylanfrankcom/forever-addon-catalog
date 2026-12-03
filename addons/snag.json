@@ -2,8 +2,13 @@
   "schemaVersion": 1,
   "id": "snag",
   "repo": "Chris221/Snag",
-  "about": "# Snag\n\n![Snag icon: a fishhook that has caught a green beetle](https://raw.githubusercontent.com/Chris221/Snag/main/Images/icon.png)\n\nSnag catches Lua errors in the addons that use it and gives you one report to paste at\n[chrissiena.com/bugs](https://chrissiena.com/bugs), so the author hears about the bug.\n\nNothing is sent anywhere by the addon. Your character and realm names are taken out of every report.\n\n## For players\n\nThe first time an addon hits an error in a session, one line appears in chat:\n\n```\n[Snag] Drink hit an error. Type /snag to copy the report.\n```\n\n| Command | What it does |\n|---|---|\n| `/snag` | Opens the copy box with every saved report (up to 5), one per line. Press Ctrl+C and paste them all at chrissiena.com/bugs. |\n| `/snag quiet` | Turns the chat line off (or back on). Errors are still saved for `/snag`. |\n| `/snag clear` | Empties the saved reports. |\n| `/snag dev` | Dev mode: reports are marked as tests and never alert the author. |\n| `/snag crash` | In dev mode, raises a test error. |\n\nAt most one line per bug and three per session, and nothing during combat.\n\n## For addon authors\n\nAdd two lines to every one of your addon's TOC files:\n\n```\n## OptionalDeps: Snag\n## X-Snag: 1\n```\n\nYour addon still loads and works without Snag. With it, Snag catches errors from your addon's\nown files (not its embedded `Libs/`) and blocked actions it causes. Each report carries your\naddon's folder name and `## Version`.\n\nThe site only takes reports from addons on its allowed list, so ask for yours to be added.\nOn CurseForge, mark Snag as a Required Dependency so addon managers install it.\n\n## Development\n\n- Tests: `lua tests/run.lua` (Lua 5.4; the game runs Lua 5.1).\n- Build a zip: `npm install`, then `npm run build` (writes `build/`).\n- Release: add a `### Changes in <version>` section to CHANGELOG.md, set `## Version` in every\n  TOC, then push an annotated tag `v<version>`.\n- `tests/fixtures/bug-groups.txt` must stay byte-identical with the site's copy in addon-bugs.",
+  "about": "# Snag\n\n![Snag icon: a fishhook that has caught a green beetle](https://raw.githubusercontent.com/Chris221/Snag/main/Images/icon.png)\n\nSnag catches Lua errors in the addons that use it and gives you one report to paste at\n[chrissiena.com/bugs](https://chrissiena.com/bugs), so the author hears about the bug.\n\nNothing is sent anywhere by the addon. Your character and realm names are taken out of every report.\n\n## For players\n\nThe first time an addon hits an error in a session, one line appears in chat:\n\n```\n[Snag] Drink hit an error. Type /snag to copy the report.\n```\n\n| Command | What it does |\n|---|---|\n| `/snag` | Opens the copy box with every saved report (up to 5), one per line. Press Ctrl+C and paste them all at chrissiena.com/bugs, then click Clear so they aren't sent twice. |\n| `/snag quiet` | Turns the chat line off (or back on). Errors are still saved for `/snag`. |\n| `/snag clear` | Empties the saved reports. |\n| `/snag dev` | Dev mode: reports are marked as tests and never alert the author. |\n| `/snag crash` | In dev mode, raises a test error. |\n\nAt most one line per bug and three per session, and nothing during combat.\n\n## For addon authors\n\nAdd two lines to every one of your addon's TOC files:\n\n```\n## OptionalDeps: Snag\n## X-Snag: 1\n```\n\nYour addon still loads and works without Snag. With it, Snag catches errors from your addon's\nown files (not its embedded `Libs/`) and blocked actions it causes. Each report carries your\naddon's folder name and `## Version`.\n\nThe site only takes reports from addons on its allowed list, so ask for yours to be added.\nOn CurseForge, mark Snag as a Required Dependency so addon managers install it.\n\n## Development\n\n- Tests: `lua tests/run.lua` (Lua 5.4; the game runs Lua 5.1).\n- Build a zip: `npm install`, then `npm run build` (writes `build/`).\n- Release: add a `### Changes in <version>` section to CHANGELOG.md, set `## Version` in every\n  TOC, then push an annotated tag `v<version>`.\n- `tests/fixtures/bug-groups.txt` must stay byte-identical with the site's copy in addon-bugs.",
   "releases": [
+    {
+      "tag": "v1.0.1",
+      "published": "2026-12-03",
+      "notes": "### Changes in 1.0.1\n- The copy box has a Clear button: after you paste your reports at chrissiena.com/bugs, click it so they aren't sent again. Pressing Ctrl+C in the box now points at it\n- Snag's name is colored in the addon list and in chat"
+    },
     {
       "tag": "v1.0.0",
       "published": "2026-12-02",
@@ -14,8 +19,9 @@
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-12-02",
+    "lastRelease": "2026-12-03",
     "releaseDates": [
+      "2026-12-03",
       "2026-12-02"
     ]
   },
@@ -24,6 +30,7 @@
       "Snag"
     ],
     "editions": [
+      "classic",
       "classic_era"
     ],
     "savedVariables": [
