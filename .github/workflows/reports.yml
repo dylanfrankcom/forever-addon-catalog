@@ -276,7 +276,7 @@ jobs:
             if ! bash .github/pr-guard.sh dossier main "$(git rev-parse HEAD)" "$1" > "$RUNNER_TEMP/guard.txt" 2>&1; then
               # The first reason, in the guard's own words (a path and what's wrong), within a status's 140 characters.
               state=failure; text=$(sed -n 's/^refused: //p' "$RUNNER_TEMP/guard.txt" | head -1 | tr -d '`' | cut -c1-140)
-              text=${text:-Refused: the run's log says why}
+              text=${text:-"Refused: the run's log says why"}
               echo "::warning::The dossier guard refused $1."; cat "$RUNNER_TEMP/guard.txt"
             fi
             gh api "repos/$GITHUB_REPOSITORY/statuses/$(git rev-parse HEAD)" -f state="$state" -f context="Dossier guard" \
