@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "lodestone",
+  "repo": "lunalucid/Lodestone",
+  "about": "# Lodestone\n\n**This project is currently a work in progress. The current version is considered a minimum viable product.**\n\n[![Report Issues](https://img.shields.io/badge/github-Report%20Issues-e799ff?logo=github)](https://github.com/lunalucid/Lodestone/issues)\n\nLodestone is an interface that allows you to save and edit coordinates with names and descriptions to set as waypoints later or share with others. Works with or without TomTom.\n\n### Slash Commands\n| Commands | Usage | What it does |\n| --- | --- | --- |\n| /Lodestone, /L | | Toggle UI |\n| /savehere, /sh | | Save current position |\n| /new | **/new #UiMapID x y name -d description**| Save a location manually |\n\nYou can view or enable/disable these slash commands in Game Menu (pops up when you press ESC) -> Options -> AddOns -> Lodestone -> Slash Commands\n\n**Example /new usage:**\n```\n/new #100 89.0 50.0 The Dark Portal\n```\n**Stacked:**\n```\n/new #114 33 59 Unborn Val'Kyr Spawn 1 -d Borean Tundra, #114 47 6 Unborn Val'Kyr Spawn 2 -d Borean Tundra, #114 81 48 Unborn Val'Kyr Spawn 3 -d Borean Tundra\n```\n[UiMapID List](https://wowpedia.fandom.com/wiki/UiMapID)\n\n## Features\n* **Waypoint Collection/Diary:** Save and maintain a personal database of waypoints to track or share at any time, as well as customize each waypoint entry visually and add notes/memos if desired.\n* **Works with TomTom** Activate waypoints via TomTom automatically if you have it installed already. You can disable this feature in the official game menu options screen or the Lodestone options tab.\n* **Full Localization:** Localization added for every official World of Warcraft game language.\n\n---\n\n## Developer API Reference\n\nOther addons can interact with Lodestone globally via the `LodestoneAPI` table.\n\n*waypoint table reference:*\n```lua\nwaypoint: {\n  name: string,\n  description: string,\n  mapId: number,\n  x: number,\n  y: number,\n  overrideBg: boolean,\n  selectedTexture?: number\n  nameColor?: {\n    r = number,\n    g = number,\n    b = number\n  }\n}\n\n-- e.g.:\nlocal waypoint = {\n  name = \"The Dark Portal\",\n  description = \"A portal... that is dark?\",\n  mapId = 100,\n  x = 0.8914,\n  y = 0.5021,\n  overrideBg = true,\n  selectedTexture = 192923,\n  nameColor = {\n    r = 0.6000000238418579,\n    g = 0.4431372880935669,\n    b = 0.9725490808486938\n  }\n}\n```\n### API\n| Function | Arguments | Returns | Description |\n| :--- | :--- | :--- | :--- |\n| `LodestoneAPI.GetWaypoints()` | None | `table` | Returns database of saved waypoints |\n| `LodestoneAPI.GetWaypointById(id)` | `id` (number) | `table` or `nil` | Retrieves a specific waypoint |\n| `LodestoneAPI.ActivateWaypoint(id)` | `id` (number) | `table` or `nil` | Activates/navigates to a specified waypoint |\n| `LodestoneAPI.ClearWaypoint()` | None | None | Clears active waypoint |\n| `LodestoneAPI.SaveWaypoint(mapId, x, y, name?, description?)` | `mapId` (number), `x` (number), `y` (number), `name` (string) (optional), `description` (string) (optional) | `number` (id) | Saves a new waypoint to the collection |\n| `LodestoneAPI.SaveCurrentWaypoint(name?, description?)` | `name` (string) (optional), `description` (string) (optional) | `number` (id) | Saves current position to the collection |\n| `LodestoneAPI.DeleteWaypoint(id)` | `id` (number) | None | Deletes specified waypoint from collection |\n| `LodestoneAPI.UpdateWaypoint(id, options)` | `id` (number), \\{`name?` (string), `description?` (string), `mapId?` (number), `coords?` (string or table), `nameColor?` (table), `pinTexture?` (string or number), `pinColor?` (table), `pinSize?` (number) `pinLevel?` (number)\\} | `number` (id) | Saves a new waypoint to the collection |\n| `LodestoneAPI.GetPlayerPosition()` | None | `table` (mapId, x, y) | Returns current mapId, x, y |\n| `LodestoneAPI.ChatWaypoint(id)` |  `id` (number) | `boolean` | Sends a waypoint hyperlink to the chatbox |\n| `LodestoneAPI.Open()` | None | None | Opens Lodestone UI |\n| `LodestoneAPI.Close()` | None | None | Closes Lodestone UI |\n\n#### Usage Examples\n```lua\n-- Update Waypoint\nlocal waypoint = LodestoneAPI.GetWaypointById(27)\nlocal now = GetGameTime()\n\nlocal options = {\n  name = string.format('%s (updated)', waypoint.name),\n  description = string.format('%s\\n-Discovered rare anomaly at %s', waypoint.description, now),\n  nameColor = {\n    r = 1,\n    g = 0,\n    b = 0.18039216\n  }\n}\n\nLodestoneAPI.UpdateWaypoint(waypoint.id, options)\n```\n\n```lua\n-- New Waypoint\nlocal waypoint = {\n  name = \"The Dark Portal\",\n  description = \"A portal... that is dark?\",\n  mapId = 100,\n  x = 0.8914,\n  y = 0.5021,\n  overrideBg = true,\n  selectedTexture = 192923,\n  nameColor = {\n    r = 0.6000000238418579,\n    g = 0.4431372880935669,\n    b = 0.9725490808486938\n  }\n}\n\nlocal newWaypointId = LodestoneAPI.SaveWaypoint(\n  100,\n  0.8914,\n  0.5021,\n  'The Dark Portal',\n  'A portal... that is dark?'\n)\n\n```\n\n#### Credits\n* 'Ultimate color icons' - [Streamline](https://github.com/webalys-hq/streamline-vectors)",
+  "releases": [
+    {
+      "tag": "v0.1.4",
+      "published": "2026-10-04",
+      "notes": "## What's Changed\n* 0.1.4 by @lunalucid in https://github.com/lunalucid/Lodestone/pull/3\n\n**Full Changelog**: https://github.com/lunalucid/Lodestone/compare/v0.1.3...v0.1.4"
+    },
+    {
+      "tag": "v0.1.3",
+      "published": "2026-09-02",
+      "notes": "## What's Changed\n* Added more map pin textures\n* Added map pin selection list to waypoint context menu\n\n**Full Changelog**: https://github.com/lunalucid/Lodestone/compare/v0.1.2...v0.1.3"
+    },
+    {
+      "tag": "v0.1.2",
+      "published": "2026-08-29",
+      "notes": "## What's Changed\n* Added foundation for world map and minimap pins for waypoint collection items\n\n**Full Changelog**: https://github.com/lunalucid/Lodestone/compare/v0.1.1...v0.1.2"
+    },
+    {
+      "tag": "v0.1.1",
+      "published": "2026-08-28"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-10-04",
+    "releaseDates": [
+      "2026-10-04",
+      "2026-09-02",
+      "2026-08-29",
+      "2026-08-28"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Lodestone"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era"
+    ]
+  }
+}
