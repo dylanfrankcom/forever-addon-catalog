@@ -6034,6 +6034,17 @@ static class SelfTest
 
     public static async Task<int> Run()
     {
+        // Every file the generator reads by default is a build input (.github/build-inputs.txt, which publishing and the
+        // stale alarm use), unless it's one of the build's own outputs or the checker branch's files. Run from the repo root.
+        var generatorSource = File.ReadAllText(Path.Combine("scripts", "generate.cs"));
+        var readByDefault = Regex.Matches(generatorSource, "\\b\\w+Arg = \"([^\"]+)\"").Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
+        var buildInputs = File.ReadAllLines(Path.Combine(".github", "build-inputs.txt")).Select(l => l.Trim().TrimEnd('/'))
+            .Where(l => l.Length > 0 && !l.StartsWith('#')).ToHashSet(StringComparer.Ordinal);
+        string[] notInputs = ["catalog.json", "candidates.json", "checks.json", "versions.json", "checksums.json", "ids.json", "icons", "addons"];
+        var notListed = readByDefault.Except(buildInputs).Except(notInputs).Order(StringComparer.Ordinal).ToList();
+        Check($"build inputs: every file the generator reads is in .github/build-inputs.txt (missing: {string.Join(", ", notListed)})",
+            readByDefault.Count > 10 && notListed.Count == 0);
+
         // Confirmed versions from confirmed.json, on their sources.
         var hash = new string('a', 64);
         var withSources = Obj("""{"id":"q","editions":{"forever":{}},"sources":[{"type":"github","repo":"o/q"},{"type":"curseforge","projectId":1,"confirmed":{"forever":{"version":"old","sha256":"HASH","date":"2026-01-01"}}},{"type":"wago","slug":"q"}]}""".Replace("HASH", hash));
