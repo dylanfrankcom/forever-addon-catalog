@@ -18,7 +18,7 @@ name: reports
 # the author could give (scripts/reports.cs links), and withdraws such a link automatically when it stops holding,
 # publishing the withdrawal on the entry. The rules (the thresholds) are the CATALOG_RULES secret, not a file or a variable, so that they
 # never show in the repository or in a public log (a variable's value is printed in each step's header); without it,
-# or with an invalid one, nothing is proposed and the run fails. Every 15 minutes from a timer outside GitHub (GitHub runs schedules late or skips them), hourly on its own schedule as the fallback, or by hand (Actions -> reports -> Run workflow). A run whose
+# or with an invalid one, nothing is proposed and the run fails. Every 15 minutes from a timer outside GitHub (GitHub runs schedules late or skips them), hourly on its own schedule as the fallback (which stands down when the timer started it in the last 30 minutes), or by hand (Actions -> reports -> Run workflow). A run whose
 # proposal is the open pull request's already changes nothing there, and the relay stores the index only when it changed.
 #
 # It has its own concurrency group: in a shared one, a pending run every few minutes would cancel the check workflow's
@@ -55,10 +55,39 @@ env:
   DOTNET_NOLOGO: "1"
 
 jobs:
+  # GitHub's own schedule is only the fallback behind the timer: a scheduled run stands down when the timer started this
+  # workflow in the last 30 minutes (.github/timer-fallback.sh), and says so in an issue when it didn't.
+  timer:
+    name: Did the timer start it?
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    outputs:
+      run: ${{ steps.fallback.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github
+      - name: Stand down if the timer started it
+        id: fallback
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          WORKFLOW: reports.yml
+          WINDOW: "30"
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash .github/timer-fallback.sh
+
   reports:
     name: Collect reports
     # Only from main: a run started by hand from another branch would run that branch's copy with the secrets.
-    if: github.ref == 'refs/heads/main'
+    needs: timer
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.timer.outputs.run != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

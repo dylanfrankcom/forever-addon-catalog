@@ -60,6 +60,8 @@ jobs:
         run: bash .github/tests/workflow-scripts.test.sh
       - name: Test /later and what's remembered of closed pull requests
         run: bash .github/tests/later.test.sh
+      - name: Test the timed workflows' fallback
+        run: bash .github/tests/timer-fallback.test.sh
       # A pull request the reports workflow opened (.github/pr-guard.sh has what each may change). The workflow runs the
       # same guard on what it pushes itself, since its own pushes start no workflow; this is for a person's push.
       - name: Dossier guard

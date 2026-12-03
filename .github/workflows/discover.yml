@@ -9,7 +9,8 @@ name: discover
 # Both write candidates.json, so they share the checker-data group and never overlap. By hand (Actions -> discover ->
 # Run workflow): a part, "all" (everything, every repo read again) or "reread" (every repo read again, no search).
 # Started with no inputs (by a timer, since GitHub runs schedules late or not at all), it runs what the schedule would:
-# stats in the 06:00 UTC hour, otherwise search.
+# stats in the 06:00 UTC hour, otherwise search. Its own schedule is only the fallback: a scheduled run stands down when
+# the timer started it in the last 255 minutes.
 
 on:
   schedule:
@@ -39,10 +40,39 @@ env:
   DOTNET_NOLOGO: "1"
 
 jobs:
+  # GitHub's own schedule is only the fallback behind the timer: a scheduled run stands down when the timer started this
+  # workflow in the last 255 minutes (.github/timer-fallback.sh), and says so in an issue when it didn't.
+  timer:
+    name: Did the timer start it?
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    outputs:
+      run: ${{ steps.fallback.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github
+      - name: Stand down if the timer started it
+        id: fallback
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          WORKFLOW: discover.yml
+          WINDOW: "255"
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash .github/timer-fallback.sh
+
   discover:
     name: Find add-ons on GitHub
     # Only from main: a run started by hand from another branch would run that branch's copy with the secrets.
-    if: github.ref == 'refs/heads/main'
+    needs: timer
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.timer.outputs.run != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:

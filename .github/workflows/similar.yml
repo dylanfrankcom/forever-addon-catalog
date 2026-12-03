@@ -10,7 +10,8 @@ name: similar
 # for entries that were due, each with up to four picks from its own shortlist with plain reasons, never one the
 # maintainer undid. Its pull request has no undo keys: the maintainer fixes a wrong list by hand and adds a no to
 # rejected.json. Otherwise it waits for the maintainer to review.
-# Every two hours, for new and changed entries and changed shortlists, or by hand (Actions -> similar -> Run workflow).
+# Every two hours (from a timer outside GitHub; its own schedule is the fallback, which stands down when the timer
+# started it in the last 135 minutes), for new and changed entries and changed shortlists, or by hand (Actions -> similar -> Run workflow).
 # Claude is asked through the Message Batches API (half the price, answered within 24 hours): each run first collects
 # the batch the previous run submitted, once it has ended, then submits the entries still due. While a batch runs, a run changes nothing. The batch's ID and what each
 # request asked are kept in the workflow's cache between runs; a batch that's lost only means its entries are asked again.
@@ -47,10 +48,39 @@ env:
   DOTNET_NOLOGO: "1"
 
 jobs:
+  # GitHub's own schedule is only the fallback behind the timer: a scheduled run stands down when the timer started this
+  # workflow in the last 135 minutes (.github/timer-fallback.sh), and says so in an issue when it didn't.
+  timer:
+    name: Did the timer start it?
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    outputs:
+      run: ${{ steps.fallback.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github
+      - name: Stand down if the timer started it
+        id: fallback
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          WORKFLOW: similar.yml
+          WINDOW: "135"
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash .github/timer-fallback.sh
+
   similar:
     name: Choose Similar lists
     # Only from main: a run started by hand from another branch would run that branch's copy with the secrets.
-    if: github.ref == 'refs/heads/main'
+    needs: timer
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.timer.outputs.run != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:

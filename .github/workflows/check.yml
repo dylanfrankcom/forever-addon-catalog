@@ -8,7 +8,8 @@ name: check
 # (Contents only, no Workflows permission): "Publish them" pushes with a token the app mints just before it, since a
 # check can outlast the token's hour (vars.CATALOG_APP_ID, secrets.CATALOG_APP_KEY; see the README's "For the
 # maintainer"). Everything else, the pushes to `checker` included, uses the run's own token.
-# Every hour, so a new release is checked within the hour, or by hand
+# Every hour, so a new release is checked within the hour (from a timer outside GitHub, with its own schedule as a
+# fallback that stands down when the timer started it in the last 75 minutes), or by hand
 # (Actions -> check -> Run workflow). It has its own concurrency group, so a long discovery run never holds it up: the
 # workflows write different files on `checker`, and a refused push is rebased and tried again (.github/push-checker.sh).
 #
@@ -39,10 +40,39 @@ env:
   DOTNET_NOLOGO: "1"
 
 jobs:
+  # GitHub's own schedule is only the fallback behind the timer: a scheduled run stands down when the timer started this
+  # workflow in the last 75 minutes (.github/timer-fallback.sh), and says so in an issue when it didn't.
+  timer:
+    name: Did the timer start it?
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    outputs:
+      run: ${{ steps.fallback.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github
+      - name: Stand down if the timer started it
+        id: fallback
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          WORKFLOW: check.yml
+          WINDOW: "75"
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash .github/timer-fallback.sh
+
   check:
     name: Check releases
     # Only from main: a run started by hand from another branch would run that branch's copy with the secrets.
-    if: github.ref == 'refs/heads/main'
+    needs: timer
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.timer.outputs.run != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
