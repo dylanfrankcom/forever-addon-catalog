@@ -174,7 +174,15 @@ Console.Write(report);
 // The held repos with their reasons, for the maintainer's sealed record (reports.cs held-record), in the run's temporary folder.
 if (heldOutArg is not null)
 {
-    File.WriteAllText(heldOutArg, new JsonArray(result.HeldRepos.Select(h => (JsonNode)new JsonObject { ["repo"] = h.Repo, ["reason"] = h.Reason }).ToArray()).ToJsonString());
+    File.WriteAllText(heldOutArg, new JsonArray(result.HeldRepos.Select(h =>
+    {
+        var held = new JsonObject { ["repo"] = h.Repo, ["reason"] = h.Reason };
+        if (result.Contested.TryGetValue(h.Repo, out var folder))
+        {
+            held["contested"] = folder;
+        }
+        return (JsonNode)held;
+    }).ToArray()).ToJsonString());
 }
 if (summaryArg is not null)
 {
@@ -1061,6 +1069,12 @@ sealed class Result
     /// </summary>
     public HashSet<string> FromPages { get; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// Repos held because copies from several GitHub owners ship their add-on and none is clearly the original, with that
+    /// add-on's main folder (lower-cased): the sealed held record keeps the folder contested (--held-out).
+    /// </summary>
+    public Dictionary<string, string> Contested { get; } = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>The held repos with their reasons, for the maintainer's sealed record only (--held-out), never the report.</summary>
     public List<(string Repo, string Reason)> HeldRepos { get; } = [];
 
@@ -1216,7 +1230,7 @@ static class Generator
     /// files, as players' reports show them, name the repo, so its link and author are shown.
     /// </summary>
     public sealed record Hold(bool Readable, IReadOnlySet<string> Folders, IReadOnlyDictionary<string, string>? Withdraw = null, bool Checked = false,
-        IReadOnlySet<string>? Confirmed = null, IReadOnlyDictionary<string, IReadOnlySet<string>>? Places = null);
+        IReadOnlySet<string>? Confirmed = null, IReadOnlyDictionary<string, IReadOnlySet<string>>? Places = null, IReadOnlySet<string>? Contested = null);
 
     /// <summary>The held list from its file: anything missing or odd is unreadable, so the generator fails closed.</summary>
     public static Hold ReadHeld(string? path)
@@ -1266,7 +1280,17 @@ static class Generator
                 }
                 places[folder] = list_.Select(p => Str(p)!).ToHashSet(StringComparer.Ordinal);
             }
-            return new(true, folders, withdraw, o["checked"] is JsonValue c && c.TryGetValue<bool>(out var ran) && ran, confirmed, places);
+            // The main folders held as contested before (copies from several owners, none clearly the original).
+            var contested = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var f in o["contested"] as JsonArray ?? [])
+            {
+                if (Str(f) is not { Length: > 0 } folder || folder != folder.ToLowerInvariant())
+                {
+                    return none;
+                }
+                contested.Add(folder);
+            }
+            return new(true, folders, withdraw, o["checked"] is JsonValue c && c.TryGetValue<bool>(out var ran) && ran, confirmed, places, contested);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -1441,12 +1465,26 @@ static class Generator
         var knownOwners = inputs.Candidates.Keys.Select(r => r.Split('/')[0])
             .Concat(previous.SelectMany(a => (a["sources"]?.AsArray() ?? []).OfType<JsonObject>()).Select(s => Str(s["repo"])?.Split('/')[0]).OfType<string>())
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // Repos left out below (held, or on the never-add list) that still count as copies when the rest are grouped (step 2):
+        // holding or blocking one copy never makes another look like the only one.
+        var rivals = new List<Listing>();
         foreach (var check in inputs.Checks.OrderBy(c => c["repo"]!.GetValue<string>(), StringComparer.OrdinalIgnoreCase))
         {
             var repo = check["repo"]!.GetValue<string>();
             if (Settings.Open.FirstOrDefault(e => check["good"]?[e] is JsonObject) is not { } mainEdition || check["good"]![mainEdition] is not JsonObject main)
             {
                 continue;
+            }
+            void Rival(JsonObject? r)
+            {
+                if (Str(check["tagPrefix"]) is not null)
+                {
+                    return;
+                }
+                var fs = Strings(main["folders"]);
+                var mf = Str(main["main"]) ?? fs.FirstOrDefault() ?? "";
+                rivals.Add(new(repo, r ?? new JsonObject { ["repo"] = repo }, check["good"]!.AsObject(), main, fs, mf,
+                    r is null ? null : CurseForgeId(r, mf, fs), Str(main["published"]) ?? ""));
             }
             // Its name points to a different repo now (scripts/check.cs, Pins): held until the maintainer confirms it.
             if (check["state"]?.GetValue<string>() == "moved")
@@ -1456,6 +1494,7 @@ static class Generator
             }
             if (inputs.OptedOut(repo))
             {
+                Rival(inputs.Candidates.GetValueOrDefault(repo));
                 result.Drop("on the never-add list", repo);
                 continue;
             }
@@ -1542,6 +1581,7 @@ static class Generator
                         result.Drop("listed from the page players have it from until players' files from it name its repo", repo);
                         continue;
                     }
+                    Rival(row);
                     result.Hold(repo, $"players have its add-on ({mainFolder}) from another page");
                     continue;
                 }
@@ -1549,18 +1589,21 @@ static class Generator
             // A folder another entry's own app installs: listing it would give that folder two owners.
             if (isNew && OwnAppCovers(folders, previous) is ({ } covered, { } app))
             {
+                Rival(row);
                 result.Hold(repo, $"its folder {covered} is one the entry {app}'s own app installs");
                 continue;
             }
             if (isNew && LookAlike(Text.Untag(Text.Clean(Str(OwnToc(row, mainFolder)["title"]), dropVersions: true)), mainFolder, repo, previous,
                     (main["needs"]?.AsArray() ?? []).Select(n => Str(n)).OfType<string>()) is { } like)
             {
+                Rival(row);
                 result.Hold(repo, $"its name or main folder is like the established entry {like}");
                 continue;
             }
             // A re-upload of someone else's add-on (a mirror): the maintainer looks before it's listed.
             if (isNew && MirrorOf(repo, Str(OwnToc(row, mainFolder)["author"]), knownOwners, inputs.CuratedAuthors) is { } mirror)
             {
+                Rival(row);
                 result.Hold(repo, mirror);
                 continue;
             }
@@ -1580,16 +1623,27 @@ static class Generator
             // re-upload can't be told from the original by what it publishes (a newer release, more editions), so only a
             // clear original is listed and every other owner's repo is held for the maintainer, the whole group when
             // there's no clear original. The maintainer lets one in with an override naming its repo.
-            if (!group.Any(l => known[l]) && group.Select(l => l.Owner).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1)
+            // Another owner's copy left out above (held, or never added) counts too, and so does a folder held as contested
+            // before (the sealed record): a copy left alone by the others' holds or blocks is held, not listed.
+            var groupFolders = group.SelectMany(l => l.Folders).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var groupProjects = group.Select(l => l.CurseForge).OfType<int>().ToHashSet();
+            var others = rivals.Where(r => !group.Any(l => string.Equals(l.Owner, r.Owner, StringComparison.OrdinalIgnoreCase))
+                && (r.Folders.Any(groupFolders.Contains) || r.CurseForge is { } cf && groupProjects.Contains(cf))).ToList();
+            var contestedBefore = inputs.Held?.Contested is { } was && group.Any(l => was.Contains(l.MainFolder.ToLowerInvariant()));
+            if (!group.Any(l => known[l]) && (contestedBefore || group.Concat(others).Select(l => l.Owner).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1))
             {
-                var original = Original(group);
+                var original = contestedBefore ? null : Original([.. group, .. others]);
                 foreach (var other in group.Where(l => original is null || !string.Equals(l.Owner, original.Owner, StringComparison.OrdinalIgnoreCase)))
                 {
                     result.Hold(other.Repo, original is null
                         ? "repos from several GitHub owners ship this add-on, and none is clearly the original"
                         : $"another GitHub owner's repo, {original.Repo}, is this add-on's original");
+                    if (original is null)
+                    {
+                        result.Contested[other.Repo] = other.MainFolder.ToLowerInvariant();
+                    }
                 }
-                if (original is null)
+                if (original is null || !group.Contains(original))
                 {
                     continue;
                 }
@@ -5676,6 +5730,10 @@ static class SelfTest
         File.WriteAllText(path, """{"folders":["x"],"withdraw":[{"repo":"a/B","reason":"withdrawn: why"}],"checked":true,"confirmed":["c/D"],"places":{"x":["curseforge:12","wago:aB3"]}}""");
         var read = Generator.ReadHeld(path);
         var placesRead = read.Places?["x"].SetEquals(["curseforge:12", "wago:aB3"]) == true;
+        File.WriteAllText(path, """{"folders":["x"],"contested":["thing"]}""");
+        var contestedRead = Generator.ReadHeld(path).Contested?.Contains("thing") == true;
+        File.WriteAllText(path, """{"folders":["x"],"contested":["Thing"]}""");
+        var badContested = Generator.ReadHeld(path).Readable;
         File.WriteAllText(path, """{"folders":["x"],"places":{"x":["https://example.com"]}}""");
         var badPlaces = Generator.ReadHeld(path).Readable;
         File.WriteAllText(path, """{"folders":[],"withdraw":[{"repo":"a/B"}]}""");
@@ -5683,7 +5741,7 @@ static class SelfTest
         File.Delete(path);
         Check("declared: the held list's withdrawals and whether reports were checked are read; a bad one is unreadable",
             read is { Readable: true, Checked: true } && read.Withdraw!["a/b"] == "withdrawn: why" && read.Confirmed!.Contains("c/d") && !bad.Readable
-            && placesRead && !badPlaces);
+            && placesRead && !badPlaces && contestedRead && !badContested);
     }
 
     public static async Task<int> Run()
@@ -6445,6 +6503,32 @@ static class SelfTest
         var mirrorOld = Generator.Build(Mirror("""{"editions":{"forever":{}},"addons":[{"id":"syndicator","name":"Syndicator","sources":[{"type":"github","repo":"m/Syndicator"}],"folders":["Syndicator"]}]}"""), pairDay);
         Check("mirror: a new repo whose .toc names another known account is held; one listed before isn't",
             mirrorNew.Addons.Count == 0 && mirrorNew.Held == 1 && mirrorOld.Addons.Count == 1 && mirrorOld.Held == 0);
+        // Copies from several owners stay contested when one is held, blocked, or gone (the sealed record's contested).
+        Result Copies(string[] repos, List<string>? optout = null, IReadOnlySet<string>? contested = null, string addons = "[]")
+        {
+            var rows = repos.ToDictionary(r => r, r => Row(r, "Thing", "Things."), StringComparer.OrdinalIgnoreCase);
+            foreach (var r in rows.Values)
+            {
+                r["toc"]!["path"] = "Thing.toc";
+            }
+            return Generator.Build(new Inputs(Obj($$$"""{"editions":{"forever":{}},"addons":{{{addons}}}}"""), rows,
+                [.. repos.Select(r => Check_(r, ["Thing"], "forever"))], new Dictionary<string, JsonObject>(StringComparer.Ordinal), Obj("{}"), optout ?? [])
+                { Held = new Generator.Hold(true, new HashSet<string>(StringComparer.Ordinal), Contested: contested) }, pairDay);
+        }
+        var copyAlone = Copies(["a/Thing"]);
+        var withMirror = Copies(["a/Thing", "b/thing-mirror"]);
+        var withBlocked = Copies(["a/Thing", "b/Thing"], optout: ["b"]);
+        var wasContested = Copies(["a/Thing"], contested: new HashSet<string>(["thing"], StringComparer.Ordinal));
+        var listedBefore_ = Copies(["a/Thing"], contested: new HashSet<string>(["thing"], StringComparer.Ordinal),
+            addons: """[{"id":"thing","name":"Thing","sources":[{"type":"github","repo":"a/Thing"}],"folders":["Thing"]}]""");
+        var twoOwners = Copies(["a/Thing", "b/Thing"]);
+        Check("copies: another owner's copy held or never added, or a folder contested before, keeps a lone copy held; one listed before isn't",
+            copyAlone.Addons.Count == 1 && copyAlone.Held == 0
+            && withMirror.Addons.Count == 0 && withMirror.Held == 2
+            && withBlocked.Addons.Count == 0 && withBlocked.Held == 1
+            && wasContested.Addons.Count == 0 && wasContested.Held == 1
+            && listedBefore_.Addons.Count == 1 && listedBefore_.Held == 0
+            && twoOwners.Contested.Count == 2 && twoOwners.Contested["a/Thing"] == "thing");
         Check("look-alike: a near name (case, spacing, punctuation) of an established entry is held",
             Generator.LookAlike("deadly boss mods", "DBM_Core", "x/DBM_Core", [Obj("""{"id":"dbm-core","name":"Deadly Boss Mods","folders":["DBM-Core"]}""")]) == "dbm-core");
         var heldDir = Path.Combine(Path.GetTempPath(), $"held-{Guid.NewGuid():N}");
