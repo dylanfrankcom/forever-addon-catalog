@@ -1258,6 +1258,33 @@ static class Generator
     }
 
     /// <summary>
+    /// Why a new GitHub repo looks like a mirror of someone else's add-on, or null: its name says it's a mirror, or its main
+    /// .toc's Author is exactly another GitHub account's login (one of <paramref name="knownOwners"/>, the accounts discovery
+    /// and the catalog know). The owner's author record (overrides/_authors.json) clears it when it names that account
+    /// among its profiles, and so does that account's record naming the owner (an author's own organisation). A character or
+    /// real name as Author is no evidence either way: about a third of genuine repos have one.
+    /// </summary>
+    public static string? MirrorOf(string repo, string? tocAuthor, IReadOnlySet<string> knownOwners, JsonObject authors)
+    {
+        var owner = repo.Split('/')[0];
+        if (MirrorWord().IsMatch(repo.Split('/')[^1]))
+        {
+            return "its name says it's a mirror";
+        }
+        var author = Text.Clean(tocAuthor ?? "", dropVersions: false).Trim();
+        if (author.Length == 0 || author.Equals(owner, StringComparison.OrdinalIgnoreCase) || !knownOwners.Contains(author))
+        {
+            return null;
+        }
+        bool Names(string? key, string login) => key is not null && authors[key.ToLowerInvariant()] is JsonObject record
+            && (record["profiles"]?.AsArray() ?? []).Any(p => string.Equals(Str(p)?.TrimEnd('/'), $"https://github.com/{login}", StringComparison.OrdinalIgnoreCase));
+        return Names(owner, author) || Names(author, owner) ? null : $"its .toc names another GitHub account as its author ({author})";
+    }
+
+    static readonly Regex MirrorWordPattern = new(@"(^|[^a-z])mirror([^a-z]|$)", RegexOptions.IgnoreCase);
+    static Regex MirrorWord() => MirrorWordPattern;
+
+    /// <summary>
     /// The entry a new GitHub repo looks like: any listed one, provisional too, with exactly its main folder; or an
     /// established one (not provisional) whose name or main folder, compared as words (<see cref="Words"/>, at least 4
     /// letters and digits), the repo's name or main folder is the same as, one letter off (6 or more of them), or has with
@@ -1390,6 +1417,10 @@ static class Generator
 
         // 1. Every add-on whose release passed for an open edition (the first of them in editions.json's order gives its folders).
         var listings = new List<Listing>();
+        // The GitHub accounts known to publish add-ons: discovery's and the catalog's (for the mirror hold).
+        var knownOwners = inputs.Candidates.Keys.Select(r => r.Split('/')[0])
+            .Concat(previous.SelectMany(a => (a["sources"]?.AsArray() ?? []).OfType<JsonObject>()).Select(s => Str(s["repo"])?.Split('/')[0]).OfType<string>())
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var check in inputs.Checks.OrderBy(c => c["repo"]!.GetValue<string>(), StringComparer.OrdinalIgnoreCase))
         {
             var repo = check["repo"]!.GetValue<string>();
@@ -1485,6 +1516,12 @@ static class Generator
                     (main["needs"]?.AsArray() ?? []).Select(n => Str(n)).OfType<string>()) is { } like)
             {
                 result.Hold(repo, $"its name or main folder is like the established entry {like}");
+                continue;
+            }
+            // A re-upload of someone else's add-on (a mirror): the maintainer looks before it's listed.
+            if (isNew && MirrorOf(repo, Str(OwnToc(row, mainFolder)["author"]), knownOwners, inputs.CuratedAuthors) is { } mirror)
+            {
+                result.Hold(repo, mirror);
                 continue;
             }
             // The repo's .toc names one CurseForge project: with several add-ons, it can't be told whose.
@@ -6320,6 +6357,31 @@ static class SelfTest
         Check("curseforge: only the main folder's own .toc gives an entry its CurseForge page, never a bundled add-on's",
             !HasCurseForge(Generator.Build(One(bundledRow), pairDay)) && HasCurseForge(Generator.Build(One(ownRow), pairDay))
             && HasCurseForge(Generator.Build(WithParts(partRow), pairDay)));
+        var owners = new HashSet<string>(["plusmouse", "m", "TheMouseNest"], StringComparer.OrdinalIgnoreCase);
+        var noRecords = Obj("{}");
+        Check("mirror: a .toc naming another account's login, or a name saying mirror, is held; the owner's own name, a character name or an author record isn't",
+            Generator.MirrorOf("m/Syndicator", "plusmouse", owners, noRecords) is not null
+            && Generator.MirrorOf("m/journal-mirror", "Exehn", owners, noRecords) is not null
+            && Generator.MirrorOf("m/Mirror_Image", "Exehn", owners, noRecords) is not null
+            && Generator.MirrorOf("m/MirrorImage", "Exehn", owners, noRecords) is null
+            && Generator.MirrorOf("plusmouse/Syndicator", "Plusmouse", owners, noRecords) is null
+            && Generator.MirrorOf("m/Thing", "Novaspark-Arugal", owners, noRecords) is null
+            && Generator.MirrorOf("m/Thing", null, owners, noRecords) is null
+            && Generator.MirrorOf("TheMouseNest/Journalator", "plusmouse", owners,
+                Obj("""{"themousenest":{"name":"plusmouse","profiles":["https://github.com/plusmouse"]}}""")) is null
+            && Generator.MirrorOf("TheMouseNest/Journalator", "plusmouse", owners,
+                Obj("""{"plusmouse":{"name":"plusmouse","profiles":["https://github.com/TheMouseNest/"]}}""")) is null);
+        // In a run: the mirror is held, never listed; listed before, it stays.
+        var mirrorRow = Row("m/Syndicator", "Syndicator", "Search.", author: "plusmouse");
+        mirrorRow["toc"]!["path"] = "Syndicator.toc";
+        Inputs Mirror(string catalog) => new Inputs(Obj(catalog),
+            new Dictionary<string, JsonObject>(StringComparer.OrdinalIgnoreCase) { ["m/Syndicator"] = mirrorRow, ["plusmouse/Other"] = Row("plusmouse/Other", "Other", "Other.") },
+            [Check_("m/Syndicator", ["Syndicator"], "forever")], new Dictionary<string, JsonObject>(StringComparer.Ordinal), Obj("{}"), [])
+            { Held = new Generator.Hold(true, new HashSet<string>(StringComparer.Ordinal)) };
+        var mirrorNew = Generator.Build(Mirror("""{"editions":{"forever":{}},"addons":[]}"""), pairDay);
+        var mirrorOld = Generator.Build(Mirror("""{"editions":{"forever":{}},"addons":[{"id":"syndicator","name":"Syndicator","sources":[{"type":"github","repo":"m/Syndicator"}],"folders":["Syndicator"]}]}"""), pairDay);
+        Check("mirror: a new repo whose .toc names another known account is held; one listed before isn't",
+            mirrorNew.Addons.Count == 0 && mirrorNew.Held == 1 && mirrorOld.Addons.Count == 1 && mirrorOld.Held == 0);
         Check("look-alike: a near name (case, spacing, punctuation) of an established entry is held",
             Generator.LookAlike("deadly boss mods", "DBM_Core", "x/DBM_Core", [Obj("""{"id":"dbm-core","name":"Deadly Boss Mods","folders":["DBM-Core"]}""")]) == "dbm-core");
         var heldDir = Path.Combine(Path.GetTempPath(), $"held-{Guid.NewGuid():N}");
