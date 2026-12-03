@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "spotlights",
+  "repo": "ljosberinn/spotlights",
+  "about": "- [Curseforge](https://www.curseforge.com/wow/addons/spotlights)\n- [Wago](https://addons.wago.io/addons/spotlights)\n\nSpotlights allows you to pick multiple raid members and create separate frames for them in order to single them out without having to keep track their position in your other frames. The name is coined by Cells (RIP) eponymous feature.\n\nUse `/spotlights options` to configure.\n\nThis addon is also an experiment/exploration of AI-based addon development with heavy steering. I've authored multiple addons in the past - the goal of this one to not write a single line of code was achieved. The addon is not perfect, but it's performance is decent and the featureset would've taken me at least 4-6 times as long to write.",
+  "releases": [
+    {
+      "tag": "1.2.1",
+      "published": "2026-10-15",
+      "notes": "v1.2.1\n\n## General\n\n12.1.5 Compatibility\n\n## Bug Fixes\n\n- roster changes no longer occasionally throw a Lua error about `UnitGroupRolesAssigned`"
+    },
+    {
+      "tag": "1.2.0",
+      "published": "2026-10-05",
+      "notes": "v1.2.0\n\n## Features\n\n- players added automatically in a party are now ordered tank first and healer last when Tank or Healer is ticked, and are taken back out of the grid when you leave the party\n- Grow Horizontally and Grow Vertically can now be Centered, growing the grid evenly around its position\n- spotlights can now have a border, set under Appearance > Frame > Border\n- in a raid, spotlights of members who are not in your instance are now hidden until they arrive, toggled under Roster > Hide Members Outside The Instance (on by default)"
+    },
+    {
+      "tag": "1.1.2",
+      "published": "2026-08-29",
+      "notes": "v1.1.2\n\n## Features\n\n- click casting can now be bound to keyboard keys and the mouse wheel, not only mouse buttons\n- the settings window is now available in combat\n  - changes apply upon leaving combat where needed\n  - click-casting cannot be changed in combat\n- added Load Conditions\n  - you can now disable Spotlights on a per-spec basis\n  - the minimap icon will turn red when its currently disabled\n- \"Add all DPS automatically while in a Party\" is now a role picker like Auto-Remove\n  - aimed at Augmentation Evokers wanting to focus Tank + DPS in dungeons\n- added a new option to automatically remove Offline players from the grid after a configurable time\n- added NSRT Nicknames support\n  - this still depends on https://github.com/Reloe/NorthernSkyRaidTools/pull/272\n  - once its released, you'll also need to `Enable Nicknames` in NSRT Options, then `Enable Spotlights Nicknames`\n\n## Bugfixes\n\n- binding a key that you already have a keybind on now asks for confirmation first\n- role icons should now reliably work\n- Sense Power icons should no longer change mid-window\n- the grid no longer changes position based on the former center anchor when a new row or column is added"
+    },
+    {
+      "tag": "1.1.1",
+      "published": "2026-08-17",
+      "notes": "v1.1.1\n\n## Bugfixes\n\n- the click casting spell preview now warns when the entered spell ID is not in your spellbook\n- removed inert Copy button on Import/Export tab as it was bugged"
+    },
+    {
+      "tag": "1.1.0",
+      "published": "2026-08-15",
+      "notes": "v1.1.0\n\n## Bugfixes\n\n- fixed a bug where unit range was not reliably asserted\n- fixed a bug where the available raid members to spotlight would not update instantly upon roster changes when the frame was open\n- fixed a bug where aura previews kept showing spells that were toggled off\n- fixed a bug where the gap between pooled aura icons only reached displays built afterwards\n- fixed a bug where player names were leaking out of the frame\n- fixed a bug where importing a profile exported by a newer version made this account skip that version's settings migration for good; such a profile is now refused with a prompt to update the addon\n- fixed a bug where importing a profile carried the exporter's minimap button state and left the button unable to be toggled until the next reload\n- fixed a bug where a read-only export box re-encoded the whole profile on every keystroke\n- fixed a bug where picking a color inverted its opacity, leaving the color selection button black and the color invisible until the picker was opened again\n\n## General\n\n- added Import / Export support\n- right-clicking the minimap button now opens the Roster tab directly\n- spotlights now render in a party, not only in a raid\n\n## Features\n\n### NEW: Options Panel Rebuilt\n\nNew options include:\n\n- added Health Text customization to Frame settings\n- color pickers now allow opacity\n- exposed inputs for all sliders\n- default icon size was reduced\n- moved Prescience/Sense Power tabs to the bottom of the frame\n- added a checkbox per-class in order to toggle inclusion of all of that specs abilities\n- Status Bars can now be vertically aligned\n- added Show Name\n- added Show Name On Hover Only\n- added Name Strata\n- added Fill Direction to Status Bars\n- custom auras are their own category now, available to every specialization, and no longer appear in Cooldowns, Defensives or Sense Power\n- aura categories unavailable to your specialization are hidden instead of disabled\n- icons of a category tracking several auras at once have a Grow Direction\n\n### NEW: Click Casting\n\n- allows Spotlights-frame only bindings so you don't need to adjust your regular click casting bindings\n- allows extra mouse buttons\n\n### Auras\n\n- enabled Auras system for non-Evokers\n  - non-Augmentation Evokers now can customize \"Cooldowns & Custom Auras\" and \"Defensives\"\n    - \"Cooldowns & Custom Auras\" uses the same list the Sense Power feature uses\n      - these are all _trackable_ major cooldowns except for summons such as Demonic Tyrant as those are not trackable via aura\n    - \"Defensives\" uses the games own list for defensive auras, amended with a couple spells the default ui currently does not consider as such\n    - these additional auras are off by default\n- Defensives now cover Power Word: Barrier, Anti-Magic Zone and Darkness\n- inactive aura appearance sections now start collapsed\n- aura preview now has a second preview the moment you enable more than one display kind for an aura (e.g. Status Bar and Text for Prescience), so you can see them at the same time\n\n#### New Display Kind: Square\n\n#### New Display Kind: Text\n\nSimply the duration of the aura.\n\n#### New Display Kind: Frame Color\n\nColors the entire health bar. Careful about using multiple since they conflict.\n\n### Roster\n\n- added Presets which can also be imported and exported\n- Clear Roster When Leaving The Group now also clears when a party becomes a raid, or a raid a party\n- tab shows role icons and class color\n- the Unrostered list can now be narrowed to chosen roles, and the dropdown that narrows it is now captioned\n- roles can now be set to be removed from the grid automatically, keeping tanks or healers out of every preset and every add\n- added option to Add all DPS automatically while in a Party\n- added favourites: remembers a player and automatically re-adds to a spotlight the moment they rejoin a group/raid you're in\n\n### Augmentation-specific\n\n- added Shifting Sands as dedicatedly trackable and customizable aura\n- Sense Power prompts can now be ignored until reload"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 1,
+    "contributors": 1,
+    "lastRelease": "2026-10-15",
+    "releaseDates": [
+      "2026-10-15",
+      "2026-10-05",
+      "2026-08-29",
+      "2026-08-17",
+      "2026-08-15",
+      "2026-08-08",
+      "2026-08-08"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Spotlights"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "optional": [
+      "LibSharedMedia-3.0",
+      "LibDataBroker-1.1",
+      "LibDBIcon-1.0",
+      "NorthernSkyRaidTools"
+    ],
+    "savedVariables": [
+      "SpotlightsSaved"
+    ]
+  }
+}

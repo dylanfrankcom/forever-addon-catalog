@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "chamberlain",
+  "repo": "Marantle/Chamberlain",
+  "about": "# Chamberlain\nWorld of Warcraft: Midnight player housing addon\n\nhttps://www.curseforge.com/wow/addons/chamberlain-room-names-for-housing\n\nRoom names for player housing (retail, Interface 120007). Mark two corners of a\nroom, name it, and a gold banner greets you whenever you walk in. Share your\nlayout with your group, or grab theirs when you visit.\n\nAlso additionally can create description that a talking head can read out aloud when you enter a room and click \"read\".\n\nNamed after the manor officer who announced guests to each room.\n\n## Features\n\n- Name rectangular zones inside your house; a banner fades in/out as you cross them\n- Floor plan window with a top-down view of your rooms and a live position dot\n- Share layouts with your group, party or raid (consent dialog on every request, block list included)\n- Per-house data keyed by house GUID, so two houses on one account stay separate\n- Descriptions for rooms, that can optionally be read out loud by your favorite NPC talking heads\n- Multiple floors via some geofence trickery since WoW does not expose player elevation to addons.\n\n## Slash commands\n\n- `/chamberlain manage` - open the room manager (alias: `/rooms`)\n- `/chamberlain floor` - open the floor plan\n- `/chamberlain reset` - reset frame positions\n- `/chamberlain hud` - toggle the position HUD\n- `/chamberlain debug` - toggle share debug logging\n- `/chamberlain version` - print addon version\n\n## A note on the comment dividers\n\nOh Yes, the source is full of `── long unicode lines ──` between sections, not because of AI, but because I want them to trip people up.\n\n## Development\n\nCopy `.env.example` to `.env` and fill in the tokens for the platforms you release\nto (CurseForge, Wago, WoWInterface) before releasing.\n\n```\nmake lint          run luacheck\nmake format        format all Lua files with stylua\nmake check         format validation without writing (CI)\nmake package       build Chamberlain-x.y.z.zip\nmake package-min   build minified zip (comments stripped)\nmake release       upload to CurseForge (requires CURSEFORGE_TOKEN in .env)\nmake release-wago  upload to Wago (requires WAGO_API_TOKEN in .env)\nmake release-wowi  upload to WoWInterface (requires WOWI_API_TOKEN and X-WoWI-ID)\nmake release-github  create a GitHub release with gh\nmake release-all   upload to every configured platform at once\nmake clean         remove built zips\n```\n\nEvery release path first runs `release-check`, which fails unless the `.toc`\nversion, `CH.VERSION` in Core.lua, and the top `CHANGELOG.md` entry match and the\nversion is higher than the previous one.\n\nTo release from GitHub instead of your machine, open the Actions tab, pick the\nRelease workflow, and press Run workflow. It runs `make release-all` on a runner,\nusing the repository secrets `CURSEFORGE_TOKEN`, `WAGO_API_TOKEN`, and\n`WOWI_API_TOKEN`. The project IDs live in the `.toc` (`X-Curse-Project-ID`,\n`X-Wago-ID`, `X-WoWI-ID`); set `CURSE_PROJECT` in the Makefile to your CurseForge\nproject ID as well.",
+  "releases": [
+    {
+      "tag": "3.17.0",
+      "published": "2026-09-23",
+      "notes": "- The Rooms window got a new layout, for players in housing guilds who hold\n  maps from dozens of people. The houses are now a short list on the left, one\n  line each with its number of rooms. Click a house to see its rooms on the\n  right. A search box above the list finds a house by its owner or by the name\n  of one of its rooms.\n- The Group tab is gone. When somebody in your group has a map you don't, or a\n  newer one than yours, it shows at the top of the list under In your group,\n  with a Request button on the right.\n- The Rooms and Sharing buttons on the bar opened the same window, so Rooms is\n  gone and Sharing opens it. It starts on the first map your group offers, the\n  one the gold dot is about. With one or two buttons the bar no longer shrinks,\n  and the buttons grow to fill it, so the now playing names keep their room\n  when you visit a house.\n- A Map button in the Rooms window opens the house map of the house you clicked,\n  from anywhere. You can only look at it. It shows no dots or build tools, and\n  the floor stays where you put it. Secret rooms stay hidden unless the house is\n  yours. The Map button on the bar, or the Build toolbox, brings back the map of\n  the house you stand in.\n- Share My Houses is now a Share button on each of your houses, so you pick\n  the house by clicking it. Export works on the house you clicked too, and the\n  menu that asked which house is gone."
+    },
+    {
+      "tag": "3.16.0",
+      "published": "2026-09-23",
+      "notes": "- Either click on the speaker in the Chamberlain bar now opens the list of\n  house sounds, with Mute all at the top. The kinds used to hide behind a right\n  click that nothing told you about, so most people only ever found the mute."
+    },
+    {
+      "tag": "3.15.0",
+      "published": "2026-09-23",
+      "notes": "- House and floor sound reaches your group even when their map is older than\n  yours. Pick an ambience or a track for the whole house, or for one floor, and\n  everyone who has your map hears it. The arrival sound has worked this way\n  since 3.14.0 and the other two join it now. A room's own sound still needs\n  their map to match yours, because that message names the room by its place in\n  your map and the places move when you add or delete a room.\n- The Archive no longer throws an error when you open it away from your own\n  house. Opening it in a city or in somebody else's house works now."
+    },
+    {
+      "tag": "3.14.0",
+      "published": "2026-09-21",
+      "notes": "- Echoes. A room's sound on entry can carry through the house, so when a guest\n  walks into your entrance hall the bell on the door rings for you down in the\n  cellar too. Click Entry sound in the room dialog and drag the Echo slider to\n  a number of yards, or all the way right for the whole house.\n  Floors don't count, so a room right above the bell is as close as one beside\n  it. Everyone in the house with your map hears it, as long as they're in the\n  same group or guild as the one who walked in. What plays is the sound and\n  the reach in your own copy of the map. The message between players only says\n  which room was walked into.\n- An arrival sound for the whole house. The Arrival button on the house map,\n  next to Ambience and Music, picks the sound of your front door. It plays for\n  everyone inside who has your map, whenever somebody running Chamberlain\n  walks into the house. The visitor doesn't need the map, so a first-time\n  guest rings too, as long as they're in a group or guild with the people\n  inside and haven't turned Sharing off. It rings once per visit and a reload\n  doesn't set it off. A change of it reaches group members even when their\n  copy of your map is behind. With the game's sound or Effects volume off, a\n  chat line says who is at the door and which sound would have rung.\n- Cooldowns. How often somebody rings for you is yours to set, with two\n  sliders in the settings. \"Echo wait, same person\" starts at 30 seconds and\n  goes from 5 seconds up to three minutes. \"Echo wait, same room\" is off to\n  begin with and goes up to a minute. Once a room or the front door has rung,\n  it stays quiet for you that long whoever walks in next, for the evening\n  when ten guests arrive in a row.\n- Mutes by kind. Right click the speaker on the bar, or use the button under\n  House sounds in the settings. The ticks are Ambience, Music, Room sounds,\n  Echoes, Arrival sound from group members and Arrival sound from guildmates.\n  Untick the last one and only people in your group ring your front door. A\n  left click on the speaker mutes all of it. The speaker goes grey while some\n  kind is off and wears the red mark while everything is.\n- An entry sound set to play once or a few times plays to the end, the rest\n  of its count included, even when you've already left the room. A thin\n  trigger across a doorway rings in full. A looping sound ends as you walk\n  out, and muting stops either.\n- A shop door bell, the same bell with a squeaky hinge and a ding dong\n  doorbell ship with Chamberlain, since the game has none. They're under \"At\n  the door\" in the sound list with knocks and the Waycrest steward's dinner\n  bell.\n- 51 more game sounds in the list. They sit in five new groups called \"At\n  the door\", Chimes, Bells, Alarms and \"Horns and warnings\". Alarms has three\n  sizes of alarm, a goblin klaxon, Gnomeregan's alarm bot shouting about\n  intruders, Undermine car alarms and alarm clocks. Horns and warnings has\n  the battleground horns, war horns, a lighthouse foghorn and an alarm drum.\n  A vault with a Whole house echo makes a decent burglar alarm.\n- A Sharing button on the Chamberlain bar. It opens the Rooms window on its\n  Group tab, and a gold dot on it says somebody in your group has a map of the\n  house you're standing in, one you don't have yet or a newer one than yours.\n  Settings and Sound are a gear and a speaker in the bar's title strip.\n- A note icon blinks in the title strip when an update brought notes you\n  haven't read, for those who turned the What's New window off. Click it to\n  read them and it goes away until the next update.\n- Share My Houses and Export ask which house when you have more than one.\n  Export works from anywhere and lists your own houses, then the maps you\n  hold of other people's.\n- Importing shows what the string holds before anything is saved. You see the\n  owner named in it, the rooms and floors, when it was last changed and the\n  first few room names, plus which kinds of sound it carries. Every import\n  asks first. Maps offered by your group show the same summary.\n- An import aimed at a house of your own says so in red before it replaces\n  your rooms. A string names its house and owner itself, so go by that line\n  and decline unless it's your own backup. Group sharing can't touch your own\n  houses at all.\n- The Entry sound switch in Settings is gone, and the map ping on every room\n  with it. It was from before a room could have a sound of its own. Give a\n  room an Entry sound in the room dialog if you want to hear when you walk in.\n- Rooms, banners and sounds start about a second sooner after the door.\n- Fixed: accepting a map from your group out in the world put the Chamberlain\n  bar on screen, and the minimap button couldn't hide it.\n- Guests on 3.12.0 see and hear everything as before. They don't get echoes,\n  the arrival sound or the three shipped door sounds until they update. If a\n  friend updates after they already took your map, change anything on it once\n  so they pull a fresh copy with the echoes in it."
+    },
+    {
+      "tag": "3.11.0",
+      "published": "2026-09-18",
+      "notes": "- 78 more ambience loops, 123 in all. Most of them are haunted. Naxxramas is in\n  wing by wing, so are Icecrown Citadel and Frostmourne, and the spirit world\n  you hear when you're dead. The rest is daylight forests and beaches, a dozen\n  cities and the Darkmoon Faire.\n- The Ambience menu is sorted into fifteen short categories now, none longer\n  than twelve. Rooms that already have a sound keep it.\n- Clicking a sound in the Ambience menu plays it and the menu stays open, so you\n  can click through a few and compare. The room's own ambience goes quiet while\n  you listen. Click anywhere else and the menu closes and the sound stops.\n- Someone on an older version hears nothing in a room that uses one of the new\n  loops, with no error, until they update."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-09-23",
+    "releaseDates": [
+      "2026-09-23",
+      "2026-09-23",
+      "2026-09-23",
+      "2026-09-21",
+      "2026-09-18",
+      "2026-09-18",
+      "2026-09-17",
+      "2026-09-17",
+      "2026-09-15",
+      "2026-08-08",
+      "2026-08-07",
+      "2026-08-06",
+      "2026-06-28"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Chamberlain"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariables": [
+      "ChamberlainDB"
+    ]
+  }
+}

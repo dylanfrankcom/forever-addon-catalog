@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "prepbar",
+  "repo": "dev-cyprium/prep-bar",
+  "releases": [
+    {
+      "tag": "v1.1.0",
+      "published": "2026-10-10",
+      "notes": "# PrepBar\n\n## [v1.1.0](https://github.com/dev-cyprium/prep-bar/tree/v1.1.0) (2026-10-10)\n[Full Changelog](https://github.com/dev-cyprium/prep-bar/compare/v1.0.0...v1.1.0) [Previous Releases](https://github.com/dev-cyprium/prep-bar/releases)\n\n- Release 1.1.0: support 12.1.0 and 12.1.5  \n    - Interface: 120100, 120105 so the addon isn't flagged out of date on live  \n      12.1.0 or after patch 12.1.5 (Oct 13/14).  \n    - Bump version to 1.1.0 for the overrides, food customization and  \n      size/padding features.  \n    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  \n    Claude-Session: https://claude.ai/code/session\\_01G4bkhA7rrb3megc4uZhX5X  \n- Generalize consumable overrides to flask/food/oil; bump Interface to 12.1  \n    - Replace the food-only override module with a generic per-slot hierarchy  \n      (Overrides.lua). Flask, food and oil each resolve spec > class > global >  \n      shipped default; existing food picks migrate automatically.  \n    - Consumables:Get returns a fresh table so overrides never corrupt the  \n      registered spec data.  \n    - New \"Consumable overrides\" settings section: Flask/Food/Oil dropdowns per  \n      scope, driven by the class/spec pickers.  \n    - Bump Interface to 120100 for game patch 12.1.  \n    Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>  \n- Add food customization, size/padding, slot toggles; drop mouseover fade  \n    - Per-spec/class/global food override hierarchy (Foods.lua) with a curated  \n      food registry and in-options dropdowns  \n    - Configurable button size and padding; unlock doubles as a live preview  \n    - Per-slot overlay toggles: flask quality (Auto/Gold/Silver) and food  \n      (Current/Feast), gated behind a \"Show slot toggles\" option  \n    - Remove the legacy mouseover action-bar fade feature entirely  \n    - Split the ConsumeBar monolith into ConsumeBar\\{Core,Buttons,Bar,Settings}.lua,  \n      sharing state through the module table  \n    Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
+    },
+    {
+      "tag": "v1.0.0",
+      "published": "2026-06-05",
+      "notes": "# PrepBar\n\n## [v1.0.0](https://github.com/dev-cyprium/prep-bar/tree/v1.0.0) (2026-06-05)\n[Full Changelog](https://github.com/dev-cyprium/prep-bar/commits/v1.0.0) [Previous Releases](https://github.com/dev-cyprium/prep-bar/releases)\n\n- Add CurseForge project ID for automated uploads  \n    Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>  \n- Bump version to 1.0.0 (semantic versioning)  \n    Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>  \n- Add GitHub Actions release workflow (BigWigsMods packager)  \n    Tagging a version (e.g. v1.0) builds the addon and publishes a GitHub  \n    Release with the packaged zip. CurseForge upload activates when a  \n    CF\\_API\\_KEY secret and X-Curse-Project-ID are added.  \n    Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>  \n- Add MIT License  \n    Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>  \n- Rebrand MouseoverBar -> PrepBar and add consumables prep bar  \n    - Mouseover-fade action bars (original MouseoverBar feature), now PrepBar  \n    - Per-spec consumables bar: flask, food, weapon oil, augment rune  \n    - Ids.lua item registry and Specs.lua spec-ID registry (no magic numbers)  \n    - Shared weapon oil / food / augment rune defaults, per-spec flasks  \n    - All 13 classes configured (incl. Midnight Devourer demon hunter, 1480)  \n    - Consumables bar hidden in combat via secure visibility state driver  \n    Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>  \n- init v1.0 addon"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-10-10",
+    "releaseDates": [
+      "2026-10-10",
+      "2026-06-05"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "PrepBar"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariables": [
+      "PrepBarDB"
+    ]
+  }
+}
