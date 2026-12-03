@@ -1478,6 +1478,8 @@ static class Generator
         }
 
         // 2. One entry per add-on: repos that share a CurseForge project or a folder are copies of one add-on.
+        bool NamedByOverride(Listing l) => inputs.Overrides.Values.Any(o =>
+            string.Equals(Str(o["repo"]), l.Repo, StringComparison.OrdinalIgnoreCase) && Str(o["tagPrefix"]) == l.TagPrefix);
         var known = listings.ToDictionary(l => l, l => previous.Any(p => Matches(p, l, byFolder: false)) || inputs.Overrides.Values.Any(o => Matches(o, l, byFolder: false)));
         var kept = new List<Listing>();
         foreach (var group in Groups(listings))
@@ -1506,7 +1508,8 @@ static class Generator
                 }
                 continue;
             }
-            var ranked = group.OrderByDescending(l => known[l]).ThenByDescending(l => l.Good.Count)
+            // The repo an override names comes first: the maintainer's choice of source beats one listed before.
+            var ranked = group.OrderByDescending(l => NamedByOverride(l)).ThenByDescending(l => known[l]).ThenByDescending(l => l.Good.Count)
                 .ThenByDescending(l => l.Published, StringComparer.Ordinal).ThenBy(l => l.Repo, StringComparer.OrdinalIgnoreCase).ToList();
             kept.Add(ranked[0]);
             foreach (var copy in ranked.Skip(1))
@@ -6225,7 +6228,7 @@ static class SelfTest
             r["created"] = created;
             return r;
         }
-        Inputs Pair(JsonObject a, JsonObject b, string overrides = "{}") => new Inputs(Obj("""{"editions":{"forever":{}},"addons":[]}"""),
+        Inputs Pair(JsonObject a, JsonObject b, string overrides = "{}", string listed = "[]") => new Inputs(Obj("""{"editions":{"forever":{}},"addons":""" + listed + "}"),
             new Dictionary<string, JsonObject>(StringComparer.OrdinalIgnoreCase) { [Str(a["repo"])!] = a, [Str(b["repo"])!] = b },
             [Check_(Str(a["repo"])!, ["Details"], "forever"), Check_(Str(b["repo"])!, ["Details"], "forever")],
             JsonNode.Parse(overrides)!.AsObject().ToDictionary(o => o.Key, o => o.Value!.AsObject(), StringComparer.Ordinal), Obj("{}"), [])
@@ -6238,6 +6241,8 @@ static class SelfTest
         var fewStars = Generator.Build(Pair(Starred("tercioo/Details", 9, "2019-04-04T00:00:00Z"), reupload), pairDay);
         var sameOwner = Generator.Build(Pair(realOne, Starred("tercioo/Details-Classic", 0, "2022-06-27T00:00:00Z")), pairDay);
         var approved = Generator.Build(Pair(realOne, reupload, """{"details":{"repo":"hippuli/Details"}}"""), pairDay);
+        var switched = Generator.Build(Pair(realOne, reupload, """{"details":{"repo":"tercioo/Details"}}""",
+            """[{"id":"details","name":"Details","folders":["Details"],"sources":[{"type":"github","repo":"hippuli/Details"}]}]"""), pairDay);
         Check("re-uploads: of several owners' repos with one add-on, none listed, only the clear original is listed; the rest are held",
             clear.Addons.Count == 1 && Str(clear.Addons[0]["sources"]![0]!["repo"]) == "tercioo/Details" && clear.Held == 1
             && clear.HeldRepos.Single().Repo == "hippuli/Details");
@@ -6246,6 +6251,9 @@ static class SelfTest
         Check("re-uploads: one owner's repos are copies as before, never held; a repo the maintainer named in an override is listed",
             sameOwner.Addons.Count == 1 && sameOwner.Held == 0 && approved.Held == 0 && approved.Addons.Count == 1
             && Str(approved.Addons[0]["sources"]![0]!["repo"]) == "hippuli/Details");
+        Check("re-uploads: an override naming another repo switches a listed entry to it, keeping the ID; the one listed before is a copy",
+            switched.Addons.Count == 1 && Str(switched.Addons[0]["id"]) == "details" && Str(switched.Addons[0]["sources"]![0]!["repo"]) == "tercioo/Details"
+            && switched.Held == 0);
         Check("look-alike: a near name (case, spacing, punctuation) of an established entry is held",
             Generator.LookAlike("deadly boss mods", "DBM_Core", "x/DBM_Core", [Obj("""{"id":"dbm-core","name":"Deadly Boss Mods","folders":["DBM-Core"]}""")]) == "dbm-core");
         var heldDir = Path.Combine(Path.GetTempPath(), $"held-{Guid.NewGuid():N}");
