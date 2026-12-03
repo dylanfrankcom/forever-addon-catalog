@@ -1126,8 +1126,22 @@ static class Generator
         return folders.Count(f => !f.StartsWith(stem, StringComparison.OrdinalIgnoreCase) && !f.StartsWith('!')) > 5;
     }
 
-    /// <summary>The CurseForge project a .toc declares: the main folder's own (OwnToc), never a bundled add-on's.</summary>
-    static int? CurseForgeId(JsonObject toc) => int.TryParse(Str(toc["curseforge"]), out var id) && id > 0 ? id : null;
+    /// <summary>
+    /// The add-on's CurseForge project: the one its main folder's own .toc declares (OwnToc), else the one its own parts
+    /// declare (folders named after the main one, VuhDoOptions beside VuhDo) when they agree. Never a bundled add-on's or
+    /// library's (DandersMover in DandersFrames, oUF in Libs/), which discovery may have picked as the repo's .toc.
+    /// </summary>
+    static int? CurseForgeId(JsonObject row, string mainFolder, IEnumerable<string> folders)
+    {
+        static int? Id(JsonObject? toc) => int.TryParse(Str(toc?["curseforge"]), out var id) && id > 0 ? id : null;
+        if (Id(OwnToc(row, mainFolder)) is { } own)
+        {
+            return own;
+        }
+        var parts = folders.Where(f => f.Length > mainFolder.Length && f.StartsWith(mainFolder, StringComparison.OrdinalIgnoreCase))
+            .Select(f => Id(TocFor(row, f))).OfType<int>().Distinct().ToList();
+        return parts.Count == 1 ? parts[0] : null;
+    }
 
     /// <summary>The GitHub repos, CurseForge IDs and folders an entry (previous or override) is known by.</summary>
     public static (List<string> Repos, List<int> CurseForge, List<string> Folders) Keys(JsonObject entry)
@@ -1474,7 +1488,7 @@ static class Generator
                 continue;
             }
             // The repo's .toc names one CurseForge project: with several add-ons, it can't be told whose.
-            listings.Add(new(repo, row, check["good"]!.AsObject(), main, folders, mainFolder, prefix is null ? CurseForgeId(OwnToc(row, mainFolder)) : null,
+            listings.Add(new(repo, row, check["good"]!.AsObject(), main, folders, mainFolder, prefix is null ? CurseForgeId(row, mainFolder, folders) : null,
                 Str(main["published"]) ?? "", prefix) { Check = check });
         }
 
@@ -6294,9 +6308,18 @@ static class SelfTest
         bundledRow["toc"]!["path"] = "Mover/Mover.toc";
         var ownRow = Row("a/Frames", "Frames", "Frames.", curseforge: "1785887");
         ownRow["toc"]!["path"] = "Frames.toc";
+        // Its main .toc names no project, but its own part does (FramesOptions, as VuhDoOptions does for VuhDo).
+        var partRow = Row("a/Frames", "Frames", "Frames.");
+        partRow["toc"]!["path"] = "Frames.toc";
+        partRow["tocs"] = new JsonArray(new JsonObject { ["path"] = "FramesOptions/FramesOptions.toc", ["title"] = "Frames Options", ["curseforge"] = "7950" });
+        Inputs WithParts(JsonObject r) => new Inputs(Obj("""{"editions":{"forever":{}},"addons":[]}"""),
+            new Dictionary<string, JsonObject>(StringComparer.OrdinalIgnoreCase) { [Str(r["repo"])!] = r },
+            [Check_(Str(r["repo"])!, ["Frames", "FramesOptions"], "forever")], new Dictionary<string, JsonObject>(StringComparer.Ordinal), Obj("{}"), [])
+            { Held = new Generator.Hold(true, new HashSet<string>(StringComparer.Ordinal)) };
         bool HasCurseForge(Result r) => r.Addons.Count == 1 ? r.Addons.Single()["sources"]!.AsArray().Any(s => Str(s?["type"]) == "curseforge") : throw new Exception("not listed");
         Check("curseforge: only the main folder's own .toc gives an entry its CurseForge page, never a bundled add-on's",
-            !HasCurseForge(Generator.Build(One(bundledRow), pairDay)) && HasCurseForge(Generator.Build(One(ownRow), pairDay)));
+            !HasCurseForge(Generator.Build(One(bundledRow), pairDay)) && HasCurseForge(Generator.Build(One(ownRow), pairDay))
+            && HasCurseForge(Generator.Build(WithParts(partRow), pairDay)));
         Check("look-alike: a near name (case, spacing, punctuation) of an established entry is held",
             Generator.LookAlike("deadly boss mods", "DBM_Core", "x/DBM_Core", [Obj("""{"id":"dbm-core","name":"Deadly Boss Mods","folders":["DBM-Core"]}""")]) == "dbm-core");
         var heldDir = Path.Combine(Path.GetTempPath(), $"held-{Guid.NewGuid():N}");
