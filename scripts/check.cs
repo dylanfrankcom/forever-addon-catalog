@@ -1499,7 +1499,7 @@ static class Logos
     {
         ".github", "art", "assets", "brand", "branding", "docs", "icons", "images", "img", "logo", "logos", "media", "resources", "textures",
     };
-    static readonly Regex Image = new(@"^(?<stem>[A-Za-z0-9 _.-]+)\.(png|tga|blp)$", RegexOptions.IgnoreCase);
+    static readonly Regex Image = new(@"^(?<stem>[A-Za-z0-9 _.-]+)\.(png|jpe?g|tga|blp)$", RegexOptions.IgnoreCase);
 
     /// <summary>A file named as a logo or icon: "logo" anywhere in its name, or a name that starts with "icon".</summary>
     public static bool IsLogo(string file) => Image.Match(file) is { Success: true } m

@@ -3913,6 +3913,553 @@ static class Checksums
 }
 
 /// <summary>
+/// JPEG, for add-ons whose icon is one: baseline or progressive Huffman coding, greyscale or YCbCr (RGB when Adobe's
+/// marker says so), any sampling up to 4x4, restart intervals. Null for anything else (arithmetic or lossless coding,
+/// 12-bit, CMYK) or larger than the limit. Every read is bounds-checked: a damaged file throws, and the caller leaves it out.
+/// </summary>
+static class Jpeg
+{
+    static readonly int[] ZigZag = [0, 1, 8, 16, 9, 2, 3, 10, 17, 24, 32, 25, 18, 11, 4, 5, 12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6, 7, 14, 21, 28,
+        35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30, 37, 44, 51, 58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 62, 63];
+    static readonly double[] Cosines = Enumerable.Range(0, 64)
+        .Select(i => (i % 8 == 0 ? Math.Sqrt(0.5) : 1) * Math.Cos((2 * (i / 8) + 1) * (i % 8) * Math.PI / 16)).ToArray(); // [x * 8 + u]
+    const int MostScans = 100;
+
+    sealed class Table
+    {
+        public readonly int[] MaxCode = new int[17], ValPtr = new int[17], MinCode = new int[17];
+        public byte[] Values = [];
+    }
+
+    sealed class Part
+    {
+        public int Id, H, V, Quant, Dc, Ac, Pred, BlocksWide, BlocksHigh, LineBlocks;
+        public short[] Coefficients = []; // each block's 64, in zigzag order
+    }
+
+    /// <summary>The entropy-coded bits, with 0xFF 0x00 unstuffed; at a marker it gives zeros, as decoders do.</summary>
+    sealed class Reader(byte[] d, int at)
+    {
+        public int At = at;
+        int bits, count;
+        bool marker;
+
+        public int Bit()
+        {
+            if (count == 0)
+            {
+                if (marker || At >= d.Length)
+                {
+                    marker = true;
+                    return 0;
+                }
+                var b = d[At];
+                if (b == 0xFF)
+                {
+                    if (At + 1 >= d.Length || d[At + 1] != 0)
+                    {
+                        marker = true;
+                        return 0;
+                    }
+                    At += 2;
+                }
+                else
+                {
+                    At++;
+                }
+                bits = b;
+                count = 8;
+            }
+            count--;
+            return (bits >> count) & 1;
+        }
+
+        public int Bits(int n)
+        {
+            var v = 0;
+            for (var i = 0; i < n; i++)
+            {
+                v = (v << 1) | Bit();
+            }
+            return v;
+        }
+
+        public int Extend(int size)
+        {
+            if (size > 15)
+            {
+                throw new InvalidDataException("coefficient size");
+            }
+            if (size == 0)
+            {
+                return 0;
+            }
+            var v = Bits(size);
+            return v < 1 << (size - 1) ? v - (1 << size) + 1 : v;
+        }
+
+        public int Decode(Table t)
+        {
+            var code = 0;
+            for (var length = 1; length <= 16; length++)
+            {
+                code = (code << 1) | Bit();
+                if (code <= t.MaxCode[length])
+                {
+                    var i = t.ValPtr[length] + code - t.MinCode[length];
+                    return i >= 0 && i < t.Values.Length ? t.Values[i] : throw new InvalidDataException("Huffman value");
+                }
+            }
+            throw new InvalidDataException("Huffman code");
+        }
+
+        /// <summary>Past the next restart marker, with no bits left over.</summary>
+        public void Restart()
+        {
+            count = 0;
+            marker = false;
+            while (At + 1 < d.Length && !(d[At] == 0xFF && d[At + 1] is >= 0xD0 and <= 0xD7))
+            {
+                At++;
+            }
+            At += 2;
+        }
+    }
+
+    public static (int Width, int Height, byte[] Rgba)? Decode(byte[] d, int max)
+    {
+        if (d.Length < 4 || d[0] != 0xFF || d[1] != 0xD8)
+        {
+            return null;
+        }
+        var quant = new int[]?[4];
+        var dcTables = new Table?[4];
+        var acTables = new Table?[4];
+        Part[] parts = [];
+        int w = 0, h = 0, hMax = 1, vMax = 1, mcusWide = 0, mcusHigh = 0, restart = 0, scans = 0;
+        bool progressive = false, rgb = false;
+        var at = 2;
+        while (at + 4 <= d.Length)
+        {
+            if (d[at] != 0xFF || d[at + 1] is 0xFF or 0x00 || d[at + 1] is >= 0xD0 and <= 0xD7)
+            {
+                at++; // fill bytes and stray restart markers
+                continue;
+            }
+            var marker = d[at + 1];
+            if (marker == 0xD9)
+            {
+                break;
+            }
+            var length = (d[at + 2] << 8) | d[at + 3];
+            int start = at + 4, end = at + 2 + length;
+            if (length < 2 || end > d.Length)
+            {
+                throw new InvalidDataException("segment length");
+            }
+            switch (marker)
+            {
+                case 0xDB:
+                    for (var p = start; p < end;)
+                    {
+                        int wide = d[p] >> 4, id = d[p] & 15;
+                        p++;
+                        if (id > 3 || wide > 1)
+                        {
+                            throw new InvalidDataException("quantization table");
+                        }
+                        var q = new int[64];
+                        for (var k = 0; k < 64; k++, p += wide + 1)
+                        {
+                            q[k] = wide == 0 ? d[p] : (d[p] << 8) | d[p + 1];
+                        }
+                        quant[id] = q;
+                    }
+                    break;
+                case 0xC4:
+                    for (var p = start; p < end;)
+                    {
+                        int type = d[p] >> 4, id = d[p] & 15;
+                        if (type > 1 || id > 3)
+                        {
+                            throw new InvalidDataException("Huffman table");
+                        }
+                        var counts = d.AsSpan(p + 1, 16).ToArray();
+                        var total = counts.Sum(c => c);
+                        var table = new Table { Values = d.AsSpan(p + 17, total).ToArray() };
+                        p += 17 + total;
+                        for (int length2 = 1, code = 0, k = 0; length2 <= 16; length2++, code <<= 1)
+                        {
+                            table.ValPtr[length2] = k;
+                            table.MinCode[length2] = code;
+                            code += counts[length2 - 1];
+                            k += counts[length2 - 1];
+                            table.MaxCode[length2] = counts[length2 - 1] > 0 ? code - 1 : -1;
+                        }
+                        (type == 0 ? dcTables : acTables)[id] = table;
+                    }
+                    break;
+                case 0xDD:
+                    restart = (d[start] << 8) | d[start + 1];
+                    break;
+                case 0xEE:
+                    rgb = length >= 14 && d.AsSpan(start, 5).SequenceEqual("Adobe"u8) && d[start + 11] == 0;
+                    break;
+                case 0xC0 or 0xC1 or 0xC2:
+                    if (parts.Length > 0 || d[start] != 8)
+                    {
+                        return null; // a second frame, or not 8-bit
+                    }
+                    progressive = marker == 0xC2;
+                    h = (d[start + 1] << 8) | d[start + 2];
+                    w = (d[start + 3] << 8) | d[start + 4];
+                    var n = d[start + 5];
+                    if (w <= 0 || h <= 0 || w > max || h > max || n is not (1 or 3))
+                    {
+                        return null;
+                    }
+                    parts = new Part[n];
+                    for (var i = 0; i < n; i++)
+                    {
+                        var p = start + 6 + i * 3;
+                        parts[i] = new Part { Id = d[p], H = d[p + 1] >> 4, V = d[p + 1] & 15, Quant = d[p + 2] };
+                        if (parts[i].H is < 1 or > 4 || parts[i].V is < 1 or > 4 || parts[i].Quant > 3)
+                        {
+                            return null;
+                        }
+                    }
+                    hMax = parts.Max(c => c.H);
+                    vMax = parts.Max(c => c.V);
+                    mcusWide = (w + 8 * hMax - 1) / (8 * hMax);
+                    mcusHigh = (h + 8 * vMax - 1) / (8 * vMax);
+                    foreach (var c in parts)
+                    {
+                        c.BlocksWide = ((w * c.H + hMax - 1) / hMax + 7) / 8;
+                        c.BlocksHigh = ((h * c.V + vMax - 1) / vMax + 7) / 8;
+                        c.LineBlocks = mcusWide * c.H;
+                        c.Coefficients = new short[c.LineBlocks * mcusHigh * c.V * 64];
+                    }
+                    break;
+                case >= 0xC3 and <= 0xCF:
+                    return null; // lossless, hierarchical or arithmetic coding
+                case 0xDA:
+                    if (parts.Length == 0 || ++scans > MostScans)
+                    {
+                        return null;
+                    }
+                    var count = d[start];
+                    if (count is < 1 or > 4 || start + 4 + count * 2 > end)
+                    {
+                        throw new InvalidDataException("scan header");
+                    }
+                    var scan = new List<Part>();
+                    for (var i = 0; i < count; i++)
+                    {
+                        var p = start + 1 + i * 2;
+                        var c = parts.FirstOrDefault(x => x.Id == d[p]) ?? throw new InvalidDataException("scan component");
+                        (c.Dc, c.Ac) = (d[p + 1] >> 4, d[p + 1] & 15);
+                        if (c.Dc > 3 || c.Ac > 3)
+                        {
+                            throw new InvalidDataException("scan tables");
+                        }
+                        scan.Add(c);
+                    }
+                    var s0 = start + 1 + count * 2;
+                    int ss = d[s0], se = d[s0 + 1], ah = d[s0 + 2] >> 4, al = d[s0 + 2] & 15;
+                    if (!progressive)
+                    {
+                        (ss, se, ah, al) = (0, 63, 0, 0);
+                    }
+                    else if (ss > se || se > 63 || al > 13 || (ss == 0 && se != 0) || (ss > 0 && count != 1))
+                    {
+                        throw new InvalidDataException("progressive scan");
+                    }
+                    at = Scan(d, end, scan, dcTables, acTables, restart, progressive, ss, se, ah, al, mcusWide, mcusHigh);
+                    continue;
+            }
+            at = end;
+        }
+        return parts.Length == 0 ? null : Pixels(parts, quant, w, h, hMax, vMax, rgb);
+    }
+
+    /// <summary>One scan's coefficients; returns where its next marker is.</summary>
+    static int Scan(byte[] d, int at, List<Part> scan, Table?[] dcTables, Table?[] acTables, int restart, bool progressive,
+        int ss, int se, int ah, int al, int mcusWide, int mcusHigh)
+    {
+        var r = new Reader(d, at);
+        int eobrun = 0, state = 0, next = 0, pending = 0;
+        foreach (var c in scan)
+        {
+            c.Pred = 0;
+        }
+        var single = scan.Count == 1;
+        var total = single ? scan[0].BlocksWide * scan[0].BlocksHigh : mcusWide * mcusHigh;
+        for (var m = 0; m < total; m++)
+        {
+            if (restart > 0 && m > 0 && m % restart == 0)
+            {
+                r.Restart();
+                (eobrun, state) = (0, 0);
+                foreach (var c in scan)
+                {
+                    c.Pred = 0;
+                }
+            }
+            if (single)
+            {
+                Block(scan[0], m / scan[0].BlocksWide, m % scan[0].BlocksWide);
+                continue;
+            }
+            foreach (var c in scan)
+            {
+                for (var v = 0; v < c.V; v++)
+                {
+                    for (var hh = 0; hh < c.H; hh++)
+                    {
+                        Block(c, m / mcusWide * c.V + v, m % mcusWide * c.H + hh);
+                    }
+                }
+            }
+        }
+        var p = r.At;
+        while (p + 1 < d.Length && !(d[p] == 0xFF && d[p + 1] != 0 && d[p + 1] is not (>= 0xD0 and <= 0xD7)))
+        {
+            p++;
+        }
+        return p;
+
+        void Block(Part c, int row, int col)
+        {
+            var z = c.Coefficients;
+            var o = (row * c.LineBlocks + col) * 64;
+            var dc = dcTables[c.Dc];
+            var ac = acTables[c.Ac];
+            if (!progressive || (ss == 0 && ah == 0))
+            {
+                c.Pred += r.Extend(r.Decode(dc ?? throw new InvalidDataException("no DC table"))) << al;
+                z[o] = (short)c.Pred;
+                if (progressive)
+                {
+                    return;
+                }
+                for (var k = 1; k < 64;)
+                {
+                    var rs = r.Decode(ac ?? throw new InvalidDataException("no AC table"));
+                    int s = rs & 15, run = rs >> 4;
+                    if (s == 0)
+                    {
+                        if (run < 15)
+                        {
+                            break;
+                        }
+                        k += 16;
+                        continue;
+                    }
+                    k += run;
+                    if (k > 63)
+                    {
+                        throw new InvalidDataException("coefficient index");
+                    }
+                    z[o + k++] = (short)r.Extend(s);
+                }
+            }
+            else if (ss == 0)
+            {
+                if (r.Bit() == 1)
+                {
+                    z[o] |= (short)(1 << al);
+                }
+            }
+            else if (ah == 0)
+            {
+                if (eobrun > 0)
+                {
+                    eobrun--;
+                    return;
+                }
+                for (var k = ss; k <= se;)
+                {
+                    var rs = r.Decode(ac ?? throw new InvalidDataException("no AC table"));
+                    int s = rs & 15, run = rs >> 4;
+                    if (s == 0)
+                    {
+                        if (run < 15)
+                        {
+                            eobrun = r.Bits(run) + (1 << run) - 1;
+                            break;
+                        }
+                        k += 16;
+                        continue;
+                    }
+                    k += run;
+                    if (k > 63)
+                    {
+                        throw new InvalidDataException("coefficient index");
+                    }
+                    z[o + k++] = (short)(r.Extend(s) * (1 << al));
+                }
+            }
+            else
+            {
+                // Refinement: a bit for each coefficient already nonzero, and newly nonzero ones of size 1.
+                for (var k = ss; k <= se;)
+                {
+                    var i = o + k;
+                    switch (state)
+                    {
+                        case 0:
+                            var rs = r.Decode(ac ?? throw new InvalidDataException("no AC table"));
+                            int s = rs & 15, run = rs >> 4;
+                            if (s == 0)
+                            {
+                                if (run < 15)
+                                {
+                                    eobrun = r.Bits(run) + (1 << run);
+                                    state = 4;
+                                }
+                                else
+                                {
+                                    (pending, state) = (16, 1);
+                                }
+                            }
+                            else
+                            {
+                                if (s != 1)
+                                {
+                                    throw new InvalidDataException("refinement size");
+                                }
+                                next = r.Extend(1);
+                                (pending, state) = (run, run > 0 ? 2 : 3);
+                            }
+                            continue;
+                        case 1 or 2:
+                            if (z[i] != 0)
+                            {
+                                z[i] += (short)((z[i] < 0 ? -1 : 1) * (r.Bit() << al));
+                            }
+                            else if (--pending == 0)
+                            {
+                                state = state == 2 ? 3 : 0;
+                            }
+                            break;
+                        case 3:
+                            if (z[i] != 0)
+                            {
+                                z[i] += (short)((z[i] < 0 ? -1 : 1) * (r.Bit() << al));
+                            }
+                            else
+                            {
+                                z[i] = (short)(next * (1 << al));
+                                state = 0;
+                            }
+                            break;
+                        default:
+                            if (z[i] != 0)
+                            {
+                                z[i] += (short)((z[i] < 0 ? -1 : 1) * (r.Bit() << al));
+                            }
+                            break;
+                    }
+                    k++;
+                }
+                if (state == 4 && --eobrun == 0)
+                {
+                    state = 0;
+                }
+            }
+        }
+    }
+
+    static (int Width, int Height, byte[] Rgba) Pixels(Part[] parts, int[]?[] quant, int w, int h, int hMax, int vMax, bool rgb)
+    {
+        var planes = new byte[parts.Length][];
+        var block = new double[64];
+        var rows = new double[64];
+        for (var n = 0; n < parts.Length; n++)
+        {
+            var c = parts[n];
+            var q = quant[c.Quant] ?? throw new InvalidDataException("no quantization table");
+            var stride = c.LineBlocks * 8;
+            var blocks = c.Coefficients.Length / 64;
+            var plane = planes[n] = new byte[blocks * 64];
+            for (var b = 0; b < blocks; b++)
+            {
+                for (var k = 0; k < 64; k++)
+                {
+                    block[ZigZag[k]] = c.Coefficients[b * 64 + k] * q[k];
+                }
+                for (var v = 0; v < 8; v++)
+                {
+                    for (var x = 0; x < 8; x++)
+                    {
+                        var sum = 0.0;
+                        for (var u = 0; u < 8; u++)
+                        {
+                            sum += block[v * 8 + u] * Cosines[x * 8 + u];
+                        }
+                        rows[v * 8 + x] = sum;
+                    }
+                }
+                int top = b / c.LineBlocks * 8, left = b % c.LineBlocks * 8;
+                for (var y = 0; y < 8; y++)
+                {
+                    for (var x = 0; x < 8; x++)
+                    {
+                        var sum = 0.0;
+                        for (var v = 0; v < 8; v++)
+                        {
+                            sum += rows[v * 8 + x] * Cosines[y * 8 + v];
+                        }
+                        plane[(top + y) * stride + left + x] = (byte)Math.Clamp((int)Math.Round(sum / 4 + 128), 0, 255);
+                    }
+                }
+            }
+        }
+        var rgba = new byte[w * h * 4];
+        for (var y = 0; y < h; y++)
+        {
+            for (var x = 0; x < w; x++)
+            {
+                int Sample(int n) => parts[n].H == hMax && parts[n].V == vMax
+                    ? planes[n][y * parts[n].LineBlocks * 8 + x]
+                    : Blend(planes[n], parts[n].LineBlocks * 8, (parts[n].BlocksWide * 8, parts[n].BlocksHigh * 8),
+                        (x + 0.5) * parts[n].H / hMax - 0.5, (y + 0.5) * parts[n].V / vMax - 0.5);
+                var t = (y * w + x) * 4;
+                if (parts.Length == 1)
+                {
+                    rgba[t] = rgba[t + 1] = rgba[t + 2] = (byte)Sample(0);
+                }
+                else if (rgb)
+                {
+                    (rgba[t], rgba[t + 1], rgba[t + 2]) = ((byte)Sample(0), (byte)Sample(1), (byte)Sample(2));
+                }
+                else
+                {
+                    double luma = Sample(0), cb = Sample(1) - 128, cr = Sample(2) - 128;
+                    rgba[t] = (byte)Math.Clamp((int)Math.Round(luma + 1.402 * cr), 0, 255);
+                    rgba[t + 1] = (byte)Math.Clamp((int)Math.Round(luma - 0.344136 * cb - 0.714136 * cr), 0, 255);
+                    rgba[t + 2] = (byte)Math.Clamp((int)Math.Round(luma + 1.772 * cb), 0, 255);
+                }
+                rgba[t + 3] = 255;
+            }
+        }
+        return (w, h, rgba);
+
+        // A subsampled component between its samples (bilinear, centred), as decoders upsample colour.
+        static int Blend(byte[] plane, int stride, (int Width, int Height) size, double sx, double sy)
+        {
+            sx = Math.Clamp(sx, 0, size.Width - 1);
+            sy = Math.Clamp(sy, 0, size.Height - 1);
+            int x0 = (int)sx, y0 = (int)sy, x1 = Math.Min(x0 + 1, size.Width - 1), y1 = Math.Min(y0 + 1, size.Height - 1);
+            double fx = sx - x0, fy = sy - y0;
+            var top = plane[y0 * stride + x0] * (1 - fx) + plane[y0 * stride + x1] * fx;
+            var bottom = plane[y1 * stride + x0] * (1 - fx) + plane[y1 * stride + x1] * fx;
+            return (int)Math.Round(top * (1 - fy) + bottom * fy);
+        }
+    }
+}
+
+/// <summary>
 /// Where an entry's icon may come from: an image in the release file (<see cref="Path"/> in the zip at <see cref="Url"/>)
 /// or a file in its repo (<see cref="Url"/> alone). A large source must be big and square enough, and is shrunk.
 /// </summary>
@@ -3928,7 +4475,7 @@ sealed record IconSource(string Url, string? Path, string Kind, bool Large)
 static class Icons
 {
     const int MaxSide = 512;
-    static readonly string[] Extensions = ["", ".blp", ".tga", ".png"];
+    static readonly string[] Extensions = ["", ".blp", ".tga", ".png", ".jpg", ".jpeg"];
 
     public static async Task<byte[]?> DownloadAsync(HttpClient http, string url)
     {
@@ -4129,7 +4676,7 @@ static class Icons
     }
 
     /// <summary>
-    /// A PNG of a PNG, BLP2 or TGA image (a PNG up to <see cref="MaxSide"/> px kept as it is); one larger than that is
+    /// A PNG of a PNG, JPEG, BLP2 or TGA image (a PNG up to <see cref="MaxSide"/> px kept as it is); one larger than that is
     /// shrunk to <see cref="LargeSide"/> px on its longer side. Null when it isn't one of those or can't be read.
     /// </summary>
     public static byte[]? ToPng(byte[] data)
@@ -4141,7 +4688,7 @@ static class Icons
             {
                 return data;
             }
-            var image = isPng ? Png(data, LargeMax) : data.Length > 4 && data.AsSpan(0, 4).SequenceEqual("BLP2"u8) ? Blp(data, LargeMax) : Tga(data, LargeMax);
+            var image = isPng ? Png(data, LargeMax) : Decode(data, LargeMax);
             if (image is not { } i)
             {
                 return null;
@@ -4155,20 +4702,24 @@ static class Icons
         }
     }
 
+    /// <summary>A JPEG, BLP2 or TGA image's pixels (the game's formats besides PNG), or null.</summary>
+    static (int Width, int Height, byte[] Rgba)? Decode(byte[] data, int max) =>
+        data.Length > 3 && data[0] == 0xFF && data[1] == 0xD8 ? Jpeg.Decode(data, max)
+        : data.Length > 4 && data.AsSpan(0, 4).SequenceEqual("BLP2"u8) ? Blp(data, max) : Tga(data, max);
+
     /// <summary>The shorter side a large source (an author's icon, a repo logo) needs, and the longer side it's shrunk to.</summary>
     public const int LargeMin = 128, LargeSide = 256;
     const int LargeMax = 2048;
 
     /// <summary>
-    /// A PNG of a PNG, BLP2 or TGA image at least <see cref="LargeMin"/> px on its shorter side and nearly square (at
+    /// A PNG of a PNG, JPEG, BLP2 or TGA image at least <see cref="LargeMin"/> px on its shorter side and nearly square (at
     /// most 5:4), shrunk to <see cref="LargeSide"/> px on its longer side; null otherwise.
     /// </summary>
     public static byte[]? Large(byte[] data)
     {
         try
         {
-            var image = data.Length > 8 && data.AsSpan(0, 8).SequenceEqual(PngSignature) ? Png(data, LargeMax)
-                : data.Length > 4 && data.AsSpan(0, 4).SequenceEqual("BLP2"u8) ? Blp(data, LargeMax) : Tga(data, LargeMax);
+            var image = data.Length > 8 && data.AsSpan(0, 8).SequenceEqual(PngSignature) ? Png(data, LargeMax) : Decode(data, LargeMax);
             if (image is not { } i || Math.Min(i.Width, i.Height) < LargeMin || Math.Max(i.Width, i.Height) * 4 > Math.Min(i.Width, i.Height) * 5)
             {
                 return null;
@@ -5999,6 +6550,51 @@ static class SelfTest
         Check("png: 1-bit grey, 16-bit RGBA", Icons.Png(Png(3, 1, 1, 0, [0, 0b10100000]), 64)!.Value.Rgba.Where((_, i) => i % 4 == 0).SequenceEqual(new byte[] { 255, 0, 255 })
             && Icons.Png(Png(1, 1, 16, 6, [0, 0xff, 0x01, 0x80, 0x02, 0x00, 0x03, 0x7f, 0x04]), 64)!.Value.Rgba.SequenceEqual(new byte[] { 255, 128, 0, 127 }));
         Check("png: too big or not a PNG", Icons.Png(Png(2, 1, 8, 2, [0, 1, 2, 3, 4, 5, 6]), 1) is null && Icons.Png(Tga(), 64) is null);
+        // JPEG: one 8x8 grey block hand-encoded as baseline, progressive (DC and AC, first scans and refinements) and with
+        // a restart after each block; Windows' own decoder gives the same pixels.
+        var jpegBaseline = Convert.FromBase64String("/9j/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAALCAAIAAgBAREA/8QANgAAAAAMAAAAAAAAAAAAAAAAAAECAwQFBgcICQoLEAAAAAYAAAAAAAAAAAAAAAAAAQIDISL/2gAIAQEAAD8Aag8oH//Z");
+        var jpegProgressive = Convert.FromBase64String("/9j/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wgALCAAIAAgBAREA/8QANgAAAAAMAAAAAAAAAAAAAAAAAAECAwQFBgcICQoLEAAAAAYAAAAAAAAAAAAAAAAAAQIDISL/2gAIAQEAAAABWn//2gAIAQEAAT8BLQH/2gAIAQEAAAAQf//aAAgBAQABPxAH/9k=");
+        var jpegRestarts = Convert.FromBase64String("/9j/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAALCAAIABABAREA/8QANgAAAAAMAAAAAAAAAAAAAAAAAAECAwQFBgcICQoLEAAAAAYAAAAAAAAAAAAAAAAAAQIDISL/3QAEAAH/2gAIAQEAAD8Aag8oH//Qag8oH//Z");
+        byte[] jpegGrey = [133, 133, 133, 133, 133, 133, 133, 133, 133, 133, 133, 133, 133, 133, 133, 133, 134, 134, 133, 133, 133, 133, 132, 132, 134, 134, 134, 133, 133, 132, 132, 132,
+            134, 134, 134, 133, 133, 132, 132, 132, 134, 134, 134, 133, 133, 132, 132, 132, 135, 134, 134, 133, 133, 132, 132, 131, 135, 135, 134, 133, 133, 132, 131, 131];
+        static byte[] Reds((int Width, int Height, byte[] Rgba)? image) => image!.Value.Rgba.Where((_, i) => i % 4 == 0).ToArray();
+        bool Near(byte[] a, byte[] b, int most) => a.Length == b.Length && a.Zip(b).All(p => Math.Abs(p.First - p.Second) <= most);
+        Check("jpeg: baseline", Near(Reds(Jpeg.Decode(jpegBaseline, 64)), jpegGrey, 1));
+        Check("jpeg: progressive, every kind of scan, the same pixels", Reds(Jpeg.Decode(jpegProgressive, 64)).SequenceEqual(Reds(Jpeg.Decode(jpegBaseline, 64))));
+        var restarted = Reds(Jpeg.Decode(jpegRestarts, 64));
+        Check("jpeg: a restart resets the DC prediction", restarted.Length == 128
+            && Enumerable.Range(0, 8).All(y => restarted.AsSpan(y * 16, 8).SequenceEqual(restarted.AsSpan(y * 16 + 8, 8)) && restarted.AsSpan(y * 16, 8).SequenceEqual(Reds(Jpeg.Decode(jpegBaseline, 64)).AsSpan(y * 8, 8))));
+        // A 16x16 colour gradient saved by Windows (YCbCr, colour at half resolution), against Windows' own decode.
+        var jpegColour = Convert.FromBase64String("/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAIBAQIBAQICAgICAgICAwUDAwMDAwYEBAMFBwYHBwcGBwcICQsJCAgKCAcHCg0KCgsMDAwMBwkODw0MDgsMDAz/2wBDAQICAgMDAwYDAwYMCAcIDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAz/wAARCAAQABADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD4t+HH7Kn+r/0b0/hr3z4cfsqf6v8A0b/x2vrH4c/sqf6v/Rv/AB2ve/hx+yp/q/8ARv8Ax2v6W8evGH+J7/fqeP8ARh8ev4P7zt1P/9k=");
+        var colour = Jpeg.Decode(jpegColour, 64)!.Value;
+        byte[] Pixel(int x, int y) => colour.Rgba.AsSpan((y * 16 + x) * 4, 3).ToArray();
+        Check("jpeg: YCbCr with colour at half resolution, as Windows decodes it", colour.Width == 16
+            && Near(Pixel(0, 0), [1, 1, 245], 4) && Near(Pixel(15, 0), [230, 5, 137], 4) && Near(Pixel(0, 15), [10, 235, 253], 4)
+            && Near(Pixel(15, 15), [239, 238, 145], 4) && Near(Pixel(8, 8), [128, 128, 188], 4));
+        Check("jpeg: too big, or not a JPEG", Jpeg.Decode(jpegColour, 15) is null && Jpeg.Decode(Tga(), 64) is null && Icons.ToPng(jpegColour) is { } colourPng && Icons.Size(colourPng) == 16);
+        // Damaged files: cut short at every length, or with bytes changed, they're read or left out, never more.
+        var escaped = 0;
+        var random = new Random(451);
+        foreach (var damaged in Enumerable.Range(0, jpegColour.Length).Select(n => jpegColour[..n]).Concat(Enumerable.Range(0, 400).Select(_ =>
+        {
+            var copy = (byte[])jpegColour.Clone();
+            for (var i = 0; i < 3; i++)
+            {
+                copy[random.Next(copy.Length)] = (byte)random.Next(256);
+            }
+            return copy;
+        })).Concat([jpegProgressive[..60], jpegProgressive.Select((b, i) => i > 200 ? (byte)0xFF : b).ToArray()]))
+        {
+            try
+            {
+                Icons.ToPng(damaged);
+            }
+            catch (Exception)
+            {
+                escaped++;
+            }
+        }
+        Check("jpeg: a damaged file never throws past the icon", escaped == 0);
         var halfClear = Icons.Shrink(2, 1, [255, 0, 0, 255, 0, 0, 0, 0], 1);
         Check("shrink: a transparent pixel's colour never darkens the edge", halfClear.Width == 1 && halfClear.Rgba.SequenceEqual(new byte[] { 255, 0, 0, 128 })
             && Icons.Shrink(4, 2, new byte[32], 2) is { Width: 2, Height: 1 } && Icons.Shrink(3, 3, new byte[36], 8).Width == 3);
