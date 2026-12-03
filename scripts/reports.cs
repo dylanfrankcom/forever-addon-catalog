@@ -401,6 +401,23 @@ try
             Console.WriteLine($"Held repos recorded: {repos.Count}.");
             return 0;
         }
+        case "held-review":
+        {
+            // For the maintainer only: the sealed held record opened, each held repo with discovery's facts beside those of
+            // the other repos that ship the same add-on. It names held repos, so it goes to a local file, never published.
+            if (outPath == "wanted.json" || heldPath is null || candidatesPath is null)
+            {
+                throw new ArgumentException("held-review needs --held (the sealed held.json), --candidates and --out (a local file).");
+            }
+            var record = (RunState.Open(heldPath, RunState.HeldEnvelope, RunState.HeldContext, StoreFile.Key())
+                ?? throw new InvalidOperationException("The held record couldn't be opened.")).AsObject();
+            var reviewCandidates = (Read(candidatesPath)!["candidates"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+            var reviewOptout = File.Exists("optout.json") ? (Read("optout.json")?["repos"]?.AsArray() ?? []).OfType<JsonObject>().ToList() : [];
+            var review = Held.Review(record, reviewCandidates, Read(catalogPath)!.AsObject(), reviewOptout);
+            File.WriteAllText(outPath, Json.Write(new JsonObject { ["repos"] = review }));
+            Console.WriteLine($"Held review written ({review.Count} repos).");
+            return 0;
+        }
         case "held":
         {
             // For the generator (generate.cs --held), in the run's own temporary folder: never published.
@@ -2742,6 +2759,86 @@ static class RunState
 /// </summary>
 static class Held
 {
+    /// <summary>A repo's main folder: its main .toc's folder, else the .toc's name.</summary>
+    static string? MainFolder(JsonObject row) => Json.Str(row["toc"]?["path"]) is { } path
+        ? (path.Contains('/') ? path[..path.LastIndexOf('/')].Split('/')[^1] : Path.GetFileNameWithoutExtension(path)) : null;
+
+    /// <summary>All the folders a repo's .toc files are for.</summary>
+    static IEnumerable<string> Folders(JsonObject row) => (row["tocs"]?.AsArray() ?? []).OfType<JsonObject>()
+        .Select(t => Json.Str(t["path"])).OfType<string>()
+        .Select(p => p.Contains('/') ? p[..p.LastIndexOf('/')].Split('/')[^1] : Path.GetFileNameWithoutExtension(p))
+        .Append(MainFolder(row)).OfType<string>().Where(f => f.Length > 0);
+
+    /// <summary>The facts the maintainer decides a held repo on, all from discovery's data (only the .toc's Author is the repo's own text).</summary>
+    static JsonObject Facts(JsonObject row, IReadOnlySet<string> listedRepos, List<JsonObject> optout)
+    {
+        var repo = Json.Str(row["repo"])!;
+        var ownerId = row["ownerId"] is JsonValue v && v.TryGetValue<long>(out var id) ? id : 0;
+        var blocked = optout.Any(o => Json.Str(o["repo"]) is { } e && (e.Contains('/')
+                ? string.Equals(e, repo, StringComparison.OrdinalIgnoreCase)
+                : repo.StartsWith(e + "/", StringComparison.OrdinalIgnoreCase))
+            || ownerId > 0 && o["ownerId"] is JsonValue ov && ov.TryGetValue<long>(out var oid) && oid == ownerId);
+        return new JsonObject
+        {
+            ["repo"] = repo,
+            ["created"] = Json.Str(row["created"]),
+            ["ownerCreated"] = Json.Str(row["ownerCreated"]),
+            ["stars"] = row["stars"]?.DeepClone(),
+            ["releases"] = row["releases"]?["count"]?.DeepClone(),
+            ["pushedAt"] = Json.Str(row["pushedAt"]),
+            ["fork"] = row["fork"]?.DeepClone(),
+            ["mainFolder"] = MainFolder(row),
+            ["tocAuthor"] = Json.Str(row["toc"]?["author"]) is { } a ? (a.Length > 100 ? a[..100] : a) : null,
+            ["curseforge"] = row["toc"]?["curseforge"]?.DeepClone(),
+            ["wago"] = row["toc"]?["wago"]?.DeepClone(),
+            ["listed"] = listedRepos.Contains(repo),
+            ["blocked"] = blocked,
+        };
+    }
+
+    /// <summary>
+    /// The held record's repos for the maintainer's review: each with its reason, when it was first held, its facts, the
+    /// other repos that ship the same add-on (a folder or CurseForge project) with theirs, and the entries listed under its
+    /// main folder. Nothing in it decides anything; it's what the maintainer (with Claude's recommendation) decides from.
+    /// </summary>
+    public static JsonArray Review(JsonObject record, List<JsonObject> candidates, JsonObject catalog, List<JsonObject> optout)
+    {
+        var entries = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>().ToList();
+        var listedRepos = entries.SelectMany(a => (a["sources"]?.AsArray() ?? []).Select(s => Json.Str(s?["repo"]))).OfType<string>()
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var rows = candidates.Where(r => Json.Str(r["repo"]) is not null)
+            .GroupBy(r => Json.Str(r["repo"])!, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+        var items = new List<JsonNode>();
+        foreach (var held in (record["repos"]?.AsArray() ?? []).OfType<JsonObject>())
+        {
+            var repo = Json.Str(held["repo"]);
+            if (repo is null)
+            {
+                continue;
+            }
+            var row = rows.GetValueOrDefault(repo);
+            var folders = row is null ? new HashSet<string>(StringComparer.OrdinalIgnoreCase) : Folders(row).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var project = row?["toc"]?["curseforge"] is JsonValue cv ? cv.ToJsonString() : null;
+            var owner = repo.Split('/')[0];
+            var rivals = row is null ? [] : rows.Values.Where(r => !string.Equals(Json.Str(r["repo"])!.Split('/')[0], owner, StringComparison.OrdinalIgnoreCase)
+                    && (Folders(r).Any(folders.Contains) || project is not null && r["toc"]?["curseforge"] is JsonValue rv && rv.ToJsonString() == project))
+                .OrderBy(r => Json.Str(r["created"]), StringComparer.Ordinal).Take(20).Select(r => (JsonNode)Facts(r, listedRepos, optout)).ToArray();
+            var main = row is null ? null : MainFolder(row);
+            var listedAs = main is null ? [] : entries.Where(a => (a["folders"]?.AsArray() ?? []).Any(f => string.Equals(Json.Str(f), main, StringComparison.OrdinalIgnoreCase)))
+                .Select(a => (JsonNode)new JsonObject { ["id"] = Json.Str(a["id"]), ["name"] = Json.Str(a["name"]) }).ToArray();
+            items.Add(new JsonObject
+            {
+                ["repo"] = repo,
+                ["reason"] = Json.Str(held["reason"]),
+                ["since"] = Json.Str(held["since"]),
+                ["facts"] = row is null ? null : Facts(row, listedRepos, optout),
+                ["rivals"] = new JsonArray(rivals),
+                ["listedAs"] = new JsonArray(listedAs),
+            });
+        }
+        return new JsonArray(items.ToArray());
+    }
+
     /// <summary>
     /// The generator's held repos ({repo, reason}), each kept with the time it was first held (from the last record), for
     /// the run's state. A repo no longer held leaves the record.
@@ -9175,6 +9272,20 @@ static class Tests
         Expect("held record: contested folders seen now are stamped now, older ones kept within the days and dropped after, lower-cased only; the catalog's listed ones aren't given",
             contestedNow.ToJsonString() == """[{"folder":"legacy","seen":"2026-12-02T00:00:00Z"},{"folder":"recent","seen":"2026-11-20T00:00:00Z"},{"folder":"thing","seen":"2026-12-02T00:00:00Z"}]"""
             && Held.Contested(Obj("""{"addons":[{"id":"legacy","folders":["Legacy"]}]}"""), contestedNow).SequenceEqual(["recent", "thing"]));
+        var review = Held.Review(Obj("""{"repos":[{"repo":"b/Thing","reason":"copies","since":"2026-12-01T00:00:00Z"},{"repo":"z/Gone","reason":"r","since":"2026-12-01T00:00:00Z"}]}"""),
+            [Obj("""{"repo":"a/Thing","created":"2018-01-01T00:00:00Z","stars":40,"ownerId":1,"toc":{"path":"Thing/Thing.toc","author":"a"},"tocs":[{"path":"Thing/Thing.toc"}]}"""),
+             Obj("""{"repo":"b/Thing","created":"2026-11-01T00:00:00Z","stars":0,"ownerId":2,"toc":{"path":"Thing.toc","author":"a","curseforge":"77"},"tocs":[{"path":"Thing.toc"}]}"""),
+             Obj("""{"repo":"c/Other","created":"2020-01-01T00:00:00Z","ownerId":3,"toc":{"path":"Other.toc","curseforge":"77"},"tocs":[{"path":"Other.toc"}]}"""),
+             Obj("""{"repo":"d/Unrelated","created":"2020-01-01T00:00:00Z","ownerId":4,"toc":{"path":"Unrelated.toc"},"tocs":[{"path":"Unrelated.toc"}]}""")],
+            Obj("""{"addons":[{"id":"thing","name":"Thing","folders":["Thing"],"sources":[{"type":"github","repo":"a/Thing"}]}]}"""),
+            [Obj("""{"repo":"x","ownerId":3}""")]);
+        var reviewed = review[0]!.AsObject();
+        Expect("held review: each held repo with its facts, the other owners' copies (folder or CurseForge project) with theirs, listed and blocked marked, and the entries under its folder",
+            review.Count == 2 && Json.Str(reviewed["facts"]?["mainFolder"]) == "Thing" && Json.Str(reviewed["facts"]?["tocAuthor"]) == "a"
+            && reviewed["rivals"]!.AsArray().Select(r => Json.Str(r?["repo"])).SequenceEqual(["a/Thing", "c/Other"])
+            && reviewed["rivals"]![0]!["listed"]!.GetValue<bool>() && reviewed["rivals"]![1]!["blocked"]!.GetValue<bool>()
+            && Json.Str(reviewed["listedAs"]?[0]?["id"]) == "thing"
+            && review[1]!["facts"] is null && review[1]!["rivals"]!.AsArray().Count == 0);
         var heldStore = Store.From(null);
         heldStore.Suggestions["h1"] = Obj("""{"folders":["NewThing"]}""");
         heldStore.Suggestions["h2"] = Obj("""{"folders":["Auctionator"]}""");
