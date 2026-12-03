@@ -4,7 +4,8 @@ name: tags
 # since their tags were chosen. Claude (Haiku 5.5) picks from the closed list only, from each entry's name, summary,
 # folders and the start of its README; anything else in the answer is thrown away. The result goes into tags.json through
 # one pull request, from the `tags/infer` branch, rebuilt on main each run; the generator uses the file once it's merged.
-# Every two hours, or by hand (Actions -> tags -> Run workflow). Claude is asked through the Message Batches API (half the
+# Daily from a timer outside GitHub (every two hours by its own schedule as the fallback, which stands down when the
+# timer started it in the last day), or by hand (Actions -> tags -> Run workflow). Claude is asked through the Message Batches API (half the
 # price, answered within 24 hours): each run first collects the batch the previous run submitted, once it has ended,
 # then submits the entries still due. While a batch
 # runs, a run changes nothing. The batch is kept in the workflow's cache between runs; a lost one is only asked again.
@@ -53,10 +54,39 @@ env:
   DOTNET_NOLOGO: "1"
 
 jobs:
+  # GitHub's own schedule is only the fallback behind the timer: a scheduled run stands down when the timer started this
+  # workflow in the last 1455 minutes (.github/timer-fallback.sh), and says so in an issue when it didn't.
+  timer:
+    name: Did the timer start it?
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    outputs:
+      run: ${{ steps.fallback.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github
+      - name: Stand down if the timer started it
+        id: fallback
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          WORKFLOW: tags.yml
+          WINDOW: "1455"
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash .github/timer-fallback.sh
+
   tags:
     name: Choose tags
     # Only from main: a run started by hand from another branch would run that branch's copy with the secrets.
-    if: github.ref == 'refs/heads/main'
+    needs: timer
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.timer.outputs.run != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
