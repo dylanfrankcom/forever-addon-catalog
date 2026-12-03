@@ -4,6 +4,18 @@
   "repo": "sebastien1100-dev/Hydre",
   "releases": [
     {
+      "tag": "v0.7.33",
+      "name": "Hydre 0.7.33",
+      "published": "2026-12-03",
+      "notes": "## 0.7.33 · 03/12/2026\n\n- Rangement : plus d'erreur Lua à l'ouverture de la rubrique quand l'onglet « À recevoir » n'a encore jamais été\n  ouvert.\n\n_Un /reload suffit._"
+    },
+    {
+      "tag": "v0.7.32",
+      "name": "Hydre 0.7.32",
+      "published": "2026-12-03",
+      "notes": "## 0.7.32 · 03/12/2026\n\n- Nouveau module Interface, dans une nouvelle section du menu (sous Quêtes) : le micro-menu d'Hydre.\n- En haut de l'écran, l'heure ; au survol de l'heure (ou toujours, réglage), les raccourcis de chaque côté :\n  Hydre, Personnage, Grimoire, Talents, Quêtes, Carte, Courrier, Pierre de foyer, Amis, Guilde, Sacs, Recharger,\n  Menu du jeu. Chacun ouvre la fenêtre du jeu ; le micro-menu du jeu n'est pas touché.\n- Repères sur les icônes : point de talent à placer et courrier arrivé (turquoise), quêtes finies à rendre (or), amis\n  et guilde en ligne (vert), places libres dans les sacs.\n- Survol : l'heure donne, dans une infobulle centrée sur elle, l'heure en grand, l'autre heure, les images par\n  seconde et la latence (en vert, or ou rouge) ; Amis (persos et Battle.net) et Guilde, la liste des connectés.\n- Rubrique « Micro-menu » : afficher, raccourcis toujours ouverts, heure du royaume, taille des raccourcis (20 à 50 px, l'heure suit), repères,\n  latence, listes.\n  Place de la barre : mode édition.\n- Choisir les raccourcis par glisser-déposer : la barre telle qu'à l'écran, et dessous la ligne des raccourcis\n  possibles. De la ligne vers la barre : ajouté (un trait blanc marque où il tombera) ; de la barre vers la ligne :\n  retiré ; sur la barre : changé de place, du même côté de l'heure ou de l'autre. La barre en jeu suit tout de suite.\n\n_Redémarrage complet du jeu nécessaire (nouveaux fichiers)._"
+    },
+    {
       "tag": "v0.7.31",
       "name": "Hydre 0.7.31",
       "published": "2026-12-03",
@@ -20,18 +32,6 @@
       "name": "Hydre 0.7.28",
       "published": "2026-12-03",
       "notes": "## 0.7.28 · 03/12/2026\n\n- Nouveau mode édition (icône à quatre flèches en haut à droite de la fenêtre, ou `/hydre edit`) : la fenêtre d'Hydre se cache et chaque\n  élément déplaçable d'Hydre a un cadre turquoise à son nom, même s'il est caché d'habitude (cadre pâle).\n- On le glisse pour le déplacer. Le magnétisme l'accroche à la grille, au centre et aux bords de l'écran et aux\n  autres éléments.\n- Clic sur un élément : sa position (et sa taille quand elle se règle) se tape dans un petit panneau ;\n  « Remettre à sa place » rend la place d'origine.\n- La barre du mode édition est une hydre : le logo au centre et trois têtes au bout de leur cou, Grille (clic :\n  montrer ou cacher ; molette : taille), Aimant (magnétisme) et Tout remettre. Un cou turquoise veut dire\n  activé, gris coupé ; « Terminer » est dessous. Un quatrième cou sort du contour turquoise du logo par une base\n  évasée et va, en s'épaississant, jusqu'à une tête d'hydre posée sur le cadre de l'élément choisi. Le panneau de position est compact.\n- La barre (par son logo) et le panneau se glissent où l'on veut ; leur place est gardée. Clic droit sur le\n  logo : ils reviennent à leur place. « Tout remettre » demande d'abord une confirmation (Oui / Non).\n- Pour l'instant : « Réunir les composants » et « Trajet du rangement » (leur place d'avant est gardée). Par\n  défaut, « Réunir les composants » est maintenant à gauche du trajet : les deux ne se recouvrent plus.\n  Échap, « Terminer » ou un combat font sortir du mode édition.\n- Le panneau Désenchanter reste toujours collé aux sacs : il ne se déplace plus.\n\n_Redémarrage complet du jeu nécessaire (nouveaux fichiers)._"
-    },
-    {
-      "tag": "v0.7.27",
-      "name": "Hydre 0.7.27",
-      "published": "2026-12-03",
-      "notes": "## 0.7.27 · 03/12/2026\n\n- Rangement : nouveau bouton « Ranger tout le compte », avec à côté le nombre d'étapes et de persos. Il ouvre une\n  fenêtre libre avec le trajet perso par perso : le perso en jeu d'abord, puis ceux qui envoient, ceux qui\n  reçoivent, et le perso Banque et le perso HV en dernier.\n- Dans chaque bloc : relever le courrier, sortir de la banque ce qui part, ranger en banque, envoyer (une ligne\n  par perso). Chaque ligne se coche toute seule, avec un message dans le chat. La fenêtre revient d'un perso à\n  l'autre jusqu'à ce que tout soit fait, ou qu'on la ferme.\n- Le trajet est fait pour le moins de connexions : chaque perso passe après ceux qui lui envoient et fait tout en\n  une fois. Le perso en jeu commence par ce qu'il peut faire tout de suite (sortir, envoyer). S'il attend des\n  envois, il revient en fin de trajet (« revient ») pour relever et ranger. En haut, le prochain perso à connecter.\n- Un objet lié (porté une fois, lié quand ramassé, de quête) n'est plus proposé à l'envoi : ni dans le trajet, ni\n  dans le rangement, ni dans la ligne « à désenchanter » sous les sacs. Hydre l'apprend à la connexion de chaque perso\n  (et pour la banque, à son ouverture).\n- La fenêtre du trajet ne montre que la suite : les étapes faites et les persos finis disparaissent (l'avancement\n  en haut les compte toujours).\n- La fenêtre du trajet revient à chaque connexion tant que le rangement n'est pas fini. La croix la cache\n  jusqu'à la prochaine connexion ; le trait la réduit à son titre et à l'avancement ;\n  le cercle barré annule le rangement.\n- Survol d'une ligne : chaque objet dit d'où il vient (« Malachite 6 : 4 dans le courrier, 1 de ... »).\n- Pendant ce rangement, « Ranger, puis trier » à la banque sort d'abord ce qui doit partir (partie « Sortir de la\n  banque » du panneau), puis range le reste ; il n'y a plus qu'à l'envoyer à la boîte aux lettres.\n\n_Redémarrage complet du jeu nécessaire (nouveaux fichiers)._"
-    },
-    {
-      "tag": "v0.7.26",
-      "name": "Hydre 0.7.26",
-      "published": "2026-12-03",
-      "notes": "## 0.7.26 · 03/12/2026\n\n- Rangement, onglet « À recevoir », ligne « Perso HV » : ses règles au-dessus de « Lui partira ». « Équipement que\n  personne ne porte » (coupé : il va toujours à l'enchanteur) ; « Surplus de composants » : au-delà de ce nombre\n  d'un objet sur tout le compte, le reste part au perso HV (0 : jamais). « Vaut plus de 5 po » est grisé, en\n  attendant le futur module HV. Chaque objet dit pourquoi il part (désigné, équipement, surplus).\n- Hôtel des ventes : sur le perso HV, un panneau « Hydre · à vendre » se colle à droite de la fenêtre du jeu. Il\n  montre ce qu'il a à vendre dans ses sacs, et ce qui est encore en route chez les autres persos.\n- Clic gauche sur un objet : il est posé dans la case de vente du jeu, et le prix est mis à 1 pc sous la vente la\n  moins chère (le même prix si la moins chère est déjà la vôtre). Sous l'objet : la quantité à mettre en vente\n  (retenue pour chaque objet) et la durée. Vous mettez en vente avec le bouton du jeu.\n- Clic droit sur un objet du panneau : pas à vendre.\n- Désenchanter : le panneau est un peu plus large ; le titre ne passe plus sous « replier », et « Proposer aussi\n  les bleus et violets » ne passe plus sous « Activé ».\n\n_Redémarrage complet du jeu nécessaire (nouveaux fichiers)._"
     }
   ],
   "stats": {
@@ -40,6 +40,8 @@
     "contributors": 1,
     "lastRelease": "2026-12-03",
     "releaseDates": [
+      "2026-12-03",
+      "2026-12-03",
       "2026-12-03",
       "2026-12-03",
       "2026-12-03",

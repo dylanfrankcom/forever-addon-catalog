@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "forevershowcase",
+  "repo": "apb-hello-world/forever-showcase-addon",
+  "about": "# Forever Showcase\n\nA standalone developer companion for repeatable, real in-game add-on scenes on\nWorld of Warcraft: Forever (Interface 16001). Adapters own the actual rendering\nand sample content. Showcase owns discovery and the single active session.\n\nThe Stagekeeper window opens with `/showcase`. Select an add-on and scene, read\nits notes, then click Start scene. The selector closes and a compact scene toolbar\nappears with Previous, Next, Restart, Stop, Scene list, Backdrop and Hide for 10s.\nNo slash commands are needed after opening Showcase. Stop restores the workspace.\nCapture adds a real user-requested WoW screenshot and remembers a crop area.\nThe optional Windows companion crops and styles separate exports after Send & reload.\nSee [CAPTURE-WORKFLOW.md](https://github.com/apb-hello-world/forever-showcase-addon/blob/main/CAPTURE-WORKFLOW.md) for the local test workflow.\nNo game input, arbitrary addon hooks, or replacement WoW APIs are used.\n\n## Commands\n\n| Command | Result |\n| --- | --- |\n| `/showcase` or `/showcase show` | Open Stagekeeper controls |\n| `/showcase hide` | Hide controls, preserving the active scene |\n| `/showcase help` | Command help |\n| `/showcase list` | Registered scenes, including unavailability reasons |\n| `/showcase <addon> <scene>` | Enter or restart a scene |\n| `/showcase next` | Next available scene; stops at the last scene |\n| `/showcase off` | Stop and restore |\n| `/showcase status` | Active scene, deferred restoration, or failure state |\n| `/showcase info` | Current description, suggested caption and capture instructions |\n\nNo integrations are bundled in the production ZIP. Missing adapters and unknown\nscenes are reported without stopping the current scene. The separate example is\na **nonvisual lifecycle fixture**, not a screenshot scene. Try `example first`,\n`next`, and `off` after installing it. Spellwright supplies its own real integration; the first scene was owner-confirmed.\n\nThe window uses original Stagekeeper artwork selected by the owner. Lists paginate\nwhen needed; long scene notes scroll with the mouse wheel. Unavailable scenes can\nbe selected to read the reason. Drag the title plaque to move the window. It fits\nthe viewport and keeps position only until reload. Opening the window never starts\na scene. Availability refreshes once per second while the window is visible.\n\nCombat stops the session immediately, invalidates its guarded callbacks, runs\nexplicitly combat-safe cleanup, and defers leave/protected cleanup until combat\nends. The scene does not resume automatically. A cleanup error blocks activation\nuntil reload; all other cleanup callbacks are still attempted. No session is persisted. Capture records and per-addon crop areas are saved in\nForeverShowcaseDB; adapter fixtures never enter that storage. Reload during combat discards remaining in-memory\nrestoration: adapters must never depend on logout cleanup to protect storage.\n\n## Installation and packaging\n\nCopy `ForeverShowcase/` into `E:/World of Warcraft/_forever_/Interface/AddOns/`.\nThe Example addon is a development fixture only; do not reinstall it without request.\nBack up an existing installation first. Do not touch WTF/SavedVariables or sibling\nadd-ons. Reload manually; never send game input automatically.\n\nFrom this project directory, run:\n\n```powershell\n..\\.venv\\Scripts\\python.exe -m unittest discover -s tests -v\n..\\.venv\\Scripts\\python.exe tools\\package.py\n```\n\nThe Python test dependency is `lupa==2.8`; tests explicitly use `lupa.lua51`.\nPackaging uses only the Python standard library and writes deterministic,\nallowlisted ZIPs to `dist/`. Production and example are separate archives.\nSource and companion releases: https://github.com/apb-hello-world/forever-showcase-addon.\nCurseForge project: 1832297. Addon release tags publish the runtime ZIP using the CF_API_TOKEN repository Actions secret. The optional Windows companion is distributed through GitHub.\n\n## Evidence and next steps\n\nImplemented: runtime, commands, Stagekeeper native UI, API v1, isolated executable\nexample, packaging, and integration documentation. Automated: Lua 5.1 lifecycle\nand UI interaction tests with mocked WoW frames, registration order, archive and\ntexture-format checks. Version 0.4.0 installation status is recorded in\nINSTALLATION.md. The owner approved the overall 0.2.0 window appearance; the 0.3.0\ntoolbar and backdrop await native checks. Protected-frame behavior and real adapters require\neach real adapter's in-game verification; this fixture makes no visual claims.\n\nSee [API.md](https://github.com/apb-hello-world/forever-showcase-addon/blob/main/API.md), [INTEGRATION.md](https://github.com/apb-hello-world/forever-showcase-addon/blob/main/INTEGRATION.md),\n[MANUAL-TESTS.md](https://github.com/apb-hello-world/forever-showcase-addon/blob/main/MANUAL-TESTS.md), and [SPELLWRIGHT-HANDOFF.md](https://github.com/apb-hello-world/forever-showcase-addon/blob/main/SPELLWRIGHT-HANDOFF.md).\n\n## Clean screenshot controls in 0.3.0\n\nDrag the toolbar by its title. Hide for 10s removes the controls for a manual\ncapture, then restores them automatically. Background options are Off, Scene,\nCharcoal, Ivory and Green. Scene uses the adapter-selected RGB color.\n\nExisting adapters get the toolbar immediately. Backdrops require the small\nopt-in documented in [PRESENTATION-HANDOFF.md](https://github.com/apb-hello-world/forever-showcase-addon/blob/main/PRESENTATION-HANDOFF.md). Until then\nthe control is disabled with a visible explanation. This mode covers ordinary\nUI rather than hiding UIParent; unrelated high-strata dialogs may still appear.\n\n## Optional desktop capture companion in 0.4.0\n\nLaunch `dist/ForeverShowcaseCompanion/ForeverShowcaseCompanion.exe`.\nUse Draw area ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â\u00A0ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ Capture ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â\u00A0ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ Captures ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â\u00A0ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ Send & reload in game, then select the\nimported capture on the desktop. See CAPTURE-WORKFLOW.md for folders, presets,\nexport controls and the test checklist. 30 automated tests pass; real capture\nevent timing and pixel mapping await the owner. No GitHub work or publishing.\n\n## Desktop companion 0.8.1\n\nDownload the Windows installer from this repository's companion releases. It installs for the current user, adds a Start menu shortcut and an uninstaller, and preserves settings and capture records in `%LOCALAPPDATA%/ForeverShowcase` across upgrades. The addon remains usable without it.\n\n- The Project dropdown groups captures by addon automatically. All projects shows the full library; Ctrl+A selects only captures in the current project. Remove applies to every selected record and preserves original screenshots and exports.\n- Click a capture to edit it. Ctrl-click adds/removes captures and previews the newly added capture. Shift-click selects a range; Ctrl+A in the list selects all.\n- The Finish controls apply edits to every selected capture. Each capture retains its own saved style. Selecting more captures alone does not overwrite their styles.\n- Settings > Default save location sets the base export path. Exports go into a subfolder for the captured addon (display name, or addon ID for older records).\n- Export opens a separate window for PNG, JPEG or WebP, quality, destination and dimensions. Maintain aspect ratio calculates the other dimension for each image; the 850 px wide preset is ready for smaller description images. Unlock the ratio to fit with padding, crop to fill, or stretch. The window stays open for repeat exports; Reset to defaults restores full-size PNG. Existing exports and originals are preserved.\n- Copy Image appears only when one capture is selected, and copies the current preview mode at full resolution.\n- Full-size preview opens a separate resizable window with Fit window, 100%, mouse-wheel zoom and drag-to-pan controls. Scrollbars appear only when the image overflows.\n- Settings ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â\u00A0ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ Check for updates checks public GitHub companion releases. Download and installation require confirmation; no account or token is needed. Addon releases are ignored by the companion updater.\n\nSee [RELEASING.md](https://github.com/apb-hello-world/forever-showcase-addon/blob/main/RELEASING.md) for build, installer and release instructions.\n\n## Photographing Showcase itself\n\nAddon 0.6.3 includes a hidden Forever Showcase integration with library, picker, capture-list, toolbar, framing and charcoal/ivory backdrop scenes. Use `/showcase self` to reveal it for this session\nand open the selector without starting a scene. See [SHOWCASE-SCREENSHOTS.md](https://github.com/apb-hello-world/forever-showcase-addon/blob/main/SHOWCASE-SCREENSHOTS.md)\nfor the in-game workflow and desktop companion promotional shot list.",
+  "releases": [
+    {
+      "tag": "companion-v0.8.2",
+      "name": "Forever Showcase Companion 0.8.2",
+      "published": "2026-11-26",
+      "notes": "Forever Showcase Companion 0.8.2\n\n- Added Only shrink larger images to the export window, enabled by default with Maintain aspect ratio.\n- Export mixed-size batches at 850 pixels wide without enlarging smaller images.\n- Uncheck the option when you want smaller images enlarged to the selected size."
+    },
+    {
+      "tag": "addon-v0.6.4",
+      "name": "Forever Showcase 0.6.4",
+      "published": "2026-11-26",
+      "notes": "Forever Showcase 0.6.4\n\n- Capture repeatable scenes with adjustable framing, backdrops, and a movable toolbar.\n- Next and Previous stop at the ends of the scene list, preventing accidental repeat captures.\n- Includes optional Showcase demonstration scenes for its library, scene picker, toolbar, framing, backdrops, and capture records.\n- Showcase demonstration scenes remain hidden during normal use.\n- Send capture records to the optional Windows companion for cropping, styling, and batch export."
+    },
+    {
+      "tag": "companion-v0.8.1",
+      "name": "Companion 0.8.1 - Screenshot matching fix",
+      "published": "2026-11-26",
+      "notes": "Fixes screenshot matching for captures taken close together.\n\n- Captures now prefer screenshots within their recorded capture interval before applying the one-second tolerance, preventing neighboring captures from being unnecessarily marked ambiguous.\n- Existing unresolved captures are checked again automatically; recapturing is not needed when the original screenshots are present.\n- Matching messages explain missing or ambiguous screenshots without repeating Choose original.\n- Truly ambiguous matches still require manual selection rather than guessing.\n\nUpdate through Settings > Check for updates, or use the attached Windows installer. Existing records, styles and export settings are preserved. No WoW addon update is needed."
+    },
+    {
+      "tag": "addon-v0.5.4",
+      "name": "Addon 0.5.4 - Auto-fit and capture filtering",
+      "published": "2026-11-26",
+      "notes": "Cleaner capture framing and addon filtering.\n\n- Fixed Auto-fit area alignment and size across screen resolutions and UI scales.\n- Added remembered Fit padding controls to the toolbar (0–256 pixels).\n- All captures now has an addon dropdown: show one addon or All addons, with newest captures first.\n\nInstall the addon ZIP and reload WoW. Existing API v1 adapters remain compatible. The optional desktop companion is released separately."
+    },
+    {
+      "tag": "companion-v0.8.0",
+      "name": "Companion 0.8.0 - Projects and bulk removal",
+      "published": "2026-11-26",
+      "notes": "Organize captures by project and remove records in batches.\n\n- New Project dropdown beside the wordmark groups captures automatically by addon.\n- Choose All projects to browse the full library; your last project selection is remembered.\n- Ctrl+A selects only captures in the current project.\n- Remove now applies to every selected record and shows the selection count.\n- Removed records stay removed when captures are scanned again. Original screenshots and exported files are preserved.\n\nUpdate through Settings > Check for updates, or use the attached Windows installer. Existing capture records, styles and export settings are preserved."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-26",
+    "releaseDates": [
+      "2026-11-26",
+      "2026-11-26",
+      "2026-11-26",
+      "2026-11-26",
+      "2026-11-26",
+      "2026-11-26",
+      "2026-11-26",
+      "2026-11-26",
+      "2026-11-26",
+      "2026-11-26",
+      "2026-11-26",
+      "2026-11-26",
+      "2026-11-26",
+      "2026-11-26",
+      "2026-11-26"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "ForeverShowcase"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "ForeverShowcaseDB"
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "wowmarkets",
+  "repo": "eolseng/wow-markets",
+  "about": "# WoW Markets clients\n\nPublic source for the WoW Markets addon and desktop companion.\n\n- [`addon/`](https://github.com/eolseng/wow-markets/blob/main/addon) captures completed Auctionator full scans in WoW Classic\n  Anniversary SavedVariables.\n- [`companion/`](https://github.com/eolseng/wow-markets/blob/main/companion) watches those SavedVariables, keeps a local\n  canonical archive, and uploads scans authorized by an installation token.\n\nThe service API and website are maintained separately and are not part of this\nrepository. Start with the [addon guide](https://github.com/eolseng/wow-markets/blob/main/addon/README.md), the\n[companion guide](https://github.com/eolseng/wow-markets/blob/main/companion/README.md), or [CONTRIBUTING.md](https://github.com/eolseng/wow-markets/blob/main/CONTRIBUTING.md).\n\nPublic client contracts and golden fixtures live under [`contracts/`](https://github.com/eolseng/wow-markets/blob/main/contracts).\n\n## Verify\n\nInstall Go 1.26.4, Node.js 24, and Lua 5.1, then run:\n\n```sh\nmake check\n```\n\nDevelopment companion builds target loopback services by default. Set\n`WOW_MARKETS_API_URL` and `WOW_MARKETS_INSTALLATIONS_URL` explicitly to use a\ndifferent local test environment. Never upload fixtures or synthetic scans to\nproduction.\n\n## Privacy and security\n\nRead [PRIVACY.md](https://github.com/eolseng/wow-markets/blob/main/PRIVACY.md) for the collected data inventory. Report security\nissues through the private route in [SECURITY.md](https://github.com/eolseng/wow-markets/blob/main/SECURITY.md), not a public\nissue.\n\nLicensed under the [Apache License 2.0](https://github.com/eolseng/wow-markets/blob/main/LICENSE).",
+  "releases": [
+    {
+      "tag": "companion-v1.0.1",
+      "name": "WoW Markets Companion 1.0.1",
+      "published": "2026-07-12",
+      "notes": "First stable release of WoW Markets Companion.\n\n- Watches WoW Markets addon captures and uploads completed Auctionator scans.\n- Keeps a durable local scan archive and upload state across restarts and updates.\n- Supports signed, automatic updates on Apple Silicon macOS and Windows x64.\n- Links account setup directly to the WoW Markets Contribute page.\n\nThe macOS build is signed and notarized. The Windows installer is not Authenticode-signed and may display an Unknown Publisher or Microsoft Defender SmartScreen warning. Verify `SHA256SUMS` and the GitHub attestations when installing manually."
+    },
+    {
+      "tag": "addon-v1.0.0",
+      "name": "WoW Markets addon 1.0.0",
+      "published": "2026-07-12",
+      "notes": "# WoW Markets addon changelog\n\n## 1.0.0\n\n- Publish the first stable WoW Markets addon release.\n- Capture Auctionator full scans without requiring a second scan.\n- Hand completed scans to WoW Markets Companion through compact, account-wide\n  SavedVariables while preserving variants and excluding owner names.\n- Support immediate logout after a completed scan, concise `/wms` guidance,\n  and the Burning Crusade Classic Anniversary 2.5.6 client.\n\n## 0.5.0-beta.3\n\n- Make chat messages shorter and use `/wms` as the concise command entrypoint.\n- Add a WoW Markets icon to the in-game addon list.\n\n## 0.5.0-beta.2\n\n- Support the Burning Crusade Classic Anniversary 2.5.6 client (interface\n  `20506`).\n- Finish pending scan compaction during logout so closing WoW immediately after\n  a full scan still writes a companion-ready record.\n- Show the ready message on every login and report listener startup failures.\n- Make `/wms` the canonical command because the game client can claim `/wm`;\n  add `/wowmarkets` as a long-form alias.\n\n## 0.5.0-beta.1\n\n- Capture Auctionator full-scan results without starting a second scan.\n- Export compact, account-wide SavedVariables records in format 5.\n- Record market, character, location, source, row, and item metadata needed by\n  WoW Markets Companion.\n- Retain up to three completed captures until the companion archives them.\n- Support the Burning Crusade Classic Anniversary client (interface `20505`)."
+    },
+    {
+      "tag": "untagged-33584bfe8b6ab908dbfa",
+      "name": "WoW Markets Companion 1.0.0",
+      "published": "2026-07-12",
+      "notes": "First stable release of WoW Markets Companion.\n\n- Watches WoW Markets addon captures and uploads completed Auctionator scans.\n- Keeps a durable local scan archive and upload state across restarts and updates.\n- Supports signed, automatic updates on Apple Silicon macOS and Windows x64.\n- Links account setup directly to the WoW Markets Contribute page.\n\nThe macOS build is signed and notarized. The Windows installer is not Authenticode-signed and may display an Unknown Publisher or Microsoft Defender SmartScreen warning. Verify `SHA256SUMS` and the GitHub attestations when installing manually."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 1,
+    "contributors": 2,
+    "lastRelease": "2026-07-12",
+    "releaseDates": [
+      "2026-07-12",
+      "2026-07-12",
+      "2026-07-12"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "WoWMarkets"
+    ],
+    "editions": [
+      "anniversary"
+    ],
+    "requires": [
+      "Auctionator"
+    ],
+    "savedVariables": [
+      "WOW_MARKETS_DB"
+    ]
+  }
+}
