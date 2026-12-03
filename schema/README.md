@@ -5,7 +5,8 @@
 - `requires`, `optional` and `conflicts` name existing IDs.
 - Every entry's `author` is in `authors`, and every author is the author of at least one entry.
 - An author's `name` is one name, and their `profiles` are on GitHub, Wago or CurseForge, at most one per site.
-- No two entries claim the same folder.
+- No two entries claim the same folder, except a port and its original (`portOf`), which share no edition.
+- `portOf` names an existing entry that isn't itself a port and shares no edition with it.
 - Each edition's `interface` is its `gameVersion`'s, a PTR's `of` is a live edition, every edition an entry lists is in `editions`, its `upToDate` is right, and its `released` is a real day, not in the future. No edition lists a `.toc` suffix twice, ignoring case.
 - `added` is a real day and not in the future.
 - On a PR, compared with the base branch: changed entries or authors come with a `version` bump, and new entries have `added`.
@@ -221,6 +222,7 @@ Authors written by hand (`overrides/_authors.json`) keep their own list, which c
 | `downloads` | | How often it's downloaded, for lists, sorting and its page: `total` (every release's files), `latest` (GitHub's Latest release's files) and `read`, the day (UTC) the counts were read. Only GitHub's own public download counts for release files, read weekly by discovery; the app tracks nothing (its installs download from GitHub, so they're already counted). GitHub doesn't count its source-code archives. Left out for add-ons not released on GitHub. |
 | `trust` | | What players can go on to trust it, from public data only: see [Trust signals](#trust-signals). |
 | `requires` | | IDs that must be installed too. Browse offers them together. |
+| `portOf` | | The ID of the add-on this entry is a port of: the same add-on (a folder or CurseForge project) from another GitHub owner, for editions the original doesn't support. Only on a port, never on an original; the two share no edition, so for any one edition at most one of them has the folder. |
 | `requiresFolders` | | Required add-ons that no entry ships, by folder name, from the `.toc`'s `## Dependencies` or `## RequiredDeps` (`DBM-Core` for the DBM packs), so apps can say what's missing. Blizzard's own `Blizzard_` folders are left out. A folder an entry ships goes in `requires` instead. |
 | `optional` | | IDs it works with when they're there. Listed, not added. |
 | `conflicts` | | IDs it overlaps with. A warning, never a blocker. |
