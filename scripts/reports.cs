@@ -419,6 +419,7 @@ try
             File.WriteAllText(outPath, Json.Write(new JsonObject
             {
                 ["folders"] = new JsonArray(Held.Folders(catalog, store, bar).Select(f => (JsonNode)JsonValue.Create(f)!).ToArray()),
+                ["places"] = Held.Places(catalog, store, bar),
                 ["withdraw"] = new JsonArray(withdraw.Select(w => (JsonNode)new JsonObject { ["repo"] = w.Repo, ["reason"] = w.Reason }).ToArray()),
                 ["checked"] = bar is not null,
                 ["confirmed"] = new JsonArray(confirmedRepos.Select(r => (JsonNode)JsonValue.Create(r)!).ToArray()),
@@ -2929,6 +2930,31 @@ static class Held
     /// <paramref name="bar"/>, only those whose suggestions together pass it (as many players as a problem report needs),
     /// so a few suggestions alone never hold a new repo; without it (no rules), every one.
     /// </summary>
+    /// <summary>
+    /// For each folder <see cref="Folders"/> gives, the CurseForge and Wago pages players have it from (site:ID), each past
+    /// <paramref name="bar"/> by itself when there is one: the generator lists a new repo from the page its own .toc declares
+    /// when that is one of them, instead of holding it.
+    /// </summary>
+    public static JsonObject Places(JsonObject catalog, Store store, Threshold? bar = null)
+    {
+        var folders = Folders(catalog, store, bar).ToHashSet(StringComparer.Ordinal);
+        var places = new JsonObject();
+        foreach (var folder in store.Suggestions.Values
+            .Select(s => (Folder: Json.Str(s["folders"]?[0])?.ToLowerInvariant(), Source: Json.Str(s["source"]), Project: Json.Str(s["project"]), Row: s))
+            .Where(s => s.Folder is { } f && folders.Contains(f) && s.Source is "curseforge" or "wago" && s.Project is { Length: > 0 })
+            .GroupBy(s => s.Folder!, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal))
+        {
+            var pages = folder.GroupBy(s => $"{s.Source}:{s.Project}", StringComparer.Ordinal)
+                .Where(p => bar is null || Passes(bar, p.Select(s => s.Row).ToList())).Select(p => p.Key)
+                .Where(k => Regex.IsMatch(k, "^(curseforge:[0-9]{1,10}|wago:[A-Za-z0-9]{1,32})$")).Order(StringComparer.Ordinal).ToList();
+            if (pages.Count > 0)
+            {
+                places[folder.Key] = new JsonArray(pages.Select(p => (JsonNode)JsonValue.Create(p)!).ToArray());
+            }
+        }
+        return places;
+    }
+
     public static List<string> Folders(JsonObject catalog, Store store, Threshold? bar = null)
     {
         var listed = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>()
@@ -9096,6 +9122,13 @@ static class Tests
         barStore.Suggestions["few"] = Obj("""{"folders":["Lone"],"networks":1,"providers":1,"firstSeen":"2026-11-20T00:00:00Z","lastSeen":"2026-11-22T00:00:00Z"}""");
         barStore.Suggestions["many1"] = Obj("""{"folders":["Popular"],"networks":2,"providers":1,"firstSeen":"2026-11-20T00:00:00Z","lastSeen":"2026-11-21T00:00:00Z"}""");
         barStore.Suggestions["many2"] = Obj("""{"folders":["popular"],"networks":2,"providers":2,"firstSeen":"2026-11-21T00:00:00Z","lastSeen":"2026-11-22T00:00:00Z"}""");
+        barStore.Suggestions["page1"] = Obj("""{"source":"curseforge","project":"77","folders":["Popular"],"networks":4,"providers":2,"firstSeen":"2026-11-20T00:00:00Z","lastSeen":"2026-11-22T00:00:00Z"}""");
+        barStore.Suggestions["page2"] = Obj("""{"source":"wago","project":"Ab1","folders":["Popular"],"networks":1,"providers":1,"firstSeen":"2026-11-20T00:00:00Z","lastSeen":"2026-11-22T00:00:00Z"}""");
+        Expect("held: the pages players have each held folder from, each past the bar by itself; without the bar, every one",
+            Held.Places(Obj("""{"addons":[]}"""), barStore, new Threshold(3, 2, 1)).ToJsonString() == """{"popular":["curseforge:77"]}"""
+            && Held.Places(Obj("""{"addons":[]}"""), barStore).ToJsonString() == """{"popular":["curseforge:77","wago:Ab1"]}""");
+        barStore.Suggestions.Remove("page1");
+        barStore.Suggestions.Remove("page2");
         Expect("held: with the bar, only folders whose suggestions together pass it; without it, all",
             Held.Folders(Obj("""{"addons":[]}"""), barStore, new Threshold(3, 2, 1)).SequenceEqual(["popular"])
             && Held.Folders(Obj("""{"addons":[]}"""), barStore).SequenceEqual(["lone", "popular"]));

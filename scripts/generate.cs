@@ -1055,6 +1055,12 @@ sealed class Result
     /// </summary>
     public int Held { get; set; }
 
+    /// <summary>
+    /// Repos with a release that are listed from their declared pages instead (step 5b): listed from them before and not
+    /// confirmed yet, or new and declaring the very page players have the add-on from.
+    /// </summary>
+    public HashSet<string> FromPages { get; } = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>The held repos with their reasons, for the maintainer's sealed record only (--held-out), never the report.</summary>
     public List<(string Repo, string Reason)> HeldRepos { get; } = [];
 
@@ -1210,7 +1216,7 @@ static class Generator
     /// files, as players' reports show them, name the repo, so its link and author are shown.
     /// </summary>
     public sealed record Hold(bool Readable, IReadOnlySet<string> Folders, IReadOnlyDictionary<string, string>? Withdraw = null, bool Checked = false,
-        IReadOnlySet<string>? Confirmed = null);
+        IReadOnlySet<string>? Confirmed = null, IReadOnlyDictionary<string, IReadOnlySet<string>>? Places = null);
 
     /// <summary>The held list from its file: anything missing or odd is unreadable, so the generator fails closed.</summary>
     public static Hold ReadHeld(string? path)
@@ -1249,7 +1255,18 @@ static class Generator
                 }
                 confirmed.Add(repo);
             }
-            return new(true, folders, withdraw, o["checked"] is JsonValue c && c.TryGetValue<bool>(out var ran) && ran, confirmed);
+            // The pages players have each folder from (site:ID), when the reports run gives them.
+            var places = new Dictionary<string, IReadOnlySet<string>>(StringComparer.Ordinal);
+            foreach (var (folder, pages) in o["places"] as JsonObject ?? [])
+            {
+                if (folder.Length == 0 || folder != folder.ToLowerInvariant() || pages is not JsonArray list_
+                    || list_.Any(p => Str(p) is not { } key || !PlaceKey().IsMatch(key)))
+                {
+                    return none;
+                }
+                places[folder] = list_.Select(p => Str(p)!).ToHashSet(StringComparer.Ordinal);
+            }
+            return new(true, folders, withdraw, o["checked"] is JsonValue c && c.TryGetValue<bool>(out var ran) && ran, confirmed, places);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -1280,6 +1297,9 @@ static class Generator
             && (record["profiles"]?.AsArray() ?? []).Any(p => string.Equals(Str(p)?.TrimEnd('/'), $"https://github.com/{login}", StringComparison.OrdinalIgnoreCase));
         return Names(owner, author) || Names(author, owner) ? null : $"its .toc names another GitHub account as its author ({author})";
     }
+
+    static readonly Regex PlaceKeyPattern = new("^(curseforge:[0-9]{1,10}|wago:[A-Za-z0-9]{1,32})$");
+    static Regex PlaceKey() => PlaceKeyPattern;
 
     static readonly Regex MirrorWordPattern = new(@"(^|[^a-z])mirror([^a-z]|$)", RegexOptions.IgnoreCase);
     static Regex MirrorWord() => MirrorWordPattern;
@@ -1492,6 +1512,16 @@ static class Generator
                 && !inputs.Overrides.Values.Any(o => string.Equals(Str(o["repo"]), repo, StringComparison.OrdinalIgnoreCase))
                 // Listed from its declared pages until now: its release passed, so it moves to GitHub and keeps its ID.
                 && !previous.Any(a => string.Equals(DeclaredRepo(a), repo, StringComparison.OrdinalIgnoreCase));
+            // Listed from its declared pages until now: it moves to GitHub, with its ID, only once players' files from those
+            // pages name the repo (shown, or the held list's confirmed). A release alone is anyone's to publish (a re-upload
+            // with the author's .toc copied), so until then it stays listed from its pages (step 5b).
+            if (previous.FirstOrDefault(a => string.Equals(DeclaredRepo(a), repo, StringComparison.OrdinalIgnoreCase)) is { } fromPages
+                && fromPages["links"]?["repository"] is null && inputs.Held?.Confirmed?.Contains(repo) != true)
+            {
+                result.FromPages.Add(repo);
+                result.Drop("listed from its pages until players' files from them name its repo", repo);
+                continue;
+            }
             if (isNew && inputs.Held is { } hold)
             {
                 // Every hold reads the same in public, whatever the reason (only a count).
@@ -1502,6 +1532,16 @@ static class Generator
                 }
                 if (hold.Folders.Contains(mainFolder.ToLowerInvariant()))
                 {
+                    // Its own .toc declares the very page players have it from: listed from that page (step 5b), under its
+                    // screens and the daily limit, and from GitHub only once players' files from it name the repo. A
+                    // re-upload gains nothing: its copied .toc points players to the author's own page.
+                    if (hold.Places?.GetValueOrDefault(mainFolder.ToLowerInvariant()) is { } places
+                        && DeclaredPages(new JsonObject { ["toc"] = OwnToc(row, mainFolder).DeepClone() }).Any(p => places.Contains(p.Key)))
+                    {
+                        result.FromPages.Add(repo);
+                        result.Drop("listed from the page players have it from until players' files from it name its repo", repo);
+                        continue;
+                    }
                     result.Hold(repo, $"players have its add-on ({mainFolder}) from another page");
                     continue;
                 }
@@ -2497,7 +2537,7 @@ static class Generator
         {
             var repo = Str(row["repo"])!;
             var pages = DeclaredPages(row);
-            if (pages.Count == 0 || !checks.TryGetValue(repo, out var check) || !NothingToDownload(check))
+            if (pages.Count == 0 || !checks.TryGetValue(repo, out var check) || !(NothingToDownload(check) || result.FromPages.Contains(repo)))
             {
                 continue;
             }
@@ -5608,19 +5648,42 @@ static class SelfTest
             otherKind.Addons.Count == 0 && HeldFor(otherKind, "a/GatherThing", "withdrawn: players' files"));
 
         var released = Check_("a/GatherThing", ["GatherThing"], "forever");
-        var zip = Generator.Build(In([gather], previous: listedBefore, ids: idsBefore, checks: [released]), day);
-        Check("declared: a release with a .zip moves it to the GitHub listing, with its ID",
+        var unproven = Generator.Build(In([gather], previous: listedBefore, ids: idsBefore, checks: [released]), day);
+        Check("declared: a release alone doesn't move it to GitHub: until players' files name the repo it stays listed from its pages",
+            Find(unproven, "gatherthing") is { } u && u["sources"]!.AsArray().All(s => Str(s?["type"]) != "github") && Str(u["from"]?["entry"]) == "declared"
+            && unproven.Held == 0 && unproven.Addons.Count == 1 && Dropped(unproven, "listed from its pages until", "a/GatherThing"));
+        var repoConfirmed = new Generator.Hold(true, new HashSet<string>(StringComparer.Ordinal), new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase), true,
+            new HashSet<string>(["a/GatherThing"], StringComparer.OrdinalIgnoreCase));
+        var zip = Generator.Build(In([gather], previous: listedBefore, ids: idsBefore, checks: [released], hold: repoConfirmed), day);
+        // A new repo with a release whose add-on players have from a page: listed from that page when its own .toc declares
+        // it, held when it declares another (or none).
+        Generator.Hold PlayersHave(params string[] pages) => new(true, new HashSet<string>(["gatherthing"], StringComparer.Ordinal),
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase), true, null,
+            new Dictionary<string, IReadOnlySet<string>>(StringComparer.Ordinal) { ["gatherthing"] = new HashSet<string>(pages, StringComparer.Ordinal) });
+        var samePage = Generator.Build(In([gather], checks: [released], hold: PlayersHave("curseforge:334918")), day);
+        var anotherPage = Generator.Build(In([gather], checks: [released], hold: PlayersHave("curseforge:999")), day);
+        var noCap = Generator.Build(In([gather], cap: 0, checks: [released], hold: PlayersHave("wago:O67jQPN3")), day);
+        Check("declared: a new repo with a release whose .toc declares the page players have it from is listed from that page; another page is held",
+            Find(samePage, "gatherthing") is { } sp && sp["sources"]!.AsArray().All(s => Str(s?["type"]) != "github") && Str(sp["from"]?["entry"]) == "declared"
+            && sp["authorUnconfirmed"]?.GetValue<bool>() == true && samePage.Held == 0
+            && anotherPage.Addons.Count == 0 && HeldFor(anotherPage, "a/GatherThing", "players have its add-on")
+            && noCap.Addons.Count == 0 && noCap.Held == 0);
+        Check("declared: a release with a .zip moves it to the GitHub listing, with its ID, once players' files name the repo",
             Find(zip, "gatherthing") is { } z && z["sources"]!.AsArray().Any(s => Str(s?["type"]) == "github") && Str(z["from"]?["entry"]) is null && zip.Held == 0 && zip.Addons.Count == 1
             && zip.Declared!["moved"]!.ToJsonString() == """[{"addon":"gatherthing","repo":"a/GatherThing"}]""");
 
         var path = Path.GetTempFileName();
-        File.WriteAllText(path, """{"folders":["x"],"withdraw":[{"repo":"a/B","reason":"withdrawn: why"}],"checked":true,"confirmed":["c/D"]}""");
+        File.WriteAllText(path, """{"folders":["x"],"withdraw":[{"repo":"a/B","reason":"withdrawn: why"}],"checked":true,"confirmed":["c/D"],"places":{"x":["curseforge:12","wago:aB3"]}}""");
         var read = Generator.ReadHeld(path);
+        var placesRead = read.Places?["x"].SetEquals(["curseforge:12", "wago:aB3"]) == true;
+        File.WriteAllText(path, """{"folders":["x"],"places":{"x":["https://example.com"]}}""");
+        var badPlaces = Generator.ReadHeld(path).Readable;
         File.WriteAllText(path, """{"folders":[],"withdraw":[{"repo":"a/B"}]}""");
         var bad = Generator.ReadHeld(path);
         File.Delete(path);
         Check("declared: the held list's withdrawals and whether reports were checked are read; a bad one is unreadable",
-            read is { Readable: true, Checked: true } && read.Withdraw!["a/b"] == "withdrawn: why" && read.Confirmed!.Contains("c/d") && !bad.Readable);
+            read is { Readable: true, Checked: true } && read.Withdraw!["a/b"] == "withdrawn: why" && read.Confirmed!.Contains("c/d") && !bad.Readable
+            && placesRead && !badPlaces);
     }
 
     public static async Task<int> Run()
