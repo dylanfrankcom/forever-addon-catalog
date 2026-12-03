@@ -2967,7 +2967,7 @@ static class Held
             .GroupBy(s => s.Folder!, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal))
         {
             var pages = folder.GroupBy(s => $"{s.Source}:{s.Project}", StringComparer.Ordinal)
-                .Where(p => bar is null || Passes(bar, p.Select(s => s.Row).ToList())).Select(p => p.Key)
+                .Where(p => bar is null || PassesInOneEdition(bar, p.Select(s => s.Row))).Select(p => p.Key)
                 .Where(k => Regex.IsMatch(k, "^(curseforge:[0-9]{1,10}|wago:[A-Za-z0-9]{1,32})$")).Order(StringComparer.Ordinal).ToList();
             if (pages.Count > 0)
             {
@@ -2977,6 +2977,15 @@ static class Held
         return places;
     }
 
+    /// <summary>
+    /// Whether suggestions pass <paramref name="bar"/> within one edition by itself, as <see cref="Confirmed"/> does, so a
+    /// player with the add-on in several editions counts once; suggestions without their counts (an older relay's) count
+    /// for nobody instead of leaving the whole lot uncounted.
+    /// </summary>
+    public static bool PassesInOneEdition(Threshold bar, IEnumerable<JsonObject> rows) => rows
+        .Where(r => r["networks"] is JsonValue n && n.TryGetValue<long>(out _) && r["providers"] is JsonValue p && p.TryGetValue<long>(out _))
+        .GroupBy(r => Json.Str(r["edition"]) ?? "", StringComparer.Ordinal).Any(g => Passes(bar, g.ToList()));
+
     public static List<string> Folders(JsonObject catalog, Store store, Threshold? bar = null)
     {
         var listed = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>()
@@ -2984,7 +2993,7 @@ static class Held
         return store.Suggestions.Values.Select(s => (Folder: Json.Str(s["folders"]?[0])?.ToLowerInvariant(), Row: s))
             .Where(s => s.Folder is { Length: > 0 } f && !listed.Contains(f))
             .GroupBy(s => s.Folder!, StringComparer.Ordinal)
-            .Where(g => bar is null || Passes(bar, g.Select(s => s.Row).ToList()))
+            .Where(g => bar is null || PassesInOneEdition(bar, g.Select(s => s.Row)))
             .Select(g => g.Key).Order(StringComparer.Ordinal).ToList();
     }
 }
@@ -9154,6 +9163,19 @@ static class Tests
         Expect("held: the pages players have each held folder from, each past the bar by itself; without the bar, every one",
             Held.Places(Obj("""{"addons":[]}"""), barStore, new Threshold(3, 2, 1)).ToJsonString() == """{"popular":["curseforge:77"]}"""
             && Held.Places(Obj("""{"addons":[]}"""), barStore).ToJsonString() == """{"popular":["curseforge:77","wago:Ab1"]}""");
+        var editions = new[]
+        {
+            Obj("""{"edition":"forever","folders":["Split"],"networks":2,"providers":2,"firstSeen":"2026-11-20T00:00:00Z","lastSeen":"2026-11-22T00:00:00Z"}"""),
+            Obj("""{"edition":"classic","folders":["Split"],"networks":2,"providers":2,"firstSeen":"2026-11-20T00:00:00Z","lastSeen":"2026-11-22T00:00:00Z"}"""),
+        };
+        var uncountedRows = new[]
+        {
+            Obj("""{"edition":"forever","folders":["Old"],"firstSeen":"2026-11-01T00:00:00Z","lastSeen":"2026-11-02T00:00:00Z"}"""),
+            Obj("""{"edition":"forever","folders":["Old"],"networks":4,"providers":2,"firstSeen":"2026-11-20T00:00:00Z","lastSeen":"2026-11-22T00:00:00Z"}"""),
+        };
+        Expect("held: the bar is passed within one edition by itself, and a suggestion without counts doesn't leave the rest uncounted",
+            !Held.PassesInOneEdition(new Threshold(3, 2, 1), editions) && Held.PassesInOneEdition(new Threshold(3, 2, 1), uncountedRows)
+            && !Held.PassesInOneEdition(new Threshold(3, 2, 1), [uncountedRows[0]]));
         barStore.Suggestions.Remove("page1");
         barStore.Suggestions.Remove("page2");
         Expect("held: with the bar, only folders whose suggestions together pass it; without it, all",
