@@ -2523,10 +2523,22 @@ static class Generator
                 result.Drop("nothing to download on GitHub, and its own .toc doesn't list the edition's current Interface", repo);
                 continue;
             }
+            // A withdrawal for an untagged release is about timing, not trust: it's lifted once the newest tag (read this
+            // run) names an open edition again. Every other withdrawal stays.
+            string? untaggedBefore = null;
             if (withdraw.TryGetValue(repo, out var why))
             {
-                Hold(WithdrawalKind(why), why);
-                continue;
+                if (WithdrawalKind(why) != "untagged")
+                {
+                    Hold(WithdrawalKind(why), why);
+                    continue;
+                }
+                untaggedBefore = why;
+                if (!(row["tagTocs"] is JsonObject readTag && Str(readTag["tag"]) is not null))
+                {
+                    Hold("untagged", why);
+                    continue;
+                }
             }
             // A page's files are built from the author's tags: with tags, the edition must be in its .toc at the newest one
             // too, not only at HEAD (work not released yet). A repo with no tags, or whose tag wasn't read, is read as before.
@@ -2536,7 +2548,7 @@ static class Generator
                 var atTagClaimed = claimed.Where(e => tagTocs.Any(t => Strings(t["interfaces"]).Contains(e.Interface!))).ToList();
                 if (atTagClaimed.Count == 0)
                 {
-                    Hold("untagged", $"{claimed[0].Name} isn't in its newest tagged version ({newestTag})");
+                    Hold("untagged", untaggedBefore ?? $"{claimed[0].Name} isn't in its newest tagged version ({newestTag})");
                     continue;
                 }
                 claimed = atTagClaimed;
@@ -5525,6 +5537,20 @@ static class SelfTest
             pulledUntagged.Addons.Count == 0 && HeldFor(pulledUntagged, "a/GatherThing", "withdrawn: forever isn't in its newest tagged version (1.0)")
             && Str(pulledUntagged.Declared!["withdrawn"]![0]!["reason"]) == "untagged" && Str(pulledUntagged.Declared["withdrawn"]![0]!["note"]) == "forever isn't in its newest tagged version (1.0)"
             && carried.Addons.Count == 0 && Str(carried.Declared!["withdrawn"]![0]!["reason"]) == "untagged");
+        Generator.Hold Withdrew(string why) => new(true, new HashSet<string>(StringComparer.Ordinal),
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["a/GatherThing"] = why }, true);
+        const string untaggedWhy = "withdrawn: forever isn't in its newest tagged version (1.0)";
+        var lifted = Generator.Build(In([AtTag(gather, "120100", "16001")], ids: idsBefore, hold: Withdrew(untaggedWhy)), day);
+        var stillUntagged = Generator.Build(In([AtTag(gather, "120100")], ids: idsBefore, hold: Withdrew(untaggedWhy)), day);
+        var otherKind = Generator.Build(In([AtTag(gather, "120100", "16001")], ids: idsBefore,
+            hold: Withdrew("withdrawn: players' files from its pages name another GitHub repository (x/y)")), day);
+        Check("declared: an untagged withdrawal is lifted once the newest tag names the edition, with its ID; until then it stays withdrawn",
+            Find(lifted, "gatherthing") is not null && lifted.Held == 0
+            && stillUntagged.Addons.Count == 0 && HeldFor(stillUntagged, "a/GatherThing", untaggedWhy)
+            && stillUntagged.Declared!["toMaintainer"]!.AsArray().Count == 0
+            && carried.Addons.Count == 0 && HeldFor(carried, "a/GatherThing", untaggedWhy));
+        Check("declared: any other withdrawal stays, whatever the tag says",
+            otherKind.Addons.Count == 0 && HeldFor(otherKind, "a/GatherThing", "withdrawn: players' files"));
 
         var released = Check_("a/GatherThing", ["GatherThing"], "forever");
         var zip = Generator.Build(In([gather], previous: listedBefore, ids: idsBefore, checks: [released]), day);
