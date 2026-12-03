@@ -418,7 +418,7 @@ try
                 ? Held.Confirmed(catalog, confirmedNow, store, heldRules.NewVersion) : [];
             File.WriteAllText(outPath, Json.Write(new JsonObject
             {
-                ["folders"] = new JsonArray(Held.Folders(catalog, store).Select(f => (JsonNode)JsonValue.Create(f)!).ToArray()),
+                ["folders"] = new JsonArray(Held.Folders(catalog, store, bar).Select(f => (JsonNode)JsonValue.Create(f)!).ToArray()),
                 ["withdraw"] = new JsonArray(withdraw.Select(w => (JsonNode)new JsonObject { ["repo"] = w.Repo, ["reason"] = w.Reason }).ToArray()),
                 ["checked"] = bar is not null,
                 ["confirmed"] = new JsonArray(confirmedRepos.Select(r => (JsonNode)JsonValue.Create(r)!).ToArray()),
@@ -2924,12 +2924,20 @@ static class Held
         return record;
     }
 
-    public static List<string> Folders(JsonObject catalog, Store store)
+    /// <summary>
+    /// The main folders players sent (suggestions) that the catalog doesn't list, lower-cased, once each: with
+    /// <paramref name="bar"/>, only those whose suggestions together pass it (as many players as a problem report needs),
+    /// so a few suggestions alone never hold a new repo; without it (no rules), every one.
+    /// </summary>
+    public static List<string> Folders(JsonObject catalog, Store store, Threshold? bar = null)
     {
         var listed = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>()
             .SelectMany(a => (a["folders"]?.AsArray() ?? []).Select(f => Json.Str(f)?.ToLowerInvariant())).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        return store.Suggestions.Values.Select(s => Json.Str(s["folders"]?[0])?.ToLowerInvariant()).OfType<string>()
-            .Where(f => f.Length > 0 && !listed.Contains(f)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+        return store.Suggestions.Values.Select(s => (Folder: Json.Str(s["folders"]?[0])?.ToLowerInvariant(), Row: s))
+            .Where(s => s.Folder is { Length: > 0 } f && !listed.Contains(f))
+            .GroupBy(s => s.Folder!, StringComparer.Ordinal)
+            .Where(g => bar is null || Passes(bar, g.Select(s => s.Row).ToList()))
+            .Select(g => g.Key).Order(StringComparer.Ordinal).ToList();
     }
 }
 
@@ -9083,6 +9091,14 @@ static class Tests
         heldStore.Suggestions["h4"] = Obj("""{"folders":["newthing"]}""");
         Expect("held: the main folders players sent that the catalog doesn't list, lower-cased, once each",
             Held.Folders(Obj("""{"addons":[{"id":"auctionator","folders":["Auctionator"]}]}"""), heldStore).SequenceEqual(["newthing"]));
+        // With the bar, a folder counts only once its suggestions together pass it: a lone suggestion never holds a repo.
+        var barStore = Store.From(null);
+        barStore.Suggestions["few"] = Obj("""{"folders":["Lone"],"networks":1,"providers":1,"firstSeen":"2026-11-20T00:00:00Z","lastSeen":"2026-11-22T00:00:00Z"}""");
+        barStore.Suggestions["many1"] = Obj("""{"folders":["Popular"],"networks":2,"providers":1,"firstSeen":"2026-11-20T00:00:00Z","lastSeen":"2026-11-21T00:00:00Z"}""");
+        barStore.Suggestions["many2"] = Obj("""{"folders":["popular"],"networks":2,"providers":2,"firstSeen":"2026-11-21T00:00:00Z","lastSeen":"2026-11-22T00:00:00Z"}""");
+        Expect("held: with the bar, only folders whose suggestions together pass it; without it, all",
+            Held.Folders(Obj("""{"addons":[]}"""), barStore, new Threshold(3, 2, 1)).SequenceEqual(["popular"])
+            && Held.Folders(Obj("""{"addons":[]}"""), barStore).SequenceEqual(["lone", "popular"]));
 
 
         // Undo: keys and markers for automatic changes, the undo and its guard.
