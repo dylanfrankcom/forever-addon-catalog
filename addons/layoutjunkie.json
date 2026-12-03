@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "layoutjunkie",
+  "repo": "bhuddleston42/LayoutJunkie",
+  "about": "# LayoutJunkie\n\nStores Edit Mode layout exports beyond the built-in slot limit, then imports them into an available account or character slot. If every slot is full, you choose which existing layout to replace.\n\nThe 1.1.0 update targets Retail 12.1 (interface 120105), uses current popup and addon-compartment callbacks, updates LibDBIcon to upstream v12.0.3, handles invalid imports and failed saves, and preserves replacement backups even when their names collide. Queued combat selections keep the selected entry if the list changes. Close Edit Mode before applying a layout.\n\nCommands: `/lj import`, `/lj game`, `/lj list`, `/lj apply #`, `/lj clear`, and `/lj minimap`. Left-click the minimap or addon-compartment entry to switch layouts; right-click to manage them. Layout strings only contain Blizzard Edit Mode settings, not other addons' profiles.\n\n## Installation and releases\n\nDownload the addon ZIP from GitHub Releases and extract the LayoutJunkie folder into `World of Warcraft/_retail_/Interface/AddOns`. Fully restart the game after a first installation. Existing saved variables are retained.\n\nGitHub Actions runs Lua 5.1 parsing, regression checks, and TOC validation on pushes and pull requests. Push a tag matching the TOC version (for example `v1.1.0`) to publish a BigWigs-packaged addon ZIP and `release.json` for addon managers such as WoWUp. Manual workflow runs build an artifact without publishing. GitHub Actions publishes the GitHub release using the automatic GITHUB_TOKEN. CurseForge packages tagged commits through its connected GitHub repository and an active push webhook. The webhook URL contains the CurseForge publishing token; no CurseForge Actions secret is required. The TOC carries the CurseForge project ID; GitHub packaging uses -p 0 to avoid duplicate CurseForge uploads.\n\n## Validation\n\nRun `lua tests/regression.lua` and `python tests/validate_toc.py` from the repository root. Tests mock the WoW APIs; actual protected-frame, secret-value, and Edit Mode behavior still requires an in-game check.\n\n## Bundled libraries\n\nLibStub, CallbackHandler-1.0, and LibDataBroker-1.1 are included for a standalone broker feed. LibDBIcon-1.0 provides the minimap icon (upstream v12.0.3 from the CurseForge source repository). Third-party libraries retain their upstream ownership and licenses.",
+  "releases": [
+    {
+      "tag": "v1.1.2",
+      "published": "2026-11-27",
+      "notes": "# 1.1.2\n\nUpdate Retail compatibility metadata for Midnight 12.1.5 (interface 120105).\n\n# 1.1.1\n\nConnect CurseForge project 1526333 to automated tagged releases. Add CurseForge project metadata for addon managers. No gameplay changes.\n\n# 1.1.0\n\nStores Edit Mode layout exports beyond the built-in slot limit, then imports them into an available account or character slot. If every slot is full, you choose which existing layout to replace.\n\nThe 1.1.0 update targets Retail 12.1 (interface 120100), uses current popup and addon-compartment callbacks, updates LibDBIcon to upstream v12.0.3, handles invalid imports and failed saves, and preserves replacement backups even when their names collide. Queued combat selections keep the selected entry if the list changes. Close Edit Mode before applying a layout.\n\nCommands: `/lj import`, `/lj game`, `/lj list`, `/lj apply #`, `/lj clear`, and `/lj minimap`. Left-click the minimap or addon-compartment entry to switch layouts; right-click to manage them. Layout strings only contain Blizzard Edit Mode settings, not other addons' profiles."
+    },
+    {
+      "tag": "v1.1.1",
+      "published": "2026-09-24",
+      "notes": "# 1.1.1\n\nConnect CurseForge project 1526333 to automated tagged releases. Add CurseForge project metadata for addon managers. No gameplay changes.\n\n# 1.1.0\n\nStores Edit Mode layout exports beyond the built-in slot limit, then imports them into an available account or character slot. If every slot is full, you choose which existing layout to replace.\n\nThe 1.1.0 update targets Retail 12.1 (interface 120100), uses current popup and addon-compartment callbacks, updates LibDBIcon to upstream v12.0.3, handles invalid imports and failed saves, and preserves replacement backups even when their names collide. Queued combat selections keep the selected entry if the list changes. Close Edit Mode before applying a layout.\n\nCommands: `/lj import`, `/lj game`, `/lj list`, `/lj apply #`, `/lj clear`, and `/lj minimap`. Left-click the minimap or addon-compartment entry to switch layouts; right-click to manage them. Layout strings only contain Blizzard Edit Mode settings, not other addons' profiles."
+    },
+    {
+      "tag": "v1.1.0",
+      "published": "2026-09-18",
+      "notes": "# 1.1.0\n\nStores Edit Mode layout exports beyond the built-in slot limit, then imports them into an available account or character slot. If every slot is full, you choose which existing layout to replace.\n\nThe 1.1.0 update targets Retail 12.1 (interface 120100), uses current popup and addon-compartment callbacks, updates LibDBIcon to upstream v12.0.3, handles invalid imports and failed saves, and preserves replacement backups even when their names collide. Queued combat selections keep the selected entry if the list changes. Close Edit Mode before applying a layout.\n\nCommands: `/lj import`, `/lj game`, `/lj list`, `/lj apply #`, `/lj clear`, and `/lj minimap`. Left-click the minimap or addon-compartment entry to switch layouts; right-click to manage them. Layout strings only contain Blizzard Edit Mode settings, not other addons' profiles."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-27",
+    "releaseDates": [
+      "2026-11-27",
+      "2026-09-24",
+      "2026-09-18"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "LayoutJunkie"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariables": [
+      "LayoutJunkieDB"
+    ]
+  }
+}

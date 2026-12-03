@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "achievementsessionstate",
+  "repo": "TheQuibbler/AchievementSessionState",
+  "about": "# Achievement Session State\n\n## Overview\nLightweight World of Warcraft addon that captures the player’s currently viewed achievement category and achievement and restores that selection whenever the Blizzard Achievement UI is reopened during the same client session.\n\n## Features\n- Restores the last viewed achievement category and achievement on the next open while the client is running.\n- Hooks directly into Blizzard UI events without extra dependencies.\n- No user configuration or saved variables; the addon is active as soon as the Achievement UI loads.\n\n## Installation\n1. Copy the `AchievementSessionState` folder into your World of Warcraft `Interface/AddOns/` directory.\n2. Reload the UI (`/reload`) or restart the client.\n\n## Saved Variables\nThis addon deliberately avoids saved variables. State is kept in memory for the duration of the current game session.\n\n## Implementation Notes\n- Primary logic lives in [AchievementSessionState/SessionState.lua](https://github.com/TheQuibbler/AchievementSessionState/blob/main/AchievementSessionState/SessionState.lua#L1-L200).\n- Hooks installed:\n  - `AchievementFrame:HookScript(\"OnShow\", ...)` restores cached state when the frame shows.\n  - `AchievementFrame:HookScript(\"OnHide\", ...)` captures the current selection before hiding.\n  - `hooksecurefunc(\"AchievementFrameCategories_SelectElementData\", ...)` maintain lightweight caches of the selected IDs.\n- The loader waits for `Blizzard_AchievementUI` to load and also calls `InstallHooks` immediately if the UI is already active via `C_AddOns.IsAddOnLoaded`.\n\n## Compatibility\nDesigned for the default Blizzard Achievement UI; behavior with third-party replacements may vary because the addon relies on specific Blizzard frame names and getters.\n\n## License\nThis project is licensed under the GNU General Public License v3. See [LICENSE](https://github.com/TheQuibbler/AchievementSessionState/blob/main/LICENSE) for full terms.",
+  "releases": [
+    {
+      "tag": "v1.0.0update",
+      "name": "v1.0.0 Midnight 12.0.5",
+      "published": "2026-04-14",
+      "notes": "Updated toc version number to support 12.0.5"
+    },
+    {
+      "tag": "v1.0.0",
+      "name": "v1.0.0 Midnight 12.0.1",
+      "published": "2026-03-09"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 2,
+    "lastRelease": "2026-04-14",
+    "releaseDates": [
+      "2026-04-14",
+      "2026-03-09"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "AchievementSessionState"
+    ],
+    "editions": [
+      "retail"
+    ]
+  }
+}

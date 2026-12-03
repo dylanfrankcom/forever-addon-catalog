@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "disintegrateticks",
+  "repo": "ljosberinn/DisintegrateTicks",
+  "about": "Adds ticks of Disintegrate to the default UI cast bar, indicating when it's safe to chain or clip the current channel.\n\n- https://addons.wago.io/addons/disintegrateticks\n- https://curseforge.com/wow/addons/disintegrateticks\n\n## Features\n\nApologies for the unwieldy API but I haven't had the time yet to create a proper UI for this.\n\n## Change Color\n\nFind a color you like, you can just google `color picker`. Copy the RGB value and then use:\n\n```\n/run DisintegrateTicksFrame:SetTickColor(r, g, b, a)\n```\n\nAlpha is optional and will default to 1.\n\nFor example:\n\n```\n/run DisintegrateTicksFrame:SetTickColor(161, 66, 71)\n```\n\nYou'll see a brief confirmation in chat. The default color is white, to restore it use:\n\n```\n/run DisintegrateTicksFrame:SetTickColor(1, 1, 1, 1)\n```\n\n## Toggle Mass Disintegrate Clip Warning\n\nDefault off, this will show `DON'T CLIP` close to the cast bar when you're channeling a `Mass Disintegrate` as the default UI doesn't provide this information.\n\nAvailable commands:\n\n### Available Commands\n\n#### Enable/Disable\n\n```\n/run DisintegrateTicksFrame:ToggleMassDisintegrateClipWarning()\n```\n\nBrief confirmation in chat.\n\n#### Change Font Size\n\n```\n/run DisintegrateTicksFrame:SetClipWarningFontSize(size)\n```\n\nBrief confirmation in chat. Omission of size resets it to 18.\n\n#### Change Text\n\n```\n/run DisintegrateTicksFrame:SetClipWarningText(text)\n```\n\nBrief confirmation in chat. Omission of text resets it to `DON'T CLIP`.\n\n### Change Position\n\nBy default, the warning will be 100px above the cast bar. This may not be suited for your layout, so you can change it with:\n\n```\n/run DisintegrateTicksFrame:SetClipWarningPosition(point, x, y)\n```\n\nAvailable points are `\"TOP\"` and `\"BOTTOM\"`. The quotes matter.\n\n### Change Color\n\nDefault white, you can change it with:\n\n```\n/run DisintegrateTicksFrame:SetClipWarningColor(r, g, b, a)\n```\n\nAlpha is optional and will default to 1.\n\n### Supported Cast Bars\n\n- the default UI cast bar, including the overlay cast bar used by e.g. the talent and crafting frames\n- MidnightSimpleUnitFrames\n- ActionBarsEnhanced\n- EnhanceQOL (both the standalone cast bar and the unit frame cast bar)\n- Ayije_CDM\n- AzortharionUI\n- EllesmereUI\n\nTicks are drawn on every supported cast bar that's currently visible, so there's no need to disable any of them. The `Mass Disintegrate` clip warning is shown on a single bar only, picking the most specific one that's visible.",
+  "releases": [
+    {
+      "tag": "2.2.2",
+      "published": "2026-10-24",
+      "notes": "# Disintegrate Ticks\n\n## [2.2.2](https://github.com/ljosberinn/DisintegrateTicks/tree/2.2.2) (2026-10-24)\n[Full Changelog](https://github.com/ljosberinn/DisintegrateTicks/compare/2.2.1...2.2.2) [Previous Releases](https://github.com/ljosberinn/DisintegrateTicks/releases)\n\n- improve md renames and make resistant against reverting"
+    },
+    {
+      "tag": "2.2.1",
+      "published": "2026-10-15",
+      "notes": "# Disintegrate Ticks\n\n## [2.2.1](https://github.com/ljosberinn/DisintegrateTicks/tree/2.2.1) (2026-10-15)\n[Full Changelog](https://github.com/ljosberinn/DisintegrateTicks/compare/2.2.0...2.2.1) [Previous Releases](https://github.com/ljosberinn/DisintegrateTicks/releases)\n\n- 12.1.5 compat"
+    },
+    {
+      "tag": "2.2.0",
+      "published": "2026-08-08",
+      "notes": "# Disintegrate Ticks\n\n## [2.2.0](https://github.com/ljosberinn/DisintegrateTicks/tree/2.2.0) (2026-08-08)\n[Full Changelog](https://github.com/ljosberinn/DisintegrateTicks/compare/2.1.2...2.2.0) [Previous Releases](https://github.com/ljosberinn/DisintegrateTicks/releases)\n\n- rewrite to support multiple cast bars present at once  \n- remove most deprecated addons  \n- update toc for 12.1"
+    },
+    {
+      "tag": "2.1.2",
+      "published": "2026-06-17",
+      "notes": "# Disintegrate Ticks\n\n## [2.1.2](https://github.com/ljosberinn/DisintegrateTicks/tree/2.1.2) (2026-06-17)\n[Full Changelog](https://github.com/ljosberinn/DisintegrateTicks/compare/2.1.1...2.1.2) [Previous Releases](https://github.com/ljosberinn/DisintegrateTicks/releases)\n\n- bump toc"
+    },
+    {
+      "tag": "2.1.1",
+      "published": "2026-04-22",
+      "notes": "# Disintegrate Ticks\n\n## [2.1.1](https://github.com/ljosberinn/DisintegrateTicks/tree/2.1.1) (2026-04-22)\n[Full Changelog](https://github.com/ljosberinn/DisintegrateTicks/compare/2.1.0...2.1.1) [Previous Releases](https://github.com/ljosberinn/DisintegrateTicks/releases)\n\n- derive current haste  \n- Revert \"drop calling UnitSpellHaste\""
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 5,
+    "contributors": 1,
+    "lastRelease": "2026-10-24",
+    "releaseDates": [
+      "2026-10-24",
+      "2026-10-15",
+      "2026-08-08",
+      "2026-06-17",
+      "2026-04-22",
+      "2026-04-21",
+      "2026-03-22",
+      "2026-03-21",
+      "2026-03-18",
+      "2026-03-17",
+      "2026-03-12",
+      "2026-03-09",
+      "2026-03-05",
+      "2026-03-01",
+      "2026-02-28",
+      "2026-02-25",
+      "2026-02-25",
+      "2026-02-24",
+      "2026-02-23",
+      "2026-02-19",
+      "2026-02-19",
+      "2026-02-19",
+      "2026-02-19",
+      "2026-02-15",
+      "2026-02-15",
+      "2026-01-30",
+      "2026-01-22",
+      "2026-01-21",
+      "2026-01-21",
+      "2026-01-21",
+      "2026-01-02",
+      "2025-12-27",
+      "2025-11-30",
+      "2025-11-23"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "DisintegrateTicks"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "optional": [
+      "MidnightSimpleUnitFrames",
+      "EnhanceQOL",
+      "Ayije_CDM",
+      "AzortharionUI",
+      "EllesmereUI"
+    ],
+    "savedVariables": [
+      "DisintegrateTicksSaved"
+    ]
+  }
+}

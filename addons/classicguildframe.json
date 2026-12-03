@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "id": "classicguildframe",
+  "repo": "ahakola/ClassicGuildFrame",
+  "about": "# Classic Guild Frame\n\n![Release](https://github.com/ahakola/ClassicGuildFrame/actions/workflows/release.yml/badge.svg)\n\nRestores the look and functionality of the old GuildUI by changing the look of the new CommunitiesUI with the added bonus of the `Chat`.\n\n* Looks should be pretty close to the original GuildUI. Few minor changes and different element sizes here and there.\n   * Currently `Roster` is the only tab that isn't styled like the GuildUI's, because that one would be hard to do. I might take a look at it someday later.\n* You can select which tabs you want to Enable/Disable, incase you don't ever want to go to some of the tabs and don't mind to see them gone.\n* You can select to which tab the addon opens instead of the game's default `Chat`\n   * Addon will open to the Default-tab the first time of your game session when you open your CommunitiesUI. After that the addon opens to the last open tab.\n   * If you enable `Always open to Default Tab` then the addon will open to your Default-tab every time you open the CommunitiesUI.\n* You can have the `Chat`-tab glow if you have unread messages in your communities.\n\n## ABOUT TAINTS\nUnlike the previous versions with either custom UI (v1.0) or replaced ShowUIPanel-function (v1.1), this new version (v1.2) is built completely by reusing Blizzard's own `Blizzard_Communities` elements and is **mostly** taint-free. So far there has been only one taint found on setting guild notes to players, but if you run into any errors, please let me know.\n\n### SetNote-taint\nAt the moment there isn't fix for this because I don't know what part of my addon causes this taint. So if you want to set/change guild notes, you have to disable this addon or ask someone else to change the notes. If you know what causes or how to fix this taint, please let me know.\n\nIn game version 8.2 taintlog level 2 gives following information:\n\n```\n9/10 17:36:44.562  Interface\\FrameXML\\StaticPopup.lua:5042 StaticPopup_OnClick()\n9/10 17:36:44.562  An action was blocked because of taint from ClassicGuildFrame - SetNote()\n9/10 17:36:44.562      Interface\\FrameXML\\StaticPopup.lua:2783 OnAccept()\n9/10 17:36:44.562      Interface\\FrameXML\\StaticPopup.lua:5074 StaticPopup_OnClick()\n9/10 17:36:44.562      StaticPopup1Button1:OnClick()\n```\n\n## Translations\nYou can help translate the addon by heading to the Curseforge's [Translation tool](https://www.curseforge.com/wow/addons/classic-guild-frame/localization) and PM me to let me know there are new translations (the new Curseforge-site makes it really hard to keep track of what has been done to the translations).\n\n* Russian: **Hubbotu**\n\n## Errors, feature requests etc.\nPost them to the Curseforge's [Issue tracker](https://www.curseforge.com/wow/addons/classic-guild-frame/issues) and try to include as much info as possible related to your issue. You can use ingame command `/console scriptErrors 1` to turn Lua-errors on.\n\n## Known Bugs\nBugs listed here are known, but I don't have know-how on how to fix them. Please don't report these to the issue tracker, but if you know how to fix these, don't hesitate to contact me.\n\n- If you use ElvUI and use the default-setting of letting ElvUI skin CommunitiesUI, the `News`-tab won't have backdrop and the `Info`-tab will have the News-backdrop hovering on the side of the CommunitiesFrame. This is because the ElvUI skin's News-backdrop is attached to the `Info`-container of the CommunitiesUI instead of the `News`-container itself.",
+  "releases": [
+    {
+      "tag": "1.3.21",
+      "published": "2026-10-14",
+      "notes": "# Classic Guild Frame\n\n## [1.3.21](https://github.com/ahakola/ClassicGuildFrame/tree/1.3.21) (2026-10-14)\n[Full Changelog](https://github.com/ahakola/ClassicGuildFrame/compare/1.3.20...1.3.21) [Previous Releases](https://github.com/ahakola/ClassicGuildFrame/releases)\n\n- Update TOC Interface version  \n- Update TOC Interface version"
+    },
+    {
+      "tag": "1.3.20",
+      "published": "2026-08-12",
+      "notes": "# Classic Guild Frame\n\n## [1.3.20](https://github.com/ahakola/ClassicGuildFrame/tree/1.3.20) (2026-08-12)\n[Full Changelog](https://github.com/ahakola/ClassicGuildFrame/compare/1.3.19...1.3.20) [Previous Releases](https://github.com/ahakola/ClassicGuildFrame/releases)\n\n- Update TOC Interface version  \n- Update TOC Interface version  \n- Don't need to run this weekly  \n- Merge pull request #4 from ahakola/interface-version  \n    Automated: Update TOC Interface version  \n- Merge pull request #3 from ahakola/update-license  \n    Automated: Update license to current year  \n- Merge pull request #2 from ahakola/dependabot/github\\_actions/actions/checkout-7  \n    Bump actions/checkout from 4 to 7  \n- Update TOC Interface version  \n- Update license to current year  \n- Automate workflow  \n- Bump actions/checkout from 4 to 7  \n    Bumps [actions/checkout](https://github.com/actions/checkout) from 4 to 7.  \n    - [Release notes](https://github.com/actions/checkout/releases)  \n    - [Changelog](https://github.com/actions/checkout/blob/main/CHANGELOG.md)  \n    - [Commits](https://github.com/actions/checkout/compare/v4...v7)  \n    ---  \n    updated-dependencies:  \n    - dependency-name: actions/checkout  \n      dependency-version: '7'  \n      dependency-type: direct:production  \n      update-type: version-update:semver-major  \n    ...  \n    Signed-off-by: dependabot[bot] <support@github.com>  \n- Create dependabot.yml  \n- Update license"
+    },
+    {
+      "tag": "1.3.19",
+      "published": "2026-01-19",
+      "notes": "# Classic Guild Frame\n\n## [1.3.19](https://github.com/ahakola/ClassicGuildFrame/tree/1.3.19) (2026-01-19)\n[Full Changelog](https://github.com/ahakola/ClassicGuildFrame/compare/1.3.18...1.3.19) [Previous Releases](https://github.com/ahakola/ClassicGuildFrame/releases)\n\n- .toc bump"
+    },
+    {
+      "tag": "1.3.18",
+      "published": "2025-10-13",
+      "notes": "# Classic Guild Frame\n\n## [1.3.18](https://github.com/ahakola/ClassicGuildFrame/tree/1.3.18) (2025-10-13)\n[Full Changelog](https://github.com/ahakola/ClassicGuildFrame/compare/1.3.17...1.3.18) [Previous Releases](https://github.com/ahakola/ClassicGuildFrame/releases)\n\n- .toc bump"
+    },
+    {
+      "tag": "1.3.17",
+      "published": "2025-08-05",
+      "notes": "# Classic Guild Frame\n\n## [1.3.17](https://github.com/ahakola/ClassicGuildFrame/tree/1.3.17) (2025-08-05)\n[Full Changelog](https://github.com/ahakola/ClassicGuildFrame/compare/1.3.16...1.3.17) [Previous Releases](https://github.com/ahakola/ClassicGuildFrame/releases)\n\n- .toc bump"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 2,
+    "lastRelease": "2026-10-14",
+    "releaseDates": [
+      "2026-10-14",
+      "2026-08-12",
+      "2026-01-19",
+      "2025-10-13",
+      "2025-08-05",
+      "2025-07-02",
+      "2025-05-08",
+      "2025-03-07",
+      "2025-01-09",
+      "2024-11-03",
+      "2024-08-20",
+      "2024-05-25",
+      "2024-04-09",
+      "2024-01-17",
+      "2023-11-08",
+      "2023-09-07",
+      "2023-07-16",
+      "2023-05-03",
+      "2023-03-25",
+      "2023-02-24",
+      "2022-11-17",
+      "2022-11-13",
+      "2022-10-29",
+      "2022-06-07",
+      "2022-03-05",
+      "2021-11-08",
+      "2021-07-01"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "ClassicGuildFrame"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "optional": [
+      "LibStub",
+      "LibUIDropDownMenu"
+    ],
+    "savedVariables": [
+      "ClassicGuildFrameConfig"
+    ]
+  }
+}

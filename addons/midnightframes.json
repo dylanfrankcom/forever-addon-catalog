@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "midnightframes",
+  "repo": "gravenuance/MidnightFrames",
+  "about": "![UI](https://raw.githubusercontent.com/gravenuance/MidnightFrames/main/Media/screenshot.png)\n# MidnightFrames\n\nThis UI started as a WeakAura back in BfA. Once WeakAuras started fading, I turned it into a standalone addon.\n\nThe default UI is built around a horizontal axis, so frames compete for horizontal space and get cluttered fast, especially with extra addons on the same plane. I noticed it most when I had to tilt my camera just to see nameplates under my party and arena frames.\n\nThat squeeze also hurts buff and cooldown tracking. Buff icons get too small to read, and cooldown trackers end up crammed into screen corners.\n\nSo this UI uses vertical frames instead, for player, target, party, arena, and boss. They share the same layout and expand outward from the center, with party and arena mirrored left and right (Party 2 and Arena 2 sit the same distance from center, for example). Raid is the exception, since group sizes up to 40 would just recreate the same clutter vertically.\n\nKeeping frames on the left and right sides leaves the center, top, and bottom of the screen clear, so nameplates stay visible. Vertical frames also mean buffs and debuffs can be shown as bigger, easier to read icons without covering the health bar.\n\nMidnightFrames replaces the default frames instead of sitting alongside them. Blizzard's player, target, party, and raid frames are hidden automatically.\n\nI plan to keep maintaining this as long as I play. I'm too used to it now to go back to the default layout.\n\n## Features\n\n* Complete UI replacement: hides the default Blizzard player, target, party, and raid frames automatically.\n* Class-colored health bars, rendered as a gradient instead of a flat color.\n* Mouseover and target highlights with a soft glow.\n* Filtered buff display, so only relevant buffs show up.\n* PvP trinket tracking on party and arena frames, plus DR tracking on arena.\n* Raid frames for groups of up to 20 (larger raids fall back to Blizzard's raid frames), dedicated boss frames, and a pet frame.\n* Raid target markers (skull, cross, etc.) shown on every frame.\n* A compact cast indicator icon instead of a full castbar, with interrupt-state color and a cooldown sweep.\n* Player frame shows current power as a percentage.\n* Lightweight range check.\n\n## Potential Features\n\n* Better DR, once Blizzard allows access to the needed functions.\n* ~~Better range tracking.~~\n* ~~Raid frames.~~",
+  "releases": [
+    {
+      "tag": "v1.2.1",
+      "name": "1.2.1",
+      "published": "2026-11-27",
+      "notes": "### Added\n- Each release ships a SHA-256 checksum (`.zip.sha256`) and GitHub build provenance for its zip,\n  which is now byte-identical when rebuilt from the same tag."
+    },
+    {
+      "tag": "v1.2.0",
+      "name": "1.2.0",
+      "published": "2026-10-29",
+      "notes": "### Changed\n- Options window reorganised as a tree: General, one entry per frame type\n  (player, pet, target, focus, party, arena, boss, raid) and Profiles. Each\n  frame type groups its test mode, size, position and aura toggles in boxed\n  sections, aura toggles line up in harmful/helpful pairs, sliders use short\n  names with tooltips of at most twelve words, and the window opens larger.\n  \"Reset to Defaults\" moved to General as \"Reset all sizes\". Every option\n  key and saved-variable path is unchanged, so profiles carry over.\n- Party and raid range checks are coalesced: health, absorb, target and\n  range-check events queue a frame, and each queued frame runs the\n  spell-range loop at most once every 0.2 s, instead of on every\n  `UNIT_HEALTH`.\n- The unit, aura, cooldown and PvP-state helpers in `SecureUtil.lua` call the\n  API directly instead of through `pcall` with per-call argument tables, so\n  `UNIT_AURA`, `UNIT_HEALTH` and `UNIT_TARGET` no longer allocate. An aura\n  scan also stops asking for more filters once every icon slot is filled.\n- `UNIT_TARGET` looks the target frame up through a unit-token table and a\n  cached `<unit>target` token, and skips the 20-unit comparison loop when the\n  unit has no target.\n- In a group of more than 20, MidnightFrames' raid frames stay hidden and\n  Blizzard's raid frames take over; back at 20 or fewer, Blizzard's hide\n  again. The switch waits for combat to end. Raid frames also re-check their\n  visibility when combat ends, since a roster change in combat left them stale.\n\n### Fixed\n- Saved frame sizes and positions now reach the frames after a reload. The\n  profile database and every unit frame were built while the files loaded,\n  before WoW had assigned the saved variables; both now run from this\n  addon's `ADDON_LOADED`, and the second `InitDB` at `PLAYER_LOGIN` is gone.\n- \"Reset all positions\" and profile switches made in combat are applied when\n  combat ends instead of being silently dropped.\n- The ally-target highlight is cleared when a frame's unit switches to a\n  target that has no MidnightFrames frame (for example a boss), instead of\n  staying lit on the previous one.\n- Target and focus frames register their unit watch at load, like the player\n  frame, and retry a test-mode toggle made in combat once it ends. Before,\n  the watch was only registered from an out-of-combat visibility update.\n- Target and focus frames now refresh health, class colour and auras on\n  entering the world, so a target kept across a reload no longer shows an\n  empty frame until it changes.\n- Arena DR icons no longer flag the first stun as immune. Four tray\n  functions were hooked, so one DR update ran the \"already active, so\n  immune\" check about four times; now each tray item's own update is\n  mirrored, copying its icon, immunity indicator and timer, so the secret DR\n  payload of a restricted arena is never read. A finished tray cooldown\n  clears only its own icon, and the tray hiding clears them all.\n- Party and raid DR icons (from loss-of-control) no longer re-flag running\n  effects as immune or restart their timers on every update. Effects are\n  keyed by `auraInstanceID`, and only a new one inside a running window\n  counts as a DR hit. The window lasts 20 s (patch 12.1.0) from the end of\n  the last effect, not from its start. Loss-of-control types now map onto\n  the DR categories (stun, incap, disorient, silence, disarm, root); types\n  whose spells span several categories are not tracked.\n- Blizzard's non-raid-style `PartyFrame` is hidden too, not just the\n  raid-style `CompactPartyFrame`.\n- Boss frames now appear when a boss is pulled. Visibility was only\n  refreshed on zone changes, so the unit watch was never registered; it is\n  now registered inside instances only, so world and quest bosses get no\n  frames, and test mode takes it off.\n- One failing frame builder no longer stops the rest of start-up or the\n  options from registering, and one failing post-combat change no longer\n  drops the others queued that combat; each error is still reported.\n- A malformed saved profile no longer breaks the filter-key migration.\n- Blizzard's raid frames, shown for groups of more than 20, follow\n  Blizzard's own visibility again instead of being pinned visible.\n- The PvP match-state and aura-duration helpers check that the API exists\n  and that the aura ID is a number before calling it.\n- Blizzard's boss frames are hidden through `MF.HideBlizzardFrame` instead of\n  being set to alpha 0, so they can no longer be clicked.\n- A duplicate aura (same instance already shown via another filter) is now\n  skipped on its own; before, it ended the scan and hid every aura after it.\n  A secret `icon` is no longer truth-tested (`SetAuraTexture` already\n  type-checks it), and a texture that fails to set skips that aura only.\n- The player power label tests for a missing value with `MF.IsNil`, not a\n  direct comparison that could see a secret value.\n- Aura filters the API rejected now work: `DISPELLABLE` became\n  `RAID_PLAYER_DISPELLABLE`, and the single `PLAYER|RAID_IN_COMBAT` entry\n  (which lacked `HELPFUL`/`HARMFUL`) split into separate HoTs and DoTs\n  filters. Saved on/off choices carry over to the new keys (schema version 3).\n- `MF_DB` now records its schema version (it had a default of 2, which\n  AceDB never writes, so the legacy-format branch could not run). The\n  migration works on the raw saved table before AceDB binds it, and keeps one\n  backup of the old data under `migrationBackup`.\n- The reload popup no longer references `STATICPOPUP_NUMDIALOGS`, a global\n  that no longer exists in 12.1.5.\n- The addon now lists the 12.1.5 interface version (120105) in its `.toc`.\n\n### Added\n- Offline test suite (`lua5.1 tests/run.lua`) for the pure-logic modules,\n  run by CI and kept out of the release zip."
+    },
+    {
+      "tag": "v1.1.1",
+      "name": "1.1.1",
+      "published": "2026-09-12",
+      "notes": "### Fixed\n- Raid frames could stay stacked at a stale position after a roster change\n  landed mid-combat, if combat ended without any other raid-frame event\n  following to retry the layout.\n\n### Changed\n- `UNIT_AURA` (the hottest event this addon handles) no longer allocates a\n  fresh table and closure per call; the aura-icon builder reuses one shared\n  scratch table instead."
+    },
+    {
+      "tag": "v1.1.0",
+      "name": "1.1.0",
+      "published": "2026-09-03",
+      "notes": "### Changed\n- Options panel stripped of explanatory paragraphs — controls now stand on\n  their labels and layout alone.\n- Test mode is one internal service (`MF.Test`) instead of six globals and\n  three parallel lookup tables spread across the frame files.\n- The eight `UNIT_SPELLCAST_*` registrations and their dispatch branch,\n  previously copy-pasted into six frame files, moved to\n  `MF.RegisterCastEvents` / `MF.IsCastEvent`.\n- Per-group frame counts and repeated highlight colors pulled into named\n  constants (`MF.GroupSize`, `Setup.lua` locals).\n\n### Added\n- `MF_DB` carries a `schemaVersion`; load migrates an older shape forward\n  and warns instead of crashing on a newer one.\n- `luacheck` config and a lint workflow that runs on every push and PR.\n- Release workflow: pushing a `vX.Y.Z` tag builds the addon zip and a\n  GitHub Release from this file's matching section.\n- Dependabot for GitHub Actions.\n\n### Fixed\n- Debug `print()` calls on internal failure paths no longer leak into the\n  chat frame.\n- `Enum.DispelType` shim is a file local instead of a write to the shared\n  global `Enum` table.\n- Loss-of-control category check goes through `MF.IsSecretSafe` rather than\n  calling `issecretvalue` unguarded."
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/gravenuance/MidnightFrames/main/Media/screenshot.png"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 2,
+    "lastRelease": "2026-11-27",
+    "releaseDates": [
+      "2026-11-27",
+      "2026-10-29",
+      "2026-09-12",
+      "2026-09-03"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "MidnightFrames"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "requires": [
+      "Ace3"
+    ],
+    "savedVariables": [
+      "MF_DB"
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "kullthranui",
+  "repo": "KullThran/KullThranUI",
+  "about": "# KullThranUI\n\n### Make the World of Warcraft interface your own.\n\n[![Download the latest release](https://img.shields.io/github/v/release/KullThran/KullThranUI?label=Download&logo=github&style=for-the-badge&color=2ea44f)](https://github.com/KullThran/KullThranUI/releases/latest)\n\n[Website](https://kullthranui.com/) · [CurseForge](https://www.curseforge.com/wow/addons/kui-kullthranui) · [Wago](https://addons.wago.io/addons/kullthranui) · [Discord](https://discord.gg/cqAVWpeVvd)\n\nKullThranUI is a modular interface addon for **World of Warcraft Retail**. It gives you room to shape your UI around the way you play, whether you want a few personal touches or a different look across your whole interface.\n\nYou choose which modules to use and how they fit together. Start with a visual style, adjust the layout and colours, and keep refining things as you play. There is no single layout you have to stick to.\n\nVisit the [website](https://kullthranui.com/) for screenshots and a closer look at each module.\n\n## Download and install\n\nGet the Retail edition from [CurseForge](https://www.curseforge.com/wow/addons/kui-kullthranui), [Wago](https://addons.wago.io/addons/kullthranui), or the packaged addon attached to a [GitHub release](https://github.com/KullThran/KullThranUI/releases).\n\nFor a manual installation, close the game and extract all `KullThranUI` and `KullThranUI_*` folders from the addon package directly into your Retail client's `Interface/AddOns` folder. Keep them side by side, without an extra enclosing folder, then enable them in the character selection screen's AddOns menu.\n\n## Getting started\n\nRun `/installer` to open the setup wizard. Use `/kt` or `/kui` whenever you want to open the options and make further adjustments.\n\n## Feedback and support\n\nJoin the [Discord community](https://discord.gg/cqAVWpeVvd) for help and feedback, or [open an issue](https://github.com/KullThran/KullThranUI/issues) to report a bug. Include your addon version, game version, what happened and how to reproduce it. A screenshot or Lua error helps when relevant.\n\n## Looking for Forever?\n\nThis repository is for **Retail**. The edition adapted for **WoW Forever** is maintained separately in [KullThranUI-Forever](https://github.com/KullThran/KullThranUI-Forever).",
+  "releases": [
+    {
+      "tag": "v6.1.11",
+      "published": "2026-12-01",
+      "notes": "## 6.1.11 (2026-12-01)\n\n- Profiles: exporting, importing or loading a single module from another profile now carries its visual style. A module from a profile in another style changes to this profile's style just as a style change does, and Unit Frames stay in the same place on screen.\n- Profiles: a single module now also carries the Unlock Mode positions, sizes and anchors of its own frames (Chat and Bags windows, Blizzard frames, Resource Bars...) without touching other modules. Resetting a module resets them too, along with its look in each visual style.\n- Installer and Quick Setup: \"Use KullThranUI default positions\" puts every frame back at its default, including Unit Frames, Party Frames, Cast Bar, Buffs, Damage Meter and the Enhancements frames. Before, some of them stayed where you had put them. Your own Aura Reminders displays keep their place.\n- Nameplates: DoT damage reads spell tooltips of 1,000 damage or more correctly. Sizes learned with the old reading are forgotten on the next cast.\n- Nameplates: DoT damage keeps Rake and Rip when a white swing is dodged or parried at the same moment, and no longer shows a DoT for several seconds on a kind of mob it never ticks on.\n\n## 6.1.10 (2026-11-27)\n\n- Action Bars: both end caps of the main bar always show, in every visual style. The right one no longer goes missing when the bags bar is moved, hidden or on another row.\n- Resource Bars: class resources use their own pieces, as on the nameplates: Soul Shards, Holy Power, Chi, Essence, Arcane Charges and runes (each spec its own rune). Destruction shows the shard that is filling.\n- Resource Bars: new Pip Style option under Resource 1: follow the visual style, flat pips, KUI points, Retail or Forever. Combo points draw with their own socket and gem.\n- Resource Bars: a resource that is not unlocked yet no longer shows a row of empty pips, and a new maximum (a level or a talent) rebuilds the pips at once.\n- Resource Bars and Unit Frames: health, power and mana numbers count to their new value together with the bar instead of jumping in steps. The Smooth option turns it off.\n- Aura Reminders: a class buff (Battle Shout, Fortitude, Mark of the Wild, Arcane Intellect...) that runs out or is removed during combat is reminded again right away, not only after combat.\n- World Map: the window portrait (such as an addon's icon) draws above the KUI window border instead of under it.\n\n## 6.1.9 (2026-11-25)\n\n- Tooltip: new Card Style for item and spell tooltips (icon, item level, chips, weapon summary or spell grid and sell price). Turn it on in Tooltip > Card Style or in the new installer step; other tooltips keep the usual style.\n- Experience Bar: rests in Blizzard's status bar slot until you move it in Unlock Mode; resetting it in Unlock Mode puts it back there.\n- Cast Bar: stays on the KUI Cooldowns row on a slow login instead of falling back to Blizzard's viewer spot (and taking Buffs with it).\n- Party Frames: the Enable switch turns the frames on and off at once. In combat they fade out and hide when combat ends; turning them on waits for the end of combat.\n- Cooldown Manager: icons, gaps and borders stay on whole pixels after a UI scale or resolution change; docked bars keep the same gap as their icons; a disabled bar in a stack no longer leaves a hole.\n- Cooldown Manager: Unlock Mode's Reset and Reset All put bars back where a new profile places them; bars docked to the party frames follow the group and wait for the frames after login.\n- Cooldown Manager: spells lost and learned with talents go back to their old spot, and a partial list at login is no longer saved as the bar's list.\n- Unit Frames: health, power and alternate mana bars glide to their new values in every visual style. Changing resource (a druid form) jumps at once instead of sliding from the old one.\n- Bags: rarity frames are easier to read. Blue, purple and the other coloured qualities use their full colour with a soft glow, and grey items get a darker frame so they no longer look like white ones.\n- Bags: items an active quest asks for get a turquoise border of their own; yellow stays for quest items and items that start a quest. Quest borders update when you accept or finish a quest. Only items the game ties to one of your quests are marked, as in the default bags, and items that start a quest show the game's ! mark. Quest items no quest needs any more leave the Quest category. Common (white) items now take a white tint too.\n- Bags: white crafting reagents get a coral frame. Bags > Item Slots > Highlight Reagents turns it off.\n- Bank and Warband Bank: item slots show the same rarity frames as the bags and follow the same options.\n- Gold input popups (such as the guild bank deposit): the amount you type no longer sits under the coin icon.\n- Chat: whispers play the game's whisper sound, like the default chat. Chat > Whisper Sound turns it off.\n- Gossip: dialogue options no longer overlap; their rows are measured with the same font they are drawn with.\n- Guild and Communities: the close and minimize buttons are KUI boxes inside the header instead of floating on the border.\n- Armory: with an enchant or another item waiting for a target, the slot frames, quality tint and item level fade with the slots it cannot go on.\n- Aura Reminders: missing group buffs show again in combat for the buffs the game lets addons read in combat, and clear when the buff is cast.\n- Profiles: switching profile (also from a layout import) keeps the specialization assignment and the nameplate and Aura Reminders settings in step, so a reload no longer brings the old profile back. Teleport Menu, Cursor, Buffs, Flight Master and Party Frames follow a profile switch or reset at once.\n- Profiles: importing a profile into another addon only switches this character, not characters with the same name on other realms. The full KUI reset from the options runs again, and resets and imports keep the character's identity data.\n- Translations: the Enhancements card title is no longer in capitals in German, French, Italian, Portuguese and Russian; several wrong or broken texts were fixed and about 35 texts that showed in English are translated.\n\n## 6.1.8 (2026-11-23)",
+      "truncated": true
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-01",
+    "releaseDates": [
+      "2026-12-01"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "KullThranUI",
+      "KullThranUI_ActionBars",
+      "KullThranUI_Armory",
+      "KullThranUI_AuraReminders",
+      "KullThranUI_Bags",
+      "KullThranUI_BuffsAndDebuffs",
+      "KullThranUI_CastBar",
+      "KullThranUI_Chat",
+      "KullThranUI_CooldownManager",
+      "KullThranUI_Cursor",
+      "KullThranUI_DragonRiding",
+      "KullThranUI_Enhancements",
+      "KullThranUI_ExperienceBar",
+      "KullThranUI_ExternalAddons",
+      "KullThranUI_InspectArmory",
+      "KullThranUI_Installer",
+      "KullThranUI_Minimap",
+      "KullThranUI_Nameplates",
+      "KullThranUI_ObjectiveTracker",
+      "KullThranUI_PartyFrames",
+      "KullThranUI_ResourceBars",
+      "KullThranUI_Skins",
+      "KullThranUI_TeleportMenu",
+      "KullThranUI_Tooltip",
+      "KullThranUI_UnitFrames"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "requires": [
+      "KullThranUI"
+    ]
+  }
+}

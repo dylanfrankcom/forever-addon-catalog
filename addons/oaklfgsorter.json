@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "oaklfgsorter",
+  "repo": "Smokenoaken/OakLFGSorter",
+  "about": "# OakLFGSorter\n\nOakensoul LFG Sorter is a World of Warcraft Retail addon that gives group leaders a cleaner way to review Group Finder applicants. It adds a sortable, filterable applicant window focused on quick triage for Mythic+ and other premade listings.\n\nCurrent repo version: `4.0.34`\n\n## Highlights\n\n- sortable applicant columns for role, class, spec, item level, Mythic+ rating, highest key, and note\n- role and class filters with quick presets for Lust, Battle Rez, and armor types\n- direct invite and decline buttons in the custom applicant list\n- multi-member applicant group display\n- optional auto-open beside Blizzard's applicant viewer\n- optional Raider.IO profile enrichment when Raider.IO is installed\n- saved frame position, scale, and auto-open preferences\n\n## Requirements\n\n- World of Warcraft Retail\n- Interface version `120001`\n- Raider.IO is optional, but supported for score/profile data\n\n## Installation\n\n1. Download or clone this repo.\n2. Place the addon folder here:\n\n```text\nWorld of Warcraft\\_retail_\\Interface\\AddOns\\OakLFGSorter\n```\n\n3. Launch WoW Retail.\n4. Make sure `Oakensoul LFG Sorter` is enabled in the AddOns list.\n\n## Usage\n\nOpen Group Finder and review applicants for your active listing. The addon provides its own applicant window with sorting, filtering, and direct actions.\n\nSlash commands:\n\n```text\n/oaklfg\n/lfg\n/oaklfg reset\n```\n\n- `/oaklfg` or `/lfg` toggles the addon window\n- `/oaklfg reset` resets saved position and scale\n\n## Raider.IO Support\n\nIf Raider.IO is installed, OakLFGSorter uses Raider.IO profile data and Raider.IO score colors where available. If Raider.IO is not installed, the addon falls back to Blizzard's built-in applicant and score data.\n\n## Files\n\n- [OakLFGSorter.toc](https://github.com/Smokenoaken/OakLFGSorter/blob/main/OakLFGSorter.toc) loads the addon and declares metadata\n- [Init.lua](https://github.com/Smokenoaken/OakLFGSorter/blob/main/Init.lua) initializes fonts, styling, and shared addon data\n- [UI_Header.lua](https://github.com/Smokenoaken/OakLFGSorter/blob/main/UI_Header.lua) builds the main frame and window controls\n- [UI_Filters.lua](https://github.com/Smokenoaken/OakLFGSorter/blob/main/UI_Filters.lua) handles filtering, quick presets, and Blizzard UI hooks\n- [UI_Rows.lua](https://github.com/Smokenoaken/OakLFGSorter/blob/main/UI_Rows.lua) renders headers, rows, sorting, tooltips, and row actions\n- [Core.lua](https://github.com/Smokenoaken/OakLFGSorter/blob/main/Core.lua) fetches applicants, reacts to events, and refreshes display data\n\n## Releasing\n\nThis repo supports manual zip builds, CurseForge automatic packaging, and Wago publishing from GitHub tags.\n\nFor automatic packaging, configure a GitHub webhook that points at your CurseForge project packaging URL. The repo root already includes a [`.pkgmeta`](https://github.com/Smokenoaken/OakLFGSorter/blob/main/.pkgmeta) file so CurseForge packages the addon under the correct top-level folder name.\n\nFor Wago, the repo includes [`.github/workflows/wago-release.yml`](https://github.com/Smokenoaken/OakLFGSorter/blob/main/.github/workflows/wago-release.yml). After you add your `## X-Wago-ID` to [OakLFGSorter.toc](https://github.com/Smokenoaken/OakLFGSorter/blob/main/OakLFGSorter.toc) and set a `WAGO_API_TOKEN` GitHub secret, pushed version tags will publish there automatically too.\n\nFor the easiest tagged release flow, use:\n\n```powershell\npowershell -NoProfile -ExecutionPolicy Bypass -File .\\release-addon.ps1 -Version 1.6.4\n```\n\nPut one bullet per line in [NEXT_CHANGELOG.md](https://github.com/Smokenoaken/OakLFGSorter/blob/main/NEXT_CHANGELOG.md), then run the command. The script rolls those notes into [CHANGELOG.md](https://github.com/Smokenoaken/OakLFGSorter/blob/main/CHANGELOG.md), updates the repo version files, commits the release, creates and pushes the Git tag, and builds a local zip in `dist\\`.\n\nFor manual fallback builds only, use:\n\n```powershell\npowershell -NoProfile -ExecutionPolicy Bypass -File .\\package-release.ps1\n```\n\nThat produces a release zip in `dist\\` with the correct top-level addon folder. More detail is in [RELEASING.md](https://github.com/Smokenoaken/OakLFGSorter/blob/main/RELEASING.md).\n\n## Version\n\nCurrent repo version: `4.0.34`\n\n## Project Summary\n\nOakensoul LFG Sorter is built for players who lead groups and want faster, cleaner applicant review than the default Blizzard list provides. It gives you a dedicated applicant window with sorting, filtering, direct invite and decline controls, group composition context, and optional Raider.IO profile enrichment for Mythic+ decision-making.\n\nWhether you are building keys, raids, or other premade groups, the goal is simple: spend less time fighting the applicant list and more time building the right group.",
+  "releases": [
+    {
+      "tag": "v4.0.34",
+      "published": "2026-12-02",
+      "notes": "Updated TOC compatibility for World of Warcraft Retail 12.1.7 (Interface 120107).\n\nValidation: all addon Lua files compile under Lua 5.1; TOC file references and release ZIP contents checked. In-game testing has not been performed."
+    },
+    {
+      "tag": "v4.0.6",
+      "published": "2026-05-06",
+      "notes": "- Preserved filter settings and refreshed checkbox visuals after group join and leave transitions.\n- Updated the current supporter list.\n- Reworked the Supporters panel so supporter names fit without scrolling."
+    },
+    {
+      "tag": "v4.0.5",
+      "published": "2026-05-05",
+      "notes": "- Fixed signup limit handling and oldest application cancellation.\n- Fixed the double red X action buttons in applicant view.\n- Fixed secret-number taint handling.\n- Updated the Blizzard auto-open sorter button."
+    },
+    {
+      "tag": "v4.0.3",
+      "published": "2026-05-01",
+      "notes": "- Added an Options control for Oak's frame strata, allowing users to lower or raise the addon relative to other UI windows while keeping the default as `Default (Dialog)`.\n- Improved Oak badge/logo layering so the badge remains visible when users change the addon's frame strata.\n- Stopped Oak from reanchoring or pinning the Raider.IO profile panel, leaving Raider.IO's expanded profile tooltip under Raider.IO/Blizzard control while preserving Shift-hover profile access.\n- Added compact region filters to the applicant filter panel and adjusted applicant filter spacing so region controls, class filters, utility buttons, and bottom toggles no longer overlap.\n- Added multi-select support for browser difficulty and playstyle filters, including synchronization with Blizzard's native advanced filter state.\n- Improved applicant Mythic+ tooltips with Blizzard/Raider.IO-style ordering for Mythic+ rating, listing-specific dungeon best, best run, Raider.IO score details, timed run buckets, raid progress, and applicant notes.\n- Improved Raider.IO dungeon-best matching for applicant tooltips so listing-specific Best For Dungeon data can resolve by activity ID or dungeon metadata and display chest upgrade prefixes such as `+12`, `++12`, and `+++12`.\n- Improved browse-group tooltips to include party member item level where Blizzard exposes that data.\n- Fixed Modern theme button hover and repaint behavior so button text keeps the active accent color instead of reverting to Blizzard yellow after filter changes.\n- Fixed Modern theme checkbox/toggle hover cleanup so selection boxes restore their normal checked or unchecked visual state after mouseout."
+    },
+    {
+      "tag": "v4.0.2",
+      "published": "2026-04-29",
+      "notes": "- Fixed the browser Reset button so it also restores the shared region filters instead of leaving users stuck with no regions selected and no results.\n- Fixed category-change resets so they also restore all region filters to an enabled state."
+    }
+  ],
+  "stats": {
+    "stars": 1,
+    "openIssues": 3,
+    "contributors": 1,
+    "lastRelease": "2026-12-02",
+    "releaseDates": [
+      "2026-12-02",
+      "2026-05-06",
+      "2026-05-05",
+      "2026-05-01",
+      "2026-04-29",
+      "2026-04-29",
+      "2026-04-08",
+      "2026-04-06",
+      "2026-04-05",
+      "2026-04-04",
+      "2026-03-30",
+      "2026-03-30",
+      "2026-03-29"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "OakLFGSorter"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariables": [
+      "OakLFGSorterDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "OakLFGSorterCharDB"
+    ]
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "rcpt",
+  "repo": "spencerneutron/RCPT-Addon",
+  "about": "### [Get it on Wago](https://addons.wago.io/addons/rcpt-addon)\n### [Get it on CurseForge](https://www.curseforge.com/wow/addons/ready-check-pull-timer)\n### [Get it on GitHub](https://github.com/spencerneutron/RCPT-Addon/releases)\n\n# RCPT\nRCPT is a World of Warcraft addon focused on one job: turning ready checks into a cleaner pull workflow.\n\nIt combines automated pull timers, a dedicated pull-status UI, and a TalentCheck-ready overlay that surfaces the information raid leaders and players actually need before a pull.\n\n---\n\n## Features\n\n### Pull Timer Automation ```/rcpt```\n\n- Starts a pull timer automatically when the ready check passes.\n- Tracks confirmations against the active group and supports retry logic when a check fails.\n- Supports cancel keywords for fast pull cancellation when the raid needs to stop or hold.\n\n### Pull Timer UI\n\n- Displays a compact status frame for the ready-check and pull sequence.\n- Shows the current stage at a glance, including ready check sent, waiting, result, and pull timer progress.\n- Persists its position and can anchor around the ready-check overlay when relevant.\n- `/rcpt preview` plays a short demo of the frame (sends nothing, no group needed) so you can see it and move it.\n\n### Rapid Mode ```/rcpt rapid```\n\n- Built for rapid progression retries where the raid needs to chain pulls with minimal downtime, automatically beginning after combat finishes.\n- Runs a longer rolling countdown, sends the ready check automatically at the right point, and cancels before pull if the raid is not ready.\n- Supports defer, restart, skip-forward, and stop controls so the group can recover quickly between attempts.\n- Start or stop a session with `/rcpt rapid`, the **Rapid Mode session** button in the options panel, or a right-click on RCPT in the addon compartment (leader or assistant only).\n\n### Talent Check\n\n- Adds a ready-check overlay that shows your current spec, loadout, and durability summary.\n- Flags low durability clearly and can gate the Ready response until gear is repaired.\n- Includes direct Ready, Not Ready, and Change Talents actions from the overlay.\n- Can report talent and readiness information through chat, depending on your selected report mode.\n\nTalentCheck grew out of an earlier WeakAura concept maintained by the addon author: https://wago.io/CBDoKxZdQ\n\n---\n\n## Options\n\nOpen the options panel with `/rcpt options` (also `/rcpt config` or `/rcpt opt`), from Options > AddOns > RCPT, or by clicking RCPT in the addon compartment (the AddOns button by the minimap). Every setting has a tooltip.\n\nThe Tools section at the bottom has three buttons:\n\n- **Test ready check**: shows the ready-check overlay without a group (refused while a real ready check is on).\n- **Preview pull frame**: the same demo as `/rcpt preview`.\n- **Reset frame positions**: puts the pull timer and ready check frames back at their default positions.\n\nThe Appearance section sets the size of the RCPT frames (**Frame scale**, 75-150%) and can lock them in place (**Lock frames**). While unlocked, drag any RCPT frame to move it; positions are saved.\n\n### Important Settings\n\nThese are the settings most players will care about:\n\n- Pull timer duration.\n- Rapid Mode duration and skip target.\n- Durability threshold for TalentCheck warnings.\n- Whether the TalentCheck overlay replaces the default Ready Check frame.\n- Raid and party report mode for TalentCheck output.\n\n---\n\n## Installation\n\n1. Download the latest release.\n2. Extract the addon folders into your World of Warcraft `Interface/AddOns` directory.\n\n---\n\n## Notes\n\n- Legacy slash commands remain available for compatibility.\n- RCPT uses protected-UI-safe patterns where possible to reduce taint risk around ready-check interactions.",
+  "releases": [
+    {
+      "tag": "v3.0.0",
+      "published": "2026-11-25",
+      "notes": "Retail release for v3.0.0"
+    },
+    {
+      "tag": "v2.5.6",
+      "published": "2026-08-11",
+      "notes": "Retail release for v2.5.6"
+    },
+    {
+      "tag": "v2.5.5",
+      "published": "2026-06-16",
+      "notes": "Retail release for v2.5.5"
+    },
+    {
+      "tag": "v2.5.4",
+      "published": "2026-05-13",
+      "notes": "Retail release for v2.5.4"
+    },
+    {
+      "tag": "v2.5.3",
+      "published": "2026-04-29",
+      "notes": "Retail release for v2.5.3"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 2,
+    "lastRelease": "2026-11-25",
+    "releaseDates": [
+      "2026-11-25",
+      "2026-08-11",
+      "2026-06-16",
+      "2026-05-13",
+      "2026-04-29",
+      "2026-04-29",
+      "2026-04-20",
+      "2026-04-20",
+      "2026-04-19",
+      "2026-04-18",
+      "2026-01-22",
+      "2026-01-20",
+      "2026-01-19",
+      "2025-12-20",
+      "2025-12-20",
+      "2025-12-20",
+      "2025-12-20",
+      "2025-12-19",
+      "2025-12-19",
+      "2025-12-19",
+      "2025-12-19",
+      "2025-12-18",
+      "2025-12-18",
+      "2025-12-17",
+      "2025-12-17",
+      "2025-12-16",
+      "2025-12-16",
+      "2025-12-16",
+      "2025-12-16",
+      "2025-12-16",
+      "2025-12-16",
+      "2025-12-16",
+      "2025-12-15",
+      "2025-12-15",
+      "2025-12-14",
+      "2025-12-12",
+      "2025-12-12",
+      "2025-12-12",
+      "2025-12-12",
+      "2025-05-23",
+      "2025-05-22"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "RCPT",
+      "RCPT_PullTimers",
+      "RCPT_TalentCheck"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "requires": [
+      "RCPT"
+    ]
+  }
+}

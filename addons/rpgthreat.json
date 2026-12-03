@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "rpgthreat",
+  "repo": "bedstefaer/ButterThreat",
+  "about": "# RPGThreat - Immersive Threat Tracking for World of Warcraft\n\n## Overview\n\nRPGThreat is a lightweight, custom addon that replaces traditional threat percentage bars and numerical displays with immersive, atmospheric feedback. It translates threat changes into:\n\n- **Custom Audio Cues** - Heartbeat, warning, and aggro sounds\n- **Fullscreen Vignettes** - Subtle orange borders for tension, heavy red for aggro\n- **Character Emotes** - Class-specific roleplay messages in chat\n\n## Features\n\n### Threat Tiers\n\n- **Status 0 (Safe)**: All visual cues hidden, no audio\n- **Status 1 (Tension)**: Heartbeat sound + subtle orange border vignette\n- **Status 2 (Losing Control)**: Warning sound + heavy red vignette + emote\n- **Status 3 (Aggro)**: Aggro sound + heavy red vignette + emote\n\n### Anti-Spam System\n\n- Emote throttle: 2 seconds between chat messages\n- Audio throttle: 0.5 seconds between sound effects\n- Only triggers on actual state changes (not repeated updates)\n\n### Class-Specific Behavior\n\nEach class has unique emote responses:\n- **Warrior**: Roars and battle cries\n- **Rogue**: Stealthy reactions and panic\n- **Mage**: Arcane incantations and spell focus\n- **Hunter**: Pet signaling and warning shots\n- **Others**: Default generic messages\n\n### Target Filtering (Optional)\n\nBy default, processes all targets. To enable boss/elite-only filtering, uncomment the line in `ShouldProcessThreat()` function.\n\n## Installation\n\n1. Place the `RPGThreat` folder in `World of Warcraft/_retail_/Interface/AddOns/`\n2. Create a `Sounds` subdirectory inside the addon folder\n3. Add your audio files:\n   - `heartbeat.ogg` - For tension/state 1\n   - `warning.ogg` - For losing control/state 2\n   - `aggro.ogg` - For aggro/state 3\n4. Launch WoW (clean launch required for asset indexing)\n5. Enable the addon in the AddOns menu\n\n## Usage\n\n### Slash Commands\n\n- `/rpgthreat` or `/rt` - Show addon version and commands\n- `/rpgthreat test` - Cycle through all threat states for testing\n- `/rpgthreat sound <heartbeat|warning|aggro|all>` - Play a single sound effect (or all of them in sequence)\n- `/rpgthreat reset` - Reset threat state\n\n## File Structure\n\n```\nRPGThreat/\n├── RPGThreat.toc    # Addon manifest\n├── RPGThreat.lua    # Main logic\n├── Sounds/          # Audio assets\n│   ├── heartbeat.ogg\n│   ├── warning.ogg\n│   └── aggro.ogg\n└── README.md        # This file\n```\n\n## Technical Details\n\n### Event Hooks\n\n- `PLAYER_TARGET_CHANGED` - Triggers when player changes target\n- `UNIT_THREAT_LIST_UPDATE` - Triggers when threat list updates\n- `PLAYER_LOGIN` - Initializes the addon\n\n### API Functions Used\n\n- `UnitThreatSituation(\"player\", \"target\")` - Returns threat tier (0-3)\n- `UnitClass(\"player\")` - Returns player class for class-specific behavior\n- `UnitClassification(\"target\")` - Returns target classification (for filtering)\n- `UnitName(\"target\")` - Returns target name for emotes\n- `PlaySoundFile(path, \"Master\")` - Plays custom audio files\n- `SendChatMessage(text, \"EMOTE\")` - Broadcasts emote to local chat\n\n### Frame Strata\n\n- Vignette uses `BACKGROUND` strata to ensure it doesn't block UI interactions\n\n## Configuration\n\nEdit the `CONFIG` table in `RPGThreat.lua` to customize:\n\n- `EMOTE_THROTTLE_SECONDS` - Time between emotes\n- `AUDIO_THROTTLE_SECONDS` - Time between sounds\n- `CLASS_EMOTES` - Add/Modify class-specific emote messages\n- `SOUNDS` - Change audio file paths\n\n## Future Enhancements\n\n- [ ] Config UI for throttle timing\n- [ ] More class-specific emotes\n- [ ] Visual customization options\n- [ ] Per-target settings\n- [ ] Raid/party threat awareness\n\n## Notes\n\n- Audio files must use escaped double backslashes (`\\\\`) in paths\n- Asset directories require a **clean client restart** for WoW to index them\n- Lua changes only require `/reload` in-game\n- Use `.ogg` format for best compatibility",
+  "releases": [
+    {
+      "tag": "v0.0.6",
+      "name": "RPGThreat v0.0.6 (WoW Retail)",
+      "published": "2026-11-02",
+      "notes": "Built for **World of Warcraft Retail** (Interface 120105)\n\n**Installation:**\n1. Download the zip file\n2. Extract to: `World of Warcraft/_retail_/Interface/AddOns/`\n3. Launch WoW"
+    },
+    {
+      "tag": "v0.0.5",
+      "name": "RPGThreat v0.0.5 (WoW Retail)",
+      "published": "2026-11-02",
+      "notes": "Built for **World of Warcraft Retail** (Interface 120105)\n\n**Installation:**\n1. Download the zip file\n2. Extract to: `World of Warcraft/_retail_/Interface/AddOns/`\n3. Launch WoW"
+    },
+    {
+      "tag": "v0.0.4",
+      "name": "RPGThreat v0.0.4 (WoW Retail)",
+      "published": "2026-11-02",
+      "notes": "Built for **World of Warcraft Retail** (Interface 120105)\n\n**Installation:**\n1. Download the zip file\n2. Extract to: `World of Warcraft/_retail_/Interface/AddOns/`\n3. Launch WoW"
+    },
+    {
+      "tag": "v0.0.3",
+      "name": "RPGThreat v0.0.3 (WoW Retail)",
+      "published": "2026-11-02",
+      "notes": "Built for **World of Warcraft Retail** (Interface 120105)\n\n**Installation:**\n1. Download the zip file\n2. Extract to: `World of Warcraft/_retail_/Interface/AddOns/`\n3. Launch WoW"
+    },
+    {
+      "tag": "v0.0.2",
+      "name": "RPGThreat v0.0.2 (WoW Retail)",
+      "published": "2026-11-02",
+      "notes": "Built for **World of Warcraft Retail** (Interface 100205)\n\n**Installation:**\n1. Download the zip file\n2. Extract to: `World of Warcraft/_retail_/Interface/AddOns/`\n3. Launch WoW"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 2,
+    "lastRelease": "2026-11-02",
+    "releaseDates": [
+      "2026-11-02",
+      "2026-11-02",
+      "2026-11-02",
+      "2026-11-02",
+      "2026-11-02",
+      "2026-10-31"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "RPGThreat"
+    ],
+    "editions": [
+      "retail"
+    ]
+  }
+}

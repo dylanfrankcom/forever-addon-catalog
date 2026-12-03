@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "autoreequipcloak",
+  "repo": "hydrospanners/AutoReequipCloak",
+  "about": "# AutoReequipCloak\n\n**Teleport with your guild cloak — arrive wearing your real one.**\n\nAutoReequipCloak fixes the oldest gear accident in the game: you equip a\nteleport cloak (Cloak of Coordination, Wrap of Unity, Shroud of Cooperation),\nuse it, and forget to swap back. Three dungeons later you notice you have been\nplaying with a decade-old teleport cloak on.\n\nThe addon solves it twice: an automatic swap-back, and a safety net behind it.\n\n1. **Automatic swap-back.** The moment you arrive, your previous gear goes\n   back on.\n2. **A gear tripwire.** If a weak item still slips into an instance with you,\n   you get a warning popup before the first pull.\n\nNo configuration, no options panel, no libraries. Install it and forget it\nexists.\n\n## The rules: automatic swap-back\n\n1. **Remember.** When you equip a recognized teleport item over a normal\n   item, the replaced item is remembered, per slot. Swapping from one\n   teleport item to another keeps the original remembered. The memory is\n   saved with your character: logging out or reloading before you arrive\n   doesn't lose it.\n2. **Restore.** When the teleport cast finishes, or at the latest when the\n   loading screen ends, every remembered item is re-equipped into its own\n   slot. A same-city teleport that just blinks you across with no loading\n   screen counts too, and a disconnect mid-swap finishes on your next\n   login. It retries for about ten seconds, so a slow loading screen or\n   unsettled bag data can't make it miss.\n3. **Verify.** The addon confirms the swap actually happened on your\n   character before it forgets. If it can't finish in time, it tells you in\n   chat instead of failing silently.\n\nAnd it quietly stands down when acting would be wrong:\n\n- **In combat or dead.** Retries pause until you're back. Arriving dead and\n  running to your corpse doesn't burn the retry window.\n- **You already fixed it yourself.** If the slot no longer holds a teleport\n  item, or you moved the ring/trinket to its other slot on purpose, the addon\n  clears its memory and does nothing.\n- **The item is gone.** If the remembered item is no longer in your bags\n  (banked, sold, destroyed), it says so once in chat and stands down instead\n  of guessing.\n- **It ran out of time.** If the equips wouldn't go through within about ten\n  seconds, one chat line tells you to swap manually. Never silent.\n\n## The rules: low item level warning\n\nThe addon records your personal bests as you play, per character: highest\naverage equipped item level, and the highest item level ever seen in every\ngear slot, head to weapons. Against that history, four tripwires are checked\nwhen you enter a dungeon, raid, or scenario, and re-checked after each combat\ninside:\n\n| # | Condition | Typical accident it catches |\n|---|-----------|-----------------------------|\n| 1 | A recognized teleport item is equipped at **≤ 60 %** of that slot's best | Still wearing the teleport item on the first boss |\n| 2 | A gear slot is **empty** (off-hand exempt while wielding a two-hander, bows and guns included) | Unequipped something and forgot to put anything back |\n| 3 | Any gear slot at **≤ 60 %** of that slot's own best | Fishing pole, leveling piece, transmog leftover |\n| 4 | Average equipped item level at **≤ 95 %** of your best | Missing pieces, systematically wrong set |\n\nAny tripwire shows a popup with your current vs. highest item level. Cases\n1-3 also name the offending item or slot, with its item level against that\nslot's best, in both the popup and a chat line. Warnings never fire in the\nopen world and are throttled to one per 5 minutes. Shirt is not tracked at\nall, and the tabard only matters for the teleport check, since tabard item\nlevel means nothing.\n\nBecause the tripwires compare against *your own recorded history*, a fresh\ninstall has no baseline and stays silent until it has seen your real gear\nonce. No false positives on day one.\n\n## Recognized teleport items\n\nSwap-back covers every slot below; the same list feeds tripwire 1, so a\nteleport item that somehow stays on still gets flagged at the door. Tabards\nare the one exception: they carry no stats, so the door check has nothing to\nmeasure and stays quiet for them. The once-per-item login notice covers\nteleport tabards instead.\n\n| Slot | Items |\n|------|-------|\n| Back | Cloak of Coordination, Shroud of Cooperation, Wrap of Unity (both factions) |\n| Neck | Blessed Medallion of Karabor |\n| Rings | All 16 Kirin Tor rings (Band, Loop, Ring, Signet and their upgrades) |\n| Feet | Ruby Slippers, Boots of the Bay |\n| Tabard | Argent Crusader's Tabard, Baradin's Wardens Tabard, Hellscream's Reach Tabard |\n| Trinkets | Time-Lost Artifact, Brassiest Knuckle |\n\nThe list is curated. Missing an equippable teleport item? Open an\nissue.\n\n## What it never does\n\n- Never acts in combat.\n- Never uses the teleport for you and never equips the teleport item for\n  you. You decide when to port; the addon only puts your real gear back.\n- Only ever re-equips the exact item it saw replaced, into the same slot.\n- No background scanning. It reacts to equipment and arrival events and is\n  idle otherwise.\n\n## Honest limitations\n\n- The swap-back only knows items it saw replace something. Equipped over an\n  empty slot, before the addon was installed, or while it was disabled,\n  there is nothing to restore. The first login that notices says so in one\n  chat line, once per item, and the warning tripwires stay as the safety\n  net.\n- Any loading screen triggers the restore, not just teleports. Equip a\n  teleport item and then walk into a dungeon instead, and your real gear\n  comes back. (Probably what you wanted anyway.)\n- Items are matched by ID: if you carry a second copy of the replaced item at\n  a different upgrade level, the swap-back may put on the other copy. And if\n  an identical copy is worn on your other ring/trinket slot, the addon\n  assumes you rearranged on purpose and leaves it, saying so in chat.\n\n## Commands\n\n- `/arc status` (or `/arc debug`) prints current vs. best item level for\n  every tracked slot, and the reason for the last warning.\n- `/arc log` prints the last 40 swap-back decisions (remember, restore,\n  stand-down, give-up), timestamped. `/arc clearlog` empties it.\n\n## Installation\n\n- **CurseForge:** search for *AutoReequipCloak* in the CurseForge app.\n- **Manual:** download the latest zip from Releases\n  and extract the `AutoReequipCloak` folder into\n  `World of Warcraft\\_retail_\\Interface\\AddOns\\`, then `/reload`.\n\nRequires World of Warcraft Retail (Midnight, 12.x).\n\n## Acknowledgements\n\nInspired by the original\n[TeleportCloak](https://www.wowinterface.com/downloads/info26733-TeleportCloak.html)\naddon. AutoReequipCloak is a separate, independent implementation of the same\nidea. It does not bundle or copy TeleportCloak code.\n\n## License\n\nMIT, see [LICENSE](https://github.com/hydrospanners/AutoReequipCloak/blob/main/LICENSE).",
+  "releases": [
+    {
+      "tag": "v1.3.3",
+      "name": "AutoReequipCloak v1.3.3",
+      "published": "2026-10-06",
+      "notes": "## Installation\n1. Download `AutoReequipCloak-v1.3.3.zip` below\n2. Extract the **AutoReequipCloak** folder into:\n   ```\n   World of Warcraft\\_retail_\\Interface\\AddOns   ```\n3. Log in to WoW or type `/reload` in-game\n\n## Requirements\n- World of Warcraft Retail (Midnight / 12.x+)\n\n```"
+    },
+    {
+      "tag": "v1.3.2",
+      "name": "AutoReequipCloak v1.3.2",
+      "published": "2026-08-13",
+      "notes": "## Installation\n1. Download `AutoReequipCloak-v1.3.2.zip` below\n2. Extract the **AutoReequipCloak** folder into:\n   ```\n   World of Warcraft\\_retail_\\Interface\\AddOns\\\n   ```\n3. Log in to WoW or type `/reload` in-game\n\n## Requirements\n- World of Warcraft Retail (Midnight / 12.x+)"
+    },
+    {
+      "tag": "v1.3.1",
+      "name": "AutoReequipCloak v1.3.1",
+      "published": "2026-08-08",
+      "notes": "## Installation\n1. Download `AutoReequipCloak-v1.3.1.zip` below\n2. Extract the **AutoReequipCloak** folder into:\n   ```\n   World of Warcraft\\_retail_\\Interface\\AddOns\\\n   ```\n3. Log in to WoW or type `/reload` in-game\n\n## Highlights\n- The swap-back now survives logging out, `/reload`, and disconnects. Equip the cloak, log off for the night, port tomorrow: the swap still happens.\n- Teleports with no loading screen (porting within the same city) now restore too. The restore arms on the teleport cast itself.\n- Wearing a teleport item the addon has no record for gets one chat line at login, once per item, instead of silence after the teleport.\n- New: `/arc log` shows the addon's last 40 decisions, so a missed swap can be diagnosed instead of guessed at.\n\n## Requirements\n- World of Warcraft Retail (Midnight / 12.x+)"
+    },
+    {
+      "tag": "v1.3.0",
+      "name": "AutoReequipCloak v1.3.0",
+      "published": "2026-08-05",
+      "notes": "## Installation\n1. Download `AutoReequipCloak-v1.3.0.zip` below\n2. Extract the **AutoReequipCloak** folder into:\n   ```\n   World of Warcraft\\_retail_\\Interface\\AddOns\\\n   ```\n3. Log in to WoW or type `/reload` in-game\n\n## Highlights\n- The swap-back after a teleport actually works now, and covers every tracked slot (cloaks, rings, boots, tabards, trinkets, neck).\n- If it can't finish, it tells you in chat instead of failing silently.\n- The low-gear warning watches every gear slot, including empty ones, and names the item or slot that tripped it.\n- New addon icon.\n\n## Requirements\n- World of Warcraft Retail (Midnight / 12.x+)"
+    },
+    {
+      "tag": "v1.2.0",
+      "name": "AutoReequipCloak v1.2.0",
+      "published": "2026-07-27",
+      "notes": "## Installation\n1. Download `AutoReequipCloak-v1.2.0.zip` below\n2. Extract the **AutoReequipCloak** folder into:\n   ```\n   World of Warcraft\\_retail_\\Interface\\AddOns\\\n   ```\n3. Log in to WoW or type `/reload` in-game\n\n## Requirements\n- World of Warcraft Retail (Midnight / 12.x+)"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-10-06",
+    "releaseDates": [
+      "2026-10-06",
+      "2026-08-13",
+      "2026-08-08",
+      "2026-08-05",
+      "2026-07-27",
+      "2026-07-22",
+      "2026-07-21",
+      "2026-06-08"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "AutoReequipCloak"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariablesPerCharacter": [
+      "AutoReequipCloakDB"
+    ]
+  }
+}

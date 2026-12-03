@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "dialogueui-zygorrewards",
+  "repo": "bhuddleston42/DialogueUI_ZygorRewards",
+  "about": "# Dialogue UI - Zygor Rewards\n\nVersion: **0.1.0** | World of Warcraft Retail\n\nSee Zygor's recommended quest reward without leaving Dialogue UI.\n\n[CurseForge](https://www.curseforge.com/wow/addons/dialogue-ui-zygor-rewards)\n| [GitHub releases](https://github.com/bhuddleston42/DialogueUI_ZygorRewards/releases)\n\nRequires Dialogue UI and Zygor Guides Viewer. Enable Zygor's quest reward\nsuggestions. Zygor's silver gear-and-Z emblem marks the upper-right corner of\nits recommended reward. Dialogue UI's own upgrade and vendor icons remain\nseparate, so multiple item-level upgrades do not obscure Zygor's single pick.\nHover over the marker to see the Zygor recommendation tooltip.\nClick the reward itself to select it as usual.\n\nUses Zygor's own scoring, waits for item information, and clears markers when\nquests close or change. Does not select rewards or turn in quests.\nNeither upstream addon is modified. Future changes to their internal APIs may\nrequire updating this bridge.\n\n## Installation\n\n1. Install and enable Dialogue UI and Zygor Guides Viewer separately.\n2. Extract the ZIP into `_retail_/Interface/AddOns`. The resulting folder must\n   be `DialogueUI_ZygorRewards`, with its `.toc` file directly inside it.\n3. Restart WoW if the new addon is not listed; enable it in the AddOns menu.\n4. Enable quest reward suggestions in Zygor, then open a quest with reward choices.\n\nThe emblem identifies Zygor's choice; Dialogue UI's arrows may identify several\nitem-level upgrades (or Pawn upgrades when its integration is active).\nThis bridge does not add its own gear scoring or auto-selection.\n\n## Troubleshooting and bug reports\n\nUse `/duizygor` for the bridge status, dependency versions, and any compatibility\nerror. An incompatible reward API pauses the bridge until `/reload` and prints\none notification, rather than repeatedly failing.\n\nNo emblem can mean Zygor suggestions are disabled, item data is still loading,\nthere is no meaningful choice, or Zygor did not recommend a reward. After an\nitem-data timeout, reopen the quest to retry.\n\nFor a bug report include `/duizygor` output, WoW version, quest name/ID, your\nclass/spec, and a screenshot of the reward choices. Mention Dialogue UI theme,\nUI size, and whether you use a controller. Do not upload your WTF folder.\n\n## Compatibility\n\nBuilt against the installed Dialogue UI 1.0.5 and Zygor 9.6 metadata, for Retail\ninterface versions 120105. Classic is not supported by this package.\nThe recommendation and silver emblem have been confirmed working in-game by\nthe author. Broader theme/size and controller coverage has not been verified.\nThe added diagnostics and error handling have automated coverage.\n\nLua 5.1 syntax validation and 12 isolated behavior tests passed. Those tests\nmock WoW's UI and do not establish in-game rendering or protected-action safety.\n\n## Independence\n\nUnofficial compatibility addon; not affiliated with or endorsed by the authors\nof Dialogue UI or Zygor. Requires both addons and does not bundle their code,\nguides, fonts, or artwork. The emblem references a texture in the user's Zygor\ninstallation. Pawn support remains provided by Dialogue UI itself.\n\n## Development and releases\n\nFrom the addon directory, run `lua tests/regression.lua`,\n`luac -p Bridge.lua`, and `python tests/validate_toc.py`.\n\nGitHub Actions validates Lua and TOC metadata on pushes and pull requests.\nPushes to `main` produce preview ZIP artifacts. A `v` tag matching the TOC\nversion publishes a packaged GitHub release after validation. The first beta\ntag is `v0.1.0`. Tests and development metadata are excluded from packages.\nCurseForge project 1708099 is linked to the same repository with packaging of\ntagged commits enabled. The first beta was uploaded directly; new-project and\nfile moderation are handled by CurseForge.\n\n## License\n\nNo license selected yet. All rights reserved.",
+  "releases": [
+    {
+      "tag": "v0.1.0",
+      "published": "2026-11-27",
+      "notes": "# 0.1.0\n\nUpdate Retail compatibility metadata for Midnight 12.1.5 (interface 120105).\n\n# Changelog\n\n## 0.1.0-beta.1 — 2026-09-21\n\nFirst distribution beta, following local prototypes.\n\n- Mark Zygor's recommended reward with its silver gear-and-Z emblem.\n- Keep the recommendation distinct from Dialogue UI's existing upgrade arrows.\n- Show whether the recommendation is an equipment upgrade or vendor value.\n- Cache scoring and clear markers when quests, equipment, or specialization change.\n- Retry delayed item information with a bounded polling window.\n- Add `/duizygor` diagnostics and pause on compatibility failures.\n\nValidation: Lua 5.1 syntax check and 12 mocked behavior tests pass. Recommendation\nand silver emblem verified in-game by the author. Broader theme/size and gamepad\ncoverage remain unverified."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 1,
+    "contributors": 1,
+    "lastRelease": "2026-11-27",
+    "releaseDates": [
+      "2026-11-27"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "DialogueUI_ZygorRewards"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "requires": [
+      "DialogueUI",
+      "ZygorGuidesViewer"
+    ]
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "id": "azeritepowerweights",
+  "repo": "ahakola/AzeritePowerWeights",
+  "about": "![Release](https://github.com/ahakola/AzeritePowerWeights/actions/workflows/release.yml/badge.svg)\n\n# AzeritePowerWeights\n\nHelps you pick the best Azerite powers on your gear for your class and spec.\n\n---\n\nThis addon calculates **Current score**, **Current potential** and **Maximum score** for Azerite gear based on your selected scale's weights.\n\n- **Current score** is the sum of the currently selected Azerite powers in the Azerite item.\n- **Current potential** is the sum of the highest weighted Azerite powers from each tier you have access to in the Azerite item.\n- **Maximum score** is the sum of the highest weighted Azerite powers from each tier, including the locked ones, in the Azerite item.\n\n![Score Legend](https://i.imgur.com/DGu2MtV.png)\n\n---\n\nThis addon adds score markers on the Azerite powers on your Azerite gear to help you pick the best powers for your class and spec and tells you not only your current total score, but also the current and maximum score potential for the item. You can use built in `Default-scales`, make `New` scales for any class and spec or share them with others using `Export`/`Import`.\n\nOnly one scale can be active to be showing scores in the Azerite UI at any given time, but **you can check as many scales you want to be shown on tooltips** in the Weights Editor. Tooltips will have list of those scales with current score, current potential and maximum score for the item you hover on. **If you enable scales to be shown on tooltips for your offspecs or different scenarios, you can tell fast if an item has potential to be a possible upgrade for you or not without changing Default-scales**.\n\n---\n\nThe addon can add itemlevel to the score calculations if you wish so. You can use either *+1 itemlevel = +1 score* or let the addon calculate the score value of *+1 itemlevel* based on your scales weight for `Azerite Empowered` (*+5ilvl center trait*).\n\n![Itemlevel](https://i.imgur.com/KqL93Ns.png)\n\n---\n\nYou can also enable relative scores to replace the absolute number values with percentages compared to your current equipped item for that slot and have the tooltip texts shown only for relative scales if the possible gain is upgrade.\n\n![Relative Scores](https://i.imgur.com/sDyn6J3.png)\n\n---\n\nIn the Azerite Essences UI this addon calculates **Current score**, **Current potential** and **Maximum score** for your essences. The scores are calculated same way as Azerite Trait scores and the score markers on the essence slots show the scores for your current setup. Minor essence slots only show the score for minor power while the major slot shows score for both the major and minor power of the selected essence.\n\nThe addon also adds two score markers on the essences list on the side of the Azerite Essences UI. The top one is the score for major power of the essence and the lower one is the score for minor power of the essence. Best potential major essence is colored with `Legendary`-color and best potential minor essences are colored with `Heirloom`-color.\n\n![Azerite Essence Score Legend](https://i.imgur.com/HpqotpB.png)\n\n---\n\n## Scales\n\n`Default-scales` are meant to be a all-around starter weights for people who aren't good at simulating their own results. My plan is to NOT push updates for them after every small fix or fine tuning of `SimulationCraft`. For more accurate and/or up to date results, I strongly suggest you use `Custom-scales` by either simulating your own results tailored for your own characters, search for import-strings at sites specialized in theorycrafting for your own class and specialization or visit sites specialized at doing these simulations for all the different classes and specializations. **If you are min-maxing your character, running your own simulations after every item swap for every scenario you are interested in is the only way of getting accurate results. There isn't a single magic scale that works everytime all the time.**\n\nMost of the current `Default-scales` are done by myself using `SimulationCraft` and **might contain some errors**. `SimulationCraft` doesn't support healers, so I can't simulate `Default-scales` for those specs. PM me if you want to help contribute for `Default-scales`.\n\nAt the time of writing this, at least https://www.herodamage.com/ and https://bloodmallet.com/ provides import-strings for all the specializations supported by `SimulationCraft` (I'm not affiliated with these sites).\n\nIf you have good source for ranking Azerite powers for your own spec, you make and export the best Custom-scale for your spec yourself, or you can help me improve my `SimulationCraft` templates, don't hesitate to contact me via PM, comment or ticket so everyone can benefit from the improved `Default-scales`.\n\n---\n\n## Read this if you can't find trait X in the Weight Editor!\n\nIf you are looking for role specific Azerite trait (not to be confused with specialization specific traits), but can't find it in the Weight Editor, the trait could be aimed for different role than you current (even though it could be usable by your class because you have access to specialization with that role). To make it appear in the Weight Editor, make sure `Show Role specific powers only for my own specialization role` is disabled in the Config (`ESC - Interface - AddOns - AzeritePowerWeights`)\n\nFor specialization specific traits addon only shows the traits returned by Blizzard's API for your specialization. If you are 110% sure you can use it, you can `Export` your current scale, add the weight for the trait manually (add `[azeritePowerID]=[YOUR WEIGHT]` to the list of weights in the export-string, without the brackets of course) and `Import` the scale to update your scale. You still won't see the trait in the Weight Editor, but it will be added to all calculations and will be visible in AzeriteUI.\n\nIf you still can't find a trait and you are 100% sure you should be able to find it, don't hesitate to open a issue ticket or contact me any other way!\n\n---\n\n## Errors, bugs and feature requests\n\nIf you run into errors or bugs or have request for new feature, **please check if someone has already made a ticket** for it. Going through same information posted across all the different pages and inboxes takes time away from actually fixing the problems.\n\nYou can find all the tickets at the [Curseforge's Issue tracker](https://www.curseforge.com/wow/addons/azeritepowerweights/issues) and post your new findings to the existing tickets if the new information is still relevant. If you can't find existing ticket for the bug/feature request, then you can create a new one and fill the template if applicable.\n\n### Tickets with such a topic as \"It doesn't work\" or \"Shows only zeroes\" with no other information are impossible to fix and will be ignored.\n\nIf you don't get any errors but the addon is clearly not working, make sure you have Lua-errors turned on (**/console scriptErrors 1**).\n\n---\n\n## Translations\n\nIf you want to help translate this addon by contributing new translation or fixing the existing lines, you can do it at the [Curseforge's Localization tool](https://www.curseforge.com/wow/addons/azeritepowerweights/localization). Curseforge doesn't alert me anymore if there are new translation contributions, so if you contribute to the translations and don't see new version pushed out in a day or two, PM me to inform about the new available translations.\n\n- deDE (German): **Aurielli, Bullseiify, imna1975, med0rian, StellariMi, tiggye, zhavvorsa, SunnySunflow, Zonk87**\n- esES (Spanish): **sinnkin, RideHouseGames**\n- esMX (Latin American Spanish): **assesino55**\n- frFR (French): **Marechoux, Matisk, tthegarde, Simbiawow, Devastatrice, brubru777, Elodyz**\n- itIT (Italian): **faniel80**\n- koKR (Korean): **killberos**\n- ptBR (Brazilian Portuguese): **mariogusman**\n- ruRU (Russian): **dartraiden, Hubbotu, lorientalas, Wolfeg_xgm**\n- zhCN (Simplified Chinese): **plok245, riggzh, xlfd2008**\n- zhTW (Traditional Chinese): **BNS333, Zonk87**\n\nPolish translations: available at https://wowpopolsku.pl/viewtopic.php?f=6&t=219&p=2263#p2263\n\n---\n\n## Default scales\n\nDates are in DD.MM.YYYY-format.\n\n- **Shadow Priest** by WarcraftPriests (https://warcraftpriests.com/) [updated 13.05.2020]\n- **Blood Death Knight (Defensive)** by Acherus [updated 07.09.2019]\n- **Holy Priest** by Simbiawow [updated 11.04.2020]\n- Default-scales for 8.3.0 [updated 13.05.2020]",
+  "releases": [
+    {
+      "tag": "12.1.5",
+      "published": "2026-10-14",
+      "notes": "# AzeritePowerWeights\n\n## [12.1.5](https://github.com/ahakola/AzeritePowerWeights/tree/12.1.5) (2026-10-14)\n[Full Changelog](https://github.com/ahakola/AzeritePowerWeights/compare/12.1.0...12.1.5) [Previous Releases](https://github.com/ahakola/AzeritePowerWeights/releases)\n\n- Update TOC Interface version  \n- Update TOC Interface version"
+    },
+    {
+      "tag": "12.1.0",
+      "published": "2026-08-12",
+      "notes": "# AzeritePowerWeights\n\n## [12.1.0](https://github.com/ahakola/AzeritePowerWeights/tree/12.1.0) (2026-08-12)\n[Full Changelog](https://github.com/ahakola/AzeritePowerWeights/compare/11.2.7...12.1.0) [Previous Releases](https://github.com/ahakola/AzeritePowerWeights/releases)\n\n- Update TOC Interface version  \n- Update TOC Interface version  \n- Don't need to run this weekly  \n- Merge pull request #8 from ahakola/interface-version  \n    Automated: Update TOC Interface version  \n- Merge pull request #7 from ahakola/update-license  \n    Automated: Update license to current year  \n- Merge pull request #6 from ahakola/dependabot/github\\_actions/actions/checkout-7  \n    Bump actions/checkout from 4 to 7  \n- Update TOC Interface version  \n- Update license to current year  \n- Automate workflow  \n- Bump actions/checkout from 4 to 7  \n    Bumps [actions/checkout](https://github.com/actions/checkout) from 4 to 7.  \n    - [Release notes](https://github.com/actions/checkout/releases)  \n    - [Changelog](https://github.com/actions/checkout/blob/main/CHANGELOG.md)  \n    - [Commits](https://github.com/actions/checkout/compare/v4...v7)  \n    ---  \n    updated-dependencies:  \n    - dependency-name: actions/checkout  \n      dependency-version: '7'  \n      dependency-type: direct:production  \n      update-type: version-update:semver-major  \n    ...  \n    Signed-off-by: dependabot[bot] <support@github.com>  \n- Create dependabot.yml  \n- Update license"
+    },
+    {
+      "tag": "11.2.7",
+      "published": "2026-01-19",
+      "notes": "# AzeritePowerWeights\n\n## [11.2.7](https://github.com/ahakola/AzeritePowerWeights/tree/11.2.7) (2026-01-19)\n[Full Changelog](https://github.com/ahakola/AzeritePowerWeights/compare/11.2.5...11.2.7) [Previous Releases](https://github.com/ahakola/AzeritePowerWeights/releases)\n\n- .toc bump  \n- Update current year"
+    },
+    {
+      "tag": "11.2.5",
+      "published": "2025-10-13",
+      "notes": "# AzeritePowerWeights\n\n## [11.2.5](https://github.com/ahakola/AzeritePowerWeights/tree/11.2.5) (2025-10-13)\n[Full Changelog](https://github.com/ahakola/AzeritePowerWeights/compare/11.2.0...11.2.5) [Previous Releases](https://github.com/ahakola/AzeritePowerWeights/releases)\n\n- .toc bump"
+    },
+    {
+      "tag": "11.2.0",
+      "published": "2025-08-05",
+      "notes": "# AzeritePowerWeights\n\n## [11.2.0](https://github.com/ahakola/AzeritePowerWeights/tree/11.2.0) (2025-08-05)\n[Full Changelog](https://github.com/ahakola/AzeritePowerWeights/compare/11.1.7...11.2.0) [Previous Releases](https://github.com/ahakola/AzeritePowerWeights/releases)\n\n- .toc bump"
+    }
+  ],
+  "stats": {
+    "stars": 2,
+    "openIssues": 0,
+    "contributors": 3,
+    "lastRelease": "2026-10-14",
+    "releaseDates": [
+      "2026-10-14",
+      "2026-08-12",
+      "2026-01-19",
+      "2025-10-13",
+      "2025-08-05",
+      "2025-07-02",
+      "2025-05-08",
+      "2025-03-07",
+      "2025-01-09",
+      "2024-11-03",
+      "2024-08-20",
+      "2024-05-25",
+      "2024-04-09",
+      "2024-01-17",
+      "2023-11-08",
+      "2023-09-07",
+      "2023-07-16",
+      "2023-05-03",
+      "2023-03-25",
+      "2023-02-23",
+      "2022-06-07",
+      "2022-03-05",
+      "2021-11-08",
+      "2021-10-26",
+      "2021-07-01",
+      "2020-11-06",
+      "2020-11-06",
+      "2020-09-15",
+      "2020-09-13",
+      "2020-05-14",
+      "2020-04-13",
+      "2020-04-11",
+      "2020-04-05",
+      "2020-03-17",
+      "2020-03-06",
+      "2020-03-06",
+      "2020-02-14",
+      "2020-02-08",
+      "2020-02-02",
+      "2020-01-17",
+      "2020-01-16",
+      "2019-12-24",
+      "2019-11-25",
+      "2019-11-21",
+      "2019-11-03",
+      "2019-11-02",
+      "2019-10-19",
+      "2019-10-18",
+      "2019-10-16"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "AzeritePowerWeights"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariables": [
+      "AzeritePowerWeightsDB"
+    ]
+  }
+}

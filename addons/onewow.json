@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "onewow",
+  "repo": "RickyBry/OneWoW_Suite",
+  "about": "# OneWoW Suite\n\n**A modular World of Warcraft addon suite for Retail 12.1+.** One shared hub, unified themes, eleven locales, and optional feature addons you enable only when you need them.\n\n**Website:** [onewow.net](https://onewow.net/)\n\n---\n\n## Quick start\n\n1. Install **[OneWoW](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW/README.md)** (required core hub).\n2. Copy any optional `OneWoW_*` folders from this package into `World of Warcraft\\_retail_\\Interface\\AddOns\\`.\n3. Log in and open **OneWoW** (`/1w`) to enable features under **Manage Features**.\n4. Configure each addon from its tab in the hub or its slash command.\n\nYou do not need every folder — install the addons you want. Companion data stores load with their parent module when enabled.\n\n---\n\n## How it fits together\n\nSeparate addons, one product. `OneWoW` is always loaded and hosts the shared UI toolkit (`OneWoW_GUI`). Feature modules are load-on-demand: disabling one in **Manage Features** truly unloads it (not just hides it).\n\n```mermaid\nflowchart TB\n    OW[\"OneWoW<br/>core hub + GUI toolkit\"]\n\n    subgraph Features[\"Feature modules\"]\n        QoL[OneWoW_QoL]\n        Bags[OneWoW_Bags]\n        Notes[OneWoW_Notes]\n        Alt[OneWoW_AltTracker]\n        Catalog[OneWoW_Catalog]\n        Trackers[OneWoW_Trackers]\n        Shop[OneWoW_ShoppingList]\n        Mail[OneWoW_Mail]\n        DD[OneWoW_DirectDeposit]\n    end\n    OW --> Features\n\n    subgraph CatDB[\"Catalog data stores (CatDB)\"]\n        Era[\"CatDB expansions\"]\n        Other[CatDB_Other]\n        Trade[CatDB_TradeSkillDB]\n    end\n    Catalog --> CatDB\n\n    subgraph AltData[\"AltTracker data stores\"]\n        AltS[AltTracker_Storage]\n        AltP[AltTracker_Professions]\n        AltC[AltTracker_Collections]\n        AltE[AltTracker_Endgame]\n        AltA[AltTracker_Auctions]\n        AltCh[AltTracker_Character]\n        AltAc[AltTracker_Accounting]\n    end\n    Alt --> AltData\n\n    DevTool[OneWoW_Utility_DevTool]\n    OW --> DevTool\n```\n\nShared across the suite: **themes**, **11 locales**, and **SavedVariables** conventions via `OneWoW_GUI.DB`. Technical overview: [OneWoW/Docs/ARCHITECTURE.md](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW/Docs/ARCHITECTURE.md).\n\n---\n\n## Addon catalog\n\n### Core (required)\n\n| Addon | Description | Docs |\n|-------|-------------|------|\n| [OneWoW](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW/README.md) | Central hub — portals, tooltips, collection toasts, universal search, Manage Features | [Docs](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW/Docs/README.md) |\n\n### Feature modules\n\n| Addon | Description | Docs |\n|-------|-------------|------|\n| [OneWoW_QoL](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_QoL/README.md) | Quality of life — 36 toggleable modules (automation, UI, social, economy) | [MODULES.md](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_QoL/MODULES.md) |\n| [OneWoW_Bags](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_Bags/README.md) | Bag organization and inventory management | [Docs](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_Bags/Docs/README.md) |\n| [OneWoW_Notes](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_Notes/README.md) | Notes for players, NPCs, zones, items, collectibles, and quests | README |\n| [OneWoW_AltTracker](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_AltTracker/README.md) | Account-wide character, gold, profession, and progress tracking | README |\n| [OneWoW_Catalog](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_Catalog/README.md) | Reference database — instances, vendors, professions, recipes, quests, collectibles, housing | README |\n| [OneWoW_Trackers](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_Trackers/README.md) | Custom tracker lists — guides, dailies, todos, farm value | [Docs](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_Trackers/Docs/ARCHITECTURE.md) |\n| [OneWoW_ShoppingList](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_ShoppingList/README.md) | Shopping and crafting lists with account-wide stock checks | README |\n| [OneWoW_Mail](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_Mail/README.md) | Mailbox UI, collect/compose, and shipments to characters or roles | [Docs](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_Mail/Docs/ARCHITECTURE.md) |\n| [OneWoW_DirectDeposit](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_DirectDeposit/README.md) | Automatic Warband Bank gold and item transfers | README |\n\n### Catalog data stores (CatDB)\n\nCompanion addons for [OneWoW_Catalog](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_Catalog/README.md). Enable with Catalog in Manage Features. Pack map: [CATDB.md](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_Catalog/Docs/CATDB.md). Turning Catalog off stops these packs from loading.\n\n| Addon | Description |\n|-------|-------------|\n| `OneWoW_CatDB_<Expansion>` | Per-expansion Catalog data (Classic through Midnight). `Data/` and `DataExtra/`. |\n| [OneWoW_CatDB_Other](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_CatDB_Other/README.md) | Unassigned rows. Distro always includes this folder. |\n| [OneWoW_CatDB_TradeSkillDB](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_CatDB_TradeSkillDB) | Tradeskills — professions and recipes |\n\n### AltTracker data stores\n\nCompanion addons for [OneWoW_AltTracker](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_AltTracker/README.md). No standalone UI — data feeds AltTracker tabs.\n\n| Addon | Description |\n|-------|-------------|\n| [OneWoW_AltTracker_Storage](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_AltTracker_Storage/README.md) | Bags, banks, and warband storage |\n| [OneWoW_AltTracker_Character](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_AltTracker_Character/README.md) | Character profiles and equipment |\n| [OneWoW_AltTracker_Professions](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_AltTracker_Professions/README.md) | Profession skills, recipes, cooldowns |\n| [OneWoW_AltTracker_Collections](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_AltTracker_Collections/README.md) | Mounts, pets, toys, transmog |\n| [OneWoW_AltTracker_Endgame](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_AltTracker_Endgame/README.md) | M+, delves, endgame progress |\n| [OneWoW_AltTracker_Auctions](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_AltTracker_Auctions/README.md) | Auction house listings |\n| [OneWoW_AltTracker_Accounting](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_AltTracker_Accounting/README.md) | Gold and currency balances |\n\n### Tools\n\n| Addon | Description | Docs |\n|-------|-------------|------|\n| [OneWoW_Utility_DevTool](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_Utility_DevTool/README.md) | In-game developer inspector (opt-in) | README |\n\n---\n\n## Documentation\n\n| Audience | Start here |\n|----------|------------|\n| **Players** | [GitHub Wiki](https://github.com/RickyBry/OneWoW_Suite/wiki) · addon `README.md` files in the catalog above |\n| **QoL module list** | [OneWoW_QoL/MODULES.md](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW_QoL/MODULES.md) |\n| **Contributors** | [CONTRIBUTING.md](https://github.com/RickyBry/OneWoW_Suite/blob/main/CONTRIBUTING.md) |\n| **Architecture & APIs** | [OneWoW/Docs/README.md](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW/Docs/README.md) |\n| **Locales (11)** | [OneWoW/Docs/LOCALES.md](https://github.com/RickyBry/OneWoW_Suite/blob/main/OneWoW/Docs/LOCALES.md) |\n\n---\n\n## Contributing\n\nSee [CONTRIBUTING.md](https://github.com/RickyBry/OneWoW_Suite/blob/main/CONTRIBUTING.md) for code style, locale workflow, pull requests, and original QoL modules. License: [LICENSE.md](https://github.com/RickyBry/OneWoW_Suite/blob/main/LICENSE.md). Community QoL module authors: [MODULE_CREDITS.md](https://github.com/RickyBry/OneWoW_Suite/blob/main/MODULE_CREDITS.md).\n\n## Support\n\n**Website:** https://onewow.net/\n\n**Report issues:** Through Discord community or our website\n\n---\n\n**Author:** OneWoW Development Team\n\n**Website:** https://onewow.net/\n\n**License:** See [LICENSE.md](https://github.com/RickyBry/OneWoW_Suite/blob/main/LICENSE.md). Copyright the OneWoW Development Team except third-party files and community modules that name their own license ([MODULE_CREDITS.md](https://github.com/RickyBry/OneWoW_Suite/blob/main/MODULE_CREDITS.md)). All rights reserved.",
+  "releases": [
+    {
+      "tag": "current-release",
+      "name": "OneWoW Suite — Current Release",
+      "published": "2026-07-27",
+      "notes": "Bot-managed rolling zip for **OneWoW Suite — Current Release**.\n\n- TOC version: `R6.2612.0118`\n- Tip: `7ba24dc`\n- Updated: 2026-12-02 02:17 UTC\n\nThis zip matches the latest CurseForge upload from the Discord bot."
+    },
+    {
+      "tag": "AccountSync-v1.0.0",
+      "name": "OneWoW AccountSync v1.0.0 — Windows",
+      "published": "2026-04-08",
+      "notes": "**OneWoW Account Sync 1.0.0** — desktop app (Go + Fyne) for syncing WoW SavedVariables across Battle.net accounts.\n\n### Highlights\n- Tabbed UI: Account Sync, Remote Source, Utilities, Characters\n- Shared local WoW path and game version for all tabs\n- Smart per-addon merge strategies; remote / second-install merge\n- See `OneWoW_AccountSync/CHANGELOG.md` in the repo for full notes.\n\n**Platform:** Windows x64 (executable below). Source and build instructions are in the repository."
+    }
+  ],
+  "stats": {
+    "stars": 2,
+    "openIssues": 4,
+    "contributors": 6,
+    "lastRelease": "2026-07-27",
+    "releaseDates": [
+      "2026-07-27",
+      "2026-04-08"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "OneWoW",
+      "OneWoW_AltTracker",
+      "OneWoW_AltTracker_Accounting",
+      "OneWoW_AltTracker_Auctions",
+      "OneWoW_AltTracker_Character",
+      "OneWoW_AltTracker_Collections",
+      "OneWoW_AltTracker_Endgame",
+      "OneWoW_AltTracker_Professions",
+      "OneWoW_AltTracker_Storage",
+      "OneWoW_Bags",
+      "OneWoW_Catalog",
+      "OneWoW_CatDB_BattleforAzeroth",
+      "OneWoW_CatDB_BurningCrusade",
+      "OneWoW_CatDB_Cataclysm",
+      "OneWoW_CatDB_Classic",
+      "OneWoW_CatDB_Dragonflight",
+      "OneWoW_CatDB_Legion",
+      "OneWoW_CatDB_Midnight",
+      "OneWoW_CatDB_MistsofPandaria",
+      "OneWoW_CatDB_Other",
+      "OneWoW_CatDB_Shadowlands",
+      "OneWoW_CatDB_TheWarWithin",
+      "OneWoW_CatDB_TradeSkillDB",
+      "OneWoW_CatDB_WarlordsofDraenor",
+      "OneWoW_CatDB_WrathoftheLichKing",
+      "OneWoW_DirectDeposit",
+      "OneWoW_Mail",
+      "OneWoW_Notes",
+      "OneWoW_QoL",
+      "OneWoW_ShoppingList",
+      "OneWoW_Trackers",
+      "OneWoW_Utility_DevTool"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "requires": [
+      "OneWoW"
+    ],
+    "savedVariables": [
+      "OneWoW_DirectDeposit_DB"
+    ],
+    "savedVariablesPerCharacter": [
+      "OneWoW_DirectDeposit_CharDB"
+    ]
+  }
+}

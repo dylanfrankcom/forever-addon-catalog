@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "snakesays",
+  "repo": "lgkern/SnakeSays",
+  "about": "# SnakeSays\n\nA Simon-Says HUD for World of Warcraft, built for the memory game from Azta'rec,\nthe Delve Nemesis from Midnight Season 2. Azta'rec divides the room into four\nquadrants during its intermission, sends a run of waves through them (one safe\nquadrant each time), then repeats the same sequence without visual warnings.\nYour goal is to memorise the sequence and run to the safe quadrant each time. \n\n**You** tap the quadrants on the board as the waves are shown. **SnakeSays** works\nout the fight's timing and calls the run back to you during the silent repeat, \nby voice and on screen. In a group you can use [Leader Mode](#leader-mode) to\nhave only one person input the sequence.\n\nThe memory game runs three times per pull, with an extra icon per repetition.\n**??** difficulty gets 5 waves at 90%, 6 at 60% and 7 at 30%, while **?** gets \n3, 4, and 5 waves at the same percentages. Each phase is recorded and replayed \non its own; the previous one is cleared when the next channel starts.\n\nIt records and displays only. It never moves your character, targets, or places\nworld markers, so there is nothing protected here: **every button and keybind\nworks in combat.**\n\n## How the Fight Works\n\nThere are two halves to each memory game, and SnakeSays splits the work the same\nway:\n\n| Half | What happens | Who does what |\n|------|--------------|---------------|\n| **Showing** | waves cross the room, one safe quadrant each | **you** press each quadrant on the board or by keybind |\n| **Repeat** | the boss replays the run with no visual warning | **SnakeSays** calls each wave out loud and on screen |\n\nRemembering the sequence in the middle of the fight is the hard part, and it's the part SnakeSays does for you.\n\n## The HUD\n\nA circle split by an X into four cardinal wedges.\n\nEach wedge shows a raid marker and is tinted to that marker's colour. The\ndefaults are:\n\n| Quadrant | Marker | Colour |\n|----------|--------|--------|\n| North    | Circle   | Orange |\n| East     | Diamond  | Purple |\n| South    | Square   | Blue   |\n| West     | Cross    | Red    |\n\nThe sequence renders as a row of marker icons beneath the circle, and a\n**reset** button sits at the left of that row. Wedges flash as each wave goes on.\n\n**Misclicked? Right-click the board.** A right-click anywhere on the circle (or\non the reset button) takes the last press back and leaves the rest of the run\nalone — it doesn't matter which wedge you hit, since the board only ever gives\nback its last entry. If you play on keybinds instead, bind *Take the last press\nback* in the settings, or use `/ss undo`.\n\nOne thing it can't undo is a run you've already shared with your group: those\nlines are typed into party chat, and chat can't be un-typed. Followers keep the\nextra marker on their timeline.\n\n## The Timeline\n\nA separate window, at the top of the screen by default shows the sequence being \npressed. Once the replay starts, it swaps for being an indicator of the current \nchain of events, so you can plan accordingly.\n\n## During the Replay\n\nWhen the boss starts repeating the run, SnakeSays calls each wave three ways:\n\n- **Voice**: one word per wave, the safe colour (*\"Red\"*) or the marker's name\n  (*\"Cross\"*), your choice. Pick which text-to-speech voice says it in the\n  settings, or hand the job to **Deadly Boss Mods** — see [Voices](#voices).\n- **On-screen call**: the current quadrant large, with the next one beneath it\n  so you can start moving early. Drag it anywhere; unlock the HUD to grab it.\n- **Timeline**: the scanning bar above, which is the one that tells you how long\n  you have rather than just where to be.\n\n## Simulate the Addon\n\n`/ss sim` makes up a run anywhere in the world, shows it going onto the board,\nthen calls it back with the real voice and popup. It prints the run it's about\nto play, so you can check the calls against it. `/ss sim stop` ends it.\n\nIt runs a 5-wave phase by default; `/ss sim 6` or `/ss sim 7` practises the\nlonger ones. It exists to check the announcements and to place the windows.\n\nThis simulation is useful to show you all components of the addon working together,\nuse it to calibrate your settings before the encounter.\n\n## Leader Mode\n\nRunning with a group? SnakeSays supports **Leader Mode**.\n\nThe **party leader** is the leader. Everyone else just watches.\n\n**Setup, for the leader only:**\n\n1. Run `/ss macro` out of combat. It creates five macros — `SS North`, `SS East`,\n   `SS South`, `SS West` and `SS Reset`.\n2. **Drag them onto your action bars** and use those instead of the board or your\n   normal keybinds. The macros are what share the run; clicking the board does\n   nothing for the group.\n3. Run `/ss macro` again if you change which marker a quadrant uses.\n\n**What followers get:** the run appears on their timeline as marker icons, in\norder, and the scanning bar runs across them so they can see which wave is being\ncalled. Due to addon restrictions, there are no voice callouts and no on-screen call \nfor other group members.\n\n`/ss sync off` opts out of watching the leader's run.\n\n## Something Broken?\n\n`/ss status` prints what the addon currently believes: whether it thinks it's in\nthe delve, which windows are up, the encounter state, the wave timing it's\nworking from, how many TTS voices are installed, and whose board you're on.\n\nIf a round goes by with nothing pressed and nothing read off chat, you'll get\n**No input detected during setup.** in chat when the showing half ends. That's\nthe addon saying it worked and had nothing to work with — as opposed to silence,\nwhich would mean it never saw the round at all. The two look identical without\nthat line, so it's the first thing to check when a pull produces no calls.\n\n## Settings\n\n`/ss` (or `Esc → Options → AddOns → SnakeSays`) opens the options page:\n\n- **Per-quadrant marker** - click one of the eight markers to assign it. Markers\n  are unique across quadrants: choosing one that's already in use **swaps** the\n  two, so you never end up with a duplicate.\n- **Keybinds** - one per quadrant, plus *Reset sequence* and *Take the last press\n  back*. Click a key box and press the combo (Esc cancels, right-click clears).\n  These are real game bindings, set from this page.\n- **Show HUD** / **Lock HUD** - one lock for every window. Unlock to drag the\n  board, the on-screen call and the timeline; lock again when they're placed.\n- **Auto-reset** - clears the sequence a set number of seconds after the *first*\n  press (30–60s, default 40s). The timer is anchored to the first press and\n  doesn't slide forward as you add to the sequence.\n- **Only show inside the Delve Nemesis map** - on by default. Untick it to place\n  the windows out in the world.\n- **Share the sequence with my group** - on by default. Watches for the leader's\n  run in party chat. See [Leader Mode](#leader-mode).\n- **During the replay** - which voice speaks the wave (or DBM's voice pack\n  instead — see [Voices](#voices)), call things by colour or by marker, voice\n  volume, let calls overlap, on-screen call on/off, next-up line on/off,\n  timeline on/off.\n- **Window size** - one slider each for the board, the on-screen call and the\n  timeline, 50% to 200%. They're separate on purpose: the board is a click\n  target, the call is read head-on, and the timeline is read from the corner of\n  your eye, so one size for all three is usually wrong for two of them. Resizing\n  also scales the window's offset from whatever it's anchored to, so it can shift\n  a little as it grows - nudge it back, or `/ss recenter`.\n\n## Slash commands\n\n| Command | Effect |\n|---------|--------|\n| `/ss` | open the options window |\n| `/ss sim` | demo run anywhere; `/ss sim 7` for a 7-wave phase, `/ss sim stop` ends it |\n| `/ss status` | report what the addon currently sees |\n| `/ss sound` | test the voice and say what the client did with it |\n| `/ss debug` | step-by-step detection output in chat |\n| `/ss show` · `/ss hide` · `/ss toggle` | show / hide the HUD |\n| `/ss lock` · `/ss unlock` | lock / unlock for dragging |\n| `/ss reset` | clear the recorded sequence |\n| `/ss undo` | take the last press back (or right-click the board) |\n| `/ss sync` | share the sequence with your group (`on` / `off` to be explicit) |\n| `/ss macro` | make (or update) the macros that share your board with the group |\n| `/ss timeline` | toggle the timeline (`on` / `off` to be explicit) |\n| `/ss recenter` | move every window back to its default place |\n\n(`/snakesays` is a long alias for `/ss`.)",
+  "releases": [
+    {
+      "tag": "v3.3.8",
+      "published": "2026-11-24",
+      "notes": "# SnakeSays\n\n## [v3.3.8](https://github.com/lgkern/SnakeSays/tree/v3.3.8) (2026-11-24)\n[Full Changelog](https://github.com/lgkern/SnakeSays/compare/v3.3.7...v3.3.8) [Previous Releases](https://github.com/lgkern/SnakeSays/releases)\n\n- Bump support for 12.1.7"
+    },
+    {
+      "tag": "v3.3.7",
+      "published": "2026-10-12",
+      "notes": "# SnakeSays\n\n## [v3.3.7](https://github.com/lgkern/SnakeSays/tree/v3.3.7) (2026-10-12)\n[Full Changelog](https://github.com/lgkern/SnakeSays/compare/v3.3.6...v3.3.7) [Previous Releases](https://github.com/lgkern/SnakeSays/releases)\n\n- updated toc"
+    },
+    {
+      "tag": "v3.3.6",
+      "published": "2026-09-29",
+      "notes": "# SnakeSays\n\n## [v3.3.6](https://github.com/lgkern/SnakeSays/tree/v3.3.6) (2026-09-29)\n[Full Changelog](https://github.com/lgkern/SnakeSays/compare/v3.3.5...v3.3.6) [Previous Releases](https://github.com/lgkern/SnakeSays/releases)\n\n- Updated toc to support 12.1.5"
+    },
+    {
+      "tag": "v3.3.5",
+      "published": "2026-08-22",
+      "notes": "# SnakeSays\n\n## [v3.3.5](https://github.com/lgkern/SnakeSays/tree/v3.3.5) (2026-08-22)\n[Full Changelog](https://github.com/lgkern/SnakeSays/compare/v3.3.4...v3.3.5) [Previous Releases](https://github.com/lgkern/SnakeSays/releases)\n\n- New background transparency settings"
+    },
+    {
+      "tag": "v3.3.4",
+      "published": "2026-08-20",
+      "notes": "# SnakeSays\n\n## [v3.3.4](https://github.com/lgkern/SnakeSays/tree/v3.3.4) (2026-08-20)\n[Full Changelog](https://github.com/lgkern/SnakeSays/compare/v3.3.3...v3.3.4) [Previous Releases](https://github.com/lgkern/SnakeSays/releases)\n\n- Changed leader mode scan to only work while inside the delve"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-24",
+    "releaseDates": [
+      "2026-11-24",
+      "2026-10-12",
+      "2026-09-29",
+      "2026-08-22",
+      "2026-08-20",
+      "2026-08-19",
+      "2026-08-19",
+      "2026-08-19",
+      "2026-08-18",
+      "2026-08-12",
+      "2026-08-12",
+      "2026-08-05",
+      "2026-08-04",
+      "2026-08-04",
+      "2026-08-03",
+      "2026-08-03",
+      "2026-08-02",
+      "2026-08-02",
+      "2026-06-30"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "SnakeSays"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariables": [
+      "SnakeSaysDB"
+    ]
+  }
+}

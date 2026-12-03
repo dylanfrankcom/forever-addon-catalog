@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "id": "astralraidleader",
+  "repo": "astralguild/AstralRaidLeader",
+  "about": "# AstralRaidLeader\n\nA World of Warcraft addon that keeps your raid leader hand-offs consistent.\n\n## Screenshot\n\n![AstralRaidLeader Settings UI](https://raw.githubusercontent.com/astralguild/AstralRaidLeader/main/docs/images/arl-auto.png)\n\nIn-game settings window for configuring auto-promote, reminder behavior, popup notifications, and preferred leaders.\n\n## Features\n\n- **Preferred-leader list** – maintain an ordered list of characters who should hold Raid Leader.\n- **Auto-promote** – whenever a roster update fires and you are the group/raid leader, the addon automatically promotes the highest-priority preferred leader who is currently in the group.\n- **Guild rank priority (index-safe)** – define an ordered list of guild ranks; when no preferred leader is present the addon automatically promotes the highest-priority guild rank member in the group, and stores both rank name and rank index so duplicate rank names remain unambiguous.\n- **Manual-promotion popup** – when auto-promote is off and a preferred leader is present, a configurable popup appears with a one-click **Promote** button. It can reappear after **Not Now** on later roster/instance changes, and defers while in combat.\n- **Reminder system** – if no preferred leader is present in the group, an event-driven in-chat reminder fires on member-join/instance-change style triggers.\n- **List reordering** – move preferred leaders up or down in priority using slash commands or the **Move Up** / **Move Down** buttons in the settings window; no need to remove and re-add entries.\n- **Group-type filters (multi-select)** – independently toggle auto-promote and death-recap capture for raids, parties, guild raids, and guild parties. You can enable any combination.\n- **Consumable audit** – when a ready check is initiated, the addon scans every queryable group member's active buffs and prints a report of who is missing tracked consumable categories (e.g. Flask, Food). Members outside your current instance/phase are skipped to avoid false positives. Consumable categories are fully configurable via `/arl consumable add`. The audit can be toggled on or off without affecting any other feature.\n- **Raid group layouts** – import Viserio-style encounter notes, edit layouts in a visual draft planner, and apply subgroup assignments to your current raid. Use the Raid Groups dropdown to select a layout (or choose **None (disabled)**). Saved layouts now support sparse subgroup assignments (for example intentionally placing players in group 8 while leaving earlier groups partially empty). Optional settings let you auto-apply on joins and invite missing listed players on apply.\n- **Boss-specific soak assignment parsing** – imported notes can apply encounter-specific subgroup mappings from note text for supported mythic encounters (currently Chimaerus and Vanguard). Parsing is encounter-gated and derived from the pasted import note body.\n- **Raid layout difficulty guard** – imported layouts are keyed by encounter + difficulty and only apply when the current raid difficulty matches the layout's saved difficulty.\n- **Death recap** – records wipe deaths and displays them in a recap window (`/arl deaths`). In current Midnight-compatible builds, death data is sourced from the built-in `C_DamageMeter` combat session API.\n- **Quiet mode** – suppress all addon chat output so auto-promotion happens silently in the background.\n- **Persistent settings** – your list and preferences are saved between sessions via `SavedVariables`.\n\n## Development file layout\n\nThe options UI is now modular. `AstralRaidLeader_Options.lua` is the bootstrap/wiring layer, and panel builders live in\nseparate modules:\n\n- `AstralRaidLeader_Options_General.lua`\n- `AstralRaidLeader_Options_Leaders.lua`\n- `AstralRaidLeader_Options_GuildRanks.lua`\n- `AstralRaidLeader_Options_Consumables.lua`\n- `AstralRaidLeader_Options_DeathsPanel.lua`\n- `AstralRaidLeader_Options_RaidGroupsLayouts.lua`\n- `AstralRaidLeader_Options_RaidGroupsImport.lua`\n- `AstralRaidLeader_Options_RaidGroupsSettings.lua`\n- `AstralRaidLeader_Options_RaidGroupsLogic.lua`\n- `AstralRaidLeader_RaidLayouts_BossAssignments.lua`\n- `AstralRaidLeader_Options_RaidGroupsHelpers.lua`\n\n`AstralRaidLeader.toc` loads these module files before `AstralRaidLeader_Options.lua` so builder/logic functions are\navailable during options initialization.\n\n## Installation\n\n1. Download the latest release.\n2. Extract the `AstralRaidLeader` folder into your WoW addons directory:\n   ```\n   World of Warcraft/_retail_/Interface/AddOns/AstralRaidLeader/\n   ```\n3. Restart WoW (or reload your UI with `/reload`).\n4. The addon is enabled by default for all characters.\n\n## Usage\n\nAll commands use the `/arl` (or `/astralraidleader`) prefix.\n\n| Command | Description |\n|---|---|\n| `/arl add <name>` | Add a character to the preferred leaders list |\n| `/arl` | Open the in-game settings window |\n| `/arl remove <name>` | Remove a character from the list |\n| `/arl move <name> <pos>` | Move a character to a specific position in the list |\n| `/arl list` | Show the preferred leaders list (highest priority first) |\n| `/arl clear` | Clear the entire list |\n| `/arl promote` | Manually promote the highest-priority preferred leader currently in the group |\n| `/arl auto [on\\|off]` | Enable or disable automatic promotion on roster changes |\n| `/arl reminder [on\\|off]` | Enable or disable event-driven reminders |\n| `/arl notify [on\\|off]` | Enable or disable the manual-promote popup when auto-promote is off |\n| `/arl notifysound [on\\|off]` | Enable or disable sound for the manual-promote popup |\n| `/arl quiet [on\\|off]` | Suppress all addon chat output (auto-promote still works silently) |\n| `/arl grouptype [raid\\|party\\|guild_raid\\|guild_party] [on\\|off]` | Toggle auto-promote for an individual group type (omit on/off to toggle) |\n| `/arl consumable list` | List all tracked consumable categories and their spell IDs |\n| `/arl consumable add <label> <spellId>` | Add a spell ID to a consumable category (creates the category if needed) |\n| `/arl consumable remove <label> <spellId>` | Remove a spell ID from a consumable category |\n| `/arl consumable delete <label>` | Delete an entire consumable category |\n| `/arl consumable clear` | Remove all tracked consumable categories |\n| `/arl consumable audit` | Run the consumable audit immediately |\n| `/arl consumableaudit [on\\|off]` | Enable or disable the automatic consumable audit on ready check |\n| `/arl rankpriority [on\\|off]` | Enable or disable guild rank priority fallback |\n| `/arl addrank <rank>` | Add a guild rank to the rank priority list |\n| `/arl removerank <rank>` | Remove a guild rank from the rank priority list |\n| `/arl ranklist` | Show the guild rank priority list (highest priority first) |\n| `/arl clearranks` | Clear the entire guild rank priority list |\n| `/arl moverank <rank> <pos>` | Move a guild rank to a specific position in the list |\n| `/arl raidgroups status` | Show the active imported raid-group layout |\n| `/arl raidgroups list` | List all saved imported raid-group layouts |\n| `/arl raidgroup <subcommand>` | Alias for `/arl raidgroups <subcommand>` |\n| `/arl raidgroups select <id\\|name>` | Select a saved raid-group layout |\n| `/arl raidgroups apply [id\\|name]` | Apply the active or named raid-group layout to the current raid |\n| `/arl raidgroups delete <id\\|name>` | Delete one saved raid-group layout |\n| `/arl raidgroups clear` | Delete all saved raid-group layouts |\n| `/arl deaths` or `/arl wipe` | Open the last wipe death recap window |\n| `/arl deathtracking [on\\|off]` | Enable or disable death tracking during encounters |\n| `/arl deathgrouptype [raid\\|party\\|guild_raid\\|guild_party] [on\\|off]` | Toggle death recap capture for an individual group type (omit on/off to toggle) |\n| `/arl settings` | Open the in-game settings window |\n| `/arl options` / `/arl config` | Alias for opening the in-game settings window |\n| `/arl help` | Show all available commands |\n\n### Quick-start example\n\n```\n/arl add Thrall\n/arl add Jaina\n/arl list\n```\n\nThe addon will now automatically pass Raid Leader to **Thrall** whenever he joins your group while you are the leader. If Thrall is absent, it will try **Jaina** next. If neither is present, reminders are event-driven (for example on roster or instance context changes).\n\n### Guild rank priority quick-start\n\n```\n/arl rankpriority on\n/arl addrank Officer\n/arl addrank Raider\n/arl ranklist\n```\n\nIf no character from the preferred leaders list is in the group, the addon will now automatically promote the first **Officer** it finds; if no Officers are present it will try **Raiders**. This fallback integrates seamlessly with auto-promote and the manual-promote popup.\n\n### Death recap\n\nUse `/arl deaths` to open the last wipe recap window.\n\nThe recap records who died and when during a failed encounter attempt. Death source/mechanic data is pulled from the built-in `C_DamageMeter` combat session API when available. When recap payloads include a spell ID but a placeholder mechanic label (for example `...`), the UI resolves and displays the spell name.\n\n### Raid group layouts\n\nOpen the settings window and use the `Raid Groups` tab, which has three sub-tabs:\n- `Layouts`: visual draft planner for editing encounter ID, difficulty, name, and per-group player assignments.\n- `Import`: paste one or more Viserio-style encounter blocks such as `EncounterID:3176;Difficulty:Mythic;Name:Averzian` followed by an `invitelist:` line, then click `Import Note`.\n- `Settings`: behavior toggles for auto-apply and reporting.\n\nOn the `Layouts` sub-tab:\n- Use `Load Saved` / `Reset To Saved` to synchronize the draft with the selected saved layout.\n- Use `Empty` or `From Raid` to start a new draft.\n- Use `Reorganize` to compact the current draft into sequential 5-player groups while preserving current top-to-bottom order.\n- Use `Save New` or `Overwrite` to persist the current draft.\n\nSupported encounter-specific note parsing (mythic only):\n- Chimaerus (`EncounterID:3306`):\n   - `Soak 1, 3, 4:` names are assigned to groups 1/3.\n   - `Soak 2:` names are assigned to groups 2/4.\n- Vanguard (`EncounterID:3180`):\n   - `Soak 1:` -> group 1\n   - `Soak 2:` -> group 2\n   - `Soak 3:` -> group 3\n   - `Soak 4:` -> group 4\n\nIf a player appears in multiple soak lines for a supported encounter, the first parsed assignment wins.\n\nSaved layouts now persist explicit subgroup assignments (`groups[1..8]`) and still maintain `invitelist` for backward compatibility.\nThis means sparse layouts (with intentional gaps) survive save/load and apply.\n\nApplying a saved layout places explicitly assigned players into their saved groups. Current raiders not listed in the layout are packed into groups 8, 7, 6, and 5 as space allows.\n\nSaved layouts only apply when the current raid difficulty matches the layout's imported difficulty.\n\nIn the `Settings` sub-tab, you can configure:\n- auto-applying the selected layout when a new member joins\n- showing missing-player names in apply output\n- inviting listed players not already in raid when you apply\n\nThe invite-on-apply option is disabled by default. Auto-apply-on-join re-runs subgroup placement only and does not repeatedly send invites.\n\n## How it works\n\n1. On every `GROUP_ROSTER_UPDATE` event, if the local player is the group/raid leader, the addon walks the preferred-leaders list from top to bottom.\n2. The first name found in the current group is promoted via `PromoteToLeader()`.\n3. If no match is found **and** guild rank priority is enabled, the addon walks the guild rank priority list and promotes the first group member whose guild rank matches the highest-priority entry. Matching prefers rank index (when known) and falls back to rank name for legacy entries.\n4. If still no match is found **and** the reminder is enabled, an event-driven chat reminder can fire on relevant roster/instance triggers.\n5. Popup prompts are subject to their own cooldown after **Not Now** and can bypass cooldown on specific high-signal triggers like member joins.\n6. When a `READY_CHECK` event fires, the addon scans each queryable group member's active buffs. Members outside your current instance/phase are skipped. For every tracked consumable category, it checks whether the member has at least one of the listed spell IDs as an active buff. Anyone missing one or more categories is included in a chat report.\n\n### Setting up consumable tracking\n\nBuilt-in categories include **Flasks** and **Food** (`Well Fed` name match). You can add your own categories or extend existing ones with spell IDs relevant to your current tier, for example:\n\n```\n/arl consumable add Flask 431972\n/arl consumable add Flask 432021\n/arl consumable add Food  457302\n```\n\nYou can look up spell IDs on [Wowhead](https://www.wowhead.com/) by searching for the buff name and noting the ID in the URL. Run `/arl consumable list` to review what is currently tracked.\n\n## Saved variables\n\nSettings are stored in `AstralRaidLeaderDB` (per-account). The file is located at:\n```\nWTF/Account/<account>/SavedVariables/AstralRaidLeader.lua\n```\n\n## Compatibility\n\nTargets **WoW Retail** (Interface `120105`, Midnight). The addon uses standard group/raid APIs plus modern Retail APIs for consumable auditing and death recap.\n\n## Release workflow\n\nThis repository uses GitHub Actions with `BigWigsMods/packager@v2` to publish tagged releases to CurseForge.\n\n### How to release\n\n1. Merge your changes into `main` (or `master`).\n2. Create an annotated tag like `v1.3.1` or `v1.3.2-beta.1`.\n3. Push the tag.\n4. GitHub Actions runs [.github/workflows/release.yml](https://github.com/astralguild/AstralRaidLeader/blob/main/.github/workflows/release.yml) and publishes the package.\n\nThe TOC uses `## Version: @project-version@`, so the packaged addon version follows the git tag automatically.",
+  "releases": [
+    {
+      "tag": "v0.7.10",
+      "published": "2026-10-30",
+      "notes": "# Astral Raid Leader\n\n## [v0.7.10](https://github.com/astralguild/AstralRaidLeader/tree/v0.7.10) (2026-10-30)\n[Full Changelog](https://github.com/astralguild/AstralRaidLeader/compare/v0.7.9...v0.7.10) [Previous Releases](https://github.com/astralguild/AstralRaidLeader/releases)\n\n- fix(groups): properly split ulatek sides (#74)"
+    },
+    {
+      "tag": "v0.7.9",
+      "published": "2026-10-19",
+      "notes": "# Astral Raid Leader\n\n## [v0.7.9](https://github.com/astralguild/AstralRaidLeader/tree/v0.7.9) (2026-10-19)\n[Full Changelog](https://github.com/astralguild/AstralRaidLeader/compare/v0.7.8...v0.7.9) [Previous Releases](https://github.com/astralguild/AstralRaidLeader/releases)\n\n- 12.1.5 patch bump (#73)  \n- fix(raidgroups): anchor unassigned Sszorak tanks to groups 1/3 on import apply (#72)"
+    },
+    {
+      "tag": "v0.7.8",
+      "published": "2026-09-11",
+      "notes": "# Astral Raid Leader\n\n## [v0.7.8](https://github.com/astralguild/AstralRaidLeader/tree/v0.7.8) (2026-09-11)\n[Full Changelog](https://github.com/astralguild/AstralRaidLeader/compare/v0.7.7...v0.7.8) [Previous Releases](https://github.com/astralguild/AstralRaidLeader/releases)\n\n- feat(raidgroups): sszorak split groups (#71)"
+    },
+    {
+      "tag": "v0.7.7",
+      "published": "2026-09-08",
+      "notes": "# Astral Raid Leader\n\n## [v0.7.7](https://github.com/astralguild/AstralRaidLeader/tree/v0.7.7) (2026-09-08)\n[Full Changelog](https://github.com/astralguild/AstralRaidLeader/compare/v0.7.6...v0.7.7) [Previous Releases](https://github.com/astralguild/AstralRaidLeader/releases)\n\n- feat(raidgroups) support 25m fights (#70)"
+    },
+    {
+      "tag": "v0.7.6",
+      "published": "2026-09-04",
+      "notes": "# Astral Raid Leader\n\n## [v0.7.6](https://github.com/astralguild/AstralRaidLeader/tree/v0.7.6) (2026-09-04)\n[Full Changelog](https://github.com/astralguild/AstralRaidLeader/compare/v0.7.5...v0.7.6) [Previous Releases](https://github.com/astralguild/AstralRaidLeader/releases)\n\n- feat(groups): add Sentinels assignment modes (#69)"
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/astralguild/AstralRaidLeader/main/docs/images/arl-auto.png"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 2,
+    "lastRelease": "2026-10-30",
+    "releaseDates": [
+      "2026-10-30",
+      "2026-10-19",
+      "2026-09-11",
+      "2026-09-08",
+      "2026-09-04",
+      "2026-08-27",
+      "2026-08-05",
+      "2026-07-29",
+      "2026-07-22",
+      "2026-07-22",
+      "2026-07-03",
+      "2026-06-24",
+      "2026-06-22",
+      "2026-06-11",
+      "2026-06-05",
+      "2026-06-01",
+      "2026-05-25",
+      "2026-05-21",
+      "2026-05-20",
+      "2026-05-15",
+      "2026-05-14",
+      "2026-05-06",
+      "2026-05-01",
+      "2026-04-27",
+      "2026-04-24",
+      "2026-04-23",
+      "2026-04-22",
+      "2026-04-21",
+      "2026-04-17",
+      "2026-04-15",
+      "2026-04-10",
+      "2026-04-09",
+      "2026-04-08",
+      "2026-04-07",
+      "2026-04-03",
+      "2026-04-02",
+      "2026-04-01",
+      "2026-03-31",
+      "2026-03-27",
+      "2026-03-26",
+      "2026-03-26",
+      "2026-03-25",
+      "2026-03-24",
+      "2026-03-23",
+      "2026-03-23",
+      "2026-03-22",
+      "2026-03-21",
+      "2026-03-21",
+      "2026-03-21"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "AstralRaidLeader"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariables": [
+      "AstralRaidLeaderDB"
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "bears-boon-viewer",
+  "repo": "N6REJ/Bears-boon-viewer",
+  "about": "# Bears Boon Viewer\n\n[![WoW Version](https://img.shields.io/badge/WoW-12.1.5-darkgreen)](https://worldofwarcraft.blizzard.com/) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) [![GitHub](https://img.shields.io/badge/GitHub-Source-blue?logo=github)](https://github.com/N6REJ/Bears-boon-viewer)\n\nBears Boon Viewer makes the active boon values easier to see, with customizable text designed to support readability and accessibility. It also tracks boons by marking the Mislaid Curiosity chests that hold them on your minimap and world map while you're in a Delve or Labyrinth.\n\nThe movable on-screen viewer reads boon percentages from the aura tooltip and automatically fits its size to the displayed values. It shows while you’re in a Delve or Labyrinth when readable boon values are available, refreshes as values change, and hides when you leave or the values are unavailable.\n\n## Features\n\n*   Displays boon values for maximum health, primary stat, haste, critical strike, mastery, versatility, movement speed, incoming damage, and damage reduction.\n*   Automatically opens when boon values become available, including after gaining a boon while the viewer is closed.\n*   Choose from fonts registered with LibSharedMedia, adjust font size from 8–48 px, and set the text color. Changes apply immediately.\n*   Resizes and positions the display automatically to fit its text; drag it to save a preferred position.\n*   Close the viewer with the X, then reopen it using the minimap button.\n*   The minimap button and addon-list entry use the Boons spell icon.\n*   Inside Delves and Labyrinths only, maps **Mislaid Curiosity** treasure chests with chest pins (color chosen with a color picker) for identified curiosities, on both the minimap and the world map.\n\n## Mislaid Curiosity pins\n\nWhile scanning is active the addon watches for Mislaid Curiosity vignettes, records each location across the related maps of the current Delve or Labyrinth, and shows chest pins:\n\n*   **Minimap pins** appear for locations near you, projected onto the minimap and clamped to its edge when out of view. Pins fade when pushed to the edge.\n*   **World map pins** appear for chests the addon has been detected in this Delve or Labyrinth. The game only reports chests within its vignette range, so chests in areas you haven't approached yet or are in another chamber won't show.\n*   Chest pins mark vignettes the game identifies as Mislaid Curiosities. Their color is chosen with the **Pin color** option (red, green, blue, or yellow).\n*   A pin is removed when you pick up its boon. The pin closest to you is dropped when your boon values change, and that chest stays hidden for the rest of the delve.\n\nScanning only runs inside a Delve or Labyrinth. Three options control it:\n\n*   **Show Mislaid Curiosity treasure chest pins** — turns minimap/world map pins on or off.\n*   **Pin color** — color of the chest pins (color picker).\n*   **Scan interval (seconds)** — how often to re-scan for Mislaid Curiosities (0.5 to 10 seconds, default 2.0).\n\nHover a pin for a tooltip reading “Potential Mislaid Curiosity”.\n\n**Compatibility note:** SilverDragon’s minimap range extender can surface extra\n“Mystery” (brown circle) vignettes beyond normal range. These may appear over\nor alongside our pins; disable that range extender while delving if you want\nonly the game-identified Mislaid Curiosity pins.\n\n## Usage\n\nType `/boon` to open the options. Use the minimap button to show the viewer again when boon values are available.\n\nCommands:\n\n*   `/boon` — opens the options panel. Unrecognized `/boon` arguments also open the panel.\n*   `/boon debug` — turns vignette logging on or off. Turning it on opens the Bears Boon Viewer Debug window.\n*   `/boon exclude x y` — adds an exclusion at the given map percent, for example `/boon exclude 26.80, 33.20`. Commas, brackets, and extra spaces are fine. `/boon exclusion x y` works the same way.\n\nThe options panel also includes a **Live Preview** button that toggles a sample display using localized placeholder values.\n\n### Excluded hidden chests\n\nInside the Labyrinth, some hidden vignettes are false matches at the fire hexmask rooms. The addon ignores hidden chests within 0.5 map-percent of any saved exclusion point on the Labyrinth map. Chests the game gives full info for are never excluded.\n\nThe exclusion list is shown at the bottom of `/boon`, as `[x, y]` pairs in map percent. If no saved list exists, it starts with a built-in default list of known false-match locations. The **Use exclusions** checkbox under the pin option turns exclusion matching on or off. You can change the list with:\n\n*   **Exclude Current Location** — adds your current map position.\n*   **Include Current Location** — removes exclusions within 1 map-percent of your position.\n*   **Clear Exclusions** — empties the list. It stays empty after reloading; the defaults are not reapplied.\n*   **Load Default Exclusions** — replaces the list with the built-in defaults.\n*   **Export Exclusions** — opens a window with the list as `[x, y]` text you can copy.\n*   `/boon exclude x y` — adds a point by coordinates, for example `/boon exclude 26.80, 33.20`. The alias `/boon exclusion x y` also works.\n\nEach change rescans right away when you're in a delve, and reports how many chests were excluded. The built-in defaults are used only when no saved list exists yet.\n\n### Vignette debug window\n\n`/boon debug` toggles vignette logging. While it's on, the **Bears Boon Viewer Debug** window shows each new vignette once, with its GUID, whether the game returned info, its `vignetteID`, whether it was classified as a Mislaid Curiosity, its name, and for Mislaid Curiosities its map position and your position. The window keeps the last 500 lines and has a **Clear** button. Use it to find exact coordinates for exclusions.\n\n## Libraries\n\nThe release includes standard Ace3 and LibSharedMedia libraries. ElvUI is supported as an optional dependency: when it's installed, the addon uses the fonts ElvUI registers through LibSharedMedia. ElvUI is not required, and the addon does not use ElvUI library forks.\n\n## Installation\n\nInstall the addon into your World of Warcraft `Interface/AddOns` directory, or use a compatible addon manager. Once installed, enable **Bears Boon Viewer** from the AddOns list at the character selection screen.\n\n## Demo\n\n[Demo](https://www.youtube.com/watch?v=K592afad2jY)",
+  "releases": [
+    {
+      "tag": "2026.11.05",
+      "published": "2026-11-05",
+      "notes": "# Bears Boon Viewer\n\n## [2026.11.05](https://github.com/N6REJ/Bears-boon-viewer/tree/2026.11.05) (2026-11-05)\n[Full Changelog](https://github.com/N6REJ/Bears-boon-viewer/compare/2026.10.31.1...2026.11.05) [Previous Releases](https://github.com/N6REJ/Bears-boon-viewer/releases)\n\n- feat: add UI and functionality for managing exclusion lists  \n    Introduce \"Load Default Exclusions\" option to reset exclusion lists to built-in defaults. Adjust exclusion radius from 2% to 1%. Improve UI layout by resizing buttons and removing unused spacers. Update README with new commands and behaviors.  \n- chore(pkgmeta): pin all externals to tag: latest  \n    Rewrite externals in the readable url/tag form so the packager fetches the latest tagged release of each library.  \n    chore(toc): use 2026.11.05 for the Version field"
+    },
+    {
+      "tag": "2026.10.31.1",
+      "published": "2026-10-30",
+      "notes": "# Bears Boon Viewer\n\n## [2026.10.31.1](https://github.com/N6REJ/Bears-boon-viewer/tree/2026.10.31.1) (2026-10-30)\n[Full Changelog](https://github.com/N6REJ/Bears-boon-viewer/compare/2026.10.31...2026.10.31.1) [Previous Releases](https://github.com/N6REJ/Bears-boon-viewer/releases)\n\n- feat: add UI and functionality for managing exclusion lists  \n    Introduce \"Load Default Exclusions\" option to reset exclusion lists to built-in defaults. Adjust exclusion radius from 2% to 1%. Improve UI layout by resizing buttons and removing unused spacers. Update README with new commands and behaviors."
+    },
+    {
+      "tag": "2026.10.31",
+      "published": "2026-10-30",
+      "notes": "# Bears Boon Viewer\n\n## [2026.10.31](https://github.com/N6REJ/Bears-boon-viewer/tree/2026.10.31) (2026-10-30)\n[Full Changelog](https://github.com/N6REJ/Bears-boon-viewer/compare/2026.10.30.6...2026.10.31) [Previous Releases](https://github.com/N6REJ/Bears-boon-viewer/releases)\n\n- feat: add exclusion support for hidden chests on Labyrinth map  \n    Introduce exclusion functionality to ignore specific hidden chests on the Labyrinth map, including default exclusions for known false locations. Add commands and UI options to manage exclusions, such as adding/removing by current location or coordinates. Update vignette scanning and pin logic to respect exclusions."
+    },
+    {
+      "tag": "2026.10.30.6",
+      "published": "2026-10-29",
+      "notes": "# Bears Boon Viewer\n\n## [2026.10.30.6](https://github.com/N6REJ/Bears-boon-viewer/tree/2026.10.30.6) (2026-10-29)\n[Full Changelog](https://github.com/N6REJ/Bears-boon-viewer/compare/2026.10.30.5...2026.10.30.6) [Previous Releases](https://github.com/N6REJ/Bears-boon-viewer/releases)\n\n- Revert \"feat: improve mystery vignette classification using vignetteInfo name matching\""
+    },
+    {
+      "tag": "2026.10.30.5",
+      "published": "2026-10-29",
+      "notes": "# Bears Boon Viewer\n\n## [2026.10.30.5](https://github.com/N6REJ/Bears-boon-viewer/tree/2026.10.30.5) (2026-10-29)\n[Full Changelog](https://github.com/N6REJ/Bears-boon-viewer/compare/2026.10.30.3...2026.10.30.5) [Previous Releases](https://github.com/N6REJ/Bears-boon-viewer/releases)\n\n- feat: improve mystery vignette classification using vignetteInfo name matching"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 3,
+    "lastRelease": "2026-11-05",
+    "releaseDates": [
+      "2026-11-05",
+      "2026-10-30",
+      "2026-10-30",
+      "2026-10-29",
+      "2026-10-29",
+      "2026-10-29",
+      "2026-10-29",
+      "2026-10-29",
+      "2026-10-29",
+      "2026-10-28",
+      "2026-10-28",
+      "2026-10-28",
+      "2026-10-28",
+      "2026-10-28",
+      "2026-10-28",
+      "2026-10-24",
+      "2026-10-24",
+      "2026-10-20",
+      "2026-10-20",
+      "2026-10-19",
+      "2026-10-19",
+      "2026-10-19"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Bears_Boon_Viewer"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "optional": [
+      "ElvUI",
+      "SharedMedia"
+    ],
+    "savedVariables": [
+      "BearsBoonViewerDB"
+    ]
+  }
+}

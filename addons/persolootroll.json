@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "id": "persolootroll",
+  "repo": "shrugal/PersoLootRoll",
+  "about": "# PersoLootRoll\nThis addon brings back the Need-Greed loot system and makes it work for Personal Loot. The goal is to make asking for, giving away and trading loot easy and\nstraight forward, in PUGs as well as organized guild groups. Everything is designed to be as streamlined and out of your way as possible, so you can focus on\nplaying the game instead of manually checking and keeping track of items you and others want.\n\nGet it from [Curse](https://www.curseforge.com/wow/addons/persolootroll) or [WoWInterface](http://www.wowinterface.com/downloads/info24667-PersoLootRoll.html)!\n\n## Features\n\n### Roll on tradable personal loot from others\nWhenever an item drops for someone in your group that might be an upgrade for you, you will get a good old Need-Greed-Pass roll window (remember those? :P)\nto decide if you want it or not. Rolling \"Need\" or \"Greed\" will add the item to your actions list (see below) for easy asking and trading, and optionally\nautomatically send a whisper message to the owner asking for the item. If the owner uses PLR or another compatible addon as well, then all this happens in\nthe background without need for whisper messages.\n\n  ![](https://imgur.com/GzgQjvk.jpg)\n\n### Give away loot you don't want\nYou also get a similar Keep-Greed-GiveAway roll window when you loot something that your party members might be interested in. If you choose \"Greed\" or\n\"Give Away\", then PLR offers the item to your group through party chat and handles accepting bids, picking a winner and trading the item for you. If you\nchoose \"Keep\" on the other hand, then it'll automatically answer incoming whisper requests with \"I need that myself\".\n\n  ![](https://imgur.com/8CkGcVE.jpg)\n\n### Keep track of pending actions, and easily complete them\nAll your pending actions (asking for loot, trading, ...) will be shown in a simple list on screen, along with buttons for completing them.\n\n  ![](https://imgur.com/3eXcSaX.jpg)\n\n### Only bothers you when it actually makes sense\nPLR is especially smart when it comes to choosing the right items for you. Many factors are checked before you are asked to roll on or give away an item,\ne.g. if it is actually tradable, what ilvl you and your party members have equipped, class restrictions, trinket type, and so on. It will only ask you to\ndecide when it actually makes sense, while making sure you don't miss any loot you might be interested in.\n\n### Works for PUGs, organized groups and even masterlooting (Dragonflight update TBD)\nIt works great for randomly giving away loot in PUGs and organized groups, but it also has a masterloot mode where one person decides who should get which\nitem. The masterlooter can also configure things like custom answers and a loot council.\n\n  ![](https://imgur.com/njPScmx.jpg)\n\n### Can be configured to your liking\nJust about everything can be easily tweaked in the options menu. This includes whether or not to send messages to other players and customizing them, what items\nare considered \"useful\" (e.g. only certain specs or transmog missing) and which parts of the UI you want to see. See\n[this Wiki page](https://www.curseforge.com/wow/addons/persolootroll/pages/options) for details.\n\n### Works with other addons\nThis includes the popular loot roll addon Personal Loot Helper,\u00A0[Pawn](https://www.curseforge.com/wow/addons/persolootroll/pages/options)\u00A0to only roll on\nstuff that actually has your preferred stats, and [EPGP](https://www.curseforge.com/wow/addons/persolootroll/pages/options/masterloot) to give away loot\nbased on PR value or credit GP for awarded items.\n\nMore details can be found [here](https://www.curseforge.com/wow/addons/persolootroll/pages/home).\n\n## Commands\nUse /plr or /PersoLootRoll to open the rolls overview window, manually start rolling for items in your bag etc.\n\n- `/plr`: Open rolls window\n- `/plr help`: Print this help message\n- `/plr roll [item]* (<owner> <timeout>)`: Start a roll for one or more item(s)\n- `/plr bid [item] (<owner> <bid>)`: Bid for an item from another player\n- `/plr trade (<player>)` Trade with the given player or your current target\n- `/plr test` Start a test roll (only you will see it)\n- `/plr options`: Open options window\n- `/plr config`: Change settings through the command line\n- `/plr log` Show log\n\nDevelopment commands:\n- `/plr debug` Toggle debug mode\n- `/plr trinkets` Generate and show a new list of trinkets\n- `/plr instances` Generate and show a new list of instances\n\n*Legend: `[..]` = item link, `*` = one or more times, `(..)` = optional*\n\n## Translation\nPLR is translated (incl. chat messages) to\n\n- English: 100%\n- German: 100%\n- Traditional Chinese: 100% (by [BNS333](https://www.curseforge.com/members/bns333))\n- Simplified Chinese: 100% (by [john_yasen](https://wow.curseforge.com/members/john_yasen))\n- Spanish: 75% (by [jolugon](https://wow.curseforge.com/members/jolugon), [sinnkin](https://wow.curseforge.com/members/sinnkin))\n- Russian: 60% (by [Voopie](https://wow.curseforge.com/members/voopie))\n- French: 20% (by [Harkann](https://wow.curseforge.com/members/harkann))\n\n If you want to help translate it to your language or correct translation errors you found then please visit the\n [Curseforge Translation section](https://www.curseforge.com/wow/addons/persolootroll/localization) and also check out\n [this wiki page](https://www.curseforge.com/wow/addons/persolootroll/pages/translation) for some tips.\n\n## Development\nThis project is fully open-source and the source code can be found on [GitLab](https://gitlab.com/shrugal/PersoLootRoll). To test out new features there are\nalso beta versions available. Please report any bugs you find with these versions should you be brave enough to install them, so the stable releases will be\nas bug-free as possible.\n\n### Bugs\nPlease create a new entry on the [issue tracker](https://gitlab.com/shrugal/PersoLootRoll/issues) if you encounter any bugs. You can also post little things\nhere in the comments. Also, in order to better identify the problem please type in `/plr log` right after the bug happend, and add the result to your issue/post.\n\n### Features\nYou can suggest new features and vote on existing suggestions [here](https://persolootroll.featureupvote.com/).\n\n### Build\nTo build a package from source you need to copy `.release/.env.example` to `.release/.env`, fill in the relevant infos (projects IDs and API tokens) and then\nrun `.release/release.sh`. The completed file(s) will be available in the `.release` folder. More information about possible arguments to the\nrelease script can be found [here](https://gitlab.com/shrugal/wow-packager).\n\n### Test\nYou can run tests in-game or on the commandline. For in game tests install the [WoWUnit](https://github.com/Jaliborc/WoWUnit) addon so the tests will automatically\nrun on login. For the CLI install the LUA binary for your OS and then run `lua Test.lua` to test the current working dir, or `lua Test.lua -b` to run the\ntests against a finished build.\n\n### Donate\nClick on the \"Donate\" button if you want to support the development of this addon or just buy me a beer. Always appreciated, never required!\n\n[![Donate](http://www.wowinterface.com/images/paypalSM.gif)](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=H3EE7MDA5XFCW)",
+  "releases": [
+    {
+      "tag": "25.04",
+      "published": "2026-10-15",
+      "notes": "- Update ToC version for patch 12.1.5\n- Fix error when starting a roll or checking whether an item can be equipped\n\nGet it from [CurseForge](https://wow.curseforge.com/projects/295509) or [WoWInterface](https://www.wowinterface.com/downloads/info24667.html) or [Wago](https://addons.wago.io/addons/e56nzp69)"
+    },
+    {
+      "tag": "25.03",
+      "published": "2026-09-16",
+      "notes": "- Add class set tokens for The Voidspire and The Venomous Abyss\n- Update ToC version for patch 12.1\n- Update instance and trinket lists\n- Fix error when hovering over rows in the actions window or roll details\n\nGet it from [CurseForge](https://wow.curseforge.com/projects/295509) or [WoWInterface](https://www.wowinterface.com/downloads/info24667.html) or [Wago](https://addons.wago.io/addons/e56nzp69)"
+    },
+    {
+      "tag": "25.02",
+      "published": "2026-04-22",
+      "notes": "- Update ToC version for patch 12.0.5\n- Fix num dropped item calculation for M+\n- Update instance and trinket lists\n\nGet it from [CurseForge](https://wow.curseforge.com/projects/295509) or [WoWInterface](https://www.wowinterface.com/downloads/info24667.html) or [Wago](https://addons.wago.io/addons/e56nzp69)"
+    },
+    {
+      "tag": "25.01",
+      "published": "2026-01-22",
+      "notes": "- Detect and handle secret event values\n\nGet it from [CurseForge](https://wow.curseforge.com/projects/295509) or [WoWInterface](https://www.wowinterface.com/downloads/info24667.html) or [Wago](https://addons.wago.io/addons/e56nzp69)"
+    },
+    {
+      "tag": "25.00",
+      "published": "2026-01-21",
+      "notes": "- Updated ToC version for patch 12.0\n- Fix options menu opening\n- Add addon compartment icon\n\nGet it from [CurseForge](https://wow.curseforge.com/projects/295509) or [WoWInterface](https://www.wowinterface.com/downloads/info24667.html) or [Wago](https://addons.wago.io/addons/e56nzp69)"
+    }
+  ],
+  "stats": {
+    "stars": 3,
+    "openIssues": 2,
+    "contributors": 1,
+    "lastRelease": "2026-10-15",
+    "releaseDates": [
+      "2026-10-15",
+      "2026-09-16",
+      "2026-04-22",
+      "2026-01-22",
+      "2026-01-21",
+      "2025-10-08",
+      "2025-08-24",
+      "2025-08-06",
+      "2025-06-18",
+      "2025-04-30",
+      "2025-02-26",
+      "2024-08-14",
+      "2024-08-07",
+      "2024-07-29",
+      "2023-08-01",
+      "2023-07-14",
+      "2023-05-07",
+      "2023-05-06",
+      "2022-12-12",
+      "2022-12-07",
+      "2022-12-02",
+      "2022-10-26",
+      "2022-05-31",
+      "2022-02-24",
+      "2021-11-07",
+      "2021-07-01",
+      "2021-03-19",
+      "2021-01-31",
+      "2020-11-28",
+      "2020-11-21",
+      "2020-11-07",
+      "2020-11-01",
+      "2020-10-19",
+      "2020-10-13",
+      "2020-06-28"
+    ]
+  },
+  "languages": [
+    "deDE",
+    "esES",
+    "frFR",
+    "ruRU",
+    "zhCN",
+    "zhTW"
+  ],
+  "technical": {
+    "folders": [
+      "PersoLootRoll"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "optional": [
+      "Pawn",
+      "EPGPNext",
+      "WoWUnit"
+    ],
+    "savedVariables": [
+      "PersoLootRollDB",
+      "PersoLootRollIconDB",
+      "PersoLootRollML",
+      "PersoLootRollDebug"
+    ]
+  }
+}

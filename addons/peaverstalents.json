@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "peaverstalents",
+  "repo": "peavers-warcraft/PeaversTalents",
+  "about": "# PeaversTalents\n\n[![AddonSentry](https://addonsentry.io/api/public/repos/peavers-warcraft/PeaversTalents/badge.svg)](https://addonsentry.io/dashboard/peavers-warcraft/PeaversTalents)\n\nA World of Warcraft addon that puts real, logged talent builds in your talent window, sourced from [parses.gg](https://parses.gg/).\n\n## Features\n\n- Builds taken from real logged pulls, not assembled pick by pick\n- Boss-specific builds, or the whole difficulty at once\n- One-click apply: load any build straight into a talent loadout, no copy/paste\n- Pick a boss and difficulty from a single row -- LFR through Mythic\n- Import strings still available if you'd rather copy them yourself\n\n## Usage\n\n1. Open your in-game talent window\n2. Click the \"Peavers Builds\" button\n3. Select from general or encounter-specific builds\n4. Click the arrow next to the build and choose **Apply Loadout**\n\nApplying creates a saved loadout named after the build and switches you to it. The\nsame slot is reused each time, so applying builds never fills up your loadout list.\nPrefer to copy the string yourself? The arrow menu also has **Copy Import String**.\n\n## Where the builds come from\n\n[parses.gg](https://parses.gg/), and nothing else. Archon and Wowhead were both\nretired as sources -- Archon at their request that we stop using their data.\n\nEvery build is a loadout somebody actually ran on that fight. That matters: a\n\"consensus\" build assembled by taking the most popular pick at each node\nindependently can spend more points than the game allows, and is a build nobody\nplayed. These are whole loadouts, counted as loadouts.\n\nThe pool is smaller than it used to be, and the addon tells you when it has\nnothing rather than pretending otherwise. A spec with no logged pulls at a\ndifficulty shows **No builds yet**; coverage fills in as people log fights.\n\n**Mythic+ is keystone bands, not keystone levels.** parses.gg pools keys into\nbands, so a build is what people ran across a band rather than at one exact\nlevel, and a dungeon is data on the row the same way a raid is.\n\n## Why Heroic and Mythic are empty right now\n\nThey are showing the truth. Builds are scoped to the season's own content, and\nnobody has logged The Venomous Abyss at Heroic or Mythic yet -- so there is\nnothing honest to put there. They fill in as people log the fights.\n\nThey are empty rather than full for a reason worth knowing. A WoW season opens\non a server-side switch rather than a client patch, so \"this patch\" and \"this\nseason\" are different questions and the pre-season week never ages out of the\npool. Left unscoped, the Mythic tab offered a build derived from 85 logged\nclears of Liberation of Undermine -- a raid from the expansion before last,\nfarmed the week before the season opened -- and presented it as the Mythic meta.\nAn empty tab is more use than that.\n\n## Configuration\n\nNo configuration required. Talent builds are automatically updated daily.\n\n## Installation\n\nPeaversTalents is released exclusively through [addons.peavers.io](https://addons.peavers.io/) and is no longer published to CurseForge.\n\n### Recommended: PeaversUpdater\n\nDownload and install [PeaversUpdater](https://github.com/peavers-warcraft/PeaversUpdater/releases/latest), the desktop updater for the whole Peavers collection. It installs PeaversTalents together with its required dependencies and keeps everything up to date automatically.\n\n### Alternative: manual install\n\n1. Download the latest zip from [Releases](https://github.com/peavers-warcraft/PeaversTalents/releases/latest)\n2. Extract it into `World of Warcraft/_retail_/Interface/AddOns/`\n3. Ensure [PeaversCommons](https://github.com/peavers-warcraft/PeaversCommons) is also installed\n4. Ensure [PeaversConfig](https://github.com/peavers-warcraft/PeaversConfig) is also installed\n5. Enable the addon on the character selection screen\n\n---\n\n*Part of the [Peavers](https://peavers.io/) addon collection · [Report an issue](https://github.com/peavers-warcraft/PeaversTalents/issues) · [Support development on Patreon](https://www.patreon.com/Peavers)*",
+  "releases": [
+    {
+      "tag": "PeaversTalents-2.0.7",
+      "name": "PeaversTalents v2.0.7",
+      "published": "2026-12-01",
+      "notes": "Maintenance update — internal improvements"
+    },
+    {
+      "tag": "PeaversTalents-2.0.6",
+      "name": "PeaversTalents v2.0.6",
+      "published": "2026-10-14",
+      "notes": "Maintenance update — internal improvements"
+    },
+    {
+      "tag": "PeaversTalents-2.0.5",
+      "name": "PeaversTalents v2.0.5",
+      "published": "2026-10-14",
+      "notes": "Maintenance update — internal improvements"
+    },
+    {
+      "tag": "PeaversTalents-2.0.4",
+      "name": "PeaversTalents v2.0.4",
+      "published": "2026-09-17",
+      "notes": "## What's New in 2.0.4\n\n### Bug Fixes\n- AddonSentry automated validation fixes"
+    },
+    {
+      "tag": "PeaversTalents-2.0.3",
+      "name": "PeaversTalents v2.0.3",
+      "published": "2026-09-16",
+      "notes": "Maintenance update — internal improvements"
+    }
+  ],
+  "stats": {
+    "stars": 5,
+    "openIssues": 0,
+    "contributors": 6,
+    "lastRelease": "2026-12-01",
+    "releaseDates": [
+      "2026-12-01",
+      "2026-10-14",
+      "2026-10-14",
+      "2026-09-17",
+      "2026-09-16",
+      "2026-09-01",
+      "2026-08-21",
+      "2026-08-11",
+      "2026-07-23",
+      "2026-07-23",
+      "2026-07-21",
+      "2026-07-21"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "PeaversTalents"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "requires": [
+      "PeaversTalentsData",
+      "PeaversCommons",
+      "PeaversConfig"
+    ],
+    "savedVariables": [
+      "PeaversTalentsDB"
+    ]
+  }
+}

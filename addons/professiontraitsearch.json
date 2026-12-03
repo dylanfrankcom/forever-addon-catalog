@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "professiontraitsearch",
+  "repo": "graffhyrum/ProfessionTraitSearch",
+  "about": "![Profession Trait Search](https://raw.githubusercontent.com/graffhyrum/ProfessionTraitSearch/main/assets/pts-logo-banner.svg)\n\n# Profession Trait Search\n\nSearchable specialization index for WoW retail profession spec trees — specializations, sub-specializations, and perks.\nDomain terms: see [UBIQUITOUS_LANGUAGE.md](https://github.com/graffhyrum/ProfessionTraitSearch/blob/main/UBIQUITOUS_LANGUAGE.md) (player-facing vs internal naming).\n\n## Features\n\n- Tree list of specializations, sub-specializations, and perks with descriptions visible at once\n- Text search (e.g. find Multicraft)\n- Optional toggles: major perks, unearned (off = show all)\n- Standalone panel (`/pts`) and embedded toggle on the Professions Specializations page\n\n## Development\n\n```bash\njust bootstrap   # first time (installs commit-msg hook via bun)\njust test\njust check\n```\n\nCommit messages must follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) (e.g. `feat(ui): add search filter`). Re-run `just setup-hooks` if hooks are missing after clone.\n\nSee [docs/mechanic-setup.md](https://github.com/graffhyrum/ProfessionTraitSearch/blob/main/docs/mechanic-setup.md).\n\n## Brand assets\n\nSource artwork lives in `assets/*.svg`. WoW needs raster textures — regenerate PNGs after editing SVGs:\n\n```bash\njust render-assets\n```\n\n| File | Purpose |\n|------|---------|\n| `assets/pts-icon.svg` | Canonical square icon (edit this) |\n| `assets/pts-logo-banner.svg` | README / CurseForge banner |\n| `assets/pts-icon-512.png` | In-game minimap, tab, addon list |\n| `assets/pts-icon-64.png` | Optional small export |",
+  "releases": [
+    {
+      "tag": "v1.0.5",
+      "published": "2026-11-15",
+      "notes": "# Profession Trait Search\n\n## [v1.0.5](https://github.com/graffhyrum/ProfessionTraitSearch/tree/v1.0.5) (2026-11-15)\n[Full Changelog](https://github.com/graffhyrum/ProfessionTraitSearch/compare/v1.0.4...v1.0.5) [Previous Releases](https://github.com/graffhyrum/ProfessionTraitSearch/releases)\n\n- Merge pull request #17 from graffhyrum/changeset-release/main  \n    chore: version packages  \n- chore: version packages  \n- Merge pull request #16 from graffhyrum/chore/retail-interface-120105  \n    chore: bump Retail Interface to 120105 for WoW 12.1.5  \n- fix(ci): pin Mechanic and repair ProfessionsHook busted fixtures  \n    Install Mechanic from a pinned commit with its constraints and dev extra  \n    so afd's httpx import succeeds, map core/ for sandbox discovery on Linux,  \n    and reject Mechanic JSON results that did not actually pass. The hook  \n    test now binds the CreateFrame mock correctly under Lua 5.1 and stubs  \n    the SpecBrowser seam it depends on.  \n- chore: bump Retail Interface to 120105 for WoW 12.1.5  \n    Declare compatibility with the current Retail live client and add a patch  \n    changeset so Version Packages can cut the follow-up release after merge."
+    },
+    {
+      "tag": "v1.0.4",
+      "published": "2026-09-26",
+      "notes": "# Profession Trait Search\n\n## [v1.0.4](https://github.com/graffhyrum/ProfessionTraitSearch/tree/v1.0.4) (2026-09-26)\n[Full Changelog](https://github.com/graffhyrum/ProfessionTraitSearch/compare/v1.0.3...v1.0.4) [Previous Releases](https://github.com/graffhyrum/ProfessionTraitSearch/releases)\n\n- Merge pull request #13 from graffhyrum/changeset-release/main  \n    chore: version packages  \n- chore: version packages"
+    },
+    {
+      "tag": "v1.0.3",
+      "published": "2026-09-26",
+      "notes": "# Profession Trait Search\n\n## [v1.0.3](https://github.com/graffhyrum/ProfessionTraitSearch/tree/v1.0.3) (2026-09-26)\n[Full Changelog](https://github.com/graffhyrum/ProfessionTraitSearch/compare/v1.0.2...v1.0.3) [Previous Releases](https://github.com/graffhyrum/ProfessionTraitSearch/releases)\n\n- fix(scripts): align Wow.exe lookup with Mechanic env order  \n    just retail-status and just check could resolve different clients.  \n    Docs now match the Wow.exe or known-list gate.  \n- chore: release 1.0.3 for Interface 120100  \n- feat(scripts): add retail Interface status and bump tools  \n- refactor(ui): index mode lifecycle and navigator state machine  \n- refactor(core): collapse row seams into IndexRow view model  \n- refactor(core): extract IndexSession from Controller  \n- refactor(core): split SpecIndex into SpecTreeWalker and RowBuilder  \n- chore: enhance GitHub Actions workflow for conditional testing  \n    Added a new job to gate the changeset-release process based on the success of previous workflows. Updated the test job conditions to ensure it only runs when appropriate, improving the overall workflow efficiency.  \n- refactor: update terminology and enhance documentation for Profession Trait Search  \n    Revised terminology in the UI and documentation to clarify the functionality of major perks and unearned toggles. Added a new file for CurseForge listing details and improved README and context files for better user guidance. Introduced a script for fetching CurseForge mod details.  \n- feat: add CurseForge API reference and skill documentation  \n    Introduced detailed documentation for the CurseForge API, including endpoints for mods, games, categories, and error handling. Added a new skill file for programmatic interaction with CurseForge, outlining project constants, authentication methods, and workflows for searching and uploading files."
+    },
+    {
+      "tag": "v1.0.2",
+      "published": "2026-06-23",
+      "notes": "# Profession Trait Search\n\n## [v1.0.2](https://github.com/graffhyrum/ProfessionTraitSearch/tree/v1.0.2) (2026-06-23)\n[Full Changelog](https://github.com/graffhyrum/ProfessionTraitSearch/compare/v1.0.1...v1.0.2) [Previous Releases](https://github.com/graffhyrum/ProfessionTraitSearch/releases)\n\n- chore: release 1.0.2 with CurseForge project ID  \n    Set X-Curse-Project-ID 1584836 for packager uploads.  \n- fix: search CurseForge with WoW gameId 432  \n- fix: use legacy CurseForge API for project lookup  \n- chore: add CurseForge project ID resolver workflow"
+    },
+    {
+      "tag": "v1.0.1",
+      "published": "2026-06-23",
+      "notes": "# Profession Trait Search\n\n## [v1.0.1](https://github.com/graffhyrum/ProfessionTraitSearch/tree/v1.0.1) (2026-06-23)\n[Full Changelog](https://github.com/graffhyrum/ProfessionTraitSearch/compare/v1.0.0...v1.0.1) [Previous Releases](https://github.com/graffhyrum/ProfessionTraitSearch/releases)\n\n- chore: release 1.0.1 packaging fix  \n    Exclude commitlint.config.mjs from packager output."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 3,
+    "lastRelease": "2026-11-15",
+    "releaseDates": [
+      "2026-11-15",
+      "2026-09-26",
+      "2026-09-26",
+      "2026-06-23",
+      "2026-06-23",
+      "2026-06-22"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "ProfessionTraitSearch"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "optional": [
+      "!Mechanic"
+    ],
+    "savedVariables": [
+      "ProfessionTraitSearchDB"
+    ]
+  }
+}

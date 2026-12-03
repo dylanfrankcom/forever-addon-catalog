@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "autoinstancelog",
+  "repo": "tyreej84/autoinstancelog",
+  "about": "# Auto Instance Log\n\nAuto Instance Log is a lightweight World of Warcraft addon that automatically enables Combat Logging when you enter eligible instances, then disables it when appropriate based on ownership rules and your settings. It is designed to make logging for tools like Warcraft Logs effortless, without forcing global logging behavior when you do not want it.\n\nCurrent release target: WoW Retail 12.1.7.\n\n## Features\n\n- Automatically enables Combat Logging in dungeons (`party`) and raids (`raid`)\n- Tracks ownership (manual vs addon-enabled) to avoid disabling logs you turned on yourself\n- Optional Mythic+ only mode for dungeons\n- Raid difficulty filtering (LFR / Normal / Heroic / Mythic)\n- Optional Max level only logging\n- Optional grouped-only logging gate\n- Per-character participation toggle\n- Account-wide or per-character settings scope\n- Quiet modes and message suppression options\n- Output messages to ChatFrame or UIErrorsFrame\n- Resilient handling of zone changes and instance swaps (debounced logic)\n- Optional logging boundary reset on instance swap (dungeon ↔ raid)\n- Optional forced boundary even when manual logging is already ON\n- Separate enable/disable timing delays for zoning reliability\n- “Dry run” test mode to preview behavior without changing logging state\n- Export and Import settings string for easy sharing\n- Sync settings between account and character scopes\n\n## Installation\n\nManual installation:\n1. Download or clone this repository.\n2. Copy the `AutoInstanceLog` folder into your WoW AddOns directory.\n\nRetail path:\nWorld of Warcraft\\_retail_\\Interface\\AddOns\\\n\n3. Verify the folder structure:\nAutoInstanceLog/\n  AutoInstanceLog.toc\n  AutoInstanceLog.lua\n\nImportant:\n- Folder name should be exactly `AutoInstanceLog`.\n- Avoid nested folders like `AutoInstanceLog/AutoInstanceLog/AutoInstanceLog.toc`.\n- If installing from a GitHub ZIP, rename extracted folder (for example `autoinstancelog-main`) to `AutoInstanceLog`.\n\n4. Launch World of Warcraft and enable Auto Instance Log from the AddOns menu.\n\nGit clone (development):\ngit clone  \"World of Warcraft/_retail_/Interface/AddOns/AutoInstanceLog\"\n\n## Usage\n\nType the following in-game to see all available commands:\n/autolog help\n\nCommon commands:\n- /autolog on | off\n- /autolog status | debug | test | ui\n- /autolog both | raids | dungeons\n- /autolog grouped on|off\n- /autolog maxlevel on|off\n- /autolog mplusonly on|off\n- /autolog preset raidprog|mplus\n- /autolog raidfilter lfr|normal|heroic|mythic on|off\n- /autolog participate on|off\n- /autolog quiet [off|auto|all]\n- /autolog output chat|errors\n- /autolog boundarymanual on|off\n- /autolog delays enable  | disable \n- /autolog export | import\n- /autolog scope account|character\n- /ail (alias)\n\n## Settings Panel\n\nOpen via:\nEsc → Options → AddOns → Auto Instance Log\n\nAvailable options include:\n- Enable or disable the addon\n- Per-character participation\n- Dungeon, raid, or combined logging modes\n- Max level only logging\n- Mythic+ only dungeon logging\n- Raid difficulty filters\n- Quiet and message suppression controls\n- Output destination (chat or UIErrorsFrame)\n- Sync account ↔ character settings\n- Export / Import configuration\n- Dry-run test button\n\n## Recommended Configurations\n\nRaid logging (Normal+):\n- Mode: raids or both\n- Raid difficulties:\n  - Normal: ON\n  - Heroic: ON\n  - Mythic: ON\n  - LFR: OFF (optional)\n\nMythic+ only logging:\n- Mode: dungeons or both\n- Mythic+ only: ON\n\n## How It Works\n\nDecision flow:\n1. On zone/instance events, the addon debounces evaluation to avoid rapid state thrash.\n2. It checks eligibility gates: enabled, participate, grouped-only, max-level, mode, and filters.\n3. If eligible, it enables logging (with configurable delay) unless manual ownership should be respected.\n4. On leave/swap, it applies your disable/swap boundary settings, including optional strict leave disable.\n\n## Behavior Notes\n\nManual logging ownership:\nIf combat logging is already enabled when you enter an instance, the addon can treat it as manually enabled and avoid disabling it later. This prevents the addon from interfering with user-controlled logging unless explicitly configured to do so.\n\nInstance swap handling:\nWhen enabled, the addon can reset logging boundaries during dungeon ↔ raid transitions by briefly disabling and re-enabling logging to ensure clean log segmentation.\n\nUI lock behavior:\nWhen the custom UI is locked, controls remain usable but move/resize actions are disabled.\n\nAdvanced Combat Logging:\nWhen enabled, the addon sets AdvancedCombatLogging=1, which is recommended for Warcraft Logs.\n\n## Troubleshooting\n\nLogging did not enable:\n1. Run /autolog debug\n2. Confirm:\n   - Addon is enabled\n   - Participation is enabled for the character\n   - You are in a dungeon or raid\n   - Mythic+ only mode is not blocking logging\n\nLogging disabled unexpectedly:\n- Enable “Respect manual logging” in settings\n- Disable the strict “disable on leaving any instance” option if enabled\n\n## Contributing\n\nPull requests are welcome. Please keep changes focused on stability, correctness, and compatibility with future WoW patches.",
+  "releases": [
+    {
+      "tag": "v3.0.1",
+      "published": "2026-03-19"
+    },
+    {
+      "tag": "v3.0",
+      "published": "2026-01-28"
+    },
+    {
+      "tag": "2.1",
+      "name": "AutoInstanceLog",
+      "published": "2026-01-26",
+      "notes": "Updated to fix issue with no scroll bar in Addon Options"
+    },
+    {
+      "tag": "2.0",
+      "name": "AutoInstanceLog",
+      "published": "2026-01-26",
+      "notes": "First release.. This has undergone several iterations prior to being released publicly.. Hence the 2.0"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-03-19",
+    "releaseDates": [
+      "2026-03-19",
+      "2026-01-28",
+      "2026-01-26",
+      "2026-01-26"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "AutoInstanceLog"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariables": [
+      "AutoInstanceLogDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "AutoInstanceLogCharDB"
+    ]
+  }
+}

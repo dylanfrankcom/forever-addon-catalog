@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "jumper",
+  "repo": "TheQuibbler/Jumper",
+  "about": "# Jumper\n\n## Overview\nLightweight addon for World of Warcraft that implements a jump counter with persistent tracking per character and a simple AceGUI window for overview and management.\n\n## Features\n- Per-character jump counter that persists across sessions.\n- Filters jumps while on taxi, flying, swimming, or without full control.\n- Slash command to print locally, to a chat channel, or via whisper.\n- GUI with per-character rows: print-to-channel and remove (deletes the saved entry; empty realms are pruned).\n- Class-colored names in the GUI with a toggle (on by default).\n- Scroll position is preserved when refreshing after removals.\n\n## Slash Commands\n- `/jump` or `/jumper` — print your jump count to yourself.\n- `/jump <channel>` — send to `say`, `yell`, `party`, `raid`, `guild`, or `officer`.\n- `/jump tell <name>` or `/jump whisper <name>` — whisper your count to another player.\n- `/jumpgui` or `/jumpergui` — open the AceGUI window listing all characters.\n\n## GUI\n- Sorted list showing total and per-character counts.\n- Buttons: **Print** uses the selected channel; **Remove** deletes that character’s saved entry.\n- Controls: channel dropdown plus a “Show class colors” checkbox (enabled by default).\n\n## Installation\n1.  Copy the `Jumper` folder into your World of Warcraft `Interface/AddOns/` directory.\n2.  Reload the UI (`/reload`) or restart the client. \n\n## Saved Variables\n- File: `WTF/Account/<AccountName>/SavedVariables/Jumper.lua`\n- Structure: `JumperDB[realm][character] = { count = number, class = classToken }` (older numeric entries are migrated automatically).",
+  "releases": [
+    {
+      "tag": "v1.0.1",
+      "name": "v1.0.1 Midnight 12.0.5",
+      "published": "2026-04-14",
+      "notes": "Updated toc version number to support 12.0.5\nUpdated so it updates jump count in gui, if you jump while the gui is open."
+    },
+    {
+      "tag": "v1.0.0",
+      "name": "v1.0.0 Midnight 12.0.1",
+      "published": "2026-02-24",
+      "notes": "Old Jumper Module, resurrected for Curse.\n\nAdded new JumperGUI module, which makes a GUI where you can see a list of all characters and jump counts, organized by highest jump count at top.\n\nGUI include option to Remove entry as well as print entry to chat."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 2,
+    "lastRelease": "2026-04-14",
+    "releaseDates": [
+      "2026-04-14",
+      "2026-02-24"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Jumper"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariables": [
+      "JumperDB"
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "saddlebagexchangewow",
+  "repo": "ff14-advanced-market-search/SaddlebagExchangeWoW",
+  "about": "# wow-addon\n\nhttps://www.curseforge.com/wow/addons/saddlebag-exchange\n\n# wow api call guide\n\nhttps://github.com/ff14-advanced-market-search/saddlebag-with-pockets/wiki/API-Call-Guide:-Part-2-(WoW-API)\n\n## Addon JSON Output Example\n![image](https://i.imgur.com/7X9okrR.png)\n\n## Discord Alert Example:\n\n![Screen Shot 2022-12-20 at 12 30 41 PM](https://user-images.githubusercontent.com/17516896/208729833-c89b6853-301d-4415-b67a-79b2507e1b97.png)\n\n## Descirption and Instructions\n\nWe are currently working on fixing our curseforge file upload, hold tight and try a direct download for now if you want to try it right now!\n\nTo download the addon clone the repo locally or [download it as a zip file](https://github.com/ff14-advanced-market-search/SaddlebagExchangeWoW/archive/refs/heads/main.zip).\n\n1. Copy the `SaddlebagExchangeWoW` folder to your `World of Warcraft\\_retail_\\Interface\\AddOns\\` folder to load the addon into your game. Make sure the name of the folder is `SaddlebagExchangeWoW` and not `SaddlebagExchangeWoW-main` if you downloaded as a zip file.\n2. Go to the auction house and view your active auctions\n3. Click the `Get Undercut Alert Data` button that pops up when you view the auction house or run the slash command `/sbex`.\n\nJson data similar to the following will be printed into the saddlebag popup window:\n\n![image](https://i.imgur.com/7X9okrR.png)\n\nWhat you copy to your clipboard should look like this:\n\n```json\n{\n    \"homeRealmName\": \"Thrall\",\n    \"region\": \"US\",\n    \"user_auctions\": [\n        {\"itemID\": 194275,\"price\": 200000000},\n        {\"itemID\": 197968,\"price\": 299990000},\n        {\"itemID\": 194276,\"price\": 399990000},\n        {\"itemID\": 194272,\"price\": 399990000},\n        {\"itemID\": 192097,\"price\": 57500},\n        {\"itemID\": 194278,\"price\": 389990000},\n        {\"itemID\": 194274,\"price\": 400000000},\n        {\"itemID\": 194312,\"price\": 48889900}\n    ]\n}\n```\n\n4. Then you will copy that json output to your clipboard and send it to the discord bot.  We recommend the [Chat Copy Paste addon](https://www.curseforge.com/wow/addons/chat-copy-paste) to make this easy.\n\n## Clear Button and Error Handling\n\nIf you ever have issues or invalid json use the \"Clear All Data\" to reset your undercut json.\n\n![image](https://github.com/ff14-advanced-market-search/SaddlebagExchangeWoW/assets/17516896/7cb6010f-5ba9-4489-83db-1d82a084a1bf)\n\nThis will clear out all data and then you will need to check all your auctions again to update it once more.\n\n![image](https://github.com/ff14-advanced-market-search/SaddlebagExchangeWoW/assets/17516896/417627d6-d85d-4f3d-8c2e-3221bcaf2aa9)\n\nIf you have further issues contact us on [discord](https://discord.gg/Pbp5xhmBJ7).\n\n# Release Process\n\n**1. Update `CHANGELOG.md`**\n\nExample add a new entry for the fix (i.e. `v1.1.6`):\n\n```markdown\n## v1.1.6\n### Fixed\n - Fixed nil `sf` crash when \"Clear All Data\" is clicked before opening the main window\n```\n\n**2. Create and push a git tag**\n\n```bash\ngit add CHANGELOG.md\ngit commit -am \"Bump to v1.1.6\"\ngit tag v1.1.6\ngit push origin main\ngit push origin v1.1.6\n```\n\n**3. That's it — the workflow fires automatically**\n\nThe `release.yml` workflow triggers on any tag push and:\n- Runs `BigWigsMods/packager`, which replaces `@project-version@` in the TOC with your tag name (`v1.1.6`)\n- Uploads the packaged addon to **CurseForge** (via `CF_API_KEY`), **Wago** (via `WAGO_API_TOKEN`), and creates a **GitHub Release** automatically\n\nYou can also trigger it manually from the **Actions tab → \"Package and release\" → \"Run workflow\"** if needed (via `workflow_dispatch`), but that won't have a tag version, so using a git tag is preferred.",
+  "releases": [
+    {
+      "tag": "1.3.1",
+      "published": "2026-10-15",
+      "notes": "# Saddlebag Exchange\n\n## [1.3.1](https://github.com/ff14-advanced-market-search/SaddlebagExchangeWoW/tree/1.3.1) (2026-10-15)\n[Full Changelog](https://github.com/ff14-advanced-market-search/SaddlebagExchangeWoW/compare/1.3.0...1.3.1) [Previous Releases](https://github.com/ff14-advanced-market-search/SaddlebagExchangeWoW/releases)\n\n- Update interface version to 120105"
+    },
+    {
+      "tag": "1.3.0",
+      "published": "2026-09-22",
+      "notes": "# Saddlebag Exchange\n\n## [1.3.0](https://github.com/ff14-advanced-market-search/SaddlebagExchangeWoW/tree/1.3.0) (2026-09-22)\n[Full Changelog](https://github.com/ff14-advanced-market-search/SaddlebagExchangeWoW/compare/1.2.3...1.3.0) [Previous Releases](https://github.com/ff14-advanced-market-search/SaddlebagExchangeWoW/releases)\n\n- Upgrade libraries"
+    },
+    {
+      "tag": "1.2.3",
+      "published": "2026-08-14",
+      "notes": "# Saddlebag Exchange\n\n## [1.2.3](https://github.com/ff14-advanced-market-search/SaddlebagExchangeWoW/tree/1.2.3) (2026-08-14)\n[Full Changelog](https://github.com/ff14-advanced-market-search/SaddlebagExchangeWoW/compare/1.2.2...1.2.3) [Previous Releases](https://github.com/ff14-advanced-market-search/SaddlebagExchangeWoW/releases)\n\n- Update interface version"
+    },
+    {
+      "tag": "1.2.2",
+      "published": "2026-07-06",
+      "notes": "# Saddlebag Exchange\n\n## [1.2.2](https://github.com/ff14-advanced-market-search/SaddlebagExchangeWoW/tree/1.2.2) (2026-07-06)\n[Full Changelog](https://github.com/ff14-advanced-market-search/SaddlebagExchangeWoW/compare/1.2.1...1.2.2) [Previous Releases](https://github.com/ff14-advanced-market-search/SaddlebagExchangeWoW/releases)\n\n- Updated interface version"
+    },
+    {
+      "tag": "1.2.1",
+      "published": "2026-04-28",
+      "notes": "# Saddlebag Exchange\n\n## [1.2.1](https://github.com/ff14-advanced-market-search/SaddlebagExchangeWoW/tree/1.2.1) (2026-04-28)\n[Full Changelog](https://github.com/ff14-advanced-market-search/SaddlebagExchangeWoW/compare/1.2.0...1.2.1) [Previous Releases](https://github.com/ff14-advanced-market-search/SaddlebagExchangeWoW/releases)\n\n- Fix library issue"
+    }
+  ],
+  "screenshots": [
+    "https://user-images.githubusercontent.com/17516896/208729833-c89b6853-301d-4415-b67a-79b2507e1b97.png"
+  ],
+  "stats": {
+    "stars": 5,
+    "openIssues": 7,
+    "contributors": 3,
+    "lastRelease": "2026-10-15",
+    "releaseDates": [
+      "2026-10-15",
+      "2026-09-22",
+      "2026-08-14",
+      "2026-07-06",
+      "2026-04-28",
+      "2026-04-27",
+      "2026-03-05",
+      "2026-02-14",
+      "2026-01-26",
+      "2025-11-04",
+      "2025-08-14",
+      "2025-06-18",
+      "2025-04-23",
+      "2025-03-02",
+      "2025-01-02",
+      "2024-11-24",
+      "2024-07-05",
+      "2024-06-27",
+      "2024-06-24"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "SaddlebagExchangeWoW"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariables": [
+      "UndercutJsonTable"
+    ]
+  }
+}

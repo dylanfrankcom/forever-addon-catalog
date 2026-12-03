@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "okbloomer",
+  "repo": "Jinxit/OkBloomer",
+  "about": "# OkBloomer\n\nOkBloomer is a Restoration Druid Lifebloom alert for World of Warcraft Retail.\nIt uses Blizzard's Cooldown Manager state, so its alerts continue to work under\nMidnight's secret-aura restrictions.\n\n## Features\n\n- Shows a configurable warning when Lifebloom expires completely.\n- Shows a separate configurable warning during Lifebloom's pandemic window.\n- Supports SharedMedia fonts and sounds, plus text-to-speech.\n- Repeats the missing-Lifebloom audio until Lifebloom returns or combat ends.\n- Creates and maintains a Lifebloom auto-target macro.\n- Stores ordered favorite targets per raid boss; an empty boss list self-casts.\n- Includes visual and audio previews in Blizzard's AddOns settings.\n\n## Setup\n\nAdd Lifebloom to the Cooldown Manager's tracked buff bar. OkBloomer discovers\nthat native entry and follows it regardless of which ally currently has your\nLifebloom.\n\nLive text and audio alerts activate during combat in dungeons and raids while\nplaying Restoration. The test commands below also work outside those conditions.\n\nOpen configuration through **Options > AddOns > OkBloomer** or `/okb options`.\nMacro targeting and per-boss favorites have their own **Lifebloom Macro** page\nunder OkBloomer. Existing SimpleDurability Lifebloom settings are imported once.\n\n## Commands\n\n- `/okb options` opens configuration.\n- `/okb status` reports the active spec, instance, and combat gate.\n- `/okb cdm` reports whether the Lifebloom Cooldown Manager entry was found.\n- `/okb macro` shows commands for the Lifebloom macro and boss favorites.\n- `/okb test dropped`, `/okb test pandemic`, and `/okb test off` preview alerts.\n\n## Development\n\nRun `lua5.1 tests/cdm_tracker.lua` from the repository root. These offline tests\ncover Lifebloom discovery using cast spell `33763` and CDM tracking aura `1227806`,\ndev scan labels, and gated text/audio transitions. The release workflow runs them\nbefore packaging and excludes the tests from the addon ZIP. In-game verification\nis still needed for Blizzard's native hooks and secret-value behavior.",
+  "releases": [
+    {
+      "tag": "v1.0.4",
+      "name": "OkBloomer 1.0.4",
+      "published": "2026-10-27",
+      "notes": "Automated WoWUp release for commit b354db9ea16041cd55d6060faef20a2d0e07de9e."
+    },
+    {
+      "tag": "v1.0.3",
+      "name": "OkBloomer 1.0.3",
+      "published": "2026-08-27",
+      "notes": "Automated WoWUp release for commit 23a39595f22afb17710294fd8b497c3eb83d60b0."
+    },
+    {
+      "tag": "v1.0.2",
+      "name": "OkBloomer 1.0.2",
+      "published": "2026-08-23",
+      "notes": "Automated WoWUp release for commit 914503d4a14a2ae942831538e43167d9f7a3c71c."
+    },
+    {
+      "tag": "v1.0.1",
+      "name": "OkBloomer 1.0.1",
+      "published": "2026-08-22",
+      "notes": "Automated WoWUp release for commit 7202e3f482fc4628be6d235280facbe09a0da125."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-10-27",
+    "releaseDates": [
+      "2026-10-27",
+      "2026-08-27",
+      "2026-08-23",
+      "2026-08-22"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "OkBloomer"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariables": [
+      "OkBloomerDB"
+    ]
+  }
+}

@@ -4,6 +4,11 @@
   "repo": "sandervspl/BuffTimers",
   "releases": [
     {
+      "tag": "v2.5.3",
+      "published": "2026-12-03",
+      "notes": "# BuffTimers\n\n## [v2.5.3](https://github.com/sandervspl/BuffTimers/tree/v2.5.3) (2026-12-03)\n[Full Changelog](https://github.com/sandervspl/BuffTimers/compare/v2.5.2...v2.5.3) [Previous Releases](https://github.com/sandervspl/BuffTimers/releases)\n\n- Keep permanent buffs opaque and start native mode after a reload in a PvP match (#42)  \n    * Keep permanent buffs opaque and start native mode after a reload in a PvP match  \n    - Start the warning color curve with an opaque point at zero remaining time.\n  \n      Recasting a permanent buff (for example Battle Shout) refreshes it in place:\n  \n      ApplyDurationCooldown runs in Update mode with clearIfZero=false, so the\n  \n      warning clock stays shown and the icon copied the curve's zero sample (0.475)\n  \n    - Reset warning artwork to full opacity when an addon restriction is\n  \n      activating, so an icon mid-pulse does not stay faded through combat or a\n  \n      whole PvP match\n  \n    - Create the standalone containers in OnInitialize, before PLAYER\\_LOGIN, so\n  \n      their buttons are only restricted from the first PLAYER\\_ENTERING\\_WORLD, and\n  \n      allow configuring them while auras are secret when every object still\n  \n      reports access. A /reload during a PvP match kept Blizzard's buttons until\n  \n      the match ended\n  \n    - Extend the native and BBF lifecycle replays and record source evidence\n  \n    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n  \n    Claude-Session: https://claude.ai/code/session\\_019rCd1zVkMLxFhmoRNxWb4C  \n    * Share the duplicated native container, alpha and saved-variable logic  \n    - ContainersMissing/EnsureContainers keep the container rule in one place  \n      for Refresh and OnInitialize  \n    - ResetAlpha replaces three copies of the accessible-region alpha loop  \n    - AddOnLoaded and InitializeSavedVariables replace repeated guards  \n    - The replay's two reload scenarios share a reload helper  \n    ---------  \n    Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>  \n    Co-authored-by: Sander Vispoel <sandervispoel@hotmail.com>"
+    },
+    {
       "tag": "v2.5.2",
       "published": "2026-12-02",
       "notes": "# BuffTimers\n\n## [v2.5.2](https://github.com/sandervspl/BuffTimers/tree/v2.5.2) (2026-12-02)\n[Full Changelog](https://github.com/sandervspl/BuffTimers/compare/v2.5.1...v2.5.2) [Previous Releases](https://github.com/sandervspl/BuffTimers/releases)\n\n- Enable the native renderer on Retail 12.1.7 (#41)  \n    * Enable the native renderer on Retail 12.x from 12.1.5 onward  \n    NativeAuras only loaded when the client reported exactly 120105, so  \n    Retail 12.1.7 (120107) silently fell back to the existing renderer.  \n    Accept any Retail 12.x interface from 120105; runtime API checks still  \n    decide whether native mode can start.  \n    Reported in https://www.curseforge.com/wow/addons/bufftimers (comment 100052825).  \n    * Exercise the weapon-enchant icon path on Retail 12.1.7  \n    12.1.7 added C\\_Item.GetWeaponEnchantInfo to Retail, so InitializeButton's  \n    addon-owned enchant icon branch now runs there too. The replay fixture still  \n    modelled Retail without it, leaving that branch untested on Retail."
@@ -22,19 +27,15 @@
       "tag": "v2.4.0",
       "published": "2026-11-15",
       "notes": "# BuffTimers\n\n## [v2.4.0](https://github.com/sandervspl/BuffTimers/tree/v2.4.0) (2026-11-14)\n[Full Changelog](https://github.com/sandervspl/BuffTimers/compare/v2.3.1...v2.4.0) [Previous Releases](https://github.com/sandervspl/BuffTimers/releases)\n\n- Handle forbidden enchant frames and defer native renderer recovery safely  \n- Remove detailed hover timer background without overlapping text  \n- Preserve temporary weapon enchant spell icons in replacement renderer  \n- Remove redundant native renderer active and disabled status text  \n- Add replacement buff renderer  \n- Preserve always-yellow timers for secret combat durations"
-    },
-    {
-      "tag": "v2.3.1",
-      "published": "2026-10-16",
-      "notes": "# BuffTimers\n\n## [v2.3.1](https://github.com/sandervspl/BuffTimers/tree/v2.3.1) (2026-10-16)\n[Full Changelog](https://github.com/sandervspl/BuffTimers/compare/v2.3.0...v2.3.1) [Previous Releases](https://github.com/sandervspl/BuffTimers/releases)\n\n- Update Retail Interface for 12.1.5 (#36)  \n    * Update Retail Interface for 12.1.5  \n    * Synchronize Retail client fixture and reference mapping"
     }
   ],
   "stats": {
     "stars": 2,
     "openIssues": 0,
-    "contributors": 8,
-    "lastRelease": "2026-12-02",
+    "contributors": 9,
+    "lastRelease": "2026-12-03",
     "releaseDates": [
+      "2026-12-03",
       "2026-12-02",
       "2026-12-02",
       "2026-11-16",
@@ -82,8 +83,7 @@
       "2023-12-07",
       "2023-11-12",
       "2023-11-09",
-      "2023-10-15",
-      "2023-09-07"
+      "2023-10-15"
     ]
   },
   "languages": [

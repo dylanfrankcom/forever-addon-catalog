@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "autolayoutswitcher",
+  "repo": "PeluxGit/Auto-Layout-Switcher",
+  "about": "# Auto Layout Switcher\n\nAutomatically swaps your Edit Mode layout whenever you activate a different talent loadout. By default, WoW only remembers the last layout used per specialization and swaps when you change specs; this add-on extends that behavior so each talent loadout of the same spec can have its own layout.\n\n## Features\n\n- Map individual loadouts (per specialization) to any Edit Mode layout.\n- Defer switches while you are in combat and automatically retry once combat ends.\n\n## Usage\n\n### Options Panel\n\n1. Open `Game Menu > Options > AddOns > Auto Layout Switcher`.\n2. Use the **Default layout** dropdown to choose which Edit Mode layout should be used whenever a loadout is set to `Default`. (Pick `Not set` to clear it.)\n3. In the per-loadout table, choose one of the following for each loadout:\n   - `None (do not switch)` – never change layouts when that loadout activates.\n   - `Default layout` – always switch to the layout chosen in step 2.\n   - A named layout – switch directly to that layout.\n   If you update the currently active loadout, the add-on immediately tries to switch layouts outside combat.\n\n### Slash Commands\n\n- `/als` or `/als open` - Jump straight to the options panel.\n- `/als list` - Print all current mappings along with their layout slot/ID.\n\n## Notes\n\n- Layout switching is blocked while you are in combat; a deferred retry runs when combat end.\n- If the Default layout is not configured, any loadout set to `Default layout` will behave like `None`.\n- If a mapped layout is renamed, the saved entry updates automatically; if it is deleted, `/als list` flags it so you can remap.",
+  "releases": [
+    {
+      "tag": "v2026-10-20",
+      "published": "2026-10-20",
+      "notes": "### Changed\n\n- Updated interface version to 120105"
+    },
+    {
+      "tag": "v2026-02-13",
+      "published": "2026-02-13",
+      "notes": "### Changed\n\n- Updated interface version to 120001"
+    },
+    {
+      "tag": "v2026-01-21",
+      "published": "2026-01-21",
+      "notes": "### Changed\n\n- Updated interface version to 120000"
+    },
+    {
+      "tag": "v2025-11-24",
+      "published": "2025-11-25",
+      "notes": "# Changelog\n\n## v2025-11-24 - Initial release\n\n- Automatically switch Edit Mode layouts when activating talent loadouts (per loadout, not just per spec).\n- Per-loadout mapping UI in Game Menu → Options → AddOns → Auto Layout Switcher.\n- Default layout support for loadouts that should share one layout.\n- Basic slash commands: open options (`/als`), list mappings (`/als list`), toggle debug, test API info dump."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-10-20",
+    "releaseDates": [
+      "2026-10-20",
+      "2026-02-13",
+      "2026-01-21",
+      "2025-11-25"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "AutoLayoutSwitcher"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariables": [
+      "AutoLayoutSwitcherDB"
+    ]
+  }
+}

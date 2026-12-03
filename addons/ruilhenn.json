@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "ruilhenn",
+  "repo": "Alzakath/Ruilhenn",
+  "about": "# Ruilhenn\n\nRuilhenn is a World of Warcraft addon designed to streamline the management of your character's interface configuration. It provides tools to save, restore, and manage your action bars, key bindings, and macros, ensuring a consistent experience across specializations and sessions.\n\n## Features\n\n### 1. Action Bar Management\nNever lose your spell placement again. Ruilhenn allows you to save your action bar layout (spells, items, and macros) specific to your current Class and Specialization.\n- **Save**: Snapshots your current action bars.\n- **Load**: Restores your action bars to the saved state for your current specialization.\n- **Clear**: Quickly empty your action bars to start fresh.\n\n### 2. Key Bindings Manager\nKeep your control scheme intact.\n- **Save**: Backs up your current key bindings.\n- **Load**: Restores your key bindings from the saved profile.\n\n### 3. Talent Manager\nShare your builds across characters.\n- **Save**: Saves all talent loadouts for your current specialization.\n- **Load**: Imports saved talent loadouts to your current character (skips if a loadout with the same name exists).\n\n### 4. Macro Management\nIncludes utilities to help generate and manage class-specific macros, reducing the manual effort of writing standard utility macros for every character.\n\n### 5. Native Click-Casting Profiles\nSave Blizzard's native click-casting bindings per class and specialization.\nRestore the saved profile on another character of the same class/spec, with\nmacro indices resolved by name and account/character scope. Create the\nreferenced macros first; missing or ambiguous macros abort restoration.\nLoad replaces the entire native profile, including removing bindings absent\nfrom the backup. Private settings belonging to other click-casting addons\nare not included. Combat operations are refused, and restore success is\nreported only after native readback matches. Restricted client writes may\nbe refused; check the reported error and current click-casting settings.\nSpells not yet learned by the destination character are skipped with a\nwarning; the remaining bindings are restored and verified. The saved backup\nkeeps those spells so they can be restored after learning them.\nSave or discard edits and close Blizzard's native click-casting window\nbefore using these commands; reopening it refreshes its staged display.\n\n## Usage\n\nType `/ruil` or `/ruilhenn` to access the addon.\n\n### Template browser\n\n`/ruil` (with no arguments) or `/ruil ui` opens the shared template browser.\nYou can also open it from **Settings → AddOns → Ruilhenn**.\n\nThe list shows only templates for your current character’s class. Select a\nspecialization, then Talents, Action bars, Key bindings or Click\ncasting. Inspect the saved contents and source before choosing **Save as\ntemplate** or **Load category**. Both actions ask for confirmation. Different\nspecializations can use different source characters: for example, Guardian\nfrom one druid and Feral from another. Saving updates only the selected\ncategory, and loading requires the matching active class/spec. Browsing\nremains available during combat; save/load are disabled.\n\nOverview shows how many of the four categories are saved and each category’s\nown provenance. The active specialization is labeled separately from the\ntemplate being viewed. Click casting lists Input, Action and Availability,\nwith green/amber text statuses and available/skipped counts. Missing backups\noffer a first-save action; saved-but-empty snapshots are identified separately.\n\nTalent rows show whether a named loadout already exists. Select one to copy\nits export or load it individually; otherwise Load imports all missing saved\nloadouts without activating one. Action bar loading fills saved placements;\nit does not clear empty saved slots. Click-casting loading replaces the native\nprofile and warns about skipped unlearned spells. Key-binding loading applies\nsaved keys to this character's own binding set and leaves character-specific\nmode active, regardless of whether the source was saved from account or\ncharacter bindings. Assignments on imported keys may be reassigned; other\ncharacter keys are kept. Account bindings are not saved. **Copy account\nbindings…** is a separate confirmed utility that replaces this character's set\nwith the actual current account bindings, removing character-only keys. It is a\none-time copy; later changes remain separate. The native key-binding editor\nmust be closed first. The legacy `/ruil bindings load` command keeps its\nexisting saved-scope behavior.\n\nAction-bar restore skips missing macros, unlearned spells and unsupported\nmount entries, keeps their current slots, and reports placed/skipped/failed\ntotals. Create any required named macros on the destination before retrying.\nTalent imports wait for native creation/population; existing names stay\nunchanged. Accepted imports are not retried automatically after a timeout.\nBefore importing, apply or discard pending edits in Blizzard’s talent window\nand close that window. Its open editor can automatically select newly created\nloadouts. Ruilhenn saves loadouts without activating them or resolving drafts\non the player’s behalf. An import can generate its own temporary staged\nstate. After the saved loadout is confirmed, Ruilhenn removes that scratch\nstate only when it still matches the active snapshot captured immediately\nafter the import call, with a clean config beforehand. It verifies the original active talents and new saved\nloadout are preserved; uncertain cleanup stops the batch.\n\nEach new save records its source character/realm and date. Existing backups\nremain available with an unknown source until saved again. New key-binding\nsaves also create an independent class/spec snapshot; the old shared backup\nremains available through `/ruil bindings load`. Unscoped backups are excluded\nfrom the browser because their class/spec is unknown. Original slash save/load\ncommands remain usable.\n\nWhen EllesmereUI and its third-party skinning component are enabled, the\nbrowser uses the public Skinning API and follows the user's window theme.\nWithout it, a standalone window remains available. EUI can control Ruilhenn\nskinning under Blizzard Skins+ → Window Skins → Third-Party Addons.\n\n- `/ruil help` : List all available commands.\n- `/ruil ui` : Open the shared class/spec template browser.\n- `/ruil bars save` : Save action bars for the current spec.\n- `/ruil bars load` : Restore action bars for the current spec.\n- `/ruil bindings save` : Save current key bindings.\n- `/ruil bindings load` : Restore saved key bindings.\n- `/ruil clicks save` : Save native click-casting bindings for the current class/spec.\n- `/ruil clicks load` : Replace the current native click-casting profile with its backup.\n- `/ruil clicks status` : Show read-only differences for the last attempted restore.\n- `/ruil talents save` : Save talent builds for the current spec.\n- `/ruil talents load` : Import saved talent builds.\n- `/ruil talents status` : Inspect client talent readiness and the last imported configuration without changing them.\n\n## Why use Ruilhenn?\n\n- **Multi-Spec Friendly**: Automatically handles different layouts for different specializations, so you don't have to manually drag spells around when switching roles.\n- **Backup & Restore**: Acts as a safety net for your UI configuration. If your settings get reset or you move to a new PC, you can quickly restore your familiar setup.\n- **Setup Speed**: Drastically reduces the time required to set up a new character or fix a broken UI.",
+  "releases": [
+    {
+      "tag": "0.5.0",
+      "published": "2026-11-15",
+      "notes": "# Ruilhenn\n\n## [0.5.0](https://github.com/Alzakath/Ruilhenn/tree/0.5.0) (2026-11-15)\n[Full Changelog](https://github.com/Alzakath/Ruilhenn/compare/v0.4.0...0.5.0) [Previous Releases](https://github.com/Alzakath/Ruilhenn/releases)\n\n- Release Ruilhenn 0.5.0  \n- Add native click-casting profiles with partial spell restoration (#5)  \n- Add Retail release checks and client diagnostics (#19)  \n- Guard and validate action-bar clearing (#18)  \n- Wait for uncached item data before restoring configuration (#17)  \n- Serialize asynchronous talent loadout restoration (#16)  \n- Fix character macro capacity and write failures (#15)  \n- Replace deprecated Retail specialization and action-text APIs (#14)  \n- Update TOC interfaces for Retail 12.1.5  \n- Fix Retail talent import decoding and argument order (#13)  \n- Add Lua unit tests and CI for Ruilhenn  \n- Fix key binding backup return mapping (#12)  \n- API changes fix  \n- further lua files reordering  \n- Protect against CombatLockdown  \n- Reorder lua loding to fix potential localization issues  \n- Add gemini agent configuration"
+    },
+    {
+      "tag": "v0.4.0",
+      "published": "2026-02-15",
+      "notes": "# Ruilhenn\n\n## [v0.4.0](https://github.com/Alzakath/Ruilhenn/tree/v0.4.0) (2026-02-15)\n[Full Changelog](https://github.com/Alzakath/Ruilhenn/compare/v0.3.2...v0.4.0) [Previous Releases](https://github.com/Alzakath/Ruilhenn/releases)\n\n- Add Event Manager  \n- Handle use shared actions bars toggle  \n- Added Talent Manager to save and load talent builds  \n- update wow Interface  \n- Improve addon description"
+    },
+    {
+      "tag": "v0.3.2",
+      "published": "2026-01-08",
+      "notes": "# Ruilhenn\n\n## [v0.3.2](https://github.com/Alzakath/Ruilhenn/tree/v0.3.2) (2026-01-08)\n[Full Changelog](https://github.com/Alzakath/Ruilhenn/compare/v0.3.1...v0.3.2) [Previous Releases](https://github.com/Alzakath/Ruilhenn/releases)\n\n- Add Wago-id into toc"
+    },
+    {
+      "tag": "v0.3.1",
+      "published": "2026-01-08",
+      "notes": "# Ruilhenn\n\n## [v0.3.1](https://github.com/Alzakath/Ruilhenn/tree/v0.3.1) (2026-01-08)\n[Full Changelog](https://github.com/Alzakath/Ruilhenn/compare/v0.3.0...v0.3.1) [Previous Releases](https://github.com/Alzakath/Ruilhenn/releases)\n\n- fix: update toc for latest WoW  \n- feature: Add new druid macros  \n- feature: Add help command to list available commands  \n- Remove unused Package and release step  \n- Merge pull request #11 from Alzakath/fix/bindingsmanager-save-load  \n    Fix: correctly save/load key bindings and wire subcommands  \n- fix: use Log:Message instead of  non erxisting Log:Info  \n- fix(bindings): actually save/load key bindings and wire subcommands  \n- fix subcommand typo  \n- Add more action bar save/load"
+    },
+    {
+      "tag": "v0.3.0",
+      "published": "2025-02-14",
+      "notes": "# Ruilhenn\n\n## [v0.3.0](https://github.com/Alzakath/Ruilhenn/tree/v0.3.0) (2025-02-14)\n[Full Changelog](https://github.com/Alzakath/Ruilhenn/compare/v0.1.1...v0.3.0) [Previous Releases](https://github.com/Alzakath/Ruilhenn/releases)\n\n- Add warlock macros  \n- restructure Addon into submodules  \n- Add Action bars commands  \n- Refactor addon in sub modules  \n- Bump WoW version"
+    }
+  ],
+  "stats": {
+    "stars": 1,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-15",
+    "releaseDates": [
+      "2026-11-15",
+      "2026-02-15",
+      "2026-01-08",
+      "2026-01-08",
+      "2025-02-14",
+      "2024-11-12",
+      "2024-08-17",
+      "2024-08-16",
+      "2024-08-14",
+      "2024-08-13",
+      "2024-08-13"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Ruilhenn"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "optional": [
+      "EllesmereUI"
+    ],
+    "savedVariables": [
+      "RuilhennDB"
+    ]
+  }
+}

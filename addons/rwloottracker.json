@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "rwloottracker",
+  "repo": "Rangeln-Worldwide/RWLootTracker",
+  "about": "# Rangeln Worldwide Loot Tracker\nTracks raid loot\n\n## Slash-Commands\n * /rwloottracker\n * /rwl\n\n## Functions\n * Loot tracking in raids based on difficulty\n * Calendar with loot history\n * Loot-View is optimized for copy-paste into calculation sheets (Google Sheet, MS Excel, ...)\n\n## Overview and export\nOpen the calendar with /rwl. Select a day to see its loot entries in a paged\noverview. Hover over an item for the game tooltip. Click a loot row to add a\ncomment or transfer the item to another player. The \"Für Sheets exportieren\"\nbutton opens the selected day's tab-separated data; press Ctrl+C and paste it\ninto Google Sheets. \"Kommentar\" is the first export column; the previous\n13 columns follow in their original order.\n\nThe minimap button uses the addon logo: left-click opens the loot calendar,\nright-click opens addon options, and dragging moves it around the normal minimap.\nWhen a UI addon groups the button, that UI addon controls its position.\nIts position and visibility are saved in addon options. The options group\ngeneral controls, raid difficulties, the raid-leader filter, and maintenance.\nThe button uses LibDBIcon 1.0 with LibDataBroker, CallbackHandler and LibStub\nbundled in the addon; no separately installed library is needed. The saved\nvisibility is applied after ADDON_LOADED and at PLAYER_LOGIN. A disabled\nbutton is hidden, and collectors can finish closing an open flyout before\nthe visibility change is applied to their layout. The previous button angle\nis migrated once to LibDBIcon's saved minimap position. EllesmereUI's flyout\ncan raise its black backdrop above a button's direct texture after a click;\nthe library-owned icon sits in a deeper child frame to keep it visible.\n\nNew drops reference a compact snapshot of the raid roster from when the winner\nwas recorded. Identical rosters on the same day share one snapshot. Thus a\nrecipient can still be selected after the raid disbands. Old entries lack that\nhistorical roster: the editor offers winners from that day, a search among\nknown players in the database, and manual name entry. A manually entered\nrecipient without a known GUID is exported with an empty GUID. Original winner\ndetails are kept with a transferred entry; roll method and roll value continue\nto describe the original loot roll.\n\nIf an item changes hands several times, its automatic comment still names the\ninitial winner. Selecting that initial winner again restores the original\nplayer details and removes the automatic transfer comment. Manually written\nnotes remain until removed in the editor.",
+  "releases": [
+    {
+      "tag": "v0.7.10",
+      "published": "2026-10-13",
+      "notes": "Fixes to export"
+    },
+    {
+      "tag": "v0.7.6",
+      "published": "2026-10-13",
+      "notes": "Redesign viewer\nRedesign options\nAdd loot overview\nAdd comment section and giveaway handling\nAdd minimap button (externals libs)"
+    },
+    {
+      "tag": "v0.4.1",
+      "published": "2026-07-02",
+      "notes": "Mythic flex raid"
+    },
+    {
+      "tag": "v0.4.0",
+      "published": "2025-12-03"
+    },
+    {
+      "tag": "v0.3.1",
+      "published": "2025-10-31"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-10-13",
+    "releaseDates": [
+      "2026-10-13",
+      "2026-10-13",
+      "2026-07-02",
+      "2025-12-03",
+      "2025-10-31"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "RWLootTracker"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "requires": [
+      "Blizzard_Console"
+    ],
+    "savedVariables": [
+      "LootTrackerConfig",
+      "LootTrackerDB"
+    ]
+  }
+}
