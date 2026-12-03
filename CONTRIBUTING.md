@@ -164,7 +164,7 @@ How many new ones open in a day is limited.
   author's own page (from the catalog's links for their add-on, not only the link in the issue) and adds the support page to
   the author's record in `overrides/_authors.json` only when the author links to it themselves.
 - **Your add-on's icon** (for authors): the catalog shows your add-on's own image, never game art. To choose a sharp one, add
-  `## X-Forever-Icon: Interface\AddOns\YourAddon\Media\Logo` to your main `.toc`, naming a PNG, TGA or BLP file in your add-on's
+  `## X-Forever-Icon: Interface\AddOns\YourAddon\Media\Logo` to your main `.toc`, naming a PNG, JPEG, TGA or BLP file in your add-on's
   own folders, at least 128 px and roughly square; it's used from your next release. Without it, the catalog takes a logo file in
   your repo (`logo.png`, `icon.png` and the like, in the root, your add-on's folder or a folder such as `media`), else your
   `IconTexture`.
