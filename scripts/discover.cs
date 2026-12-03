@@ -359,12 +359,18 @@ static class Inputs
     }
 }
 
-/// <summary>The never-add list: <c>owner/name</c> skips one repo, <c>owner</c> every repo of that account.</summary>
-sealed record OptOut(IReadOnlyList<string> Entries)
+/// <summary>
+/// The never-add list: <c>owner/name</c> skips one repo, <c>owner</c> every repo of that account, and an entry's
+/// <c>ownerId</c> the account whatever it's called now. An entry marked <c>reuploads</c> (an account that re-uploads other
+/// authors' add-ons) isn't skipped here: its repos are read and checked, so their copies count against others, and the
+/// generator never lists them.
+/// </summary>
+sealed record OptOut(IReadOnlyList<string> Entries, IReadOnlySet<long>? OwnerIds = null)
 {
     public static OptOut Parse(string json)
     {
         var entries = new List<string>();
+        var ids = new HashSet<long>();
         foreach (var item in JsonNode.Parse(json)!["repos"]!.AsArray())
         {
             var repo = item!["repo"]!.GetValue<string>().Trim();
@@ -373,14 +379,25 @@ sealed record OptOut(IReadOnlyList<string> Entries)
             {
                 throw new FormatException($"optout.json: '{repo}' isn't an owner or owner/name.");
             }
+            if (item["reuploads"] is JsonValue r && r.TryGetValue<bool>(out var reuploads) && reuploads)
+            {
+                continue;
+            }
             entries.Add(repo);
+            if (item["ownerId"] is JsonValue v && v.TryGetValue<long>(out var id) && id > 0)
+            {
+                ids.Add(id);
+            }
         }
-        return new(entries);
+        return new(entries, ids);
     }
 
     public bool Covers(string repo) => Entries.Any(e => e.Contains('/')
         ? string.Equals(e, repo, StringComparison.OrdinalIgnoreCase)
         : repo.StartsWith(e + "/", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>A read row whose owner's account ID is on the list (a renamed account).</summary>
+    public bool CoversOwner(JsonObject row) => OwnerIds is { Count: > 0 } ids && row["ownerId"] is JsonValue v && v.TryGetValue<long>(out var id) && ids.Contains(id);
 }
 
 static class Toc
@@ -627,7 +644,7 @@ static class Candidates
                 continue;
             }
             var name = row["repo"]!.GetValue<string>();
-            if (optout.Covers(name))
+            if (optout.Covers(name) || optout.CoversOwner(row))
             {
                 log.Drop(name, "on the never-add list");
                 continue;
@@ -1791,6 +1808,10 @@ static class SelfTest
         var optout = OptOut.Parse("""{ "repos": [ { "repo": "Someone/Thing" }, { "repo": "whole-account" } ] }""");
         Check("optout: one repo, ignoring case", optout.Covers("someone/thing") && !optout.Covers("someone/other"));
         Check("optout: a whole account", optout.Covers("Whole-Account/anything") && !optout.Covers("whole-accountx/thing"));
+        var withIds = OptOut.Parse("""{ "repos": [ { "repo": "author", "ownerId": 7 }, { "repo": "copier", "ownerId": 8, "reuploads": true } ] }""");
+        Check("optout: by account ID; a re-upload account is read (not skipped), so its copies count",
+            withIds.Covers("author/x") && withIds.CoversOwner(new JsonObject { ["ownerId"] = 7L }) && !withIds.CoversOwner(new JsonObject { ["ownerId"] = 8L })
+            && !withIds.Covers("copier/x"));
         foreach (var bad in new[] { "a/b/c", "a//b", "", "a b/c" })
         {
             Check($"optout: refuses '{bad}'", Throws(() => OptOut.Parse($$"""{ "repos": [ { "repo": "{{bad}}" } ] }""")));

@@ -502,15 +502,20 @@ sealed record Inputs(JsonObject Catalog, Dictionary<string, JsonObject> Candidat
                 overrideFiles[name] = Listed.Combine(JsonNode.Parse(File.ReadAllText(file))!.AsObject(), overrideFiles.GetValueOrDefault(name));
             }
         }
-        var opt = File.Exists(optout)
-            ? JsonNode.Parse(File.ReadAllText(optout))!["repos"]!.AsArray().Select(r => Generator.Str(r!["repo"])!.Trim()).ToList()
-            : [];
-        return new(cat, rows, checked_, overrideFiles, authors, opt);
+        var entries = File.Exists(optout) ? JsonNode.Parse(File.ReadAllText(optout))!["repos"]!.AsArray().OfType<JsonObject>().ToList() : [];
+        var opt = entries.Select(r => Generator.Str(r["repo"])!.Trim()).ToList();
+        var ids = entries.Select(r => r["ownerId"] is JsonValue v && v.TryGetValue<long>(out var id) ? id : 0).Where(id => id > 0).ToHashSet();
+        return new(cat, rows, checked_, overrideFiles, authors, opt) { OptOutIds = ids };
     }
 
+    /// <summary>The GitHub account IDs on the never-add list (its entries' ownerId): matched whatever the account is called now.</summary>
+    public IReadOnlySet<long> OptOutIds { get; init; } = new HashSet<long>();
+
+    /// <summary>On the never-add list: by name (owner/name, or owner), or by its owner's account ID (discovery's ownerId).</summary>
     public bool OptedOut(string repo) => OptOut.Any(o => o.Contains('/')
-        ? o.Equals(repo, StringComparison.OrdinalIgnoreCase)
-        : repo.StartsWith(o + "/", StringComparison.OrdinalIgnoreCase));
+            ? o.Equals(repo, StringComparison.OrdinalIgnoreCase)
+            : repo.StartsWith(o + "/", StringComparison.OrdinalIgnoreCase))
+        || OptOutIds.Count > 0 && Candidates.TryGetValue(repo, out var row) && row["ownerId"] is JsonValue v && v.TryGetValue<long>(out var id) && OptOutIds.Contains(id);
 }
 
 /// <summary>Cleaning the author's own text: colour codes, textures, versions and load conditions out.</summary>
@@ -1305,7 +1310,8 @@ static class Generator
     /// among its profiles, and so does that account's record naming the owner (an author's own organisation). A character or
     /// real name as Author is no evidence either way: about a third of genuine repos have one.
     /// </summary>
-    public static string? MirrorOf(string repo, string? tocAuthor, IReadOnlySet<string> knownOwners, JsonObject authors)
+    public static string? MirrorOf(string repo, string? tocAuthor, IReadOnlySet<string> knownOwners, JsonObject authors,
+        IReadOnlyDictionary<string, string>? created = null, string? ownerCreated = null)
     {
         var owner = repo.Split('/')[0];
         if (MirrorWord().IsMatch(repo.Split('/')[^1]))
@@ -1319,6 +1325,12 @@ static class Generator
         }
         bool Names(string? key, string login) => key is not null && authors[key.ToLowerInvariant()] is JsonObject record
             && (record["profiles"]?.AsArray() ?? []).Any(p => string.Equals(Str(p)?.TrimEnd('/'), $"https://github.com/{login}", StringComparison.OrdinalIgnoreCase));
+        // Only an account older than the repo's owner's counts: a login registered (or reclaimed) after the author's own
+        // account can't make the author's new repos look like copies of it.
+        if (created?.GetValueOrDefault(author) is { } named && ownerCreated is not null && string.CompareOrdinal(named, ownerCreated) >= 0)
+        {
+            return null;
+        }
         return Names(owner, author) || Names(author, owner) ? null : $"its .toc names another GitHub account as its author ({author})";
     }
 
@@ -1465,6 +1477,10 @@ static class Generator
         var knownOwners = inputs.Candidates.Keys.Select(r => r.Split('/')[0])
             .Concat(previous.SelectMany(a => (a["sources"]?.AsArray() ?? []).OfType<JsonObject>()).Select(s => Str(s["repo"])?.Split('/')[0]).OfType<string>())
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // When each of those accounts was created (discovery's ownerCreated), the earliest seen.
+        var ownersCreated = inputs.Candidates.Values.Where(r => Str(r["ownerCreated"]) is not null)
+            .GroupBy(r => Str(r["repo"])!.Split('/')[0], StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.Select(r => Str(r["ownerCreated"])!).Min(StringComparer.Ordinal)!, StringComparer.OrdinalIgnoreCase);
         // Repos left out below (held, or on the never-add list) that still count as copies when the rest are grouped (step 2):
         // holding or blocking one copy never makes another look like the only one.
         var rivals = new List<Listing>();
@@ -1604,7 +1620,8 @@ static class Generator
                 continue;
             }
             // A re-upload of someone else's add-on (a mirror): the maintainer looks before it's listed.
-            if (isNew && MirrorOf(repo, Str(OwnToc(row, mainFolder)["author"]), knownOwners, inputs.CuratedAuthors) is { } mirror)
+            if (isNew && MirrorOf(repo, Str(OwnToc(row, mainFolder)["author"]), knownOwners, inputs.CuratedAuthors,
+                ownersCreated, Str(row["ownerCreated"])) is { } mirror)
             {
                 Rival(row);
                 result.Hold(repo, mirror);
@@ -2571,7 +2588,7 @@ static class Generator
         // repo whose release has another main folder than the .toc discovery picked (an add-on bundled in it) claims none.
         bool TocIsItsOwn(JsonObject r) => !(checks.TryGetValue(Str(r["repo"]) ?? "", out var c) && (c["good"] as JsonObject)?.FirstOrDefault().Value is JsonObject good
             && Str(good["main"]) is { Length: > 0 } main && !Belongs(Str(r["toc"]?["path"]) ?? "", main, rootCounts: true));
-        var claims = inputs.Candidates.Values.Where(r => r["fork"]?.GetValue<bool>() != true && TocIsItsOwn(r))
+        var claims = inputs.Candidates.Values.Where(r => r["fork"]?.GetValue<bool>() != true && TocIsItsOwn(r) && !inputs.OptedOut(Str(r["repo"])!))
             .SelectMany(r => DeclaredPages(r).Select(p => (p.Key, Repo: Str(r["repo"])!)))
             .GroupBy(c => c.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Select(c => c.Repo).ToList(), StringComparer.Ordinal);
         var takenPages = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -5730,6 +5747,12 @@ static class SelfTest
         var mirrorPage = Generator.Build(In([copied], checks: [Check_("m/gatherthing-mirror", ["GatherThing"], "forever")], hold: PlayersHave("curseforge:334918")), day);
         Check("declared: a repo declaring the page players have is still held when it looks like a mirror",
             mirrorPage.Addons.Count == 0 && HeldFor(mirrorPage, "m/gatherthing-mirror", "mirror"));
+        // A re-upload account on the never-add list is still read, but its copy declaring the same page claims nothing.
+        var blockedCopy = DRow("m/GatherCopy", "GatherThing.toc", "334918", "O67jQPN3", repoId: 43);
+        var contestedPage = Generator.Build(In([gather, blockedCopy]), day);
+        var blockedClaim = Generator.Build(In([gather, blockedCopy]) with { OptOut = ["m"] }, day);
+        Check("declared: a blocked repo declaring the same page doesn't hold the author's",
+            contestedPage.Addons.Count == 0 && Find(blockedClaim, "gatherthing") is not null && blockedClaim.Addons.Count == 1);
         var noCap = Generator.Build(In([gather], cap: 0, checks: [released], hold: PlayersHave("wago:O67jQPN3")), day);
         Check("declared: a new repo with a release whose .toc declares the page players have it from is listed from that page; another page is held",
             Find(samePage, "gatherthing") is { } sp && sp["sources"]!.AsArray().All(s => Str(s?["type"]) != "github") && Str(sp["from"]?["entry"]) == "declared"
@@ -6506,6 +6529,20 @@ static class SelfTest
                 Obj("""{"themousenest":{"name":"plusmouse","profiles":["https://github.com/plusmouse"]}}""")) is null
             && Generator.MirrorOf("TheMouseNest/Journalator", "plusmouse", owners,
                 Obj("""{"plusmouse":{"name":"plusmouse","profiles":["https://github.com/TheMouseNest/"]}}""")) is null);
+        var ages = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["plusmouse"] = "2015-01-01T00:00:00Z" };
+        Check("mirror: only an account older than the repo's owner counts; a login registered after it doesn't",
+            Generator.MirrorOf("m/Syndicator", "plusmouse", owners, noRecords, ages, "2020-01-01T00:00:00Z") is not null
+            && Generator.MirrorOf("m/Syndicator", "plusmouse", owners, noRecords, ages, "2010-01-01T00:00:00Z") is null);
+        // By account ID: a renamed account is still on the never-add list.
+        var renamedOwner = Row("newname/Thing", "Thing", "Things.");
+        renamedOwner["toc"]!["path"] = "Thing.toc";
+        renamedOwner["ownerId"] = 2069931L;
+        var optedById = new Inputs(Obj("""{"editions":{"forever":{}},"addons":[]}"""),
+            new Dictionary<string, JsonObject>(StringComparer.OrdinalIgnoreCase) { ["newname/Thing"] = renamedOwner },
+            [Check_("newname/Thing", ["Thing"], "forever")], new Dictionary<string, JsonObject>(StringComparer.Ordinal), Obj("{}"), ["oldname"])
+            { Held = new Generator.Hold(true, new HashSet<string>(StringComparer.Ordinal)), OptOutIds = new HashSet<long>([2069931L]) };
+        Check("never-add: an account is matched by its ID whatever it's called now",
+            optedById.OptedOut("newname/Thing") && !optedById.OptedOut("other/Thing") && Generator.Build(optedById, pairDay).Addons.Count == 0);
         // In a run: the mirror is held, never listed; listed before, it stays.
         var mirrorRow = Row("m/Syndicator", "Syndicator", "Search.", author: "plusmouse");
         mirrorRow["toc"]!["path"] = "Syndicator.toc";
