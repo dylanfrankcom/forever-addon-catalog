@@ -118,6 +118,8 @@ Bounded: the last 10 files per add-on, edition and source, none older than a yea
 
 The validator checks that every entry's ID is recorded with its repos, CurseForge projects and main folder, and every author's with its account. A file that can't be read stops the generator.
 
+**Renames before the 0.9.0 beta** (`renames.json`, format `renames.schema.json`): `{ "from", "to", "repo", "reason", "date", "issue" }` for each. The generator applies one while `from` still belongs to `repo` (its record here, else the catalog's entry): the entry, its record here and its history in `versions.json` and `checksums.json` move to `to`, and `from` is freed. Applied, the line is a no-op kept as the record. A `to` that's taken stops the run. From the beta on, IDs never change.
+
 ## Checked releases: versions.json
 `versions.schema.json` is the format of `versions.json`, which `scripts/generate.cs` writes from the release check, beside `catalog.json`: the latest checked release of each add-on for each edition, so the app finds updates without asking GitHub. `addons` is keyed by catalog ID, then by edition ID.
 

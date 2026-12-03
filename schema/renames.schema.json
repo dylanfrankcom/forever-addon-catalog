@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dylanfrankcom/forever-addon-catalog/schema/renames.schema.json",
+  "title": "Forever Add-on Catalog: IDs renamed before the beta",
+  "description": "renames.json: add-on IDs renamed before the 0.9.0 beta. scripts/generate.cs applies each while its old ID still belongs to its repo; from the beta on, IDs never change.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["renames"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "$comment": { "type": "string" },
+    "renames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to", "repo", "reason", "date"],
+        "properties": {
+          "from": { "description": "The old ID.", "$ref": "catalog.schema.json#/$defs/id" },
+          "to": { "description": "The new ID: one no entry has and ids.json doesn't record.", "$ref": "catalog.schema.json#/$defs/id" },
+          "repo": { "description": "The GitHub repo (owner/name) the old ID belongs to: the rename applies only while it does.", "type": "string", "pattern": "^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$" },
+          "reason": { "description": "Why.", "type": "string", "minLength": 1, "maxLength": 300 },
+          "date": { "description": "When it was decided.", "type": "string", "format": "date" },
+          "issue": { "description": "The catalog issue that did it.", "type": "integer", "minimum": 1 }
+        }
+      }
+    }
+  }
+}
