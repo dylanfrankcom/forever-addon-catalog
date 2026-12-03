@@ -1860,7 +1860,7 @@ static class Generator
 
         // 4. The entries. A name-only author's ID (a bot's file with the .toc's Author, no record) is never a GitHub account's:
         // an account whose ID it would be gets a numbered one, so a name alone never joins them.
-        // A gone author ID with no GitHub account recorded goes back only to the login it was made from.
+        // A gone author ID with no GitHub account recorded is never given out again: a login alone doesn't say it's the same account.
         var authors = new Authors(inputs.Overrides.Values.Where(o => NameOnly(o, inputs.CuratedAuthors) is not null)
             .Select(o => Str(o["author"])!).ToHashSet(StringComparer.Ordinal),
             Authors.Bound(inputs.Ids?["authors"] as JsonObject, inputs.Catalog["authors"] as JsonObject, inputs.CuratedAuthors))
@@ -2232,7 +2232,7 @@ static class Generator
     {
         readonly Dictionary<string, (string Owner, string Name, long? Account)> byId = new(StringComparer.Ordinal);
 
-        /// <summary>Gone author IDs with no account recorded (ids.json): each only for the login it was made from.</summary>
+        /// <summary>Gone author IDs with no account recorded (ids.json): never given out again, to any login.</summary>
         public IReadOnlySet<string> Retired { get; init; } = new HashSet<string>(StringComparer.Ordinal);
 
         // The account each author was made from, as the catalog last published it, and the other way round.
@@ -2307,7 +2307,7 @@ static class Generator
         bool Taken(string id, string owner, long? account) =>
             (byId.TryGetValue(id, out var other) && (!other.Owner.Equals(owner, StringComparison.OrdinalIgnoreCase) || (other.Account is { } o && account is { } c && o != c)))
             || (reserved?.Contains(id) ?? false)
-            || (Retired.Contains(id) && id != Text.Slug(owner))
+            || Retired.Contains(id)
             || (accountOf.TryGetValue(id, out var bound) && bound != account);
 
         void Add(string id, string owner, long? account, string? tocAuthor)
@@ -3901,7 +3901,7 @@ static class Ids
 
     /// <summary>
     /// Author IDs used before with no GitHub account recorded, gone from the catalog and with no hand-written record:
-    /// only the login each was made from may take it back.
+    /// none is given out again.
     /// </summary>
     public static IEnumerable<string> UnboundAuthors(JsonObject? ids, JsonObject? published, JsonObject? curated) =>
         (ids?["authors"] as JsonObject ?? []).Where(a => a.Value?["githubId"] is null && !(published?.ContainsKey(a.Key) ?? false)
@@ -6564,9 +6564,9 @@ static class SelfTest
             stranger.Addons is [var st] && Str(st["id"]) != "thing");
         Check("ids: a gone author's ID made from one account is never given to another; its own account gets it back",
             retiredBound.Addons.Count == 0 && retiredBound.Held == 1 && retiredOwn.Addons is [var ro] && Str(ro["author"]) == "a");
-        Check("ids: a gone author's ID with no account goes back only to the login it was made from",
-            retiredName.Addons is [var rn2] && Str(rn2["author"]) == "ab" && retiredOther.Addons is [var ro2] && Str(ro2["author"]) == "ab-2"
-            && new Generator.Authors { Retired = new HashSet<string>(StringComparer.Ordinal) { "x", "x-2" } }.IdFor("X", 3, null) == "x"
+        Check("ids: a gone author's ID with no account is never given out again, even to the login it was made from",
+            retiredName.Addons is [var rn2] && Str(rn2["author"]) == "ab-3" && retiredOther.Addons is [var ro2] && Str(ro2["author"]) == "ab-2-2"
+            && new Generator.Authors { Retired = new HashSet<string>(StringComparer.Ordinal) { "x", "x-2" } }.IdFor("X", 3, null) == "x-3"
             && new Generator.Authors(null, Obj("""{"x":{"githubId":9}}""")) { Retired = new HashSet<string>(StringComparer.Ordinal) { "x-2" } }.IdFor("X", 3, null) == "x-3"
             && Ids.UnboundAuthors(Obj("""{"authors":{"a":{},"b":{"githubId":1},"c":{},"d":{}}}"""), Obj("""{"c":{}}"""), Obj("""{"d":{}}""")).SequenceEqual(["a"]));
         var idsBefore = Obj("""{"schemaVersion":1,"addons":{"gone":{"repos":["g/Gone"]}},"authors":{"old":{}}}""");
