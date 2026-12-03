@@ -1126,7 +1126,8 @@ static class Generator
         return folders.Count(f => !f.StartsWith(stem, StringComparison.OrdinalIgnoreCase) && !f.StartsWith('!')) > 5;
     }
 
-    static int? CurseForgeId(JsonObject row) => int.TryParse(Str(row["toc"]?["curseforge"]), out var id) && id > 0 ? id : null;
+    /// <summary>The CurseForge project a .toc declares: the main folder's own (MainToc), never a bundled add-on's.</summary>
+    static int? CurseForgeId(JsonObject toc) => int.TryParse(Str(toc["curseforge"]), out var id) && id > 0 ? id : null;
 
     /// <summary>The GitHub repos, CurseForge IDs and folders an entry (previous or override) is known by.</summary>
     public static (List<string> Repos, List<int> CurseForge, List<string> Folders) Keys(JsonObject entry)
@@ -1157,7 +1158,7 @@ static class Generator
         {
             signals.Add(("its .toc names the entry's CurseForge project", false));
         }
-        if (Str(l.Row["toc"]?["wago"])?.Trim() is { Length: > 0 } wago
+        if (Str(MainToc(l)["wago"])?.Trim() is { Length: > 0 } wago
             && (sources.Any(s => Str(s["type"]) == "wago" && string.Equals(Str(s["id"]), wago, StringComparison.Ordinal))
                 || string.Equals(Str(entry["links"]?["wago"])?.TrimEnd('/').Split('/')[^1], wago, StringComparison.Ordinal)))
         {
@@ -1473,7 +1474,7 @@ static class Generator
                 continue;
             }
             // The repo's .toc names one CurseForge project: with several add-ons, it can't be told whose.
-            listings.Add(new(repo, row, check["good"]!.AsObject(), main, folders, mainFolder, prefix is null ? CurseForgeId(row) : null,
+            listings.Add(new(repo, row, check["good"]!.AsObject(), main, folders, mainFolder, prefix is null ? CurseForgeId(MainToc(row, main, mainFolder)) : null,
                 Str(main["published"]) ?? "", prefix) { Check = check });
         }
 
@@ -2412,8 +2413,11 @@ static class Generator
             }
         }
         var checks = inputs.Checks.GroupBy(c => Str(c["repo"]) ?? "", StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
-        // Every page each repo's own .toc declares (a fork's keeps the original's), to find one that two repos claim.
-        var claims = inputs.Candidates.Values.Where(r => r["fork"]?.GetValue<bool>() != true)
+        // Every page each repo's own .toc declares (a fork's keeps the original's), to find one that two repos claim. A
+        // repo whose release has another main folder than the .toc discovery picked (an add-on bundled in it) claims none.
+        bool TocIsItsOwn(JsonObject r) => !(checks.TryGetValue(Str(r["repo"]) ?? "", out var c) && (c["good"] as JsonObject)?.FirstOrDefault().Value is JsonObject good
+            && Str(good["main"]) is { Length: > 0 } main && !Belongs(Str(r["toc"]?["path"]) ?? "", main, rootCounts: true));
+        var claims = inputs.Candidates.Values.Where(r => r["fork"]?.GetValue<bool>() != true && TocIsItsOwn(r))
             .SelectMany(r => DeclaredPages(r).Select(p => (p.Key, Repo: Str(r["repo"])!)))
             .GroupBy(c => c.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Select(c => c.Repo).ToList(), StringComparer.Ordinal);
         var takenPages = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -6280,6 +6284,19 @@ static class SelfTest
         Check("re-uploads: an override naming another repo switches a listed entry to it, keeping the ID; the one listed before is a copy",
             switched.Addons.Count == 1 && Str(switched.Addons[0]["id"]) == "details" && Str(switched.Addons[0]["sources"]![0]!["repo"]) == "tercioo/Details"
             && switched.Held == 0);
+        // A repo that bundles another add-on (Frames ships Mover in a folder of its own), where discovery picked the
+        // bundled add-on's .toc: its CurseForge page isn't the entry's.
+        Inputs One(JsonObject r) => new Inputs(Obj("""{"editions":{"forever":{}},"addons":[]}"""),
+            new Dictionary<string, JsonObject>(StringComparer.OrdinalIgnoreCase) { [Str(r["repo"])!] = r },
+            [Check_(Str(r["repo"])!, ["Frames", "Mover"], "forever")], new Dictionary<string, JsonObject>(StringComparer.Ordinal), Obj("{}"), [])
+            { Held = new Generator.Hold(true, new HashSet<string>(StringComparer.Ordinal)) };
+        var bundledRow = Row("a/Frames", "Mover", "Moves frames.", description: "Raid frames.", curseforge: "1785887");
+        bundledRow["toc"]!["path"] = "Mover/Mover.toc";
+        var ownRow = Row("a/Frames", "Frames", "Frames.", curseforge: "1785887");
+        ownRow["toc"]!["path"] = "Frames.toc";
+        bool HasCurseForge(Result r) => r.Addons.Count == 1 ? r.Addons.Single()["sources"]!.AsArray().Any(s => Str(s?["type"]) == "curseforge") : throw new Exception("not listed");
+        Check("curseforge: only the main folder's own .toc gives an entry its CurseForge page, never a bundled add-on's",
+            !HasCurseForge(Generator.Build(One(bundledRow), pairDay)) && HasCurseForge(Generator.Build(One(ownRow), pairDay)));
         Check("look-alike: a near name (case, spacing, punctuation) of an established entry is held",
             Generator.LookAlike("deadly boss mods", "DBM_Core", "x/DBM_Core", [Obj("""{"id":"dbm-core","name":"Deadly Boss Mods","folders":["DBM-Core"]}""")]) == "dbm-core");
         var heldDir = Path.Combine(Path.GetTempPath(), $"held-{Guid.NewGuid():N}");
