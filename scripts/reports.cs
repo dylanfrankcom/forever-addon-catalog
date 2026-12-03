@@ -390,7 +390,7 @@ try
             var heldNow = Read(inPath)!.AsArray();
             var repos = Held.Record(heldNow, before?["repos"] as JsonArray, at);
             // The folders held as contested (copies from several owners, none clearly the original), kept from run to run.
-            var contested = Held.RecordContested(heldNow, before?["contested"] as JsonArray);
+            var contested = Held.RecordContested(heldNow, before?["contested"] as JsonArray, at);
             // The generator's listings from declared pages (--declared), kept for 30 days for the maintainer.
             var declared = Held.RecordDeclared(declaredPath is not null && File.Exists(declaredPath) ? Read(declaredPath) as JsonObject : null,
                 before?["declared"] as JsonObject, at);
@@ -2762,22 +2762,48 @@ static class Held
         return new JsonArray(repos.Take(500).ToArray());
     }
 
+    /// <summary>How long a contested folder stays in the record once no copy of it is held as contested.</summary>
+    public const int ContestedDays = 30;
+
     /// <summary>
-    /// The main folders held as contested (generate.cs --held-out, a held repo's "contested"), added to those in the last
-    /// record, lower-cased, once each: copies from several owners with no clear original stay contested when some of them
-    /// are later blocked or gone, until the catalog lists the add-on (the maintainer named a repo).
+    /// The main folders held as contested ({folder, seen}): those held as contested this run (generate.cs --held-out, a held
+    /// repo's "contested"), seen now, and the last record's, kept while seen within <see cref="ContestedDays"/> days (an
+    /// older record's plain folder counts as seen now). Lower-cased, once each, the most recently seen 2000. Copies from
+    /// several owners with no clear original stay contested when some are later blocked or gone, and the folder drops out
+    /// once no copy has been held for it in that time.
     /// </summary>
-    public static JsonArray RecordContested(JsonArray now, JsonArray? before) => new(
-        (before ?? []).Select(f => Json.Str(f)).Concat(now.OfType<JsonObject>().Select(r => Json.Str(r["contested"])))
-            .OfType<string>().Where(f => f.Length is > 0 and <= 100 && f == f.ToLowerInvariant() && !f.Contains('/') && !f.Contains('\\'))
-            .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).Take(2000).Select(f => (JsonNode)JsonValue.Create(f)!).ToArray());
+    public static JsonArray RecordContested(JsonArray now, JsonArray? before, DateTimeOffset at)
+    {
+        var stamp = at.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+        var cutoff = at.ToUniversalTime().AddDays(-ContestedDays).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+        static bool Folder(string? f) => f is { Length: > 0 and <= 100 } && f == f.ToLowerInvariant() && !f.Contains('/') && !f.Contains('\\');
+        var seen = new Dictionary<string, string>(StringComparer.Ordinal);
+        void See(string? folder, string? when)
+        {
+            if (Folder(folder) && when is not null && string.CompareOrdinal(when, cutoff) >= 0
+                && (!seen.TryGetValue(folder!, out var was) || string.CompareOrdinal(when, was) > 0))
+            {
+                seen[folder!] = when;
+            }
+        }
+        foreach (var f in before ?? [])
+        {
+            See(f is JsonObject o ? Json.Str(o["folder"]) : Json.Str(f), f is JsonObject o2 ? Json.Str(o2["seen"]) : stamp);
+        }
+        foreach (var r in now.OfType<JsonObject>())
+        {
+            See(Json.Str(r["contested"]), stamp);
+        }
+        return new(seen.OrderByDescending(p => p.Value, StringComparer.Ordinal).Take(2000).OrderBy(p => p.Key, StringComparer.Ordinal)
+            .Select(p => (JsonNode)new JsonObject { ["folder"] = p.Key, ["seen"] = p.Value }).ToArray());
+    }
 
     /// <summary>The record's contested folders that the catalog doesn't list, for the generator (generate.cs ReadHeld).</summary>
     public static List<string> Contested(JsonObject catalog, JsonArray? record)
     {
         var listed = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>()
             .SelectMany(a => (a["folders"]?.AsArray() ?? []).Select(f => Json.Str(f)?.ToLowerInvariant())).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        return (record ?? []).Select(f => Json.Str(f)).OfType<string>().Where(f => !listed.Contains(f)).ToList();
+        return (record ?? []).Select(f => f is JsonObject o ? Json.Str(o["folder"]) : Json.Str(f)).OfType<string>().Where(f => !listed.Contains(f)).ToList();
     }
 
     /// <summary>The start of a withdrawal's reason (generate.cs WithdrawnPrefix): those in the record are carried forward.</summary>
@@ -9141,11 +9167,14 @@ static class Tests
             new JsonArray(Obj("""{"repo":"x/bagnonplus","reason":"like bagnon","since":"2026-11-01T00:00:00Z"}"""), Obj("""{"repo":"z/gone","reason":"r","since":"2026-11-01T00:00:00Z"}""")), stateNow);
         Expect("held record: each held repo with its reason and the time it was first held; odd names and repos no longer held leave",
             heldNow.Select(r => $"{Json.Str(r!["repo"])}|{Json.Str(r["since"])}").SequenceEqual(["x/BagnonPlus|2026-11-01T00:00:00Z", "y/New|2026-11-30T06:05:00Z"]));
+        var contestedAt = new DateTimeOffset(2026, 12, 2, 0, 0, 0, TimeSpan.Zero);
         var contestedNow = Held.RecordContested(new JsonArray(Obj("""{"repo":"a/Thing","reason":"r","contested":"thing"}"""), Obj("""{"repo":"b/X","reason":"r"}"""),
-            Obj("""{"repo":"c/Y","reason":"r","contested":"Bad"}""")), new JsonArray("older", "thing"));
-        Expect("held record: contested folders are added to the last record's, once each, lower-cased only; the catalog's listed ones aren't given",
-            contestedNow.ToJsonString() == """["older","thing"]"""
-            && Held.Contested(Obj("""{"addons":[{"id":"older","folders":["Older"]}]}"""), contestedNow).SequenceEqual(["thing"]));
+            Obj("""{"repo":"c/Y","reason":"r","contested":"Bad"}""")),
+            new JsonArray("legacy", Obj("""{"folder":"recent","seen":"2026-11-20T00:00:00Z"}"""), Obj("""{"folder":"stale","seen":"2026-10-01T00:00:00Z"}"""),
+                Obj("""{"folder":"thing","seen":"2026-11-01T00:00:00Z"}""")), contestedAt);
+        Expect("held record: contested folders seen now are stamped now, older ones kept within the days and dropped after, lower-cased only; the catalog's listed ones aren't given",
+            contestedNow.ToJsonString() == """[{"folder":"legacy","seen":"2026-12-02T00:00:00Z"},{"folder":"recent","seen":"2026-11-20T00:00:00Z"},{"folder":"thing","seen":"2026-12-02T00:00:00Z"}]"""
+            && Held.Contested(Obj("""{"addons":[{"id":"legacy","folders":["Legacy"]}]}"""), contestedNow).SequenceEqual(["recent", "thing"]));
         var heldStore = Store.From(null);
         heldStore.Suggestions["h1"] = Obj("""{"folders":["NewThing"]}""");
         heldStore.Suggestions["h2"] = Obj("""{"folders":["Auctionator"]}""");

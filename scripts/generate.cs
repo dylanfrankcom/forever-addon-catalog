@@ -1653,12 +1653,15 @@ static class Generator
             // before (the sealed record): a copy left alone by the others' holds or blocks is held, not listed.
             var groupFolders = group.SelectMany(l => l.Folders).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var groupProjects = group.Select(l => l.CurseForge).OfType<int>().ToHashSet();
+            // A copy whose own .toc names one of the group's owners as its author is a copy of that owner's add-on, not a rival.
             var others = rivals.Where(r => !group.Any(l => string.Equals(l.Owner, r.Owner, StringComparison.OrdinalIgnoreCase))
-                && (r.Folders.Any(groupFolders.Contains) || r.CurseForge is { } cf && groupProjects.Contains(cf))).ToList();
+                && (r.Folders.Any(groupFolders.Contains) || r.CurseForge is { } cf && groupProjects.Contains(cf))
+                && !group.Any(l => string.Equals(Text.Clean(Str(OwnToc(r.Row, r.MainFolder)["author"]) ?? "", dropVersions: false).Trim(), l.Owner, StringComparison.OrdinalIgnoreCase))).ToList();
             var contestedBefore = inputs.Held?.Contested is { } was && group.Any(l => was.Contains(l.MainFolder.ToLowerInvariant()));
             if (!group.Any(l => known[l]) && (contestedBefore || group.Concat(others).Select(l => l.Owner).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1))
             {
-                var original = contestedBefore ? null : Original([.. group, .. others]);
+                // A clear original still wins, contested before or not.
+                var original = Original([.. group, .. others]);
                 foreach (var other in group.Where(l => original is null || !string.Equals(l.Owner, original.Owner, StringComparison.OrdinalIgnoreCase)))
                 {
                     result.Hold(other.Repo, original is null
@@ -6573,6 +6576,28 @@ static class SelfTest
         var listedBefore_ = Copies(["a/Thing"], contested: new HashSet<string>(["thing"], StringComparer.Ordinal),
             addons: """[{"id":"thing","name":"Thing","sources":[{"type":"github","repo":"a/Thing"}],"folders":["Thing"]}]""");
         var twoOwners = Copies(["a/Thing", "b/Thing"]);
+        // A clear original (oldest and most starred) is listed though its folder was contested before; a mirror whose
+        // .toc names the group's owner as its author doesn't contest it.
+        Result StarredCopies(string[] repos, int stars, IReadOnlySet<string>? contested = null, string? mirrorAuthor = null)
+        {
+            var rows = repos.ToDictionary(r => r, r => Row(r, "Thing", "Things.", author: r.EndsWith("mirror", StringComparison.Ordinal) ? mirrorAuthor : null), StringComparer.OrdinalIgnoreCase);
+            foreach (var r in rows.Values)
+            {
+                r["toc"]!["path"] = "Thing.toc";
+                r["stars"] = r["repo"]!.GetValue<string>().EndsWith("mirror", StringComparison.Ordinal) ? 0 : stars;
+                r["created"] = r["repo"]!.GetValue<string>().EndsWith("mirror", StringComparison.Ordinal) ? "2026-01-01T00:00:00Z" : "2020-01-01T00:00:00Z";
+            }
+            return Generator.Build(new Inputs(Obj("""{"editions":{"forever":{}},"addons":[]}"""), rows,
+                [.. repos.Select(r => Check_(r, ["Thing"], "forever"))], new Dictionary<string, JsonObject>(StringComparer.Ordinal), Obj("{}"), [])
+                { Held = new Generator.Hold(true, new HashSet<string>(StringComparer.Ordinal), Contested: contested) }, pairDay);
+        }
+        var clearOriginal = StarredCopies(["a/Thing"], 20, contested: new HashSet<string>(["thing"], StringComparer.Ordinal));
+        var namesOwner = StarredCopies(["a/Thing", "b/thing-mirror"], 0, mirrorAuthor: "a");
+        var namesOther = StarredCopies(["a/Thing", "b/thing-mirror"], 0, mirrorAuthor: "someone");
+        Check("copies: a clear original wins though contested before; a held copy naming the owner as its author doesn't contest it",
+            clearOriginal.Addons.Count == 1 && clearOriginal.Held == 0
+            && namesOwner.Addons.Count == 1 && Str(namesOwner.Addons[0]["sources"]![0]!["repo"]) == "a/Thing"
+            && namesOther.Addons.Count == 0);
         Check("copies: another owner's copy held or never added, or a folder contested before, keeps a lone copy held; one listed before isn't",
             copyAlone.Addons.Count == 1 && copyAlone.Held == 0
             && withMirror.Addons.Count == 0 && withMirror.Held == 2
