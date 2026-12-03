@@ -1561,6 +1561,8 @@ static class Generator
                 result.Drop("listed from its pages until players' files from them name its repo", repo);
                 continue;
             }
+            // Listed from the page players have it from instead of held, once every screen below has passed.
+            var pageFirst = false;
             if (isNew && inputs.Held is { } hold)
             {
                 // Every hold reads the same in public, whatever the reason (only a count).
@@ -1572,18 +1574,19 @@ static class Generator
                 if (hold.Folders.Contains(mainFolder.ToLowerInvariant()))
                 {
                     // Its own .toc declares the very page players have it from: listed from that page (step 5b), under its
-                    // screens and the daily limit, and from GitHub only once players' files from it name the repo. A
-                    // re-upload gains nothing: its copied .toc points players to the author's own page.
+                    // screens and the daily limit, and from GitHub only once players' files from it name the repo, but only
+                    // when the screens below pass too (a look-alike or a mirror is held, whatever page it declares).
                     if (hold.Places?.GetValueOrDefault(mainFolder.ToLowerInvariant()) is { } places
                         && DeclaredPages(new JsonObject { ["toc"] = OwnToc(row, mainFolder).DeepClone() }).Any(p => places.Contains(p.Key)))
                     {
-                        result.FromPages.Add(repo);
-                        result.Drop("listed from the page players have it from until players' files from it name its repo", repo);
+                        pageFirst = true;
+                    }
+                    else
+                    {
+                        Rival(row);
+                        result.Hold(repo, $"players have its add-on ({mainFolder}) from another page");
                         continue;
                     }
-                    Rival(row);
-                    result.Hold(repo, $"players have its add-on ({mainFolder}) from another page");
-                    continue;
                 }
             }
             // A folder another entry's own app installs: listing it would give that folder two owners.
@@ -1605,6 +1608,12 @@ static class Generator
             {
                 Rival(row);
                 result.Hold(repo, mirror);
+                continue;
+            }
+            if (pageFirst)
+            {
+                result.FromPages.Add(repo);
+                result.Drop("listed from the page players have it from until players' files from it name its repo", repo);
                 continue;
             }
             // The repo's .toc names one CurseForge project: with several add-ons, it can't be told whose.
@@ -5716,6 +5725,11 @@ static class SelfTest
             new Dictionary<string, IReadOnlySet<string>>(StringComparer.Ordinal) { ["gatherthing"] = new HashSet<string>(pages, StringComparer.Ordinal) });
         var samePage = Generator.Build(In([gather], checks: [released], hold: PlayersHave("curseforge:334918")), day);
         var anotherPage = Generator.Build(In([gather], checks: [released], hold: PlayersHave("curseforge:999")), day);
+        // A re-upload with the author's .toc copied declares the same page: the mirror screen still holds it.
+        var copied = DRow("m/gatherthing-mirror", "GatherThing.toc", "334918", "O67jQPN3", repoId: 42);
+        var mirrorPage = Generator.Build(In([copied], checks: [Check_("m/gatherthing-mirror", ["GatherThing"], "forever")], hold: PlayersHave("curseforge:334918")), day);
+        Check("declared: a repo declaring the page players have is still held when it looks like a mirror",
+            mirrorPage.Addons.Count == 0 && HeldFor(mirrorPage, "m/gatherthing-mirror", "mirror"));
         var noCap = Generator.Build(In([gather], cap: 0, checks: [released], hold: PlayersHave("wago:O67jQPN3")), day);
         Check("declared: a new repo with a release whose .toc declares the page players have it from is listed from that page; another page is held",
             Find(samePage, "gatherthing") is { } sp && sp["sources"]!.AsArray().All(s => Str(s?["type"]) != "github") && Str(sp["from"]?["entry"]) == "declared"
