@@ -428,6 +428,7 @@ jobs:
             dotnet run scripts/reports.cs -- undo-marks --changed "$RUNNER_TEMP/list-changed.txt" --base "$RUNNER_TEMP/list-base"
           } > "$RUNNER_TEMP/list-pr.md"
           git push -f origin reports/list
+          bash .github/fit-body.sh "$RUNNER_TEMP/list-pr.md"
           gh pr create --base main --head reports/list --title "List add-ons players suggested (decided automatically)" --body-file "$RUNNER_TEMP/list-pr.md"
           gh pr merge reports/list --squash --delete-branch
       # The rules' verdicts are in facts.json. Claude reviews what they leave open, only when the facts changed since its
@@ -544,6 +545,7 @@ jobs:
             dotnet run scripts/reports.cs -- undo-marks --changed "$RUNNER_TEMP/changed.txt" --base "$RUNNER_TEMP/base"
           } > "$RUNNER_TEMP/auto-pr.md"
           git push -f origin reports/auto
+          bash .github/fit-body.sh "$RUNNER_TEMP/auto-pr.md"
           gh pr create --base main --head reports/auto --title "Confirm versions players reported (decided automatically)" --body-file "$RUNNER_TEMP/auto-pr.md"
           gh pr merge reports/auto --squash --delete-branch
           git fetch --no-tags -q origin main
@@ -629,10 +631,12 @@ jobs:
               git commit -q -F "$dir/title"
               if [ -n "$head" ]; then
                 if git push -q --force-with-lease="$branch:$head" origin "$branch"; then
+                  bash .github/fit-body.sh "$dir/body.md"
                   gh pr edit "$number" --title "$(cat "$dir/title")" --body-file "$dir/body.md" >/dev/null || true
                   echo "Refreshed $branch on today's main."
                 fi
               elif git push -q origin "$branch"; then
+                bash .github/fit-body.sh "$dir/body.md"
                 gh pr create --base main --head "$branch" --title "$(cat "$dir/title")" --body-file "$dir/body.md" --label needs-maintainer >/dev/null
                 echo "Opened $branch."
               fi
@@ -673,8 +677,10 @@ jobs:
           else
             git push -q -f origin reports/housekeeping
             if [ -n "$house" ]; then
+              bash .github/fit-body.sh "$RUNNER_TEMP/items/house/body.md"
               gh pr edit "$house" --body-file "$RUNNER_TEMP/items/house/body.md" >/dev/null
             else
+              bash .github/fit-body.sh "$RUNNER_TEMP/items/house/body.md"
               gh pr create --base main --head reports/housekeeping --title "Housekeeping by the reports workflow" --body-file "$RUNNER_TEMP/items/house/body.md" >/dev/null
             fi
           fi
