@@ -207,8 +207,10 @@ jobs:
           } > "$RUNNER_TEMP/pr.md"
           git push -f origin tags/infer
           if [ -n "$pr" ]; then
+            bash .github/fit-body.sh "$RUNNER_TEMP/pr.md"
             gh pr edit "$pr" --title "Tags from the closed list" --body-file "$RUNNER_TEMP/pr.md"
           else
+            bash .github/fit-body.sh "$RUNNER_TEMP/pr.md"
             gh pr create --base main --head tags/infer --title "Tags from the closed list" --body-file "$RUNNER_TEMP/pr.md"
           fi
           if [ "$auto" = true ]; then

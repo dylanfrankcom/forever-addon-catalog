@@ -193,8 +193,10 @@ jobs:
           } > "$RUNNER_TEMP/pr.md"
           git push -f origin similar/choose
           if [ -n "$pr" ]; then
+            bash .github/fit-body.sh "$RUNNER_TEMP/pr.md"
             gh pr edit "$pr" --body-file "$RUNNER_TEMP/pr.md"
           else
+            bash .github/fit-body.sh "$RUNNER_TEMP/pr.md"
             gh pr create --base main --head similar/choose --title "Similar lists" --body-file "$RUNNER_TEMP/pr.md"
           fi
           if [ "$auto" = true ]; then
