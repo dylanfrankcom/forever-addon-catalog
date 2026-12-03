@@ -37,7 +37,7 @@ if (args is ["--self-test"])
 }
 
 string catalogArg = "catalog.json", candidatesArg = "candidates.json", checksArg = "checks.json", overridesArg = "overrides", listedArg = "listed",
-    optoutArg = "optout.json", iconsArg = "icons", versionsArg = "versions.json", confirmedArg = "confirmed.json", tagsArg = "tags.json", checksumsArg = "checksums.json", idsArg = "ids.json", similarArg = "similar.json";
+    optoutArg = "optout.json", iconsArg = "icons", versionsArg = "versions.json", confirmedArg = "confirmed.json", tagsArg = "tags.json", checksumsArg = "checksums.json", idsArg = "ids.json", similarArg = "similar.json", renamesArg = "renames.json";
 string? rankingsArg = null;
 var editionsArg = "editions.json";
 string? summaryArg = null, heldArg = null, heldOutArg = null;
@@ -65,6 +65,7 @@ for (var i = 0; i < args.Length; i++)
         case "--tags" when value is not null: tagsArg = value; i++; break;
         case "--checksums" when value is not null: checksumsArg = value; i++; break;
         case "--ids" when value is not null: idsArg = value; i++; break;
+        case "--renames" when value is not null: renamesArg = value; i++; break;
         case "--similar" when value is not null: similarArg = value; i++; break;
         case "--rankings" when value is not null: rankingsArg = value; i++; break;
         case "--held" when value is not null: heldArg = value; i++; break;
@@ -137,6 +138,23 @@ catch (Exception e) when (e is IOException or UnauthorizedAccessException or Jso
     return 1;
 }
 
+// IDs renamed before the 0.9.0 beta (renames.json): each moved before the build, while its old ID still belongs to its repo.
+List<Renames.Rename> renamed;
+try
+{
+    renamed = Renames.Due(Renames.Read(renamesArg), inputs.Catalog, inputs.Ids);
+    Renames.Apply(inputs.Catalog, inputs.Ids, inputs.Versions, renamed);
+}
+catch (Exception e) when (e is IOException or JsonException or InvalidOperationException or NullReferenceException)
+{
+    Console.Error.WriteLine($"Can't apply the renames: {e.Message}");
+    return 1;
+}
+foreach (var r in renamed)
+{
+    Console.WriteLine($"Renamed {r.From} to {r.To} ({r.Repo}).");
+}
+
 var today = DateOnly.FromDateTime(DateTime.UtcNow);
 var result = Generator.Build(inputs, today);
 if (Generator.Shrank(inputs.Catalog, result) is { } shrank)
@@ -155,7 +173,7 @@ else
     Icons.Keep(result, inputs, iconsArg);
 }
 File.WriteAllText(catalogArg, Generator.Write(result, inputs.Catalog, today));
-var previousVersions = File.Exists(versionsArg) ? File.ReadAllText(versionsArg) : null;
+var previousVersions = Renames.MoveKeys(File.Exists(versionsArg) ? File.ReadAllText(versionsArg) : null, renamed);
 if (Versions.Write(result, inputs.Catalog, previousVersions, DateTime.UtcNow) is { } versions)
 {
     File.WriteAllText(versionsArg, versions);
@@ -164,7 +182,7 @@ if (Ids.Write(result, inputs.Ids) is { } idsText)
 {
     File.WriteAllText(idsArg, idsText);
 }
-var previousChecksums = File.Exists(checksumsArg) ? File.ReadAllText(checksumsArg) : null;
+var previousChecksums = Renames.MoveKeys(File.Exists(checksumsArg) ? File.ReadAllText(checksumsArg) : null, renamed);
 if (Checksums.Write(result, inputs.Catalog, previousChecksums, today) is { } checksums)
 {
     File.WriteAllText(checksumsArg, checksums);
@@ -3708,6 +3726,92 @@ static class Versions
 /// or projects gets its ID again, and a repo with only the name is held for the maintainer. An author:
 /// the GitHub account it was made from, when it was.
 /// </summary>
+/// <summary>
+/// renames.json: add-on IDs renamed before the 0.9.0 beta, each { from, to, repo, reason, date }. A rename is due while
+/// from still belongs to repo (its ids.json record, else the previous catalog's entry): the entry, its ids.json record and its
+/// file history (versions.json, checksums.json) move to to, and from is freed. Applied, it's a no-op kept as the record.
+/// From the beta on, IDs never change.
+/// </summary>
+static class Renames
+{
+    public sealed record Rename(string From, string To, string Repo);
+
+    public static List<Rename> Read(string path) => !File.Exists(path) ? [] : (JsonNode.Parse(File.ReadAllText(path))!["renames"]?.AsArray() ?? [])
+        .OfType<JsonObject>().Select(r => new Rename(Generator.Str(r["from"])!, Generator.Str(r["to"])!, Generator.Str(r["repo"])!)).ToList();
+
+    /// <summary>The renames still to apply, in order. One whose new ID is taken (and not freed by an earlier one) stops the run.</summary>
+    public static List<Rename> Due(List<Rename> renames, JsonObject catalog, JsonObject? ids)
+    {
+        var entries = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>().ToList();
+        var due = new List<Rename>();
+        foreach (var r in renames)
+        {
+            bool Names(IEnumerable<string?> repos) => repos.Any(x => string.Equals(x, r.Repo, StringComparison.OrdinalIgnoreCase));
+            var belongs = ids?["addons"]?[r.From] is JsonObject record
+                ? Names((record["repos"]?.AsArray() ?? []).Select(x => Generator.Str(x)))
+                : entries.FirstOrDefault(a => Generator.Str(a["id"]) == r.From) is { } entry
+                    && Names((entry["sources"]?.AsArray() ?? []).Select(s => Generator.Str(s?["repo"])));
+            if (!belongs)
+            {
+                continue;
+            }
+            // Taken, unless an earlier rename in the list frees it.
+            if ((ids?["addons"]?[r.To] is not null || entries.Any(a => Generator.Str(a["id"]) == r.To)) && !due.Any(d => d.From == r.To) || due.Any(d => d.To == r.To))
+            {
+                throw new InvalidOperationException($"renames.json: {r.To} is taken, so {r.From} can't be renamed to it.");
+            }
+            due.Add(r);
+        }
+        return due;
+    }
+
+    /// <summary>Moves each due rename's old ID to its new one: the previous catalog's entry, its ids.json record and its versions.</summary>
+    public static void Apply(JsonObject catalog, JsonObject? ids, JsonObject? versions, List<Rename> due)
+    {
+        foreach (var r in due)
+        {
+            foreach (var a in (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>().Where(a => Generator.Str(a["id"]) == r.From).ToList())
+            {
+                a["id"] = r.To;
+            }
+            MoveKeys(ids?["addons"] as JsonObject, [r]);
+            MoveKeys(versions?["addons"] as JsonObject, [r]);
+        }
+    }
+
+    /// <summary>Moves each due rename's key in an object keyed by add-on ID.</summary>
+    public static void MoveKeys(JsonObject? byId, List<Rename> due)
+    {
+        foreach (var r in due)
+        {
+            if (byId?[r.From] is { } node)
+            {
+                byId.Remove(r.From);
+                byId[r.To] = node;
+            }
+        }
+    }
+
+    /// <summary>The same for a file's text (its "addons"), as the writers read the last published file.</summary>
+    public static string? MoveKeys(string? json, List<Rename> due)
+    {
+        if (json is null || due.Count == 0)
+        {
+            return json;
+        }
+        try
+        {
+            var o = JsonNode.Parse(json)!.AsObject();
+            MoveKeys(o["addons"] as JsonObject, due);
+            return o.ToJsonString();
+        }
+        catch (JsonException)
+        {
+            return json;
+        }
+    }
+}
+
 static class Ids
 {
     public const int SchemaVersion = 1;
@@ -6330,6 +6434,34 @@ static class SelfTest
         var pinned = Generator.Build(Owned("a/Thing", 8, "{}") is var pi ? pi with { CuratedAuthors = Obj("""{"a":{"name":"A","profiles":["https://github.com/a"],"githubId":7}}""") } : pi, ownedDay);
         Check("authors: a hand-written record's githubId holds even with none of its entries listed",
             pinned.Addons.Count == 0 && pinned.Held == 1 && Generator.Authors.Bound(null, Obj("""{"a":{"githubId":7},"b":{"name":"B"}}"""), Obj("""{"a":{"githubId":9}}""")).ToJsonString() == """{"a":{"githubId":9}}""");
+        // renames.json: due only while the old ID belongs to its repo; the entry, its record and its versions move, the old ID is freed.
+        var renameCatalog = Obj("""{"addons":[{"id":"thing","sources":[{"type":"github","repo":"p/Port"}]}]}""");
+        var renameIds = Obj("""{"addons":{"thing":{"repos":["p/Port"]},"other":{"repos":["o/Other"]}}}""");
+        var renameVersions = Obj("""{"addons":{"thing":{"forever":{}}}}""");
+        var renameList = new List<Renames.Rename> { new("thing", "port", "p/Port"), new("other", "elsewhere", "x/NotIt") };
+        var dueNow = Renames.Due(renameList, renameCatalog, renameIds);
+        Renames.Apply(renameCatalog, renameIds, renameVersions, dueNow);
+        var takenThrows = false;
+        try
+        {
+            Renames.Due([new("other", "port", "o/Other")], renameCatalog, renameIds);
+        }
+        catch (InvalidOperationException)
+        {
+            takenThrows = true;
+        }
+        Check("renames: due while the old ID belongs to its repo; the entry, its ids.json record and versions move, the old ID is freed; applied, a no-op; a taken new ID stops the run",
+            dueNow.Count == 1 && Str(renameCatalog["addons"]![0]!["id"]) == "port" && renameIds["addons"]!["thing"] is null && renameIds["addons"]!["port"] is not null
+            && renameVersions["addons"]!["port"] is not null && Renames.Due(renameList, renameCatalog, renameIds).Count == 0 && takenThrows
+            && Renames.MoveKeys("""{"addons":{"thing":1}}""", dueNow) == """{"addons":{"port":1}}""");
+        // In order: one rename frees an ID the next takes (a port moved off the plain ID, then its original onto it).
+        var chainCatalog = Obj("""{"addons":[{"id":"thing","sources":[{"type":"github","repo":"p/Port"}]},{"id":"thing-o","sources":[{"type":"github","repo":"o/Thing"}]}]}""");
+        var chainIds = Obj("""{"addons":{"thing":{"repos":["p/Port"]},"thing-o":{"repos":["o/Thing"]}}}""");
+        var chain = Renames.Due([new("thing", "port", "p/Port"), new("thing-o", "thing", "o/Thing")], chainCatalog, chainIds);
+        Renames.Apply(chainCatalog, chainIds, null, chain);
+        Check("renames: in order, a freed ID can be taken by the next rename",
+            chain.Count == 2 && Str(chainCatalog["addons"]![0]!["id"]) == "port" && Str(chainCatalog["addons"]![1]!["id"]) == "thing"
+            && chainIds["addons"]!["thing"]!["repos"]![0]!.GetValue<string>() == "o/Thing");
         // ids.json: every ID used before, kept after its entry or author is gone, so none is handed out again.
         Inputs WithIds(Inputs i, string ids) => i with { Ids = Obj(ids) };
         Inputs RepoOf(Inputs i, string repo, long id) { i.Candidates[repo]["repoId"] = id; return i; }
