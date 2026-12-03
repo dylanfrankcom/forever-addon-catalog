@@ -1481,6 +1481,12 @@ static class Generator
         var ownersCreated = inputs.Candidates.Values.Where(r => Str(r["ownerCreated"]) is not null)
             .GroupBy(r => Str(r["repo"])!.Split('/')[0], StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.Select(r => Str(r["ownerCreated"])!).Min(StringComparer.Ordinal)!, StringComparer.OrdinalIgnoreCase);
+        // Another owner's listed entry for editions a repo doesn't ship, when one of the two is the clear original: a port and
+        // its original, both listed (step 2b), so the look-alike screen leaves that entry out.
+        List<JsonObject> NotPortsOf(string repo, JsonObject row, JsonObject good, string mainFolder) => previous.Where(p =>
+            !(Keys(p).Repos.FirstOrDefault() is { } other && inputs.Candidates.GetValueOrDefault(other) is { } otherRow
+                && PortOriginal(new Listing(repo, row, good, new JsonObject(), [mainFolder], mainFolder, null, ""),
+                    new Listing(other, otherRow, EditionsOf(p), new JsonObject(), [mainFolder], mainFolder, null, "")) is not null)).ToList();
         // Repos left out below (held, or on the never-add list) that still count as copies when the rest are grouped (step 2):
         // holding or blocking one copy never makes another look like the only one.
         var rivals = new List<Listing>();
@@ -1612,7 +1618,8 @@ static class Generator
                 result.Hold(repo, $"its folder {covered} is one the entry {app}'s own app installs");
                 continue;
             }
-            if (isNew && LookAlike(Text.Untag(Text.Clean(Str(OwnToc(row, mainFolder)["title"]), dropVersions: true)), mainFolder, repo, previous,
+            if (isNew && LookAlike(Text.Untag(Text.Clean(Str(OwnToc(row, mainFolder)["title"]), dropVersions: true)), mainFolder, repo,
+                    NotPortsOf(repo, row, check["good"]!.AsObject(), mainFolder),
                     (main["needs"]?.AsArray() ?? []).Select(n => Str(n)).OfType<string>()) is { } like)
             {
                 Rival(row);
@@ -1643,7 +1650,7 @@ static class Generator
             string.Equals(Str(o["repo"]), l.Repo, StringComparison.OrdinalIgnoreCase) && Str(o["tagPrefix"]) == l.TagPrefix);
         var known = listings.ToDictionary(l => l, l => previous.Any(p => Matches(p, l, byFolder: false)) || inputs.Overrides.Values.Any(o => Matches(o, l, byFolder: false)));
         var kept = new List<Listing>();
-        foreach (var group in Groups(listings))
+        foreach (var group in Groups(listings).SelectMany(ByEdition))
         {
             // Repos from more than one GitHub owner with one add-on, none of them listed or named by an override: a
             // re-upload can't be told from the original by what it publishes (a newer release, more editions), so only a
@@ -1653,9 +1660,11 @@ static class Generator
             // before (the sealed record): a copy left alone by the others' holds or blocks is held, not listed.
             var groupFolders = group.SelectMany(l => l.Folders).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var groupProjects = group.Select(l => l.CurseForge).OfType<int>().ToHashSet();
+            var groupEditions = group.SelectMany(l => l.Good.Select(p => p.Key)).ToHashSet(StringComparer.Ordinal);
             // A copy whose own .toc names one of the group's owners as its author is a copy of that owner's add-on, not a rival.
             var others = rivals.Where(r => !group.Any(l => string.Equals(l.Owner, r.Owner, StringComparison.OrdinalIgnoreCase))
                 && (r.Folders.Any(groupFolders.Contains) || r.CurseForge is { } cf && groupProjects.Contains(cf))
+                && r.Good.Select(p => p.Key).Any(groupEditions.Contains)
                 && !group.Any(l => string.Equals(Text.Clean(Str(OwnToc(r.Row, r.MainFolder)["author"]) ?? "", dropVersions: false).Trim(), l.Owner, StringComparison.OrdinalIgnoreCase))).ToList();
             var contestedBefore = inputs.Held?.Contested is { } was && group.Any(l => was.Contains(l.MainFolder.ToLowerInvariant()));
             if (!group.Any(l => known[l]) && (contestedBefore || group.Concat(others).Select(l => l.Owner).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1))
@@ -1693,6 +1702,42 @@ static class Generator
             }
         }
         kept.Sort((a, b) => string.Compare(a.Repo, b.Repo, StringComparison.OrdinalIgnoreCase));
+
+        // 2b. Ports: two kept repos with one add-on (a folder or CurseForge project) for editions that don't overlap. When one
+        // is the clear original (Original), both are listed and the other is its port (portOf, step 4). Otherwise only one
+        // is kept: the one listed before, else the newer release; another owner's is held for the maintainer.
+        var portOf = new Dictionary<Listing, Listing>();
+        foreach (var a in kept.ToList())
+        {
+            foreach (var b in kept.ToList())
+            {
+                if (string.CompareOrdinal(a.Repo, b.Repo) >= 0 || !kept.Contains(a) || !kept.Contains(b) || !SharesAddon(a, b))
+                {
+                    continue;
+                }
+                if (PortOriginal(a, b) is { } original && !portOf.ContainsKey(original))
+                {
+                    var port = original == a ? b : a;
+                    if (!portOf.ContainsKey(port) && !portOf.ContainsValue(port))
+                    {
+                        portOf[port] = original;
+                        continue;
+                    }
+                }
+                var keep = known[a] != known[b] ? (known[a] ? a : b) : string.CompareOrdinal(a.Published, b.Published) >= 0 ? a : b;
+                var other = keep == a ? b : a;
+                kept.Remove(other);
+                portOf.Remove(other);
+                if (string.Equals(a.Owner, b.Owner, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.Drop("a copy of another listed add-on (same CurseForge project or folder)", $"{other.Repo} (kept {keep.Repo})");
+                }
+                else
+                {
+                    result.Hold(other.Repo, $"another GitHub owner's repo, {keep.Repo}, ships this add-on for other editions, and neither is clearly the original");
+                }
+            }
+        }
 
         // 3. IDs: an override's, else the one the previous catalog gave it (matched by repo, CurseForge project or main
         // folder, so a renamed repo keeps it), else a new one from the main folder.
@@ -1733,7 +1778,10 @@ static class Generator
         }
         foreach (var l in kept.Where(l => !ids.ContainsKey(l)).ToList())
         {
-            var p = previous.FirstOrDefault(p => Matches(p, l, byFolder: true)) is { } match ? Str(match["id"]) : null;
+            // Its own repo first; by CurseForge project or folder only an entry for the editions it ships (not its port's or original's).
+            var p = (previous.FirstOrDefault(p => Keys(p).Repos.Contains(l.Repo, StringComparer.OrdinalIgnoreCase))
+                ?? previous.FirstOrDefault(p => Matches(p, l, byFolder: true) && (EditionsOf(p).Count == 0 || EditionsOf(p).Any(e => l.Good.ContainsKey(e.Key))))) is { } match
+                ? Str(match["id"]) : null;
             // A listed entry follows its repository too: a repo now at its name with another permanent ID (the old one
             // renamed and its name taken) is held for the maintainer.
             if (p is not null && !Ids.SameRepository(inputs.Ids, p, l))
@@ -1768,7 +1816,8 @@ static class Generator
             }
         }
         reserved.UnionWith(Ids.AddonIds(inputs.Ids));
-        foreach (var l in kept.Where(l => !ids.ContainsKey(l)))
+        // An original picks its new ID before its ports.
+        foreach (var l in kept.Where(l => !ids.ContainsKey(l)).OrderBy(l => portOf.ContainsKey(l)))
         {
             var stem = Text.Slug(l.MainFolder) is { Length: > 0 } s ? s : Text.Slug(l.Repo[(l.Repo.IndexOf('/') + 1)..]);
             var id = stem;
@@ -1814,6 +1863,10 @@ static class Generator
                 continue;
             }
             var entry = Entry(l, ids[l], previous, editionIds, today, authors);
+            if (portOf.TryGetValue(l, out var originalOf) && ids.TryGetValue(originalOf, out var originalId))
+            {
+                entry["portOf"] = originalId;
+            }
             result.Good[ids[l]] = (l.Repo, l.Good);
             if (RepoId(l.Row) is { } repoId)
             {
@@ -1871,6 +1924,13 @@ static class Generator
             }
         }
 
+        // A port whose original wasn't listed after all (held in step 4) is listed alone, with no portOf.
+        var listedIds = result.Addons.Select(a => Str(a["id"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        foreach (var a in result.Addons.Where(a => Str(a["portOf"]) is { } o && !listedIds.Contains(o)))
+        {
+            a.Remove("portOf");
+        }
+
         // 5. Overrides with no listed add-on: complete entries for add-ons that aren't released on GitHub. An override
         // tied to a GitHub repo ("repo") is never listed by itself: that repo's release has to pass the check. One the
         // reports linked to a repo keeps its hand-written editions, and falls back to them while the release doesn't pass.
@@ -1923,7 +1983,7 @@ static class Generator
 
         // 6. Dependencies, as catalog IDs: the .toc's required and optional add-ons that other entries ship.
         var owners = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var a in result.Addons)
+        foreach (var a in result.Addons.OrderBy(a => a["portOf"] is not null))
         {
             foreach (var f in Strings(a["folders"]))
             {
@@ -3162,6 +3222,38 @@ static class Generator
     /// The clear original among repos that ship one add-on: the one repo that is both the oldest and the most starred,
     /// with at least OriginalStars, or none. Both are hard for a re-upload to fake at once.
     /// </summary>
+    /// <summary>An entry's editions (its "editions" keys), as a release check's "good" object.</summary>
+    static JsonObject EditionsOf(JsonObject entry) => new((entry["editions"] as JsonObject ?? []).Select(p => KeyValuePair.Create(p.Key, (JsonNode?)new JsonObject())));
+
+    /// <summary>Two repos with one add-on: a folder or a CurseForge project in common.</summary>
+    static bool SharesAddon(Listing a, Listing b) => a.Folders.Intersect(b.Folders, StringComparer.OrdinalIgnoreCase).Any()
+        || a.CurseForge is { } cf && cf == b.CurseForge;
+
+    /// <summary>
+    /// A port and its original: two owners' repos with one add-on for editions that don't overlap. The original is the
+    /// clear original of the two (<see cref="Original"/>); null when they share an edition, an owner, or neither is clear.
+    /// </summary>
+    public static Listing? PortOriginal(Listing a, Listing b) => !string.Equals(a.Owner, b.Owner, StringComparison.OrdinalIgnoreCase)
+        && a.Good.Count > 0 && b.Good.Count > 0 && !a.Good.Any(p => b.Good.ContainsKey(p.Key)) ? Original([a, b]) : null;
+
+    /// <summary>A group of copies split where its repos share no edition: a port and its original stay apart (step 2b).</summary>
+    static IEnumerable<List<Listing>> ByEdition(List<Listing> group)
+    {
+        var parent = Enumerable.Range(0, group.Count).ToArray();
+        int Find(int i) => parent[i] == i ? i : parent[i] = Find(parent[i]);
+        for (var i = 0; i < group.Count; i++)
+        {
+            for (var j = i + 1; j < group.Count; j++)
+            {
+                if (group[i].Good.Any(p => group[j].Good.ContainsKey(p.Key)))
+                {
+                    parent[Find(i)] = Find(j);
+                }
+            }
+        }
+        return Enumerable.Range(0, group.Count).GroupBy(Find).Select(g => g.Select(i => group[i]).ToList());
+    }
+
     public static Listing? Original(List<Listing> group)
     {
         static long Stars(Listing l) => l.Row["stars"] is not JsonValue v ? 0 : v.TryGetValue<long>(out var n) ? n : v.TryGetValue<int>(out var i) ? i : 0;
@@ -6598,6 +6690,38 @@ static class SelfTest
             clearOriginal.Addons.Count == 1 && clearOriginal.Held == 0
             && namesOwner.Addons.Count == 1 && Str(namesOwner.Addons[0]["sources"]![0]!["repo"]) == "a/Thing"
             && namesOther.Addons.Count == 0);
+        // Ports: an original and another owner's repo for editions it doesn't ship are both listed, the other marked portOf.
+        var openBefore = Settings.Open;
+        Settings.Open = ["forever", "classic_era"];
+        JsonObject PortRow(string repo, int stars, string created)
+        {
+            var r = Row(repo, "WeakAuras", "Auras.");
+            r["toc"]!["path"] = "WeakAuras.toc";
+            r["stars"] = stars;
+            r["created"] = created;
+            return r;
+        }
+        Result Ports(int originalStars, string portEdition, string? before = null) => Generator.Build(new Inputs(
+            Obj(before ?? """{"editions":{"forever":{},"classic_era":{}},"addons":[]}"""),
+            new Dictionary<string, JsonObject>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["w/WeakAuras2"] = PortRow("w/WeakAuras2", originalStars, "2014-01-01T00:00:00Z"), ["p/Musca"] = PortRow("p/Musca", 3, "2026-01-01T00:00:00Z"),
+            },
+            [Check_("w/WeakAuras2", ["WeakAuras"], "classic_era"), Check_("p/Musca", ["WeakAuras"], portEdition)],
+            new Dictionary<string, JsonObject>(StringComparer.Ordinal), Obj("{}"), [])
+            { Held = new Generator.Hold(true, new HashSet<string>(StringComparer.Ordinal)) }, pairDay);
+        var bothNew = Ports(100, "forever");
+        var sharedEdition = Ports(100, "classic_era");
+        var noOriginal = Ports(5, "forever");
+        var portFirst = Ports(100, "forever", """{"editions":{"forever":{},"classic_era":{}},"addons":[{"id":"weakauras","name":"WeakAuras","author":"p","sources":[{"type":"github","repo":"p/Musca"}],"folders":["WeakAuras"],"editions":{"forever":{"interface":"16001"}}}]}""");
+        Settings.Open = openBefore;
+        string? PortOf(Result r, string repo) => r.Addons.FirstOrDefault(a => Str(a["sources"]?[0]?["repo"]) == repo) is { } a ? Str(a["portOf"]) ?? "" : null;
+        Check("ports: an original and another owner's repo for editions it doesn't ship are both listed, the other with portOf; a shared edition or no clear original lists one",
+            bothNew.Addons.Count == 2 && PortOf(bothNew, "w/WeakAuras2") == "" && PortOf(bothNew, "p/Musca") == "weakauras"
+            && sharedEdition.Addons.Count == 1 && PortOf(sharedEdition, "w/WeakAuras2") == ""
+            && noOriginal.Addons.Count == 1 && noOriginal.Held == 1
+            && portFirst.Addons.Count == 2 && portFirst.Addons.FirstOrDefault(a => Str(a["id"]) == "weakauras") is { } kept && Str(kept["sources"]?[0]?["repo"]) == "p/Musca"
+            && Str(kept["portOf"]) is { } newId && newId != "weakauras" && PortOf(portFirst, "w/WeakAuras2") == "");
         Check("copies: another owner's copy held or never added, or a folder contested before, keeps a lone copy held; one listed before isn't",
             copyAlone.Addons.Count == 1 && copyAlone.Held == 0
             && withMirror.Addons.Count == 0 && withMirror.Held == 2

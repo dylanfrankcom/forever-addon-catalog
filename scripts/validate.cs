@@ -397,6 +397,11 @@ static class CatalogValidator
         var usedAuthors = new HashSet<string>(StringComparer.Ordinal);
 
         var folderOwners = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var byId = addons.Where(a => a["id"] is JsonValue).GroupBy(a => (string)a["id"]!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        static HashSet<string> EditionsOf(JsonObject a) => (a["editions"] as JsonObject ?? []).Select(p => p.Key).ToHashSet(StringComparer.Ordinal);
+        // A port and its original share a folder in editions that don't overlap (one names the other in portOf).
+        bool PortPair(string x, string y) => byId.TryGetValue(x, out var ax) && byId.TryGetValue(y, out var ay)
+            && ((ax["portOf"] as JsonValue)?.ToString() == y || (ay["portOf"] as JsonValue)?.ToString() == x) && !EditionsOf(ax).Overlaps(EditionsOf(ay));
         foreach (var addon in addons)
         {
             var id = (string)addon["id"]!;
@@ -437,10 +442,30 @@ static class CatalogValidator
                 }
             }
 
+            if (addon["portOf"] is JsonValue portValue && portValue.ToString() is { } portTarget)
+            {
+                if (portTarget == id)
+                {
+                    problems.Add(new("self-reference", $"'{id}' is a port of itself."));
+                }
+                else if (!byId.TryGetValue(portTarget, out var original))
+                {
+                    problems.Add(new("unknown-reference", $"'{id}' portOf '{portTarget}', which isn't in the catalog."));
+                }
+                else if (original["portOf"] is not null)
+                {
+                    problems.Add(new("port-of", $"'{id}' is a port of '{portTarget}', which is itself a port."));
+                }
+                else if (EditionsOf(original).Overlaps(EditionsOf(addon)))
+                {
+                    problems.Add(new("port-of", $"'{id}' is a port of '{portTarget}', and they share an edition."));
+                }
+            }
+
             var allFolders = Strings(addon["folders"]).Concat((addon["overrides"]?.AsArray() ?? []).SelectMany(o => Strings(o!["folders"])));
             foreach (var folder in allFolders.Distinct(StringComparer.OrdinalIgnoreCase))
             {
-                if (folderOwners.TryGetValue(folder, out var owner) && owner != id)
+                if (folderOwners.TryGetValue(folder, out var owner) && owner != id && !PortPair(owner, id))
                 {
                     problems.Add(new("folder-claimed-twice", $"'{folder}' is claimed by both '{owner}' and '{id}'."));
                 }
@@ -906,7 +931,7 @@ static class SelfTest
     // "duplicate-id" and "duplicate-id-in-overrides" both expect "duplicate-id": the longest known code that prefixes the name.
     static readonly string[] Codes = ["schema", "json", "details-html", "details-link", "details-id", "details-unlisted", "duplicate-id", "unknown-reference", "self-reference", "folder-claimed-twice", "author-not-one-name", "added-date", "released-date",
         "unknown-author", "unused-author", "author-profile", "edition-interface", "unknown-edition", "edition-up-to-date",
-        "versions-same-file", "checksums-order", "checksums-count", "checksums-duplicate", "checksums-shared", "test-client-edition", "edition-facts", "override-name", "own-app-folder", "requires-folder-listed", "edition-folders", "confirmed-edition", "ids-record", "ids-author", "similar-self", "similar-unknown", "similar-twice", "rankings-unknown", "rankings-library", "taglist-twice"];
+        "versions-same-file", "checksums-order", "checksums-count", "checksums-duplicate", "checksums-shared", "test-client-edition", "edition-facts", "override-name", "own-app-folder", "requires-folder-listed", "edition-folders", "confirmed-edition", "ids-record", "ids-author", "similar-self", "similar-unknown", "similar-twice", "rankings-unknown", "rankings-library", "taglist-twice", "port-of"];
 
     // bump/invalid-added-missing-*.head.json expects "added-missing"; any other invalid bump case "version-not-bumped".
     static string BumpCode(string rest) =>
