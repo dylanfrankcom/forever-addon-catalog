@@ -1126,7 +1126,7 @@ static class Generator
         return folders.Count(f => !f.StartsWith(stem, StringComparison.OrdinalIgnoreCase) && !f.StartsWith('!')) > 5;
     }
 
-    /// <summary>The CurseForge project a .toc declares: the main folder's own (MainToc), never a bundled add-on's.</summary>
+    /// <summary>The CurseForge project a .toc declares: the main folder's own (OwnToc), never a bundled add-on's.</summary>
     static int? CurseForgeId(JsonObject toc) => int.TryParse(Str(toc["curseforge"]), out var id) && id > 0 ? id : null;
 
     /// <summary>The GitHub repos, CurseForge IDs and folders an entry (previous or override) is known by.</summary>
@@ -1158,7 +1158,7 @@ static class Generator
         {
             signals.Add(("its .toc names the entry's CurseForge project", false));
         }
-        if (Str(MainToc(l)["wago"])?.Trim() is { Length: > 0 } wago
+        if (Str(OwnToc(l.Row, l.MainFolder)["wago"])?.Trim() is { Length: > 0 } wago
             && (sources.Any(s => Str(s["type"]) == "wago" && string.Equals(Str(s["id"]), wago, StringComparison.Ordinal))
                 || string.Equals(Str(entry["links"]?["wago"])?.TrimEnd('/').Split('/')[^1], wago, StringComparison.Ordinal)))
         {
@@ -1474,7 +1474,7 @@ static class Generator
                 continue;
             }
             // The repo's .toc names one CurseForge project: with several add-ons, it can't be told whose.
-            listings.Add(new(repo, row, check["good"]!.AsObject(), main, folders, mainFolder, prefix is null ? CurseForgeId(MainToc(row, main, mainFolder)) : null,
+            listings.Add(new(repo, row, check["good"]!.AsObject(), main, folders, mainFolder, prefix is null ? CurseForgeId(OwnToc(row, mainFolder)) : null,
                 Str(main["published"]) ?? "", prefix) { Check = check });
         }
 
