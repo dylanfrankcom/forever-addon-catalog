@@ -20,6 +20,7 @@
           "to": { "description": "The new ID: one no entry has and ids.json doesn't record.", "$ref": "catalog.schema.json#/$defs/id" },
           "repo": { "description": "The GitHub repo (owner/name) the old ID belongs to: the rename applies only while it does.", "type": "string", "pattern": "^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$" },
           "reason": { "description": "Why.", "type": "string", "minLength": 1, "maxLength": 300 },
+          "reusesId": { "description": "true when to is an ID an earlier line renamed away. Before the beta only: otherwise an old ID is never reused, so catalog.json's renamed map always means one thing.", "type": "boolean" },
           "date": { "description": "When it was decided.", "type": "string", "format": "date" },
           "issue": { "description": "The catalog issue that did it.", "type": "integer", "minimum": 1 }
         }

@@ -543,6 +543,18 @@ static class CatalogValidator
                 }
             }
         }
+        var listedIds = entries.Select(e => (string)e["id"]!).ToHashSet(StringComparer.Ordinal);
+        foreach (var (old, now) in catalog["renamed"]?.AsObject() ?? [])
+        {
+            if (listedIds.Contains(old))
+            {
+                problems.Add(new("renamed", $"renamed lists '{old}', which is a current entry's ID."));
+            }
+            else if ((now as JsonValue)?.ToString() is not { } target || !listedIds.Contains(target))
+            {
+                problems.Add(new("renamed", $"renamed maps '{old}' to '{now}', which the catalog doesn't list."));
+            }
+        }
         foreach (var (key, block) in catalog["rankings"]?.AsObject() ?? [])
         {
             var inKey = entries.Where(e => key == "all" || (e["editions"] as JsonObject)?.ContainsKey(key) == true).ToList();
@@ -932,7 +944,7 @@ static class SelfTest
     // "duplicate-id" and "duplicate-id-in-overrides" both expect "duplicate-id": the longest known code that prefixes the name.
     static readonly string[] Codes = ["schema", "json", "details-html", "details-link", "details-id", "details-unlisted", "duplicate-id", "unknown-reference", "self-reference", "folder-claimed-twice", "author-not-one-name", "added-date", "released-date",
         "unknown-author", "unused-author", "author-profile", "edition-interface", "unknown-edition", "edition-up-to-date",
-        "versions-same-file", "checksums-order", "checksums-count", "checksums-duplicate", "checksums-shared", "test-client-edition", "edition-facts", "override-name", "own-app-folder", "requires-folder-listed", "edition-folders", "confirmed-edition", "ids-record", "ids-author", "similar-self", "similar-unknown", "similar-twice", "rankings-unknown", "rankings-library", "taglist-twice", "port-of"];
+        "versions-same-file", "checksums-order", "checksums-count", "checksums-duplicate", "checksums-shared", "test-client-edition", "edition-facts", "override-name", "own-app-folder", "requires-folder-listed", "edition-folders", "confirmed-edition", "ids-record", "ids-author", "similar-self", "similar-unknown", "similar-twice", "rankings-unknown", "rankings-library", "taglist-twice", "port-of", "renamed"];
 
     // bump/invalid-added-missing-*.head.json expects "added-missing"; any other invalid bump case "version-not-bumped".
     static string BumpCode(string rest) =>
