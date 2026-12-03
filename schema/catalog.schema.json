@@ -38,6 +38,12 @@
       "propertyNames": { "anyOf": [ { "const": "all" }, { "$ref": "#/$defs/editionId" } ] },
       "additionalProperties": { "$ref": "#/$defs/rankings" }
     },
+    "renamed": {
+      "description": "Add-on IDs that were renamed, each old ID to the entry it is now. An app moves what it keeps under an old ID (its library, pins, notes) to the new one. Optional: no renames, no map. An old ID never names a current entry.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/id" }
+    },
     "authors": {
       "description": "Every author an entry names, keyed by a stable author ID (the same rules as add-on IDs).",
       "type": "object",

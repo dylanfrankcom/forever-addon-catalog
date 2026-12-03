@@ -139,10 +139,12 @@ catch (Exception e) when (e is IOException or UnauthorizedAccessException or Jso
 }
 
 // IDs renamed before the 0.9.0 beta (renames.json): each moved before the build, while its old ID still belongs to its repo.
-List<Renames.Rename> renamed;
+List<Renames.Rename> renamed, allRenames;
 try
 {
-    renamed = Renames.Due(Renames.Read(renamesArg), inputs.Catalog, inputs.Ids);
+    allRenames = Renames.Read(renamesArg);
+    renamed = Renames.Due(allRenames, inputs.Catalog, inputs.Ids);
+    inputs = inputs with { RenamedFrom = Renames.Reserved(allRenames) };
     Renames.Apply(inputs.Catalog, inputs.Ids, inputs.Versions, renamed);
 }
 catch (Exception e) when (e is IOException or JsonException or InvalidOperationException or NullReferenceException)
@@ -172,7 +174,9 @@ else
 {
     Icons.Keep(result, inputs, iconsArg);
 }
-File.WriteAllText(catalogArg, Generator.Write(result, inputs.Catalog, today));
+// Every rename ever made, published so an app moves what it keeps under an old ID (its library, pins, notes) to the new one.
+var renamedMap = Renames.Map(allRenames, result.Addons.Select(a => Generator.Str(a["id"])!));
+File.WriteAllText(catalogArg, Generator.Write(result, inputs.Catalog, today, renamedMap));
 var previousVersions = Renames.MoveKeys(File.Exists(versionsArg) ? File.ReadAllText(versionsArg) : null, renamed);
 if (Versions.Write(result, inputs.Catalog, previousVersions, DateTime.UtcNow) is { } versions)
 {
@@ -482,7 +486,7 @@ sealed record Inputs(JsonObject Catalog, Dictionary<string, JsonObject> Candidat
     Dictionary<string, JsonObject> Overrides, JsonObject CuratedAuthors, List<string> OptOut, JsonObject? Confirmed = null, JsonObject? InferredTags = null,
     Generator.Hold? Held = null, JsonObject? Versions = null, JsonObject? Ids = null, JsonObject? Similar = null, JsonObject? Rankings = null,
     int DeclaredCap = 0, int? DeclaredPerOwner = null, int? DeclaredNewAccounts = null, int? DeclaredHour = null,
-    IReadOnlyDictionary<string, string>? Readmes = null, JsonObject? SupportDecisions = null)
+    IReadOnlyDictionary<string, string>? Readmes = null, JsonObject? SupportDecisions = null, IReadOnlySet<string>? RenamedFrom = null)
 {
     /// <summary>
     /// overrides/ laid over listed/ (Listed.Combine), by ID: from here on the generator sees one override per entry, as
@@ -1814,12 +1818,14 @@ static class Generator
             }
         }
         var reserved = previous.Select(p => Str(p["id"])!).Concat(inputs.Overrides.Keys).ToHashSet(StringComparer.Ordinal);
+        // An ID renamed away (renames.json) is never handed out again, so catalog.json's renamed map always means one thing.
+        var renamedAway = inputs.RenamedFrom ?? new HashSet<string>();
         // An add-on that comes back gets the ID it had (ids.json); any other ID used before is never handed out again. IDs
         // follow the repository's permanent ID: a repo whose name was another repository's (or whose ID can't be told) is
         // held for the maintainer, and an override's id settles it.
         foreach (var l in kept.Where(l => !ids.ContainsKey(l)).ToList())
         {
-            if (Ids.Before(inputs.Ids, l) is not { } back || reserved.Contains(back.Id))
+            if (Ids.Before(inputs.Ids, l) is not { } back || reserved.Contains(back.Id) || renamedAway.Contains(back.Id))
             {
                 continue;
             }
@@ -1834,6 +1840,7 @@ static class Generator
             }
         }
         reserved.UnionWith(Ids.AddonIds(inputs.Ids));
+        reserved.UnionWith(renamedAway);
         // An original picks its new ID before its ports.
         foreach (var l in kept.Where(l => !ids.ContainsKey(l)).OrderBy(l => portOf.ContainsKey(l)))
         {
@@ -3345,14 +3352,16 @@ static class Generator
     /// The new catalog.json. When entries, authors or the format changed, its version becomes the day's date and that
     /// day's build number (2026.11.28.3); otherwise it stays.
     /// </summary>
-    public static string Write(Result result, JsonObject previous, DateOnly today)
+    public static string Write(Result result, JsonObject previous, DateOnly today, JsonObject? renamed = null)
     {
+        renamed = renamed is { Count: > 0 } ? renamed : null;
         var authors = new JsonObject(result.Authors.OrderBy(a => a.Key, StringComparer.Ordinal).Select(a => KeyValuePair.Create(a.Key, a.Value?.DeepClone())));
         var addons = new JsonArray(result.Addons.Select(a => (JsonNode)Ordered(a)).ToArray());
         var version = Str(previous["version"]);
         var formatChanged = previous["schemaVersion"]?.GetValue<int>() != Settings.SchemaVersion;
         var changed = !JsonNode.DeepEquals(previous["addons"], addons) || !JsonNode.DeepEquals(previous["authors"], authors)
-            || !JsonNode.DeepEquals(previous["tagList"], result.TagList) || !JsonNode.DeepEquals(previous["rankings"], result.Rankings);
+            || !JsonNode.DeepEquals(previous["tagList"], result.TagList) || !JsonNode.DeepEquals(previous["rankings"], result.Rankings)
+            || !JsonNode.DeepEquals(previous["renamed"], renamed);
         var next = formatChanged || changed || version is null ? NextVersion(version, today) : version;
         var root = new JsonObject
         {
@@ -3368,6 +3377,10 @@ static class Generator
         if (result.Rankings is not null)
         {
             root["rankings"] = result.Rankings.DeepClone();
+        }
+        if (renamed is not null)
+        {
+            root["renamed"] = renamed.DeepClone();
         }
         root["authors"] = authors;
         root["addons"] = addons;
@@ -3734,18 +3747,30 @@ static class Versions
 /// </summary>
 static class Renames
 {
-    public sealed record Rename(string From, string To, string Repo);
+    public sealed record Rename(string From, string To, string Repo, bool ReusesId = false);
 
     public static List<Rename> Read(string path) => !File.Exists(path) ? [] : (JsonNode.Parse(File.ReadAllText(path))!["renames"]?.AsArray() ?? [])
-        .OfType<JsonObject>().Select(r => new Rename(Generator.Str(r["from"])!, Generator.Str(r["to"])!, Generator.Str(r["repo"])!)).ToList();
+        .OfType<JsonObject>().Select(r => new Rename(Generator.Str(r["from"])!, Generator.Str(r["to"])!, Generator.Str(r["repo"])!, r["reusesId"]?.GetValue<bool>() == true)).ToList();
+
+    /// <summary>
+    /// Old IDs never handed out again, so the published map stays unambiguous: every from, except one a later line
+    /// takes back on purpose (reusesId, before the beta only).
+    /// </summary>
+    public static HashSet<string> Reserved(List<Rename> all) =>
+        all.Select(r => r.From).Where(from => !all.Any(r => r.ReusesId && r.To == from)).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>The renames still to apply, in order. One whose new ID is taken (and not freed by an earlier one) stops the run.</summary>
     public static List<Rename> Due(List<Rename> renames, JsonObject catalog, JsonObject? ids)
     {
         var entries = (catalog["addons"]?.AsArray() ?? []).OfType<JsonObject>().ToList();
         var due = new List<Rename>();
-        foreach (var r in renames)
+        for (var index = 0; index < renames.Count; index++)
         {
+            var r = renames[index];
+            if (!r.ReusesId && renames.Take(index).Any(p => p.From == r.To))
+            {
+                throw new InvalidOperationException($"renames.json: {r.To} was renamed before, so {r.From} can't take it (an old ID is never reused).");
+            }
             bool Names(IEnumerable<string?> repos) => repos.Any(x => string.Equals(x, r.Repo, StringComparison.OrdinalIgnoreCase));
             var belongs = ids?["addons"]?[r.From] is JsonObject record
                 ? Names((record["repos"]?.AsArray() ?? []).Select(x => Generator.Str(x)))
@@ -3763,6 +3788,33 @@ static class Renames
             due.Add(r);
         }
         return due;
+    }
+
+    /// <summary>
+    /// catalog.json's renamed map: each old ID no entry has now, to the listed entry it became, following later renames of
+    /// the new ID (a chain ends at the entry). An old ID taken again by another entry, or one whose entry is gone, is left out.
+    /// </summary>
+    public static JsonObject Map(List<Rename> all, IEnumerable<string> listedIds)
+    {
+        var listed = listedIds.ToHashSet(StringComparer.Ordinal);
+        var map = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        for (var i = 0; i < all.Count; i++)
+        {
+            if (listed.Contains(all[i].From))
+            {
+                continue;
+            }
+            var (target, at) = (all[i].To, i);
+            while (all.FindIndex(at + 1, r => r.From == target) is var next and >= 0)
+            {
+                (target, at) = (all[next].To, next);
+            }
+            if (listed.Contains(target))
+            {
+                map[all[i].From] = target;
+            }
+        }
+        return new JsonObject(map.Select(p => KeyValuePair.Create(p.Key, (JsonNode?)JsonValue.Create(p.Value))));
     }
 
     /// <summary>Moves each due rename's old ID to its new one: the previous catalog's entry, its ids.json record and its versions.</summary>
@@ -6454,10 +6506,31 @@ static class SelfTest
             dueNow.Count == 1 && Str(renameCatalog["addons"]![0]!["id"]) == "port" && renameIds["addons"]!["thing"] is null && renameIds["addons"]!["port"] is not null
             && renameVersions["addons"]!["port"] is not null && Renames.Due(renameList, renameCatalog, renameIds).Count == 0 && takenThrows
             && Renames.MoveKeys("""{"addons":{"thing":1}}""", dueNow) == """{"addons":{"port":1}}""");
+        // An old ID is never reused: a line taking one stops the run unless it says reusesId; the generator never hands one out.
+        var reuseThrows = false;
+        try
+        {
+            Renames.Due([new("thing", "port", "p/Port"), new("thing-o", "thing", "o/Thing")], Obj("""{"addons":[]}"""), null);
+        }
+        catch (InvalidOperationException)
+        {
+            reuseThrows = true;
+        }
+        var reuseLines = new List<Renames.Rename> { new("thing", "port", "p/Port"), new("thing-o", "thing", "o/Thing", ReusesId: true), new("gone", "else", "x/G") };
+        var awayInputs = Alone("n/Gone", "Gone", "[]", null);
+        Check("renames: an old ID is never reused, unless a line says so, and is never handed to a new entry",
+            reuseThrows && Renames.Reserved(reuseLines).SetEquals(["thing-o", "gone"])
+            && Generator.Build(awayInputs, new DateOnly(2026, 12, 3)).Addons is [var freeEntry] && Str(freeEntry["id"]) == "gone"
+            && Generator.Build(awayInputs with { RenamedFrom = Renames.Reserved(reuseLines) }, new DateOnly(2026, 12, 3)).Addons is [var awayEntry] && Str(awayEntry["id"]) != "gone");
+        // The published map: an old ID no entry has, to the entry it became, along a chain; one taken again or gone is left out.
+        var mapLines = new List<Renames.Rename> { new("thing", "port", "p/Port"), new("thing-o", "thing", "o/Thing"), new("a", "b", "x/A"), new("b", "c", "x/A"), new("gone", "removed", "x/G") };
+        var map = Renames.Map(mapLines, ["port", "thing", "c"]);
+        Check("renames: the published map follows chains to a listed entry and leaves out IDs taken again or gone",
+            map.ToJsonString() == """{"a":"c","b":"c","thing-o":"thing"}""");
         // In order: one rename frees an ID the next takes (a port moved off the plain ID, then its original onto it).
         var chainCatalog = Obj("""{"addons":[{"id":"thing","sources":[{"type":"github","repo":"p/Port"}]},{"id":"thing-o","sources":[{"type":"github","repo":"o/Thing"}]}]}""");
         var chainIds = Obj("""{"addons":{"thing":{"repos":["p/Port"]},"thing-o":{"repos":["o/Thing"]}}}""");
-        var chain = Renames.Due([new("thing", "port", "p/Port"), new("thing-o", "thing", "o/Thing")], chainCatalog, chainIds);
+        var chain = Renames.Due([new("thing", "port", "p/Port"), new("thing-o", "thing", "o/Thing", ReusesId: true)], chainCatalog, chainIds);
         Renames.Apply(chainCatalog, chainIds, null, chain);
         Check("renames: in order, a freed ID can be taken by the next rename",
             chain.Count == 2 && Str(chainCatalog["addons"]![0]!["id"]) == "port" && Str(chainCatalog["addons"]![1]!["id"]) == "thing"
@@ -7099,6 +7172,10 @@ static class SelfTest
         var fewer = inputs with { Catalog = first, Overrides = new(overrides.Where(o => o.Key != "cfonly")) };
         Check("version: entries changed, the day's second build", Str(Obj(Generator.Write(Generator.Build(fewer, day), first, day))["version"]) == "2026.11.27.2");
         Check("version: entries changed the next day", Str(Obj(Generator.Write(Generator.Build(fewer, day), first, day.AddDays(1)))["version"]) == "2026.11.28.1");
+        var withMap = Obj(Generator.Write(Generator.Build(inputs with { Catalog = first }, day), first, day.AddDays(1), Obj("""{"old":"x"}""")));
+        Check("renames: the map is written to catalog.json, changing it bumps the version, and an empty one isn't written",
+            withMap["renamed"]?["old"]?.GetValue<string>() == "x" && Str(withMap["version"]) == "2026.11.28.1"
+            && Obj(Generator.Write(Generator.Build(inputs with { Catalog = first }, day), first, day.AddDays(1), new JsonObject()))["renamed"] is null);
         Check("version: build numbers past 9 and a new month", Generator.NextVersion("2026.11.27.9", day) == "2026.11.27.10"
             && Generator.NextVersion("2026.11.27.12", new DateOnly(2026, 12, 1)) == "2026.12.01.1" && Generator.NextVersion(null, day) == "2026.11.27.1");
         Check("stable IDs", Generator.Build(inputs with { Catalog = first }, new DateOnly(2026, 11, 27)).Addons.Select(a => Str(a["id"])).SequenceEqual(byId.Keys.Order(StringComparer.Ordinal)));
