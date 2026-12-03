@@ -3675,7 +3675,7 @@ static class Proposer
 /// </summary>
 static class NewEntries
 {
-    public const int SummaryLength = 120, NameMax = 60;
+    public const int SummaryLength = 500, NameMax = 60;
 
     /// <summary>
     /// Discovery's repos (candidates.json), when the run has them: a new add-on's other page, the one the GitHub repo whose
@@ -4148,13 +4148,30 @@ static class NewEntries
     /// <summary>A summary from the .toc's Notes, cleaned and cut at a word, as the generator makes one.</summary>
     public static string Summary(string notes)
     {
-        var s = Plain(Regex.Replace(notes.Replace("|n", " ", StringComparison.OrdinalIgnoreCase), "@[A-Za-z0-9_-]+@", ""));
+        return Fit(Plain(Regex.Replace(notes.Replace("|n", " ", StringComparison.OrdinalIgnoreCase), "@[A-Za-z0-9_-]+@", "")));
+    }
+
+    /// <summary>
+    /// A summary's text fitted to <see cref="SummaryLength"/> characters: kept whole when it fits (the app trims it to each
+    /// place's space); a longer one ends at its last sentence end within the limit, when that keeps at least half of it,
+    /// else at a word with "…".
+    /// </summary>
+    public static string Fit(string s)
+    {
         if (s.Length <= SummaryLength)
         {
             return s;
         }
+        for (var i = SummaryLength; i >= SummaryLength / 2; i--)
+        {
+            // A sentence ends at . ! ? (or their full-width forms) followed by a space, or at a full-width one by itself.
+            if ("。！？".Contains(s[i - 1], StringComparison.Ordinal) || (".!?".Contains(s[i - 1], StringComparison.Ordinal) && char.IsWhiteSpace(s[i])))
+            {
+                return s[..i];
+            }
+        }
         var cut = s.LastIndexOf(' ', SummaryLength - 1);
-        return s[..(cut > 40 ? cut : SummaryLength - 1)].TrimEnd(' ', ',', ';', ':', '-') + "…";
+        return s[..(cut > SummaryLength / 2 ? cut : SummaryLength - 1)].TrimEnd(' ', ',', ';', ':', '-') + "…";
     }
 
     /// <summary>An override as the .toc details left it, with the sites the suggestions add.</summary>
@@ -4376,17 +4393,8 @@ static class TocUpdates
         return (updates, notes, changed);
     }
 
-    /// <summary>Cut at a word to about 120 characters, as the generator cuts a summary.</summary>
-    public static string Summary(string text)
-    {
-        text = Regex.Replace(text, @"\s+", " ").Trim();
-        if (text.Length <= 120)
-        {
-            return text;
-        }
-        var cut = text.LastIndexOf(' ', 120);
-        return (cut > 60 ? text[..cut] : text[..120]).TrimEnd(',', ';', ':', ' ') + "…";
-    }
+    /// <summary>Spaces made single, then fitted as the generator fits a summary (<see cref="NewEntries.Fit"/>).</summary>
+    public static string Summary(string text) => NewEntries.Fit(Regex.Replace(text, @"\s+", " ").Trim());
 }
 
 /// <summary>
@@ -8272,7 +8280,8 @@ static class Tests
             && disagreeing.All(u => u.Flags.Any(f => f.Contains("disagree", StringComparison.Ordinal))));
         Expect("toc updates: nothing when the override has it all", TocUpdates.Propose(tocCatalog,
             new Dictionary<string, JsonObject>(StringComparer.Ordinal) { ["auctionator"] = disagreeChanged["auctionator"], ["onlygit"] = tocOverrides["onlygit"] }, tocStore).Changed.Count == 0);
-        Expect("summary: cut at a word", TocUpdates.Summary(string.Join(" ", Enumerable.Repeat("word", 40))).Length <= 121);
+        Expect("summary: kept whole up to the limit, cut at a word past it", TocUpdates.Summary(string.Join(" ", Enumerable.Repeat("word", 40))).Length == 199
+            && TocUpdates.Summary(string.Join(" ", Enumerable.Repeat("word", 150))) is { Length: <= NewEntries.SummaryLength } tocCut && tocCut.EndsWith('…'));
 
         // Networks, added up per version.
         var counted = Store.From(null);
@@ -8399,7 +8408,7 @@ static class Tests
         var (noNotes, _) = ProposeFrom(Suggest(1, "curseforge", "555", "SomeAddon", notes: ""));
         Expect("new entry: with no Notes it's proposed without a summary, flagged for the maintainer", noNotes.Single().Override["summary"] is null
             && noNotes.Single().Flags.Any(f => f.StartsWith("no summary", StringComparison.Ordinal)));
-        Expect("new entry: a summary is cut at a word", NewEntries.Summary(string.Join(" ", Enumerable.Repeat("word", 60))) is { Length: <= NewEntries.SummaryLength } cutSummary
+        Expect("new entry: a summary is cut at a word", NewEntries.Summary(string.Join(" ", Enumerable.Repeat("word", 150))) is { Length: <= NewEntries.SummaryLength } cutSummary
             && cutSummary.EndsWith('…'));
 
         // Two sites join only when each one's confirmed .toc names the other.

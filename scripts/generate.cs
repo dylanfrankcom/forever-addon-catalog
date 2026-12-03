@@ -478,8 +478,8 @@ static class Settings
 
     public const string IconBase = "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/";
 
-    /// <summary>The most characters in a summary: longer ones are cut at a word.</summary>
-    public const int SummaryLength = 120;
+    /// <summary>The most characters in a summary: the author's whole line almost always fits; the app fits it to the space.</summary>
+    public const int SummaryLength = 500;
 }
 
 sealed record Inputs(JsonObject Catalog, Dictionary<string, JsonObject> Candidates, List<JsonObject> Checks,
@@ -599,16 +599,30 @@ static partial class Text
         return s.Trim(' ', '-', '|', ':', ',', '–', '—').Trim().TrimStart('!').TrimStart();
     }
 
-    /// <summary>A summary: cleaned, then cut at a word to <see cref="Settings.SummaryLength"/> characters.</summary>
-    public static string Summary(string? text)
+    /// <summary>A summary: cleaned, then fitted (<see cref="Fit"/>).</summary>
+    public static string Summary(string? text) => Fit(Clean(text, dropVersions: false));
+
+    /// <summary>
+    /// A summary's text fitted to <see cref="Settings.SummaryLength"/> characters: kept whole when it fits (the app trims it to each
+    /// place's space); a longer one ends at its last sentence end within the limit, when that keeps at least half of it,
+    /// else at a word with "…".
+    /// </summary>
+    public static string Fit(string s)
     {
-        var s = Clean(text, dropVersions: false);
         if (s.Length <= Settings.SummaryLength)
         {
             return s;
         }
+        for (var i = Settings.SummaryLength; i >= Settings.SummaryLength / 2; i--)
+        {
+            // A sentence ends at . ! ? (or their full-width forms) followed by a space, or at a full-width one by itself.
+            if ("。！？".Contains(s[i - 1], StringComparison.Ordinal) || (".!?".Contains(s[i - 1], StringComparison.Ordinal) && char.IsWhiteSpace(s[i])))
+            {
+                return s[..i];
+            }
+        }
         var cut = s.LastIndexOf(' ', Settings.SummaryLength - 1);
-        return s[..(cut > 40 ? cut : Settings.SummaryLength - 1)].TrimEnd(' ', ',', ';', ':', '-') + "…";
+        return s[..(cut > Settings.SummaryLength / 2 ? cut : Settings.SummaryLength - 1)].TrimEnd(' ', ',', ';', ':', '-') + "…";
     }
 
     /// <summary>An ID from a name: lowercase letters and digits, words joined by single hyphens (WeakAuras gives weakauras, DBM-Core dbm-core).</summary>
@@ -6284,8 +6298,15 @@ static class SelfTest
             && Text.Untag("A <b> c") == "A <b> c");
         Check("clean: textures and conditions", Text.Clean("|TInterface\\Icons\\X:16|t Foo [AllowLoadGameType classic]", dropVersions: true) == "Foo");
         Check("clean: version in brackets", Text.Clean("Bar (1.2.3)", dropVersions: true) == "Bar" && Text.Clean("Atlas 2 Loot", dropVersions: true) == "Atlas 2 Loot");
-        var long_ = Text.Summary(string.Join(" ", Enumerable.Repeat("word", 60)));
-        Check("summary: cut at a word", long_.Length <= Settings.SummaryLength && long_.EndsWith("word…", StringComparison.Ordinal));
+        var wholeSummary = string.Join(" ", Enumerable.Repeat("word", 60));
+        Check("summary: kept whole up to the limit", Text.Summary(wholeSummary) == wholeSummary && wholeSummary.Length > 120);
+        var long_ = Text.Summary(string.Join(" ", Enumerable.Repeat("word", 150)));
+        Check("summary: past the limit with no sentence end, cut at a word", long_.Length <= Settings.SummaryLength && long_.EndsWith("word…", StringComparison.Ordinal));
+        var sentences = Text.Summary(string.Concat(Enumerable.Repeat("Does a thing well. ", 40)).Trim());
+        Check("summary: past the limit, cut at its last sentence end", sentences.Length <= Settings.SummaryLength && sentences.Length > Settings.SummaryLength / 2
+            && sentences.EndsWith("well.", StringComparison.Ordinal) && !sentences.Contains('…', StringComparison.Ordinal));
+        var early = Text.Summary("Short. " + string.Join(" ", Enumerable.Repeat("word", 150)));
+        Check("summary: a sentence end in the first half isn't used", early.EndsWith("word…", StringComparison.Ordinal));
         Check("slug", Text.Slug("WeakAuras") == "weakauras" && Text.Slug("DBM-Core") == "dbm-core" && Text.Slug("!BugGrabber") == "buggrabber" && Text.Slug("__") == "");
         Check("tags: category", Tags.From("Bags & Inventory", []).SequenceEqual(["bags"]) && Tags.From("Unit Frames", []).SequenceEqual(["unit-frames"]));
         Check("tags: whole words", Tags.From("Guild", ["wow-addon"]).SequenceEqual(["social-guild"]) && Tags.From(null, ["quests", "ui"]).SequenceEqual(["quests", "interface-tweaks"])
