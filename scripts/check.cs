@@ -815,6 +815,8 @@ static partial class Checker
     /// none); that row is kept, "latest" naming the Latest release. With none, the repo is recorded as released elsewhere
     /// ("elsewhere"), its good releases kept. Either is looked at again only when Latest or the rules change. A Latest
     /// release with no files at all isn't looked past: that's a repo released elsewhere already (its declared pages).
+    /// A row for this Latest from before the look-back existed (checked, every edition failed, no "latest") while the
+    /// release has files and no .zip is checked again, so it gets the look-back once.
     /// </summary>
     public static async Task<JsonObject> CheckLatestAsync(CheckInput input, Func<string, Task<Download>> download, Func<string, string, Task<string?>>? builtBy,
         Func<Task<(JsonArray? Releases, string? Problem)>> releases)
@@ -824,6 +826,12 @@ static partial class Checker
             && prev["rules"]?.GetValue<string>() == input.Rules && prev["state"]?.GetValue<string>() is "checked" or "elsewhere")
         {
             return prev; // looked past this Latest release already, with the same rules
+        }
+        if (latest is not null && NeverLookedPast(input.Previous, latest, input.Release!))
+        {
+            var again = input.Previous!.DeepClone().AsObject();
+            again["rules"] = null; // as --repo does: checked again even though the release and the rules are unchanged
+            input = input with { Previous = again };
         }
         var noAddon = false;
         var row = await CheckAsync(input, download, builtBy, (none, _) => noAddon = none);
@@ -879,6 +887,18 @@ static partial class Checker
             return r;
         }
     }
+
+    /// <summary>
+    /// A row checked for this Latest release before the look-back past it existed: every edition failed, nothing looked
+    /// past, and the release has files but no .zip, so the look-back would have run had it been checked now.
+    /// </summary>
+    static bool NeverLookedPast(JsonObject? previous, string latest, JsonNode release) =>
+        previous is not null && previous["latest"] is null && previous["state"]?.GetValue<string>() == "checked"
+        && previous["release"]?.GetValue<string>() == latest
+        && previous["results"] is JsonObject results && results.Count > 0
+        && results.All(r => r.Value?["result"]?.GetValue<string>() == "failed")
+        && release["assets"] is JsonArray assets && assets.Count > 0
+        && !assets.Any(a => a?["name"] is JsonValue n && n.TryGetValue<string>(out var name) && name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The folder discovery found the add-on's .toc in: the file's name without an edition suffix, or null.</summary>
     public static string? FoundFolder(JsonObject candidate, IReadOnlyList<Edition> editions)
@@ -2092,6 +2112,24 @@ static class SelfTest
         downloads = 0;
         var fellBackAgain = await Latest(withToc, toolExe, fellBack, "never read");
         Check("latest without an add-on: looked past once, not again while Latest and the rules stay", ReferenceEquals(fellBackAgain, fellBack) && downloads == 0);
+        // A row for this Latest from before the look-back existed: checked once more, so it's looked past.
+        var before = new JsonObject
+        {
+            ["repo"] = fellBack["repo"]!.GetValue<string>(), ["release"] = "tool-v1", ["published"] = fellBack["published"]?.DeepClone(), ["state"] = "checked",
+            ["checkedAt"] = "2026-10-01T00:00:00Z", ["rules"] = Rules,
+            ["results"] = new JsonObject { ["forever"] = new JsonObject { ["result"] = "failed", ["reason"] = "the release has no .zip file" } }, ["good"] = new JsonObject(),
+        };
+        var lookedPast = await Latest(withToc, toolExe, before, null, addonV2);
+        Check("latest without an add-on, checked before the look-back existed: looked past once now",
+            Str(lookedPast["state"]) == "checked" && Str(lookedPast["release"]) == "v2" && Str(lookedPast["latest"]) == "tool-v1" && Result(lookedPast, "forever") == "passed");
+        downloads = 0;
+        var keptAfter = await Latest(withToc, toolExe, lookedPast, "never read");
+        Check("latest without an add-on, checked before the look-back existed: not again once looked past", ReferenceEquals(keptAfter, lookedPast) && downloads == 0);
+        var zipBefore = before.DeepClone().AsObject();
+        zipBefore["release"] = "tool-v2";
+        listedCalls = 0;
+        var zipKept = await Latest(withToc, toolZip, zipBefore, null, addonV2);
+        Check("a stored failure for a Latest with a .zip is kept as it is", ReferenceEquals(zipKept, zipBefore) && listedCalls == 0);
         var elsewhere = await Latest(withToc, toolZip, passed, null, otherV3);
         Check("latest without an add-on, and none before it holds the add-on: released elsewhere, good releases kept",
             Str(elsewhere["state"]) == "elsewhere" && Str(elsewhere["latest"]) == "tool-v2" && elsewhere["results"]!.AsObject().Count == 0
