@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "lariasweeklychecklist",
+  "repo": "Devbezos/Larias-Weekly-Checklist",
+  "about": "# Larias' Weekly Checklist\n\n[![CurseForge](https://img.shields.io/badge/CurseForge-Install-F16436?logo=curseforge&logoColor=white)](https://www.curseforge.com/wow/addons/larias-weekly-midnight-checklist)\n[![Wago](https://img.shields.io/badge/Wago-Install-C1272D)](https://addons.wago.io/addons/mKOD5RGx)\n[![GitHub Release](https://img.shields.io/github/v/release/Devbezos/Larias-Weekly-Checklist?label=GitHub&color=181717&logo=github&logoColor=white)](https://github.com/Devbezos/Larias-Weekly-Checklist/releases/latest)\n\n## Install\n\nPick whichever you prefer:\n\n- **CurseForge / Wago** — click a badge above, then install and keep it updated through the CurseForge App or Wago App. This is the easiest option and handles updates automatically.\n- **GitHub** — click the GitHub badge above to open the latest release, download the attached zip, and extract it into your WoW `Interface/AddOns/` directory. Updates are manual with this option.\n\n## How releases are built\n\n```mermaid\nflowchart TD\n\n    A((Start)):::start\n\n    B[Triggered: hourly schedule or manual dispatch]:::process\n    E[Download Larias Sheet as CSV]:::process\n    F[Convert CSV -> LUA]:::process\n    W[Check Wago for latest WoW version]:::process\n    G{Did WoW version or Spreadsheet change?}:::decision\n    H((Do nothing)):::finish\n    I[Bump Addon Version]:::process\n    J[Commit + push]:::process\n    K[Tag release]:::process\n    L[Build addon package]:::process\n    M[Upload to CurseForge & Wago]:::process\n    O[Post Discord webhook]:::process\n    P((Job's done)):::finish\n\n    B --> E --> F --> W --> G\n    G -- No --> H\n    G -- Yes --> I --> J --> K --> L --> M --> O --> P\n\n    A --> B\n\nclassDef start fill:#1E8449,color:#FFFFFF,stroke:#0B3D1F,stroke-width:2px;\nclassDef process fill:#27AE60,color:#FFFFFF,stroke:#145A32,stroke-width:1.5px;\nclassDef decision fill:#F4D03F,color:#1B2631,stroke:#B7950B,stroke-width:2px;\nclassDef finish fill:#2C3E50,color:#FFFFFF,stroke:#1B2631,stroke-width:2px;\n```",
+  "releases": [
+    {
+      "tag": "v2.1.71",
+      "name": "Larias' Weekly Checklist 2.1.71",
+      "published": "2026-12-01",
+      "notes": "## [2.1.71] - 2026-12-01\n- Updated interface version for new WoW patch"
+    },
+    {
+      "tag": "v2.1.70",
+      "name": "Larias' Weekly Checklist 2.1.70",
+      "published": "2026-10-13",
+      "notes": "## [2.1.70] - 2026-10-13\n- Updated interface version for new WoW patch"
+    },
+    {
+      "tag": "v2.1.69",
+      "name": "Larias' Weekly Checklist 2.1.69",
+      "published": "2026-10-12",
+      "notes": "## [2.1.69] - 2026-10-12\n- Updated checklist data from spreadsheet"
+    },
+    {
+      "tag": "v2.1.68",
+      "name": "Larias' Weekly Checklist 2.1.68",
+      "published": "2026-09-03",
+      "notes": "## [2.1.68] - 2026-09-03\n- Updated checklist data from spreadsheet"
+    },
+    {
+      "tag": "v2.1.67",
+      "name": "Larias' Weekly Checklist 2.1.67",
+      "published": "2026-09-01",
+      "notes": "## [2.1.67] - 2026-09-01\n- fix vet -> champ"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 2,
+    "lastRelease": "2026-12-01",
+    "releaseDates": [
+      "2026-12-01",
+      "2026-10-13",
+      "2026-10-12",
+      "2026-09-03",
+      "2026-09-01",
+      "2026-08-31",
+      "2026-08-30",
+      "2026-08-23",
+      "2026-08-20",
+      "2026-08-20",
+      "2026-08-19",
+      "2026-08-17",
+      "2026-08-16"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "LariasWeeklyChecklist"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "optional": [
+      "LariasWeeklyChecklist_Localization"
+    ],
+    "savedVariables": [
+      "LariasWeeklyChecklistDB"
+    ]
+  }
+}

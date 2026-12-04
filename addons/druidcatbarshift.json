@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "druidcatbarshift",
+  "repo": "flexisticker/druidcatbarshift-wow",
+  "about": "# Druid CatBarShift\n\nAutomatically switches your action bar to page 2 when your Druid enters **Cat Form + Stealth (Prowl)** — and switches back to page 1 when you leave Stealth or Cat Form.\n\nNo configuration needed. Just put your Stealth abilities on action bar 2 and you're good to go.\n\n---\n\n## Features\n\n- Automatic action bar switch to **page 2** on Cat Form + Stealth\n- Automatic switch back to **page 1** when leaving Stealth or Cat Form\n- Supports English (`Prowl`) and German (`Schleichen`) WoW clients\n- Extremely lightweight — no UI, no frames, no memory overhead\n\n## Setup\n\n1. Install the addon into `World of Warcraft/_anniversary_/Interface/AddOns/`\n2. Put your Stealth abilities (Pounce, Shred, Ravage, etc.) on **action bar 2**\n3. Done\n\n## Slash Commands\n\nNone — the addon works fully automatically.\n\n## Compatibility\n\n| Client | Interface | Status |\n|---|---|---|\n| TBC Classic Anniversary Edition | 20505 | ✅ Supported |\n\n## Installation (Manual)\n\nDownload the latest release, unzip and copy the `DruidCatBarShift` folder to:\n```\nWorld of Warcraft/_anniversary_/Interface/AddOns/\n```\n\n## Links\n\n- [CurseForge](https://www.curseforge.com/wow/addons/druid-catbarshift)\n- [GitHub Releases](https://github.com/flexisticker/druidcatbarshift-wow/releases)\n\n## License\n\nMIT License — see [LICENSE](https://github.com/flexisticker/druidcatbarshift-wow/blob/master/LICENSE)",
+  "releases": [
+    {
+      "tag": "v0.3.0",
+      "published": "2026-07-11",
+      "notes": "# Druid CatBarShift\n\n## [v0.3.0](https://github.com/flexisticker/druidcatbarshift-wow/tree/v0.3.0) (2026-07-11)\n[Full Changelog](https://github.com/flexisticker/druidcatbarshift-wow/commits/v0.3.0) [Previous Releases](https://github.com/flexisticker/druidcatbarshift-wow/releases)\n\n- fix: Leisten-Rueckwechsel im Kampf via Secure State Driver (v0.3.0)  \n    ChangeActionBarPage wird im Combat Lockdown blockiert — Angriff aus Prowl  \n    brachte den Spieler sofort in den Kampf, der Rueckwechsel wurde verworfen.  \n    Neuer Mechanismus: SecureHandlerStateTemplate mit [stealth]-StateDriver setzt  \n    das actionpage-Attribut direkt auf ActionButton1-12 (OnAttributeChanged ->  \n    UpdateAction, funktioniert im Kampf); nil stellt Blizzards Paging wieder her.  \n    Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
+    },
+    {
+      "tag": "v0.2.3",
+      "published": "2026-07-10",
+      "notes": "# Druid CatBarShift\n\n## [v0.2.3](https://github.com/flexisticker/druidcatbarshift-wow/tree/v0.2.3) (2026-07-10)\n[Full Changelog](https://github.com/flexisticker/druidcatbarshift-wow/commits/v0.2.3) [Previous Releases](https://github.com/flexisticker/druidcatbarshift-wow/releases)\n\n- fix: Interface 20506 fuer WoW-Patch 2.5.6 (v0.2.3)  \n    Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
+    },
+    {
+      "tag": "v0.2.2",
+      "published": "2026-07-02",
+      "notes": "# Druid CatBarShift\n\n## [v0.2.2](https://github.com/flexisticker/druidcatbarshift-wow/tree/v0.2.2) (2026-07-02)\n[Full Changelog](https://github.com/flexisticker/druidcatbarshift-wow/commits/v0.2.2) [Previous Releases](https://github.com/flexisticker/druidcatbarshift-wow/releases)\n\n- fix: Bar-Switch bei Sichtbarwerden (Treffer/Aura-Break) funktioniert jetzt  \n    Alle Trigger (UNIT\\_AURA, UPDATE\\_SHAPESHIFT\\_FORM, UNIT\\_SPELLCAST\\_SUCCEEDED)  \n    planen jetzt einen verzoegerten Check (0.15s). UnitBuff ist in TBC Classic  \n    bei UNIT\\_AURA noch nicht aktualisiert — egal ob Schleichen durch Spell,  \n    Treffer oder anderen Effekt gebrochen wird.  \n    Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>"
+    },
+    {
+      "tag": "v0.2.1",
+      "published": "2026-07-02",
+      "notes": "# Druid CatBarShift\n\n## [v0.2.1](https://github.com/flexisticker/druidcatbarshift-wow/tree/v0.2.1) (2026-07-02)\n[Full Changelog](https://github.com/flexisticker/druidcatbarshift-wow/commits/v0.2.1) [Previous Releases](https://github.com/flexisticker/druidcatbarshift-wow/releases)\n\n- fix: Bar wechselt nach Spell-Cast zurueck (UNIT\\_AURA Timing-Bug)  \n    In TBC Classic ist UnitBuff beim UNIT\\_AURA-Event nach Spell-Cast noch  \n    nicht aktualisiert — Prowl scheint noch aktiv. Fix: UNIT\\_SPELLCAST\\_SUCCEEDED  \n    registrieren und UpdateBar() nach 0.15s via OnUpdate verzoegert ausfuehren.  \n    Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>"
+    },
+    {
+      "tag": "v0.2.0",
+      "published": "2026-06-27",
+      "notes": "# Druid CatBarShift\n\n## [v0.2.0](https://github.com/flexisticker/druidcatbarshift-wow/tree/v0.2.0) (2026-06-27)\n[Full Changelog](https://github.com/flexisticker/druidcatbarshift-wow/commits/v0.2.0) [Previous Releases](https://github.com/flexisticker/druidcatbarshift-wow/releases)\n\n- fix: use correct secret name CURSEFORGE for CF\\_API\\_KEY"
+    }
+  ],
+  "stats": {
+    "stars": 1,
+    "openIssues": 0,
+    "contributors": 2,
+    "lastRelease": "2026-07-11",
+    "releaseDates": [
+      "2026-07-11",
+      "2026-07-10",
+      "2026-07-02",
+      "2026-07-02",
+      "2026-06-27"
+    ]
+  },
+  "languages": [
+    "deDE"
+  ],
+  "technical": {
+    "folders": [
+      "DruidCatBarShift"
+    ],
+    "editions": [
+      "anniversary"
+    ],
+    "savedVariables": [
+      "DruidCatBarShiftDB"
+    ]
+  }
+}

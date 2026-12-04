@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "purplexityraidtools",
+  "repo": "nivthefox/wow-purplexityraidtools",
+  "about": "# PurplexityRaidTools\n\nA World of Warcraft addon providing raid management tools for the Purplexity guild. Open the config panel with `/prt` or `/purplexity`.\n\n## Modules\n\n### Don't Release\n\nPrevents accidental spirit releases in raids. Adds a configurable delay before the release button becomes active, with an optional modifier key requirement. Can be enabled per content type (e.g., only in heroic/mythic raids).\n\n### Ready Screen\n\nShows the current group in separate Readiness and Gear views. Readiness includes spec, role, ready-check response, raid-buff coverage, soulstone status, PRT version, food, weapon enhancement, flask, augment rune, Vantus rune, and durability. Gear shows each character's latest inspected equipped item level. The screen opens to Readiness automatically during ready checks and can be opened manually with `/prt ready` or `/prt gear`.\n\n### Ready Check\n\nDuring raid ready checks, whispers missing raid-buff providers, warlocks when no healer has a Soulstone, and dead players. Raid leaders can also notify guild members or the full raid when PRT is missing or older than the leader's copy. Reminder messages can be polite or snarky.\n\n### Auto Invite\n\nHandles raid invites through whisper keywords and guild rank mass-invites. Players can whisper a keyword (default: `inv`, `invite`, or `123`) to request an invite. Officers can mass-invite by guild rank via `/prt inv`. Includes auto-promote for designated players.\n\n### Cooldown Roster\n\nShows the defensive, external, and movement cooldowns available from the current group composition. It uses inspected specializations and talents to filter abilities. It does not track other players' live cooldown usage because Midnight's aura secrecy prevents that data from being read reliably.\n\n### Battle Res Counter\n\nShows the group's current battle resurrection charges and charge timer in a movable widget. It can also add a battle resurrection summary to the Cooldown Roster.\n\n### Combat Timer\n\nShows elapsed fight time in a movable widget. It can run only during boss encounters or during all combat.\n\n### Notes\n\nCreates timed encounter notes in a visual editor or from imported [NSRT-style text](https://wowutils.com/viserio-cooldowns/planning). Notes can use phase timers, on-screen popups, countdown alerts, text-to-speech callouts, and sound effects. Tags target reminders by player, class, role, raid subgroup, or spell assignment. Raid leaders and assistants can send notes to the raid, while each player can keep personal annotations.\n\n### Attendance\n\nRecords attendance automatically from pull countdowns in configured content types. Each character's first attended pull of the raid night freezes the available equipped item level and any known missing enchants or gems. Late arrivals are captured on their first attended pull. Later gear changes do not replace the snapshot, and data unavailable on arrival remains unmeasured. Only missing slots and missing gem counts are saved, along with a snapshot marker; full equipment and successful enhancements are not stored.\n\nThe attendance overview combines a raider's characters and shows attendance and the most recent available item-level measurement across those characters. Click a player name to open character-specific gear progression, daily attendance, and recorded deficiencies, starting with the character whose item level was recorded most recently. Click a raid-day cell to edit attendance as before. The detail view includes a character selector, older/newer history pages, and a return button. Existing history keeps its previously recorded values; it cannot be reconstructed as arrival snapshots retroactively.\n\nReports distinguish present, standby, late, absent, and missing attendance. Present, standby, and late count as attended. Records can be corrected manually, retained for a configurable period, and synced within the raid. The complete attendance history and roster, including gear snapshots, can be backed up and restored together through a versioned text export.\n\nClick the Player, PCT, or Latest ilvl headings to sort rostered players; click the same heading again to reverse the order. Players without a recorded value remain last in either direction. The \"Not on roster\" section stays at the bottom in its existing order.\n\n### Roster\n\nGroups a raider's characters under one nickname and records observed class, main specialization, and off-specialization tags. Officers can add players manually, import characters from attendance records, drag characters between players, and sync the roster within the raid. The optional Roster Nicknames setting shows those nicknames on supported Blizzard frames, NivUI, EllesmereUI, Danders Frames, and Grid2. PRT's setting controls its nicknames on EllesmereUI Unit Frames independently of EllesmereUI's Show Nicknames option. ElvUI users can place `[prt-roster-nickname]` or a shortened `[prt-roster-nickname:1]` through `[prt-roster-nickname:12]` tag in their unit-frame text formats.\n\n### Profiles\n\nCreates, clones, renames, deletes, and switches between addon configuration profiles.\n\n## Communication\n\nModules can broadcast data to the raid using AceComm, with messages serialized via LibSerialize and compressed with LibDeflate.\n\n## Slash Commands\n\n| Command | Action |\n|---|---|\n| `/prt` | Toggle the config panel |\n| `/purplexity` | Toggle the config panel |\n| `/prt inv` or `/prt invite` | Mass-invite guild members by rank |\n| `/prt ready` | Open the Readiness view for the current group |\n| `/prt gear` | Open the Gear view for the current group |\n\n## Dependencies\n\nPRT bundles its required libraries:\n\n- LibStub\n- CallbackHandler-1.0\n- AceComm-3.0 / ChatThrottleLib\n- LibSerialize\n- LibDeflate\n- LibSharedMedia-3.0\n\nBigWigs or Deadly Boss Mods is required for Notes reminders after phase 1. NivUI, ElvUI, EllesmereUI, Danders Frames, and Grid2 integrations are optional; Blizzard roster nicknames work without them. The rest of PRT does not require an external addon.",
+  "releases": [
+    {
+      "tag": "v1.6.1",
+      "published": "2026-10-14",
+      "notes": "### Changed\n\n- PRT now declares compatibility with World of Warcraft 12.1.5."
+    },
+    {
+      "tag": "v1.6.0",
+      "published": "2026-10-02",
+      "notes": "### Added\n\n- Notes timeline reminders now warn when their timing does not match their linked ability on the planned boss timeline.\n- The Notes editor is now resizable and remembers its size.\n- Reminder sounds, countdowns, and sound previews now use a selectable sound channel under Notes > Popups.\n- The Notes editor now warns about planned cooldown conflicts and shows recovery guides when selecting or dragging assignments.\n- Attendance now supports horizontal scrolling to reach dates beyond the window's width.\n- The main configuration window is now resizable within screen bounds."
+    },
+    {
+      "tag": "v1.5.0",
+      "published": "2026-09-05",
+      "notes": "### Added\n\n- Attendance now shows item-level summaries, roster averages, and raider histories accessible by clicking a name.\n- Attendance columns can now sort rostered players by name, percentage, or latest item level.\n- Item level and missing enchants or gems are recorded at each character’s first pull and preserved for the night.\n- The Gear view now shows equipped item level and identifies raid members with missing enchants or gems.\n- Attendance history and the complete roster can now be exported and imported together as a text backup.\n- Attendance entries can now be deleted individually from the status popup, or across all days using the red x beside a player who is not on the roster.\n- Roster Nicknames can now replace character names in EnhanceQoL party and raid frames.\n\n### Fixed\n\n- Roster Nicknames now initialize reliably in Grid2 after login."
+    },
+    {
+      "tag": "v1.4.2",
+      "published": "2026-08-27",
+      "notes": "### Fixed\n\n- Restored Roster Nicknames support for EllesmereUI raid and unit frames after EllesmereUI changed its nickname API."
+    },
+    {
+      "tag": "v1.4.1",
+      "published": "2026-08-27",
+      "notes": "Raid member version detection now uses group messages, avoiding repeated 'No player named' errors for some cross-realm players."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 3,
+    "contributors": 2,
+    "lastRelease": "2026-10-14",
+    "releaseDates": [
+      "2026-10-14",
+      "2026-10-02",
+      "2026-09-05",
+      "2026-08-27",
+      "2026-08-27",
+      "2026-08-26",
+      "2026-08-25",
+      "2026-08-24",
+      "2026-08-19",
+      "2026-08-18",
+      "2026-08-18",
+      "2026-08-09",
+      "2026-08-09",
+      "2026-08-08",
+      "2026-08-07",
+      "2026-08-07",
+      "2026-08-06",
+      "2026-08-05"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "PurplexityRaidTools"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "optional": [
+      "EllesmereUIRaidFrames",
+      "EllesmereUIUnitFrames",
+      "MethodInternal",
+      "DandersFrames",
+      "Grid2"
+    ],
+    "savedVariables": [
+      "PurplexityRaidToolsDB",
+      "PurplexityRaidToolsAttendanceDB",
+      "PurplexityRaidToolsRosterDB"
+    ]
+  }
+}

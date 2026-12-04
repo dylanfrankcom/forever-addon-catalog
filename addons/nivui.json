@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "nivui",
+  "repo": "nivthefox/wow-nivui",
+  "about": "[![Latest Release](https://img.shields.io/github/v/release/nivthefox/wow-nivui)](https://github.com/nivthefox/wow-nivui/releases/latest)\n\n# NivUI\n\nA World of Warcraft UI overhaul addon. Fixing all the shit Blizzard broke in 12.0.\n\n## Philosophy\n\nDisplay modules are opt-in. NivUI loads its shared infrastructure at startup, but unit frames and resource bars stay disabled until you explicitly enable them. The configuration panel is created when you first open `/nivui` and reused afterward.\n\n## Features\n\n### Unit Frames\n- Player, Target, Target-of-Target, Focus, Pet\n- Party, Raid, Boss, and Arena frames\n- Visual style designer with live preview\n- Style management: create, clone, rename, and assign styles\n- Edit Mode integration for positioning\n\n### Resource Bars\n- Arcane Charges Bar\n- Chi Bar\n- Combo Points Bar\n- Essence Bar\n- Holy Power Bar\n- Rune Bar\n- Soul Shards Bar\n- Stagger Bar\n\n## Installation\n\nCopy the `NivUI` folder to your World of Warcraft AddOns directory:\n\n```\nWorld of Warcraft/_retail_/Interface/AddOns/NivUI\n```\n\n## Usage\n\nType `/nivui` to open the configuration panel. From there you can enable modules and customize their appearance.\n\nClass-bar settings and Edit Mode previews only show bars available to your current class and specialization. Switching specializations refreshes the visible bars while preserving every bar's saved settings and enabled state.\n\nBlizzard Edit Mode owns the screen position of NivUI unit frames and class bars. It also provides contextual layout and visibility settings for selected unit frames. The `/nivui` panel owns module enablement, class-bar size and appearance, reusable unit-frame styles, assignments, filters, overlays, and profiles.\n\n## License\n\nNivUI is released under the MIT License.\n\n## Contact\n\nReport bugs and request features by creating a [new issue](https://github.com/nivthefox/wow-nivui/issues/new).",
+  "releases": [
+    {
+      "tag": "v2.3.2",
+      "published": "2026-10-15",
+      "notes": "### Fixed\n\n- Aura overlays no longer fail to load when Not Cancelable is selected in Allow or Block."
+    },
+    {
+      "tag": "v2.3.1",
+      "published": "2026-10-14",
+      "notes": "### Changed\n\n- Updated compatibility metadata for WoW 12.1.5.\n- Class-bar settings and Edit Mode previews now show only bars available to the current class and specialization, refreshing automatically when the specialization changes while preserving every bar's saved settings and enabled state.\n\n### Fixed\n\n- Party, raid, and custom raid group frames now refresh their layouts and styles when they become active, including after combat ends."
+    },
+    {
+      "tag": "v2.3.0",
+      "published": "2026-08-26",
+      "notes": "### Added\n\n- Added a Missing Raid Buffs overlay filter\n- Added a Mine Only option for custom overlays\n- Added a configurable threat lead widget with role-aware status colors for target and focus frame styles"
+    },
+    {
+      "tag": "v2.2.1",
+      "published": "2026-08-25",
+      "notes": "### Fixed\n\n- Unit frame death status text no longer remains after a unit returns to life\n- Custom raid group frames now refresh player names when roster slots are reassigned\n- Boss frames no longer trigger protected-action errors when encounter units appear during combat"
+    },
+    {
+      "tag": "v2.2.0",
+      "published": "2026-08-18",
+      "notes": "### Added\n\n- Unit frames can now display profile-specific nicknames for player characters, managed from the Nicknames settings tab or unit menus"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 4,
+    "contributors": 1,
+    "lastRelease": "2026-10-15",
+    "releaseDates": [
+      "2026-10-15",
+      "2026-10-14",
+      "2026-08-26",
+      "2026-08-25",
+      "2026-08-18",
+      "2026-08-11",
+      "2026-08-09",
+      "2026-07-21",
+      "2026-07-17",
+      "2026-07-12",
+      "2026-07-09",
+      "2026-04-07",
+      "2026-04-03",
+      "2026-02-03",
+      "2026-02-03",
+      "2026-01-29",
+      "2026-01-29",
+      "2026-01-25",
+      "2026-01-23",
+      "2026-01-23",
+      "2026-01-22",
+      "2026-01-22",
+      "2026-01-22",
+      "2026-01-21",
+      "2026-01-21"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "NivUI"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariables": [
+      "NivUI_DB"
+    ],
+    "savedVariablesPerCharacter": [
+      "NivUI_CurrentProfile"
+    ]
+  }
+}

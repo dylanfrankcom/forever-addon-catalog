@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "roth-ui",
+  "repo": "UnknownAlienHuman/roth-ui",
+  "about": "# Roth UI\n\nDiablo-inspired World of Warcraft Retail interface built on Blizzard-owned action/UI systems and external [oUF](https://github.com/oUF-wow/oUF).\n\n## Compatibility\n\n- Addon: `3.4.10`\n- Retail target: `12.1.5`, Interface `120105`\n- Selected Blizzard source: `12.1.5.70688` (`d07eb00237d8891f153215db98a5df880a26cfe5`)\n- Reviewed post-selected delta: `12.1.5.70783` (`297d7aaaa736f346b3e036f38ee088eaf7f8c07f`)\n- Required dependency: oUF `14.2.1+` (`c5ff6e4a09bfaf2186e205777e0fab964b5cddc1` reviewed)\n- Knowledge base: `wow-addon-engineering-kb@c2a630aa186de401262663cc8568a77988be69df`\n\nThese are source-review targets, not proof of in-client compatibility. Combat, taint, visual and profiler acceptance remain `NOT-RUN`.\n\n## Installation\n\nInstall the archive's single `Roth_UI` directory into `_retail_/Interface/AddOns/`. Install oUF separately. Keep existing SavedVariables. Open settings with `/roth options`.\n\n## Commands\n\n- `/roth` — command list\n- `/roth options` — Settings\n- `/roth config` — health-orb settings\n- `/rothui`, `/rui` — aliases\n\n## Runtime ownership\n\n- `init.lua` validates external oUF once and publishes the canonical `ns.oUF`; downstream modules do not fall back to a second global owner.\n- Blizzard owns secure action buttons, paging, bindings, vehicle/override state and native visibility.\n- oUF owns unit-frame lifecycle, secure group headers, cast discovery and managed-aura events.\n- `core/persistence_control_plane.lua` owns import/reset transactions and rollback.\n- Read-only unit configuration uses request-scoped proxy graphs and does not globally retain replaced roots.\n- `core/frame_policy.lua` owns foreign-frame suppression and the keyed combat-exit queue.\n- `core/deferred_scheduler.lua` is the only next-frame scheduler and requires the Retail timer owner.\n- `core/mover_runtime.lua` owns validated mover geometry, registration and transactional point restoration.\n- `core/group_header_visibility.lua` uses only the required oUF header visibility contract.\n- `core/action_bar_background.lua` exposes one keyed artwork invalidation queue.\n- `core/aura_runtime.lua` settles each managed creation batch after success or terminal failure.\n- `core/font_policy.lua` and `core/settings_main.lua` remain sole subsystem owners.\n- Runtime logs and SavedVariables diagnostics accept ordinary values only; inaccessible/secret values are represented by fixed neutral tokens.\n\n## Validation\n\nRun:\n\n```bash\npython3 tools/validate_repository_text.py\npython3 tools/validate_addon.py\npython3 tools/validate_group_visibility.py\npython3 tools/validate_runtime_hardening.py\npython3 tools/run_lua_tests.py\n```\n\nStatic/stub validation does not emulate WoW's secure execution engine. See `CURRENT_STATUS.md`.\n\n## License\n\nSee `LICENSE.txt` and `Credits.txt`.",
+  "releases": [
+    {
+      "tag": "v3.4.3",
+      "name": "Roth UI 3.4.3",
+      "published": "2026-11-05",
+      "notes": "# Roth UI 3.4.3\n\nTarget: Retail `12.1.5.70688`, Interface `120105`, external oUF `14.2.1+`.\n\n## Changes\n\n- Made import/reset atomic with strict staging, exact-reference rollback and reload inside the transaction boundary.\n- Made export immutable and rejected cycles, aliases, inaccessible values, unsupported values, non-finite numbers and oversized trees.\n- Preserved recovery when existing legacy SavedVariables are malformed.\n- Closed raw live-root access after owner capture and removed unused compatibility aliases.\n- Rolled back partial Blizzard-frame suppression writes.\n- Replaced frame-string queue keys with weak object identity.\n- Consolidated all next-frame refresh work onto one timer per generation; action-art no longer has an optional/fallback scheduler.\n- Removed the global combat-fader alias and the duplicate persistence rebuild command.\n- Removed 18 one-use locals and two inert configuration-time lookups.\n- Moved orb migration to the pre-file SavedVariables boundary and removed its redundant load-event owner.\n- Clear transfer-dialog strings and closures on hide to release large export/import buffers.\n- Raised the external oUF minimum to `14.2.1` for current secret/tag/event fixes.\n- Removed 84 unowned or duplicate media files (7,026,025 bytes uncompressed).\n\n## Validation\n\nGitHub Actions passed on the exact final PR head and again after merge to `main`: repository text policy, 76-entry TOC/XML load graph, ownership and Retail-boundary checks, secure-header semantics, runtime hardening, Lua 5.1 parsing of 116 files, all 41 isolated regressions, whitespace/conflict checks and two byte-identical release builds.\n\nThe verified package contains 199 files under one `Roth_UI/` root. `Roth_UI-3.4.3.zip` SHA-256: `80e3bc35e5f25c10e4f8f64a3aa28f73d66a6ccd0a2b440fe417bcbb0b690369`.\n\nWoW-client combat, taint, secure-frame, cast, aura, visual and profiler acceptance remains `NOT-RUN`.\n\nInstall the ZIP's `Roth_UI` folder and keep existing SavedVariables."
+    },
+    {
+      "tag": "v3.3.8-v57.8-B4.3.1",
+      "name": "Roth UI 3.3.8-v57.8-B4.3.1",
+      "published": "2026-08-29",
+      "notes": "## Roth UI 3.3.8-v57.8-B4.3.1\n\nRetail/Midnight 12.1 performance and architecture cleanup.\n\n- lazy oUF 14 managed aura containers, allocated on first actual frame show;\n- one managed aura owner and no Roth raw aura scanner;\n- exact oUF 14 castbar callbacks with secret-safe interruptibility sinks;\n- native status-bar interpolation instead of the legacy Lua smoothing loop;\n- Blizzard-owned action buttons with additive Roth styling only;\n- Settings, import/export and diagnostics are included in the main `Roth_UI` addon folder;\n- single SavedVariables root writer and explicit runtime ownership boundaries;\n- deterministic runtime-only package with one `Roth_UI` addon directory.\n\nRequires oUF 14.0.2 or newer. Source/static validation passed on the tagged commit. Retail-client combat, taint and visual validation remain a separate acceptance gate."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 7,
+    "contributors": 1,
+    "lastRelease": "2026-11-05",
+    "releaseDates": [
+      "2026-11-05",
+      "2026-08-29"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Roth_UI"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "requires": [
+      "oUF"
+    ],
+    "savedVariables": [
+      "Roth_UI_DB"
+    ],
+    "savedVariablesPerCharacter": [
+      "Roth_UI_DB_Char"
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "id": "craftsim",
+  "repo": "derfloh205/CraftSim",
+  "about": "https://www.curseforge.com/wow/addons/craftsim",
+  "releases": [
+    {
+      "tag": "27.0.7",
+      "published": "2026-09-28",
+      "notes": "# CraftSim\n\n## [27.0.7](https://github.com/derfloh205/CraftSim/tree/27.0.7) (2026-09-28)\n[Full Changelog](https://github.com/derfloh205/CraftSim/compare/27.0.6.1...27.0.7) [Previous Releases](https://github.com/derfloh205/CraftSim/releases)\n\n- patchnotes for avilene's updates  \n- Patron KP cost overrides, Moxie auto-update, and recraft order craft fix (#1514)  \n    * Add patron order knowledge point cost customization  \n    - Introduced new options for setting maximum gold costs per knowledge point for characters and professions.  \n    - Added tooltips for better user guidance on cost settings and overrides.  \n    - Implemented UI components to allow users to customize costs directly within the CraftSim interface.  \n    - Enhanced the CraftQueue module to utilize the new cost settings in patron order calculations.  \n    - Updated localization files to include new strings related to the knowledge point cost features.  \n    * Refactor patron order knowledge point cost handling  \n    - Updated localization strings for clarity on knowledge point cost settings.  \n    - Removed unused character cost settings to streamline the configuration process.  \n    - Enhanced UI logic to ensure proper handling of character overrides for knowledge point costs.  \n    - Improved documentation within the code to reflect changes in cost management behavior.  \n    * Refactor patron order UI for knowledge point cost settings  \n    - Streamlined the character override checkbox functionality to improve user experience.  \n    - Enhanced tooltip descriptions for better clarity on knowledge point cost options.  \n    - Adjusted UI layout to ensure proper display of profession-specific cost settings.  \n    - Improved code organization for better maintainability and readability.  \n    * Fix auto-updating Moxie values after Auctionator price scans.  \n    Wire Auctionator DB updates into the surplus-based Moxie recompute path and log changed values for verification.  \n    Co-authored-by: Cursor <cursoragent@cursor.com>  \n    * Fix recraft work orders so Craft Queue can fulfill and submit them.  \n    Use RecraftRecipeForOrder with the claimed order's output item GUID instead of CraftRecipe, matching Blizzard's order view.  \n    Co-authored-by: Cursor <cursoragent@cursor.com>  \n    * Queue restock crafts from item yield, not one craft per missing item.  \n    Convert restock targets with ceil(needed items / yield per craft) so multi-output recipes like flasks and phials only queue the minimum crafts required.  \n    Co-authored-by: Cursor <cursoragent@cursor.com>  \n    * Count Syndicator AH stock in restock and exclude Cooking from concentration tracker.  \n    Co-authored-by: Cursor <cursoragent@cursor.com>  \n    * Fix restock AH counts when TSM is loaded alongside Syndicator.  \n    Use live Syndicator auction data and take the best AH amount from available trackers instead of skipping Syndicator whenever TSM is present.  \n    Co-authored-by: Cursor <cursoragent@cursor.com>  \n    * Store patron KP max costs per character and profession.  \n    Profession costs were shared account-wide while only the override toggle was per character; nest costs by crafterUID and migrate legacy flat maps.  \n    Co-authored-by: Cursor <cursoragent@cursor.com>  \n    * Fix recraft work-order crafting and allow unset optional slots.  \n    Prefer live claimed-order GUIDs for RecraftRecipeForOrder, and stop treating empty sparks/optionals or base mats as required on recrafts.  \n    Co-authored-by: Cursor <cursoragent@cursor.com>  \n    ---------  \n    Co-authored-by: Cursor <cursoragent@cursor.com>  \n    Co-authored-by: genjuwow <derfloh205@gmail.com>  \n- chore: DB2 Data Update: 12.1.0.69933 (#1511)  \n    Co-authored-by: derfloh205 <9341090+derfloh205@users.noreply.github.com>"
+    },
+    {
+      "tag": "27.0.6.1",
+      "published": "2026-09-21",
+      "notes": "# CraftSim\n\n## [27.0.6.1](https://github.com/derfloh205/CraftSim/tree/27.0.6.1) (2026-09-21)\n[Full Changelog](https://github.com/derfloh205/CraftSim/compare/27.0.6...27.0.6.1) [Previous Releases](https://github.com/derfloh205/CraftSim/releases)\n\n- fix: wrap and left-align patch notes so the news window no longer clips text (#1510)  \n    Co-authored-by: Cursor <cursoragent@cursor.com>"
+    },
+    {
+      "tag": "27.0.6",
+      "published": "2026-09-21",
+      "notes": "# CraftSim\n\n## [27.0.6](https://github.com/derfloh205/CraftSim/tree/27.0.6) (2026-09-21)\n[Full Changelog](https://github.com/derfloh205/CraftSim/compare/27.0.5...27.0.6) [Previous Releases](https://github.com/derfloh205/CraftSim/releases)\n\n- version  \n- chore: DB2 Data Update: 12.1.0.69875 (#1508)  \n    Co-authored-by: derfloh205 <9341090+derfloh205@users.noreply.github.com>  \n    Co-authored-by: genjuwow <derfloh205@gmail.com>  \n- Fix shopping list, post-craft Lua errors, Concentration queueing, and Q4/Q5 bank restock (#1509)  \n    * fix: honor auto shopping list setting after queueing (#1482)  \n    CRAFTSIM\\_CRAFTQUEUE\\_QUEUE\\_PROCESS\\_FINISHED created an Auctionator list even when the Craft Queue option was off.  \n    Co-authored-by: Cursor <cursoragent@cursor.com>  \n    * fix: refresh item counts after craft via UpdateAllCountsForItemID (#1386)  \n    ReagentData still called the removed ITEM\\_COUNT:Save API after every craft, which threw and skipped the cache update. Same crash as #1343 and #1408.  \n    Co-authored-by: Cursor <cursoragent@cursor.com>  \n    * fix: allow SetItem(nil) on empty salvage slots (#1471)  \n    Clearing salvage after a craft called GetItemName on a missing item. Same nil path as #1478.  \n    Co-authored-by: Cursor <cursoragent@cursor.com>  \n    * fix: guard missing concentration data and profession skill curves (#1454)  \n    GetConcentrationCostForSkill crashed when skillCurveData was nil, and CanCraft indexed concentrationData before it existed. Same nils as #1441.  \n    Co-authored-by: Cursor <cursoragent@cursor.com>  \n    * fix: skip cooldown updates while combat secrets are active (#1498)  \n    Midnight C\\_Secrets.ShouldCooldownsBeSecret makes GetSpellCooldown/GetProfessionInfo secret; reading them errors. Same as #1257.  \n    Co-authored-by: Cursor <cursoragent@cursor.com>  \n    * fix: queue the visible recipe and refresh Concentration (#1503)  \n    + CraftQueue cloned from last-opened recipe data instead of the schematic on screen, and Concentration was not synced from the checkbox. Same mismatch as #1481, #1492, #1455, #1457, and #1489.  \n    Co-authored-by: Cursor <cursoragent@cursor.com>  \n    * fix: count quality 4/5 restock items already in the bank  \n    Craft List restock used itemID so Q4/Q5 gear looked unowned, and closed bank bags returned 0. Prefer the item link and Syndicator/TSM cached bank counts when bank tabs are unread.  \n    Co-authored-by: Cursor <cursoragent@cursor.com>  \n    ---------  \n    Co-authored-by: Cursor <cursoragent@cursor.com>"
+    },
+    {
+      "tag": "27.0.5",
+      "published": "2026-09-16",
+      "notes": "# CraftSim\n\n## [27.0.5](https://github.com/derfloh205/CraftSim/tree/27.0.5) (2026-09-16)\n[Full Changelog](https://github.com/derfloh205/CraftSim/compare/27.0.3...27.0.5) [Previous Releases](https://github.com/derfloh205/CraftSim/releases)\n\n- fix  \n- chore: DB2 Data Update: 12.1.0.69814 (#1499)  \n    Co-authored-by: derfloh205 <9341090+derfloh205@users.noreply.github.com>  \n    Co-authored-by: genjuwow <derfloh205@gmail.com>  \n- Fix craft list restock ignoring soulbound treatises already in bags (#1501)  \n    Restock subtracted only unbound inventory, so Bind-on-Pickup items like  \n    profession treatises always looked like zero stock. Count bound copies of  \n    inherently untradeable items, include the reagent bag and warbank, and  \n    sum all non-gear result qualities against the restock target.  \n    Co-authored-by: Cursor <cursoragent@cursor.com>"
+    },
+    {
+      "tag": "27.0.3",
+      "published": "2026-09-11",
+      "notes": "# CraftSim\n\n## [27.0.3](https://github.com/derfloh205/CraftSim/tree/27.0.3) (2026-09-11)\n[Full Changelog](https://github.com/derfloh205/CraftSim/compare/27.0.2...27.0.3) [Previous Releases](https://github.com/derfloh205/CraftSim/releases)\n\n- version  \n- fix: give RecipeInfo its own RECIPE\\_INFO frame ID to prevent collapsed state from old AVERAGE\\_PROFIT frame (#1496)  \n    RecipeInfo was reusing CraftSim.CONST.FRAMES.AVERAGE\\_PROFIT as its frameID.  \n    GGUI.Frame:RestoreSavedConfig reads \"collapsed\\_\" from the saved  \n    config table, so any user who had the old AverageProfit frame collapsed would  \n    see RecipeInfo start in a collapsed state: the title bar is visible but  \n    frame.content (and every child widget including the options button) is hidden,  \n    giving a blank display with no options button.  \n    Fix:  \n    - Add RECIPE\\_INFO = \"RECIPE\\_INFO\" to CraftSim.CONST.FRAMES in Util/Const.lua  \n    - Change the frameID used in Modules/RecipeInfo/UI.lua from AVERAGE\\_PROFIT to  \n      RECIPE\\_INFO so saved collapsed/position state is keyed independently  \n    Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>  \n    Co-authored-by: derfloh205 <9341090+derfloh205@users.noreply.github.com>  \n- Fix Auctionator shopping list and customer history Lua errors (#1490)  \n    * Add item name resolution and search string conversion for Auctionator integration  \n    - Introduced `resolveItemName` function to retrieve item names based on item IDs or fallback names.  \n    - Added `convertToAuctionatorSearchString` function to handle search term validation and conversion.  \n    - Updated `AddSearchTermToShoppingList` and `GetMissingReagentsFromCraftQueue` functions to utilize the new resolution and conversion methods.  \n    - Enhanced error handling and logging for search string conversion failures.  \n    - Improved overall code organization and readability in the Shopping module.  \n    * Skip quality icons when customer-history reagent links are not loaded.  \n    GetQualityIDFromLink was called with a nil item link, which is the other Lua error reported in #1488.  \n    Co-authored-by: Cursor <cursoragent@cursor.com>  \n    ---------  \n    Co-authored-by: Cursor <cursoragent@cursor.com>  \n    Co-authored-by: genjuwow <derfloh205@gmail.com>  \n- Fix simulation toggle state and event sync (#1483)  \n    Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>  \n    Co-authored-by: derfloh205 <9341090+derfloh205@users.noreply.github.com>  \n    Co-authored-by: genjuwow <derfloh205@gmail.com>  \n- chore: DB2 Data Update: 12.1.0.69587 (#1491)  \n    Co-authored-by: derfloh205 <9341090+derfloh205@users.noreply.github.com>"
+    }
+  ],
+  "stats": {
+    "stars": 34,
+    "openIssues": 166,
+    "contributors": 48,
+    "lastRelease": "2026-09-28",
+    "releaseDates": [
+      "2026-09-28",
+      "2026-09-21",
+      "2026-09-21",
+      "2026-09-16",
+      "2026-09-11",
+      "2026-08-26",
+      "2026-08-19",
+      "2026-08-17",
+      "2026-07-02",
+      "2026-06-19",
+      "2026-06-17",
+      "2026-05-11",
+      "2026-04-23",
+      "2026-04-22",
+      "2026-04-22",
+      "2026-04-20",
+      "2026-04-19",
+      "2026-04-19",
+      "2026-04-17",
+      "2026-04-14",
+      "2026-04-14",
+      "2026-04-12",
+      "2026-04-09",
+      "2026-04-09",
+      "2026-04-09",
+      "2026-04-09",
+      "2026-04-08",
+      "2026-04-06",
+      "2026-04-05",
+      "2026-04-04",
+      "2026-04-02",
+      "2026-04-01",
+      "2026-03-31",
+      "2026-03-28",
+      "2026-03-27",
+      "2026-03-26",
+      "2026-03-26",
+      "2026-03-26",
+      "2026-03-25",
+      "2026-03-24",
+      "2026-03-24",
+      "2026-03-23",
+      "2026-03-20",
+      "2026-03-19",
+      "2026-03-18",
+      "2026-03-18",
+      "2026-03-18",
+      "2026-03-17",
+      "2026-03-16",
+      "2026-03-14"
+    ]
+  },
+  "languages": [
+    "zhCN",
+    "zhTW"
+  ],
+  "technical": {
+    "folders": [
+      "CraftSim"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "requires": [
+      "Blizzard_Professions"
+    ],
+    "optional": [
+      "Auctionator",
+      "TradeSkillMaster",
+      "RECrystallize",
+      "OribosExchange",
+      "Syndicator"
+    ],
+    "savedVariables": [
+      "CraftSimDB"
+    ]
+  }
+}
