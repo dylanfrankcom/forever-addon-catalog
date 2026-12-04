@@ -5,6 +5,11 @@
   "about": "# Lattice: Party & Raid Frames\n\nParty and raid frames for WoW Forever: corner spell indicators, an easy settings window, click-casting, aura and dispel highlights, and profiles.\n\n## Use\n- `/lattice` opens the settings. `/lattice unlock` lets you move the frames. `/lattice preview 20` shows fake frames.\n- `/lattice status` shows why frames or auras are or aren't showing.\n- `/lattice tank <name>`, `/lattice notank <name>`, `/lattice autotank <name>` fix the tank guess for a player; `/lattice tanks` lists who counts as tank.\n- `/lattice feedback` (or the Feedback button in the settings) shows a link for reporting bugs and ideas.\n- `/lattice ai` (or the AI help button in the settings) shows a description of every setting to paste into an AI chat assistant along with what you want; paste its answer into `/lattice apply`, which shows each change before applying it. Changes made in combat apply when combat ends.\n- `/lattice <setting> <value>` changes one setting from chat (`/lattice get` lists them), e.g. `/lattice layouts.raid.width 90`.\n- `/lattice show <spell>`, `/lattice hide <spell>`, `/lattice unlist <spell>` edit the aura filters (name or spell ID).\n- `/lattice search <words>` opens the settings with the search box filled; `/lattice version`; `/lattice help` (or `?`) lists every command, and a mistyped one suggests the nearest. `/lat` works as well as `/lattice`.\n- Ctrl+Alt+Right-click a frame: tank choice for that player and a picker for their auras.\n\n## Features\n- Party, raid and large-raid layouts that switch automatically. Pet frames in their own movable block (Layout page).\n- Click-casting on frames: mouse buttons 1-5 with Shift, Ctrl and Alt.\n- Hover-casting: bind a key to a spell and it casts on whoever the mouse is over, optionally falling back to your friendly target, then to you (friendly spells only; on for new keys, a switch per key, and \"New keys cast on me\" sets where it starts).\n- Your HoTs and buffs, debuffs, boss debuff and big defensives, with optional seconds-left numbers. Spell indicators in the frame corners, plus one-click presets for your class.\n- Dispel highlight: a big icon of a debuff you can remove in the middle of the frame, edged in its type's colour, plus an optional coloured border or tint.\n- Raid buffs in a row beside each frame, and a mark on players missing your class's buff.\n- The 5-second rule: after a mana spell, a thin line over the mana bar drains for 5 seconds, then glows while mana comes back (you and your healers, or anyone you pick). `/lattice 5sr` turns it on or off.\n- The 5Sr bar: a thin bar to place anywhere. It counts up for the 5 seconds after you spend mana, then turns bright and shows your mp5 while your mana comes back (in combat, or always if you like). `/lattice 5sr move` to place it, `/lattice 5sr widget off` to turn it off.\n- Incoming heals, shields, low health warning, range fade (by your heal's range), role, leader, raid marker, ready check, resurrect and summon icons. Dead players tint red, offline players grey.\n- Tank frames with each tank's target, in raids.\n- Profiles per spec (on clients with specs), and one string to share your whole setup.\n- Works in combat: health, heals, shields, range and auras keep updating during fights.\n- Tank guessing when the group has no roles, power bars by power type and role, and aura filters (always show / never show).\n\n## Changes\n\nWhat's new in each version: [CHANGELOG.md](https://github.com/quikmn/LatticePartyRaidFrames/blob/main/CHANGELOG.md).\n\n## Install\nWowUp: pick **World of Warcraft: Forever**, then Get Addons → Install from URL, and paste `https://github.com/quikmn/LatticePartyRaidFrames`.\n\nBy hand: download the latest zip from Releases and unzip it into `World of Warcraft\\_forever_\\Interface\\AddOns`.\n\n## License\n\nGPL-3.0-or-later (see LICENSE). Not affiliated with Blizzard Entertainment.",
   "releases": [
     {
+      "tag": "v0.10.4",
+      "published": "2026-12-04",
+      "notes": "- Raid frames: tanks now sit at the top of their group, also the tank Lattice guessed when nobody set roles. Pick another order under \"Order inside each group\" on the Layout page."
+    },
+    {
       "tag": "v0.10.3",
       "published": "2026-12-02",
       "notes": "- Unlock frames in a raid now gives you the raid frames' box to drag. It used to show the party box when the preview was last set to a party."
@@ -23,11 +28,6 @@
       "tag": "v0.10.0",
       "published": "2026-11-22",
       "notes": "- New: the 5Sr bar, a thin bar you can place anywhere. After you spend mana it counts up over the 5 seconds; then it turns bright and shows your mp5 while your mana comes back. It shows in combat and fades out after (turn off \"Only in combat\" to keep it up). Width, height, colours and the mp5 text on the Appearance page. Move it with Unlock frames or `/lattice 5sr move`; `/lattice 5sr widget off` turns it off."
-    },
-    {
-      "tag": "v0.9.0",
-      "published": "2026-11-22",
-      "notes": "- New: the 5-second rule. After you spend mana, a thin line over your mana bar drains for 5 seconds (no Spirit regen), then glows green while your mana comes back. Shown for you and your group's healers; pick who, colours and a seconds number on the Appearance page, or type `/lattice 5sr`.\n- Fix: after the latest WoW Forever client update, your character's settings (profile, click-casting) could be saved under the wrong name. They now stay with your character."
     }
   ],
   "screenshots": [
@@ -45,8 +45,9 @@
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-12-02",
+    "lastRelease": "2026-12-04",
     "releaseDates": [
+      "2026-12-04",
       "2026-12-02",
       "2026-11-27",
       "2026-11-26",

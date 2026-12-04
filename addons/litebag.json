@@ -5,6 +5,11 @@
   "about": "# LiteBag World of Warcraft Addon\n\nFor the addon, see:\n- https://www.curseforge.com/wow/addons/litebag\n\nThe classic branch is still a full bag addon providing unified bag\nand bank frames. The retail branch is now only a restyler of the\nBlizzard frames.\n\n## For Authors of Bag Icon-Plugin Addons\n\nThis is really only relevant for classic. On retail you can just hook\nall of the Blizzard stuff and it'll work. On the other hand, this will\nconveniently hook all the Blizzard stuff without you having to find it\nall.\n\nTo support LiteBag you can hook into ItemButton update and create as follows:\n\n1. Update:\n   ```\n   LiteBag_RegisterHook('LiteBagItemButton_Update', YourUpdateFunction)\n   ```\n   and optionally `LiteBag_AddPluginEvent(eventName)` if you need LiteBag\n   to update on additional events. Your function will be called once for\n   every itembutton, with the itembutton as the argument.\n\n2. Create:\n   ```\n   LiteBag_RegisterHook(`LiteBagItemButton_Create', YourFunction)\n   ```\n\nGuild Bank and Reagent Bank are not handed by LiteBag and you will have\nto hook the standard Blizzard frames for those.\n\nThe itembuttons inherit `ContainerFrameItemButtonTemplate` and anything\nthat works on that will also work on the LiteBag buttons.\n\nE.g.,\n```\nif LiteBag_RegisterHook then\n    LiteBag_RegisterHook('LiteBagItemButton_Update',\n        function (button)\n            local bag, slot = button:GetBagID(), button:GetID()\n            -- your code\n        end)\nend\n```",
   "releases": [
     {
+      "tag": "12.1.7-1",
+      "published": "2026-12-04",
+      "notes": "# LiteBag\n\n## [12.1.7-1](https://github.com/xod-wow/LiteBag/tree/12.1.7-1) (2026-12-04)\n[Full Changelog](https://github.com/xod-wow/LiteBag/compare/12.1.5-1...12.1.7-1) [Previous Releases](https://github.com/xod-wow/LiteBag/releases)\n\n- Update get-libs.sh  \n- Fixups for 12.1.7"
+    },
+    {
       "tag": "12.1.5-1",
       "published": "2026-10-13",
       "notes": "# LiteBag\n\n## [12.1.5-1](https://github.com/xod-wow/LiteBag/tree/12.1.5-1) (2026-10-13)\n[Full Changelog](https://github.com/xod-wow/LiteBag/compare/12.1.0-1...12.1.5-1) [Previous Releases](https://github.com/xod-wow/LiteBag/releases)\n\n- Update ToC for 12.1.5"
@@ -23,19 +28,15 @@
       "tag": "12.0.7-3",
       "published": "2026-07-16",
       "notes": "# LiteBag\n\n## [12.0.7-3](https://github.com/xod-wow/LiteBag/tree/12.0.7-3) (2026-07-16)\n[Full Changelog](https://github.com/xod-wow/LiteBag/compare/12.0.7-2...12.0.7-3) [Previous Releases](https://github.com/xod-wow/LiteBag/releases)\n\n- Remove bank tab adjustments due to taint"
-    },
-    {
-      "tag": "12.0.7-2",
-      "published": "2026-07-13",
-      "notes": "# LiteBag\n\n## [12.0.7-2](https://github.com/xod-wow/LiteBag/tree/12.0.7-2) (2026-07-13)\n[Full Changelog](https://github.com/xod-wow/LiteBag/compare/12.0.7-1...12.0.7-2) [Previous Releases](https://github.com/xod-wow/LiteBag/releases)\n\n- Stop trying to fix blizzard bugs to avoid tainting the bank"
     }
   ],
   "stats": {
     "stars": 7,
     "openIssues": 1,
     "contributors": 3,
-    "lastRelease": "2026-10-13",
+    "lastRelease": "2026-12-04",
     "releaseDates": [
+      "2026-12-04",
       "2026-10-13",
       "2026-08-11",
       "2026-08-10",
