@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "arcana",
+  "repo": "EvanRMora/Arcana",
+  "about": "# Arcana\n\nA mage companion addon for World of Warcraft: Forever.\n\nArcana watches chat for people who want a portal, water or food, puts them in a queue, and gives you one Helper window per customer. One button walks the sale: whisper, invite, cast the portal, open the trade, record the tip, thank. It also tracks what you earn and keeps the everyday mage spells and reagents in one place.\n\nNot yet tested in the live game client. The chat parser, the sale steps, the earnings math and a full load against a mocked game API are tested headless. Please report anything that breaks in game.\n\n## Install\n\nDownload the zip from the Releases page and unzip it into `World of Warcraft/_forever_/Interface/AddOns`, so you end up with `AddOns/Arcana/Arcana.toc`. Restart the game (a full restart, so the new icon loads) or type `/reload`.\n\n## What it does\n\n- Customer finder for Trade, General, LookingForGroup, say, yell and whispers. Knows city names, abbreviations and common typos, water and food ranks and stack counts. Skips other sellers, group posts and cities no mage can port to.\n- Helper window for the current customer with whisper, invite, cast, trade and thank steps on one button or key.\n- Earnings by session, day, week and all time, with tips, top tippers and gold per hour.\n- Portal and conjure console, prices per service and per city, and a minimum price for food and water.\n- Reagent restock prompt at vendors and a drink reminder after combat.\n\n## Features you can switch\n\nAll of these are in the main window under Settings > Features.\n\n| Feature | Default | What it does |\n|---|---|---|\n| Customers tab | on | Buyer history: class, times served, what they bought, total and average tip, last seen, a note. Sort, search, block and unblock. |\n| Options entry | on | Arcana page under Esc > Options > AddOns with buttons for the Helper, the main window and Settings. |\n| Earnings export | on | CSV copy box on the Earnings tab for the chosen range. |\n| Queue position replies | off | Whispers a new buyer their place in line and a rough wait, once per buyer. |\n| Price replies | off | Answers \"how much\", \"price\", \"cost\" style whispers with your price list. |\n| Busy mode | off | A Helper button and a key that hold the queue and whisper new buyers a brb message once. |\n| Group portals | on | When two or more buyers want the same city, offers one batch: invite them all, cast once, trade each. |\n| Mage sync | off | Tells other Arcana users in your guild or group which buyer you took, so they drop them. |\n| Message log | on | The last 300 customer whispers and chat lines, filterable by customer. |\n| Mana reminders | on | Evocation ready, mana gem ready and missing gem alerts while the shop is open. |\n\nAutomatic whispers go out at most one per second and never to the same person twice within the repeat time (5 minutes by default). Every invite, cast, trade and public post still needs your click or key press.\n\n## Slash commands\n\n`/arc` works anywhere `/arcana` does.\n\n- `/arcana` show or hide the Helper window\n- `/arcana main`, `queue`, `customers`, `services`, `earnings`, `log`, `settings` open the main window on that tab\n- `/arcana open`, `/arcana close` start or stop listening to chat\n- `/arcana busy` toggle busy mode\n- `/arcana options` open the Esc > Options page\n- `/arcana price portal 40s`, `price water 25s`, `price food 25s`\n- `/arcana add Name [destination]` queue someone by hand\n- `/arcana block Name`, `/arcana unblock Name`\n- `/arcana compact` toggle the compact Helper\n- `/arcana stats` earnings in chat\n- `/arcana minimap` show or hide the minimap button\n- `/arcana reset` reset window positions\n\nKey bindings are under Key Bindings > AddOns > Arcana: Next action, Next customer, Post ad, Busy mode and window toggles.\n\n## License\n\nMIT. See LICENSE.",
+  "releases": [
+    {
+      "tag": "v0.2.0",
+      "name": "Arcana v0.2.0",
+      "published": "2026-12-03",
+      "notes": "Arcana v0.2.0 adds ten features, each with its own switch under Settings > Features in the main window.\n\nWhat's new, with each switch's default:\n\nCustomers tab (on): every buyer you have served with class, times served, what they bought, total and average tip, last seen and a note. Sort by last seen, total tip or times, search, and block or unblock from the list. Old saved data is migrated.\nOptions entry (on): an Arcana page under Esc > Options > AddOns with buttons that open the Helper, the main window and Settings.\nEarnings export (on): an Export CSV button on the Earnings tab opens a copy box with date, time, customer, service, destination, price, tip and total for the selected range.\nQueue position replies (off): whispers a new buyer their place in line and a rough wait, once per buyer. The template is under Settings > Messages.\nPrice replies (off): answers whispers like \"how much\", \"price\", \"cost\" or \"hm\" with your price list.\nBusy mode (off): a Busy button in the Helper title bar and a key binding. While busy the queue is held, the title bar says BUSY, and new buyers get your brb whisper once.\nGroup portals (on): when two or more buyers want the same city the Helper offers \"Batch: 3 to Orgrimmar\". It invites them all, casts one portal, then trades each buyer and records each tip separately.\nMage sync (off): tells other Arcana users in your guild or group which buyer you took so their copy drops that buyer. Messages are throttled, checked and versioned, and anything malformed is ignored.\nMessage log (on): the last 300 customer whispers and chat lines, filterable by customer, on the new Log tab.\nMana reminders (on): Evocation ready, mana gem ready and missing gem alerts while the shop is open.\n\nThe Services tab also has a portal price per city and a minimum price for food and water orders.\n\nAutomatic whispers go out at most one per second and never to the same person twice within the repeat time (5 minutes by default, adjustable). Invites, casts, trades and public posts still need your click or key press.\n\nOther changes: a new Arcana icon for the addon list and the minimap button, labelled Cast step in the Helper with done and current states, a bounded Next label with a key cap, a status pill and price colour on the customer card, and a parser that skips more seller posts, unservable cities and group ads. The Next key now acts on the current customer even while the Helper is hidden, and a secure change queued in combat no longer applies a stale portal.\n\nInstall: download Arcana-v0.2.0-forever.zip below and unzip it into World of Warcraft/_forever_/Interface/AddOns so the path ends in AddOns/Arcana/Arcana.toc. Restart the game fully so the new icon loads.\n\nNot yet tested in the live client. It is tested headless against a mock of the Forever and Classic Era APIs. Please report anything that breaks in game."
+    },
+    {
+      "tag": "v0.1.1",
+      "name": "Arcana v0.1.1",
+      "published": "2026-12-03",
+      "notes": "Fixes the settings sliders running off the right edge of the window, and adds a gear button to the helper's title bar that opens the main window with the Queue, Services, Earnings and Settings tabs.\n\nUnzip into World of Warcraft/_forever_/Interface/AddOns, replacing the old Arcana folder. Not yet tested in the live client."
+    },
+    {
+      "tag": "v0.1.0",
+      "name": "Arcana v0.1.0",
+      "published": "2026-12-03",
+      "notes": "First release. Unzip into World of Warcraft/_forever_/Interface/AddOns so the path ends in AddOns/Arcana/Arcana.toc.\n\nNot tested in the live game client yet. The chat parser, the customer flow, the earnings math and a full load against a mocked WoW API pass headless. Please report anything that breaks in game."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-03",
+    "releaseDates": [
+      "2026-12-03",
+      "2026-12-03",
+      "2026-12-03"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Arcana"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "LibDataBroker-1.1",
+      "LibDBIcon-1.0"
+    ],
+    "savedVariables": [
+      "ArcanaDB"
+    ]
+  }
+}

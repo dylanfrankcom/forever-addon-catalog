@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "id": "fogbreaker",
+  "repo": "Derlys16/fogbreaker",
+  "about": "# Fogbreaker\n\nFogbreaker is a WoW Forever addon (interface 16001) to finish the exploration Legacy challenges as fast as possible: optimized routes, flight paths, learned and shared terrain. See [art/curseforge-description.md](https://github.com/Derlys16/fogbreaker/blob/main/art/curseforge-description.md) for the full feature list.\n\n## Development\n\n```\npython3 build.py              # checks (compile, duplicates, translations en/de/es, notes), smoke test, zip in dist/\npython3 build.py bump 2.14.0  # bump the version in both .toc files (then add the Changelog entries)\n```\n\nRequires Python 3 and liblua 5.4 (`apt install liblua5.4-0`).\n\n## Release\n\nBump the version (`python3 build.py bump X.Y.Z`, add the Changelog entries) and push to `main`. When the `.toc` version has no release yet, the *Release* workflow builds, tests, uploads the zip to CurseForge (`tools/curseforge_upload.py`, secret `CF_API_KEY`, project id in `## X-Curse-Project-ID`), then creates the `vX.Y.Z` tag and GitHub release.\n\nSlash command: `/fog` (English or French subcommands).\n\nLicense: MIT.",
+  "releases": [
+    {
+      "tag": "v1.0.31",
+      "name": "Fogbreaker v1.0.31",
+      "published": "2026-12-02",
+      "notes": "## Complete translations\n\n- Fix: with a language chosen in the addon (rather than the game's), a few labels stayed in the game's language, even after /reload: \"Place markers\", \"Route\", \"Hide finished\". They now follow the chosen language right away.\n- Last texts translated: \"Known.\" on the map, faction and continents in the Characters view, flight diagnostics.\n- A test now checks with every version that the whole interface (tabs, tooltips, compact frame, messages) shows in English without a single French word.\n- Zone and subzone names stay the game's, as on your map. Patch notes are in French and English (English for German and Spanish).\n\n### Français — Traductions complètes\n\n- Correction : avec une langue choisie dans l'addon (et non celle du jeu), quelques libellés restaient dans la langue du jeu, même après /reload : « Poser les marqueurs », « Itinéraire », « Cacher finies ». Ils suivent maintenant la langue choisie, tout de suite.\n- Derniers textes traduits : « Connu. » sur la carte, faction et continents dans la vue Persos, diagnostic des vols.\n- Un test vérifie désormais à chaque version que toute l'interface (onglets, infobulles, cadre réduit, messages) s'affiche en anglais sans un mot de français.\n- Les noms de zones et de sous-zones restent ceux du jeu, comme sur ta carte. Les notes de version sont en français et en anglais (en anglais pour l'allemand et l'espagnol)."
+    },
+    {
+      "tag": "v1.0.30",
+      "name": "Fogbreaker v1.0.30",
+      "published": "2026-12-02",
+      "notes": "## The compact frame as a journal\n\n- The compact frame gets the travel journal style: aged page, engraved title underlined with a gold flourish, numbered steps in seals, zone and flight icons.\n- Alts: your records (positions, passes, terrain, paths) serve all your characters, but a shortcut learned aboard a transport is no longer suggested to a character of the other faction. Progress stays per character.\n- The \"native marker\" text under the title is gone: only \"TomTom\" is shown, when markers go through that addon.\n\n### Français — Le cadre réduit en carnet\n\n- Le cadre réduit prend le style carnet de voyage : page vieillie, titre gravé souligné d'un filet doré, étapes numérotées dans des pastilles, icônes des zones et des vols.\n- Rerolls : tes relevés (positions, passages, relief, chemins) servent à tous tes personnages, mais un raccourci appris à bord d'un transport n'est plus proposé à un personnage de l'autre faction. La progression reste celle de chaque personnage.\n- Le texte « repère natif » sous le titre disparaît : seul « TomTom » s'affiche, quand les marqueurs passent par cet addon."
+    },
+    {
+      "tag": "v1.0.29",
+      "name": "Fogbreaker v1.0.29",
+      "published": "2026-12-02",
+      "notes": "## Journal touch-ups\n\n- Fix: some lines of the Zone tab used the title font. Only section titles are engraved now.\n- Fix: choosing another destination immediately updates the compact frame and the arrow.\n\n### Français — Retouches du carnet\n\n- Correction : certaines lignes de l'onglet Zone prenaient la police des titres. Seuls les titres de section sont gravés.\n- Correction : choisir une autre destination met à jour tout de suite le cadre réduit et la flèche."
+    },
+    {
+      "tag": "v1.0.28",
+      "name": "Fogbreaker v1.0.28",
+      "published": "2026-12-02",
+      "notes": "## The nearest departure counts\n\n- Routes now count the time to reach the first step's departure from where you are (zeppelin tower, dock, flight master, zone exit), and from the inn after using your hearthstone.\n- Example: hearthstone set in Grom'gol, heading to Feralas: it is now hearth, zeppelin to Orgrimmar (right next to the inn), then flight. Before, the Booty Bay boat, at the other end of the zone, counted just as much.\n- Your jump off the boat toward Durotar, if learned, is now only used to reach Durotar from the dock.\n\n### Français — Le départ le plus proche compte\n\n- Les trajets comptent maintenant le temps pour rejoindre le départ de la première étape depuis ta position (tour du zeppelin, quai, maître de vol, sortie de zone), et depuis l'auberge après la pierre de foyer.\n- Exemple : pierre de foyer à Grom'gol pour aller à Féralas, c'est maintenant foyer, zeppelin pour Orgrimmar (juste à côté de l'auberge), puis vol. Avant, le bateau de Baie-du-Butin, à l'autre bout de la zone, comptait autant.\n- Ton saut du bateau vers Durotar, s'il est appris, ne sert plus que pour aller à Durotar depuis le quai."
+    },
+    {
+      "tag": "v1.0.27",
+      "name": "Fogbreaker v1.0.27",
+      "published": "2026-12-02",
+      "notes": "## The travel journal\n\n- New look for the main window, like a travel journal: aged page, gold corner ornaments, a faint compass rose, leather tabs with icons, engraved section titles underlined with an ink flourish.\n- Zone tab: numbered steps in seals, ink ticks for explored subzones, each zone's icon in \"What next?\".\n- The \"jump off the boat toward Durotar\" shortcut is removed from the base: the boat to Ratchet (or the zeppelin) does better.\n\n### Français — Le carnet de voyage\n\n- Nouvelle apparence de la fenêtre principale, façon carnet de voyage : page vieillie, ornements dorés aux angles, rose des vents en filigrane, onglets de cuir avec icônes, titres de section gravés soulignés d'un filet d'encre.\n- Onglet Zone : étapes numérotées dans des pastilles, coches à l'encre pour les sous-zones explorées, icône de chaque zone dans « Et ensuite ? ».\n- Le raccourci « saute du bateau vers Durotar » est retiré de la base : le bateau jusqu'à Cabestan (ou le zeppelin) fait mieux."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 3,
+    "lastRelease": "2026-12-02",
+    "releaseDates": [
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02"
+    ]
+  },
+  "languages": [
+    "deDE",
+    "esES",
+    "esMX",
+    "frFR"
+  ],
+  "technical": {
+    "folders": [
+      "Fogbreaker"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "TomTom"
+    ],
+    "savedVariables": [
+      "FogbreakerDB"
+    ]
+  }
+}
