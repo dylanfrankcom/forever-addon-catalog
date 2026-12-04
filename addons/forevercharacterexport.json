@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "forevercharacterexport",
+  "repo": "yayokorea/ForeverCharacterExport",
+  "about": "# Forever Character Export\n\nExport your character as readable plain text in **WoW Forever 1.60.1** (Interface **16001**).\n\nOpen the window with `/fce` or the minimap button, then click **Export**. You can also run `/fce export` directly. Press `Ctrl+C` to copy the selected report for sharing or keeping a record.\n\n## What gets exported\n\nThe 21 configurable sections cover character and combat stats, equipped gear, bags and bank, quests, talents and spells, professions and skills, pet and action bars, reputations, currencies, active auras, flight paths, installed add-ons, Legacy, class state, spell details, and planning data. The report reflects your selected sections, detail settings, and the data available from the game.\n\nOpen the bank, a flight master's map, or a profession window to capture bank contents, flight path data, or learned recipes for later exports. Saved records used in later exports are marked as stale and show when they were captured. Open the relevant profession window when exporting live crafting details such as reagents or cooldowns.\n\n## Usage\n\nThe window has three tabs. Drag the header to move the window or the bottom-right grip to resize it. Double-click the header to reset the position and size, or press `Esc` to close the window. Scroll with the wheel, click the track to move a page, or drag the thumb.\n\n- **Result** shows the read-only output and its line and character counts. Use **Select & Copy** to select the text again, then press `Ctrl+C`. Switch between **Report** and **Raw Diagnostics** to view the captured data in either format. **Last Snapshot** replays the latest capture with its original collection settings until you reload or log out. **Refresh /played** requests updated played time. Click the collection status summary to open **Sections**.\n- **Sections** lets you choose a preset, enable or disable sections, and configure supported detail options. Hover over a section's status for details.\n- **Preferences** lets you change the UI language, show or hide the minimap button, choose the left-click action, and reset the window position and size.\n\nThe **minimap button** and **AddOn Compartment** share the same left-click action. They toggle the window by default and can be set to **Export Now** in **Preferences**. Right-click either launcher to open **Sections**. Drag the minimap button to move it. The compartment remains available when the minimap button is hidden.\n\nUnder **Esc → Options → AddOns → Forever Character Export**, choose **Open Window** or **Open Sections**. Use **Esc → Options → Keybindings** to assign **Toggle Export Window** or **Export Now**. Both bindings are unassigned by default.\n\n`/charexport` is an alias for `/fce`.\n\n| Command | Action |\n| --- | --- |\n| `/fce`, `/fce window`, `/fce toggle` | Open or close the window |\n| `/fce hide` | Close the window |\n| `/fce export`, `/fce all` | Collect a fresh report with the current settings, including from a macro |\n| `/fce diag` | Collect and show Raw Diagnostics |\n| `/fce last` | Show the latest capture from this session |\n| `/fce button` | Toggle the minimap button |\n| `/fce played` | Request updated played time |\n| `/fce locale`, `/fce locale <code>`, `/fce locale auto` | Open the language picker, choose a language, or follow WoW |\n| `/fce help` | Show command help |\n\nTo refresh played time, click **Refresh /played** or run `/fce played` or WoW's `/played`. Wait for the chat response, then export again. Until the first response of the session, exports show the last saved played-time snapshot as stale when available.\n\n## Report settings\n\nIn **Sections**, choose **Account Defaults** to set options for characters that inherit them, or **This Character** to set explicit choices for the current character. Use the section's inherit control to restore its defaults, **Sync to Account** to clear all character overrides, or **Reset to Preset** to clear account overrides. For an equipment-only export, use the header checkbox to turn off all sections in the selected scope, then enable **Equipment**. If some sections are already off, the first click enables all sections.\n\n| Preset | Enabled sections and detail |\n| --- | --- |\n| **Compact** | Character, Equipment, Bags, Quests, Talents, Spells, Pet, and Skills. Configurable sections use Summary. |\n| **Standard** | All sections. Configurable sections use Summary, with Professions set to +Reagents and a 15-recipe limit, and Legacy set to Relevant. |\n| **Full** | All sections. Configurable sections use Full, with Professions set to +Reagents and a 200-recipe limit, and Legacy set to All. |\n\nThe **Relevant** Legacy filter shows earned challenges, challenges in progress, and entries whose progress is unknown. **All** includes confirmed unstarted challenges within the collection limits. Both views use Blizzard's current search results, which can be partial or affected by an active search. Raw Diagnostics retains the observed challenge rows before the Relevant filter is applied.\n\nReports distinguish confirmed empty results, unread data, unsupported APIs, restricted values, errors, saved snapshots, and disabled sections. Scope labels identify Summary, filters, and caps separately from read status. Raw Diagnostics includes the captured options and scope, API counts, event registration status, and handler errors.\n\n## Localization\n\nBy default the add-on follows WoW for `enUS`, `enGB`, `koKR`, `zhCN`, `zhTW`, `deDE`, `frFR`, `esES`, `esMX`, `ptBR`, `ruRU`, and `itIT`, with English for other locales. Choose **UI Language** in **Preferences** or run `/fce locale <code>` with any capitalization. This updates the account-wide add-on UI immediately without `/reload`. Use `/fce locale auto` to follow the client again. To change WoW's own display language, change it in Battle.net and restart WoW. Reports use English headings and wording, and game-supplied names keep their original text.\n\n## Install\n\nQuit WoW completely, copy the `addon/ForeverCharacterExport` folder to the Forever client's `Interface/AddOns/`, and restart WoW so it reads the updated TOC and `Bindings.xml`. On upgrade, replace the add-on folder and retain the client's `WTF` folder. Existing per-character section choices, recipe settings, snapshots, window geometry, and minimap settings are carried forward. New characters inherit the account defaults.\n\n## Development\n\n`python dev/check.py` runs Lua 5.1 syntax checks, luacheck and mocked tests. `python dev/measure_reports.py` compares readable report sizes against the same synthetic inputs. Live client validation remains pending for 0.6.0. See [architecture](https://github.com/yayokorea/ForeverCharacterExport/blob/main/docs/architecture.md), the [benchmark and game checklist](https://github.com/yayokorea/ForeverCharacterExport/blob/main/docs/game-validation.md), and [release metadata](https://github.com/yayokorea/ForeverCharacterExport/blob/main/docs/release-metadata.md).\n\n## License\n\nMIT. See [LICENSE](https://github.com/yayokorea/ForeverCharacterExport/blob/main/LICENSE).",
+  "releases": [
+    {
+      "tag": "v0.6.0",
+      "published": "2026-12-02",
+      "notes": "- Reorganized the window into **Result**, **Sections**, and **Preferences** tabs with shared scroll controls, a clickable collection status summary strip, an inline **Report / Raw Diagnostics** switcher, report line and character counts, and window position/size reset (button or header double-click).\n- Added **Compact**, **Standard**, and **Full** presets with separate **Account Defaults** and **This Character** overrides, grouped section controls with bulk and per-section reset, and automatic migration of existing character settings and saved snapshots.\n- Made **Summary** reports more compact across gear, storage, quests, skills, spells, and Legacy, while keeping expanded detail in **Full**, full collector diagnostics in **Raw Diagnostics**, and in-session replay via **Last Snapshot** (`/fce last`).\n- Improved collector accuracy and status reporting: flight paths separate discovered routes from trainer reachability, Legacy supports **Relevant / All** filtering and prompts when challenge data needs the Legacy window open, tooltip reads filter non-value fields cleanly, and expected unavailable fields no longer raise false warnings.\n- Added immediate UI language switching (saved account-wide in **Preferences** or via `/fce locale`) across all supported locales.\n- Added WoW **Options → AddOns** buttons (**Open Window** / **Open Sections**), **AddOn Compartment** integration, two optional **Keybindings** (Toggle Export Window, Export Now), and a refreshed add-on icon."
+    },
+    {
+      "tag": "v0.5.0",
+      "published": "2026-12-02",
+      "notes": "## What's Changed\n\n- Release ForeverCharacterExport 0.5.0 (22fcff0)\n- Wire addon locales and test localization parity (5f83210)\n- Add German, French, and Italian locales (7845c68)\n- Add Simplified and Traditional Chinese locales (7982d72)\n- Add esES, esMX, ptBR, and ruRU locales (71550b1)\n- Add Korean addon locale (0e04db4)\n- Use clean English in collector reports (57b3a68)\n- Add English locale foundation and polish export UI (fd23b5f)\n- Document localized export window in README (7d0de96)\n\n**Full Changelog**: https://github.com/yayokorea/ForeverCharacterExport/compare/v0.4.0...v0.5.0"
+    },
+    {
+      "tag": "v0.4.0",
+      "published": "2026-12-02",
+      "notes": "## What's Changed\n\n- Document ForeverCharacterExport 0.4.0 release (9e02e5a)\n- Explain export status and show only supported player actions (58699cf)\n- Redesign export window and collection settings (c21a1d5)\n- Persist learned recipe observations by profession (28598a2)\n- Polish slash help and request played time on demand (31d85fb)\n- Cite the UIPanelScrollFrameTemplate definition and mark fallback-only widget calls UNVERIFIED (23b6e28)\n- Widen the settings window layout so labels and status text do not overlap (afb7b96)\n- UI-centred 0.4.0: settings window, section toggles, detail levels, status and needed actions, minimap click setting (bf74bc1)\n- Fix collector issues from the first hunter report: legacy summary mode, MajorFactionData by field, spelldetails ordering, flyout summary (d484423)\n- Planning: drop unverified equipment-set contents, mark cache-only evidence UNVERIFIED (7b6c660)\n- Clarify the not-open message for the professions book page (777b7c8)\n- Add professions collector for the open crafting window (037742b)\n- Add planning collector: trainer, spec groups, equipment sets, flyouts, cooldowns, PvP cap (e0d7668)\n- combatdetails: keep an empty weapon slot out of the unread-values coverage list (fa4aa92)\n- spelldetails: report incomplete lists honestly (06d893a)\n- Add combatdetails collector: pet combat stats, player combat details, weapon skill link (87e6cac)\n- Tighten classstate stealth assertions (ebef4ad)\n- Add legacy collector: challenges, points, trees, reward track (0fa496a)\n- Add spelldetails collector (spell descriptions/cost/range, equipped item stats) (8548a57)\n- Add classstate collector: forms, mana pool, combo points, stealth, weapon enchants, totems, tracking (1482f43)\n- Reserve section slots for upcoming collectors (ac5b45a)\n\n**Full Changelog**: https://github.com/yayokorea/ForeverCharacterExport/compare/v0.3.0...v0.4.0"
+    },
+    {
+      "tag": "v0.3.0",
+      "published": "2026-11-08",
+      "notes": "## What's Changed\n\n- Match release file names to existing CurseForge uploads (c250822)\n- Add release workflow for tag pushes (72810be)\n- Remove export limits and build restrictions, release 0.3.0 (9c19881)\n- Initial release 0.2.0 (6ebb998)"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-02",
+    "releaseDates": [
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-11-08"
+    ]
+  },
+  "languages": [
+    "deDE",
+    "esES",
+    "esMX",
+    "frFR",
+    "itIT",
+    "koKR",
+    "ptBR",
+    "ruRU",
+    "zhCN",
+    "zhTW"
+  ],
+  "technical": {
+    "folders": [
+      "ForeverCharacterExport"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "ForeverCharacterExportAccountDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "ForeverCharacterExportDB"
+    ]
+  }
+}
