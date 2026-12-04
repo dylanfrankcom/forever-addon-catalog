@@ -5,6 +5,12 @@
   "about": "# RatedStats - RBG Alerts\n\nA lightweight, standalone World of Warcraft Retail addon that helps you keep track of advertised Rated Battleground groups.\n\nRBG Alerts displays a movable group counter and an expandable list of RBG listings received through Blizzard's Premade Group Finder. Optional chat and sound alerts help you notice newly observed groups.\n\n## Features\n\n- Movable widget with an RBG group count and an expandable list of up to eight groups.\n- Group names, leaders, member counts and listing ages.\n- Optional chat notifications for newly observed groups.\n- Optional sound alerts for newly observed listings aged two minutes or less.\n- Controls to hide the widget, hide the group list, lock its position or reset its position.\n- Bundled Rated Stats logo: the main RatedStats addon is not required.\n- Optional achievement badges and tooltips when RatedStats_Achiev is loaded and has information about a group leader.\n\n## How it works\n\nOpen Blizzard's Group Finder and navigate to **Player vs. Player > Premade Groups > Rated Battlegrounds**, then search using Blizzard's controls. RBG Alerts updates as your client receives listing events.\n\nThis is a premade-listing watcher, not a matchmaking queue tracker. It cannot tell you which teams are queued, how long a queue will take, or show every RBG group across the region. It does not run automatic searches or refresh the Group Finder for you.\n\nGroups are removed when the client reports them delisted, or when a complete readable results update excludes them while the RBG search panel is visible. Listings that have not been observed for over 20 minutes expire during the 30-second cleanup cycle. A missing removal update can therefore leave an old group visible temporarily.\n\nWhen Blizzard restricts access to listing data, unreadable results are skipped. Incomplete results do not trigger removal of other cached groups, although normal expiry still applies. Reloading the UI clears the observed list; preferences and widget position are saved.\n\n## Installation\n\nInstall through CurseForge when a release is available, or install manually:\n\n1. Place the `RatedStats_RBGAlerts` folder inside `World of Warcraft/_retail_/Interface/AddOns/`.\n2. Ensure the folder directly contains `RatedStats_RBGAlerts.toc`, `RBGAlerts.lua` and `RatedStats.tga`. Avoid an extra nested folder or a GitHub branch suffix such as `-main`.\n3. Restart WoW and enable **RatedStats - RBG Alerts** in the AddOns menu.\n\n## Usage and settings\n\n- Drag the `::` grip to move the widget when its position is unlocked.\n- Use `+` or `-` to expand or collapse the group list.\n- Click the header or a group row for instructions on opening the RBG finder. These clicks do not search, apply to a group or queue you.\n- Type `/rbgalerts` to open settings.\n\nWhen Rated Stats is enabled and its settings category is available, **RBG Alerts** appears beneath **Rated Stats** in Settings > AddOns. Otherwise it has its own settings entry. In the AddOns enable/disable menu, it also groups beneath RatedStats when that addon is installed.\n\n| Command | Action |\n| --- | --- |\n| `/rbgalerts` | Open settings |\n| `/rbgalerts finder` | Show manual Group Finder instructions |\n| `/rbgalerts toggle` | Show or hide the widget |\n| `/rbgalerts reset` | Reset the widget position |\n\n## Optional integration\n\nRBG Alerts works without any other Rated Stats addon. RatedStats_Achiev supplies achievement information only when available; RBG Alerts does not inspect or infer achievements for unknown leaders.\n\n## Reporting issues\n\nInclude your WoW version, RBG Alerts version, steps to reproduce, and the full Lua error if one appeared. Mention whether RatedStats and RatedStats_Achiev were enabled. Screenshots are helpful for display issues.",
   "releases": [
     {
+      "tag": "v1.1",
+      "name": "RatedStats - RBG Alerts v1.1",
+      "published": "2026-12-04",
+      "notes": "**Full Changelog**: https://github.com/liamnap/RatedStats_RBGAlerts/compare/v1.0...v1.1"
+    },
+    {
       "tag": "v1.0",
       "name": "RatedStats - RBG Alerts v1.0",
       "published": "2026-11-14",
@@ -15,8 +21,9 @@
     "stars": 1,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-11-14",
+    "lastRelease": "2026-12-04",
     "releaseDates": [
+      "2026-12-04",
       "2026-11-14"
     ]
   },

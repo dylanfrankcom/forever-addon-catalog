@@ -5,6 +5,12 @@
   "about": "# Beeline\n\n*Formerly ForeverRoute. Same addon, new name: the command is `/bee`.*\n\nLeveling routes for WoW Forever, 1 to 60, for all 56 race and class combinations, Alliance and Horde. A step card, an\narrow and map pins tell you what to accept, kill, hand in and train, and how to get to the next zone. Install it and\nplay: your plan loads by itself, quests you've already done are skipped, and it works at any level.\n\n![The human paladin plan, 1 to 60](https://raw.githubusercontent.com/noopz/Beeline/main/docs/img/journey.gif)\n\n## The card\n\n**The next thing to do, always on screen.** It reads your quest log live, counts kills and loot, ticks steps off as you\nplay, and fits in hand-ins you finished early when you pass by. Skip a quest or a dungeon and the route keeps up.\nThe **?** on the card says why it picked a step, and the game's 3D navigation marker shows where to go. A rail down\nthe card's left side opens your route, Where to?, the side trips and the quest log check, each with its count (the\ntab beside it folds it away).\n\nHave [Shortest Path Forever](https://github.com/cjber/shortest-path-forever)? Turn on *Guide with Shortest Path Forever* (Options > Map) and it leads\nyou to each step with its own routes. It is a separate addon: Beeline doesn't include it, and the option is greyed out\nwithout it.\n\n![The card, step by step](https://raw.githubusercontent.com/noopz/Beeline/main/docs/img/card.gif)\n\n## Pick your own zone\n\n**Bored of a zone? Pick another.** \"Where to?\" (the signpost on the card's rail, or `/bee home`) lists the zones you could go to\nnow, with the XP each still has for you and the level that gets you to. Pick one and the route takes you there. If a\nzone's quests need an earlier part you haven't done, those steps come first when they're close by, and a chain you\ncarry that's about to turn gray is pointed out before you leave. PLANNED NEXT takes you back to your plan, wherever\nyou wandered.\n\n![Picking a zone](https://raw.githubusercontent.com/noopz/Beeline/main/docs/img/where-to.gif)\n\n## How the plans are made\n\nRoutes aren't hand-written. A planner builds them from the quest data and the game's own terrain, and every plan is\nplayed from 1 to 60 by simulated players before it ships - including ones that wander off to other zones.\n\n**It picks the next zone** by planning out every zone that fits your level:\n\n![Choosing the next zone](https://raw.githubusercontent.com/noopz/Beeline/main/docs/img/planner-choice.gif)\n\n**It keeps the quests worth doing**, and says why the rest were cut or left for later:\n\n![Picking a zone's quests](https://raw.githubusercontent.com/noopz/Beeline/main/docs/img/quest-pick.gif)\n\n**It finds the fastest way there** across one network of roads, boats, the tram, flights, class teleports and the\nSkyborne skyship:\n\n![Finding a trip](https://raw.githubusercontent.com/noopz/Beeline/main/docs/img/travel.gif)\n\n**Every plan, checked** - hours to 60, no grinding:\n\n![Every plan, checked](https://raw.githubusercontent.com/noopz/Beeline/main/docs/img/plans.gif)\n\n## Getting started\n\nInstall Beeline from CurseForge or from [Releases](https://github.com/noopz/Beeline/releases) and log in.\nThe plan for your race and class loads by itself and starts you on the best part of it for your level and where you\nare. Open any flight master's map once so the addon knows your flight paths.\n\n| Command | What it does |\n|---|---|\n| `/bee` | Show or hide the card |\n| `/bee list` | The Beeline window on your route (its sidebar has the rest: zones, side trips, log check) |\n| `/bee home` | Home base - the zones you could go to now |\n| `/bee dungeons` · `/bee class` · `/bee attune` · `/bee items` | Side trips: dungeons, class quests, attunements, special items |\n| `/bee skip` · `/bee back` · `/bee undo` | Move through the steps by hand |\n| `/bee logcheck` | Quests in your log the route won't use |\n| `/bee why` | Why the addon did what it just did |\n| `/bee report` | Copy a bug report to paste to us (anonymous) |\n| `/bee news` | What changed in recent versions |\n| `/bee options` | Settings |\n\nWhat changed in each release: [CHANGELOG.md](https://github.com/noopz/Beeline/blob/main/CHANGELOG.md). Something look wrong? `/bee report` and an issue here.\n\nThis repository holds the addon and its built-in plans. The planner that builds the plans and its simulator are not\npublic.\n\nBeeline by noopz. [CC BY-NC-SA 4.0](https://github.com/noopz/Beeline/blob/main/LICENSE): share and adapt it with credit, never sell it. The quest data it is\nbuilt from is GPL-3.0 (QuestieDB); see [NOTICE](https://github.com/noopz/Beeline/blob/main/NOTICE). Contributions: [CONTRIBUTING.md](https://github.com/noopz/Beeline/blob/main/CONTRIBUTING.md).",
   "releases": [
     {
+      "tag": "v3.12.0",
+      "name": "Beeline v3.12.0",
+      "published": "2026-12-04",
+      "notes": "- Mount Hyjal: one pass across the zone, starting where you walk in from Winterspring. You pick up quests at each camp as you reach it and finish that camp before moving on, instead of walking far in and then heading back to the start for a second lap. Across the 56 plans, moves across a third of the map or more dropped from 868 to 476 and you walk about 8% less in the zone.\n- Mount Hyjal: Winterspring's quests (Are We There, Yeti?, both Shroud of the Winter Wilds parts, A Little Luck) are done in Everlook on the way in, not on a trip back out mid-zone. The Moonglade trip for The Pact comes once the first camps are done, since the Pact opens most of the zone.\n- Mount Hyjal: the map line follows roads and gentle ground. It no longer goes straight over ridges you can't walk.\n- Card: if you're partway through a zone and the plan's next step is far across it, ready work near you comes first: a quest objective nearby, or a finished quest to hand in. Then the plan picks up from that camp. Players mid-Hyjal on the old route are no longer sent 1,100 yards past a slime they're standing next to.\n- Plans: the 56 built-in plans are updated for the Mount Hyjal changes above. QuestieDB is unchanged."
+    },
+    {
       "tag": "v3.11.0",
       "name": "Beeline v3.11.0",
       "published": "2026-12-04",
@@ -27,12 +33,6 @@
       "name": "Beeline v3.10.3",
       "published": "2026-12-04",
       "notes": "- Level 60: \"Clear my quest log\" is now \"Finish what's left\". If some quests in your log look not worth doing, they come first under \"Before you start\": keep any you want, then Start. If none do, it goes straight to your quests. When everything is done the card says \"All done - what now?\"."
-    },
-    {
-      "tag": "v3.10.2",
-      "name": "Beeline v3.10.2",
-      "published": "2026-12-04",
-      "notes": "- Class trips (Felhunter, Succubus, Felsteed and the like) work at any level. Picked at 60 after abandoning one of their quests, the trip showed an empty card: its level-30 pick-up counted as too low for you. A trip you pick now always sends you to its next step, here back to Krom Stoutarm in Ironforge for Tome of the Cabal."
     }
   ],
   "screenshots": [
@@ -50,6 +50,7 @@
     "contributors": 1,
     "lastRelease": "2026-12-04",
     "releaseDates": [
+      "2026-12-04",
       "2026-12-04",
       "2026-12-04",
       "2026-12-04",
@@ -96,7 +97,6 @@
       "2026-11-18",
       "2026-11-18",
       "2026-11-18",
-      "2026-11-17",
       "2026-11-17",
       "2026-11-17",
       "2026-11-17"
