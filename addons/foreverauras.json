@@ -5,6 +5,11 @@
   "about": "# ForeverAuras\nForeverAuras is a powerful and flexible framework that allows the display of highly customizable graphics on World of Warcraft's user interface to indicate buffs, debuffs, and other relevant information. This addon was created to be a replacement for WeakAuras2 in WoW Forever.\n\n## Quick Start\nTo open the options window, type `/fa` or `/foreverauras` into your chat and hit enter or use the minimap icon.\n\n## FAQ\n### Q: I thought Blizzard disabled addons for WoW Forever just like Retail?\n*A: Addons are not disabled they just work differently now. There are \"Secret\" APIs which cannot be controlled by addons. Blizzard controls these APIs but Addons can tell them how to be displayed through the Blizzard CDM (Cooldown Manager). To see Blizzard's CDM, type `/cdm` in game chat.*\n\n### Q: What is the Blizzard Cooldown Manager (CDM)?\n*A: The CDM in WoW Forever is intended to enhance gameplay by pulling critical information from the buff bar or action bar and placing it in a fully customizable location. By default, the Cooldown Manager is disabled, and it can be enabled in Options under the Gameplay Enhancement settings.*\n\n### Q: I thought WeakAuras are dead. Why should I download ForeverAuras?\n*A: WeakAuras is only \"dead\" because the WA devs have decided not to update the addon.\nMyself and a few others have spent a considerable amount of time to update the WeakAuras addon to work in WoW Forever. This is posted as a new addon [ForeverAuras](https://github.com/neroxrw/foreverauras/blob/main/%5Bhttps%3A/www.curseforge.com/wow/addons/foreverauras%5D%28https%3A/www.curseforge.com/wow/addons/foreverauras%29) and follows the license posted by WeakAuras.*\n\n### Q: Will my old WeakAuras imports work in ForeverAuras?\n*A: It depends on what the WeakAura is doing. Certain things are no longer accessible in Combat but most out of combat WeakAuras should work.*\n\n### Q: I have a question about how to accomplish something in the ForeverAuras addon\n*A: You can ask the community for help in our Discord. The Discord link is in the footer of the in-game addon.*\n\n### Q: What's up with Modern Auras not being able to do `xyz`?\n*A: Think of a Modern aura icon as a picture the game draws for you, not one the addon draws. During a fight, the game locks that picture: addons can look at it but can't touch it. So anything the addon figures out on its own (like \"you're out of range\") can't be painted onto that icon until the fight ends, and that's when it catches up.*\n\n*The only exceptions are the 'Aura Active' conditions, because the game itself paints those when it draws the icon.*\n\n*Old-style (Legacy) icons are drawn by the addon, so those can be recolored mid-fight, but they can't see auras in combat anymore, which is why you switched to Modern in the first place. You can't have both on one icon. The workaround is a second, addon-drawn thing laid over the top, like a red square that appears when you're out of range. This is what still makes ForeverAuras incredibly strong and powerful compared to any other aura displaying mechanism; the Addon still allows for complete customization; you just need to understand the limitations.*\n\n## Acknowledgements\n\nThis project is a modified version of [WeakAuras2](https://github.com/WeakAuras/WeakAuras2).\n\n- Original work - Copyright © Stanzilla\n\nThis modified version is licensed under the GNU General Public License, version 2.0.\n\n- Modifications and additions - Copyright © 2026 Neroxrw\n- See [LICENSE](https://github.com/neroxrw/foreverauras/blob/main/LICENSE) for the complete GPL-2.0 license.\n\nThis project also includes code from [M33kAuras](https://github.com/m33shoq/M33kAuras).",
   "releases": [
     {
+      "tag": "1.4.33",
+      "published": "2026-12-05",
+      "notes": "## 1.4.33\n[Full Changelog](https://github.com/neroxrw/foreverauras/pull/252/changes)\n- Found original WeakAuras memory leaks, and improved them\n- Wand users: spell cooldown icons no longer redo their timers on nearly every update\n- Buff displays that ignore dead, offline or out-of-range players no longer make every other display react to health changes\n- Item count displays only look up their icon and name when they have something to show\n- Spell cooldown tracking makes fewer checks during the global cooldown\n- Custom events sent between auras use less memory"
+    },
+    {
       "tag": "1.4.31",
       "published": "2026-12-04",
       "notes": "## 1.4.31\n[Full Changelog](https://github.com/neroxrw/foreverauras/pull/245/changes)\n- Smoother gameplay in battlegrounds and large groups\n- Less stutter when players join or leave your group\n- Less stutter when leaving combat"
@@ -23,19 +28,15 @@
       "tag": "1.4.22",
       "published": "2026-11-30",
       "notes": "## 1.4.22\n[Full Changelog](https://github.com/neroxrw/foreverauras/pull/237/changes)\n- Fixed target debuff icons from the Cooldown Manager sometimes showing no countdown, including in dungeons and raids\n- Fixed those icons sometimes showing the previous enemy's remaining time after switching targets\n- Fixed low-time glows and colour changes on those icons sometimes firing early after switching target\n- Auras that track a debuff by spell name now update correctly when you switch target quickly.\n\n## 1.4.21\n- Fixed CDM Buff/Debuffs rarely not displaying the duration correctly."
-    },
-    {
-      "tag": "1.4.20",
-      "published": "2026-11-29",
-      "notes": "## 1.4.20\n[Full Changelog](https://github.com/neroxrw/foreverauras/pull/232/changes)\n- Selecting a master group in the options window now previews the unloaded auras inside its subgroups, the same as selecting each subgroup directly.\n- Auto-Clone now works on Aura (Modern) displays: off shows one matching aura, on shows several up to your Maximum auras.\n- An aura using Cooldown Manager entries with Auto-Clone off now shows one icon that follows the active buff or debuff, instead of sometimes showing an extra one.\n- Fixed icons in a centered Modern Aura Group with a limit sometimes not appearing in the next fight.\n- An Aura (Modern) display with a Stack Count filter now previews as a single display instead of one copy per spell ID.\n- When Auto-Clone or Maximum auras is locked, the options now say why and how to unlock it.\n- Changing Progress Source on the Display tab now updates the available settings straight away, without a reload.\n- Many warnings and help texts in the options have been rewritten in plain, shorter language.\n\n## 1.4.19\n- Selecting an aura or group that isn't loaded on your current character now shows its preview in the options window.\n- Selecting a member of a centered Modern Aura Group in the options window no longer shifts the previewed row sideways."
     }
   ],
   "stats": {
     "stars": 28,
-    "openIssues": 17,
+    "openIssues": 15,
     "contributors": 2,
-    "lastRelease": "2026-12-04",
+    "lastRelease": "2026-12-05",
     "releaseDates": [
+      "2026-12-05",
       "2026-12-04",
       "2026-12-02",
       "2026-12-01",
@@ -84,8 +85,7 @@
       "2026-10-15",
       "2026-10-14",
       "2026-10-13",
-      "2026-10-13",
-      "2026-10-12"
+      "2026-10-13"
     ]
   },
   "technical": {
