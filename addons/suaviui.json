@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "id": "suaviui",
+  "repo": "alesys/SuaviUI",
+  "about": "# SuaviUI\n\n> *A World of Warcraft UI addon that makes your interface look suave.*\n\n## Quick Links\n\n- \uD83D\uDCD6 **[Full Documentation](https://github.com/alesys/SuaviUI/blob/master/docs/README.md)** - Features, installation, and more\n- \uD83D\uDCCB **[Documentation Index](https://github.com/alesys/SuaviUI/blob/master/docs/INDEX.md)** - Navigate all documentation\n- \uD83D\uDCE6 **[Cross-Project Knowledge Playbook](https://github.com/alesys/SuaviUI/blob/master/docs/GUIDES/CROSS_PROJECT_KNOWLEDGE_PLAYBOOK.md)** - Reusable patterns for new addon projects\n- \uD83D\uDCDD **[Changelog](https://github.com/alesys/SuaviUI/blob/master/docs/CHANGELOG.md)** - Version history and updates\n- \uD83D\uDE80 **[Release Process](https://github.com/alesys/SuaviUI/blob/master/docs/RELEASE_PROCESS.md)** - How releases are managed\n\n## For Developers\n\n- \uD83D\uDCDA **[Development Principles](https://github.com/alesys/SuaviUI/blob/master/docs/DEVELOPMENT_PRINCIPLES.md)** - Coding guidelines\n- \uD83D\uDD27 **[Development Guides](https://github.com/alesys/SuaviUI/blob/master/docs/GUIDES)** - Implementation strategies and architecture\n- \uD83D\uDCD6 **[Technical References](https://github.com/alesys/SuaviUI/blob/master/docs/REFERENCES)** - API and system documentation\n- \uD83D\uDDC2️ **[Archived Docs](https://github.com/alesys/SuaviUI/blob/master/docs/ARCHIVE)** - Historical development documents\n\n## Quick Start\n\n1. Extract to `World of Warcraft\\_retail_\\Interface\\AddOns\\SuaviUI\\`\n2. Launch WoW and type `/sui` to open options\n\nSee [docs/README.md](https://github.com/alesys/SuaviUI/blob/master/docs/README.md) for full documentation and features.",
+  "releases": [
+    {
+      "tag": "v0.3.29",
+      "name": "SuaviUI v0.3.29 - New Modules Edition",
+      "published": "2026-11-05",
+      "notes": "## \uD83C\uDFAE SuaviUI v0.3.29 - New Modules Edition\n\nThree new modules: nameplates, raid & party frames, and a combined bag window with\nbank support. All three are **off by default**, so nothing changes until you turn them on\nin `/sui` options.\n\n### \uD83D\uDEE0️ New\n\n- **Nameplates.** SuaviUI nameplates drawn on top of Blizzard's plates: health bar with\n  threat and role coloring (tank loose-mob warnings), name, health percent, level/elite,\n  target border, glow and scale, focus marker, raid icon, and a cast bar with\n  interruptible/locked colors, an interrupt-on-cooldown tint and an interrupted flash.\n  Shows your debuffs plus purgeable/important enemy buffs. Friendly plates can be\n  name-only or hidden. Blizzard's frame is only faded, and everything is restored when you\n  disable the module.\n- **Raid & Party Frames.** Secure group headers for party and raid (by group, or one\n  combined frame sorted by role or name). Health and power bars, heal prediction, absorbs\n  and heal absorbs, dispel highlight, debuffs (boss debuffs larger), your own HoTs,\n  private aura anchors, range fade, dead/offline/AFK states, role/leader/marker/ready\n  check/res/summon icons, target highlight and Clique support. Positioned through Edit\n  Mode with per-layout positions and a preview with fake units. Blizzard's party and raid\n  frames are hidden while the module is on.\n- **Bags & Bank.** One combined bag window with categories, plus the bank and the\n  Warband bank. Opens and closes in sync with Blizzard's bag keybinds and the bank NPC.\n  Turning it on or off asks for a reload.\n\n### \uD83D\uDD27 Under the hood\n\n- The sell-junk routine is now shared, so the bag window can use it too.\n- Profile import and profile switch refresh the new modules.\n\n### ℹ️ Who this affects\n\nEveryone can update safely: with the new modules left off, the addon behaves exactly\nlike v0.3.28. Turn them on in `/sui` to try them, and report anything odd."
+    },
+    {
+      "tag": "v0.3.28",
+      "name": "SuaviUI v0.3.28 - Patch 12.1.5 Edition",
+      "published": "2026-10-14",
+      "notes": "## \uD83C\uDFAE SuaviUI v0.3.28 - Patch 12.1.5 Edition\n\nPatch 12.1.5 removed Blizzard's deprecated item API aliases. Without this release the\ncharacter panel, bag item levels, loot frames and alerts throw \"attempt to call a nil\nvalue\" the moment you open them.\n\n### \uD83D\uDD27 Fixes\n\n- **12.1.5 compatibility.** Every remaining call to the retired globals\n  (`GetItemInfo`, `GetDetailedItemLevelInfo`, `GetItemInfoInstant`,\n  `GetItemQualityColor`, `GetItemGem`) now goes through the `C_Item` namespace.\n  Affected: character panel item names and item levels, equipment flyout, bag item\n  levels, loot roll frames, loot/alert quality colors, datatext quality colors.\n- **Interface version bumped to 120105** so the addon no longer shows as out of date.\n- **Objective Tracker taint, round two.** The UI Hider was writing a bookkeeping flag\n  directly onto Blizzard's `ObjectiveTrackerFrame` (and onto `GameTimeFrame`,\n  `TalkingHeadFrame` and `StatusTrackingBarManager`). In Midnight a tainted key on a\n  Blizzard frame table is enough to make its whole update chain run restricted, which\n  kept the \"Auras cannot be accessed when secret\" storm alive for anyone hiding the\n  tracker. The flags now live in an addon-owned table.\n- **Loot roll click blocker.** Hiding Blizzard's roll frames leaked a container slot on\n  every roll, growing an invisible 256px-wide wall that ate clicks. The slot is now\n  handed back through Blizzard's own `GroupLootContainer_RemoveFrame`, and the container\n  no longer accepts mouse input (it draws nothing).\n- **Tooltip forbidden-frame crash.** Walking a frame's parents could hit a forbidden\n  frame (`PingListenerFrame`) and die with \"Attempt to access forbidden object\". The walk\n  now stops at forbidden frames.\n\n### \uD83D\uDEE0️ New\n\n- `/suitaint` — audits the Objective Tracker chain with `issecurevariable()` and names\n  which field is tainted and by whom. Run it inside the scenario while the error fires;\n  taint clears on reload.\n\n### ℹ️ Who this affected\n\nEveryone on 12.1.5. Update before opening the character panel or your bags."
+    },
+    {
+      "tag": "v0.3.27",
+      "name": "SuaviUI v0.3.27 - Tracker Taint Edition",
+      "published": "2026-08-21",
+      "notes": "## \uD83C\uDFAE SuaviUI v0.3.27 - Tracker Taint Edition\n\nFixes an error storm — nearly 43,000 in a single session — coming out of the Objective\nTracker during scenarios, delves and Mythic+.\n\n### \uD83D\uDD27 Fixes\n\n- **Objective Tracker no longer taints Blizzard's own code.** SuaviUI was attaching a\n  script hook directly to the Objective Tracker frame in order to apply your global\n  font to it. In Midnight that marks the frame as addon-touched, so Blizzard's own\n  tracker code then runs in a restricted context — and Blizzard's scenario tracker\n  asks the game for your player auras on every layout pass without checking whether\n  it is allowed to. The result was a flood of errors blamed on SuaviUI from a call\n  stack that contained no SuaviUI code at all. The font is now applied from a frame\n  SuaviUI owns, with identical timing and no side effects on Blizzard's frames.\n- Two more hooks of the same kind removed from the Objective Tracker skin, which\n  would have caused the same storm for anyone with tracker skinning enabled. One of\n  them was redundant anyway — it was watching a button whose action SuaviUI already\n  tracked safely elsewhere.\n\n### ℹ️ Who this affected\n\nAnyone running scenarios, delves, Torghast or Mythic+ with the global font option on\n— which is the default. If your error log was filling up with aura-related messages\nnaming SuaviUI, this is why.\n\n### \uD83D\uDCE6 Package\n\n- Clean release with only runtime files (no docs/, dev/, spec/)\n- Compatible with Midnight (Interface 120000-120001)\n\n### \uD83D\uDE4F Credits\n\nSpecial thanks to our testers: Vela, Pataz, and Ñora for their feedback and testing!"
+    },
+    {
+      "tag": "v0.3.26",
+      "name": "SuaviUI v0.3.26 - Click Blocker Edition",
+      "published": "2026-08-20",
+      "notes": "## \uD83C\uDFAE SuaviUI v0.3.26 - Click Blocker Edition\n\nHunts down the \"something invisible is eating my clicks\" problem — a frame left shown\nand mouse-enabled while drawing nothing still swallows every click over its rectangle.\n\n### \uD83D\uDD27 Fixes\n\n- **Anchoring options popover could leave the whole screen unclickable.** Its\n  \"click outside to close\" catcher is a full-screen, invisible, mouse-enabled frame,\n  and it was parented to the screen rather than to the popover — so it did not\n  inherit the popover's visibility. If the popover was ever closed by any route\n  other than its own close path, the catcher stayed up and silently ate every click\n  on your entire UI. It now hides no matter how the popover goes away.\n\n### ✨ New: mouse blocker diagnostic\n\nIf clicks ever die on you again, you can now find the culprit yourself instead of\ndisabling addons one by one:\n\n- **`/suimouse`** — lists every region under the cursor right now, topmost first,\n  with its transparency, whether it accepts clicks, its layer and its size. Anything\n  invisible but still clickable is flagged in red.\n- **`/suimouse 3`** — the same, sampled 3 seconds from now, so you can park the\n  cursor on the dead spot first.\n- **`/suimouse scan`** — sweeps every frame in the game and reports two kinds of\n  blocker: frames drawn at zero opacity that still take clicks, and frames covering\n  more than a quarter of the screen with clicks enabled. Sorted biggest first.\n\nIt only reports — it never disables anything, since silently switching off a frame's\nmouse can break working UI or taint protected frames. Works on any addon's frames,\nnot just SuaviUI's.\n\n### \uD83D\uDCE6 Package\n\n- Clean release with only runtime files (no docs/, dev/, spec/)\n- Compatible with Midnight (Interface 120000-120001)\n\n### \uD83D\uDE4F Credits\n\nSpecial thanks to our testers: Vela, Pataz, and Ñora for their feedback and testing!"
+    },
+    {
+      "tag": "v0.3.25",
+      "name": "SuaviUI v0.3.25 - Secret Values Edition",
+      "published": "2026-08-18",
+      "notes": "## \uD83C\uDFAE SuaviUI v0.3.25 - Secret Values Edition\n\nA round of Midnight compatibility fixes. In 12.x the client hides more and more\ninformation from addons (\"secret values\"), and several SuaviUI features were either\nerroring thousands of times per session or silently falling back to grey. This\nrelease makes them play by Midnight's rules — and, where the game allows it, get the\n*correct* data back instead of a fallback.\n\n### \uD83D\uDD27 Fixes\n\n- **Cursor ring is back.** The GCD ring that follows your mouse was completely broken\n  in Midnight — it errored on every single frame and never moved. It now tracks the\n  cursor again, and its global cooldown sweep no longer errors in combat.\n- **Buff and debuff icons on unit frames** no longer flood your error log inside\n  dungeons, raids and rated PvP. Auras the client refuses to hand over are skipped\n  cleanly, and the ones it does allow keep showing normally — previously a single\n  hidden aura also hid every aura after it.\n- **Leader and assistant icons** (crown / flag) on the target and focus frames work\n  again instead of erroring whenever you were in a group.\n- **Class colors are correct in instances again.** Target, target-of-target, pets and\n  portrait borders were falling back to grey inside restricted content. They now show\n  the real class color. Where the game genuinely will not allow it — the inline\n  target-of-target text, which has to be written as coloured text rather than drawn —\n  it falls back to white instead of breaking the name.\n- **Raid buff checks** no longer error while scanning group members' buffs.\n- **Mythic+ key list**: the party leader crown no longer errors.\n\n### ℹ️ Known limitation (not a bug)\n\nInside dungeons, raids and rated PvP, Midnight marks some auras as secret and no addon\ncan read or display them. If a buff or debuff icon is missing there, that is the game\nhiding it, not SuaviUI dropping it. Blizzard's own frames still show them because\nBlizzard's code is not subject to the same restriction.\n\n### \uD83D\uDCE6 Package\n\n- Clean release with only runtime files (no docs/, dev/, spec/)\n- Compatible with Midnight (Interface 120000-120001)\n\n### \uD83D\uDE4F Credits\n\nSpecial thanks to our testers: Vela, Pataz, and Ñora for their feedback and testing!"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-05",
+    "releaseDates": [
+      "2026-11-05",
+      "2026-10-14",
+      "2026-08-21",
+      "2026-08-20",
+      "2026-08-18",
+      "2026-07-31",
+      "2026-07-31",
+      "2026-05-03",
+      "2026-04-26",
+      "2026-04-18",
+      "2026-04-11",
+      "2026-04-03",
+      "2026-03-27",
+      "2026-03-20",
+      "2026-03-13",
+      "2026-03-10",
+      "2026-03-07",
+      "2026-03-06",
+      "2026-03-06",
+      "2026-03-04",
+      "2026-02-28",
+      "2026-02-28",
+      "2026-02-28",
+      "2026-02-28",
+      "2026-02-27",
+      "2026-02-26",
+      "2026-02-16",
+      "2026-02-16",
+      "2026-02-16",
+      "2026-02-15",
+      "2026-02-14",
+      "2026-02-14",
+      "2026-02-14",
+      "2026-02-12",
+      "2026-02-12",
+      "2026-02-11",
+      "2026-02-08",
+      "2026-02-07",
+      "2026-02-06",
+      "2026-02-04",
+      "2026-02-04",
+      "2026-02-04",
+      "2026-02-03",
+      "2026-02-03",
+      "2026-01-31",
+      "2026-01-30",
+      "2026-01-29",
+      "2026-01-28",
+      "2026-01-28"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "SuaviUI"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "optional": [
+      "SenseiClassResourceBar"
+    ],
+    "savedVariables": [
+      "SuaviUI_DB",
+      "SuaviUIDB"
+    ]
+  }
+}

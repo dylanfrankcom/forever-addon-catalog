@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "enchantcheck",
+  "repo": "whatisboom/EnchantCheck",
+  "about": "# EnchantCheck\n\nNever enter a raid with missing enchants again! EnchantCheck is a World of Warcraft addon that instantly shows you missing enchantments, gems, and gear issues with a single click.\n\n## Why EnchantCheck?\n\n- **One-Click Gear Audit**: Instantly see all missing enchants, empty gem sockets, and gear problems\n- **Smart Notifications**: Get warnings based on your content type - no spam while leveling, strict checks for raids\n- **Visual Overlay**: Clear, easy-to-read overlay shows exactly what needs fixing\n- **Works on Inspect**: Check other players' gear optimization before inviting them to groups\n- **Character Frame Integration**: Convenient \"Check\" button right on your character sheet\n\n## Features\n\n### \uD83C\uDFAF Smart Content Detection\nAutomatically adjusts warnings based on what you're doing:\n- **Leveling**: Relaxed checks, ignores heirlooms\n- **Dungeons**: Standard enchant requirements\n- **Mythic+**: Strict requirements for competitive content  \n- **Raids**: Maximum optimization checks\n- **PvP**: PvP-specific requirements\n\n### \uD83D\uDD0D Comprehensive Gear Analysis\n- Missing enchantments on all enchantable slots\n- Empty gem sockets\n- Significantly under-leveled items\n- Missing gear slots\n- Belt buckle reminders (when applicable)\n\n### \uD83D\uDCA1 Quality of Life\n- **Enhanced Tooltips**: See enchant/gem status directly on item tooltips\n- **Character & Inspect Buttons**: Quick access from character and inspect frames\n- **Context-Aware**: Head enchants only required during specific seasons\n- **Performance Optimized**: Smart caching system prevents lag\n- **Multi-Language**: Supports English, German, Russian, Chinese (Simplified & Traditional)\n\n## Commands\n\n- `/enchantcheck` or `/ec` - Open configuration\n- `/ec check` - Manually check your gear\n- `/ec config` - Show current settings\n- `/ec toggle smartNotifications` - Toggle smart notifications\n- `/ec set minItemLevelForWarnings 450` - Set minimum item level for warnings\n\n## Installation\n\n1. Download the latest release\n2. Extract to `World of Warcraft/_retail_/Interface/AddOns/`\n3. Restart World of Warcraft or reload UI (`/reload`)\n\n## Configuration\n\nConfigure via slash commands (`/ec config`):\n\n- **Smart Notifications**: Enable/disable content-aware warnings\n- **Item Level Threshold**: Set minimum item level for warnings (default: 400)\n- **Ignore Heirlooms**: Skip heirloom items during checks\n- **Suppress Leveling Warnings**: Reduce notifications while leveling\n- **Enhanced Tooltips**: Show enchant/gem info on item tooltips\n- **Enhanced Dungeon Checks**: Stricter requirements for dungeon content\n\n## Screenshots\n\n*Coming soon*\n\n## Support\n\nFound a bug or have a suggestion? Please [open an issue](https://github.com/whatisboom/EnchantCheck/issues).\n\n## License\n\nThis addon is licensed under the GNU General Public License v3.0. See LICENSE file for details.\n\n## Credits\n\nCreated by whatisboom\n\nSpecial thanks to the WoW addon community and all contributors.",
+  "releases": [
+    {
+      "tag": "v12.0.7-2",
+      "published": "2026-06-29",
+      "notes": "# EnchantCheck\n\n## [v12.0.7-2](https://github.com/whatisboom/EnchantCheck/tree/v12.0.7-2) (2026-06-28)\n[Full Changelog](https://github.com/whatisboom/EnchantCheck/compare/v12.0.7-1...v12.0.7-2) [Previous Releases](https://github.com/whatisboom/EnchantCheck/releases)\n\n- Detect active primary stat from tooltip color, not GetItemStats  \n    GetItemStats is not unit-aware: for an inspected primary-stat-flexible  \n    item it returns a single primary that is often the inactive one, so the  \n    wrong-stats check flagged correct gear (e.g. a flexible Int/Agi trinket  \n    on an Intellect spec).  \n    Read the active primary from the unit-aware tooltip instead, treating  \n    only normal/white stat lines as active; greyed inactive options and green  \n    proc text are ignored. Restrict the proc/Use free-text scan to the  \n    player's own character, where the client renders the wearer's real stat,  \n    since inspect tooltips don't reliably re-render proc primaries per spec.  \n- Exclude gitignored .worktrees from manifest validation  \n    The orphan-.lua and .xml scans walked the whole tree, catching .lua  \n    files inside gitignored .worktrees/ checkouts and failing the pre-commit  \n    hook. Skip .worktrees/ like the other excluded paths.  \n- :iMerge branch 'main' of github.com:whatisboom/EnchantCheck  \n- Flag gear that's wrong for your class/spec (#36)  \n    * Ignore worktrees and local design docs  \n    * Add class/spec gear-check lookup tables and settings  \n    * Add enUS strings for wrong-gear-for-spec warnings  \n    * Add class/spec gear detection (armor type, weapon/trinket primary stat)  \n    * Detect and report wrong armor type and wrong primary stats in /ec check  \n    * Red border and per-slot issue lines for wrong-for-spec gear  \n    * Show per-slot gear issues in the item tooltip  \n    * Surface wrong-gear settings in /ec config  \n    * Format injected tooltip lines: header + dash-prefixed rows  \n- Ignore worktrees and local design docs"
+    },
+    {
+      "tag": "v12.0.7-1",
+      "published": "2026-06-16",
+      "notes": "# EnchantCheck\n\n## [v12.0.7-1](https://github.com/whatisboom/EnchantCheck/tree/v12.0.7-1) (2026-06-16)\n[Full Changelog](https://github.com/whatisboom/EnchantCheck/compare/v12.0.5-3...v12.0.7-1) [Previous Releases](https://github.com/whatisboom/EnchantCheck/releases)\n\n- Bump Interface to 120007 for patch 12.0.7 and derive max level from API  \n    Replace hardcoded MAX\\_LEVEL constant with GetMaxLevelForPlayerExpansion()  \n    so the auto-check no longer needs a manual bump each expansion."
+    },
+    {
+      "tag": "v12.0.5-3",
+      "published": "2026-05-15",
+      "notes": "# EnchantCheck\n\n## [v12.0.5-3](https://github.com/whatisboom/EnchantCheck/tree/v12.0.5-3) (2026-05-14)\n[Full Changelog](https://github.com/whatisboom/EnchantCheck/compare/v12.0.5-2...v12.0.5-3) [Previous Releases](https://github.com/whatisboom/EnchantCheck/releases)\n\n- Rescan on UNIT\\_INVENTORY\\_CHANGED so enchant application refreshes overlays (#35)  \n    PLAYER\\_EQUIPMENT\\_CHANGED does not reliably fire when an enchant is  \n    applied to an already-equipped item (first-time or replacement), so the  \n    missing-enchant overlay would persist until reload or re-equip. Hook  \n    UNIT\\_INVENTORY\\_CHANGED for the player with the same delayed-rescan  \n    pattern used for SOCKET\\_INFO\\_SUCCESS, since the equipped link is briefly  \n    stale after the event fires.  \n    Also extracted the cancel/reschedule pattern into a Debounce helper  \n    shared by the inspect, socket, and inventory timers."
+    },
+    {
+      "tag": "v12.0.5-2",
+      "published": "2026-05-11",
+      "notes": "# EnchantCheck\n\n## [v12.0.5-2](https://github.com/whatisboom/EnchantCheck/tree/v12.0.5-2) (2026-05-11)\n[Full Changelog](https://github.com/whatisboom/EnchantCheck/compare/v12.0.1-9...v12.0.5-2) [Previous Releases](https://github.com/whatisboom/EnchantCheck/releases)\n\n- Delay socket rescan so the equipped link has time to update (#34)  \n    SOCKET\\_INFO\\_SUCCESS fires before GetInventoryItemLink reflects the  \n    newly-applied gem, so the immediate rescan read the stale link and the  \n    missing-gem overlay stayed lit. A 0.5s deferred rescan lets the slot  \n    settle; the gen token in CheckGear absorbs any duplicate triggers.  \n- Rescan on SOCKET\\_INFO\\_SUCCESS for live gem updates (#33)  \n    Socketing a gem into an equipped item modifies the item link but does  \n    not fire PLAYER\\_EQUIPMENT\\_CHANGED, so the missing-gem overlay stayed  \n    lit until something else triggered a scan. SOCKET\\_INFO\\_SUCCESS fires  \n    after Blizzard applies the gem, with the link already updated.  \n- Update RU locale (#32)  \n    * Update EnchantCheck\\_Mainline.toc  \n    * Update EnchantCheck.toc  \n    * Update ruRU.lua  \n- Bump Interface to 120005 to match current WoW patch  \n- Silent async item loading, drop LibItemUpgradeInfo, simplify warning rules (#31)  \n    * Fix taint at UNIT\\_INVENTORY\\_CHANGED, localize overlay tooltips  \n    - Filter UNIT\\_INVENTORY\\_CHANGED to unit == \"player\" early, dropping  \n      UnitIsUnit/IsVisible chain that hit secret-boolean errors when the  \n      event fired for \"targettarget\" etc.  \n    - Move overlay tooltip strings (Missing enchant, Missing gem, Low item  \n      level, Can add socket) from constants.lua into the locale tables so  \n      they translate.  \n    - Drop unused L[\"SCAN\"], L[\"RESCAN\"] keys.  \n    * Silent async item loading, drop LibItemUpgradeInfo, simplify warning rules  \n    - Replace the rescan polling loop in CheckGear with Item:ContinueOnItemLoad  \n      and a per-frame generation token, so stale callbacks from older scans  \n      cannot overwrite fresh overlays. Removes the rescanCount setting and the  \n      SCAN\\_INCOMPLETE locale string.  \n    - Read player ilvl via C\\_Item.GetCurrentItemLevel(ItemLocation) instead of  \n      LibItemUpgradeInfo. The lib mis-scaled Legion Remix gear (bonus\\_id 13572)  \n      to ilvl 655 vs the actual 102, inflating the mean and false-flagging every  \n      other item as low. Inspect targets fall back to GetDetailedItemLevelInfo.  \n    - Drop LibItemUpgradeInfo-1.0 entirely: replace IsArtifact() with a rarity-6  \n      check, delete CleanCache() call, remove from toc/embeds, delete Libs dir.  \n    - Drop the content-type smart-notification system (DetectContentType,  \n      CONTENT\\_TYPES, CONTENT\\_ILVL\\_REQUIREMENTS, minItemLevelForWarnings,  \n      suppressLevelingWarnings, enhancedDungeonChecks). ShouldWarnAboutSlot now  \n      only fires on epic+ non-heirlooms.  \n    - Give each overlay issue type a fixed corner (enchant TL, gem TR, ilvl BL,  \n      upgrade BR) instead of dynamically packing them BOTTOMRIGHT.  \n    - Swap LOW\\_ILVL icon Spell\\_ChargeDown -> Misc\\_ArrowDown.  \n    * Use PLAYER\\_EQUIPMENT\\_CHANGED for live overlay updates  \n    UNIT\\_INVENTORY\\_CHANGED fires before WoW finishes swapping the slot data,  \n    so CheckGear read the old GetInventoryItemLink and re-applied stale  \n    overlays — the icons only refreshed when the character pane was closed  \n    and reopened (which retriggers via PaperDollFrame:OnShow).  \n    PLAYER\\_EQUIPMENT\\_CHANGED fires after the slot has been updated and is  \n    player-only by definition, so the unit filter goes away too.  \n- Strip generic-software cruft, fix scan retry race  \n    Audit removed patterns that don't fit a single-threaded synchronous WoW  \n    addon, then fixed the underlying scan-retry race that was masked by the  \n    deleted re-entrancy lock.  \n    Bug fixes:  \n    - Delete scanInProgress lock that orphaned on recursive rescans, causing  \n      spurious \"Scan already in progress\" / \"Previous scan timed out\" errors.  \n    - Make rescan async-aware: replace in-frame spin loop with one request  \n      pass + ScheduleTimer(0.2s) so server has time to respond. Bump  \n      rescanCount default 2 -> 10. Cancels timers in OnDisable.  \n    - Fix GetColorForSeverity gating on a never-defaulted setting that made  \n      all severity colors render as RESET (white).  \n    Removals:  \n    - Delete modules/cache.lua (363 lines): TTL+LRU cache with periodic  \n      collectgarbage, dead ScanCache API, latent crash on validation  \n      failure, and an enableCaching setting that did nothing visible.  \n    - Drop API fallback ladders for C\\_Item.* / C\\_AddOns.* — all guaranteed  \n      on Interface 120001.  \n    - Drop pcall wrappers around APIs that don't throw.  \n    - Delete unused tooltip helpers from removed hook system, dead constants  \n      (EXPANSIONS, SPEC\\_ROLES, STAT\\_STRINGS, OFFHAND\\_REQUIRED), unused  \n      IsValidSlot, stale MAX\\_LEVEL fallback, ValidateModuleDependencies.  \n    - Drop LibBabble-Inventory-3.0 (unused).  \n    - Reduce GetSetting/SetSetting to one-liners; trim defensive nil-chains  \n      on guaranteed-initialized state.  \n    - Replace 4-pattern GetItemLinkInfo with single-regex ParseEnchantAndGems.  \n    - Collapse CheckGear two-pass scaffold into single loop.  \n    - Remove \"Debug - Profile keys\" output from /ec config.  \n    Docs:  \n    - CLAUDE.md: delete driftable facts (interface, max level, expansion,  \n      hardcoded slash command list, stale tag examples). Keep rule-shaped  \n      sections (manifest validation, init order, dependency names).  \n    - docs/patterns.md: remove cache docs, /ec fixhead reference, batch-  \n      processing claim.  \n    Net change: ~929 lines removed (-42%)."
+    },
+    {
+      "tag": "v12.0.1-9",
+      "published": "2026-04-16",
+      "notes": "# EnchantCheck\n\n## [v12.0.1-9](https://github.com/whatisboom/EnchantCheck/tree/v12.0.1-9) (2026-04-16)\n[Full Changelog](https://github.com/whatisboom/EnchantCheck/compare/v12.0.1-8...v12.0.1-9) [Previous Releases](https://github.com/whatisboom/EnchantCheck/releases)\n\n- Fix average item level using wrong divisor for dual-wield  \n    Determine two-handed status by checking offhand slot occupancy instead  \n    of matching weapon subtype strings against a lookup table. The previous  \n    approach failed for Titan's Grip (dual-wielding 2H weapons), causing  \n    the addon to divide by 15 instead of 16 and report inflated ilvl."
+    }
+  ],
+  "stats": {
+    "stars": 1,
+    "openIssues": 0,
+    "contributors": 2,
+    "lastRelease": "2026-06-29",
+    "releaseDates": [
+      "2026-06-29",
+      "2026-06-16",
+      "2026-05-15",
+      "2026-05-11",
+      "2026-04-16",
+      "2026-04-16",
+      "2026-04-15",
+      "2026-04-15",
+      "2026-04-13",
+      "2026-04-13",
+      "2026-04-13",
+      "2026-03-30",
+      "2026-03-25",
+      "2025-11-18",
+      "2025-11-18",
+      "2025-11-18",
+      "2025-08-02",
+      "2023-12-01",
+      "2023-12-01",
+      "2023-11-30",
+      "2023-07-12",
+      "2023-07-12",
+      "2023-07-11",
+      "2023-03-04",
+      "2023-02-28",
+      "2023-02-28",
+      "2023-01-02",
+      "2022-12-27",
+      "2022-11-15",
+      "2022-10-29",
+      "2022-10-26",
+      "2022-10-26",
+      "2022-10-26",
+      "2021-09-01",
+      "2021-09-01",
+      "2021-09-01",
+      "2021-07-09",
+      "2021-07-08",
+      "2021-06-30"
+    ]
+  },
+  "languages": [
+    "ruRU"
+  ],
+  "technical": {
+    "folders": [
+      "EnchantCheck"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "requires": [
+      "BoomForge"
+    ],
+    "savedVariables": [
+      "EnchantCheckDB"
+    ]
+  }
+}

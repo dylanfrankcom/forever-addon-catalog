@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "goldplanner",
+  "repo": "jmwatson/GoldPlanner",
+  "about": "# Gold Planner\n\nPlan, track, and reach your gold goals. Gold Planner tracks your gold across all characters and your Warband bank, shows your progress toward a goal, and estimates how fast you're earning.\n\n## Slash Commands\n\nThe base command is `/goldplanner`, with `/gp` as a shorthand. Both work identically everywhere below.\n\n### Dashboard\n\n| Command | Effect |\n|---|---|\n| `/gp` | Toggle the main dashboard window open/closed. |\n\n### Goal\n\n| Command | Effect |\n|---|---|\n| `/gp goal <amount>` | Set your gold goal, in gold (e.g. `/gp goal 5000` sets a 5,000g goal). |\n| `/gp goal <amount> <days>` | Set a goal *and* a deadline, `<days>` from now (e.g. `/gp goal 5000 30` sets a 5,000g goal due in 30 days). Once a deadline is set, the Dashboard shows the average gold/day needed to hit it on time, recalculated live as your progress changes. |\n\n### Progress Bar\n\nThe progress bar is a small, always-visible, draggable bar (separate from the Dashboard) showing progress toward your goal.\n\n| Command | Effect |\n|---|---|\n| `/gp bar lock` | Disable dragging, so the bar can't be bumped accidentally. |\n| `/gp bar unlock` | Re-enable dragging. |\n| `/gp bar show` | Show the progress bar. |\n| `/gp bar hide` | Hide the progress bar. |\n| `/gp bar size <width> <height>` | Resize the bar, in pixels (e.g. `/gp bar size 400 20`). |\n| `/gp bar color <r> <g> <b>` | Set the bar's fill color. Each of `r`, `g`, `b` is a number from `0` to `1` (e.g. `/gp bar color 0.1 0.85 0.1` for green). |\n| `/gp bar bordercolor <r> <g> <b>` | Set the bar's border color, same `0`–`1` format as above. |\n| `/gp bar reset` | Reset the bar's position, size, and colors back to their defaults. |\n\nDragging the bar (right-click and drag) also saves its new position automatically — no command needed for that.\n\n### Settings\n\n| Command | Effect |\n|---|---|\n| `/gp settings` | Open Gold Planner's panel in the game's Settings window (Options → AddOns). Goal and deadline are on the main page; progress bar options are in a Progress Bar subcategory. |\n\n## Notes\n\n- Gold amounts in commands are always plain gold numbers (no need to add zeros for silver/copper) — `/gp goal 5000` means 5,000 gold, not 5,000 copper.\n- Color values are `0`–`1`, not `0`–`255` — this matches how WoW's own UI color pickers work internally.\n- Progress bar settings (position, size, colors, lock state), goal, deadline, and gold history are all saved account-wide, in a single `GoldPlannerDB` — the same settings and progress bar position will show up on every character.",
+  "releases": [
+    {
+      "tag": "v0.3.0",
+      "published": "2026-10-04",
+      "notes": "# Gold Planner\n\n## [v0.3.0](https://github.com/jmwatson/GoldPlanner/tree/v0.3.0) (2026-10-04)\n[Full Changelog](https://github.com/jmwatson/GoldPlanner/commits/v0.3.0) [Previous Releases](https://github.com/jmwatson/GoldPlanner/releases)\n\n- Merge pull request #38 from jmwatson/fix/exclude-docs-from-release-package  \n    fix: exclude docs from release package"
+    },
+    {
+      "tag": "v0.2.0",
+      "published": "2026-09-21",
+      "notes": "# Gold Planner\n\n## [v0.2.0](https://github.com/jmwatson/GoldPlanner/tree/v0.2.0) (2026-09-21)\n[Full Changelog](https://github.com/jmwatson/GoldPlanner/commits/v0.2.0) [Previous Releases](https://github.com/jmwatson/GoldPlanner/releases)\n\n- Merge branch 'Reset-Progress-Bar'"
+    },
+    {
+      "tag": "v0.1.0",
+      "published": "2026-09-16",
+      "notes": "# Gold Planner\n\n## [v0.1.0](https://github.com/jmwatson/GoldPlanner/tree/v0.1.0) (2026-09-16)\n[Full Changelog](https://github.com/jmwatson/GoldPlanner/commits/v0.1.0) [Previous Releases](https://github.com/jmwatson/GoldPlanner/releases)\n\n- Update release workflow with permissions and tokens  \n    Added permissions for GitHub Release and updated environment variables."
+    }
+  ],
+  "stats": {
+    "stars": 1,
+    "openIssues": 6,
+    "contributors": 1,
+    "lastRelease": "2026-10-04",
+    "releaseDates": [
+      "2026-10-04",
+      "2026-09-21",
+      "2026-09-16"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "GoldPlanner"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariables": [
+      "GoldPlannerDB"
+    ]
+  }
+}

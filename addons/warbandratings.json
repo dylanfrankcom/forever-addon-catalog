@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "id": "warbandratings",
+  "repo": "Nickdrw/WarbandRatings",
+  "about": "# Warband PvP Companion\n\nInspired by a WeakAura I used back in the WeakAura era, Warband PvP Companion is a lightweight addon that lets you check your ratings and seasonal progression no matter which character you are currently logged into.\n\nIt provides an instant overview of your PvP and PvE progress, organized by class and character name, so you can quickly see where each of your characters stands across your warband.\n\nSupports Retail patches 12.1.0 and 12.1.5. The 12.1.5 mid-season update continues Midnight Season 2, preserving its ratings, currencies, and match history.\n\n## Supported data\n\nSolo Shuffle  \nSolo Battlegrounds  \n2v2  \n3v3  \n10v10  \nHonor earned  \nConquest earned and season cap  \nHonorable Kills  \nMythic+  \nCrests\n\n## New features\n\n- Rating history graphs for PvP brackets\n- MMR and rating curves with toggleable display\n- Graph scope selector: Session (current or last played session, preserved across UI reloads), Today (local day, extended through the logged-in character's session when it crosses midnight), or Season (all recorded games in the selected season). Session keeps the last played session until the first new game is recorded, with a \"Last session from DD/MM/YYYY\" label. Sessions are saved per character in shared history, so other characters' last sessions can also be viewed. Logging in without playing does not replace them. Overnight games stay assigned to the session's starting day after logout and are excluded from the next day's Today view.\n- Detached graph window for a larger view\n- Themed expansion and season dropdowns with historical seasonal character data\n- Shareable current-season statistics and completed-season Rewind cards\n- Season-aware crests and helper features\n- The expanded Solo Shuffle and 3v3 queue cards show seasonal Legend and Gladiator progress after the first qualifying win. Tracking stays visible below Elite and across logins, using Blizzard's achievement counters. A colored session delta appears before each count when nonzero, follows the rating delta's login/reset and UI-reload rules, and counts qualifying wins across specializations.\n- Customizable Honor alert (12,000 by default) with yellow/orange warnings on Honor gains in range, coalescing rapid currency updates and deferring instanced-PvP alerts until after the exit loading screen, plus a red threshold notice and movable bouncing icon\n- Column filters and display options\n- PvP rating tooltips show the last recorded match date for that rating and its WoW version; older graph points can show a clearly marked version inferred from published patch dates\n- Solo Shuffle and 3v3 rating tooltips show recorded Legend and Gladiator progress after the first qualifying win. Progress is saved per character and season, shared across specializations, and remains visible below Elite.\n- PvP tooltip ratings (current, weekly best, and season best) show the matching rank badge before the number and use colors sampled from Blizzard's rank badges: Unranked bronze, Combatant silver (1,000+), Challenger gold (1,400+), Rival pale silver-blue (1,800+), Duelist blue (2,100+), and Elite purple (2,300+ in Midnight; 2,400+ in older seasons). Rank I and II share a badge and color; missing ratings stay muted without a badge\n- The `By Game / Day` switch beside a rating graph's title slides between games and elapsed season days. The day axis shows the season week below each day label (Day 0–6 is `week 1`), and the hover tooltip shows the same week. Checking `Compare to last season (by day)` selects the day graph, shows both seasons' rating curves from a day-zero rating baseline, and hides the MMR curve; both seasons' recorded MMR remains in the hover tooltip. Each day's point is its final recorded match, with smooth visual transitions between recorded days and the final rating continued flat through today. The comparison stops at the current season's elapsed day\n\n## How it works\n\nWhile a rated season is active, the addon records and updates that character’s rating data automatically. Between seasons, the final table ratings and PvP match history stay frozen so offseason games cannot alter the completed season. The season toolbar shows the current state and changes Statistics to Rewind when a season ends.\n\nCharacter GUIDs are saved on login so later name changes update the existing entry, preserving ratings and match history across seasons. Log into each character after updating to enable this tracking before a future rename.\n\nFor duplicates created before GUID tracking, the addon can suggest a possible rename when several progression records agree. A review appears after login outside combat and PvP instances. Choose **Merge** only if both names belong to the same character, **Later** to defer until another login, or **Not the same** to dismiss that suggestion. You can reopen a matching suggestion with `/wpc merge Oldname-Realm`. Merging preserves the newer values, missing specializations, and distinct recorded matches separately in each season; cumulative totals are not added. The most recent merge retains a backup of both original entries in saved data. Conflicting character IDs and history that cannot be safely combined are rejected without changing either entry.\n\nFor old duplicates created before GUID tracking, use `/wpc remove Oldname-Realm` (or `/wr remove Oldname-Realm`). Use the exact saved name and realm, including capitalization, without spaces. This deletes that entry's saved data and history from every season; the logged-in character cannot be removed.\n\n## Goal\n\nThe purpose of Warband PvP Companion is simple: make it easy to track all your characters’ ratings and PvP progress without having to log in and out repeatedly or rely on external tools.\n\n## Renamed from Warband Ratings\n\nWarband PvP Companion keeps the existing `WarbandRatings` addon folder and saved-data identifiers so updates preserve your settings, character data, and rating history. Existing `/wr` and `/warbandratings` commands remain available alongside `/wpc` and `/warbandpvpcompanion`.",
+  "releases": [
+    {
+      "tag": "v3.3.0",
+      "published": "2026-12-01",
+      "notes": "# Warband PvP Companion\n\n## [v3.3.0](https://github.com/Nickdrw/WarbandRatings/tree/v3.3.0) (2026-12-01)\n[Full Changelog](https://github.com/Nickdrw/WarbandRatings/compare/v3.2.12...v3.3.0) [Previous Releases](https://github.com/Nickdrw/WarbandRatings/releases)\n\n- chore: bump addon version to 3.3.0  \n- feat: preserve character progression across name changes  \n    Recognize renamed characters by GUID and offer confirmed merges for older duplicate entries. Preserve seasonal ratings and distinct match history, and provide commands to review merges or remove stale entries."
+    },
+    {
+      "tag": "v3.2.12",
+      "published": "2026-11-02",
+      "notes": "# Warband PvP Companion\n\n## [v3.2.12](https://github.com/Nickdrw/WarbandRatings/tree/v3.2.12) (2026-11-02)\n[Full Changelog](https://github.com/Nickdrw/WarbandRatings/compare/v3.2.11...v3.2.12) [Previous Releases](https://github.com/Nickdrw/WarbandRatings/releases)\n\n- chore: bump addon version to 3.2.12  \n- feat: show Legend and Gladiator progress in rating tooltips"
+    },
+    {
+      "tag": "v3.2.11",
+      "published": "2026-10-24",
+      "notes": "# Warband PvP Companion\n\n## [v3.2.11](https://github.com/Nickdrw/WarbandRatings/tree/v3.2.11) (2026-10-24)\n[Full Changelog](https://github.com/Nickdrw/WarbandRatings/compare/v3.2.10...v3.2.11) [Previous Releases](https://github.com/Nickdrw/WarbandRatings/releases)\n\n- chore: bump addon version to 3.2.11  \n- fix: enable Season 2 chests and guard missing title criteria"
+    },
+    {
+      "tag": "v3.2.10",
+      "published": "2026-10-20",
+      "notes": "# Warband PvP Companion\n\n## [v3.2.10](https://github.com/Nickdrw/WarbandRatings/tree/v3.2.10) (2026-10-20)\n[Full Changelog](https://github.com/Nickdrw/WarbandRatings/compare/v3.2.9...v3.2.10) [Previous Releases](https://github.com/Nickdrw/WarbandRatings/releases)\n\n- chore: bump addon version to 3.2.10  \n- feat: track Gladiator progress and session wins with badge rankings"
+    },
+    {
+      "tag": "v3.2.9",
+      "published": "2026-10-18",
+      "notes": "# Warband PvP Companion\n\n## [v3.2.9](https://github.com/Nickdrw/WarbandRatings/tree/v3.2.9) (2026-10-18)\n[Full Changelog](https://github.com/Nickdrw/WarbandRatings/compare/v3.2.8...v3.2.9) [Previous Releases](https://github.com/Nickdrw/WarbandRatings/releases)\n\n- chore: bump addon version to 3.2.9  \n- feat: track seasonal Legend progress in the Solo Shuffle queue"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 2,
+    "lastRelease": "2026-12-01",
+    "releaseDates": [
+      "2026-12-01",
+      "2026-11-02",
+      "2026-10-24",
+      "2026-10-20",
+      "2026-10-18",
+      "2026-10-16",
+      "2026-10-14",
+      "2026-10-11",
+      "2026-10-10",
+      "2026-10-07",
+      "2026-10-06",
+      "2026-09-28",
+      "2026-09-27",
+      "2026-09-25",
+      "2026-09-11",
+      "2026-09-09",
+      "2026-09-08",
+      "2026-08-25",
+      "2026-08-24",
+      "2026-08-23",
+      "2026-08-22",
+      "2026-08-20",
+      "2026-08-17",
+      "2026-08-15",
+      "2026-08-15",
+      "2026-08-13",
+      "2026-08-12",
+      "2026-08-12",
+      "2026-08-12",
+      "2026-08-12",
+      "2026-08-01",
+      "2026-07-30",
+      "2026-07-26",
+      "2026-07-25",
+      "2026-07-05",
+      "2026-06-17",
+      "2026-05-23",
+      "2026-05-20",
+      "2026-05-16",
+      "2026-05-15",
+      "2026-05-08",
+      "2026-05-06",
+      "2026-05-05",
+      "2026-04-21",
+      "2026-04-19",
+      "2026-04-19",
+      "2026-04-19",
+      "2026-04-18"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "WarbandRatings"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariables": [
+      "WarbandRatingsDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "WarbandRatingsCharacterDB"
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "shufflestone",
+  "repo": "mikhaben/ShuffleStone",
+  "about": "# ShuffleStone\n\n[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/mikhaben/ShuffleStone/blob/develop/LICENSE)\n[![CurseForge](https://img.shields.io/badge/CurseForge-Download-F16436?logo=curseforge&logoColor=white)](https://www.curseforge.com/wow/addons/shufflestone-random-hearthstone)\n[![Wago](https://img.shields.io/badge/Wago-Download-A34FE0)](https://addons.wago.io/addons/shufflestone-random-hearthstone)\n\nA World of Warcraft addon that randomizes your hearthstone toys with a shuffle-bag rotation algorithm, ensuring no repeats until all toys in your list are used.\n\n## Features\n\n- **No-Repeat Rotation** — Uses shuffle-bag algorithm to randomly select from a list of hearthstones without repeating until all are cycled\n- **Action Bar Macro** — Create custom macros for your action bar that automatically use the next random hearthstone in your list\n- **Custom Lists** — Create multiple toy lists (\"Favorites\", \"Holiday Hearthstones\", etc.) and switch between them instantly\n- **All Home Hearthstones Supported** — Covers every home hearthstone toy from Classic through Midnight (not Dalaran/Garrison variants)\n- **Click-to-Manage** — Visual overlay UI for adding/removing toys from lists with checkmarks and icons\n- **Floating Window** — Draggable, resizable custom UI window (Cooldown Manager style)\n- **Filtering** — Toggle \"Show Unobtained\" to see all supported toys or only the ones you own\n- **Combat Safe** — Uses SecureActionButton for macro usage during combat\n\n## Quick Start\n\n1. Download and install ShuffleStone into your `World of Warcraft\\_retail_\\Interface\\AddOns\\` folder\n2. Reload your UI (`/reload`) or restart WoW\n3. Type `/ss` to open the main window\n4. Select toys from the grid to add them to your current list\n5. Drag the macro icon from the list editor to your action bar\n6. Click your macro to use a random toy!\n\n## Commands\n\n| Command | Effect |\n|---------|--------|\n| `/ss` or `/shufflestone` | Toggle the main window |\n| `/ss debug` | Print debug info (owned toys, lists, macros, rotation state) |\n\n## Main Window\n\n### Zone 1: Toy Selection Grid\n\nShows all available hearthstones. Click a toy icon to add it to the current list (green checkmark appears when selected). Use the \"Show Unobtained\" checkbox to filter out toys you don't own.\n\n### Zone 2: List Editor\n\nDisplays your saved lists with:\n- **Macro Icon** (left) — Drag to action bar to add the macro for this list\n- **List Name** — Click to edit the name\n- **Change Icon** — Open icon picker to customize the hearthstone icon texture\n- **Delete** — Remove the list\n\n### Add List Button\n\nClick to create a new custom list with default settings. Name it and start adding toys!\n\n### List Dropdown\n\nSwitch between your saved lists (e.g., \"All Hearthstones\", \"Favorites\"). Changing the list updates the toy grid and changes which macro is used when you press a keybind.\n\n## Tech Stack\n\n- **Language:** Lua (WoW addon API)\n- **UI Framework:** Raw WoW frame API (no AceGUI)\n- **Templates Used:**\n  - BasicFrameTemplateWithInset (floating window)\n  - UIDropDownMenuTemplate (list selector)\n  - UIPanelScrollFrameTemplate (scrollable lists)\n  - SecureActionButtonTemplate (combat-safe macros)\n\n## Supported Hearthstones\n\nThe addon supports all home hearthstones including:\n- Hearthstone (original)\n- Eternal Fire, Eternal Life, Eternal Frost\n- Everburning Hearthstone, Eternal Wormhole\n- Zenithial Beacon, Infinite Timereaver\n- Illimited Diamond Vessel, Shimmering Soulstone\n- And 20+ more home hearthstones\n\nDoes NOT include Dalaran, Garrison, or battle pet hearthstones.\n\n## Creating Lists\n\n1. Click \"Add List\" button\n2. Enter a name for your list (e.g., \"Raid Night\")\n3. Click on toys in the grid to add them (checkmark appears)\n4. Drag the macro icon from the list row to your action bar\n5. Use the macro to get random toys from that list!\n\n## How It Works\n\n### Shuffle-Bag Rotation\n\nWhen you click your macro:\n1. The addon uses a shuffle-bag algorithm to pick a random toy from your list\n2. That toy is marked as \"used\" so it won't appear again until all toys in the list are cycled\n3. Once all toys are used, the list resets and the cycle repeats\n4. No toy is repeated twice in a row, ensuring variety\n\nExample: If your list has [Hearthstone, Eternal Fire, Eternal Life]:\n- Click 1: Uses Eternal Fire\n- Click 2: Uses Eternal Life (never Eternal Fire again)\n- Click 3: Uses Hearthstone (never Eternal Fire or Eternal Life again)\n- Click 4: Cycles reset, uses any of the three again\n\n### Macro System\n\nShuffleStone creates individual macros for each list you create. These macros:\n- Use `SecureActionButton` for combat safety\n- Can be dragged to your action bar\n- Remember which list they belong to\n- Don't have the 255-character macro limit (uses attributes instead)\n\n### Persistence\n\nAll your lists, toy selections, and rotation state are saved across WoW sessions in `ShuffleStoneDB` SavedVariables.\n\n## Troubleshooting\n\n### The macro doesn't seem to do anything\n\n1. Make sure the toy list has toys in it (check the grid for checkmarks)\n2. Verify you own at least one of the toys (`/reload` to rescan)\n3. Run `/ss debug` to check macro status and rotation state\n\n### Can't drag the macro to my action bar\n\n- Ensure you're not in combat (`InCombatLockdown`)\n- Check the macro icon displays correctly in the list editor row\n- Try reloading your UI (`/reload`)\n\n### A toy isn't in my list after reload\n\n1. Reload your UI (`/reload`) to force a rescan of your toy inventory\n2. Check that `ShuffleStoneDB` is present in your WoW SavedVariables\n3. Try creating a new list and manually adding the toy again\n\n## Author\n\njustLuther\n\n## Releasing\n\nReleases are cut by the maintainer by pushing a version tag on `main`; the steps are in the header of\n[`.github/workflows/release.yml`](https://github.com/mikhaben/ShuffleStone/blob/develop/.github/workflows/release.yml).\n\n## Contributing\n\nFound a bug or have a feature request? Open an issue or submit a pull request — see [CONTRIBUTING.md](https://github.com/mikhaben/ShuffleStone/blob/develop/CONTRIBUTING.md) for how to build, test, and what to expect in review.\n\n## License\n\nShuffleStone is released under the [MIT License](https://github.com/mikhaben/ShuffleStone/blob/develop/LICENSE).",
+  "releases": [
+    {
+      "tag": "v1.0.9",
+      "published": "2026-10-14",
+      "notes": "## Version 1.0.9 - WoW 12.1.5 Compatibility and New Hearthstones\n\n### Compatibility\n\n- **Updated for WoW 12.1.5 (Midnight)** — Bumped the supported interface version to 120105 so the addon loads on the current patch. The toy, macro, and secure-button APIs ShuffleStone uses are unchanged in 12.1.0 and 12.1.5.\n\n### Updated Toy Registry\n\n- **Added Shadeweaver's Hearthstone** — drops from Kith'ix in The Unbinding of Kith'ix raid.\n- **Added Hiveborne Hearthstone** — reward from the quest \"Whatever It Takes\".\n- **Added Weary Spirit Binding** — the Battle for Azeroth toy sold by Quartermaster Alcorn in Drustvar (Order of Embers, Revered). It was missing from earlier versions.\n\n### Fixes\n\n- **Toy grid shows every toy** — the grid had room for 40 icons and quietly dropped any toy past that. It now sizes itself to the full toy list."
+    },
+    {
+      "tag": "v1.0.8",
+      "published": "2026-07-04",
+      "notes": "## Version 1.0.8 - New Hearthstone\n\n### Updated Toy Registry\n\n- **Added Mycomancer's Hearthspore** — Nature-themed hearthstone toy that drops from Rotmire in the Sporefall raid (Midnight Season 1). Now detected and included in rotations like every other hearthstone toy."
+    },
+    {
+      "tag": "v1.0.7",
+      "published": "2026-06-28",
+      "notes": "## Version 1.0.7 - WoW 12.0.7 Compatibility\n\n### Compatibility\n\n- **Updated for WoW 12.0.7 (Midnight)** — Bumped the supported interface version to 120007 so the addon loads on the current patch. No functional changes: the toy, secure-button, and shuffle-rotation APIs are unaffected by the 12.0.1–12.0.7 changes."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-10-14",
+    "releaseDates": [
+      "2026-10-14",
+      "2026-07-04",
+      "2026-06-28"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "ShuffleStone"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariables": [
+      "ShuffleStoneDB"
+    ]
+  }
+}

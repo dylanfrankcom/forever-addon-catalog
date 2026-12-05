@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "id": "fishingbuddy",
+  "repo": "Coffiner666/FishingBuddy",
+  "about": "# Fishing Buddy\n\n> Disclaimer: This project is an unofficial fork of the original FishingBuddy addon on CurseForge.\n> https://www.curseforge.com/wow/addons/fishingbuddy\n\nFishing Buddy keeps track of the fish you catch and helps manage your fishing gear.\n\n## Features\n\n- Double-click fishing\n- Supports the WoW \"fish without a pole\" feature\n- Bring out your fishing pets! Drink heavily!\n- \"Fish Watcher\" shows fish caught in the current session and in this location before\n- Displays current skill level and time spent fishing\n- Choose a fishing outfit and swap to it easily\n- Automatically adds a lure to your fishing pole\n- Tracks \"cycle fish\" (for example, Nightfin Snapper)\n\n## Example Commands\n\n- `/fishingbuddy` or `/fb` toggles the Fishing Buddy window\n- `/fb help` prints the list of Fishing Buddy commands\n- `/fb switch` wears your chosen fishing outfit or switches back\n\n## Known Issues\n\n- \"Fast Loot\" addons can interfere with fish counting because the loot disappears before it can be recorded.\n\n## Fun Extras\n\n- Displays fishing bonus and \"style points\" based on Draznar's Fishing FAQ:\n\thttp://wow.toshimo.com/viewtopic.php?t=272\n\n## Fishing Buddy Plugins\n\n- Outfit Manager: https://www.curseforge.com/wow/addons/fboutfit\n- Fish Tracking: https://www.curseforge.com/wow/addons/fishing-buddy-tracking\n- Broker: Fishing Buddy: https://www.curseforge.com/wow/addons/broker-fishing-buddy\n- Titan Panel Fishing Buddy: https://www.curseforge.com/wow/addons/titan-panel-fishing-buddy",
+  "releases": [
+    {
+      "tag": "v1.27.6",
+      "published": "2026-11-21",
+      "notes": "# Aura Safety, Raid Module Recovery, and Fishing-Mode Stability Update\n\n## Bug Fixes\n\n- Fix secret-aura access errors by treating player auras as unavailable when auras are secret or spell IDs are restricted in LibFishing GetBuff (with LibFishing minor version bump).\n- Fix Enhance Fishing Sounds staying enabled after death/release or resurrection without fishing gear by checking actual fishing start state instead of a frame shown-state.\n- Reduce fishing-mode overhead by throttling movement/idle checks to 0.5s and only scanning raft/berg/waveboard auras after movement exceeds the walk threshold.\n- Fix the Raid module failing to load due to incorrect handler registration syntax, restoring the Raid options tab, Pagle watcher line, action button, and raid loot filter.\n- Fix FBI:GetByFishie always returning nil due to a misspelled field name.\n- Fix the broken icon path on the Enabling options tab.\n- Remove a duplicated login handler in FishingPlans/Pets.\n- Harden the Raid module on Retail by ignoring restricted chat data in loot filtering, matching looter names literally, removing unsafe frame-position calls, and adding nil-guards for ItemHasRange and ExtraActionButton1 lookups."
+    },
+    {
+      "tag": "v1.27.5",
+      "published": "2026-11-20",
+      "notes": "# Hookshot, Lure Cooldown, and STV Safety Update\n\n## Bug Fixes\n\n- Fix Nat's Hookshot usability check in FishingFluff by returning the usable callback result, avoiding nil comparison errors when quest log entries are missing, and reading quest objectives with C_QuestLog.GetQuestObjectives.\n- Fix Lua error in FishingPlans/Lures when the chosen lure is on cooldown by adding LureStateManager:ClearAddingLure.\n- Fix Extravaganza STV pools only hijack check error by exporting FBI:NormalHijackCheck from FishingBuddy."
+    },
+    {
+      "tag": "v1.27.4",
+      "published": "2026-11-09",
+      "notes": "# Retail Fishing API and State Fixes\n\n## Changes\n- Bump LibFishing’s minor version so LibStub prefers the updated library.\n- Defer Find Fish tracking updates until casting or channeling has ended.\n\n## Bug Fixes\n- Prevent Fishing Fluff option setup errors when item-name APIs are unavailable.\n- Handle both modern color objects and legacy tuple returns from item quality APIs.\n- Fix Easy Cast’s first-cast modifier check when no modifier is configured.\n- Correct Retail aura-data handling in LibFishing, including expiration times.\n- Detect fishing-tool lure enchantments through `C_PaperDollInfo` on Retail.\n- Correctly recognize active tracking when `C_Minimap.GetTrackingInfo` returns a table, while retaining the legacy fallback."
+    },
+    {
+      "tag": "v1.27.3",
+      "published": "2026-11-09",
+      "notes": "# Retail Item API and Fishing Plan Reliability\n\n## Changes\n- Add compatibility-safe toy API checks across Fishing Plans so plan execution skips unavailable toy information or usability calls.\n- Use the active map and subzone when checking bait override eligibility.\n- Resolve AutoOpen fish names and return data from the currently queued fish ID.\n\n## Bug Fixes\n- Prevent outfit scanning errors when `EquipmentManager_UnpackLocation` is unavailable.\n- Replace remaining direct `GetItemCount` calls in AutoOpen, contest tracking, bait planning, quests, and raids with compatibility-safe fallbacks.\n- Improve item-info handling in options and raid logic, including allowing rarity checks to proceed when item data is unavailable."
+    },
+    {
+      "tag": "v1.27.2",
+      "published": "2026-10-18",
+      "notes": "# Retail Item Handling and Easy Cast Fixes\n\n## Bug Fixes\n- Fix errors when recording fish quality colors by falling back to `C_Item.GetItemQualityColor` or `ITEM_QUALITY_COLORS` when the global API is unavailable.\n- Fix fishing equipment lookup errors by preferring direct inventory item links and guarding unavailable legacy location APIs.\n- Fix bobber item count and toy ownership checks by using compatibility-safe API wrappers.\n- Fix follow-up Easy Cast errors by resolving item names through available `GetItemInfo` APIs, with localized names as a fallback."
+    }
+  ],
+  "stats": {
+    "stars": 4,
+    "openIssues": 0,
+    "contributors": 5,
+    "lastRelease": "2026-11-21",
+    "releaseDates": [
+      "2026-11-21",
+      "2026-11-20",
+      "2026-11-09",
+      "2026-11-09",
+      "2026-10-18",
+      "2026-10-14",
+      "2026-09-11",
+      "2026-08-20",
+      "2026-08-12",
+      "2026-08-12",
+      "2026-08-12",
+      "2026-04-25",
+      "2026-03-26",
+      "2026-03-22",
+      "2026-02-20",
+      "2026-02-09",
+      "2026-02-02",
+      "2026-02-02",
+      "2026-02-02"
+    ]
+  },
+  "languages": [
+    "deDE",
+    "esES",
+    "frFR"
+  ],
+  "technical": {
+    "folders": [
+      "FishingBuddy"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "optional": [
+      "FB_Debugging",
+      "Outfitter",
+      "myAddOns",
+      "Titan"
+    ],
+    "savedVariables": [
+      "FishingBuddy_Info"
+    ],
+    "savedVariablesPerCharacter": [
+      "FishingBuddy_Player"
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "crestxmutehelper",
+  "repo": "PeluxGit/WoW-Crest-Xmute-Helper",
+  "about": "# CrestXmute Helper\n\nWoW addon that automates crest transmutation with a single macro.\n\n## What It Does\n\n- Dynamically updates a macro (`CrestX-Open`) with your next buy/use action so you can spam one button to automate crest transmutation.\n- Lets you add any other vendor items (ex.: Delver's Pouches) with Buy/Open/Confirm toggles and drag-to-reorder priority.\n\n## Installation\n\n1. Extract to `World of Warcraft\\_retail_\\Interface\\AddOns\\`\n2. `/reload` in-game\n\n## Usage - Crest Transmutation\n\n**Basic workflow for transmutation vendors:**\n\n1. Visit a crest transmutation vendor (panel appears automatically).\n2. Click the button in the top-right of the panel (or drag the `CrestX-Open` macro to your normal action bar, if you want a keybind outside the panel).\n3. Spam the button/macro. The addon tracks crest containers automatically. Configure Buy/Open/Confirm toggles if needed (all on by default).\n\n## Add Your Own Items\n\n**To track custom items from other vendors:**\n\n1. Visit any vendor\n2. Use `/cxh show` to open the panel\n3. Enable \"Add Mode\" toggle in panel\n4. Click items at vendor to add them to tracking\n5. Disable \"Add Mode\"\n6. Configure Buy/Open/Confirm toggles and drag to reorder priority\n7. Spam the macro as normal\n\nWorks with any vendor items, not just crests.\n\n> **⚠️ Warning:** The \"Open\" feature uses items immediately without confirmation. It is intended for containers that most users will want to open immediately (ex.: Crest transmutation packs or Delver's Pouches).\n\n## How It Works\n\nThe panel now includes its own button that always references the `CrestX-Open` macro. You can click it directly or ignore it and use the macro from your regular action bars, the macro is still created/updated under the General tab so it stays in sync with whichever control you prefer.\n\nThe macro can do up to two things per click:\n\n1. **Open one container** – If you have a tracked container in bags with \"Open\" enabled, it uses it first\n2. **Then buy one item** – If you're at a vendor, it buys the highest priority affordable item with \"Buy\" enabled\n3. **Confirm purchase** – Dismisses the confirmation dialog if \"Confirm\" is enabled\n\n**Per-click behavior:**\n\n- On each click, the macro attempts to open (/use) one tracked item first, then buy one item if possible\n- **Row highlighting shows what will happen on the next click:**\n  - **Blue highlight** = Will buy\n  - **Gold highlight** = Will open\n  - **Teal highlight** = Will open and then buy\n- Spam the macro to process multiple opens/buys over successive clicks\n\n**Priority-Based Purchases:**\n\n- The macro buys the highest priority item you can afford from the current vendor\n- **Drag items to reorder** within each currency group to set priority\n- **Drag a currency header to reorder groups** - the group on top is bought from first\n- **Currency-aware grouping** - Items are grouped by their purchase currency; item priority only matters within the same currency\n- If multiple currencies are available at a vendor, only one currency group will be purchased from per click\n- Example: Tracking both Weathered and Carved crest packs at a transmutation vendor will only buy from one currency group at a time (whichever has the highest priority affordable item)\n\n## Commands\n\n```\n/cxh add <itemLink|itemID>     - Track an item (works while panel closed)\n/cxh remove <itemLink|itemID>  - Stop tracking an item (non-seed items)\n/cxh list                      - Print tracked items (seed + user)\n/cxh show                      - Force show panel next to current vendor\n/cxh reset                     - Reset window position\n/cxh debug help                - Show debug categories\n/cxh debug <category>          - Toggle a specific debug category\n/cxh debug status              - Print current debug configuration\n```\n\n## License\n\nMIT",
+  "releases": [
+    {
+      "tag": "v2026-10-20",
+      "published": "2026-10-20",
+      "notes": "### Added\n\n- Currency groups can now be reordered: drag a group's header up or down. The top group is bought from first.\n\n### Fixed\n\n- Fixed errors on patch 12.1.5 caused by removed item API functions."
+    },
+    {
+      "tag": "v2026-09-11",
+      "published": "2026-09-12",
+      "notes": "### Changed\n\n- Misc. improvements and fixes"
+    },
+    {
+      "tag": "v2026-08-22",
+      "published": "2026-08-23",
+      "notes": "### Added\n\n- Collapsible panel: collapse to a small pinned tab next to the vendor window, or pull it back out. Now shows on every vendor, not just ones with tracked items.\n- The buy/open button's icon and tooltip now reflect what the next click will actually do.\n\n### Fixed\n\n- Fixed EllesmereUI skin."
+    },
+    {
+      "tag": "v2026-08-13",
+      "published": "2026-08-14",
+      "notes": "### Added\n\n- EllesmereUI skin support."
+    },
+    {
+      "tag": "v2026-08-12",
+      "published": "2026-08-13",
+      "notes": "# Changelog\n\n## [2026-04-07]\n\n### Changed\n\n- Updated default item IDs for the new season (4 crest pack types)\n\n## [2026-02-13]\n\n### Changed\n\n- Update interface version to 120001 and adjust category in .toc file\n\n## [2026-01-21]\n\n### Changed\n\n- Updated interface version to 120000 and migrated merchant item info to `C_MerchantFrame.GetItemInfo`.\n\n### Fixed\n\n- Default skin column header spacing so \"Confirm\" no longer truncates.\n- Macro action button border sizing now matches the icon in the default skin.\n\n## [2025-11-17]\n\n### Added\n\n- Dedicated CrestX action button embedded in the panel; auto-fires the `CrestX-Open` macro.\n\n### Fixed\n\n- Action button and checkbox borders now render all four sides in ElvUI skins (no more 1px gaps when scaling).\n\n## [1.0.0] - 2025-11-04\n\n### Initial Release\n\n- Automated crest transmutation with single-button macro\n- Tracks default season crest containers automatically\n- Add Mode for tracking custom vendor items\n- Per-item Buy/Open/Confirm toggles\n- Drag-to-reorder priority within currency groups\n- Currency-aware grouping and purchasing\n- Slash commands for item management (`/cxh add`, `/cxh remove`, `/cxh list`)\n- Window position saving\n- ElvUI skin integration\n- Debug system with per-category toggles\n- Macro auto-updates when adding/removing items\n- Macro clears vendor buy commands when closing merchant"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-10-20",
+    "releaseDates": [
+      "2026-10-20",
+      "2026-09-12",
+      "2026-08-23",
+      "2026-08-14",
+      "2026-08-13",
+      "2026-04-07",
+      "2026-02-13",
+      "2026-01-21",
+      "2025-11-18",
+      "2025-11-05"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "CrestXmuteHelper"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "optional": [
+      "EllesmereUI"
+    ],
+    "savedVariables": [
+      "CrestXmuteDB"
+    ]
+  }
+}

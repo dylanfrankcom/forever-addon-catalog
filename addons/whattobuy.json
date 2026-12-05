@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "whattobuy",
+  "repo": "timurchak/WhatToBuy",
+  "about": "# What To Buy\n\n![What To Buy](https://raw.githubusercontent.com/timurchak/WhatToBuy/main/Media/Logo.png)\n\nSmall WoW Retail shopping helper for enchants, gems and consumables. Open `/wtb`, the addon menu beside the minimap, or the button above the auction house. Browse without an auction house; searching requires one. Closing the auction house also closes the shopping window. Items are grouped into collapsible sections with a scrollbar. Choose a category, then search an item. Auto uses Auctionator when available; WoW uses the default auction house. English and Russian UI.\n\nA one-off Wowhead guide snapshot collected on 2026-09-06 covers 40 specializations. PvE recommendations share one list, with all selected alternatives and item ranks; no popularity percentages. Purchase confirmation stays in the auction house.\n\nSource URLs, guide dates, exclusions and shopping substitutions are stored in `data/wowhead.json`; see [SOURCE_RESEARCH.md](https://github.com/timurchak/WhatToBuy/blob/main/SOURCE_RESEARCH.md). There are no automatic data updates.\n\n- Setup: `python -m pip install -r scripts/requirements.txt`.\n- Deploy: `python scripts/deploy.py` (defaults to the local F: WoW installation). Override with `--wow-root` or `WOW_RETAIL_PATH`; add `--watch` for automatic deployment.\n- Validate: `python scripts/validate.py`.\n- Package: `python scripts/package.py`.\n- Rebuild the reviewed snapshot offline: `python scripts/import_data.py` (JSON input; validates before replacement).\n\nThe draggable minimap button opens the list anywhere and remembers its position. LibDataBroker and LibDBIcon are bundled; no other addon is required.\n\nClick the specialization name in the header to shop for another specialization of your class. Every time the window opens, it defaults to your active specialization. The selection is not saved and does not change your character's specialization.\n\nRuntime: `Core.lua`, `Shopping.lua`, `Minimap.lua`, `AddonLab.lua`, `Locales.lua`, `Data.lua`, `Media/Icon.tga`, `Libs/`.\n\n## UI scenarios\n\nOptional AddonLab API v1 integration ID: `WhatToBuy`. Nothing opens on login/reload. Scenarios use the real shopping window with local fixture names, counts and icons: `default` (three groups), `empty`, `long-text` (wrapping and explicit newline), `collapsed` (collapsed flask group and scrolling food list). Search, specialization selection and provider changes are disabled during fixtures; no item requests or SavedVariables writes occur. Reset restores the previous window visibility, position, scale, category, specialization selection, collapsed groups and scroll. Tooltips are suppressed during fixtures so they cannot extend outside the capture.\n\nDeploy with `python scripts/deploy.py`, then run from `C:\\projects\\wowctl`:\n\n```powershell\n.\\.venv\\Scripts\\wowctl.exe reload --json\n# Wait for the loading screen to disappear; inspect a capture before sending the scenario.\n.\\.venv\\Scripts\\wowctl.exe slash \"/addonlab run WhatToBuy default\" --json\n.\\.venv\\Scripts\\wowctl.exe capture --config C:\\projects\\WhatToBuy\\wowctl.toml --region WhatToBuy --json\n.\\.venv\\Scripts\\wowctl.exe slash \"/addonlab inspect WhatToBuy\" --json\n.\\.venv\\Scripts\\wowctl.exe slash \"/addonlab reset\" --json\n```\n\nChange `default` to another scenario to switch or repeat it. `wowctl.toml` preserves the existing example regions and adds centered `WhatToBuy`, 502×670 physical pixels with 20px padding around the 462×630 window. Fixtures normalize only the addon panel scale using UIParent height and physical screen height, then restore it on reset. This was visually calibrated at a 3840×2160 client. Recheck geometry after display/render changes; `inspect` reports root bounds in local chat. Captures are saved under `artifacts/`. wowctl JSON confirms input delivery only; visually inspect the PNG for execution and rendering. No automatic readiness handshake exists.\n\nValidation on 2026-09-11: live Russian PNGs reviewed for all four scenarios, repeat/switch, scrolling to the bottom and reset. Long names wrap without overlaps; empty clears pooled rows/icons. Lua 5.1 simulation also checked absent/incompatible AddonLab, no fixture item/character queries, unchanged saved provider, restoring an already open view and cleanup after partial setup failure. Absence of AddonLab and English rendering have not been tested in the live client.\n\nCI validates and packages. Tags `vX.Y.Z` must match the TOC version. Releases publish to GitHub and CurseForge project `1684345` through BigWigs Packager using the repository secret `CF_API_KEY`. The project ID is stored in the TOC.",
+  "releases": [
+    {
+      "tag": "v0.1.3",
+      "published": "2026-10-14",
+      "notes": "# What To Buy\n\n## [v0.1.3](https://github.com/timurchak/WhatToBuy/tree/v0.1.3) (2026-10-14)\n[Full Changelog](https://github.com/timurchak/WhatToBuy/compare/v0.1.2...v0.1.3) [Previous Releases](https://github.com/timurchak/WhatToBuy/releases)\n\n- Release 0.1.3 for WoW 12.1.5"
+    },
+    {
+      "tag": "v0.1.2",
+      "published": "2026-09-19",
+      "notes": "# What To Buy\n\n## [v0.1.2](https://github.com/timurchak/WhatToBuy/tree/v0.1.2) (2026-09-19)\n[Full Changelog](https://github.com/timurchak/WhatToBuy/compare/v0.1.1...v0.1.2) [Previous Releases](https://github.com/timurchak/WhatToBuy/releases)\n\n- Release 0.1.2 with AddonLab scenarios and auction window cleanup"
+    },
+    {
+      "tag": "v0.1.1",
+      "published": "2026-09-06",
+      "notes": "# What To Buy\n\n## [v0.1.1](https://github.com/timurchak/WhatToBuy/tree/v0.1.1) (2026-09-06)\n[Full Changelog](https://github.com/timurchak/WhatToBuy/compare/v0.1.0...v0.1.1) [Previous Releases](https://github.com/timurchak/WhatToBuy/releases)\n\n- Release 0.1.1 with unified Wowhead shopping recommendations  \n- Document development conventions and next data-source investigation"
+    },
+    {
+      "tag": "v0.1.0",
+      "published": "2026-09-06",
+      "notes": "# What To Buy\n\n## [v0.1.0](https://github.com/timurchak/WhatToBuy/tree/v0.1.0) (2026-09-06)\n[Full Changelog](https://github.com/timurchak/WhatToBuy/commits/v0.1.0) [Previous Releases](https://github.com/timurchak/WhatToBuy/releases)\n\n- Configure CurseForge project for release 0.1.0  \n- Allow temporary shopping specialization selection  \n- Add standard LibDBIcon minimap launcher  \n- Group shopping items and improve standalone browsing UI  \n- Add WhatToBuy auction shopping helper"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-10-14",
+    "releaseDates": [
+      "2026-10-14",
+      "2026-09-19",
+      "2026-09-06",
+      "2026-09-06"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "WhatToBuy"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "optional": [
+      "Auctionator",
+      "AddonLab"
+    ],
+    "savedVariables": [
+      "WhatToBuyDB"
+    ]
+  }
+}

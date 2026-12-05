@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "betterprofessions",
+  "repo": "timurchak/BetterProfessions",
+  "about": "# BetterProfessions\n\n![BetterProfessions logo](https://raw.githubusercontent.com/timurchak/BetterProfessions/main/Media/Logo.png)\n\nBetterProfessions is a small World of Warcraft Retail addon that extends Blizzard's profession interface. It adds useful details to the crafting-order list and shows the specializations that affect the quality of the selected recipe.\n\nThe player-facing CurseForge description is available in [CURSE.md](https://github.com/timurchak/BetterProfessions/blob/main/CURSE.md).\n\n## Features\n\n### Crafting-order list\n\n- Net commission after the Consortium cut.\n- Estimated profit rounded to whole gold, with an exact breakdown in the tooltip.\n- Price data from Auctionator, TradeSkillMaster, or Oribos Exchange.\n- Item and currency rewards from patron orders.\n- Required reagents not supplied by the customer.\n- Red highlighting when the character does not own enough of a reagent.\n- Inventory checks across valid reagent qualities, bags, reagent bank, and Warband bank.\n- Concentration required to reach the order's minimum quality.\n- A clear “Recipe not learned” state instead of reagent and reward previews for unavailable recipes.\n- An empty reagent column when the customer supplied everything.\n\nOrder previews use the same `row.option` state as Blizzard's ScrollBox rows. This keeps each preview attached to the correct order after sorting, list updates, and row reuse.\n\n### Recipe specializations\n\n- A compact side panel displayed when a recipe is selected.\n- A vertically resizable panel that can attach to the nearest right corner of the profession window or float freely, remembering its mode, position, and height.\n- All known related nodes that can affect skill for the recipe.\n- Current and maximum rank for each node.\n- Current and maximum skill bonuses.\n- Node descriptions and threshold bonuses in tooltips.\n\nThe recipe-to-node mapping is stored in `Data/RecipeSpecializations.lua`. Names, icons, descriptions, and current progression are retrieved through the WoW API.\n\n## Dependencies\n\nBetterProfessions has no required dependencies.\n\nAuction profit can use any one of the following addons as a price source:\n\n- Auctionator;\n- TradeSkillMaster;\n- Oribos Exchange.\n\nAll non-pricing features continue to work without an auction addon.\n\n## Commands\n\n- `/bp` — show help;\n- `/bp orders` — toggle crafting-order previews;\n- `/bp specs` — toggle the recipe specialization panel;\n- `/bp reset` — reset settings.\n\nUse `/reload` after toggling a module.\n\n## Project structure\n\n```text\nBetterProfessions.toc\nCore.lua\nLocales.lua\nData/\n  RecipeSpecializations.lua\nModules/\n  OrderList.lua\n  RecipeSpecializations.lua\nscripts/\n  Validate.ps1\n  Deploy.ps1\n  Watch.ps1\n  Package.ps1\n  Generate-SpecializationData.ps1\n```\n\n## CI and releases\n\n- `.github/workflows/ci.yml` validates the addon and creates a test ZIP.\n- `.github/workflows/release.yml` runs the BigWigs Packager for `v*` tags.\n- The release tag version must match `## Version` in `BetterProfessions.toc`.\n- CurseForge project ID `1663593` is configured through `X-Curse-Project-ID` in `BetterProfessions.toc`. Publishing requires the `CF_API_KEY` GitHub Actions secret.",
+  "releases": [
+    {
+      "tag": "v0.1.7",
+      "published": "2026-10-14",
+      "notes": "# BetterProfessions\n\n## [v0.1.7](https://github.com/timurchak/BetterProfessions/tree/v0.1.7) (2026-10-14)\n[Full Changelog](https://github.com/timurchak/BetterProfessions/compare/v0.1.6...v0.1.7) [Previous Releases](https://github.com/timurchak/BetterProfessions/releases)\n\n- Support WoW 12.1.5; bump to 0.1.7"
+    },
+    {
+      "tag": "v0.1.6",
+      "published": "2026-09-27",
+      "notes": "# BetterProfessions\n\n## [v0.1.6](https://github.com/timurchak/BetterProfessions/tree/v0.1.6) (2026-09-27)\n[Full Changelog](https://github.com/timurchak/BetterProfessions/compare/v0.1.5...v0.1.6) [Previous Releases](https://github.com/timurchak/BetterProfessions/releases)\n\n- Fix reagent flyout layering; bump to 0.1.6"
+    },
+    {
+      "tag": "v0.1.5",
+      "published": "2026-09-06",
+      "notes": "# BetterProfessions\n\n## [v0.1.5](https://github.com/timurchak/BetterProfessions/tree/v0.1.5) (2026-09-06)\n[Full Changelog](https://github.com/timurchak/BetterProfessions/compare/v0.1.4...v0.1.5) [Previous Releases](https://github.com/timurchak/BetterProfessions/releases)\n\n- Fix specialization panel docking and layering; bump to 0.1.5"
+    },
+    {
+      "tag": "v0.1.4",
+      "published": "2026-09-05",
+      "notes": "# BetterProfessions\n\n## [v0.1.4](https://github.com/timurchak/BetterProfessions/tree/v0.1.4) (2026-09-05)\n[Full Changelog](https://github.com/timurchak/BetterProfessions/compare/v0.1.3...v0.1.4) [Previous Releases](https://github.com/timurchak/BetterProfessions/releases)\n\n- Match specialization panel layering to profession window"
+    },
+    {
+      "tag": "v0.1.3",
+      "published": "2026-09-04",
+      "notes": "# BetterProfessions\n\n## [v0.1.3](https://github.com/timurchak/BetterProfessions/tree/v0.1.3) (2026-09-04)\n[Full Changelog](https://github.com/timurchak/BetterProfessions/compare/v0.1.2...v0.1.3) [Previous Releases](https://github.com/timurchak/BetterProfessions/releases)\n\n- Dock specialization panel to profession window"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-10-14",
+    "releaseDates": [
+      "2026-10-14",
+      "2026-09-27",
+      "2026-09-06",
+      "2026-09-05",
+      "2026-09-04",
+      "2026-08-29",
+      "2026-08-29",
+      "2026-08-22"
+    ]
+  },
+  "languages": [
+    "ruRU"
+  ],
+  "technical": {
+    "folders": [
+      "BetterProfessions"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "optional": [
+      "Blizzard_Professions",
+      "Auctionator",
+      "TradeSkillMaster",
+      "OribosExchange"
+    ],
+    "savedVariables": [
+      "BetterProfessionsDB"
+    ]
+  }
+}

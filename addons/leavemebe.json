@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "leavemebe",
+  "repo": "Rakantor/wow-leave-me-be",
+  "about": "# Leave Me Be\n\nLeave Me Be is a whisper filter for World of Warcraft: Midnight.\n\n## Features\n\n- Block unwanted player whispers without showing them in chat.\n- Automatically enable blocking while leading a listed Premade Group Finder\n  group.\n- Send blocked players a customizable automatic reply.\n- Allow friends, guild members, group members, and players above a chosen\n  level.\n- Manage personal allowlists and blocklists.\n- Save filtered messages for later reference.\n\n## Installation and settings\n\nPlace the `LeaveMeBe` folder in:\n\n```text\nWorld of Warcraft/_retail_/Interface/AddOns/\n```\n\nConfigure the addon under **Options → AddOns → Leave Me Be**.\n\n## Commands\n\n```text\n/lmb                         Show all commands\n/lmb status                  Show the current state\n/lmb on|off                  Turn whisper blocking on or off\n/lmb allow <name>            Add a player to the allowlist\n/lmb unallow <name>          Remove a player from the allowlist\n/lmb block <name>            Add a player to the blocklist\n/lmb unblock <name>          Remove a player from the blocklist\n/lmb reply <message>         Change the automatic reply\n/lmb reply reset             Restore the default reply\n```\n\n## Inspiration\n\nLeave Me Be was inspired by\n[BadBoy_Levels](https://github.com/funkydude/BadBoy_Levels).",
+  "releases": [
+    {
+      "tag": "1.0.2",
+      "published": "2026-11-26",
+      "notes": "# Leave Me Be\n\n## [1.0.2](https://github.com/Rakantor/wow-leave-me-be/tree/1.0.2) (2026-11-26)\n[Full Changelog](https://github.com/Rakantor/wow-leave-me-be/compare/1.0.1...1.0.2) [Previous Releases](https://github.com/Rakantor/wow-leave-me-be/releases)\n\n- chore: support WoW: Midnight 12.1.7"
+    },
+    {
+      "tag": "1.0.1",
+      "published": "2026-10-11",
+      "notes": "# Leave Me Be\n\n## [1.0.1](https://github.com/Rakantor/wow-leave-me-be/tree/1.0.1) (2026-10-11)\n[Full Changelog](https://github.com/Rakantor/wow-leave-me-be/compare/1.0.0...1.0.1) [Previous Releases](https://github.com/Rakantor/wow-leave-me-be/releases)\n\n- Support WoW: Midnight 12.1.5  \n- Close filtered whisper popouts, harden level lookups, add a test suite  \n    - Track the temporary whisper windows Blizzard opens before message  \n      filters run and close the ones a filtered whisper left empty; reopen  \n      a popout when a deferred whisper is replayed after its level resolves.  \n    - Cache resolved levels with expiry: a level at or above the minimum  \n      never expires, a lower level is re-checked after 60 seconds, and a  \n      failed lookup is retried after 30 seconds. The live friends list  \n      takes precedence over the cache.  \n    - Suppress only the system messages the automatic friend add or remove  \n      produces for that name, for the whole lookup lifetime, instead of  \n      every system message in a time window.  \n    - Treat an unavailable character-friend list (12.1 without the legacy  \n      friend system) as unable to look levels up, and say so once.  \n    - Abandon lookups on logout so filtered whispers are logged before  \n      SavedVariables are written, without sending replies.  \n    - Key session contacts by character and realm, and drop the  \n      pendingAutoReplies window so manual whispers stay visible.  \n    - Add a Lua 5.1 regression suite under tests/, excluded from packaging."
+    },
+    {
+      "tag": "1.0.0",
+      "published": "2026-08-10",
+      "notes": "# Leave Me Be\n\n## [1.0.0](https://github.com/Rakantor/wow-leave-me-be/tree/1.0.0) (2026-08-10)\n[Full Changelog](https://github.com/Rakantor/wow-leave-me-be/commits/1.0.0) [Previous Releases](https://github.com/Rakantor/wow-leave-me-be/releases)\n\n- Update ignore list in .pkgmeta  \n- Fix cross-realm level lookups, name matching, and premade automation  \n- Support WoW: Midnight 12.1  \n- Add release script  \n- Introduce custom automatic-reply tokens  \n- Update Options GUI for clarity  \n- Update release workflow  \n- Update version  \n- Add release workflow  \n- Add .pkgmeta file (curseforge)  \n- Update .gitignore  \n- Add License  \n- Add README.md  \n- Initial commit"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-26",
+    "releaseDates": [
+      "2026-11-26",
+      "2026-10-11",
+      "2026-08-10"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "LeaveMeBe"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariables": [
+      "LeaveMeBeDB",
+      "LeaveMeBeLog"
+    ]
+  }
+}

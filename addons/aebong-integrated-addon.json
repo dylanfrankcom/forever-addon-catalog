@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "aebong-integrated-addon",
+  "repo": "aeace777-cyber/Aebong_Integrated_Addon",
+  "about": "# 애봉이형의 통합애드온\n\n와우 포에버(World of Warcraft: Forever)용 애드온입니다. 기능별 탭 5개가 한 창에 들어 있습니다.\n\n> 현재 버전은 **0.1.0 시험판**입니다. 아직 게임 안에서 충분히 시험하지 못했으니, 오류가 나면 채팅창에 뜬 글을 그대로 알려 주세요.\n\n> 자세한 사용법은 함께 들어 있는 **`Manual_KR.pdf`(사용설명서)** 를 보세요. 설치, 탭별 사용법, 명령어, 문제 해결이 정리되어 있습니다.\n\n## 기능\n\n| 탭 | 내용 |\n|---|---|\n| 방향 안내 | 화살표가 목표 방향을 가리킵니다. 퀘스트, 시체, 직접 찍은 지점, 지도 표시 지점을 모두 안내하고 거리와 도착 예상 시간을 보여 줍니다. |\n| 퀘스트 도우미 | 진행 중인 퀘스트의 목표 지점으로 화살표를 안내하고, 화살표 아래에 퀘스트 이름과 목표 진행 문구를 띄웁니다. 퀘스트 목표인 적(몹)의 이름표 위에는 노란 느낌표를 붙여 구분해 줍니다. |\n| 거리 측정 | 목표 지점, 내가 표시한 기준점, 같은 파티 대상까지의 거리를 보여 줍니다. |\n| 쿨타임 | 고른 스킬의 쿨타임을 아이콘으로 보여 줍니다. |\n| 가방 정리 | 상인을 만나면 회색 아이템 자동 판매, 장비 자동 수리(기본 꺼짐), 가방 정렬을 합니다. |\n\n## 설치 (자동, 윈도우)\n\n1. 릴리스(Releases)에서 `Aebong_Integrated_Addon_vX.X.X.zip`을 내려받아 압축을 풉니다.\n2. 압축 푼 폴더의 `Install.bat`을 더블클릭합니다.\n3. **와우를 완전히 종료했다가 다시 실행**하고 애드온 목록에서 확인합니다. (처음 설치할 때는 `/reload`로 인식되지 않습니다.)\n\n와우를 기본 위치가 아닌 곳에 설치했다면 `Install.bat`이 경로를 물어봅니다.\n복사에 실패하면 `Install.bat`을 마우스 오른쪽 버튼으로 눌러 \"관리자 권한으로 실행\"을 선택하세요.\n\n## 설치 (자동, 맥)\n\n1. 릴리스에서 zip을 내려받아 압축을 풉니다.\n2. 압축 푼 폴더의 `Install.command`를 **마우스 오른쪽 버튼(또는 Control+클릭) → 열기**로 실행합니다.\n   - 처음 실행할 때 \"확인되지 않은 개발자\" 경고가 뜨면 \"열기\"를 한 번 더 누르세요.\n   - 실행되지 않으면 터미널에서 압축 푼 폴더로 이동해 아래를 입력하세요.\n     ```\n     chmod +x Install.command\n     xattr -d com.apple.quarantine Install.command\n     ./Install.command\n     ```\n3. **와우를 완전히 종료했다가 다시 실행**하고 애드온 목록에서 확인합니다. (처음 설치할 때는 `/reload`로 인식되지 않습니다.)\n\n와우를 기본 위치(`/Applications/World of Warcraft`)가 아닌 곳에 설치했다면 경로를 물어봅니다.\n\n## 설치 (수동)\n\n`Aebong_Integrated_Addon` 폴더를 통째로 아래 위치에 넣습니다.\n\n```\n윈도우: World of Warcraft\\_forever_\\Interface\\AddOns\\\n맥:     /Applications/World of Warcraft/_forever_/Interface/AddOns/\n```\n\n폴더 이름이 `Aebong_Integrated_Addon`이어야 합니다. (`-main` 같은 글자가 붙으면 인식되지 않습니다.)\n\n## 업데이트\n\n새 zip을 받아 `Install.bat`(맥은 `Install.command`)을 다시 실행하면 됩니다. 설정은 그대로 유지됩니다.\n\n## 명령어\n\n| 명령어 | 설명 |\n|---|---|\n| `/aeb` (또는 `/통합`, `/애봉`) | 설정 창 열기/닫기 |\n| `/aeb way 45.2 63.1 이름` | 현재 지도에 목표 지점 찍기 |\n| `/aeb clear` | 목표 지점 지우기 |\n| `/aeb mark`, `/aeb unmark` | 거리 측정 기준점 표시/삭제 |\n| `/aeb sort` | 가방 정리 |\n\n## 알아두기\n\n- 와우 포에버는 전투 중 정보 읽기에 제한이 있어서, 쿨타임 표시는 전투 중 동작이 아직 확인되지 않았습니다.\n- 던전 등 실내에서는 게임 제한으로 좌표를 읽지 못할 수 있습니다.\n- 애드온이 \"오래된 애드온\"으로 뜨면 애드온 목록에서 \"오래된 애드온 불러오기\"를 체크하세요.",
+  "releases": [
+    {
+      "tag": "v0.1.0",
+      "name": "v0.1.0 시험판",
+      "published": "2026-11-05",
+      "notes": "첫 시험판입니다. 아직 게임 안에서 충분히 시험하지 못했습니다. 압축을 풀고 Install.bat을 실행하세요."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-05",
+    "releaseDates": [
+      "2026-11-05"
+    ]
+  },
+  "languages": [
+    "koKR"
+  ],
+  "technical": {
+    "folders": [
+      "Aebong_Integrated_Addon"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariables": [
+      "AebongDB"
+    ]
+  }
+}

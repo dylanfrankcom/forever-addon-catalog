@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "id": "craftscan",
+  "repo": "stevin05/CraftScan",
+  "about": "### Welcome to CraftScan!\n\nLots of changes recently. New documentation on Discord: https://discord.gg/BCnAswxsSj\n\n#### Remember recent crafting requests, even after swapping characters:\n![Screenshot](https://raw.githubusercontent.com/stevin05/CraftScan-Images/main/README/ChatHistoryItemLinkMatch.png)\n\nIf the request includes an item link, CraftScan makes sure your crafter can make the item.\n\n#### Pop up and sound notifications can be enabled when a new request is detected. \n![Screenshot](https://raw.githubusercontent.com/stevin05/CraftScan-Images/main/README/BannerRequestTooltip.png)\n\nFor requests without an item link, keywords can be configured per item, category, or profession. If an item keyword is detected, CraftScan responds with an item link.\n\n#### Overview\n\nThis addon scans chat for messages that look like requests for crafting. If the configuration indicates you can craft the requested item, a notification will be triggered and the customer information stored to facilitate communication.\n\nI've been using a mini version of this addon in WeakAura form since around S2 of Dragonflight, but my interpretation of the Inspiration to Concentration rework is that T5 crafts are going to be an actually limited resource. Hopefully I'm not completely murdering my own market by making it easier on everyone to get orders done quickly.\n\n### Initial Setup\n\nTo get started, open a profession and click the new 'Show CraftScan' button along the bottom.\n\nScroll to the bottom of this new window and work your way up. The things you need to rarely change are at the bottom, but those are the setting to care about first.\n\nClick the help icon in the top left corner of the window if you need an explanation of any input.\n\n#### The menu:\n![Screenshot](https://raw.githubusercontent.com/stevin05/CraftScan-Images/main/README/RecipePage.JPG)\n\n#### Help is available:\n![Screenshot](https://raw.githubusercontent.com/stevin05/CraftScan-Images/main/README/Help.JPG)\n\n### Initial Testing\n\nOnce configured, type a message in /say chat, such as 'LF BS' for Blacksmithing, assuming you have left the 'LF' and 'BS' keywords. A notification should pop up.\n\nClick the notification to immediately send a response, right-click it to dismiss the customer, or click on the circular profession button itself to open the orders window.\n\nDuplicate notifications are suppressed unless they have already been dismissed, so right-click your test notification to dismiss it if you want to try again.\n\n#### A notification:\n![Screenshot](https://raw.githubusercontent.com/stevin05/CraftScan-Images/main/README/NotificationBanner.JPG)\n\n### Managing Your Crafters\n\nThe left-hand side of the orders window lists your crafters. This list will be populated as you log in to your various characters and configure their professions. You can select which characters should be actively scanned at any time, as well as whether the visual and auditory notifications are enabled for each of your crafters.\n\nRight click a crafter to disable it or remove a stale character (such as after you have deleted a profession). You can also mark a crafter as your primary, giving priority to that crafter if you have multiple characters that can fulfill the same request.\n\n### Managing Customers\n\nThe right-hand side of the orders window will populate with crafting orders detected in chat. Left-click a row to send the greeting if you did not already do so from the pop-up banner. Left-click again to open a whisper to the customer. Right-click to dismiss the row.\n\nRows in this table will persist across all characters, so you can log over to an alt and then click the customer again to restore communication. Rows time out after 10 minutes by default. This duration can be configured in the main settings page (Esc -> Options -> AddOns -> CraftScan).\n\nHopefully, most of the table is self-explanatory. The 'Replies' column has 3 icons. The left X or check mark is whether you have sent a message to the customer. The right X or check mark is whether the customer has replied. The chat bubble is a button that will open a temporary whisper window with the customer, and populate it with your chat history.\n\n#### The order page:\n![Screenshot](https://raw.githubusercontent.com/stevin05/CraftScan-Images/main/README/OrderPage.JPG)\n\n### Keybinds\n\nKeybinds are available for opening the orders page, responding to the latest customer, and dismissing the latest customer. Search for 'CraftScan' to find all available settings.\n\n#### Available options:\n![Screenshot](https://raw.githubusercontent.com/stevin05/CraftScan-Images/main/README/Options.JPG)",
+  "releases": [
+    {
+      "tag": "v1.6.21",
+      "published": "2026-10-21",
+      "notes": "# CraftScan\n\n## [v1.6.21](https://github.com/stevin05/CraftScan/tree/v1.6.21) (2026-10-21)\n[Full Changelog](https://github.com/stevin05/CraftScan/compare/v1.6.20...v1.6.21) [Previous Releases](https://github.com/stevin05/CraftScan/releases)\n\n- Add a setting to hide the 'Disable Addons' button. (Untested currently)."
+    },
+    {
+      "tag": "v1.6.20",
+      "published": "2026-10-19",
+      "notes": "# CraftScan\n\n## [v1.6.20](https://github.com/stevin05/CraftScan/tree/v1.6.20) (2026-10-19)\n[Full Changelog](https://github.com/stevin05/CraftScan/compare/v1.6.19...v1.6.20) [Previous Releases](https://github.com/stevin05/CraftScan/releases)\n\n- Add 12.1.5 tag  \n- Merge pull request #128 from avilene/fix/migrate-getiteminfo-to-c-item  \n    Fix nil GetItemInfo crash when scanning recipes  \n- Merge pull request #125 from fiote/feature/work-order-result-whisper-options  \n    Add custom explanation whispers to crafting order results  \n- Fix nil GetItemInfo crash when scanning recipes  \n    Global GetItemInfo was removed; use C\\_Item.GetItemInfo so profession  \n    scans and greeting item links stop erroring on modern clients.  \n    Co-authored-by: Cursor <cursoragent@cursor.com>  \n- Add custom explanations to the crafting order whisper menu"
+    },
+    {
+      "tag": "v1.6.19",
+      "published": "2026-08-13",
+      "notes": "# CraftScan\n\n## [v1.6.19](https://github.com/stevin05/CraftScan/tree/v1.6.19) (2026-08-13)\n[Full Changelog](https://github.com/stevin05/CraftScan/compare/v1.6.17...v1.6.19) [Previous Releases](https://github.com/stevin05/CraftScan/releases)\n\n- Merge branch 'main' of https://github.com/stevin05/CraftScan  \n- Bump number for 12.1  \n- Merge pull request #105 from Dobbelklick/bugfix/greeting-character-mismatch  \n    Fix stale alt-craft greeting after logging into the crafter character  \n- Merge pull request #98 from defunes43/feature/french-translations  \n    Fix some French translations  \n- Fix stale alt-craft greeting after logging into the crafter character  \n    When a notification was created while playing character X for a craft  \n    that alt Y could do, the response message was pre-generated as an  \n    alt-craft greeting (\"my alt Y can craft this\"). If the player then  \n    logged into Y and clicked the notification, that stale message would  \n    stil say \"my alt\" even though Y is now the active character.  \n    Fix: extract greeting generation into BuildRawGreeting(), which  \n    re-evaluates alt\\_craft against the current logged-in character each  \n    time it is called. Add CraftScan.RebuildResponseMessage() which  \n    detects the character mismatch and regenerates response.message  \n    in-place. Store crafterFullName and alt\\_craft on the response so  \n    the rebuild has enough context. Call RebuildResponseMessage() just  \n    before sending the greeting (GreetCustomer) and before displaying  \n    the proposed greeting in the chat-history tooltip.  \n- first pass"
+    },
+    {
+      "tag": "v1.6.18",
+      "published": "2026-04-14",
+      "notes": "# CraftScan\n\n## [v1.6.18](https://github.com/stevin05/CraftScan/tree/v1.6.18) (2026-04-05)\n[Full Changelog](https://github.com/stevin05/CraftScan/compare/v1.6.16...v1.6.18) [Previous Releases](https://github.com/stevin05/CraftScan/releases)\n\n- Support for robots.txt suppression by customers. See: https://github.com/stevin05/RobotsDotTxt"
+    },
+    {
+      "tag": "v1.6.17",
+      "published": "2026-04-06",
+      "notes": "# CraftScan\n\n## [v1.6.17](https://github.com/stevin05/CraftScan/tree/v1.6.17) (2026-04-05)\n[Full Changelog](https://github.com/stevin05/CraftScan/compare/v1.6.16...v1.6.17) [Previous Releases](https://github.com/stevin05/CraftScan/releases)\n\n- Support for robots.txt suppression by customers. See: https://github.com/stevin05/RobotsDotTxt"
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/stevin05/CraftScan-Images/main/README/ChatHistoryItemLinkMatch.png",
+    "https://raw.githubusercontent.com/stevin05/CraftScan-Images/main/README/RecipePage.JPG",
+    "https://raw.githubusercontent.com/stevin05/CraftScan-Images/main/README/Help.JPG",
+    "https://raw.githubusercontent.com/stevin05/CraftScan-Images/main/README/OrderPage.JPG",
+    "https://raw.githubusercontent.com/stevin05/CraftScan-Images/main/README/Options.JPG"
+  ],
+  "stats": {
+    "stars": 6,
+    "openIssues": 31,
+    "contributors": 9,
+    "lastRelease": "2026-10-21",
+    "releaseDates": [
+      "2026-10-21",
+      "2026-10-19",
+      "2026-08-13",
+      "2026-04-14",
+      "2026-04-06",
+      "2026-03-27",
+      "2026-03-13",
+      "2026-03-12",
+      "2026-03-06",
+      "2026-02-26",
+      "2026-02-25",
+      "2026-02-11",
+      "2026-01-30",
+      "2026-01-27",
+      "2026-01-26",
+      "2026-01-26",
+      "2026-01-26",
+      "2026-01-22",
+      "2026-01-12",
+      "2026-01-12",
+      "2026-01-08",
+      "2026-01-06",
+      "2026-01-05",
+      "2026-01-01",
+      "2026-01-01",
+      "2025-12-11",
+      "2025-12-08",
+      "2025-12-08",
+      "2025-12-04",
+      "2025-12-04",
+      "2025-10-30",
+      "2025-10-22",
+      "2025-10-15",
+      "2025-10-11",
+      "2025-10-10",
+      "2025-09-23",
+      "2025-09-23",
+      "2025-08-09",
+      "2025-06-03",
+      "2025-05-16",
+      "2025-05-16",
+      "2025-05-16",
+      "2025-05-16",
+      "2025-05-16",
+      "2025-05-16",
+      "2025-04-22",
+      "2025-02-26"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "CraftScan"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariables": [
+      "CraftScan_DB"
+    ]
+  }
+}

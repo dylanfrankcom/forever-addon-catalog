@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "id": "wqaturbo",
+  "repo": "Mused21/WQATurbo",
+  "about": "# WQA Turbo\n\n**WQA Turbo** is a performance-focused continuation of **WQAchievements**.\n\nIt alerts you when active World Quests are useful for achievements, mounts,\npets, toys, custom tracking, currencies, gear and other configured rewards.\n\n## Why WQA Turbo?\n\nThe original WQAchievements reward path can repeatedly rescan every enabled\nWorld Quest map while Blizzard asynchronously populates reward data. On a\nlarge account this can produce noticeable frame-time spikes.\n\nWQA Turbo changes that architecture:\n\n- frame-budgeted incremental World Quest scanning;\n- no global rescan because one quest's reward data is pending;\n- ready World Quests appear immediately;\n- dynamic reward information enriches quietly in the background;\n- pending quest/link readiness is handled per World Quest;\n- the minimap popup and `/wqat` use cached results instead of starting a scan;\n- an open popup updates when additional relevant World Quests become ready;\n- mount and pet journals are indexed once per refresh instead of repeatedly\n  rescanned for every expansion.\n\n## Commands\n\n- `/wqat` — show current cached results immediately\n- `/wqat refresh` — rebuild and rescan\n- `/wqat new` — refresh and announce newly discovered tasks\n- `/wqat popup` — open the cached popup\n- `/wqat perf` — performance diagnostics\n- `/wqat scan` — background scanner diagnostics\n- `/wqat cache` — collection-cache diagnostics\n- `/wqat reset` — reset diagnostic counters\n\nThe legacy `/wqa` command is retained as a compatibility alias for now.\n\n## Performance\n\nDuring development, the original addon produced repeated execution spikes in\nthe ~200–300 ms range on a heavily progressed character. The Turbo architecture\nreduced the tested user-facing peak into the low tens of milliseconds, while\nthe reward scanner itself ran in small frame-budgeted slices.\n\nActual timings depend on character state, active World Quests, hardware,\nBlizzard API cache state, and other addons.\n\n## Credits\n\nWQA Turbo is derived from WQAchievements by Urtgard and its contributors.\nThe original project is distributed as Public Domain.\n\nSee `CREDITS.md` and `LICENSE.md`.\n\n## Developer documentation\n\nMaintainer and contributor documentation is available under [`docs/`](https://github.com/Mused21/WQATurbo/blob/master/docs/README.md), including:\n\n- architecture and runtime load order;\n- incremental reward scanning and caching;\n- settings and functional behavior;\n- data models and extension guides;\n- diagnostics, release automation and regression invariants.",
+  "releases": [
+    {
+      "tag": "v1.8.4",
+      "name": "WQA Turbo 1.8.4",
+      "published": "2026-11-20",
+      "notes": "## What's Changed\n* Prepare 1.8.4 BFA tracking and Retail 12.1.7 compatibility by @Mused21 in https://github.com/Mused21/WQATurbo/pull/33\n\n**Full Changelog**: https://github.com/Mused21/WQATurbo/compare/v1.8.3...v1.8.4"
+    },
+    {
+      "tag": "v1.8.3",
+      "name": "WQA Turbo 1.8.3",
+      "published": "2026-10-25",
+      "notes": "## What's Changed\n* Fix stale Shadowlands Calling rotations by @Mused21 in https://github.com/Mused21/WQATurbo/pull/32\n\n**Full Changelog**: https://github.com/Mused21/WQATurbo/compare/v1.8.2...v1.8.3"
+    },
+    {
+      "tag": "v1.8.2",
+      "name": "WQA Turbo 1.8.2",
+      "published": "2026-10-23",
+      "notes": "## What's Changed\n* Update Locales.lua by @nanjuekaien1 in https://github.com/Mused21/WQATurbo/pull/30\n* Support HidingBar and warband World Boss completion by @Mused21 in https://github.com/Mused21/WQATurbo/pull/31\n\n**Full Changelog**: https://github.com/Mused21/WQATurbo/compare/v1.8.1...v1.8.2"
+    },
+    {
+      "tag": "v1.8.1",
+      "name": "WQA Turbo 1.8.1",
+      "published": "2026-10-14",
+      "notes": "## What's Changed\n* Track Chompy and prepare Retail 12.1.5 by @Mused21 in https://github.com/Mused21/WQATurbo/pull/29\n\n**Full Changelog**: https://github.com/Mused21/WQATurbo/compare/v1.8.0...v1.8.1"
+    },
+    {
+      "tag": "v1.8.0",
+      "name": "WQA Turbo 1.8.0",
+      "published": "2026-09-30",
+      "notes": "## What's Changed\n* Fix cache completion and automatic popup lifecycle for 1.7.2 by @Mused21 in https://github.com/Mused21/WQATurbo/pull/27\n* Correct release documentation for 1.8.0 by @Mused21 in https://github.com/Mused21/WQATurbo/pull/28\n\n**Full Changelog**: https://github.com/Mused21/WQATurbo/compare/v1.7.1...v1.8.0"
+    }
+  ],
+  "stats": {
+    "stars": 1,
+    "contributors": 14,
+    "lastRelease": "2026-11-20",
+    "releaseDates": [
+      "2026-11-20",
+      "2026-10-25",
+      "2026-10-23",
+      "2026-10-14",
+      "2026-09-30",
+      "2026-09-27",
+      "2026-09-25",
+      "2026-09-24",
+      "2026-09-23",
+      "2026-09-22",
+      "2026-09-21",
+      "2026-09-15",
+      "2026-09-15",
+      "2026-09-14",
+      "2026-09-13",
+      "2026-09-12",
+      "2026-09-11",
+      "2026-09-11",
+      "2026-09-11",
+      "2026-09-10",
+      "2026-09-06",
+      "2026-09-02",
+      "2026-09-01",
+      "2026-08-31"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "WQATurbo"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "optional": [
+      "WQAchievements",
+      "CanIMogIt",
+      "AllTheThings"
+    ],
+    "savedVariables": [
+      "WQATurboDB"
+    ]
+  }
+}

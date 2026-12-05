@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "whisper-manager",
+  "repo": "Synarious/Whisper-Manager",
+  "about": "# Whisper Manager\nAddon inspired by WoW Instant Messenger (WIM), but seeks to expand upon it with added features and fixes. It's a powerful addon for people who whisper frequently. It stores history far longer than other chat addons while reducing data bloat to keep your game running fast.\n\nUnique Features\n- Global chat history, pick-up where you left on any character.\n- Recent chat list.\n- Missed whisper pop-ups on login. \n- Emote/OOC highlighting (for the RP community).\n- Resize text font.\n- Resize input (editbox) font.\n- Easily search player history.\n- Right-click the floating button or use `/wmgr history` to browse all saved conversations. Scroll up in a conversation to load older messages.\n- Movable windows and buttons that remember their position - across all your characters. No fuss needed.\n- Expanding input box (see your full messages before sending).\n- Advanced data retention (recent & long-term history).\n\nTheme Options\n- GuildHelper is the default: translucent charcoal panels, bronze borders, parchment text, and gold accents.\n- Open Whisper Manager Settings and use Appearance & Theme to choose GuildHelper, Midnight, Emerald, Classic Dark, or Custom Colors. Changes apply immediately.\n- Fine-tune panel colors and transparency under Window Appearance. Editing a color selects Custom Colors; Reset Defaults restores GuildHelper. Existing personalized colors are preserved on upgrade.\n\nLong Whispers\n- Compose up to 500 characters. Battle.net whispers are sent as one message; character whispers split at word boundaries into UTF-8-safe chunks of up to 245 bytes.\n- Matched `*emotes*` and `(OOC)` spans close and reopen across chunks so each part can display correctly in TRP3. Item links stay intact; oversized links are rejected without discarding the draft.\n- The counter shows the number of parts. Parts send in order after outgoing confirmations, with a short pause between them. Unconfirmed text stays in the composer if sending fails. If you edited the draft while waiting, the unsent text is saved separately; clear the new draft and use `/wmgr recover` to restore it.\n- Recovery keeps every failed draft for the session, including multiple failures in the same conversation. Repeated `/wmgr recover` calls restore the newest remaining draft after you clear its conversation's composer; recovery never resends automatically.\n\nMidnight Compatibility\n- Combat alone does not disable ordinary addon windows. Protected frame work uses the client permission API where available and is deferred and coalesced until allowed. Window behavior lives in one implementation.\n- Chat restriction transitions and instance protection stop pending whisper sends, preserving unconfirmed drafts. Every message part rechecks restrictions; sending never resumes automatically after a restriction ends.\n- Secret chat values are skipped before parsing or saving, and hyperlink tooltips avoid the protected panel manager.\n- Supports interface 120105 (12.1.5). Failed schema validation stops runtime hooks and cleanup before saved data is modified.\n\nOther Features\n- UI and font scaling\n- Copy chat button.\n- Easy URL copying.\n- Windows taskbar icon flash (on an unread message).\n- Notification sounds.\n- Resize window/position.\n- Change font.\n- Mispelled Support\n\nRoadmap/Future\n- Deleting a specific user's history.\n- Clearing recent chat history manually.\n- Midnight support - Its currently working, just need improve how it disables inside dungeon/raids. \n\n# Project Info\nhttps://github.com/Synarious/Whisper-Manager\n\n## Releases\n\nAfter tests pass, every push to `master`, `main`, or `dev` builds a release. You can\nalso run **Test and release** manually on one of those branches in GitHub Actions.\nThe workflow increments the final numeric part of the TOC version, commits that\nchange to the branch, creates an annotated tag, and packages that tagged commit.\nFor example, `12.100` becomes `12.101` with tag `v12.101`.\n\nUse an `a` or `b` suffix in the TOC to select alpha or beta:\n`12.100a` becomes `12.101a` / `v12.101-alpha`, and `12.100b` becomes\n`12.101b` / `v12.101-beta`. Both are GitHub prereleases and use the matching\ndistribution channel. On `dev`, an unsuffixed version defaults to alpha.\nRemove the suffix in the TOC when you want a stable release. Long suffixes\n(`-alpha`, `-beta`) and numbered suffixes (`a1`, `b2`) are also accepted;\nthe final base number is always what increments.\n\nPushing an existing version tag (`v12.101`, `v12.101-alpha`, or `v12.101-beta`)\npackages that version without another bump; the tag must match its commit's TOC.\nTo retry a failed publication after the version commit/tag was pushed, rerun\nthe workflow on that tag. Branch and tag protections must allow the workflow's\n`GITHUB_TOKEN` to write the version commit and release tags.\n\nThe downloadable addon ZIP contains only the TOC, files loaded by its TOC/XML,\nruntime media, and `LICENSE`, inside `Whisper-Manager/`. README, changelog,\ntests, Python tools, and repository/editor metadata stay out of the addon.\nThe changelog is still used for release notes. Existing optional CurseForge,\nWoWInterface, and Wago upload secrets remain supported.",
+  "releases": [
+    {
+      "tag": "v12.103",
+      "published": "2026-11-03",
+      "notes": "# Changelog\n== Improvements ==\n- Improved folder structure, easier to maintain.\n- Reduced settings complexity. \n- Retention limits to be little safer.\n- Data view\n\n== Fixes ==\n- Fixed retention cleanup deleting recent legacy-format history and reordering messages with equal timestamps; unknown timestamps and conversation metadata are preserved.\n- Fixed case-sensitive recipient identities and outgoing confirmations, and retained every failed draft for session recovery.\n- Restored the history browser (right-click the floating button or `/wmgr history`) and conversation backlog pagination, including date-divider capacity.\n- Reused recent/history list rows across refreshes and fixed the notification sound's persistent disabled option.\n- Completed chat hook secret-value guards, stopped runtime startup on schema failures, and declared 12.1.5 interface compatibility.\n- Updated regression checks and required tests before a single release packaging step.\n- Guarded censored-message text against Midnight secret values.\n- Combat whispers now update recent conversations and unread tracking; protected UI refreshes are deferred.\n- Temporary chat restrictions no longer overwrite the saved Chat Mode preference.\n- Whisper hooks now use messaging restrictions instead of blocking all combat.\n- Deferred window visibility now follows the latest open/close request in a stable order.\n- Input box background now follows the multiline edit box's actual height, including long unbroken text and font changes.\n- Fixed bnet chat export/copy window.\n- Combat handling issues.\n- History across different characters for bnet whispers. \n- Being unable to view censored messaged.\n- Shift linking fixes."
+    },
+    {
+      "tag": "v12.102",
+      "published": "2026-11-03"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 2,
+    "lastRelease": "2026-11-03",
+    "releaseDates": [
+      "2026-11-03",
+      "2026-11-03"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Whisper-Manager"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "requires": [
+      "Blizzard_ChatFrame"
+    ],
+    "optional": [
+      "TotalRP3"
+    ],
+    "savedVariables": [
+      "WhisperManager_HistoryDB",
+      "WhisperManager_WindowDB",
+      "WhisperManager_Config",
+      "WhisperManager_RecentChats",
+      "WhisperManager_CharacterDB"
+    ]
+  }
+}

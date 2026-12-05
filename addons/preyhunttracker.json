@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "preyhunttracker",
+  "repo": "VamooseDevelopment/prey-hunt-tracker",
+  "about": "# Prey Hunt Tracker\n\nSee at a glance which prey target finishes an achievement before you pick.\n\nA small World of Warcraft: Midnight addon that annotates Astalor Bloodsworn's\n\"Prey: Preferential Killing\" gossip menu with priority icons, plus a tabbed\npanel that mirrors your full Prey-category achievement state.\n\n## Install\n\n- **CurseForge:** https://www.curseforge.com/wow/addons/prey-hunt-tracker\n- **Manual:** download a zip from\n  Releases, extract into\n  `World of Warcraft/_retail_/Interface/AddOns/`.\n\n## What it does\n\nWhen you talk to Astalor in Silvermoon, every prey-target option in the\ngossip menu carries a priority icon based on your character's achievement\nprogress:\n\n- Gold star: hunting this prey will FINISH an achievement\n- Yellow dot: hunting this prey progresses an unfinished achievement\n- Green check: every achievement that uses this prey is already earned\n- No icon: not part of any indexed Prey-category achievement\n\nHover any decorated row for a tooltip showing exactly which achievements\nfeed that target, split into \"Will progress\" vs \"Already credited\".\n\nThe follow-up \"How viciously?\" difficulty selector is annotated the same\nway -- icon and tooltip reflect whether the chosen target on\nNormal / Hard / Nightmare would finish or progress a Prey: achievement.\n\nRandom Hunt mode is supported: each difficulty is classified by overall\nprogress at that tier. When a Random Hunt rolls, a chat line announces\nthe assigned target with the same classification so you can see at a\nglance whether the rolled prey is worth chasing.\n\nWorks with both the default Blizzard gossip frame and DialogueUI.\n\n## Panel (`/pht`)\n\nTabbed window:\n\n- **Status** -- live dashboard: hunt heat, hunts available, distance,\n  Preyseeker renown, Anguish currency, achievement totals, finisher\n  count, active prey quest, torment debuff.\n- **Targets** -- every Prey achievement broken down two ways:\n  - *By Achievement*: collapsible per-achievement view with criteria\n    pills and decor-reward callouts. Objective achievements (Cook 100\n    things, Catch 100 fish) show their inline counter.\n  - *By Target*: per-NPC view, sorted by how many open achievements\n    still need their kill.\n\n## Slash commands\n\n- `/pht` -- toggle the panel\n- `/pht scan` -- force a rescan of the prey hunt widget\n- `/pht overlay` -- toggle the dot-strip overlay\n- `/pht state` -- dump live widget data (debug aid)\n\n## Compatibility\n\nCoexists with DialogueUI, Plumber, Preydator, and similar gossip /\nprogress-bar enhancers. PHT focuses on achievement decision support;\nthe others handle visual polish around the same Blizzard widget.\n\n## Support\n\n- Discord: https://discord.gg/RWZaxJaHFP\n- Issues: https://github.com/VamooseDevelopment/prey-hunt-tracker/issues\n\n## License\n\nMIT. See [LICENSE](https://github.com/VamooseDevelopment/prey-hunt-tracker/blob/main/LICENSE).",
+  "releases": [
+    {
+      "tag": "v1.0.4",
+      "name": "Prey Hunt Tracker v1.0.4",
+      "published": "2026-11-29",
+      "notes": "### Changed\n- Updated for WoW 12.1.7: the game loads it on 12.1.7 without marking it out of date."
+    },
+    {
+      "tag": "v1.0.3",
+      "name": "Prey Hunt Tracker v1.0.3",
+      "published": "2026-10-17",
+      "notes": "### Fixed\n- Hovering a dialogue option at any other NPC (the Architect, for one) no longer shows a long,\n  repeated prey achievement list. The list only appears on Astalor Bloodsworn's options, and only\n  once, however many times you've visited Astalor."
+    },
+    {
+      "tag": "v1.0.2",
+      "name": "Prey Hunt Tracker v1.0.2",
+      "published": "2026-10-11",
+      "notes": "### Changed\n- Updated for WoW 12.1.0 and 12.1.5. Dropped 12.0.x from the supported\n  game versions.\n\n### Fixed\n- Hovering a quest hub pin on the world map no longer throws a \"secret number\n  value\" Lua error that named Prey Hunt Tracker. The prey progress display\n  still sits where it did."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-29",
+    "releaseDates": [
+      "2026-11-29",
+      "2026-10-17",
+      "2026-10-11"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "PreyHuntTracker"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariables": [
+      "PHT_DB"
+    ]
+  }
+}

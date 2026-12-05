@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "libs-remixpowerlevel",
+  "repo": "spartanui-wow/Libs-RemixPowerLevel",
+  "about": "Displays power level information for Timerunner characters in both MOP Remix and Legion Remix. Track your thread count or Infinite Power buff and see other players' progression.\n\n## Features\n\n### Power Level Display\n\n- **Character Screen**: View your power level directly on the character sheet\n  - MOP Remix: Thread count displayed next to Cloak of Infinite Potential\n  - Legion Remix: Infinite Power total shown above main weapon slot\n- **Tooltips**: Mouse over yourself or other players to see detailed power information\n  - MOP Remix: Total thread count\n  - Legion Remix: Infinite Power total, and estimated Limits Unbound\n- **Minimap Button**: Hover to see your stats and top 10 power levels in your group or raid\n  - Shows your current Infinite Power/Threads, and estimated Limits Unbound\n  - Lists top 10 players by total power level or estimated Limits Unbound\n\n### Auto Scrapper (Legion Remix)\n\nThe addon includes an auto-scrapping system that appears when you open a scrapping machine:\n\n- **Automatic Scrapping**: Automatically fills the scrapping machine with items matching your filters\n- **Quality Filtering**: Set maximum item quality to scrap (Common, Uncommon, Rare, or Epic)\n- **Item Level Filtering**: Only scrap items below your currently equipped gear by a specified item level difference\n- **Affix Blacklist**: Exclude items with specific stats or affixes from being scrapped\n  - Preset list of Legion Remix affixes (with spell icons and tooltips)\n  - Common stats dropdown (Avoidance, Critical Strike, Haste, Leech, Mastery, Speed, Versatility)\n  - Custom text entry for other affixes or stats\n- **Item Preview**: Side panel shows all items matching your filters\n- **Scrapping Queue**: Bottom panel displays items currently loaded in the scrapping machine\n- **Settings**: Configure all options either in-game through the scrapping UI or via `/rpl` command\n\nThe auto scrapper helps manage large amounts of gear during Legion Remix by automating the tedious process of manually selecting items to scrap.\n\n**Auto Scrapper UI:**\n\n![Auto Scrapper Example](https://media.forgecdn.net/attachments/1360/376/autoscrap-png.png)\n\n**Legion Remix:**\n\n![Legion Remix Example](https://media.forgecdn.net/attachments/1314/573/legion-png.png)\n\n**MOP Remix:**\n\n![MOP Remix Example](https://media.forgecdn.net/attachments/872/876/examplescreen.png)\n\n## Support\n\n- **Discord**: [![Discord](https://img.shields.io/discord/265564257347829771.svg?logo=discord&style=for-the-badge)](https://discord.gg/Qc9TRBv)\n- **Issues**: [![Issues](https://img.shields.io/github/issues/spartanui-wow/Libs-RemixThreadCount?style=for-the-badge)](https://github.com/spartanui-wow/Libs-RemixThreadCount/issues)",
+  "releases": [
+    {
+      "tag": "1.4.1",
+      "published": "2026-10-14",
+      "notes": "# Libs - Remix Power Level Changelog\n\n## \uD83D\uDCC5 Last Month Summary\n\nThe addon now works with the latest World of Warcraft updates, like patches 12.0.1, 12.1, and 12.1.5. It only shows its minimap icon and features when you are playing in Remix mode to avoid clutter. A new setting helps you scrap low-level gear, and issues with settings profiles and checkboxes are fixed.\n\n## \uD83C\uDFAF This Release\n\n## Version 1.4.1 (2026-10-13)\n\n### \uD83D\uDE80 Features\n- Stylua config and updates repo links\n- Standardized CI/CD with changelog, AI summary, and Discord webhook\n- Max ilvl difference filter for blacklist protection\n\n### \uD83D\uDC1B Fixes\n- Discord webhook now preserves HTTPS protocol in URLs\n- Xargs quote failure in CI scripts, rename Lib's to Libs\n\n### \uD83D\uDCDD Changes\n- Ready for WoW patch 12.1.5\n- Actions/checkout to v7\n- Settings profiles work correctly in WoW Forever\n- 1 Dependency\n- Ace3 for the 12.1 game update\n- Support the 12.1 game update\n- Supported game versions\n- Interface version for Midnight launch\n- Filter Discord notifications to reduce noise\n- Interface version for 12.0.1 patch\n\n### \uD83D\uDD27 Other\n- Conditionally creates LDB object based on game mode\n- AddonTools update to curse release builds\n- Smart minimap default: auto-show only during Timerunner seasons\n- Packager script updates\n\n---\n\n## Links\n\n- **Download**: [CurseForge](https://www.curseforge.com/wow/addons/libs-remixpowerlevel) | [Wago](https://addons.wago.io/addons/vNAe8BNo)\n- **Support**: [Discord](https://discord.gg/Qc9TRBv) | [Report Issues](https://github.com/spartanui-wow/Libs-RemixPowerLevel/issues)"
+    },
+    {
+      "tag": "1.4.0",
+      "published": "2025-10-29",
+      "notes": "# Lib's - Remix Power Level\n\n## [1.4.0](https://github.com/Wutname1/Libs-RemixPowerLevel/tree/1.4.0) (2025-10-29)\n[Full Changelog](https://github.com/Wutname1/Libs-RemixPowerLevel/commits/1.4.0) [Previous Releases](https://github.com/Wutname1/Libs-RemixPowerLevel/releases)\n\n- Add stat mode toggle (AND/OR) for stat filtering in scrapping module  \n    - Add statMode field to database (default: 'any'/OR)  \n    - Create Stat Mode button between stats and affixes dropdowns  \n    - Move affixes dropdown 40px to the right  \n    - Update HasBlacklistedAffix to separate stats from affixes  \n    - Stats now use AND/OR logic based on statMode setting  \n    - Affixes continue to use OR logic (any match = exclude)  \n    - Add tooltip to explain stat mode button behavior"
+    },
+    {
+      "tag": "1.3.2",
+      "published": "2025-10-26",
+      "notes": "# Lib's - Remix Power Level\n\n## [1.3.2](https://github.com/Wutname1/Libs-RemixPowerLevel/tree/1.3.2) (2025-10-26)\n[Full Changelog](https://github.com/Wutname1/Libs-RemixPowerLevel/commits/1.3.2) [Previous Releases](https://github.com/Wutname1/Libs-RemixPowerLevel/releases)\n\n- Remove gearset cache clearing on BAG\\_UPDATE\\_DELAYED  \n    Performance fix:  \n    - Don't clear ANY caches on bag updates  \n    - Only clear when filters change (UpdateAll)  \n    Why:  \n    - Clearing gearset cache on every bag update defeats the purpose  \n    - User loots 1 item → would rescan all 73 items for gearset membership  \n    - Gearset membership rarely changes during gameplay  \n    Result:  \n    - New items: scan once and cache  \n    - Existing items: use cache (instant)  \n    - No lag when looting items  \n    Caches only cleared when user changes:  \n    - Quality filter  \n    - Item level filter  \n    - Blacklist items  \n    - Other scrapping settings"
+    },
+    {
+      "tag": "1.3.1",
+      "published": "2025-10-20",
+      "notes": "# Lib's - Remix Power Level\n\n## [1.3.1](https://github.com/Wutname1/Libs-RemixPowerLevel/tree/1.3.1) (2025-10-20)\n[Full Changelog](https://github.com/Wutname1/Libs-RemixPowerLevel/commits/1.3.1) [Previous Releases](https://github.com/Wutname1/Libs-RemixPowerLevel/releases)\n\n- Updates .gitignore and VSCode settings"
+    },
+    {
+      "tag": "1.3.0",
+      "published": "2025-10-19",
+      "notes": "# Lib's - Remix Power Level\n\n## [1.3.0](https://github.com/Wutname1/Libs-RemixPowerLevel/tree/1.3.0) (2025-10-18)\n[Full Changelog](https://github.com/Wutname1/Libs-RemixPowerLevel/commits/1.3.0) [Previous Releases](https://github.com/Wutname1/Libs-RemixPowerLevel/releases)\n\n- Updates Infinite Power display and tooltip  \n    Refines the display of Infinite Power and updates tooltip information.  \n    - Removes redundant \"Aura\" prefix from the Infinite Power display.  \n    - Simplifies tooltip by removing redundant information related to estimated Limits Unbound in Legion Remix."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-10-14",
+    "releaseDates": [
+      "2026-10-14",
+      "2025-10-29",
+      "2025-10-26",
+      "2025-10-20",
+      "2025-10-19",
+      "2025-10-17",
+      "2025-10-15",
+      "2025-10-14",
+      "2025-10-14",
+      "2025-10-12",
+      "2025-09-06",
+      "2024-08-14",
+      "2024-07-25",
+      "2024-05-28",
+      "2024-05-28",
+      "2024-05-24",
+      "2024-05-22"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Libs-RemixPowerLevel"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "optional": [
+      "LibsAddonTools"
+    ],
+    "savedVariables": [
+      "LibsRemixDB"
+    ]
+  }
+}

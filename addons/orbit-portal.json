@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "orbit-portal",
+  "repo": "MoONSHO7/Orbit-Portal",
+  "about": "# Orbit: Portal\n\n## Description\nA portal launcher for Retail with arc layout, hover reveal, favorites, category navigation and keyboard search. It\nruns independently or attaches to an installed Orbit host; `Orbit_Portal` embeds LibOrbitUI and owns `OrbitPortalDB`.\n\n## Purpose\nProve that the shared movement and settings UI can serve both Orbit and standalone products while retaining Portal's\ntravel behavior. This is the standalone library pilot, not the completed migration/export release.\n\n## Implementation\n`Orbit_Portal.toc` loads the embedded library and `Localization/Localization.xml` first, then `Core/Core.xml`: settings\ndefaults and store, fonts and the private LibOrbitUI context, the optional Orbit bridge, data, pure layout and\ndecoration helpers, the scanner, state, view, input, schema and commands, and last the Canvas bridge, the controller\nand standalone boot. `Core/README.md` maps the controller, refresh pipeline, scanner and boot; `Core/Settings`,\n`Core/State`, `Core/View`, `Core/Input` and `Core/Integrations` carry their own READMEs. `Assets/` holds the private\nfonts, `Localization/` the nine-locale registry, `.scripts/` the source checks that `.github/workflows/` run.\n\nTwo providers satisfy one plugin contract. With a compatible Orbit host, `Core/Integrations/Orbit.lua` registers Portal\nas an Orbit plugin and Orbit owns settings, enablement, advanced movement, Canvas and visibility. Without one,\n`Core/Settings/PortalStore.lua` owns `OrbitPortalDB`, `Core/PortalBoot.lua` owns lifecycle through the private\ncontext's reconcilers, and the shared LibOrbitUI Edit Mode overlay moves the frame and commits its position at\nsuccessful drag stop. Both bind `Core/Settings/PortalSchema.lua` to the same LibOrbitUI window, panel, tab strip,\nscrollbar and widgets; Boot also registers an AddOns Settings entry.\n\n`/orbitportal` opens settings; `/orbitportal move` enters native Edit Mode, `reset` restores placement, `scan` rescans\nand `status` names the active settings provider.\n\n## Gotchas\n- This preview deliberately preserves the existing Orbit settings path when integrated. Standalone settings are a\n  separate store. Automatic migration, independent preset management, full external-profile export and the negotiated\n  generic host provider remain pending; disabling Orbit does not yet transfer its profile configuration.\n- The workspace-root `Orbit-Libs/LibOrbitUI/LibOrbitUI-1.0` runtime owns the shared library; consumers link directly\n  to it during development. `Orbit/.scripts/package-orbit-ui.py` verifies the link, generates localization and records\n  content hashes; staged packages contain regular files. Never hand-edit `Localization/Generated.lua`.\n- `.pkgmeta` pins the verified full commit SHA of\n  [LibOrbitUI 1.14](https://github.com/MoONSHO7/Orbit-Libs/releases/tag/LibOrbitUI-1.14), which provides API 1.17,\n  and selects `LibOrbitUI/LibOrbitUI-1.0`. `python .scripts/fetch-libs.py` materializes that runtime for clean-checkout\n  validation while preserving development junctions, including with `--force`. GitHub packaging reads the same pin.\n  Settings require API 1.11; verify the published release, exact repin and matching manifest before delivery.\n  The automatic latest-published-release resolver is not implemented. Portal embeds no ColorPicker dependency.\n- Orbit-Libs is public. CI retains its `ORBIT_PAT` Git credential policy and skips the package check and runtime suite\n  for fork and Dependabot pull requests and for branch pushes inside a fork or by Dependabot. Trusted validation runs\n  before tagging and publishing.\n- Blizzard Edit Mode Save/Revert does not govern standalone commits. A forced hidden/combat session aborts an unfinished\n  drag; successful drag stop commits to the product store.\n- Secure action attributes are cleared during editing and when recycling icons. Left click activates travel;\n  right-button down toggles a favorite once and never casts. The frame uses an installed secure combat visibility\n  driver; encounter policy is checked separately before protected mutations.\n- Reveal moves/fades the icon content, leaving the frame as a fixed summon zone. Search must restore keyboard\n  propagation on hover loss, repaint, disable and combat transitions. Icon wheel handlers forward to the same\n  navigation owner.\n- `IconSize` is logical UI size; `Spacing` is physical pixels. Portal text defaults to Orbit UI and keyboard search to\n  Orbit UI Chat. The faces remain private and include locale-specific Korean, Simplified Chinese and Traditional\n  Chinese binaries; new loose font files can require a client restart. Advanced Canvas rendering stays in the Orbit\n  bridge.\n- Future unsupported standalone stores stay untouched and inactive. The addon does not claim to import an unavailable\n  Orbit SavedVariables file.\n- `Orbit-Portal` is the project and host plugin name; `Orbit_Portal` and `OrbitPortalDB` retain the installed addon and\n  saved-data identity. Orbit migrates legacy enablement, visibility and frame-anchor names before hydration.\n\n## Secrets\nSeason scores and cooldown values may be secret. Scanner, tooltip and live decoration guard before\ncomparisons/arithmetic/caching; native cooldown rendering receives supported values directly. The shared library does\nnot grant access to restricted data.\n\n## References\n`Core/README.md`, `Localization/README.md`, `Assets/README.md`, `.scripts/README.md`, `.github/workflows/README.md`,\n`Libs/LibOrbitUI-1.0/README.md`, `Orbit_Portal.toc`. In-game verification uses `/reload`, real secure clicks, native\nEdit Mode and BugSack; mocked checks do not certify WoW behavior.",
+  "releases": [
+    {
+      "tag": "62",
+      "published": "2026-12-02",
+      "notes": "# Changelog"
+    },
+    {
+      "tag": "61",
+      "published": "2026-11-22",
+      "notes": "# Changelog"
+    },
+    {
+      "tag": "60",
+      "published": "2026-11-17",
+      "notes": "# Changelog"
+    },
+    {
+      "tag": "58",
+      "published": "2026-11-13",
+      "notes": "# Changelog"
+    },
+    {
+      "tag": "57",
+      "published": "2026-11-11",
+      "notes": "# Changelog"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-02",
+    "releaseDates": [
+      "2026-12-02",
+      "2026-11-22",
+      "2026-11-17",
+      "2026-11-13",
+      "2026-11-11",
+      "2026-11-06",
+      "2026-10-25",
+      "2026-10-18",
+      "2026-10-08",
+      "2026-10-04",
+      "2026-09-27",
+      "2026-09-26",
+      "2026-09-20",
+      "2026-09-19",
+      "2026-09-12",
+      "2026-09-09",
+      "2026-08-25",
+      "2026-08-24",
+      "2026-08-24",
+      "2026-08-23",
+      "2026-08-12",
+      "2026-08-11",
+      "2026-07-22",
+      "2026-07-07",
+      "2026-06-18",
+      "2026-04-22",
+      "2026-04-22",
+      "2026-04-21",
+      "2026-04-17",
+      "2026-04-17",
+      "2026-04-14",
+      "2026-03-11",
+      "2026-03-02",
+      "2026-02-18",
+      "2026-02-02",
+      "2026-01-27",
+      "2026-01-26",
+      "2026-01-26",
+      "2026-01-22",
+      "2026-01-22",
+      "2026-01-21",
+      "2026-01-21"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Orbit_Portal"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "optional": [
+      "Orbit"
+    ],
+    "savedVariables": [
+      "OrbitPortalDB"
+    ]
+  }
+}

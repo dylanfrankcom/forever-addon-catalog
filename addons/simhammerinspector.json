@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "simhammerinspector",
+  "repo": "sortbek/simhammer-inspector",
+  "about": "# Simhammer Inspector\n\nLive raid gear inspection for World of Warcraft retail. One screen showing every\nraider's item level, missing enchants, empty sockets, upgrade tracks, tier pieces,\nembellishments and Venomstone upgrades — and a SimulationCraft profile for any of\nthem without leaving the game.\n\nBuilt on in-game inspect only, so it works on people who do not run the addon,\nincluding pugs.\n\n## Using it\n\n| Command | What it does |\n|---|---|\n| `/sh` | Opens the grid. Click a row for one player's detail panel, right-click to draft a whisper about their gear |\n| `/sh scan` | Priority pass over everyone in range — best used while the raid is stacked before a pull |\n| `/sh report` | Prints the findings to chat |\n| `/sh simc` | SimulationCraft profiles for the roles you pick |\n| `/sh simc self` | Your own profile |\n| `/sh simc target` | Whoever you have targeted |\n\n`/simhammer` works everywhere `/sh` does, in case something else has claimed the\nshort form.\n\nThe `SimC` button in a player's detail panel exports that one player.\n\n## What it will not tell you\n\nInspect has two limits the addon cannot design around, so it says so rather than\nguessing:\n\n- **Out of range is unreadable.** Someone the client cannot inspect shows as\n  unknown, never as a problem. A grey cell means \"not read yet\".\n- **Nothing announces a gear change.** Data ages; the grid dims a player's row\n  once their reading is stale.\n\nFindings only turn red or amber once there is confirmed evidence behind them.\nUntil then they stay grey, because telling a raider to fix something that is\nalready fine is worse than saying nothing.\n\n## Building\n\nThe addon is the repository root — `SimhammerInspector.toc` and everything it\nlists. `spec`, `tools`, `spike` and `docs` are development only and are left out\nof releases by [.pkgmeta](https://github.com/sortbek/simhammer-inspector/blob/master/.pkgmeta).\n\n```\ntools\\test.ps1        # run the test suite (Lua 5.1, bundled)\ntools\\deploy.ps1      # copy the addon into your AddOns folder\ntools\\generate.mjs    # regenerate the ID tables from wago.tools DB2 exports\n```\n\nReleases are built by [BigWigs packager](https://github.com/BigWigsMods/packager)\nfrom a pushed tag. The tag is the only version number: it is substituted into the\nTOC at build time and read back at runtime.\n\n## Licence\n\nMIT. See [LICENSE](https://github.com/sortbek/simhammer-inspector/blob/master/LICENSE).",
+  "releases": [
+    {
+      "tag": "0.3.1",
+      "published": "2026-11-04",
+      "notes": "# Simhammer Inspector\n\n## [0.3.1](https://github.com/sortbek/simhammer-inspector/tree/0.3.1) (2026-11-04)\n[Full Changelog](https://github.com/sortbek/simhammer-inspector/compare/0.3.0...0.3.1) [Previous Releases](https://github.com/sortbek/simhammer-inspector/releases)\n\n- fix: draw the all-clear tick as a texture, not a missing glyph  \n    U+2713 is not in the game font, so every clean row showed an empty box  \n    in the issues column. Blizzard's ready-check tick says the same thing  \n    and is always there.  \n    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+    },
+    {
+      "tag": "0.3.0",
+      "published": "2026-11-04",
+      "notes": "# Simhammer Inspector\n\n## [0.3.0](https://github.com/sortbek/simhammer-inspector/tree/0.3.0) (2026-11-04)\n[Full Changelog](https://github.com/sortbek/simhammer-inspector/compare/0.2.2...0.3.0) [Previous Releases](https://github.com/sortbek/simhammer-inspector/releases)\n\n- feat: show which items carry a Venomstone upgrade  \n    A VEN column counts each raider's Ascendant Venomforged items, and the  \n    cell of every upgraded slot gets a green underline and a tooltip line.  \n    The detail panel names the count and labels each upgraded item.  \n    Read off the tooltip's \"Ascendant Venomforged\" line (ItemNameDescription  \n    14484-14486 on 12.1.5.70448), the way embellishments already are. Bonus  \n    IDs were the other route, but two of the three lists carrying that line  \n    also carry the plain Hero and Myth track rows. English clients only; any  \n    other locale reads as unknown rather than as none.  \n    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+    },
+    {
+      "tag": "0.2.2",
+      "published": "2026-10-18",
+      "notes": "# Simhammer Inspector\n\n## [0.2.2](https://github.com/sortbek/simhammer-inspector/tree/0.2.2) (2026-10-18)\n[Full Changelog](https://github.com/sortbek/simhammer-inspector/compare/0.2.1...0.2.2) [Previous Releases](https://github.com/sortbek/simhammer-inspector/releases)\n\n- build: interface 120105 for 12.1.5  \n    Derived from the pattern of earlier versions (12.0.7 -> 120007, 12.1.0 ->  \n    120100) rather than read off a 12.1.5 client. A wrong value only gets the  \n    addon flagged as out of date; it does not affect any of the checks.  \n    Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>  \n- data: regenerate for 12.1.5  \n    Live moved to 12.1.5 on 16 October while the data was still pinned to  \n    12.1.0. DataVersion degrades on the patch number, so every enchant and  \n    gem check had fallen back to unknown: dotted cells, no tier count, and  \n    a question mark on every issue total. The safeguard worked as intended;  \n    the data was just behind.  \n    The patch changed little: four new legacy enchants (8727-8730), and the  \n    same 13 tier sets, so CURRENT\\_TIER\\_MIN\\_ITEM\\_ID stays where it is.  \n    Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>"
+    },
+    {
+      "tag": "0.2.1",
+      "published": "2026-09-09",
+      "notes": "# Simhammer Inspector\n\n## [0.2.1](https://github.com/sortbek/simhammer-inspector/tree/0.2.1) (2026-09-09)\n[Full Changelog](https://github.com/sortbek/simhammer-inspector/compare/0.2.0...0.2.1) [Previous Releases](https://github.com/sortbek/simhammer-inspector/releases)\n\n- fix: reject secret guids at every door they enter through  \n    A raid night on 12.1 produced 723 copies of the same error: in  \n    instanced combat UnitGUID returns a secret string, and the only thing  \n    this addon does with a guid is index tables by it -- the one operation  \n    a secret may not perform. A boolean test on a secret string does not  \n    throw, which is how one travelled from the UNIT\\_IN\\_RANGE\\_UPDATE  \n    handler two calls deep into ScanQueue before crashing.  \n    Evidence.usableGuid probes the actual failing operation -- can this  \n    value key a table -- under pcall, the same idiom toBool already uses  \n    for secret booleans, and now stands at the four places guids come in  \n    from the client. The range wake-up drops the event, which the  \n    timeout-driven queue treats as never having received it; an inspect  \n    reply is treated as one that never arrived; inspectTarget refuses with  \n    a reason; and a roster pass that could not identify someone skips its  \n    removal sweep, because unseen means removed and removal throws away  \n    scan state mid-pull. The spec stands NaN in for a secret: vanilla  \n    Lua's one value that also cannot key a table.  \n    Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
+    },
+    {
+      "tag": "0.2.0",
+      "published": "2026-09-06",
+      "notes": "# Simhammer Inspector\n\n## [0.2.0](https://github.com/sortbek/simhammer-inspector/tree/0.2.0) (2026-09-06)\n[Full Changelog](https://github.com/sortbek/simhammer-inspector/compare/0.1.3...0.2.0) [Previous Releases](https://github.com/sortbek/simhammer-inspector/releases)\n\n- feat: column heads sort, the header shrinks to the scan story  \n    The grid's overview pass: clicking a column head now sorts by it, with  \n    the accent colour marking which one is in charge -- the toolbar's  \n    sort: button is gone, and the new ilvl, tier and embellishment orders  \n    put whoever needs attention on top. The three stacked header lines  \n    collapse into one status line plus a thin progress bar, and that line  \n    now tells only the scan story: the findings tally repeated what the  \n    rows already show, so it is gone, and the not-answering names live in a  \n    tooltip. The sixteen cells gain a wider gap after feet and the second  \n    trinket, so they read as armour, jewellery and weapons instead of one  \n    strip, and the number columns right-align so their digits share an  \n    edge.  \n    Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>  \n- refactor: split the toolbar into what acts and what only looks  \n    Seven identical buttons in a row said nothing about which of them does  \n    what. Reset discards every reading the addon holds and sat between  \n    Report and a control that merely hides a warning.  \n    Actions keep the left edge, view controls take the right, and the gap  \n    between the two groups does the separating -- no divider anyone has to  \n    notice, and no second row eating into the rows you can see at once.  \n    The two filters become checkboxes. They are settings that stay where you  \n    put them, and a tick reads that way where a button reads as something  \n    that happens when pressed. Theme.checkbox gains the tooltip field  \n    Theme.button already had, so an explanation does not depend on which of  \n    the two shapes a control happens to be.  \n    Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>  \n- feat: let the toolbar hide upgrade and addable-socket warnings  \n    Both describe gear that could be better rather than gear that is wrong,  \n    and in a twenty-player raid they are most of the amber on screen --  \n    which buries the handful of items somebody actually has to go and fix.  \n    The predicate lives in Rules because that is where the kind strings are  \n    defined; a filter anywhere else would be a second place that has to know  \n    what \"upgrades\\_left\" is called. It always returns a new list, since the  \n    grid asks for a filtered view and the detail panel for the complete one  \n    off the same findings.  \n    Filtering in entryFor rather than at each render site is what makes one  \n    click move the cells, the counters, the sorting, the totals line, the  \n    cell tooltip and the whisper together. The panel opts out by asking for  \n    everything, the way it already shows unknowns the chat report omits.  \n    The toolbar builds its buttons from Core.HIDEABLE, so a third toggle is  \n    one entry there and nothing in the interface.  \n    Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-04",
+    "releaseDates": [
+      "2026-11-04",
+      "2026-11-04",
+      "2026-10-18",
+      "2026-09-09",
+      "2026-09-06",
+      "2026-08-24",
+      "2026-08-24",
+      "2026-08-16",
+      "2026-08-05",
+      "2026-08-05"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "SimhammerInspector"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariablesPerCharacter": [
+      "SimhammerInspectorDB"
+    ]
+  }
+}
