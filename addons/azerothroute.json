@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "id": "azerothroute",
+  "repo": "chechooxd/AzerothRoute",
+  "about": "# AzerothRoute\n\nLeveling guides for World of Warcraft: Forever (Interface 16001).\n\nAzerothRoute is a modified version of [Polestar](https://github.com/fitzforge/polestar)\n(Copyright (c) 2026 The Polestar authors, GPL-3.0-only): Polestar's guides, guide engine, walking\nroutes and interface under AzerothRoute's name, with AzerothRoute's own changes on top.\nThe earlier engine (its own code) is kept at the git tag `v1.0-final`.\n\n## Versioning\n\nSemantic versioning from 0.1.0. The version lives in [VERSION](https://github.com/chechooxd/AzerothRoute/blob/master/VERSION) and each release is\nlisted in [CHANGELOG.md](https://github.com/chechooxd/AzerothRoute/blob/master/CHANGELOG.md) and tagged `vX.Y.Z`.\n\n## Install\n\n```bash\nbash tools/install.sh\n```\n\nIt copies every folder of `addon/` into `C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Interface\\AddOns`\n(pass another AddOns path as the first argument), replacing the older copy of each folder. Then quit the\ngame and start it again: a `/reload` does not load new addon folders. Run AzerothRoute or Polestar, not\nboth: turn one off in the AddOns list on the character screen.\n\nIn game: `/ar` (or `/azerothroute`). AzerothRoute 1's auto-accept, auto-turn-in, target button and\nminimap button settings carry over on the first login.\n\n## Appearance\n\n- **Settings > Look > Unit frames:** opt-in custom unit frames (player, target, pet, target of\n  target, focus, party, and player cast bar) with three selectable visual styles (Forever,\n  Modern, Addon) that adapt to the active skin, configurable health text display (percentage,\n  numeric value, both, or hidden), categorized colour customization (health, class,\n  reaction, power, cast/channel), live preview, and `Move frames` integration. Each group starts\n  off. Use `/ar options unitframes` to open the page directly.\n- **Settings > Look > Chat:** opt-in dark framed chat window with flat tabs, mousewheel scroll,\n  timestamps, short channel tags, class icons & colours, hover link tooltips, whisper markers,\n  copy-chat dialog, and live preview (`/ar options chat`).\n- **Settings > Look > Meters:** opt-in non-destructive skinning for Blizzard's built-in\n  `DamageMeterSessionWindow` frames (dark backdrop, clean header, satin bars, bar borders, and\n  active skin accents) with live preview (`/ar options meters`).\n- **Settings > Theme > Colour:** edit colors beside the live preview. In a narrow window, the\n  preview stays above the settings.\n- **Settings > Questing > Buttons > Targeting > Target list style > Target cards:** show larger\n  round portraits and guide-goal progress for the existing target list. This does not replace\n  World of Warcraft's unit frames.\n\nBoth use the active AzerothRoute skin. The target card uses a 2D portrait when the game has\nshown the creature, or the existing action icon otherwise.\n\n## How the repository is built\n\n`addon/` is generated; do not edit it by hand.\n\n- `tools/fork_polestar.lua <Polestar addons folder>` copies the Polestar folders AzerothRoute ships,\n  renames the brand (folders, globals, saved variables, slash commands, bindings, visible text; never\n  comments, licence files, URLs or the phrases about Polestar as a project) and applies\n  `tools/fork/patches.lua`. Rerunning it on the same Polestar release reproduces `addon/` exactly.\n- `tools/fork/patches.lua` lists AzerothRoute's changes: text replacements in Polestar's files and whole\n  files of its own (`tools/fork/files/`). A patch that no longer applies fails the run, which is how a\n  new Polestar release shows what needs a look.\n- Nothing in the game names Polestar except one legal line on the Options page (\"Based on Polestar by\n  The Polestar authors (GPL-3.0-only)\"): Polestar's community features (Discord, Recorder, founder alert,\n  thanks line, GitHub issues) are turned off, reports go to AzerothRoute's developer with `/ar report`, and\n  `Tests/load_check.lua` fails on any other string naming Polestar. Comments and the LICENSE, NOTICE and\n  CREDITS files keep Polestar's copyright, as the GPL requires.\n- `tools/fork/assets/` holds AzerothRoute's own art (emblem, logo, wordmark, watermark, header band),\n  drawn by `luajit tools/fork/make_art.lua` and copied over Polestar's. AzerothRoute's look is WoW\n  Forever's blue and gold: night blue #0A1A33 grounds, gold #F2C14E accent, Forever blue #4DB4FF for\n  quests and the route, warm white #F5EFE0 text, jade for what is done (the \"Azeroth\" scheme, the default).\n- Talent plans come from Icy Veins' WoW Forever leveling guides. `tools/fork/icyveins/leveling.txt`\n  holds each spec's point for every level from 10 to 60 and `tools/fork/icyveins/trees.txt` each\n  class's current tree, both read from the guides' level slider and calculator.\n  `tools/fork/icyveins.lua` turns them into `AzerothRoute/Talents/IcyVeins.lua` during the fork: it\n  corrects snapshot talents whose ranks or name changed in Forever, adds the ones the snapshot lacks,\n  and fails the run on a plan that skips a level, overspends a talent or names one outside the tree.\n  To refresh, read the guides again into those two files and rerun the fork.\n- Players can import their own plan: Talents > Import a plan takes an Icy Veins talent calculator\n  link, whose `#tc-` part holds one letter per point in pick order. `tools/fork/icyveins/calculator.txt`\n  maps each class's letters to talents; `Talents/Import.lua` decodes a link and saves it per character.\n- Gathering routes (`Core/Routes.lua`, `UI/Routes.lua`) are built in the game from Polestar's node spawn\n  data (`Core/GatherData.lua`, read through `Gather.Spots`): no route is copied from a guide.\n- `tools/fork/patches.lua` can also replace a whole file (`overwrite = true`): AzerothRoute owns\n  `Talents/View.lua` that way (`tools/fork/files/Talents/View.lua`).\n\nLeft out of `addon/` (see THIRD_PARTY.md): Polestar's Doom arcade and the race guide parts (only\n`Legs.lua`, made with Leffe's navigation maps under a permission given to Polestar's author). The\nQuestDB, Codex and Experimental packs ship as Polestar ships them, QuestieDB-derived facts included\n(decision D2); `--without-questie` leaves them out.\n\nTo update to a new Polestar release:\n\n```bash\nluajit tools/fork_polestar.lua \"<path to the Polestar addons folder>\"\nluajit Tests/load_check.lua\n```\n\n## Checks\n\n```bash\nluajit Tests/load_check.lua\nluajit Tests/appearance_check.lua\nluajit Tests/unit_frames_check.lua\nluajit Tests/chat_meters_check.lua\n```\n\nCompiles every Lua file, checks every file a `.toc` or `.xml` names, loads the main addon in `.toc`\norder with a permissive WoW API (`Tests/mock_wow.lua`), runs its start-up events, checks the slash\ncommands and bindings carry AzerothRoute's names, loads the load-on-demand packs (guides, QuestDB,\nCodex, Experimental, ItemDB, Options, Nav, esMX), and checks AzerothRoute 1's settings carry over once.\nDrawing, game data and protected actions are only checked in game.\n\n## Plan\n\n`odd/tasks/azerothroute-2-polestar-base.md` lists every user story (setup wizard, guide window,\nnavigation, Guide Center sections, quests, targeting, gear, themes, options, languages, AzerothRoute's\nown additions) and the open decisions.\n\n## License\n\nAzerothRoute is free software under the GNU General Public License, version 3 only (LICENSE).\nTHIRD_PARTY.md lists Polestar and every other component and data source with its licence.",
+  "releases": [
+    {
+      "tag": "v0.8.0",
+      "name": "AzerothRoute 0.8.0",
+      "published": "2026-12-05",
+      "notes": "### Added\n- Aura Studio (`/ar auras`): design icons, bars, and groups for buffs, debuffs, cooldowns, and procs, with a spellbook picker, live previews, and share strings.\n- Combat HUD presets for player auras, class resources, and the Blizzard Cooldown Manager style.\n- Custom boss and raid frames, with improved cast bars, threat indicators, and native aura support for unit frames.\n\n### Changed\n- The Game Interface section brings unit frames, chat, combat meters, and the Combat HUD together. Aura Studio has its own top-level tab.\n- Move and preview supported AzerothRoute frames from Blizzard Edit Mode, with positions saved per layout.\n\n### Fixed\n- Copy Chat reads the active tab and keeps the text unselected until you choose what to copy.\n- Turning off replacements restores Blizzard's boss and raid frames and player auras. The threat border stays visible behind portraits.\n- Deferred text refresh skips inaccessible UI objects without stopping the rest of the window from updating.\n- Stop enabling WoW Forever's global quest sparkle, which also marked quest givers. The addon still highlights nearby objects needed for active quests. Restart the game if the old sparkles persist.\n- Restore the finished-quest hand-in guide after reloading or logging back in."
+    },
+    {
+      "tag": "v0.6.0",
+      "name": "AzerothRoute 0.6.0",
+      "published": "2026-11-22",
+      "notes": "### Changed\n- A Battle.net style look for the hub and the settings: rounded windows, panels, buttons, tiles, fields and\n  menus; flat headers without the night band, haze or gold rim; rounded selection blocks in the side list\n  and the icon rail; primary buttons, switches and tab lines in the theme's accent, so the scheme and accent\n  the player picks colour all of it; the theme's band and gold rim on the top bar.\n- The hub has a big blue \"Continue guide\" button at the foot of its side column that opens the guide window.\n- New layout: the hub's sections are tabs in a bar across the top with the logo, the name, Import, Options\n  and the search (icons alone when they do not fit); its side column lists the section's categories from the\n  top. The settings have the same top bar with their groups (Guided, Look, Settings, About) as tabs, and the\n  side list shows the open group's pages only. Headers are shorter (80px); the hub's search sits above its\n  side list and its tabs use short names (Pace, Routes) so they keep their labels. The settings' tools (Install,\n  the search, Peek and Fold, the menu scale, close) sit in the top bar, over everything; the header keeps the title.\n  Folded, the settings keep their top bar only. The hub's top bar has its search, the menu scale and a close\n  button at the right; where not every tab fits, the open one keeps its name and the others show their icon.\n  The hub's search is global and always there: typed in a section without its own search it opens Lookup\n  (guides, items, mounts, NPCs, quests, places); the Lookup tab left the bar.\n- The target button and its list draw common mobs in the accent gold instead of red; elites, rares and\n  bosses stay Forever blue, NPCs green, and an item out of range still turns red.\n- Only AzerothRoute's own design is offered and drawn: Polestar's other looks (Halo, Hearth, the game looks\n  and skin addons) are hidden; a saved choice is kept.\n\n### Added\n- Quest icons on enemy nameplates, on by default: a sword when a quest needs the mob killed, a bag when it\n  needs an item the mob drops (the sword when both), in the theme's accent. Off in Options > Quests.\n- Lookup previews: a mount as the mount collection shows it, gear tried on your character as the\n  appearances collection does, and NPCs and rares as themselves, under the result's title; drag to turn them.\n- Gathering routes page in the menu: for Herbalism and Mining, the three zones with most spots of the\n  herbs or ores that still teach your skill (up to 100 points below it, zones up to 5 levels above\n  yours), each as one closed loop through every spot (nearest neighbour, then 2-opt). Start holds the\n  arrow on the nearest spot and moves on within 25 yards; Skip spot and Stop. Built from Polestar's\n  node spawn data, so a spot is where a node can spawn, not a promise one is up.\n- Race your best character: every character's level times are kept for the account, and the Leveling\n  pace page compares each fully measured level with your fastest other character's (a mark on the bar,\n  \"4m faster than Jaina\") and sums it up (\"12m faster over 8 levels\"). Partly measured levels never count.\n- Milestone card: at levels 20, 30, 40, 50 and 60 a card sums up the last ten levels (time, kills,\n  quests, deaths) against your best other character's same ten, and at 60 the whole measured run.\n  View pace opens the Leveling pace page. Setting under Options > Quality of Life > Trackers & map.\n- Deaths are counted at each level and shown on the Leveling pace page.\n\n### Fixed\n- Self-found characters no longer get auction house buys (the guide's card, the town reminder and the\n  list): they cannot use the auction house.\n\n### Not possible in Forever\n- An in-combat rotation helper: Forever keeps cooldowns, auras, health and power secret from addons\n  in combat, and Blizzard's combat assistant is off (checked in game, 2026-11-21).\n- Hardcore death alerts with a place and level: Forever's HARDCORE_DEATHS gives only a name."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-05",
+    "releaseDates": [
+      "2026-12-05",
+      "2026-11-22"
+    ]
+  },
+  "languages": [
+    "deDE",
+    "esES",
+    "esMX",
+    "frFR",
+    "koKR",
+    "ptBR",
+    "ruRU",
+    "zhCN",
+    "zhTW"
+  ],
+  "technical": {
+    "folders": [
+      "AzerothRoute",
+      "AzerothRoute_Codex",
+      "AzerothRoute_deDE",
+      "AzerothRoute_esES",
+      "AzerothRoute_esMX",
+      "AzerothRoute_Experimental",
+      "AzerothRoute_frFR",
+      "AzerothRoute_Guides",
+      "AzerothRoute_Guides_Alliance",
+      "AzerothRoute_Guides_Horde",
+      "AzerothRoute_ItemDB",
+      "AzerothRoute_koKR",
+      "AzerothRoute_Nav",
+      "AzerothRoute_Nav_EK",
+      "AzerothRoute_Nav_Kalimdor",
+      "AzerothRoute_Options",
+      "AzerothRoute_ptBR",
+      "AzerothRoute_QuestDB",
+      "AzerothRoute_ruRU",
+      "AzerothRoute_zhCN",
+      "AzerothRoute_zhTW"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "EllesmereUI",
+      "TomTom",
+      "OpenMap",
+      "ErgoBars",
+      "ForeverLevelingBiS"
+    ],
+    "savedVariables": [
+      "AzerothRouteDB",
+      "AzerothRouteSavedDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "AzerothRouteCharData"
+    ]
+  }
+}
