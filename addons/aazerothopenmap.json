@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "aazerothopenmap",
+  "repo": "No898/azeroth-cesky-openmap",
+  "about": "# Azeroth česky: OpenMap\n\nSamostatný český překlad mapového addonu [OpenMap](https://www.curseforge.com/wow/addons/openmap), spravovaný projektem [Azeroth česky](https://github.com/No898/azeroth-cesky).\n\n**Verze `0.1.1` pro WoW: Forever 1.60.1 a OpenMap 0.8.16.** Přeloženo je všech **631 textů lokalizačního katalogu OpenMapu**: nabídka mapy, nastavení, nápovědy, značky na mapě, kreslení, mapy dungeonů, zprávy v chatu i okno novinek. Modul přibaluje font s českými znaky pro vlastní okna OpenMapu. Herní ověření zatím neproběhlo.\n\n## Instalace\n\n1. Nainstaluj [OpenMap](https://www.curseforge.com/wow/addons/openmap).\n2. Stáhni instalační balíček `AAzerothOpenMap-<verze>.zip` z příloh v [Releases](https://github.com/No898/azeroth-cesky-openmap/releases). GitHub tlačítko **Code → Download ZIP** stahuje vývojové zdroje, nikoli instalační balíček.\n3. Při vypnuté hře rozbal složku `AAzerothOpenMap` do `Interface/AddOns` svého klienta WoW: Forever. Složku nepřejmenovávej.\n4. Ve výběru addonů zapni **OpenMap** i **Azeroth cesky: OpenMap** a přihlas se do hry.\n\n```text\nInterface/AddOns/\n├── OpenMap/\n└── AAzerothOpenMap/\n    ├── AAzerothOpenMap.toc\n    ├── Translations.lua\n    ├── Bindings.lua\n    ├── Credits.lua\n    ├── LateTexts.lua\n    ├── Fonts.lua\n    ├── Fonts/\n    │   ├── GentiumBook-Regular.ttf\n    │   └── OFL.txt\n    └── Textures/\n        └── AddonLogo.tga\n```\n\nČeština se použije automaticky. Hlavní addon **Azeroth česky není potřeba**. Pro návrat k jazyku herního klienta vypni **Azeroth cesky: OpenMap** a znovu načti rozhraní. Při aktualizaci nahraď celou složku a restartuj klienta.\n\n## Co se překládá\n\n- Vlastní texty OpenMapu: nabídka a oblíbená tlačítka, nastavení, nápovědy, značky na mapě a jejich sdílení, kreslení a poznámky, mapy dungeonů, letové trasy, okno novinek a poděkování, hlášení problému a zprávy v chatu.\n- Názvy klávesových zkratek OpenMapu v nastavení kláves.\n- Nové texty, pro které ještě nemáme překlad, OpenMap automaticky zobrazí anglicky.\n\nCo zůstává v originále:\n\n- Názvy zón, měst, dungeonů a bossů dodává hra, ne OpenMap.\n- Popisek addonu v seznamu addonů patří OpenMapu.\n- Několik textů, které si OpenMap uloží už při svém načtení do soukromých proměnných: hodnost vzácných nepřátel v nápovědě obyvatel (Rare, Rare Elite), příjemce v hlášce o sdílení značek (your group, your guild), druhy poznámek v hlášení problému (Fix this, Look into this, Idea) a názvy barev značek v nápovědě.\n- Slovo „Level“ v nápovědách obyvatel, přátel a úkolů v dungeonu. OpenMap ho bere z herního globálního textu, který modul záměrně nemění; česky je jen v záhlaví mapy dungeonu.\n- Název předmětu Hearthstone (tlačítko v nabídce). Názvy předmětů zůstávají anglicky jako v hlavním Azeroth česky.\n- Chat používá sdílený herní font. Bez hlavního Azeroth česky proto mohou zprávy OpenMapu v chatu ukazovat místo některých českých znaků čtverečky.\n\nJde o komunitní překlad přes veřejnou tabulku textů OpenMapu (`OpenMap.L`). Balíček neobsahuje samotný OpenMap, nemění jeho soubory, uložená nastavení ani mapová data. TOC cílí pouze na Forever (`16001`).\n\n## Vývoj a kontrola\n\nPotřebuješ Python 3.9 nebo novější. Při běžném hraní Python ani žádný nástroj nepotřebuješ.\n\n```sh\npython3 -m venv .venv\n.venv/bin/python -m pip install -r requirements-dev.txt\n.venv/bin/python scripts/catalog.py fetch\n.venv/bin/python scripts/catalog.py check\n.venv/bin/python -m unittest discover -s tests -v\n.venv/bin/python scripts/catalog.py package\n```\n\n`fetch` stáhne připnuté soubory OpenMapu z konkrétního commitu vydání a ověří jejich SHA-256. Testy spouštějí Lua přes `lupa`; nepouštějí WoW. Instalační ZIP a jeho kontrolní součet vzniknou v `dist/`.\n\nPřeklady se upravují v [`locales/csCZ.json`](https://github.com/No898/azeroth-cesky-openmap/blob/main/locales/csCZ.json) (anglický text → český). Po úpravě spusť `python3 scripts/catalog.py build`. Vygenerovaný `Translations.lua` se ukládá do repozitáře, ale neupravuje ručně.\n\nPostup aktualizace: [CONTRIBUTING.md](https://github.com/No898/azeroth-cesky-openmap/blob/main/CONTRIBUTING.md). Kontrola ve hře: [docs/GAME_TEST.md](https://github.com/No898/azeroth-cesky-openmap/blob/main/docs/GAME_TEST.md). Architektura: [docs/ARCHITECTURE.md](https://github.com/No898/azeroth-cesky-openmap/blob/main/docs/ARCHITECTURE.md).\n\n## Autoři\n\nOpenMap: **Ji Unit a přispěvatelé původního projektu** (licence MIT, grafika mapy patří Blizzardu). Český překlad: **Azeroth česky / No898**.\n\nPřibalený nezměněný **Gentium Book 7.000 Regular**: Copyright (c) 2003–2025 SIL Global. Licence SIL Open Font License 1.1 je v `Fonts/OFL.txt`.\n\nEnglish: standalone Czech translation for the OpenMap world map addon, filling OpenMap's public text table `OpenMap.L`. Requires OpenMap. Version 0.1.1 targets WoW: Forever 1.60.1 and OpenMap 0.8.16. In-game verification is pending.",
+  "releases": [
+    {
+      "tag": "v0.1.1",
+      "name": "Azeroth česky: OpenMap 0.1.1",
+      "published": "2026-12-03",
+      "notes": "Opravná verze českého překladu OpenMapu.\n\n- Česky jsou i texty, které OpenMap připraví už při svém načtení: záložky nastavení (Na mapě, Vzhled, Další), obyvatelé měst včetně cvičitelů a profesí, kreslicí nástroje a jejich nápovědy, barvy inkoustu a dialogy pro sdílené a mazané značky a pro hlášení problému.\n- V záhlaví mapy dungeonu je „Úroveň“ místo „Level“.\n- Anglicky zůstává název předmětu Hearthstone a slovo „Level“ v některých nápovědách.\n- Pro WoW Forever 1.60.1 a OpenMap 0.8.16. Ověření ve hře čeká.\n- Po instalaci úplně restartuj herního klienta.\n\n---\n\nBug-fix release of the Czech translation for OpenMap.\n\n- Texts OpenMap prepares while it loads are now in Czech too: the settings tabs, townsfolk including trainers and professions, the drawing tools and their tooltips, ink colours, and the dialogs for shared and deleted pins and for problem reports.\n- The dungeon map heading shows the Czech word for \"Level\".\n- The Hearthstone item name and the word \"Level\" in some tooltips stay in English.\n- For WoW Forever 1.60.1 and OpenMap 0.8.16. In-game verification is pending.\n- After installing, fully restart the game client."
+    },
+    {
+      "tag": "v0.1.0",
+      "name": "Azeroth česky: OpenMap 0.1.0",
+      "published": "2026-12-03",
+      "notes": "První verze samostatného českého překladu mapového addonu OpenMap.\n\n- Překládá nabídku mapy, nastavení, nápovědy, značky na mapě a jejich sdílení, kreslení a poznámky, mapy dungeonů, letové trasy, okno novinek i zprávy v chatu (631 textů).\n- Česky jsou i názvy klávesových zkratek OpenMapu a seznam poděkování.\n- Okna a nápovědy OpenMapu používají přibalený font s českou diakritikou. S hlavním Azeroth česky se použije jeho font.\n- Vyžaduje samostatně nainstalovaný OpenMap. Hlavní Azeroth česky není potřeba.\n- Pro WoW Forever 1.60.1 a OpenMap 0.8.16. Ověření ve hře čeká.\n- Po instalaci úplně restartuj herního klienta.\n\n---\n\nFirst release of the standalone Czech translation for the OpenMap world map addon.\n\n- Translates the map menu, settings, tooltips, map pins and sharing, drawing and notes, dungeon maps, flight routes, the What's new window and chat messages (631 texts).\n- OpenMap's key binding names and credits list are in Czech too.\n- OpenMap's windows and tooltips use a bundled font with Czech characters. With the main Azeroth česky addon installed, its font is used instead.\n- Requires OpenMap installed separately. The main Azeroth česky addon is optional.\n- For WoW Forever 1.60.1 and OpenMap 0.8.16. In-game verification is pending.\n- After installing, fully restart the game client."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-03",
+    "releaseDates": [
+      "2026-12-03",
+      "2026-12-03"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "AAzerothOpenMap"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "requires": [
+      "OpenMap"
+    ]
+  }
+}
