@@ -6,6 +6,12 @@
   "aboutTruncated": true,
   "releases": [
     {
+      "tag": "isiLive_release_0.9.559",
+      "name": "v0.9.559",
+      "published": "2026-12-04",
+      "notes": "## 2026-12-04 - Version 0.9.559 (patch)\n\n- Change (demo, rule 271): the demo opens quietly. `/isilive testall` and Ctrl+Alt+F9 show the window with the dummy group, the M+ timer and the simulator; death alerts, Power Infusion, the ready-check sound, the lead-transfer notice, cards, portal navigator, stats box, ready-check marks, Share Keys cooldown, reset button and resize grip no longer start on their own. \"Run full preview\" still shows everything at once.\n- Change (demo): the simulator is sorted into six tabs in the order of a real evening (Group, Before key, In key, Key end, Alerts, Interface), each with a one-line description, and is a little wider. Buttons show their title only; code and status are in the tooltip, the coloured edge stays. The blocked placeholder \"Incoming group invite\" and the separate clear buttons (ready check, Share Keys cooldown, key end banner) are gone: those previews end with a second click. \"Reset simulation\" is now \"Reset everything\".\n- Change (demo): until the first click the simulator's status line says how to use it; the Dock button is wider, and \"Dock\" and \"LFG markers\" are translated in French, Russian and Turkish. The title stays on one line (the Russian title is now \"Демо-симулятор\").\n- Fix (demo): the simulator relabels its tabs and buttons when the language changes while it is open; before, it kept the old language until it was closed.\n- Tools: new wowsim scenario `demo_tablet_tour` checks the quiet start and walks every tablet section, one viewer step each.\n- New (demo, rule 271): a seventh simulator tab \"Language\" with one button per language (English, Deutsch, Français, Русский, Türkçe) and per font (game font, Friz Quadrata, Arial Narrow, Morpheus, Skurri, Roboto). The current choice is marked blue. The language goes through the real language switch; your saved language comes back when the demo ends, with \"Reset everything\" or after a reload, and an unset language stays unset. Fonts are a preview only and never written; a real pick in the settings ends it.\n- Change (ruRU): the ready check and share keys buttons read \"Готовность\" and \"Ключи группе\", so they fit the 120 px button in every font instead of being shortened automatically under Roboto.\n- Change (defensives, rules 267-269): the defensives column is on by default. Every user is switched on once (the old default `false` had been stored for everyone since 0.9.551); after that the player's choice holds.\n- Change (defensives): while \"Run focus during a key\" is on, the column and the estimate are hidden, because the run focus hides the roster in a key; your own tracker and the DEF sync keep running, so isiLive users in your group still get your defensives. The settings checkbox stays usable and its description says that the column is hidden and the sync keeps running; switching the run focus off brings the column back at once. Both run focus switches (settings and title bar) apply this at once.\n- New (What's new, rule 256): a one-time card introduces the defensives column after login: what it shows, how to read it (bright = ready, grey with seconds = cooldown, blue frame = active, blue-grey = estimate), that it is off while run focus is on, and where to switch it (Display > M+: Defensives column). All five languages.\n- Performance (defensives): the 0.5 s sensor tick allocates almost nothing (no closure per widget call, reused per-sensor tables; ~21 to ~2 KB/s in the simulator); the 1 s cell repaint sets the icon only on a spell change, keeps an unchanged bar binding, moves the number strip only once per step and hands a masked own cooldown a new duration object only on a spell or state change or after 5 s (a cooldown reduction then shows up to 5 s later). The sensor support check is remembered once positive, and the manifest is sorted once instead of every second."
+    },
+    {
       "tag": "isiLive_release_0.9.557",
       "name": "v0.9.557",
       "published": "2026-11-25",
@@ -28,12 +34,6 @@
       "name": "v0.9.516",
       "published": "2026-11-13",
       "notes": "## 2026-11-13 - Version 0.9.516 (patch)\n\n- Code: `game/isiLive_time_pace.lua` carries a notice that the time pace calculation must not be reused without written permission (LICENSE, section 2).\n- Change: the time pace badge (rule 208) keeps moving during a fight instead of standing still until the pull ends, so a chain pull of 5-10 minutes no longer hides the pace. During a fight the answer moves only on kills, at the pull's kill tempo: the fight's time counts in full and every progress gain is credited at the time per progress the answer at the pull implied; between two kills it holds. A replay of 216 timed Warcraft Logs keys (+12 to +20, 24 per level, all eight dungeons) found it at least as accurate as the frozen answer (mean error 97 s against 98 s; inside pulls of 3+ minutes 87 s against 92 s, at +18 to +20 100 s against 100 s), while a forecast running with the clock drifted +260 s per pull of 3+ minutes. Pulls of 3+ minutes grow with the key level (72 at +12-14, 196 at +18-20). In a fight of 90 s or more every kill is also a checkpoint for the word (ON TIME / CLOSE / TOO SLOW), with the same 60 s buffer. The grey pause look of the badge is gone; the setting description says so in all five languages. The `[TIMEPACE]` trace adds `reason=pull_kill` (at most every 15 s) and `shownGap=`."
-    },
-    {
-      "tag": "isiLive_release_0.9.514",
-      "name": "v0.9.514",
-      "published": "2026-11-13",
-      "notes": "## 2026-11-13 - Version 0.9.514 (patch)\n\n- Change: probe mode (rule 239) records everything the open in-game checks need. Probe mode is an admin tool and is now off after every reload and relog (it no longer persists); switching it on also switches the runtime log on (its context lines `[STATS]`, `[TIMEPACE]`, `[SYNC]`, `[INSTANCE_RESET]` belong to the probe session), and the ring holds 4000 instead of 1500 entries so two keys fit. New probe lines: `event=channel_stop` (every hostile channel end with `interruptedBy=nil|readable|secret` and the time since the own kick), `event=action_blocked` (an `ADDON_ACTION_BLOCKED` / `ADDON_ACTION_FORBIDDEN` naming isiLive, with the protected call and combat/key context), `event=kick_cell` (whether the run-kick pair and its landed-only fallback fit the kick column in the real font) and `event=challenge_reset kind=no_running_key` for the `CHALLENGE_MODE_RESET` the client fires ~0.2 s before every key start (the probe no longer logs it as a key end; `key_start` names `resetBeforeStartMs`, a reset inside a running key is `key_end kind=abandoned`).\n- Change: the instance reset trace logs `reset_success own=yes|no` and, after an own click, a system message that matched no pattern (`system_unmatched text=...`), so the localized `INSTANCE_RESET_SUCCESS` pattern can be checked from the log."
     }
   ],
   "screenshots": [
@@ -43,8 +43,9 @@
     "stars": 2,
     "openIssues": 0,
     "contributors": 3,
-    "lastRelease": "2026-11-25",
+    "lastRelease": "2026-12-04",
     "releaseDates": [
+      "2026-12-04",
       "2026-11-25",
       "2026-11-18",
       "2026-11-14",
@@ -93,8 +94,7 @@
       "2026-06-18",
       "2026-06-17",
       "2026-06-16",
-      "2026-06-12",
-      "2026-06-10"
+      "2026-06-12"
     ]
   },
   "technical": {
