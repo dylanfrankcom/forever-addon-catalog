@@ -5,6 +5,12 @@
   "about": "# BagSmith\n\n[![CurseForge](https://img.shields.io/badge/CurseForge-Download-F16436?style=for-the-badge&logo=curseforge&logoColor=white)](https://www.curseforge.com/wow/addons/bagsmith) [![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/shweepy) [![Discord](https://img.shields.io/badge/Discord-Join_the_Community-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/uYfcHPkcar)\n\nSpreadsheet-style bags for WoW Forever.\n\nBagSmith replaces the game's bags with one window you can arrange your way: everything in a list or a grid of\nicons, sorted into sections, searchable, with your bank and your other characters' bags a click away.\n\n**Get it on [CurseForge](https://www.curseforge.com/wow/addons/bagsmith).** This repository is BagSmith's source,\nits plugin documentation and its tests. The main branch holds the latest development build; finished versions\nare on CurseForge and under this repository's Releases.\n\n## Features\n\n- **List or Icons view**, in a Classic look that matches the game or a flat Modern one.\n- **Sections:** items grouped by type, by bag, or all together; sections of your own that you fill by hand or\n  with rules, pinned sections, and an optional split of Consumables into Food, Drink, Potions and more.\n- **Sorting, Merge Stacks and search,** with filters and saved views as tabs of your own.\n- **Your bank and other characters,** including their bags, gold and currencies.\n- **Item icons that tell you more:** item level, junk, gear sets, gear upgrades and cooldowns, with Icon Corners\n  to choose what shows where, and marks from other addons too.\n- **Helpers:** marking and selling junk, a Disenchant Helper for enchanters with Results for what your disenchants\n  gave you, and optional auto-confirm for some yes/no boxes, all off until you turn them on.\n- **Works with other addons, none required:** auction prices from Auctionator, Blackthornes Tradeskills or\n  TradeSkillMaster, gear upgrades from Pawn, Sharpie's Gear Judge or Forever Leveling BiS, and what ItemTree knows\n  about your items.\n- **Plugins:** a public API for other addons, and a gamepad companion, BagSmith Gamepad (in alpha).\n\n## Installing\n\nFrom CurseForge, or download a release here and put the `BagSmith` folder in your game's `Interface/AddOns`\nfolder (the `BagSmith_Gamepad` folder too, if you want the companion). Then `/bs settings` opens Settings, and\n`/bs new` shows what's new.\n\n## For addon authors\n\nStart with [docs/README.md](https://github.com/Shweep8/bagsmith/blob/main/docs/README.md): adding marks to BagSmith's item icons, writing a plugin, the full API,\nand a starter plugin in [BagSmith_ExamplePlugin](https://github.com/Shweep8/bagsmith/blob/main/BagSmith_ExamplePlugin). The docs and the example plugin are\nMIT licensed.\n\n### What you can build\n\n- **Icon marks:** an arrow, a badge or a ring on BagSmith's item icons. No plugin needed.\n- **List view columns:** your own text for each item, under a heading the player can sort by. No plugin needed.\n- **Auction prices:** register as a price source, and the player can pick your prices for the AH Price column, item\n  tooltips and both Helpers. No plugin needed.\n- **Full plugins:** follow the bags window and what it shows, react to changes, show item tooltips, keep preferences\n  per profile, and add an options page under Settings > Plugins and your own `/bs` commands.\n\nThe API never performs an item action: it doesn't move, use, sell or delete items.\n\n## Running the tests\n\nBagSmith's tests run outside the game against a mock WoW client. You need Python 3 and the `lupa` package:\n\n    pip install lupa\n    python3 tools/run_tests.py                     # everything (a few minutes; several sets at once)\n    python3 tools/run_tests.py some_set_tests.lua  # one or more sets, by file name or path\n\nRun them from the repository root (the folder holding `BagSmith/`). `tests/README.md` explains how the sets are\norganized. Mock results show the code's behaviour, not the real game client's.\n\n## Contributing\n\nPull requests are welcome. Please read [CONTRIBUTING.md](https://github.com/Shweep8/bagsmith/blob/main/CONTRIBUTING.md) first: ask before changing how BagSmith\nbehaves for everyone, keep each pull request to one change, and run the tests.\n\n## Support and feedback\n\n- Bugs and requests: open an issue here, or comment on CurseForge.\n- Chat: the [BagSmith Discord](https://discord.gg/uYfcHPkcar).\n- If BagSmith saves you time: [Buy Me a Coffee](https://buymeacoffee.com/shweepy).\n\n## License\n\nBagSmith is copyright (c) 2026 Shweep, all rights reserved. The plugin docs and the example plugin are MIT\nlicensed, and the bundled libraries and two toolbar icons keep their own licenses. See [LICENSE](https://github.com/Shweep8/bagsmith/blob/main/LICENSE).",
   "releases": [
     {
+      "tag": "v2.2.1",
+      "name": "BagSmith 2.2.1",
+      "published": "2026-12-05",
+      "notes": "## BagSmith 2.2.1\n\n### Fixed\n\nWith Window Size on Fit to Items, your bags could keep redrawing themselves when they were right at their tallest, which slowed the game down a lot until you pointed at them. They now settle at once.\n\n*TY Dimci for helping track this down!*"
+    },
+    {
       "tag": "v2.2.0",
       "name": "BagSmith 2.2.0",
       "published": "2026-12-05",
@@ -28,12 +34,6 @@
       "name": "BagSmith 1.12.4",
       "published": "2026-12-02",
       "notes": "## BagSmith 1.12.4\n\n### Fixed\n\nThe bank window has a Clean Up button now, so you can sort your bank and stack its items there. At the bank, Clean Up sorts your bags and your bank together, from either window. Away from the bank, the bags window&#39;s Clean Up sorts your bags, as before."
-    },
-    {
-      "tag": "v1.12.3",
-      "name": "BagSmith 1.12.3",
-      "published": "2026-12-01",
-      "notes": "## BagSmith 1.12.3\n\n### Fixed\n\nSheets &gt; Global Inv Sheets: unticking a tab no longer makes its checkbox disappear. If you unticked one before, its checkbox is back with this update, and you can tick it to show the tab again."
     }
   ],
   "stats": {
@@ -42,6 +42,7 @@
     "contributors": 2,
     "lastRelease": "2026-12-05",
     "releaseDates": [
+      "2026-12-05",
       "2026-12-05",
       "2026-12-04",
       "2026-12-04",
