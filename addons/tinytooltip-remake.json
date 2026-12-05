@@ -5,6 +5,11 @@
   "about": "[English](#english) | [简体中文](#简体中文)\n## English\n\nAs TinyTooltip haven't been updated more than a year and not supporting Midnight (version 12.0)  \nThis remake version which based on original TinyTooltip will be carry on for other players who needs it.\n\n## Features:\n### Everything the original TinyTooltip Provids:\n- Setup anchor, different anchor profile for spell/player/NPC, change background, color, customize your layout, and more, it's everything that TinyTooltip original proide !\n\n### Check M+ Score:\n- Now you can check your target M+ score directly inside tooltip\n\n### Check Mount:\n- Now you can check what mount your target are using and if you have collected it\n\n### Equipped Item Level:\n- You can check player's equipped item level in your tooltip now\n\n### Achivements Poitns:\n- You can check player's achivements points in your tooltip now\n\n### Quick Focus\n- Now you can quickly set a target to focus when you click them with a mod key pressed\n\n## Comming Soon:\n- These features will be implemented in the future (sooner then you expected)\n    Best Mythic+ Run Dungeon\n\n- And MORE in planning.\n\n## **Limitations:**  \nDue to API restrictions (or maybe my poor technic):\n\n1.  When inside dungeon/raid, tooltip generated from enemy unit frame is not possible to display target, but tooltip generated from model and name plates are not affected.\n2.  When inside dungeon/raid, tooltip generated from enemy model/nameplates will not be able to comparing target ID which means it is not possible to display \">> You <<\" colored in red with tooltip when enemy targeting you. Player tooltip and not inside dungeon/raid is not affected.\n\nAll other functions should be working properly including customize your tooltip. But if you ever encounter any problem please submit your feedback in Curseforge or Github including how to reproduce it, what's your intention and what actually happened.\n\nAs I am interested in maintaining this project from now on and adding more features into it, any suggestion is welcome.\n\n## 简体中文\n\n鉴于 TinyTooltip 已停止更新超过一年，且不支持 12.0 版本，这个基于原版 TinyTooltip 开发的重制版将接过接力棒，继续为有需要的玩家提供支持。\n\n## 功能特性：\n### 完美继承原版 TinyTooltip 的所有功能：\n- 设置锚点、针对法术/玩家/NPC 的不同锚点配置、更改背景与颜色、自定义布局等等——它完美涵盖了原版 TinyTooltip 提供的所有功能！\n\n### 查看大秘境（M+）分数：\n- 现在你可以直接在鼠标提示（Tooltip）中查看目标的大秘境评分。\n\n### 查看坐骑：\n- 现在你可以查看目标正在使用什么坐骑，以及你是否已经收集了它。\n\n### 实装等级（Equipped Item Level）：\n- 现在你可以在鼠标提示（Tooltip）中查看玩家的实装等级。\n\n### 成就点数（Achievements Points）：\n- 现在你可以在鼠标提示（Tooltip）中查看玩家的成就点数。\n\n### 快速焦点：\n- 现在你可以按住修饰键的同时点击一个目标以将其设置为焦点\n\n## 即将推出：\n- 以下功能将在未来实现（也许比你预期的要快）：\n    最佳大秘境地下城\n\n- 更多功能正在规划中。\n\n## **局限性：**\n受限于 API 限制（亦或是我技术有限）：\n\n1. 在地下城/团队副本中，由敌对**单位框体（Unit Frame）**生成的鼠标提示无法显示其目标，但由模型和姓名板（Nameplates）生成的提示不受影响。\n2. 在地下城/团队副本中，由敌对**模型/姓名板**生成的鼠标提示无法比对目标 ID，这意味着当敌人以你为目标时，无法在提示中显示红色的 \">> 你 <<\" 字样。玩家提示以及非副本环境不受影响。\n\n除此之外，包括自定义提示在内的所有其他功能均应正常工作。如果你遇到任何问题，请在 Curseforge 或 Github 上提交反馈，并务必说明**如何复现问题**、**你的操作意图**以及**实际发生了什么**。\n\n我有意长期维护这个项目并添加更多功能，欢迎提出任何建议。",
   "releases": [
     {
+      "tag": "v1.6.13",
+      "published": "2026-12-05",
+      "notes": "TOC Update for WOW Forever"
+    },
+    {
       "tag": "v1.6.12",
       "published": "2026-10-14",
       "notes": "- Updated compatibility with the API changes in 12.1.5."
@@ -23,19 +28,15 @@
       "tag": "v1.6.9",
       "published": "2026-09-20",
       "notes": "- Fixed an error when viewing patrons' auras in Murder Row."
-    },
-    {
-      "tag": "v1.6.8",
-      "published": "2026-09-15",
-      "notes": "# Changelog\nAll notable changes to this project will be documented in this file.\n\n## Limitations:  \n- When anchor point selected to bottom and set to anchor to mouse, custom is not allowed as \nit will causing jittering due to anchor competition with blizzard UI system\n\n- Quick Focus is not working when clicking Unit Frame, as Unit Frame click event is protected.  \n\n- Getting spell ID of aura will not be allowed during combat when inside intances in 12.1 due to API changes\n\n- All the things icon display feature will conflicts with TinyTooltip-Remake's icon display intermittently that causing some secrete value error be raised and reported caused by TinyTooltip-Remake. To avoid this, only turn on icon display in one of the addon if you're using ATT, no ATT competability work will be provided at this stage.\n\n- Patched code to prevented DialogueUI scale detection from indexing a secret value returned by `debugstack()`. Notice: The behaviour of this change is unknow as I have not encountered to this error yet but got report regarding it for a few times, if the patch doesn't work or cause some other issue(likely scalling issue), please let me know.\n\n## Added\n- Added LiteMount compatibility so mount rarity percentages and mount display won't affecting TinyToolti-Remake while still displaying rarity percetages\n- Added mount icon display\n- Added the active summoned mount icon to player tooltips and the mount-option preview.\n- Declared DialogueUI and LiteMount as optional dependencies so their addon files load before TinyTooltip when enabled. ( You don't need to install these two addons to use TinyTooltip-Remake)\n\n## Fixed\n- Fixed an intermittent `OnShow()` error reported in some instance scenarios.\n- Fixed issues that causing errors for aura hover over in 12.1\n- Fixed issues that aura spell ID is not showing"
     }
   ],
   "stats": {
     "stars": 4,
     "openIssues": 5,
     "contributors": 4,
-    "lastRelease": "2026-10-14",
+    "lastRelease": "2026-12-05",
     "releaseDates": [
+      "2026-12-05",
       "2026-10-14",
       "2026-10-14",
       "2026-10-08",
