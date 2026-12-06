@@ -5,6 +5,11 @@
   "about": "# EverlookDB Chat\n\nChat improvements for WoW Forever, from the makers of [EverlookDB.com](https://everlookdb.com/).\n\nIt is made of about 40 small modules. Each one adds one thing to your chat, and you can turn each one on or off.\n\n- **Timestamps** on every line, in the format and colour you like.\n- **Player names** coloured by class, with their level, and an alt's main name.\n- **Short channel names**, such as `[G]` for guild and `[1]` for General.\n- **Copy chat:** copy a whole chat window, or one line, as plain text.\n- **URL copy:** links in chat can be clicked and copied.\n- **Chat history:** more lines kept, and the lines you typed are remembered between sessions.\n- **Edit box:** move it and restyle it.\n- **Tabs, buttons, fading, fonts and scrolling** for the chat windows.\n- **Sounds** for incoming whispers and channels.\n- **Commands first:** a line that starts with `/` is a command in every chat mode, also while you whisper a Battle.net friend.\n- **Search** (`/find`), **highlight words**, **filters**, **aliases**, **tell target** (`/tt`) and more.\n\nSettings: type `/echat`, or open the game's Settings under AddOns.\n\n## Commands\n\n`/echat` (also `/edbchat`) follows the same pattern as every EverlookDB addon:\n\n- `/echat` opens the settings window; it's also under Settings > AddOns.\n- Every module switches from chat: `/echat timestamps off`, `/echat off timestamps`, `/echat calm on`. `/echat get` lists the modules and whether each is on.\n- `/echat find <words>` searches the current chat window; `/echat clear` (or `clear all`) clears it; `/echat copy` copies it; `/echat focus` hides the numbered channels (Calm). These work even when another chat addon owns `/find` or `/clear`.\n- `/echat blacklist <word>` and `/echat unblacklist <word>` stop or start treating a word as a player name (after a reload).\n- `/echat aliases` lists your `/alias` commands.\n- `/echat move` (or `unlock`, then `lock`) is placement mode: drag and resize the chat and see exactly where the chat box will open. Escape or right-click locks it.\n- `/echat reset` puts every setting in this profile back (type it twice within 10 seconds).\n- `/echat status`, `/echat version`; `/echat help` (or `?`) lists every command, and a mistyped one suggests the nearest.\n\nThe standalone commands stay as they were: `/find <text>`, `/copychat`, `/chatfocus` (or `/chat focus`), `/tt <message>` (whisper your target), `/edbchatblacklist` and `/edbchatunblacklist`, and, while their modules are on, `/clear`, `/cls`, `/clearall`, `/alias`, `/unalias`, `/listaliases` and `/smart`.\n\n## Install\n\nNot released yet.\n\nBy hand: copy the `EverlookDBChat` folder into `World of Warcraft\\_forever_\\Interface\\AddOns`.\n\nIf Prat-3.0 is also turned on, both change your chat, and the addon says so in chat when you log in. Turn one of them off.\n\n## Credits and licence\n\nBased on [Prat-3.0](https://github.com/Legacy-of-Sylvanaar/prat-3-0) by QartemisT, Sylvanaar and the Prat contributors. Licensed GPL-3.0 (see `LICENSE.txt`); credits, changes and bundled libraries are listed in `NOTICE.md`. Not affiliated with Blizzard Entertainment or the Prat project.",
   "releases": [
     {
+      "tag": "v0.3.4",
+      "published": "2026-12-06",
+      "notes": "- Fixed: an open window could sometimes stop movement and key bindings from working."
+    },
+    {
       "tag": "v0.3.3",
       "published": "2026-11-27",
       "notes": "- Your chat is kept between sessions again: after a logout or /reload the newest lines of your chat windows come back.\n- No more error messages while you type in a box of one of the game's own windows with flat tabs on."
@@ -23,19 +28,15 @@
       "tag": "v0.3.0",
       "published": "2026-11-22",
       "notes": "- Alt names on unit tooltips use the shared EverlookDB tooltip look, including its solid background (set in any EverlookDB addon's settings)."
-    },
-    {
-      "tag": "v0.2.1",
-      "published": "2026-11-21",
-      "notes": "- Importing a profile string works for your character again after the latest WoW Forever update.\n- Importing alt names from LOKWhoIsWho or GuildGreet no longer errors or pulls in alts from other realms."
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-11-27",
+    "lastRelease": "2026-12-06",
     "releaseDates": [
+      "2026-12-06",
       "2026-11-27",
       "2026-11-27",
       "2026-11-22",

@@ -5,6 +5,11 @@
   "about": "# DisenchantValue\n\n**DisenchantValue is now part of [EverlookDB Auctions](https://www.curseforge.com/wow/addons/everlookdbauctions).** Everything it did is there: the disenchant value on tooltips, your own results, the log of every disenchant (your old log comes along) and `/dv`. With EverlookDB Auctions installed, this addon steps aside by itself, so you can remove it. Without it, it keeps working as below.\n\nWoW Forever (interface 16001). Prices come from EverlookDB Auctions or Auctionator (either one; both are optional).\n\n- Item tooltips show the estimated auction value of disenchanting the item, from Classic disenchant odds and your auction prices. Hold Shift for the breakdown. Works alongside EverlookDB Auctions: only one \"Disenchant\" line is shown.\n- Logs every disenchant on all your characters and shows your own results on tooltips, per item and per item-level bracket.\n- `/dv` opens the window (overview, recent disenchants, options; also under Settings > AddOns). Its chat commands follow the same pattern as every EverlookDB addon: `/dv status` (version, totals, where prices come from), `/dv recent` (last 10), `/dv breakdown always` or `/dv set breakdown always` (change a setting; `/dv get` lists them), `/dv announce off` (no chat line after each disenchant), `/dv search <words>` (the window with its search box filled), `/dv help` (or `?`) lists everything. A mistyped command suggests the nearest one. The old `/dv summary` and `/dv quiet` still work.\n\n## Credits\n\nDisenchant odds: [classic-db](https://github.com/cmangos/classic-db) (CMaNGOS, GPL-3.0). WoW Forever can differ; your own logged disenchants show next to the estimate.\n\n## License\n\nGPL-3.0-or-later (see LICENSE). Not affiliated with Blizzard Entertainment.",
   "releases": [
     {
+      "tag": "v0.3.2",
+      "published": "2026-12-06",
+      "notes": "- Fixed: an open window could sometimes stop movement and key bindings from working."
+    },
+    {
       "tag": "v0.3.1",
       "published": "2026-11-27",
       "notes": "- Small fixes to tooltips and the settings window: whichever window you click now comes to the front, and the settings list follows your search."
@@ -23,19 +28,15 @@
       "tag": "v0.2.0",
       "published": "2026-11-20",
       "notes": "- Only one \"Disenchant\" line on tooltips when EverlookDB Auctions shows its own; your breakdown and results go under it.\n- Auctionator is no longer required: prices come from EverlookDB Auctions or Auctionator, either one is enough.\n- The chat line after each disenchant is now off by default (`/dv announce on` brings it back) and names every material.\n- Fixed: opening a crate or bag right after a disenchant could be logged as a disenchant.\n- Softer settings window colours, a one-time \"scan the auction house\" hint, and lighter tooltips."
-    },
-    {
-      "tag": "v0.1.0",
-      "published": "2026-11-19",
-      "notes": "- New disenchant odds from classic-db, the open CMaNGOS Classic database. Shields and off-hand items now count as weapons (more essences, less dust), uncommon weapons of item level 21-30 give Lesser Astral and Greater Astral Essence, rares from item level 5 (WoW Forever's new low-level rares) give Small Glimmering Shards, and the price cap for lesser essences (a third of the greater one) now works for every Classic essence. Odds for Outland-level items are gone.\n- Settings: an AI help button copies a description of every setting for an AI assistant, and `/dv apply` runs the commands it gives back.\n- Chat commands now follow one pattern across all EverlookDB addons: `/dv help` (or `?`) lists them; `/dv status` shows the version, totals and Auctionator; `get` and `set <setting> <value>`; `/dv announce off` or `/dv off announce`; `search <words>`; `version`; a mistyped command suggests the nearest one. `/dv summary` and `/dv quiet` still work.\n- Tooltip lines now share one tidy layout with the other EverlookDB addons: labels left, values right, in a fixed order (after EverlookDB Auctions' prices; your own results after every value line). \"Disenchant  Auctionator · scanned today\" on the left, \"~1g 20s\" on the right; \"Your disenchants  this item · 3 disenchants\" likewise; the breakdown is indented under its line. Money rounds the same way as in the other addons.\n- The settings window has a search box at the top: type to find any setting.\n- `/dv` opens a window: totals and whether Auctionator is loaded, your last 100 disenchants (hover one for the item), and options. New options: the value on tooltips on or off, the per-material breakdown with Shift (as before), always or never, your own results on tooltips, the lesser-essence price cap, how many disenchants the log keeps (10,000 as before), and a button to forget every disenchant. Also under Settings > AddOns. `/dv summary` prints what a bare `/dv` used to; `/dv recent` and `/dv quiet` work as before; any setting works from chat (`/dv breakdown always`, `/dv settings`, `/dv help`).\n- The tooltip value says how old its prices are (\"scanned 3 days ago\"), from the oldest Auctionator scan it used.\n- \"Your DEs\" on tooltips is now \"Your disenchants\", and \"ilvl\" is \"item level\".\n- Lowering \"Disenchants kept in the log\" trims the log when you close the window, so dragging the slider down and back up loses nothing; trimming a big log no longer stalls the game.\n- Settings window: Escape closes an open dropdown list first, then the window; Escape in a text box puts the old text back; a number typed next to a slider snaps to the slider's steps; a Delete or Reset that asks for a second click no longer forgets it early."
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-11-27",
+    "lastRelease": "2026-12-06",
     "releaseDates": [
+      "2026-12-06",
       "2026-11-27",
       "2026-11-22",
       "2026-11-21",
