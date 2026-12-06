@@ -1,7 +1,7 @@
 {
   "$schema": "./schema/catalog.schema.json",
   "schemaVersion": 4,
-  "version": "2026.12.06.4",
+  "version": "2026.12.06.5",
   "editions": {
     "retail": {
       "name": "World of Warcraft (Retail)",
@@ -1296,8 +1296,8 @@
         "dyresdebufftracker",
         "forevernodes",
         "liblocaleoverride",
-        "lootoman",
         "embolsao",
+        "lootoman",
         "gamepadxiv",
         "levelbound",
         "petstatusalert",
@@ -2445,13 +2445,13 @@
         "mapcast",
         "nodeicons",
         "rxpdock",
-        "yapper",
         "bloodrunner",
         "hallow",
         "nylansbagoftricks",
         "phyzpersonalguides",
         "rallypoint",
         "skilletcraftcost",
+        "yapper",
         "arcaneconcierge",
         "ddmactionbarmanager",
         "floatingmap",
@@ -12083,15 +12083,19 @@
       "similar": [
         {
           "id": "forevermeter",
-          "why": "Also tracks absorbs, within a full damage and healing meter."
+          "why": "Also tracks absorbs, alongside damage and healing, in a meter window."
         },
         {
           "id": "doesitdie",
-          "why": "Adds DoT damage markers on the target's health bar, next to shields."
+          "why": "Puts DoT damage on the target's health bar, next to your absorb display."
         },
         {
           "id": "intersportraitcombattext",
-          "why": "Shows incoming hits and heals on the portrait, beside your health bar."
+          "why": "Flashes hits and heals on the portrait, so combat is easy to read with the bars."
+        },
+        {
+          "id": "estidmg",
+          "why": "Marks estimated cast damage on enemy health bars, a companion to bar readouts."
         }
       ],
       "from": {
@@ -14735,19 +14739,19 @@
       "similar": [
         {
           "id": "cooldownmanagerextras",
-          "why": "Also extends Blizzard's Cooldown Manager with your own spells and buffs."
+          "why": "Also extends Blizzard's Cooldown Manager with your own spells and anchoring."
         },
         {
           "id": "skironcooldownmanager",
-          "why": "Also reworks Blizzard's Cooldown Manager into a more flexible layout."
+          "why": "Another expansion of the Cooldown Manager, with a more flexible layout system."
         },
         {
           "id": "cleancooldownmanager",
-          "why": "Tidies the Blizzard Cooldown Manager look, alongside this add-on's changes."
+          "why": "Visual tweaks to the Cooldown Manager's look, a complement to this add-on."
         },
         {
           "id": "squashbuffgaps",
-          "why": "Closes gaps between tracked buffs shown in the Cooldown Manager."
+          "why": "Closes gaps between shown tracked buffs in the Cooldown Manager."
         }
       ],
       "from": {
@@ -14837,11 +14841,11 @@
       "similar": [
         {
           "id": "nugcast",
-          "why": "Also a castbar, a simpler alternative for showing your casts."
+          "why": "Also a castbar, a simpler alternative to this focus-focused one."
         },
         {
           "id": "quartz",
-          "why": "Another modular cast bar that can replace this one."
+          "why": "Another modular casting bar that can replace this one."
         }
       ],
       "from": {
@@ -15849,11 +15853,11 @@
       "similar": [
         {
           "id": "whotaunted",
-          "why": "Shows who taunted and whether it worked, which fits the aggro order."
+          "why": "Shows who taunted whom and whether the taunt worked, which fits aggro tracking."
         },
         {
           "id": "healerprotection",
-          "why": "Posts to chat when the healer is in danger, including from aggro."
+          "why": "Posts a chat warning when the healer is in danger from aggro or low mana."
         }
       ],
       "from": {
@@ -17564,19 +17568,15 @@
       "similar": [
         {
           "id": "combatcues",
-          "why": "Also fading text on entering and leaving combat, plus party death alerts."
+          "why": "Also fades text on entering and leaving combat, plus party death alerts."
         },
         {
           "id": "sabotonessentials",
-          "why": "Also chat-tab visibility and death sounds, covering the sound side of this one."
+          "why": "Similar set of small quality-of-life combat sounds and death alerts."
         },
         {
-          "id": "oxedhub",
-          "why": "Also plays sounds and chat messages from in-game events."
-        },
-        {
-          "id": "lossofcontrolmessages",
-          "why": "Posts loss-of-control messages to chat, a complement to its chat alerts."
+          "id": "battletextforever",
+          "why": "Adds scrolling combat text for your hits, heals and the damage you take."
         }
       ],
       "from": {
@@ -18965,16 +18965,20 @@
       ],
       "similar": [
         {
+          "id": "musca-auras",
+          "why": "Also builds aura icons, bars and texts for buffs, debuffs and cooldowns."
+        },
+        {
+          "id": "skironcooldownmanager",
+          "why": "Expands Blizzard's Cooldown Manager into a flexible tracking and layout system."
+        },
+        {
           "id": "tellmewhen",
-          "why": "Alerts on cooldowns and buffs with sound and text, a different take on tracking."
+          "why": "Alerts on cooldowns and buffs with visual, sound and text notifications."
         },
         {
-          "id": "quartz",
-          "why": "Alternative modular casting bar if you want a dedicated cast bar instead."
-        },
-        {
-          "id": "dyresbuffreminders",
-          "why": "Reminds you of missing class buffs and chimes when cooldowns are ready."
+          "id": "cooldownmaster",
+          "why": "Tracks spells, items and buffs on a timeline-style lane display."
         }
       ],
       "from": {
@@ -19075,16 +19079,20 @@
       },
       "similar": [
         {
-          "id": "intersportraitcombattext",
-          "why": "Puts damage and heal numbers on a spot you place, like the original portrait."
+          "id": "arcauras",
+          "why": "Same family of tools: cooldown icons and bars set up from one panel."
         },
         {
-          "id": "absorbwatch",
-          "why": "Shows your total damage absorb on frames, and works in combat."
+          "id": "intersportraitcombattext",
+          "why": "Puts damage and heal numbers on a portrait spot, as the original HUD did."
+        },
+        {
+          "id": "classiccastbars",
+          "why": "Adds customizable castbars to the unit frames this HUD sits beside."
         },
         {
           "id": "doesitdie",
-          "why": "Marks remaining DoT damage on the target's health bar and portrait."
+          "why": "Shows remaining DoT damage on the target's health bar and a kill icon."
         }
       ],
       "from": {
@@ -20402,6 +20410,12 @@
           "released": "2026-11-13"
         }
       },
+      "similar": [
+        {
+          "id": "cleancooldownmanager",
+          "why": "Tidies the look of Blizzard's Cooldown Manager, which this add-on sits beside."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -44559,15 +44573,15 @@
       "similar": [
         {
           "id": "buffyourallies",
-          "why": "Also buffs allies outside your group with one button, only in range."
+          "why": "Also buffs allies outside your group in one click, only when in range."
         },
         {
           "id": "manners",
-          "why": "Buffs back whoever buffed you, then returns your target to you."
+          "why": "Buffs back players who buffed you, and hands your target back straight away."
         },
         {
-          "id": "smartfriendlynameplates",
-          "why": "Shows friendly player health bars, filtered by group, combat or target."
+          "id": "buffreminders",
+          "why": "Shows which buffs are missing at a glance, so you know who to buff."
         }
       ],
       "from": {
@@ -45738,16 +45752,20 @@
       },
       "similar": [
         {
-          "id": "easyreminders",
-          "why": "Also reminds you to keep buffs up, though it is less specific to Death Knights."
+          "id": "assistcompanion",
+          "why": "Suggests the next Blood Death Knight ability, with an opener bar and keybind."
         },
         {
           "id": "tellmewhen",
-          "why": "Also tracks buffs and cooldowns with customizable visual and sound alerts."
+          "why": "Also tracks buffs and cooldowns with alerts, so it can watch Bone Shield too."
+        },
+        {
+          "id": "bufftimers",
+          "why": "Shows remaining buff time on screen, useful for timing Bone Shield refreshes."
         },
         {
           "id": "buffreminders",
-          "why": "Shows missing buffs at a glance instead of a timed reminder."
+          "why": "Flags missing buffs at a glance, complementing the Bone Shield refresh reminder."
         }
       ],
       "standing": "provisional",
@@ -45875,19 +45893,15 @@
       "similar": [
         {
           "id": "routes",
-          "why": "Also draws farming routes, on the worldmap and minimap instead."
-        },
-        {
-          "id": "bbshitlist",
-          "why": "Tracks rare mob kills with waypoints, a different take on hunting."
-        },
-        {
-          "id": "wandererbestiary",
-          "why": "Creature guide with spawn locations, useful alongside your mob hunting."
+          "why": "Also draws routes on your worldmap and minimap, a similar route-following job."
         },
         {
           "id": "bistools",
-          "why": "Farm tracker for WoW Forever, works alongside route planning."
+          "why": "Adds a farm tracker, so you can log what your farming runs bring in."
+        },
+        {
+          "id": "bbshitlist",
+          "why": "Tracks rare mob kills with waypoints, which pairs well with farming routes."
         }
       ],
       "from": {
@@ -51435,11 +51449,11 @@
       "similar": [
         {
           "id": "drink",
-          "why": "Also announces to your group when you drink, so healers mana status is shared."
+          "why": "Also announces to your group, here when you need to drink after combat."
         },
         {
-          "id": "xansoundalerts",
-          "why": "Plays a sound when your health or mana runs low, a separate warning for you."
+          "id": "nursenancy",
+          "why": "Also posts to party or raid chat, here who you are resurrecting."
         }
       ],
       "from": {
@@ -56778,12 +56792,6 @@
         "bartender4",
         "dominos"
       ],
-      "similar": [
-        {
-          "id": "weakauras",
-          "why": "Can build custom glows and alerts for procs and buffs on your action bars."
-        }
-      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -57476,20 +57484,16 @@
       ],
       "similar": [
         {
-          "id": "tellmewhen",
-          "why": "Alternative: cooldown and buff alerts, visual, sound, or text."
-        },
-        {
           "id": "easyreminders",
-          "why": "Alternative: reminds you to apply buffs and other things."
-        },
-        {
-          "id": "pleebpotreminder",
-          "why": "Adds healthstone and potion reminders for when you need them."
+          "why": "Also reminds you to apply buffs, so it overlaps with ClearCue's reminders."
         },
         {
           "id": "buffreminders",
-          "why": "Alternative: shows icons for buffs you are currently missing."
+          "why": "Shows missing buffs at a glance, an alternative way to catch forgotten buffs."
+        },
+        {
+          "id": "pleebpotreminder",
+          "why": "Adds health and mana potion reminders that ClearCue's reminders don't cover."
         }
       ],
       "standing": "provisional",
@@ -58637,11 +58641,11 @@
         },
         {
           "id": "xansoundalerts",
-          "why": "Plays a sound when your health or mana is low, covering the mana side."
+          "why": "Plays a sound when health or mana is low, adding to the mana warning."
         },
         {
-          "id": "drink",
-          "why": "Alerts when mana users should drink after combat and tells the group."
+          "id": "secondwind",
+          "why": "Reviews deaths after combat, pairing with the party death alerts."
         }
       ],
       "from": {
@@ -58769,8 +58773,8 @@
       },
       "similar": [
         {
-          "id": "rebuff",
-          "why": "Casts your missing or expiring buff with one hotkey, without leaving the fight."
+          "id": "iwin-forever",
+          "why": "One button casts your next rotation spell, leaving more attention for aiming."
         }
       ],
       "from": {
@@ -60154,7 +60158,7 @@
       "similar": [
         {
           "id": "forevercds",
-          "why": "Also tracks group cooldowns, and members running it share theirs with you."
+          "why": "Also tracks group cooldowns, and members who run it share theirs with you."
         }
       ],
       "from": {
@@ -60639,19 +60643,19 @@
       "similar": [
         {
           "id": "loremcooldowntracker",
-          "why": "Also a visual timeline of ability cooldowns, as a standalone alternative."
-        },
-        {
-          "id": "skironcooldownmanager",
-          "why": "Expands Blizzard's Cooldown Manager with more flexible layouts to pair with."
+          "why": "Also a visual timeline for ability cooldowns, a direct alternative."
         },
         {
           "id": "cooldownmanagerextras",
-          "why": "Adds missing options to Blizzard's Cooldown Manager, works alongside it."
+          "why": "Extends Blizzard's Cooldown Manager, which this tracker is built to accompany."
         },
         {
-          "id": "arcauras",
-          "why": "Icons and bars for cooldowns and auras, set up from one panel."
+          "id": "skironcooldownmanager",
+          "why": "Expands Blizzard's Cooldown Manager with more flexible tracking and layout."
+        },
+        {
+          "id": "tellmewhen",
+          "why": "Alerts on cooldowns and buffs, an alternative way to get ready notices."
         }
       ],
       "from": {
@@ -61777,7 +61781,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-06"
         }
       },
       "similar": [
@@ -73028,11 +73032,19 @@
       "similar": [
         {
           "id": "dyresdebufftracker",
-          "why": "Also tracks your DoTs and shows when they will kill, as a list-based tracker."
+          "why": "Also tracks your DoTs and shows when they will kill, but as a debuff tracker."
         },
         {
           "id": "estidmg",
-          "why": "Adds estimated cast damage on enemy health bars, alongside your DoT marks."
+          "why": "Marks estimated cast damage on enemy health bars, alongside your DoT marks."
+        },
+        {
+          "id": "intersportraitcombattext",
+          "why": "Shows combat numbers on a spot near the portrait, next to the kill icon."
+        },
+        {
+          "id": "arcauras",
+          "why": "Icons and bars for your auras and cooldowns, set up from one panel."
         }
       ],
       "from": {
@@ -77003,20 +77015,20 @@
       ],
       "similar": [
         {
-          "id": "threatclassic2",
-          "why": "Another threat meter, showing threat numbers for your group's targets."
-        },
-        {
-          "id": "threatmeter",
-          "why": "Shows the highest threat percentage on mobs in view, alongside your warnings."
+          "id": "swedgetimer",
+          "why": "Also a swing timer, with its own look and settings."
         },
         {
           "id": "laryisland-swingtimer",
-          "why": "A simpler swing timer that does the same job as the built-in one."
+          "why": "A simpler swing timer that does the same job."
+        },
+        {
+          "id": "threatmeter",
+          "why": "Shows threat percentages on mobs in view, alongside the threat warnings."
         },
         {
           "id": "whotaunted",
-          "why": "Tracks who taunted, what they used, and whether it failed."
+          "why": "Tracks taunts and whether they failed, which suits the tank tools."
         }
       ],
       "from": {
@@ -79987,12 +79999,8 @@
       },
       "similar": [
         {
-          "id": "levelingconsumables",
-          "why": "Also handles food and potions, keeping their macros in sync with your bags."
-        },
-        {
           "id": "foodguardian",
-          "why": "Also covers food and camp benefits, with an optional class buff tracker."
+          "why": "Handles food and camp buffs, and tracks class buffs alongside your consumables."
         }
       ],
       "from": {
@@ -83576,7 +83584,19 @@
       "similar": [
         {
           "id": "enchantme",
-          "why": "Same job: checks equipped gear for missing enchants and gems."
+          "why": "Also checks equipped gear for missing enchants and gems, the same job."
+        },
+        {
+          "id": "bagnon-iteminfo",
+          "why": "Shows item levels and bind status on bag items, a gear-info companion."
+        },
+        {
+          "id": "peaversitemlevel",
+          "why": "Shows player item levels in a movable frame, useful alongside gear checks."
+        },
+        {
+          "id": "azeritepowerweights",
+          "why": "Helps pick the best gear powers for your spec, a related gear tool."
         }
       ],
       "from": {
@@ -85035,20 +85055,16 @@
       },
       "similar": [
         {
-          "id": "eui-totemtimerstyle",
-          "why": "Same EUI timer text styling, but for totem countdowns in gold, size 14."
+          "id": "bufftimers",
+          "why": "Also adjusts buff timer text, with its own time display options."
         },
         {
           "id": "tullactc",
-          "why": "Customizes cooldown timer text on action buttons, a related text tweak."
+          "why": "Customizes cooldown countdown text size and look, like this one does for auras."
         },
         {
-          "id": "filger",
-          "why": "Another minimal buff and debuff tracker, shown in its own frames."
-        },
-        {
-          "id": "bufftimers",
-          "why": "Shows buff timers with its own time display options, instead of EUI's."
+          "id": "eui-totemtimerstyle",
+          "why": "Another EUI countdown text style, so it pairs with this one's timer look."
         }
       ],
       "from": {
@@ -90891,12 +90907,12 @@
       },
       "similar": [
         {
-          "id": "oxedhub",
-          "why": "Also sends chat messages on in-game events, plus sounds and emotes."
+          "id": "lossofcontrolmessages",
+          "why": "Also posts automatic event messages to chat, but about loss of control instead."
         },
         {
-          "id": "lossofcontrolmessages",
-          "why": "Also posts combat messages to chat, about loss of control."
+          "id": "oxedhub",
+          "why": "Also sends chat messages on in-game events, plus sounds and emotes."
         }
       ],
       "from": {
@@ -99591,8 +99607,12 @@
           "why": "Also tracks missing buffs at a glance, as an alternative display."
         },
         {
-          "id": "dyresbuffreminders",
-          "why": "Also reminds you of class buffs, with chimes and sounds for your procs."
+          "id": "opcowsbuffreminder",
+          "why": "Adds icons for important missing buffs, doing the same job another way."
+        },
+        {
+          "id": "cooldownmanagerutils",
+          "why": "Adds a Buff Reminders tab in Cooldown Manager that shows missing tracked buffs."
         }
       ],
       "from": {
@@ -113349,16 +113369,12 @@
       },
       "similar": [
         {
-          "id": "todochecklister",
-          "why": "Also a per-character to-do checklist, so you can track chores by alt."
+          "id": "readycheck",
+          "why": "Pre-fight reminders and consumables checks, plus gear and trinket tools."
         },
         {
-          "id": "expansionutils",
-          "why": "Character overview with weekly progress across all your alts."
-        },
-        {
-          "id": "midnighthelper",
-          "why": "Shows what to do now, plus your trainer and class quests with an arrow."
+          "id": "warlegendraidtool",
+          "why": "Raid consumables checklist and buff assignments for the whole group."
         }
       ],
       "from": {
@@ -114529,6 +114545,24 @@
       },
       "requires": [
         "handynotes"
+      ],
+      "similar": [
+        {
+          "id": "handynotes",
+          "why": "The base map-pin addon these location plugins display through."
+        },
+        {
+          "id": "handynotes-scarabcoffers",
+          "why": "Another HandyNotes plugin marking locations for a specific raid zone."
+        },
+        {
+          "id": "handynotes-wrathofthelichking",
+          "why": "Adds points of interest for a past expansion's zone to the map."
+        },
+        {
+          "id": "handynotes-mistsofpandariatreasures",
+          "why": "Marks treasures and rares for another expansion on the world map."
+        }
       ],
       "standing": "provisional",
       "places": [
@@ -115750,20 +115784,20 @@
       ],
       "similar": [
         {
-          "id": "handynotes-valteleports",
-          "why": "Same kind of teleport node markers, but for Val instead of Naigtal."
+          "id": "handynotes",
+          "why": "The base map plugin this add-on needs to show its node icons."
         },
         {
-          "id": "handynotes",
-          "why": "The base HandyNotes plugin this add-on needs to display its nodes."
+          "id": "handynotes-valteleports",
+          "why": "Same job for the Val teleport network, in another zone."
+        },
+        {
+          "id": "handynotes-ferrynetwork",
+          "why": "Shows another network of travel nodes on the world map for Alliance players."
         },
         {
           "id": "handynotes-travelguide",
-          "why": "Also marks portal and transport locations on the map and minimap."
-        },
-        {
-          "id": "interactivewormholes",
-          "why": "Marks teleport destinations on the world map from gossip windows instead."
+          "why": "Also marks portal, zeppelin and boat locations on the world map."
         }
       ],
       "standing": "provisional",
@@ -116023,19 +116057,19 @@
       "similar": [
         {
           "id": "handynotes",
-          "why": "The base map-pin addon this plugin needs to display its points."
-        },
-        {
-          "id": "handynotes-worldmapbutton",
-          "why": "Adds a world map button to toggle HandyNotes icons on and off."
-        },
-        {
-          "id": "handynotes-rumormap",
-          "why": "Another HandyNotes plugin marking treasure spots, for Azj-Kahet."
+          "why": "The base HandyNotes addon this plugin needs to display its map pins."
         },
         {
           "id": "handynotes-mistsofpandariatreasures",
-          "why": "Another HandyNotes plugin marking treasures, for Pandaria."
+          "why": "Same kind of treasure pins on the map, but for Pandaria."
+        },
+        {
+          "id": "handynotes-wrathofthelichking",
+          "why": "Shows interesting points of interest in Northrend on the map."
+        },
+        {
+          "id": "handynotes-burningcrusade",
+          "why": "Shows interesting points of interest in Outland on the map."
         }
       ],
       "from": {
@@ -116422,19 +116456,15 @@
       "similar": [
         {
           "id": "handynotes",
-          "why": "The base plugin this one needs to show its points on the map."
-        },
-        {
-          "id": "handynotes-travelguide",
-          "why": "Adds portal, zeppelin and boat locations on the world map and minimap."
+          "why": "The base HandyNotes addon this plugin needs to display its map points."
         },
         {
           "id": "handynotes-valteleports",
-          "why": "Adds teleport network node locations on the map for the same kind of travel."
+          "why": "Adds teleport network node locations for Val, the same kind of map data."
         },
         {
-          "id": "handynotes-directions",
-          "why": "Saves locations that city guards point you to, as more HandyNotes entries."
+          "id": "handynotes-travelguide",
+          "why": "Shows portal, zeppelin and boat locations on the world map and minimap."
         }
       ],
       "from": {
@@ -116484,19 +116514,19 @@
       "similar": [
         {
           "id": "handynotes",
-          "why": "The base map plugin these node pins need to display on the map."
+          "why": "The base map-pin plugin that these teleport node packs run on."
         },
         {
           "id": "handynotes-naigtalteleports",
-          "why": "Same kind of teleport node pins, for Naigtal instead of Val."
-        },
-        {
-          "id": "handynotes-valdrakken",
-          "why": "Adds Valdrakken map locations, covering the same zone's points of interest."
+          "why": "Same job for Naigtal's translocator nodes, from the same author."
         },
         {
           "id": "handynotes-travelguide",
-          "why": "Shows portal, zeppelin and boat locations, another way to get around."
+          "why": "Also maps portals, zeppelins and boats, not just teleport nodes."
+        },
+        {
+          "id": "interactivewormholes",
+          "why": "Marks teleport options from gossip windows on the world map."
         }
       ],
       "standing": "provisional",
@@ -124161,20 +124191,16 @@
       },
       "similar": [
         {
-          "id": "worlddungeonlocations",
-          "why": "Also marks dungeon and raid entrances on the world map, a simpler alternative."
-        },
-        {
           "id": "azerothunrolled",
-          "why": "Zooms from the world map down to dungeon entrances and their maps."
+          "why": "Zooms from the world map down to dungeon entrances, with raid maps and bosses."
         },
         {
           "id": "atlas-dungeonlocs",
-          "why": "Adds dungeon location maps for Atlas, showing where each entrance sits."
+          "why": "Adds dungeon location maps to the world view for finding entrances."
         },
         {
           "id": "mappintimers",
-          "why": "Adds arrival timers to map pins, useful once you set a waypoint to an entrance."
+          "why": "Adds arrival timers to map pins, useful once you have set a waypoint."
         }
       ],
       "from": {
@@ -124665,16 +124691,12 @@
       },
       "similar": [
         {
-          "id": "whack",
-          "why": "Scrolling combat text for your hits and hits taken, placed where you choose."
-        },
-        {
           "id": "battletextforever",
-          "why": "Scrolling combat text for your hits, heals and damage taken, plus loot and XP."
+          "why": "Also scrolling combat text for your hits, heals and damage taken."
         },
         {
           "id": "nicedamage",
-          "why": "A font you can use to style the combat text numbers this addon shows."
+          "why": "A font you can use for the combat text numbers this addon shows."
         }
       ],
       "from": {
@@ -125410,6 +125432,16 @@
           "upToDate": true
         }
       },
+      "similar": [
+        {
+          "id": "aggreao",
+          "why": "Shows who holds aggro on your target, so you see taunts land in a raid."
+        },
+        {
+          "id": "healerprotection",
+          "why": "Also posts combat warnings to group chat, for raid danger instead of taunts."
+        }
+      ],
       "standing": "provisional",
       "places": [
         {
@@ -126251,19 +126283,15 @@
       "similar": [
         {
           "id": "foreverauras",
-          "why": "Also a broad auras tool for buffs, debuffs and triggers."
-        },
-        {
-          "id": "musca-auras",
-          "why": "Also auras built on WeakAuras, with a ready-made class HUD."
+          "why": "Another aura utility showing graphics from buffs, debuffs and other triggers."
         },
         {
           "id": "tellmewhen",
-          "why": "Alerts for cooldowns and buffs with sound and visual cues."
+          "why": "Alerts on cooldowns and buffs with visual, sound and text notifications."
         },
         {
           "id": "kickalert",
-          "why": "Alerts when an interruptible cast starts and your kick is ready."
+          "why": "Warns when an interruptible cast starts and your kick is ready."
         }
       ],
       "standing": "provisional",
@@ -126750,20 +126778,20 @@
       },
       "similar": [
         {
-          "id": "talentmate",
-          "why": "Shows all three talent trees in one window, with a leveling build."
-        },
-        {
           "id": "talenttreeviewer-loader",
-          "why": "Views any spec's talent trees, including other characters' specs."
+          "why": "Also views any spec's talent trees, including from other characters."
         },
         {
           "id": "skillguideforever",
-          "why": "Browses class skills and recipes with the level each is trained at."
+          "why": "Also browses class skills, with the train and skill levels shown."
+        },
+        {
+          "id": "talentmate",
+          "why": "Shows your own talent trees with a leveling build and next-point advice."
         },
         {
           "id": "wanderertraining",
-          "why": "Lists what trainers offer now, with costs, in its own window."
+          "why": "Shows what your trainers offer and what it costs, in its own window."
         }
       ],
       "from": {
@@ -130322,15 +130350,15 @@
       "similar": [
         {
           "id": "classiccastbars",
-          "why": "Shows the target's cast bar, so you can see the interruptible cast coming."
+          "why": "Shows the target's cast bar, so you see the interruptible spell coming."
         },
         {
           "id": "quartz",
-          "why": "Modular cast bars that can show the target's casts alongside your own."
+          "why": "Casting bar that shows the spell you're casting and the one you're watching."
         },
         {
-          "id": "tellmewhen",
-          "why": "Tracks your interrupt cooldown with sound and visual alerts."
+          "id": "weakauras",
+          "why": "Can build your own interrupt alerts with custom visuals and triggers."
         }
       ],
       "from": {
@@ -134525,19 +134553,19 @@
       "similar": [
         {
           "id": "swedgetimer",
-          "why": "Also a swing timer, a general-purpose alternative to this one."
+          "why": "Also a general swing timer, a direct alternative to this one."
         },
         {
           "id": "simpleswing",
-          "why": "Text-free swing bar you can place and color in Edit Mode."
-        },
-        {
-          "id": "swingtimerfader",
-          "why": "Fades the built-in swing timer when you are not auto-attacking."
+          "why": "Also a swing timer, but a text-free bar you place in Edit Mode."
         },
         {
           "id": "dyrescombattools",
-          "why": "Adds a swing timer with a range box, plus threat warnings and pull countdowns."
+          "why": "Also a swing timer with a range box, plus threat warnings and pull countdowns."
+        },
+        {
+          "id": "nock",
+          "why": "Swing timer inside a hunter combat HUD with cast bar and cooldowns."
         }
       ],
       "from": {
@@ -141317,19 +141345,19 @@
       "similar": [
         {
           "id": "dyrescritmayhem",
-          "why": "Also sounds on your crits, with screen effects and themes added."
+          "why": "Also plays sounds on your crits, plus screen effects and personal records."
         },
         {
-          "id": "livetowin",
-          "why": "Another audio combat enhancer, adding sound cues to combat events."
+          "id": "spicykillstreaks",
+          "why": "Announcer voices and effects for your killing blows and kill streaks."
         },
         {
           "id": "qfxskillalerts",
-          "why": "Sound and voice alerts for proc-style effects and cooldowns."
+          "why": "Voice and TTS alerts for cooldowns and procs, alongside your crit sounds."
         },
         {
-          "id": "oxedhub",
-          "why": "Plays sounds and animations based on in-game combat events."
+          "id": "xansoundalerts",
+          "why": "Adds a sound warning when your health or mana runs low."
         }
       ],
       "standing": "provisional",
@@ -144142,9 +144170,9 @@
     {
       "id": "lootoman",
       "name": "Lootoman",
-      "summary": "Fast autoloot, a loot feed you can design, and junk thrown away or sold in a click.",
+      "summary": "Fast autoloot, a loot feed you can design, junk thrown away or sold in a click, gathering highlights and loot rolls.",
       "summaries": {
-        "ruRU": "Быстрый автолут, лента лута с настраиваемым видом и хлам, который выбрасывается или продаётся в один щелчок."
+        "ruRU": "Быстрый автолут, лента лута с настраиваемым видом, хлам, который выбрасывается или продаётся в один щелчок, подсветка добычи и розыгрыши добычи."
       },
       "languages": [
         "enUS",
@@ -144181,7 +144209,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-11-23"
+          "released": "2026-12-06"
         },
         "retail_ptr": {
           "interface": "120107",
@@ -156925,20 +156953,20 @@
       ],
       "similar": [
         {
-          "id": "perl-player-buff",
-          "why": "Also shows player buffs as icons, but anchored under the Player Frame."
+          "id": "arcauras",
+          "why": "Also icon groups for your auras, set up from one panel."
         },
         {
-          "id": "xanbufftimers",
-          "why": "Shows player buff timers as small text progress bars instead of icons."
+          "id": "musca-auras",
+          "why": "Also icons for buffs and debuffs, with a ready-made class HUD."
         },
         {
           "id": "buffs",
-          "why": "Tracks missing and expiring buffs and weapon enchants, alt-click to add."
+          "why": "Also tracks buffs and weapon enchants, alt-click to add them."
         },
         {
-          "id": "arcauras",
-          "why": "Icon groups for auras and cooldowns, set up from one panel."
+          "id": "perl-player-buff",
+          "why": "Also shows player buffs, but fixed below the Player Frame."
         }
       ],
       "from": {
@@ -158597,15 +158625,19 @@
       "similar": [
         {
           "id": "betterblizzcc",
-          "why": "Loss of Control display for PvP, like Retail but with extra improvements."
+          "why": "Shows loss of control on your frames, similar to Retail's display."
         },
         {
           "id": "loca",
-          "why": "Also shows alerts for loss of control debuffs, a simpler alternative."
+          "why": "Alerts you when loss of control debuffs hit, a simpler alternative."
         },
         {
           "id": "healerprotection",
-          "why": "Posts to chat when your healer is in danger, like running out of mana."
+          "why": "Warns chat when your healer runs out of mana or gains aggro."
+        },
+        {
+          "id": "combatcues",
+          "why": "Alerts on party deaths and combat entry, with optional sound."
         }
       ],
       "from": {
@@ -158976,15 +159008,11 @@
       "similar": [
         {
           "id": "rangedisplay",
-          "why": "Also shows range, as an estimated distance readout you configure."
+          "why": "Also shows your estimated range to targets, configured with a slash command."
         },
         {
           "id": "dyrescombattools",
-          "why": "Adds a swing timer with a range box, plus threat warnings."
-        },
-        {
-          "id": "buffradar",
-          "why": "Lists in-range players who can take your buffs, unlike a range ring."
+          "why": "Adds a range box around a swing timer, plus threat warnings and pull countdowns."
         }
       ],
       "standing": "provisional",
@@ -163017,15 +163045,15 @@
       "similar": [
         {
           "id": "spicykillstreaks",
-          "why": "Also reacts to your kills, with announcer voices and kill streak text."
+          "why": "Also reacts to your kills with announcer voices and kill streak feedback."
         },
         {
           "id": "bbshitlist",
-          "why": "Also counts kills of a chosen mob list, with waypoints to find them."
+          "why": "Also tracks kills, but for a checklist of rare mobs you pick."
         },
         {
           "id": "killtimer",
-          "why": "Also tracks your kill count live in an on-screen overlay."
+          "why": "Also counts kills, shown as a live overlay with time and drop rate."
         }
       ],
       "from": {
@@ -166282,7 +166310,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-06"
         }
       },
       "from": {
@@ -169371,11 +169399,19 @@
       "similar": [
         {
           "id": "quartz",
-          "why": "Also a modular cast bar, with options you can switch on or off."
+          "why": "Also a modular casting bar, a direct alternative to NugCast."
         },
         {
           "id": "advancedfocuscastbar",
-          "why": "Cast bar for your focus target, with extra features on top."
+          "why": "Focus-target cast bar with extra options, pairs with a castbar."
+        },
+        {
+          "id": "tellmewhen",
+          "why": "Alerts for cooldowns and buffs, adds timers beyond casts."
+        },
+        {
+          "id": "classicspellactivations",
+          "why": "Shows proc glows on spells, a related combat visual cue."
         }
       ],
       "from": {
@@ -169750,19 +169786,19 @@
       "similar": [
         {
           "id": "tellmewhen",
-          "why": "Also shows cooldowns and buffs as icons, sounds and text, fully configurable."
+          "why": "Alternative: also tracks cooldowns and buffs, with alerts and visual icons."
         },
         {
           "id": "foreverauras",
-          "why": "Also displays graphics from buffs, debuffs and other triggers you define."
+          "why": "Alternative: shows graphics for buffs, debuffs and other triggers."
         },
         {
           "id": "musca-auras",
-          "why": "Also icons and bars for buffs, debuffs and cooldowns, with a class HUD."
+          "why": "Alternative: icons and bars for buffs and cooldowns, based on WeakAuras."
         },
         {
-          "id": "quartz",
-          "why": "Adds a customizable casting bar to go with your spell timers."
+          "id": "tullactc",
+          "why": "Works alongside it: customizes the cooldown countdown text on action bars."
         }
       ],
       "from": {
@@ -169913,6 +169949,16 @@
           "upToDate": true
         }
       },
+      "similar": [
+        {
+          "id": "smartres2",
+          "why": "Coordinates who ress whom after a wipe, so it pairs with your res calls."
+        },
+        {
+          "id": "canthealannounce",
+          "why": "Also tells your group about your status in chat, for healers."
+        }
+      ],
       "standing": "provisional",
       "places": [
         {
@@ -176977,19 +177023,19 @@
       "similar": [
         {
           "id": "ora3",
-          "why": "Also offers party assist tools, including raid target marking, in one window."
+          "why": "Also handles party assist and marking, through a full raid assist panel."
         },
         {
           "id": "clicked",
-          "why": "Helps bind the square mark button or macro to a key without fuss."
-        },
-        {
-          "id": "overbound",
-          "why": "Manages key bindings, so you can assign the tank mark key here."
+          "why": "Makes it easier to bind the marking button or macro to a key."
         },
         {
           "id": "macrotoolkit",
-          "why": "Extends the macro frame, handy for building and keeping a marking macro."
+          "why": "Enhanced macro frame for creating and editing the marking macro."
+        },
+        {
+          "id": "overbound",
+          "why": "Override key binding manager for assigning the marking key."
         }
       ],
       "from": {
@@ -195392,12 +195438,20 @@
       },
       "similar": [
         {
+          "id": "levelmates",
+          "why": "Guild dungeon groups and meetups in one book, with guild chat alongside."
+        },
+        {
+          "id": "lataverne",
+          "why": "Guild dungeon groups with member availability, shared with allied guilds."
+        },
+        {
           "id": "pandyguildmanagement",
-          "why": "Guild raid teams and attendance tracking, to go with your guild's planned runs."
+          "why": "Guild roster, raid teams and attendance tracking to pair with planned runs."
         },
         {
           "id": "warlegendraidtool",
-          "why": "Raid groups and attendance for guild runs, working alongside your sign-up list."
+          "why": "Raid groups and attendance tracking, useful once a scheduled run happens."
         }
       ],
       "from": {
@@ -199312,6 +199366,16 @@
           "upToDate": true
         }
       },
+      "similar": [
+        {
+          "id": "borjes-magasin",
+          "why": "Also keeps a shared player blacklist, so an alternative for the blacklist."
+        },
+        {
+          "id": "sexyreputation",
+          "why": "Also shows faction reputation and its change history, in an info bar."
+        }
+      ],
       "standing": "provisional",
       "places": [
         {
@@ -202209,20 +202273,16 @@
       },
       "similar": [
         {
-          "id": "threatmeter",
-          "why": "Also shows threat, as a percentage for mobs in view, instead of sounds."
-        },
-        {
           "id": "threatclassic2",
-          "why": "Also a threat meter, but as a simple numeric list rather than cues."
+          "why": "Simple threat meter; a plainer alternative to RPGThreat's atmospheric feedback."
         },
         {
           "id": "livetowin",
-          "why": "Adds audio combat feedback to pair with the threat sounds."
+          "why": "Adds more combat audio cues that pair well with RPGThreat's sound feedback."
         },
         {
           "id": "qfxskillalerts",
-          "why": "Adds voice and TTS alerts that can sit alongside the threat cues."
+          "why": "Voice and sound alerts for combat events, layered alongside RPGThreat's cues."
         }
       ],
       "from": {
@@ -202755,8 +202815,12 @@
       ],
       "similar": [
         {
-          "id": "estidmg",
-          "why": "Marks estimated cast damage on enemy health bars, showing your odds in combat."
+          "id": "doesitdie",
+          "why": "Shows whether your DoTs will finish an enemy off, on its health bar."
+        },
+        {
+          "id": "dottrackerminmax",
+          "why": "Shows enemy health left after all damage over time effects, from every player."
         }
       ],
       "from": {
@@ -210186,11 +210250,15 @@
       "similar": [
         {
           "id": "chat-sound-customizer",
-          "why": "Also quiets chat, by controlling which chat messages make sound."
+          "why": "Also cuts chat noise, by choosing which chat sounds you hear."
         },
         {
           "id": "badboy-ccleaner",
-          "why": "Also cuts chat noise, by filtering unwanted messages out of chat."
+          "why": "Also reduces chat clutter, by filtering out unwanted messages."
+        },
+        {
+          "id": "badboy-ignore",
+          "why": "Also quiets chat, by blocking messages from chosen players."
         }
       ],
       "standing": "provisional",
@@ -223641,15 +223709,15 @@
       "similar": [
         {
           "id": "aggreao",
-          "why": "Also shows who has aggro on your target, in order, with a pull alert."
+          "why": "Also shows who holds aggro on your target, in order, with a sound alert."
         },
         {
           "id": "threatmeter",
-          "why": "Shows the highest threat percentage of mobs in view, as a number."
+          "why": "Shows the highest threat percentage across mobs in view, a numeric complement."
         },
         {
           "id": "threatclassic2",
-          "why": "Simple threat meter that works as a list of threat values."
+          "why": "Simple threat meter, an alternative way to track aggro numbers."
         }
       ],
       "from": {
@@ -223776,16 +223844,20 @@
       },
       "similar": [
         {
-          "id": "ora3",
-          "why": "Also handles raid target icons and pull timers, with raid assist tools."
-        },
-        {
           "id": "rcpt",
-          "why": "Adds ready checks and pull timers, plus chaining pulls after wipes."
+          "why": "Also does pull timers and ready checks, plus chaining pulls after wipes."
         },
         {
-          "id": "phenomraidtools",
-          "why": "Adds per-boss messages that the raid lead syncs before each pull."
+          "id": "gulli-toolkit",
+          "why": "Shows missing buffs and consumables before a fight, alongside your pull."
+        },
+        {
+          "id": "cowfeeraidtools",
+          "why": "Checks raid buffs and consumables on ready checks, and adds raid notes."
+        },
+        {
+          "id": "qraidassignments",
+          "why": "Adds raid assignments with customizable alerts to fight prep."
         }
       ],
       "from": {
@@ -228302,12 +228374,6 @@
           "released": "2026-11-01"
         }
       },
-      "similar": [
-        {
-          "id": "tinyinspect",
-          "why": "The original TinyInspect, showing item level on inspect, group, and bag frames."
-        }
-      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -230792,15 +230858,15 @@
       "similar": [
         {
           "id": "personalplayernotes",
-          "why": "Adds your own notes on players to the same player tooltip."
+          "why": "Adds your own note on players to the same player tooltip."
         },
         {
           "id": "characternotes",
-          "why": "Also adds notes to unit tooltips and /who results."
+          "why": "Also shows notes in unit tooltips and /who results."
         },
         {
-          "id": "peaversitemlevel",
-          "why": "Shows nearby players' item levels in a movable frame."
+          "id": "movetooltiplite",
+          "why": "Lets you move the enlarged tooltips this addon adds text to."
         }
       ],
       "from": {
@@ -233486,19 +233552,19 @@
       "similar": [
         {
           "id": "forevermeter",
-          "why": "Also a group meter, covering healing, interrupts, dispels and deaths too."
-        },
-        {
-          "id": "skada",
-          "why": "Another modular group damage and healing meter to compare performance."
+          "why": "Also tracks healing, deaths and interrupts per fight, with per-spell breakdowns."
         },
         {
           "id": "details",
-          "why": "A widely used damage meter that ranks the whole group in one window."
+          "why": "Another full group meter for damage and healing, with detailed fight breakdowns."
+        },
+        {
+          "id": "skada",
+          "why": "Modular damage and healing meter, so you can choose which panels to show."
         },
         {
           "id": "enhanceddamagemeter",
-          "why": "A lightweight, customizable damage meter for seeing group output."
+          "why": "Lightweight, customizable damage meter for seeing how each player performed."
         }
       ],
       "from": {
@@ -238817,7 +238883,7 @@
       "similar": [
         {
           "id": "bbshitlist",
-          "why": "Also tracks creature kills, with waypoints to rare mobs, as a plain checklist."
+          "why": "Also tracks kills of creatures you hunt, as a checklist with map waypoints."
         }
       ],
       "from": {
@@ -248919,11 +248985,15 @@
       "similar": [
         {
           "id": "bufftimers",
-          "why": "Also tracks buff timers with its own options, the same job in a different way."
+          "why": "Also shows buff timers with options for how time is displayed."
         },
         {
           "id": "weakauras",
-          "why": "Broader alternative that can draw buff timers as bars, icons or text."
+          "why": "Broad alternative that can draw buff timers as bars or text."
+        },
+        {
+          "id": "musca-auras",
+          "why": "Buff and debuff bars and texts, with a ready-made HUD."
         }
       ],
       "from": {
@@ -250653,7 +250723,7 @@
       "otherNames": [
         "forever"
       ],
-      "summary": "Modern two-pane chat replacement with persistent channels, DMs & Battle.net whispers, Friends hub, Party/Raid tools (Roster, Loot, Damage Meter Stats & MVP Awards, Voice), and server chat analytics.",
+      "summary": "Modern two-pane chat replacement with persistent channels, DMs & Battle.net whispers, Social hub (Friends & Guild), Party/Raid tools (Roster, Loot, Damage Meter Stats & MVP Awards, Voice), and server chat analytics.",
       "author": "p-ob",
       "tags": [
         "chat",
