@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "homeworktracker",
+  "repo": "Dreambjorn/HomeworkTracker",
+  "about": "# Homework Tracker\nHomework Tracker is a daily and weekly task tracker for your characters, heavily inspired by Haldu's War Within Helper.\n\nIt covers the stuff that's easy to forget or lose track of across multiple characters — reputations, currencies, rares, weeklies, among other things.\n\n![Screenshot_2](https://github.com/user-attachments/assets/d6fe28d2-8fda-45bb-b03e-fdde00f05fa0)\n\n---\nWhat it tracks:\n\n- Timed Activities\n- Great Vault\n- Weekly Quests\n- Crests\n- Currencies\n- Reputations\n- Season Progress\n- Bountiful Delves \n- Rares\n\n![image](https://github.com/user-attachments/assets/aa72c5d6-9a85-406d-bf7c-ede929481ef5)\n\n---\n\nYou can filter by expansion, hide completed sections, toggle categories, change colors, and more. Profiles are shared account-wide, while each character remembers its active profile.\n\n![image](https://github.com/user-attachments/assets/d244171d-7b99-4082-a70f-8ca0f12a5654)\n\n![Screenshot_1](https://github.com/user-attachments/assets/fad50f35-4bc8-444b-824a-2c18f968bd20)\n\n![image](https://github.com/user-attachments/assets/a298ad68-7a98-487f-a611-0495d4bb0e9a)\n\n---\n\nThe tracker can be freely moved by dragging the header. Resize it to fit your UI from the config panel, and minimize it to just the title bar by clicking the header — it stays minimized across sessions.\n\n![image](https://github.com/user-attachments/assets/c6d5e67f-3aec-4856-a7ab-4e9a440acd5d)\n\n---\n\n## Commands:\n\n- ` /hw ` — Open config  \n- ` /hw toggle ` — Show / hide the tracker\n- ` /hw debug ` — Open tracker diagnostics\n- ` /hw profiling [seconds] ` — Profile CPU and update costs for 5–600 seconds\n---\n\n## FAQ\n\n**Q: Can I hide or minimize the tracker?**\n\n**A:** Yes! You can minimize the tracker by clicking on the header or hide it using the `/hw toggle` command or clicking on the minimap icon.\n\n**Q: How do I show only specific modules in the tracker?**\n\n**A:** You can open the config panel using the `/hw` command and disable the modules you don't want to see from the General tab.\n\n**Q: Is it possible to resize the tracker?**\n\n**A:** The tracker can be resized by going to the config panel in the Appearance tab and changing either the scale, width or height of the tracker.\n\nCurrently supports Midnight and The War Within.",
+  "releases": [
+    {
+      "tag": "1.8.1",
+      "published": "2026-10-14",
+      "notes": "- Track the Midnight weekly dungeon account-wide\n- Hide weekly location buttons while the quest is in your quest log\n- Hide each completed Prey difficulty when completed weeklies are hidden\n- Align right-side values with row labels in every tracker section\n- Keep row icons from shifting the text beside them\n- Match row icon click targets to the icons\n- Align section names in the `/hw profiling` window\n- Update TOC"
+    },
+    {
+      "tag": "1.8.0",
+      "published": "2026-09-13",
+      "notes": "- Add world events read from the in-game calendar\n- Add Curse Surge countdowns with upcoming location names\n- Add paragon progress for maxed reputations\n- Add Field Accolade, Dark Particle, Spark of Tides, Fused Vitality, Finery Funds and Illusionary Coin tracking\n- Add Blizzard-style Great Vault tooltips with per-slot item levels and grouped progress\n- Add location buttons and waypoints to weeklies\n- Add Unity Against the Void weekly tracking\n- Add Trailing Xal'atath weekly tracking\n- Add Void Assaults weekly tracking\n- Add the account-wide Housing Weekly rotation\n- Add every Midnight Bonus Event Quest rotation\n- Add Midnight weekly dungeon quests with active dungeon names\n- Add `/hw debug` and `/hw profiling` windows with Blizzard CPU usage, rebuild and event timing metrics\n- Add bar texture previews to the configuration window\n- Rename the Lair weekly to The Tidebound Grotto\n- Update the Midnight World Boss rotation with current boss names and locations\n- Scale Great Vault reward icons and click targets with the selected font size\n- Improve weekly quest and Great Vault icon alignment\n- Prevent profile imports from overwriting existing profiles\n- Secure profile imports and exports against executable, malformed, oversized, deeply nested and recursive data\n- Keep only one configuration dropdown open at once\n- Keep collapsed tracker contents hidden after layout changes\n- Rebuild only tracker sections affected by each event\n- Skip redraw work when tracked data did not change\n- Invalidate only cache entries affected by each event\n- Avoid duplicate login, zone and visibility redraws\n- Run activity countdown updates only while needed\n- Keep diagnostics completely inactive until requested\n- Hide diagnostics during combat and restore them afterwards\n- Match diagnostics colors, fonts and scrolling to configuration\n- Fix reputations not showing when freshly unlocked\n- Fix Great Vault reward icons and item levels resolving from stale or outdated reward data\n- Fix text, tooltips and buttons appearing on the wrong bar\n- Fix the world map being tainted when opened\n- Fix recurring calendar events that started during the previous month\n- Fix Great Vault rewards and progress not refreshing after login, reload, instance changes or weekly updates\n- Fix background Great Vault refreshes closing the window or playing sounds\n- Fix Lost Legends staying incomplete after earning Legends Never Die\n- Fix profile changes sometimes reverting after login\n- Fix minimap button positions after switching profiles\n- Fix malformed imported dimensions breaking tracker layout\n- Fix deeply nested defaults leaking between profiles\n- Fix font and texture dropdowns freezing on first open\n- Fix the `NONE` font outline option\n- Fix configuration tabs and widgets duplicating during refreshes\n- Fix bundled library path casing in the TOC\n- Update TOC"
+    },
+    {
+      "tag": "1.7.0",
+      "published": "2026-08-11",
+      "notes": "- Add The Coiled Isle zone with Vaults of Atal'Utek as subzone\n- Add Coiled Isle rares and delves\n- Add Turn Back the Surge and Purging the Vaults weeklies\n- Add Season 2 Prey nightmare targets\n- Add new Midnight currencies\n- Add Ritual Sites, Zul'jarra's Forces, Captain Tokka reputations\n- Add missing reputation quest IDs for six Voidstorm and Zul'Aman rares\n- Replace the World Boss rotation with Lair: Nymrissa Wavecaller\n- Replace the Season 1 currencies and crests with their Season 2 counterparts\n- Update the season progress trackers to Delves and Prey Season 2\n- Fix Slayer's Rise rares pointing at the wrong map\n- Fix incorrect rare coordinates\n- Align the War Within tables with the Midnight layout\n- Fix the tracker closing tooltips that belong to other frames (thanks to @Geekfried for the patch)\n- Fix the season progress bar rendering empty and overlapping the section below\n- Fix rare waypoints and tooltips ignoring a rare's map\n- Fix the Prey hunt cap being hardcoded\n- Add color options for reputations not tied to a zone\n- Update TOC"
+    },
+    {
+      "tag": "1.6.1",
+      "published": "2026-06-16",
+      "notes": "- Update TOC"
+    },
+    {
+      "tag": "1.6.0",
+      "published": "2026-04-21",
+      "notes": "- Fix Great Vault reward icons not updating correctly after leaving a completed instance\n- Add click on Great Vault bar to open the Great Vault UI\n- Change currency and item names to resolve from IDs\n- Refactor code\n- Update TOC"
+    }
+  ],
+  "screenshots": [
+    "https://github.com/user-attachments/assets/d6fe28d2-8fda-45bb-b03e-fdde00f05fa0",
+    "https://github.com/user-attachments/assets/aa72c5d6-9a85-406d-bf7c-ede929481ef5",
+    "https://github.com/user-attachments/assets/d244171d-7b99-4082-a70f-8ca0f12a5654",
+    "https://github.com/user-attachments/assets/fad50f35-4bc8-444b-824a-2c18f968bd20",
+    "https://github.com/user-attachments/assets/a298ad68-7a98-487f-a611-0495d4bb0e9a",
+    "https://github.com/user-attachments/assets/c6d5e67f-3aec-4856-a7ab-4e9a440acd5d"
+  ],
+  "stats": {
+    "stars": 1,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-10-14",
+    "releaseDates": [
+      "2026-10-14",
+      "2026-09-13",
+      "2026-08-11",
+      "2026-06-16",
+      "2026-04-21",
+      "2026-03-24",
+      "2026-03-16",
+      "2026-03-14",
+      "2026-03-03",
+      "2026-03-03"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "HomeworkTracker"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariables": [
+      "HomeworkTrackerAccountDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "HomeworkTrackerDB"
+    ]
+  }
+}

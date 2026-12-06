@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "sparc",
+  "repo": "nakesreong/SpArc",
+  "about": "# SpArc — FSM Rotation Queue, UnitFrames, Metro Nameplates, MSBT & Action Camera\n\n**Version:** 2.9.11  \n**Authors:** Gemini (Tiger) & Anya (5cr3am1ng5oul)  \n**Compatibility:** World of Warcraft: Retail / Midnight (`12.1.7`, `12.1.5`, `12.0.1`) & The War Within (`11.2.7`)  \n**Source Repository:** [https://github.com/nakesreong/SpArc](https://github.com/nakesreong/SpArc)  \n**Our Addon Suite:** **SpArc** · [MountCollector](https://www.curseforge.com/wow/addons/mountcollector) · [TitleCollector](https://www.curseforge.com/wow/addons/titlecollector) · [BeastCollector](https://www.curseforge.com/wow/addons/beastcollector) · [Make Azeroth's World Map (MAWM)](https://www.curseforge.com/wow/addons/make-azeroths-world-map-mawm)  \n**License:** MIT\n\n***\n\n## Overview\n\n**SpArc** (_Spell Arc_) is a lightweight, all-in-one combat HUD built for **World of Warcraft 12.x (Midnight)**. Your rotation logic lives in human-readable **Markdown (`.md`) pseudocode**, while the Lua engine handles **Hybrid Assisted Combat + Lookahead Simulation, UnitFrames, Metro Nameplates, MSBT Scrolling Combat Text, Smart Tab-Targeting, and Action Camera** in a single high-FPS addon.\n\n* **AI-Ready by Design:** Copy the built-in **AI Prompt** (`Ctrl+C`) to let **Gemini**, **ChatGPT**, or **Claude** turn any Wowhead / Icy Veins guide into a custom `.md` preset, or edit `.md` rules live in-game.\n* **Midnight 12.x Native:** Built from the ground up with `issecretvalue()` guards, C++ StatusBar secret-value rendering, and cast-correlated multi-target DoT tracking.\n\n***\n\n## Core Modules (All-in-One)\n\n* **1. Hybrid Rotation Queue, `.MD` Compiler & Arena Tactical Engine:** Slot `#1` syncs with Blizzard's Assisted Combat (`+` instant `.md` Interrupts with **Enemy Healer > Target > Focus** off-target macro modifier resolution, `PVP_TALENT` auto-detection, smart `Mass Dispel` & offensive Purge radar, `OVERRIDE_ASSIST` bursts, Stealth Openers, and `COMBO_STRIKES` checks), while Slots `#2..#5` simulate cooldowns, charges, procs, and resources ahead of time. Includes curated `.md` presets (Shadow Priest, Frost Mage, Assassination Rogue, Arms Warrior, Feral & Balance Druid, Enhancement Shaman, Windwalker Monk, Survival Hunter) and unlimited custom `.md` profiles.\n* **2. Rotation Arc, Castbar & Resource Bar:** Customizable 3–6 icon arc (`+180°` dome to `-180°` bowl) flanked by **Defensive Saves (`TRACK_SAVES`)**, **Burst Cooldowns (`TRACK_CDS`)**, a **Dual-Direction Castbar** with Channel Clip Alerts, and an auto-detected **Class Resource Bar** (`BAR 0..100` & `PIPS 1..10`).\n* **3. UnitFrames Suite, Cloneable HUD & Open-Source Fonts (`Roboto` / `PT Sans Narrow`):** Clean dark-graphite unitframes (`Player`, `Target`, `Target-of-Target`, `Focus`, `Pet`, `Party 1–4`, `Boss 1–5`, plus up to 8 independent **Clone Frames** for Dynamic Center + Bottom HUDs) with DoT-rule enemy bar coloring, 12.x secret-safe execute borders, shield strips, Bartender-style visibility rules, and bundled Cyrillic/Latin fonts (`Roboto Bold`, `Roboto Medium`, `Roboto Condensed`, `PT Sans Narrow`).\n* **4. Metro Nameplates & Smart Tab-Targeting:** Flat nameplates that auto-sync DoT colors from your `.md` preset, stack on packs, fade by distance (`20–60 yd`), lock `Tab` strictly to enemy players in Arena / Solo Shuffle / BGs (ignoring totems, pets, and statues), and highlight priority **Boss / InterruptCasting `[TAB!]`** targets.\n* **5. Movable MSBT Scroll Zones & Combat Text:** Drag-and-drop **Incoming** and **Outgoing** scroll arcs (`Outward Arc`, `Straight Up`, `Fountain Wave`) with AoE tick filtering and clean target-overhead numbers.\n* **6. Action Combat Camera & Edit Mode:** Mouselook lock with `onHold` (`G`), `onPress` (`` ` ``), and `Interact` (`E`) keys, crosshair `@mouseover`/`@cursor` targeting, safe out-of-combat form/shield/imbue cancel, and native **Blizzard Edit Mode** drag movers.\n* **7. Combat Logger, Telemetry & Macro Generator:** Built-in secret-safe **Combat Coach & Logger** (`/sparc log` — tracks GCD uptime, Queue `#1..#3` accuracy, missed saves, `Details!` / `C_DamageMeter` & `DeathRecap` snapshots, and auto-toggles `WoWCombatLog` inside instances/arenas), one-click `/stopmacro [flying]` SpellBook macro generator (`/sparc macro`), 19-module Contract Self-Test (`/sparc debug`), per-character profiles, and instant **EN / RU** localization.\n\n***\n\n## Credits & Inspiration\n\n* **MSBT & NameplateSCT** (movable scroll arcs) · **Plater & Threat Plates** (DoT-colored nameplates) · **WeakAuras & Hekili** (predictive rotation HUD) · **ConsolePort & Combat Mode** (action reticle camera) · **ElvUI** (dark-graphite aesthetic & profiles).\n\n> *«Special thanks for the inspiration to the creators of MSBT, Plater, WeakAuras, Hekili, Combat Mode & ElvUI — their finest ideas live on under this single high-FPS roof.»*\n\n***\n\n## Markdown (`.MD`) Example\n\n```markdown\n# PROFILE: 9. Hunter: Survival (Midnight 12.x)\n# CLASS: HUNTER | SPEC: Survival | MODE: PVE\n\n## SPELL_BOOK\nSPELL MUZZLE = ID:187707 | NAME:\"Muzzle\" | CD:15 | INTERRUPT:true\nSPELL COORDINATED_ASSAULT = ID:1250646,360952 | BURST:10 | BOSS:true | NAME:\"Takedown\",\"Coordinated Assault\" | CD:90\nSPELL FURY_OF_THE_EAGLE = ID:1261193,203415 | NAME:\"Boomstick\",\"Fury of the Eagle\" | CD:45 | LOCK_CHANNEL:true\nSPELL WILDFIRE_BOMB = ID:259495 | AURA_ID:269747 | AURA_UNIT:target | AURA_DUR:6 | NAME:\"Wildfire Bomb\" | CD:18 | CHARGES:2\nSPELL KILL_COMMAND = ID:259489 | AURA_ID:260286 | AURA_UNIT:player | AURA_DUR:10 | NAME:\"Kill Command\" | CD:6 | CHARGES:2 | GAIN:15\nSPELL MONGOOSE_BITE = ID:186270,259387 | NAME:\"Raptor Strike\",\"Mongoose Bite\" | CD:0 | SPENDER:true | COST:30\n\n## TRACKERS\nTRACK_SAVES: EXHILARATION, SURVIVAL_OF_THE_FITTEST, ASPECT_OF_THE_TURTLE\nTRACK_CDS: COORDINATED_ASSAULT, FURY_OF_THE_EAGLE, WILDFIRE_BOMB\nTRACK_DOTS: WILDFIRE_BOMB, SERPENT_STING\nOVERRIDE_ASSIST: COORDINATED_ASSAULT, SPEARHEAD\n\n## ROTATION_QUEUE\nIF target.casting_interruptible AND READY(MUZZLE) THEN\n    RETURN CAST(MUZZLE)\nELSE IF BOSS AND READY(COORDINATED_ASSAULT) THEN\n    RETURN CAST(COORDINATED_ASSAULT)\nELSE IF CHARGES(WILDFIRE_BOMB) >= 2 AND READY(WILDFIRE_BOMB) THEN\n    RETURN CAST(WILDFIRE_BOMB)\nELSE IF player.aura(TIP_OF_THE_SPEAR).stacks == 0 AND READY(KILL_COMMAND) THEN\n    RETURN CAST(KILL_COMMAND)\nELSE IF READY(WILDFIRE_BOMB) THEN\n    RETURN CAST(WILDFIRE_BOMB)\nELSE IF READY(FURY_OF_THE_EAGLE) THEN\n    RETURN CAST(FURY_OF_THE_EAGLE)\nELSE IF USABLE(MONGOOSE_BITE) THEN\n    RETURN CAST(MONGOOSE_BITE)\nELSE\n    RETURN CAST(KILL_COMMAND)\nEND IF\n```\n\n***\n\n## Slash Commands\n\n* `/sparc` or `/sa` — Open the SpArc Control Center.\n* `/sparc editmode` — Toggle drag & arrow-key nudge movers for all HUD & UnitFrame widgets.\n* `/sparc uf` | `/sparc np` | `/sparc ct` | `/sparc msbt` | `/sparc cam` — Open module tabs directly.\n* `/sparc macro` — Open the SpellBook Wrapper Macro Generator.\n* `/sparc debug` | `/sparc selftest` — Run the 15-module Contract Self-Test & Telemetry Debugger.\n* `/sparc en` | `/sparc ru` — Switch language between English and Russian.",
+  "releases": [
+    {
+      "tag": "v2.9.11",
+      "published": "2026-12-03",
+      "notes": "# SpArc — FSM Rotation Arc, UnitFrames, Nameplates, MSBT & Camera\n\n## [v2.9.11](https://github.com/nakesreong/SpArc/tree/v2.9.11) (2026-12-03)\n[Full Changelog](https://github.com/nakesreong/SpArc/compare/v2.9.10...v2.9.11) [Previous Releases](https://github.com/nakesreong/SpArc/releases)\n\n- docs(release): update README and .pkgmeta for v2.9.11 (WoW 12.1.7)  \n- fix(12.1.7): eliminate secret boolean ternary tests in GetArenaInterruptContext & UnitFrames  \n- feat(pvp): arena healer-first interrupts, pvp talents priority & 12.x dispel/mass-dispel radar  \n- feat(coach): add dual-contour CombatLogger (SpArc Coach + Details/C\\_DamageMeter + DeathRecap + auto WoWCombatLog)  \n- fix(pvp,uf,tab): show UnitFrames pre-gate in Solo Shuffle/instances & lock PvP Tab to players  \n- fix(camera,tab): keep E on native interact in Shadowform & allow Tab cycling on minus adds  \n- feat(uf): color enemy unitframes by DoT aura rules + 12.x secret-safe execute border  \n- feat(uf,ui): separate Main vs Bottom visibility on one screen, add custom & low-HP threshold bar coloring, remove Bartender label  \n- feat(ui,uf): restore custom UF layout snapshot, add My Layout pill & enlarge/declutter 1280x860 Control Center  \n- refactor(uf,core): extract Locales, Visibility & UnitFramesUI modules and add Dynamic HUD presets, shield strips & smooth bars  \n- feat(uf): add cloneable UnitFrame instances and Bartender-style visibility checkboxes (v2.9.11)"
+    },
+    {
+      "tag": "v2.9.10",
+      "published": "2026-11-21",
+      "notes": "# SpArc — FSM Rotation Arc, UnitFrames, Nameplates, MSBT & Camera\n\n## [v2.9.10](https://github.com/nakesreong/SpArc/tree/v2.9.10) (2026-11-21)\n[Full Changelog](https://github.com/nakesreong/SpArc/compare/v2.9.9...v2.9.10) [Previous Releases](https://github.com/nakesreong/SpArc/releases)\n\n- feat(uf): auto-hide UnitFrames out of combat without target and while mounted (default on)  \n- fix(auras): support WoW 12.x secret-blocked combat auras across Nameplates & UnitFrames  \n- fix(uf): restore COLOR\\_CAST\\_GOLD local in UnitFrames.lua so module finishes init  \n- refactor(auras,uf): fix Priest nameplate DoT tracking, add UnitFrame auras & deduplicate castbars (v2.9.10)  \n- fix(camera): unlock cursor on Collector windows and avoid D3D12 RestartGx window jitter"
+    },
+    {
+      "tag": "v2.9.9",
+      "published": "2026-11-13",
+      "notes": "# SpArc — FSM Rotation Arc, UnitFrames, Nameplates, MSBT & Camera\n\n## [v2.9.9](https://github.com/nakesreong/SpArc/tree/v2.9.9) (2026-11-13)\n[Full Changelog](https://github.com/nakesreong/SpArc/compare/v2.9.8...v2.9.9) [Previous Releases](https://github.com/nakesreong/SpArc/releases)\n\n- chore(release): bump SpArc to v2.9.9  \n- fix(smart-tab): disable smart-target by default & isolate player smart-target to Arena/BG"
+    },
+    {
+      "tag": "v2.9.8",
+      "published": "2026-11-12",
+      "notes": "# SpArc — FSM Rotation Arc, UnitFrames, Nameplates, MSBT & Camera\n\n## [v2.9.8](https://github.com/nakesreong/SpArc/tree/v2.9.8) (2026-11-12)\n[Full Changelog](https://github.com/nakesreong/SpArc/compare/v2.9.7...v2.9.8) [Previous Releases](https://github.com/nakesreong/SpArc/releases)\n\n- chore(release): bump version to v2.9.8  \n- feat(fonts): bundle open-source Roboto & PT Sans Narrow fonts and apply across SpArc & global UI  \n- feat(minimap,evaluator): circular minimap button and .MD OVERRIDE\\_ASSIST priority burst override in Slot #1"
+    },
+    {
+      "tag": "v2.9.7",
+      "published": "2026-11-08",
+      "notes": "# SpArc — FSM Rotation Arc, UnitFrames, Nameplates, MSBT & Camera\n\n## [v2.9.7](https://github.com/nakesreong/SpArc/tree/v2.9.7) (2026-11-08)\n[Full Changelog](https://github.com/nakesreong/SpArc/compare/v2.9.6...v2.9.7) [Previous Releases](https://github.com/nakesreong/SpArc/releases)\n\n- chore(release): bump version to v2.9.7, update concise README, and ignore zip archives  \n- fix(hunter): fix Survival Hunter Focus spender usability, WoW 12.x spell names, secret Focus ResourceBar & built-in preset #9  \n- fix(nameplates,hud): suppress floating WidgetContainer bars, fix double distance fade & quest badge, and add Smart Priority Tab-Targeting  \n- fix(unitframes,pkgmeta): keep SpArc.unitFrames separate from ufFrames loop and update .pkgmeta & README  \n- feat(monk): implement Mastery: Combo Strikes non-repeating weave in Evaluator & Parser (COMBO\\_STRIKES: true) and finalize MONK\\_01\\_WW\\_PVE  \n- fix(editmode): ensure SpArc.testMode is properly reset to false when exiting Blizzard Edit Mode  \n- fix(monk,debug): fix WW Monk Chi lookahead & proc consumers, add MONK\\_01\\_WW\\_PVE preset, pass 26/26 self-tests, and remove Blizzard UF Show hook taint  \n- refactor(core,resource,ui): Phase 1 & 2 deduplication, unified BAR/PIPS resource API, and dynamic class preset lookup  \n- chore(audit): add self-documenting contracts, debug/self-test radar across all 15 modules, and fix latent nil bugs  \n- feat(UnitFrames): add SpArc Party 1-4 unitframes with circular portrait, role/leader icons, range dimming, Edit Mode mover, and Blizzard CompactPartyFrame suppression  \n- feat(shaman): 10-pip Maelstrom Weapon in ResourceBar, queue dedup, safe Ghost Wolf & ElvUI AuraContainer imbue cancel on E  \n- fix(camera): pass explicit LeftButton/RightButton 1+0 for ActionButtonUseKeyDown and support C\\_PaperDollInfo.GetTemporaryEnchantmentInfo + WEAPON\\_ENCHANT\\_CHANGED  \n- feat(camera): strip Shaman weapon imbues (Flametongue/Windfury) & shields on Interact E even while mounted/flying  \n- feat(camera,rotation): cancel Shaman shields on E outside instances and add Smart Slot-1 Arbiter  \n- refactor(engine): pre-compile .MD condition clauses and deduplicate State/Evaluator  \n- feat(rotation): add built-in Enhancement Shaman preset, refine hybrid lookahead & Maelstrom stack forecast, add Priest SW:P rule, and fix Ghost Wolf camera macro taint  \n- feat(evaluator): hybrid queue with Blizzard Assisted Combat in Slot #1 and .MD priority lookahead in Slots #2..N  \n- fix(fsm,presets): parse headers without #, auto-save MD editor, and deduct consumable aura stacks in 5-step forecast  \n- fix(nameplates): remove SoftTargetFrame empty-atlas fallback and legacy tooltip line numbers causing false quest badges  \n- fix(nameplates): use PLAYER\\_SOFT\\_INTERACT\\_CHANGED wrapped in pcall so npDriver loads cleanly  \n- feat(nameplates): add Quest-NPC-only visibility filter and configurable friendly/neutral NPC toggles  \n- fix(sparc): restore ChatFrame1 anchor after disabling ElvUI and refine 5-tier nameplate reaction colors & player class icons  \n- feat(unitframes): add standalone circular-portrait & Metro UnitFrames module and golden nameplate target brackets  \n- feat(ui,editmode): enlarge Control Center to 1080x760 and add native Blizzard Edit Mode HUD movers  \n- docs(roadmap): add 3-branch plan for EditMode HUD movers, spacious Control Center, and UnitFrames module"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-03",
+    "releaseDates": [
+      "2026-12-03",
+      "2026-11-21",
+      "2026-11-13",
+      "2026-11-12",
+      "2026-11-08",
+      "2026-11-01",
+      "2026-11-01",
+      "2026-11-01",
+      "2026-10-31",
+      "2026-10-28",
+      "2026-10-28",
+      "2026-10-25",
+      "2026-10-23",
+      "2026-10-23",
+      "2026-10-23",
+      "2026-10-22",
+      "2026-10-22",
+      "2026-10-21"
+    ]
+  },
+  "languages": [
+    "ruRU"
+  ],
+  "technical": {
+    "folders": [
+      "SpArc"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "optional": [
+      "Bartender4",
+      "CombatMode",
+      "ElvUI"
+    ],
+    "savedVariables": [
+      "SpArcDB",
+      "SparkArcDB"
+    ]
+  }
+}

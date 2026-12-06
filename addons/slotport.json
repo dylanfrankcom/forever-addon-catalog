@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "slotport",
+  "repo": "Nightwalker559/SlotPort",
+  "about": "# SlotPort\n\nExport and import your action bar layouts and macros between characters, as one compact string you can copy, share or store anywhere.\n\nFor World of Warcraft Retail (12.1.0, 12.1.5). English and German. Works with the default Blizzard UI and ElvUI; Bartender4 is detected.\n\n**Author:** Nightwalker559 · **License:** MIT with AI restriction\n\n---\n\n## Features\n\n- **Action bars:** select whole bars or single slots. Supported: spells, items, toys, macros, mounts, battle pets, equipment sets, flyouts, pet spells and the single-button assistant.\n- **Macros:** export global and character macros. Macros with the same name are updated, missing ones created.\n- **One string:** slots and macros together, compressed, starting with `!SP3!`.\n- **Every bar in slot order:** Bar 1-6, Bonus Bar 1-4 (class form bars show the form name), Skyriding, Bonus Bar 6 and Action Bar 6-8. The default UI uses Blizzard's bar names, ElvUI its own. Bars that are switched off are greyed out but can still be exported.\n- **Reset slots** before importing a new layout.\n- **Clear feedback:** the export reports empty slots, the Log page lists everything imported or skipped, and why.\n\n## Usage\n\nOpen the window with `/sp` or `/slotport` (sidebar: Bars, Macros, Log).\n\n- **Export:** select bars (click a bar header) or single slots, or macros on the Macros page. Click **Export** and copy the string with Ctrl+C.\n- **Import:** on the target character open `/sp`, click **Import**, paste the string and confirm. Macros are imported first, then the slots. Not possible in combat.\n\n| Command | What it does |\n| --- | --- |\n| `/sp` | Open or close the window |\n| `/sp macros` | Open the macros page |\n| `/sp export` | Export the selected slots and show the string |\n| `/sp import <string>` | Import a string (slots, macros or both) |\n| `/sp debug` | Bar and slot diagnostics (`/sp debug slots`, `bonus`, `spell <id>` for details) |\n| `/sp help` | List the commands |\n\n## Good to know\n\n- Empty slots in the export clear the matching slot on import.\n- Macros without `#show`/`#showtooltip` keep their exported icon; macros with it get the default icon so it stays dynamic.\n- Slots whose spell, item or macro does not exist on the target character are skipped and logged.\n- WoW allows 120 global and 18 character macros; macros over the limit are skipped.\n\n---\n\nSee the [changelog](https://github.com/Nightwalker559/SlotPort/blob/main/CHANGELOG.md) for the version history.\n\n## Feedback\n\nFound a bug or have an idea? [Open an issue on GitHub](https://github.com/Nightwalker559/SlotPort/issues). `/sp debug` output helps a lot for bar and slot problems.\n\n## License\n\nMIT with AI restriction (no use for AI or machine learning), see [LICENSE.md](https://github.com/Nightwalker559/SlotPort/blob/main/LICENSE.md).",
+  "releases": [
+    {
+      "tag": "1.2.3",
+      "published": "2026-11-19",
+      "notes": "## 1.2.3\n\n### Changed\n- TOC: added Interface 12.1.7 (120107).\n- Internal cleanup: one shared locale helper and one decoder for import strings, no change in behavior."
+    },
+    {
+      "tag": "1.2.2",
+      "published": "2026-10-30",
+      "notes": "## 1.2.2\n\n### New\n- Characters page: the action bar layout of every character you log in on is saved automatically, per specialization, together with the character's own macros. Characters expand into their specializations; \"Copy\" opens the export string to paste into Import on a new character, so you no longer have to log into the old one first. Only characters of your current class are listed; \"Show all characters\" lists everyone.\n- `/sp debug spell <id>` also shows the base/override spell, the current shapeshift form and whether picking the spell up works.\n\n### Fixed\n- Spells that change with the shapeshift form (Druid: Wild Charge, Stampeding Roar) were exported as the variant of the form the character was in (cat/bear) and then reported as \"not in spellbook\" when imported in another form. Export now stores the base spell, and import resolves older strings to it as well.\n- Importing a macro slot that was exported by the start of its body (macro name unavailable) never looked at character macros.\n- The log page keeps only the newest 20000 characters instead of growing without limit.\n\n### Changed\n- The main window only listens to action bar changes while it is open.\n- Internal: bars, ElvUI support and slot selection (`Core/`) and widgets, macro page and characters page (`UI/`) are split into separate files; shared constants live in one place."
+    },
+    {
+      "tag": "1.2.1",
+      "published": "2026-10-12",
+      "notes": "## 1.2.1\n\n### New\n- Export now reports how many of the exported slots are empty, and warns when all of them are (importing empty entries only clears the target slots). Shown for `/sp export` and the Export button.\n- `/sp debug bonus`: dumps Blizzard's own bar classification (bonus/vehicle/override/extra/multicast bar indices, bonus bar index per action page, page -> bar frame).\n- `/sp debug slots` now also shows each slot's texture and `HasAction`; `/sp debug` shows the bonus bar index of every registered bar.\n\n### Changed\n- The bar list is always in physical slot order: Bar 1-6, Bonus Bar 1-4, Skyriding, Bonus Bar 6, Action Bar 6-8. Under ElvUI the ElvUI bars 7-10 and 13-15 now sit at their slots instead of after Skyriding/Bonus Bar 6.\n- Under ElvUI the bars use ElvUI's own names only (\"Bar 1\" ... \"Bar 15\"; Skyriding and Bonus Bar 6 have no ElvUI number); the Default UI uses Blizzard's names. ElvUI bars 7-10 were called \"ElvUI 7-10\" before.\n- Under ElvUI, bars 7-10 are now dimmed when switched off in ElvUI, like bars 2-6 and 13-15 (before they always counted as active). The \"(inactive)\" suffix is gone; dimmed bars are only greyed out.\n- German bar names follow the converter naming: \"Aktionsleiste 1 - Page 2\", \"Bonus Bar 1-4/6\", \"Skyriding\".\n- The bar frame for a Default UI bar is now looked up through Blizzard's `MultiActionBar_GetBarForPage` (the old frame table remains as a fallback).\n- Export treats a slot as empty when `C_ActionBar.HasAction` reports no action, e.g. leftover placeholders of deleted macros (type `macro`, id 0).\n- Fixed slot ranges (bars 1-6, bonus bars 73-132, Action Bar 6-8) checked against Blizzard's `C_ActionBar` data; no changes were needed.\n- TOC Interface versions are now 12.1.0 and 12.1.5 (12.0.7 dropped)."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-19",
+    "releaseDates": [
+      "2026-11-19",
+      "2026-10-30",
+      "2026-10-12"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "SlotPort"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "optional": [
+      "ElvUI"
+    ],
+    "savedVariables": [
+      "SlotPortDB"
+    ]
+  }
+}

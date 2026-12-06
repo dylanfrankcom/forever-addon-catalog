@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "nomoreworldquests",
+  "repo": "graffhyrum/NoMoreWorldQuests",
+  "about": "# No More World Quests\n\n  ![No More World Quests](https://raw.githubusercontent.com/graffhyrum/NoMoreWorldQuests/master/assets/logo/logo-128.png)\n\n**Retail-only** World of Warcraft addon that hides world quest UI while you play. Quests still complete normally — only presentation is suppressed.\n\nSuppression is **off by default**. Turn it on when you want a quieter world.\n\n## What it does\n\nWhen suppression is **on**, the addon hides **during-quest world quest presentation**:\n\n| Surface | Hidden content |\n|---------|----------------|\n| Minimap | World quest pins |\n| World map | World quest pins (plus Blizzard WQ map filter sync when the API allows) |\n| Intrusion | Zone vignettes and talking-head frames (visual + audio) |\n| Objective tracker | World quest objective lines |\n\n**Always shown** (never suppressed):\n\n- Manual turn-in dialogs and reward selection\n- Quest-complete banners and reward toasts\n- Any other completion UI\n\nWhile suppression is on and you enter an **active world quest zone**, the minimap control **pulses** so you know a WQ is nearby — without restoring pins, tracker lines, or talking heads.\n\n## Controls\n\n| Action | Result |\n|--------|--------|\n| Minimap button — **left-click** | Toggle suppression on/off |\n| Minimap button — **right-click** | Open settings |\n| `/nmwq` | Toggle suppression |\n| `/nmwq status` | Print current on/off state |\n\nSettings are per **character** and persist across sessions. v1 is all-or-nothing: no per-surface toggles yet.\n\n## Installation\n\n1. Download or clone this repository.\n2. Copy the `NoMoreWorldQuests` folder into your WoW addons directory:\n   ```\n   World of Warcraft\\_retail_\\Interface\\AddOns\\NoMoreWorldQuests\\\n   ```\n3. Enable **No More World Quests** on the character select or in-game AddOns list.\n\nRequired libraries (LibStub, LibDataBroker, LibDBIcon) are **bundled** under `libs/` — no separate installs.\n\n## Requirements\n\n- **WoW Retail** (Classic / Era not supported in v1)\n- Interface version: **120105** (see `NoMoreWorldQuests.toc`)\n\n## What it does *not* do\n\n- Block quest credit, progress, or completion\n- Hide bonus objectives, rares, or regular quests (world quests only in v1)\n- Integrate with other addons (e.g. World Quest Tracker)\n- Restore a saved snapshot of your Blizzard map filter — turning suppression off re-enables the WQ filter checkbox\n\n## Project layout\n\n```\ncore/          Controller, visibility rules, debounce\nsurfaces/      Minimap, world map, objective tracker, intrusion hooks\nsync/          Blizzard WQ map filter sync on toggle\nactive/        Active WQ zone detection and minimap alert\nui/            Settings, minimap button, slash commands\nlibs/          Vendored LibDBIcon stack\nassets/logo/   Addon icon assets\ndocs/          Design notes and ADRs\nCONTEXT.md     Domain glossary and product language\n```\n\nArchitecture follows a pluggable **suppression controller + visibility rules + surfaces** model. See [docs/adr/0001-pluggable-suppression-architecture.md](https://github.com/graffhyrum/NoMoreWorldQuests/blob/master/docs/adr/0001-pluggable-suppression-architecture.md).\n\n## Development\n\nDomain terms and behavior contracts live in [CONTEXT.md](https://github.com/graffhyrum/NoMoreWorldQuests/blob/master/CONTEXT.md). Agent and issue-tracker notes are under [docs/agents/](https://github.com/graffhyrum/NoMoreWorldQuests/blob/master/docs/agents).\n\nBlizzard UI reference (optional, local): `%USERPROFILE%\\.agents\\repos\\wow-ui-source\\` — see `wow-ui-source` skill in `~/.agents/skills/`. Not shipped with the addon.\n\n### Dev dependencies\n\n| Tool | Role |\n|------|------|\n| [just](https://github.com/casey/just) | Project command runner (`just --list`) |\n| [Mechanic](https://github.com/Falkicon/Mechanic) | Offline tests, lint, format, in-game dashboard |\n| [Bun](https://bun.sh/) | Runs version/publish scripts |\n| [Changesets](https://github.com/changesets/changesets) | Changelog + semver (`bun add -d @changesets/cli`) |\n\nQuick start:\n\n```bash\njust bootstrap        # first-time Mechanic setup (see docs/mechanic-setup.md)\njust test             # sandbox + Busted\njust test-scripts     # bun tests for release scripts\njust check            # validate TOC + lint\njust retail-status    # live client Interface vs TOC\n```\n\nMechanic install and `~/.mechanic/config.json` paths: [docs/mechanic-setup.md](https://github.com/graffhyrum/NoMoreWorldQuests/blob/master/docs/mechanic-setup.md).\n\n### Changelog and releases\n\nFor a retail TOC bump, run `just retail-status`, `just retail-bump`, and `just pre-release`. The agent workflow is `.agents/skills/curseforge-retail-release/SKILL.md`. A push to `master` tags `v*` and publishes to CurseForge.\n\nFeature work: `bun run changeset`, PR, then Version Packages. See [.changeset/README.md](https://github.com/graffhyrum/NoMoreWorldQuests/blob/master/.changeset/README.md).\n\nLocal tag fallback: `just publish-tag`.\n\n## License\n\nOriginal addon code is [MIT](https://github.com/graffhyrum/NoMoreWorldQuests/blob/master/LICENSE).\n\nBundled **LibDBIcon-1.0** in `libs/` is **GPL-2.0-or-later** and is not covered by MIT — see [libs/THIRD_PARTY_NOTICES.md](https://github.com/graffhyrum/NoMoreWorldQuests/blob/master/libs/THIRD_PARTY_NOTICES.md).",
+  "releases": [
+    {
+      "tag": "v1.0.4",
+      "published": "2026-11-15",
+      "notes": "# No More World Quests\n\n## [v1.0.4](https://github.com/graffhyrum/NoMoreWorldQuests/tree/v1.0.4) (2026-11-15)\n[Full Changelog](https://github.com/graffhyrum/NoMoreWorldQuests/compare/v1.0.3...v1.0.4) [Previous Releases](https://github.com/graffhyrum/NoMoreWorldQuests/releases)\n\n- Merge pull request #10 from graffhyrum/changeset-release/master  \n    chore: version packages  \n- chore: version packages  \n- Merge pull request #9 from graffhyrum/chore/retail-interface-120105  \n    chore: bump Retail Interface to 120105 for WoW 12.1.5  \n- fix(ci): pin Mechanic and fail closed when tests do not run  \n    Install Mechanic from a pinned commit with its constraints and dev extra  \n    so afd's httpx import succeeds, map core/ for sandbox discovery on Linux,  \n    and reject Mechanic JSON results that did not actually pass.  \n- chore: use a patch changeset for the 12.1.5 Interface bump  \n    Keep this PR to the Interface/docs change and a changeset. Version Packages  \n    will cut 1.0.4 after merge so the Changesets PR check can pass without a  \n    double bump.  \n- chore(release): bump to 1.0.4 for WoW 12.1.5  \n    Update the Retail Interface to 120105 (live 12.1.5) via the existing retail-bump flow.  \n- Merge pull request #8 from graffhyrum/chore/curseforge-retail-release-skill  \n    docs(agents): point retail publish at curseforge-retail-release  \n- fix(ci): skip changeset status for agent docs  \n    Changesets / status treats any matched file as a release. This PR only moves the retail skill pointer, so those paths are ignored.  \n- docs(agents): point retail publish at the shared skill  \n    Other addons need the same CurseForge retail bump. The steps live in the user skill curseforge-retail-release. This repo keeps the review-surface list and a pointer.  \n- chore: automate retail TOC bumps and CurseForge publish"
+    },
+    {
+      "tag": "v1.0.3",
+      "published": "2026-09-16",
+      "notes": "# No More World Quests\n\n## [v1.0.3](https://github.com/graffhyrum/NoMoreWorldQuests/tree/v1.0.3) (2026-09-16)\n[Full Changelog](https://github.com/graffhyrum/NoMoreWorldQuests/compare/v1.0.2...v1.0.3) [Previous Releases](https://github.com/graffhyrum/NoMoreWorldQuests/releases)\n\n- chore(release): bump to 1.0.3 for WoW 12.1.0"
+    },
+    {
+      "tag": "v1.0.2",
+      "published": "2026-06-17",
+      "notes": "# No More World Quests\n\n## [v1.0.2](https://github.com/graffhyrum/NoMoreWorldQuests/tree/v1.0.2) (2026-06-17)\n[Full Changelog](https://github.com/graffhyrum/NoMoreWorldQuests/compare/v1.0.1...v1.0.2) [Previous Releases](https://github.com/graffhyrum/NoMoreWorldQuests/releases)\n\n- chore(release): bump to 1.0.2 for WoW 12.0.7"
+    },
+    {
+      "tag": "v1.0.0",
+      "published": "2026-06-08",
+      "notes": "# No More World Quests\n\n## [v1.0.0](https://github.com/graffhyrum/NoMoreWorldQuests/tree/v1.0.0) (2026-06-08)\n[Full Changelog](https://github.com/graffhyrum/NoMoreWorldQuests/commits/v1.0.0) [Previous Releases](https://github.com/graffhyrum/NoMoreWorldQuests/releases)\n\n- chore: add CurseForge tag release workflow  \n- chore: set CurseForge project ID 1569103  \n- chore: add CurseForge packaging manifest and release metadata  \n- chore: add changesets changelog workflow with bun scripts  \n    Add Changesets config, CHANGELOG, and release scripts that bump package.json and sync NoMoreWorldQuests.toc after changeset version.  \n- chore: update .gitignore to include .env and add FUNDING.yml for sponsorship  \n- feat: add active WQ alerts, settings UI, and slash commands  \n- feat: implement suppression controller, surfaces, and map sync  \n- feat: vendor LibDBIcon and data broker libraries  \n- docs: add domain context, ADR, and agent reference  \n- chore: expand WoW UI globals for Lua language server  \n- chore: ignore SpecStory local session history  \n- Add MIT license with LibDBIcon GPL carveout.  \n    Document third-party terms in libs/THIRD\\_PARTY\\_NOTICES.md and point README at MIT vs bundled GPL.  \n- Add addon logo assets and wire minimap icon.  \n    CurseForge-ready PNG sizes plus in-game TGA; minimap and IconTexture use logo-64.  \n- Document vendored wow-ui-source for agent reference.  \n    Add AGENTS.md guidance, exclude repos/ from editor search and Cursor indexing.  \n- Merge commit 'fcde1c2a3b1f403477be64c8b33c964e299f38c7' as 'repos/wow-ui-source'  \n- Squashed 'repos/wow-ui-source/' content from commit 9746fb49  \n    git-subtree-dir: repos/wow-ui-source  \n    git-subtree-split: 9746fb49dbaaf708dbc1110180607154c10b55b7  \n- bd init: initialize beads issue tracking"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 2,
+    "lastRelease": "2026-11-15",
+    "releaseDates": [
+      "2026-11-15",
+      "2026-09-16",
+      "2026-06-17",
+      "2026-06-08"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "NoMoreWorldQuests"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "optional": [
+      "!Mechanic"
+    ],
+    "savedVariables": [
+      "NoMoreWorldQuestsDB"
+    ]
+  }
+}

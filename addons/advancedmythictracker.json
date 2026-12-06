@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "advancedmythictracker",
+  "repo": "Aeon234/AdvancedMythicTracker",
+  "about": "# Advanced Mythic Tracker\n\n[![Version](https://img.shields.io/github/v/release/Aeon234/AdvancedMythicTracker?style=for-the-badge&label=Version&color=538AED)](https://github.com/Aeon234/AdvancedMythicTracker/releases/latest)\n[![Downloads](https://img.shields.io/curseforge/dt/1037826?style=for-the-badge&label=Downloads&logo=curseforge&logoColor=white&color=F16436)](https://www.curseforge.com/projects/1037826)\n\n[![CurseForge](https://img.shields.io/badge/CurseForge-F16436?style=for-the-badge&logo=curseforge&logoColor=white)](https://www.curseforge.com/projects/1037826)\n[![GitHub Release](https://img.shields.io/badge/GitHub%20Release-121013?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Aeon234/AdvancedMythicTracker/releases)\n\nAdvanced Mythic Tracker is a Mythic+ addon for retail World of Warcraft. It adds a Tracker tab to the\nGroup Finder with your keystone, rating, season dungeons, weekly runs, Great Vault and your party's keys,\nand replaces Blizzard's Mythic+ tracker with its own timer while you're in a key.\n\n## Features\n\n### Dashboard\n\nOpen the Group Finder (**I**) and click the **Tracker** tab. You can also bind a key to it under\nKey Bindings → Advanced Mythic Tracker.\n\n- **Top bar**: the key in your bags, your Mythic+ rating, your best run this week and this season, and the\n  current affixes. Shift-click your rating to link it in chat, or right-click it to copy your Raider.IO link.\n- **Season dungeons**: every dungeon this season sorted by score, with your best level and time. A time\n  over the timer shows in red. Click a dungeon icon to teleport there. A grayed-out icon is on cooldown, and\n  a faded one is a teleport you don't have yet; its tooltip tells you which key level to time.\n- **This week's runs**: every key since the weekly reset, newest first, including depleted and abandoned\n  ones. Hover a run to see its score and boss kill times against your personal best. Runs the addon\n  recorded also show each player's spec.\n- **Great Vault**: your dungeon row with its eight pips and three reward slots, plus the time until reset.\n  Click a slot to open the vault. The track glows when you have rewards to collect.\n- **Party keystones**: your group's keys, highest first. Hover a player for their rating and best level in\n  each dungeon. Party members don't need this addon, since keys are also read from BigWigs, Details!,\n  EnhanceQoL and other addons that share them.\n\nThe dashboard uses Blizzard's art. With ElvUI, Aurora or EllesmereUI installed, it uses their skin instead.\n\n### Mythic+ timer\n\n- Counts up or down, with the +1, +2 and +3 times marked. The bar changes color when you drop a tier.\n- Enemy forces count and percentage.\n- Boss kill times compared to your personal best.\n- Deaths and the time they cost, with a tooltip of who died.\n- Dungeon name, key level and affixes.\n\nIt comes with three styles: Minimal, Panel and Aeon. You can drag elements into a different order and set\nthe font, color and bar texture of each one, with LibSharedMedia support. Preview mode fills the timer\nwith sample data so you can set it up outside a key.\n\nWhile the timer is up, Blizzard's objective tracker is hidden, and it comes back when the key ends.\nKaliel's Tracker is hidden the same way. If you'd rather keep your tracker, turn the timer off under\n**Timer → General**. The dashboard keeps working without it.\n\n### Other\n\n- **Auto-slot keystone**: puts your key in the Font of Power for you.\n- **Auto-gossip**: in a key, picks the NPC dialogue option when there's only one. Hold Ctrl to skip it.\n- **Profiles**: per character, with import and export.\n\n## Commands\n\nSettings open with `/amt`, the minimap button or the addon compartment.\n\n| Command                                 | What it does                |\n| --------------------------------------- | --------------------------- |\n| `/amt`                                  | Open or close the settings  |\n| `/amt demo`                             | Toggle the timer preview    |\n| `/amt demo live`                        | Toggle an animated preview  |\n| `/amt style minimal`, `panel` or `aeon` | Switch the timer style      |\n| `/amt undo`                             | Undo the last style switch  |\n| `/amt version`                          | Print the installed version |\n\n## Languages\n\nEnglish and Russian. Thanks to Hollicsh for the Russian translation.\n\nIf you want to add a language, copy `Locales/ruRU.lua`, change the locale check at the top, translate the\nright-hand side of each line and add your file to `Locales/Locales.xml`. Anything you leave untranslated\nshows in English.\n\n## Bugs and suggestions\n\nUse the [issue tracker](https://github.com/Aeon234/AdvancedMythicTracker/issues). If you got a Lua error,\ninclude the full text. [BugSack](https://github.com/funkydude/BugSack) makes it easy to copy.",
+  "releases": [
+    {
+      "tag": "3.1.0",
+      "published": "2026-12-01",
+      "notes": "# Advanced Mythic Tracker\n\n## 3.1.0\n\n- Updated for patch 12.1.5.\n\nSettings:\n\n- Escape closes the settings window.\n\nFixes:\n\n- The timer now hides Blizzard's objective tracker during a key without running Blizzard's tracker code, which\n  could cause blocked-action errors when an action bar is snapped to the tracker in Edit Mode.\n- Hiding or showing the objective tracker during combat now waits until combat ends. After a reload mid-pull, the\n  tracker stays visible until then."
+    },
+    {
+      "tag": "v3.0.4",
+      "published": "2026-09-21",
+      "notes": "# Advanced Mythic Tracker\n\n## [v3.0.4](https://github.com/Aeon234/AdvancedMythicTracker/tree/v3.0.4) (2026-09-21)\n[Full Changelog](https://github.com/Aeon234/AdvancedMythicTracker/compare/v3.0.3...v3.0.4) [Previous Releases](https://github.com/Aeon234/AdvancedMythicTracker/releases)\n\n- fix(profiles): encode export strings with C\\_EncodingUtil instead of LibSerialize"
+    },
+    {
+      "tag": "v3.0.3",
+      "published": "2026-09-18",
+      "notes": "# Advanced Mythic Tracker\n\n## [v3.0.3](https://github.com/Aeon234/AdvancedMythicTracker/tree/v3.0.3) (2026-09-18)\n[Full Changelog](https://github.com/Aeon234/AdvancedMythicTracker/compare/v3.0.2...v3.0.3) [Previous Releases](https://github.com/Aeon234/AdvancedMythicTracker/releases)\n\n- chore(locale): removed empty german locales  \n- Add RU locales (#37)  \n    * Update Locales.xml  \n    * Create RU locale  \n    * Update AdvancedMythicTracker.toc  \n    * Update Locale.lua  \n    * Update ruRU.lua"
+    },
+    {
+      "tag": "v3.0.2",
+      "published": "2026-09-18",
+      "notes": "# Advanced Mythic Tracker\n\n## [v3.0.2](https://github.com/Aeon234/AdvancedMythicTracker/tree/v3.0.2) (2026-09-18)\n[Full Changelog](https://github.com/Aeon234/AdvancedMythicTracker/compare/v3.0.1...v3.0.2) [Previous Releases](https://github.com/Aeon234/AdvancedMythicTracker/releases)\n\n- chore(locale): refresh the German locale  \n- fix(build): commit Libs/embeds.xml so the packaged addon can load its libraries"
+    },
+    {
+      "tag": "v3.0.1",
+      "published": "2026-09-17",
+      "notes": "# Advanced Mythic Tracker\n\n## [v3.0.1](https://github.com/Aeon234/AdvancedMythicTracker/tree/v3.0.1) (2026-09-17)\n[Full Changelog](https://github.com/Aeon234/AdvancedMythicTracker/compare/v3.0.0...v3.0.1) [Previous Releases](https://github.com/Aeon234/AdvancedMythicTracker/releases)\n\n- feat(dashboard): EllesmereUI skin for the tab, background and scroll bar"
+    }
+  ],
+  "stats": {
+    "stars": 2,
+    "openIssues": 0,
+    "contributors": 2,
+    "lastRelease": "2026-12-01",
+    "releaseDates": [
+      "2026-12-01",
+      "2026-09-21",
+      "2026-09-18",
+      "2026-09-18",
+      "2026-09-17",
+      "2026-09-17",
+      "2026-03-28",
+      "2025-08-15",
+      "2025-08-08",
+      "2025-08-05",
+      "2025-05-11",
+      "2025-05-04",
+      "2025-04-06",
+      "2024-10-24",
+      "2024-10-09",
+      "2024-09-29",
+      "2024-09-27"
+    ]
+  },
+  "languages": [
+    "ruRU"
+  ],
+  "technical": {
+    "folders": [
+      "AdvancedMythicTracker"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "optional": [
+      "ElvUI",
+      "ElvUI_WindTools",
+      "Aurora",
+      "EllesmereUI"
+    ],
+    "savedVariables": [
+      "AdvancedMythicTrackerDB"
+    ]
+  }
+}

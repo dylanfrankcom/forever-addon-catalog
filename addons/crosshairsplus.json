@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "crosshairsplus",
+  "repo": "mikhaben/CrosshairsPlus",
+  "about": "# CrosshairsPlus\n\n[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/mikhaben/CrosshairsPlus/blob/develop/LICENSE)\n[![CurseForge](https://img.shields.io/badge/CurseForge-Download-F16436?logo=curseforge&logoColor=white)](https://www.curseforge.com/wow/addons/crosshairsplus)\n[![Wago](https://img.shields.io/badge/Wago-Download-A34FE0)](https://addons.wago.io/addons/crosshairsplus)\n\n**Author:** justLuther\n\nA World of Warcraft addon that displays a customizable crosshair overlay on your target's nameplate. Great for PvP targeting and raid awareness.\n\n## Features\n\n- Attaches to target's nameplate in real-time\n- 73 arrow styles with optional rotation animation\n- 6 circle crosshair styles with glow and shadow effects\n- Range display using LibRangeCheck-3.0 (LoadOnDemand sub-addon)\n- Target info display (name or name + level)\n- LibSharedMedia font integration for text elements\n- Target filtering (enemy/friendly players, hostile/friendly NPCs, critters)\n- Color mode selection: Reaction, Class, or Custom colors for enemy/friendly targets\n- Action Targeting support (soft enemy targets)\n- Frame strata control (rendering layer selection)\n- Customizable lines, scale, opacity, arrow distance and size\n- Smooth fade animations\n- Modular architecture (11 Crosshair modules, 9 Settings modules)\n\n## Installation\n\n1. Download the latest release ZIP\n2. Extract **both** `CrosshairsPlus` and `CrosshairsPlus_Range` into your WoW AddOns directory:\n   - **Windows:** `World of Warcraft\\_retail_\\Interface\\AddOns\\`\n   - **macOS:** `World of Warcraft/_retail_/Interface/AddOns/`\n3. `/reload` in-game\n\n> **Note:** `CrosshairsPlus_Range` is an optional LoadOnDemand sub-addon that provides range display via LibRangeCheck-3.0. The main addon works without it, but the Range tab and range numbers will not be available.\n\n**Settings:** ESC > Interface > AddOns > CrosshairsPlus\n\n## Commands\n\n| Command | Description |\n|---------|-------------|\n| `/chp` or `/crosshairsplus` | Open settings |\n| `/chp debug` | Toggle debug logging |\n| `/chp test` | Show diagnostic info |\n| `/chp preview` | Toggle crosshair at screen center |\n\n## Development\n\n```bash\ngit clone <repo>\n./build.sh  # creates build/CrosshairsPlus_VERSION_YYYY-MM-DD.zip\n```\n\nThe build includes both `CrosshairsPlus/` and `CrosshairsPlus_Range/` in the ZIP.\n\nBefore opening a PR, run `./check.sh` (see [CONTRIBUTING.md](https://github.com/mikhaben/CrosshairsPlus/blob/develop/CONTRIBUTING.md)). The architecture notes are in [AGENTS.md](https://github.com/mikhaben/CrosshairsPlus/blob/develop/AGENTS.md).\n\n**Useful Console Commands:**\n\n| Command | Description |\n|---------|-------------|\n| `/console scriptErrors 1` | Show Lua errors in-game |\n| `/console taintLog 2` | Enable taint logging |\n| `/framestack` | Show frame hierarchy under cursor |\n\n## Releasing\n\nReleases are cut by the maintainer by pushing a version tag on `main`; the steps are in the header of\n[`.github/workflows/release.yml`](https://github.com/mikhaben/CrosshairsPlus/blob/develop/.github/workflows/release.yml).\n\n## Credits\n\n**Author:** justLuther\n\n**Special Thanks:**\n- **ElvUI** - Arrow icon textures\n- **Mesostealthy** - weizPvP inspiration\n- **semlar** - Crosshairs addon inspiration\n\nSee the [`release-notes/`](https://github.com/mikhaben/CrosshairsPlus/blob/develop/release-notes) folder for per-version changelogs.\n\n## Contributing\n\nFound a bug or have a feature request? Open an issue or submit a pull request — see [CONTRIBUTING.md](https://github.com/mikhaben/CrosshairsPlus/blob/develop/CONTRIBUTING.md) for how to build, test, and what to expect in review.\n\n## License\n\nCrosshairsPlus is released under the [MIT License](https://github.com/mikhaben/CrosshairsPlus/blob/develop/LICENSE).",
+  "releases": [
+    {
+      "tag": "v1.6.2",
+      "published": "2026-10-14",
+      "notes": "## [1.6.2] - 2026-10-14\n\n### WoW 12.1.5 Compatibility\n\n**Changed**\n- Bumped supported interface version to 120105 for the current Midnight patch (12.1.5).\n\n**Fixed**\n- Class color mode no longer errors on targets whose identity the game hides. Since 12.1.x, `UnitClass` returns a secret value for those units; the crosshair now falls back to the reaction color for them.\n\n**Verified**\n- `UnitIsUnit`, `C_NamePlate.GetNamePlateForUnit` and the other unit APIs the crosshair uses are unchanged in 12.1.0 and 12.1.5."
+    },
+    {
+      "tag": "v1.6.1",
+      "published": "2026-06-28",
+      "notes": "## [1.6.1] - 2026-06-28\n\n### WoW 12.0.7 Compatibility\n\n**Changed**\n- Bumped supported interface version to 120007 for the current Midnight patch (12.0.7).\n\n**Verified**\n- Reviewed the 12.0.5/12.0.7 unit-token and nameplate API restrictions. The nameplate-attach logic is unaffected: `UnitIsUnit` with a `target`/`softenemy` operand and `C_NamePlate.GetNamePlateForUnit(\"target\")` both remain permitted, and the blocked `UnitTarget` API is not used. No functional changes."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-10-14",
+    "releaseDates": [
+      "2026-10-14",
+      "2026-06-28"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "CrosshairsPlus",
+      "CrosshairsPlus_Range"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariables": [
+      "CrosshairsPlusDB"
+    ]
+  }
+}
