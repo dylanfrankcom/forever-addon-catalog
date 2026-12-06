@@ -2,8 +2,13 @@
   "schemaVersion": 1,
   "id": "foreverbg",
   "repo": "vanities/ForeverBG",
-  "about": "![Forever BG logo](https://raw.githubusercontent.com/vanities/ForeverBG/main/media/logo.png)\n\n# Forever BG\n\nBattleground timers and **win math** for WoW Forever.\n\nInstead of just a final-score guess, Forever BG tells you what to *do*:\n\n- **Arathi Basin**: \"Hold 3 bases to win (you have 2)\", \"Take 1 more\", \"Can lose 1 base and still win\",\n  and \"Winning in 4:10 - 2000 to 1640\", using Forever's per-team tick rates.\n- **Warsong Gulch**: the score, and \"your next cap wins\" / \"their next cap wins - stop it\".\n- **Alterac Valley**: how many buffs each general gets at 20:00 and how many bunkers or towers are left to burn.\n- **Darkspear Islands**: learns each side's tick rate and projects the finish.\n\nTimer bars:\n- queue wait and time left to enter\n- battle start\n- base, tower and graveyard captures\n- spirit-healer resurrection wave\n- **rez waves at each graveyard** - \"Enemy rez: Farm 0:12\" / \"Our rez: Stables\", learned when you die there (and estimated when a base is capped); loops every 30 s. In Warsong Gulch both graveyards rez together, so it is one bar: \"Rez: both sides\"\n- **body rez** - how long until you can rez at your corpse, and when a res offer runs out\n- flag respawn\n- AV general buffs\n- final score\n\nShift-click a bar to post its time to /say, Ctrl-click to battleground chat (like Capping; change either in /fbg); right-click it for settings. Raid-warning alerts fire when the game flips. Nothing shows outside a battleground except your queue timers.\n\n## Commands\n\n| | |\n|---|---|\n| `/fbg` | settings |\n| `/fbg lock` / `unlock` | lock or move the bars and panel |\n| `/fbg test` | show sample bars and panel |\n| `/fbg reset` | reset all settings |\n| `/fbg dump` | save the current score widgets (for bug reports) |\n\n## Safe with this client's chat\n\nWoW Forever marks chat messages as \"secret\". Addons that read them can break the chat window.\nForever BG never reads chat: everything comes from the score widgets and the map.\n\n## Development\n\n```\nlua5.1 tests/test.lua\n```\n\nReleases: push a `v*` tag; GitHub Actions runs the tests and uploads to CurseForge.\n\nMIT licensed.",
+  "about": "![Forever BG logo](https://raw.githubusercontent.com/vanities/ForeverBG/main/media/logo.png)\n\n# Forever BG\n\nBattleground timers and **win math** for WoW Forever.\n\nInstead of just a final-score guess, Forever BG tells you what to *do*:\n\n- **Arathi Basin**: \"Hold 3 bases to win (you have 2)\", \"Take 1 more\", \"Can lose 1 base and still win\",\n  and \"Winning in 4:10 - 2000 to 1640\", using Forever's per-team tick rates.\n- **Warsong Gulch**: the score, and \"your next cap wins\" / \"their next cap wins - stop it\".\n- **Alterac Valley**: how many buffs each general gets at 20:00 and how many bunkers or towers are left to burn.\n- **Darkspear Islands**: learns each side's tick rate and projects the finish.\n- **Match clock** in the panel's corner: how long the game has run, in every battleground.\n\nTimer bars:\n- queue wait and time left to enter\n- battle start\n- base, tower and graveyard captures\n- spirit-healer resurrection wave\n- **rez waves at each graveyard** - \"Enemy rez: Farm 0:12\" / \"Our rez: Stables\", learned when you die there (and estimated when a base is capped); loops every 30 s. In Warsong Gulch both graveyards rez together, so it is one bar: \"Rez: both sides\"\n- **body rez** - how long until you can rez at your corpse, and when a res offer runs out\n- flag respawn\n- AV general buffs\n- final score\n\nShift-click a bar to post its time to /say, Ctrl-click to battleground chat (like Capping; change either in /fbg); right-click it for settings. Raid-warning alerts fire when the game flips. Nothing shows outside a battleground except your queue timers.\n\n## Commands\n\n| | |\n|---|---|\n| `/fbg` | settings |\n| `/fbg lock` / `unlock` | lock or move the bars and panel |\n| `/fbg test` | show sample bars and panel |\n| `/fbg reset` | reset all settings |\n| `/fbg dump` | save the current score widgets (for bug reports) |\n\n## Safe with this client's chat\n\nWoW Forever marks chat messages as \"secret\". Addons that read them can break the chat window.\nForever BG never reads chat: everything comes from the score widgets and the map.\n\n## Development\n\n```\nlua5.1 tests/test.lua\n```\n\nReleases: push a `v*` tag; GitHub Actions runs the tests and uploads to CurseForge.\n\nMIT licensed.",
   "releases": [
+    {
+      "tag": "v1.2.4",
+      "published": "2026-12-06",
+      "notes": "# Forever BG\n\n## [v1.2.4](https://github.com/vanities/ForeverBG/tree/v1.2.4) (2026-12-06)\n[Full Changelog](https://github.com/vanities/ForeverBG/compare/v1.2.3...v1.2.4) [Previous Releases](https://github.com/vanities/ForeverBG/releases)\n\n- Warsong Gulch: one shared rez bar instead of Our/Enemy pair  \n    Both graveyards rez on the same battleground timer, so two bars were redundant.  \n    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  \n    Claude-Session: https://claude.ai/code/session\\_01DYwcmzVW7GDtx7qLib6zjs"
+    },
     {
       "tag": "v1.2.3",
       "published": "2026-12-03",
@@ -23,19 +28,15 @@
       "tag": "v1.2.0",
       "published": "2026-12-02",
       "notes": "# Forever BG\n\n## [v1.2.0](https://github.com/vanities/ForeverBG/tree/v1.2.0) (2026-12-02)\n[Full Changelog](https://github.com/vanities/ForeverBG/compare/v1.1.9...v1.2.0) [Previous Releases](https://github.com/vanities/ForeverBG/releases)\n\n- v1.2.0: Capping-style bar clicks (Shift /say, Ctrl battleground chat)  \n    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  \n    Claude-Session: https://claude.ai/code/session\\_01DYwcmzVW7GDtx7qLib6zjs"
-    },
-    {
-      "tag": "v1.1.9",
-      "published": "2026-12-02",
-      "notes": "# Forever BG\n\n## [v1.1.9](https://github.com/vanities/ForeverBG/tree/v1.1.9) (2026-12-02)\n[Full Changelog](https://github.com/vanities/ForeverBG/compare/v1.1.8...v1.1.9) [Previous Releases](https://github.com/vanities/ForeverBG/releases)\n\n- v1.1.9: post straight from the click like Capping; drop the combat log  \n    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  \n    Claude-Session: https://claude.ai/code/session\\_01DYwcmzVW7GDtx7qLib6zjs"
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-12-03",
+    "lastRelease": "2026-12-06",
     "releaseDates": [
+      "2026-12-06",
       "2026-12-03",
       "2026-12-02",
       "2026-12-02",
