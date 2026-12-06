@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "spanreed",
+  "repo": "jahanson/spanreed",
+  "about": "# Spanreed\n\n![Ruby Reed, a ruby-tipped gold pen](https://raw.githubusercontent.com/jahanson/spanreed/main/docs/branding/ruby-reed.svg)\n\nA WoW Forever addon plus a WinUI 3 desktop client that syncs what you did in game, the same way\nWowhead, Raider.IO and WeakAuras Companion do it: the addon writes SavedVariables, the client reads\nthem the moment WoW saves, and writes a small generated addon back to acknowledge what it kept.\n\n```\nWoW Forever ──(/reload, logout)──▶ WTF\\Account\\NAME\\SavedVariables\\Spanreed.lua\n                                         │  FileSystemWatcher, 350 ms debounce\n                                         ▼\n                               Spanreed.exe ──▶ %LOCALAPPDATA%\\Spanreed\\journal\\events-YYYY-MM-DD.jsonl\n                                         │      %LOCALAPPDATA%\\Spanreed\\catalog.json (world catalog)\n                                         │      (optional) POST application/x-ndjson to your endpoint\n                                         ▼\n          Interface\\AddOns\\Spanreed_Link\\Link.lua  (ack: highest event kept,\n                                                    catalog: highest generation merged) ──▶ addon prunes at next load\n```\n\n## Pieces\n\n| Path | What it is |\n| --- | --- |\n| `addon/Spanreed` | The addon. Records login, logout, UI reloads (`/spanreed sync` as a sync), gold changes, zone, level, quests, own loot and deaths into `SpanreedDB`, and keeps a world catalog of NPCs, vendors, trainers and loot by source, one generation per session. `/spanreed sync` reloads the UI so the client gets the events now. |\n| `src/Spanreed.Core` | No UI, AOT-compatible. Finds installs through Battle.net's `product.db` (WowUp's method) with the registry as fallback, parses SavedVariables from UTF-8 spans, journals EDDN-style envelopes, writes `Spanreed_Link`. |\n| `src/Spanreed.App` | WinUI 3 (Windows App SDK 2.7.0), unpackaged, self-contained. Status, live feed, one-click addon install, and updates for itself and the addon from GitHub releases. |\n| `tests/Spanreed.Tests` | Plain harness: `dotnet run --project tests/Spanreed.Tests`. |\n| `tests/addon/addon_test.lua` | Runs the addon under Lua 5.1 with a stubbed WoW API and writes the SavedVariables fixture the C# tests parse. |\n\n## Rules the design follows\n\n- Addons can't reach the network, and WoW writes SavedVariables only at /reload, logout or disconnect.\n- The ack lives in a separate generated addon, never in `Spanreed.lua`, because WoW overwrites that file at logout.\n- With an endpoint set, the ack is what the server accepted, so nothing is deleted before delivery.\n- The world catalog is a delta per session. A saved generation never changes, so the client merges each one\n  once into `catalog.json`, which keeps its own watermark per addon install. Generation numbers only grow.\n- WoW Forever runs the mainline UI family (the `forever` branch of Gethe/wow-ui-source), not Classic Era's:\n  read API shapes there, and treat secret values as unknown.\n- TOCs get the install's own interface number from `product.db` (WoW Forever 1.60.1 is 16001).\n- A brand-new addon folder needs a full game restart; after that, `/reload` is enough.\n- The app and the addon have separate versions and releases (`app-v*`, `addon-v*`); see RELEASING.md.\n\n## Build\n\n```powershell\n.\\build.ps1            # tests, then publish to artifacts\\Spanreed\nartifacts\\Spanreed\\Spanreed.exe\n```\n\nSet `SPANREED_HOME` to keep state and the journal somewhere other than `%LOCALAPPDATA%\\Spanreed`.",
+  "releases": [
+    {
+      "tag": "app-v0.2.4",
+      "name": "Spanreed 0.2.4",
+      "published": "2026-12-06",
+      "notes": "### Changed\n\n- The live feed collapses a run of more than five events of one kind for one character into a single\n  summary row, which expands to every line when clicked. Gold changes show their count, net change and the\n  balance before and after (\"14 gold changes, net +3g 12s 4c\"); loot shows item totals; quests, zones,\n  deaths and UI reloads get their own summaries. Grouping is display-only: the journal and uploads still keep\n  every event.\n- Accepted and turned-in quests now show the quest ID beside the title in the live feed, including for\n  previously recorded events that contain an ID.\n\n### Verification\n\n- CI passed on Ubuntu and Windows (C# tests, Lua addon test, format check, self-contained publish).\n- The C# harness covers run grouping (a run of 5 stays separate, 6 collapse, a different character or\n  addon source breaks a run), the gold, loot and reload summaries, run keys across the 500-event limit,\n  and quest IDs.\n- The grouped feed was checked on screen on Windows with a demo journal before the final change that lists\n  an expanded run's events as their own rows: collapsed and expanded runs, toggling, and default and minimum\n  window width. That final layout was not rechecked on screen.\n- This release changes only the app; the addon stays at 0.2.2."
+    },
+    {
+      "tag": "app-v0.2.3",
+      "name": "Spanreed 0.2.3",
+      "published": "2026-12-06",
+      "notes": "### Changed\n\n- The app uses the Ruby Reed icon. `Spanreed.exe` embeds it in ten sizes, the window uses it, and the\n  custom title bar shows it beside the name at the display's pixel density. The minimize, maximize and\n  close buttons now match the dark title bar.\n\n### Verification\n\n- CI passed on Ubuntu and Windows (C# tests, Lua addon test, format check, self-contained publish).\n- In a self-contained Windows x64 publish, all ten icon frames embedded in `Spanreed.exe` matched the\n  approved ICO, and the title-bar images were in the output.\n- This release changes only the app; the addon stays at 0.2.2."
+    },
+    {
+      "tag": "app-v0.2.2",
+      "name": "Spanreed 0.2.2",
+      "published": "2026-12-06",
+      "notes": "### Added\n\n- The feed shows `/spanreed sync` as \"Synced\" and reloads from `/reload`, the Settings panel, or\n  `C_UI.Reload()` as \"Reloaded the UI\", with the zone and gold. Reloads recorded by earlier addons\n  still appear as a logout and login.\n\n### Verification\n\n- CI passed on Ubuntu and Windows, CodeQL found no new alerts, and the Codex and Copilot reviews had no\n  findings. A C# test renders a synced reload as \"Synced\" with zone and gold (Stranglethorn Vale, 8g 87s\n  71c) and a plain one as \"Reloaded the UI\".\n- The new feed text has not been seen with real game events yet."
+    },
+    {
+      "tag": "addon-v0.2.2",
+      "name": "Spanreed addon 0.2.2",
+      "published": "2026-12-06",
+      "notes": "### Changed\n\n- `/spanreed sync` records one `reload` event with `sync = true`. `/reload`, direct calls to\n  `C_UI.Reload()`, and reloads from the Settings panel record a plain `reload`. If the game rejects a sync\n  and play continues, the next reload or logout keeps its own event. A fresh login is always recorded.\n\n### Verification\n\n- The Lua 5.1 addon test passed in CI, against a stubbed game API whose `ReloadUI` calls `C_UI.Reload` as\n  Forever's does. It covers `/spanreed sync`, `/reload`, direct `C_UI.Reload()` calls, the Settings\n  panel's reload, rejected and silently blocked syncs, a reload that never happened, and logouts after\n  reloads. Against the 0.2.1 addon, 7 of these checks fail.\n- Not yet run in the real game: that the hooks fire before `PLAYER_LOGOUT` there is inferred from\n  Forever's UI source."
+    },
+    {
+      "tag": "app-v0.2.1",
+      "name": "Spanreed 0.2.1",
+      "published": "2026-12-06",
+      "notes": "### Fixed\n\n- The feed and the character count showed \"Name-\" for WoW Forever characters, because addon 0.2.0 and\n  earlier added a hyphen for a realm that Forever doesn't have. A trailing hyphen is now dropped when\n  events are read; the journal keeps what the addon wrote.\n\n### Verification\n\n- CI passed on Ubuntu and Windows, CodeQL found no new alerts, and the Codex and Copilot reviews had no\n  findings. New C# tests read a SavedVariables event and a journal line recorded as \"Veriwind-\" back as\n  \"Veriwind\" with the raw value kept; both fail against the 0.2.0 readers.\n- Not yet run on Windows against a real journal. This is the first release the 0.2.0 updater can install\n  by itself, so it is also the updater's first real run."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 2,
+    "lastRelease": "2026-12-06",
+    "releaseDates": [
+      "2026-12-06",
+      "2026-12-06",
+      "2026-12-06",
+      "2026-12-06",
+      "2026-12-06",
+      "2026-12-06",
+      "2026-12-06",
+      "2026-12-06",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Spanreed"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "Spanreed_Link"
+    ],
+    "savedVariables": [
+      "SpanreedDB"
+    ]
+  }
+}
