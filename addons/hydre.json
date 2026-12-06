@@ -4,6 +4,18 @@
   "repo": "sebastien1100-dev/Hydre",
   "releases": [
     {
+      "tag": "v0.7.57",
+      "name": "Hydre 0.7.57",
+      "published": "2026-12-06",
+      "notes": "## 0.7.57 · 06/12/2026\n\n- LFG, « Demander » : la demande n'est plus notée « envoyée » quand le jeu n'a rien envoyé (pendant un combat de boss,\n  ou message refusé) ; la fenêtre de chuchotement du jeu s'ouvre alors vers le chef, pour lui écrire toi-même. Un\n  message trop long (plus de 255 caractères, une lettre accentuée compte double) est coupé proprement au lieu d'être\n  refusé par le jeu.\n- LFG, « Je joue » : le rôle choisi est à la couleur d'Hydre (liseré, icône et nom).\n\n_Un /reload suffit._"
+    },
+    {
+      "tag": "v0.7.56",
+      "name": "Hydre 0.7.56",
+      "published": "2026-12-06",
+      "notes": "## 0.7.56 · 06/12/2026\n\n- Buffs et auras, paladin : un joueur qui porte déjà une bénédiction plus forte que la tienne (rang plus haut d'un\n  autre paladin, ou bénédiction supérieure) n'en reçoit plus de proposition, même quand elle finit bientôt.\n- Buffs et auras, toutes les classes : même règle pour Robustesse, Marque du fauve, Intelligence des arcanes... : un\n  rang plus fort déjà posé par un autre joueur (ou la version de groupe) n'est plus proposé à remplacer.\n- LFG, joueurs seuls : moins de « ? » à la place du nom. Quand le jeu ne donne pas le nom du chef, Hydre prend celui du\n  joueur seul ; un nom que le jeu cache aux addons est quand même affiché (sans bouton Inviter : le jeu le refuserait).\n- LFG, combat de boss : le jeu y cache toutes les annonces aux addons. Les annonces déjà relevées restent justes\n  (avant, elles se vidaient et passaient toutes dans « Pour toi » avec un chef inconnu) ; une recherche faite pendant\n  le combat le dit au lieu de « rien trouvé ».\n\n_Un /reload suffit._"
+    },
+    {
       "tag": "v0.7.55",
       "name": "Hydre 0.7.55",
       "published": "2026-12-06",
@@ -20,18 +32,6 @@
       "name": "Hydre 0.7.52",
       "published": "2026-12-05",
       "notes": "## 0.7.52 · 05/12/2026\n\n- Buffs et auras, étape 3 : « Au-dessus des alliés ». L'icône du buff qui te reste à donner apparaît au-dessus de\n  chaque allié qui ne l'a pas (sur sa barre de nom, trois au plus), avec un petit aperçu sur la page et une taille au\n  choix. Pour voir seulement : c'est toujours le bouton qui lance le sort. Coupé au départ ; activé, les barres de nom\n  alliées s'allument, et sont remises comme avant quand on le coupe. En combat, les icônes restent figées.\n- Dressage des bêtes : « Enseigner la sélection » n'est plus bloqué par le jeu (« action interdite ») : Hydre clique pour toi la ligne de la technique dans la liste du Dressage, puis « Dresser ». Un rang par clic ; si sa ligne n'est pas visible, Hydre dit jusqu'où faire défiler la liste.\n- Micro-menu : raccourci « LFG d'Hydre » (trois silhouettes), qui ouvre la page LFG d'Hydre (un second clic la ferme). À ajouter depuis « Raccourcis possibles » dans les réglages du micro-menu ; absent quand le module LFG est coupé.\n\n_Redémarrage complet du jeu nécessaire (nouveaux fichiers)._"
-    },
-    {
-      "tag": "v0.7.51",
-      "name": "Hydre 0.7.51",
-      "published": "2026-12-05",
-      "notes": "## 0.7.51 · 05/12/2026\n\n- Essai pour l'étape 3 des buffs : /hydre allies. Pour chaque membre du groupe (et la cible amie), dit si sa barre\n  de nom et ses cadres de groupe sont trouvés, et y pose une icône d'exemple pendant 20 s. Les barres de nom alliées\n  sont allumées le temps de l'essai, puis remises comme avant.\n- LFG, « Mes demandes » : un nom long est coupé avant « en attente · 0 min », il ne passe plus dessous.\n- LFG, « Joueurs croisés » : le lieu et la date sont coupés avant les étoiles ; le texte entier au survol.\n- LFG : bouton « Langues » à côté d'« Affiner » : les langues des groupes cherchés, en cases à cocher dans une liste compacte, avec « tout » et « aucun » en haut (bouton : « Langues · EN FR », ou leur nombre au-delà de trois). Au départ : celles de la recherche de groupe du jeu ; aucune cochée : toutes.\n- LFG : avec beaucoup de groupes (plusieurs langues), « Actualiser » ne fige plus le jeu : résultats lus par paquets, page redessinée une fois par rafale, 30 groupes au plus par partie (le nombre total reste dans le titre).\n- Micro-menu, infobulle des amis : un ami Battle.net dans WoW dont le perso n'est pas lu (autre version du jeu, ou pas encore chargé) montre son nom Battle.net, sans « 0 » pour niveau.\n- LFG, message préparé : les zones aussi en anglais (« Excavations : les Paluns » » « Excavation Site: Wetlands »), et les donjons propres à Forever (Ruins of Lordaeron, City of Dalaran, Alcaz Prison...).\n\n_Un /reload suffit._"
-    },
-    {
-      "tag": "v0.7.50",
-      "name": "Hydre 0.7.50",
-      "published": "2026-12-05",
-      "notes": "## 0.7.50 · 05/12/2026\n\n- Buffs et auras, étape 2 : plusieurs paladins dans le groupe. Une colonne par paladin (quatre au plus) : son nom,\n  d'où vient son plan (Hydre, PallyPower ou « sans addon »), les bénédictions qu'il connaît, et ce qu'il donne à\n  chaque classe. Ta colonne se règle comme avant.\n- Doublons (la même bénédiction de deux paladins sur une classe) entourés de rouge, et dits en clair en bas.\n- « Répartir » : une bénédiction différente par classe pour chaque paladin, selon ce qu'il connaît (Rois d'abord,\n  puis Puissance pour les combattants, Sagesse pour les lanceurs de sorts), et une aura différente à chacun ; le\n  plan est envoyé aux autres paladins, qu'ils aient Hydre ou PallyPower.\n- « Suivre le plan reçu » : un plan envoyé par un autre paladin remplace le tien (coupé : tu gardes tes choix).\n- Auras : une chacun, en colonnes comme les bénédictions.\n\n_Redémarrage complet du jeu nécessaire (nouveaux fichiers)._"
     }
   ],
   "stats": {
@@ -40,6 +40,8 @@
     "contributors": 1,
     "lastRelease": "2026-12-06",
     "releaseDates": [
+      "2026-12-06",
+      "2026-12-06",
       "2026-12-06",
       "2026-12-05",
       "2026-12-05",
