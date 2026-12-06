@@ -2,7 +2,19 @@
   "schemaVersion": 1,
   "id": "routinedata",
   "repo": "LoyalFTW/Midnight-Routine",
+  "about": "# Routine Data\n\nRoutine Data keeps track of your characters and shows who owns what. Install it on its own to get:\n\n- **Item tooltips** listing which of your characters hold an item, in their bags, bank, the warband bank or a guild bank.\n- **Currency tooltips** with each character's balance and weekly progress.\n- **Rare tooltips** showing whether your characters have killed a rare, read from the quest each rare completes. Routine shows this itself when it is loaded.\n- **Gold tracking** with a minimap button and a Data Broker display.\n\nIt is also the data layer for Routine, which requires it. Other addon authors can read the same data through a small public API (see below).\n\nRoutine Data hides its own item tooltip lines when Syndicator, Baganator or a similar addon is loaded, so nothing is shown twice.\n\n## Installing\n\nInstall Routine Data from the same place you installed Routine. If you install addons by hand (a zip file), you must install **both** Routine and Routine Data. Routine will not load without Routine Data, and the game will say so on the character select screen.\n\n## Slash commands\n\n| Command | What it does |\n| --- | --- |\n| `/rdata options` | Open the settings panel |\n| `/rdata chars` | List tracked characters |\n| `/rdata item <link or id>` | Show who owns an item |\n| `/rdata forget <Name - Realm>` | Remove one character's stored data |\n| `/rdata toggle <tooltip, bags, bank, warband, guild, currency, rares, yield, minimap>` | Turn a feature on or off |\n\n## For addon authors\n\nEverything lives under `RoutineData.API`. Add `## OptionalDeps: RoutineData` (or `## Dependencies: RoutineData`) to your `.toc`.\n\nCharacter keys use the form `\"Name - Realm\"` (for example `\"Jay - Tichondrius\"`).\n\n### Availability\n\nItem, currency and gold data are captured by Routine Data itself and are available as soon as you are logged in. Progress, professions, rare kills, resets and bank layout data are produced by Routine's tracking, so those calls return empty values (`0`, `nil` or `{}`) until Routine has loaded. Check `RoutineData.API.IsReady()` if you need to know. Routine Data does not scan or update progress without Routine.\n\nTreat every table returned by the API as read-only.\n\n### Items, currencies and gold\n\n```lua\nlocal API = RoutineData.API\n\nAPI.GetVersion()                    -- API version number\nAPI.GetCurrentCharacterKey()        -- \"Name - Realm\"\nAPI.GetCharacters()                 -- sorted list of character keys\nAPI.GetCharacterClass(charKey)      -- class file name, e.g. \"DRUID\"\n\nAPI.GetItemCounts(itemID)\n-- { characters = { { key, classFile, bags, bank }, ... },\n--   warband = <number>,\n--   guilds = { { key, name, realm, count }, ... } }\nAPI.GetTotalItemCount(itemID)       -- everything above, summed\n\nAPI.GetCurrencyCounts(currencyID)   -- { { key, classFile, quantity, weekly, maxWeekly }, ... }\nAPI.GetGold(charKey)                -- copper\nAPI.GetTotalGold()                  -- copper, all characters\n```\n\n### Tracking data (requires Routine)\n\n```lua\nAPI.IsReady()                                   -- true once Routine has registered itself\nAPI.GetCharacterInfo(charKey)                   -- { key, name, realm, classFile, gold, mythicPlusScore, lastSyncAt } or nil\nAPI.GetProgress(charKey, moduleKey, rowKey)     -- number, 0 for unknown characters or rows\nAPI.GetManualOverride(charKey, moduleKey, rowKey)\nAPI.GetProfessions(charKey)                     -- table or nil\nAPI.GetConcentration(charKey)                   -- table or nil\nAPI.GetRareKills(charKey)                       -- table or nil\nAPI.GetWarbandGold()                            -- copper\nAPI.GetLastReset(\"daily\" or \"weekly\")           -- timestamp of the current reset window\nAPI.GetCurrentWeekKey()                         -- changes every weekly reset\nAPI.GetBankSnapshots()                          -- detailed bag, bank and guild bank tabs (item links, icons)\n```\n\nModule and row keys are the ones Routine uses, for example `\"great_vault\"` and `\"vault_dungeon\"`.\n\n### Callbacks\n\n```lua\nlocal listener = {}\n\nRoutineData.API.RegisterCallback(listener, \"WeeklyReset\", function(event)\n    -- weekly progress was reset\nend)\n\nRoutineData.API.RegisterCallback(listener, \"ItemsUpdated\", function(event, charKey, source)\n    -- source is \"bags\", \"bank\", \"warband\" or \"guild\"\nend)\n\nRoutineData.API.UnregisterCallback(listener, \"WeeklyReset\")\n```\n\n`owner` must be your own table, and each owner can register an event once.\n\n| Event | Arguments | When |\n| --- | --- | --- |\n| `DataReady` | | Login finished and the database is ready |\n| `ItemsUpdated` | `charKey, source` | A character's bags, bank or guild bank snapshot changed; `charKey` is `nil` for the warband bank |\n| `GoldUpdated` | `charKey` | A character's gold changed |\n| `CurrenciesUpdated` | `charKey[, currencyID]` | Currency balances changed |\n| `CharacterRemoved` | `charKey` | A character's data was removed |\n| `DailyReset` | | Daily reset was applied (requires Routine) |\n| `WeeklyReset` | | Weekly reset was applied (requires Routine) |\n| `DataChanged` | | Tracked progress changed (requires Routine) |\n| `TrackingFailure` | `source, err` | A tracking step failed and was skipped (requires Routine) |\n\n### Versioning\n\n`API.GetVersion()` is bumped for any breaking change to the calls above. Additions do not change it.\n\n## Where the data is stored\n\nItem and gold data is saved in `RoutineDataDB`. Tracking progress is still saved in Routine's `MidnightRoutineDB`. Removing a character with `/rdata forget` clears its item, gold and bank data from Routine Data.",
   "releases": [
+    {
+      "tag": "dv12.0.49",
+      "name": "RoutineData v12.0.49",
+      "published": "2026-12-06",
+      "notes": "# RoutineData\n\n## dv12.0.49\n[Full Changelog](https://github.com/LoyalFTW/Midnight-Routine/compare/dv12.0.48...dv12.0.49)\n\n- Update RoutineData.toc"
+    },
+    {
+      "tag": "v12.0.431",
+      "published": "2026-12-06",
+      "notes": "# Midnight Routine\n\n## v12.0.431\n[Full Changelog](https://github.com/LoyalFTW/Midnight-Routine/compare/v12.0.430...v12.0.431)\n\n- Update MidnightRoutine.toc\n- WoW Forever\n\n    - Added **Attunements & Keys** for WoW Forever, covering Onyxia’s Lair and eight dungeon keys and shortcuts, including Scholomance, City of Dalaran, and Upper Blackrock Spire.\n    - See your progress and next unfinished quest at a glance. Expand any chain for the full quest list, faction-specific steps, level requirements, and pickup directions.\n    - **Left-click** a step to show its destination on the world map, or **right-click** to set a waypoint where available.\n    - Unlocks are sorted by level. The section hides when there’s nothing available to work on. Use **Options → Modules → Attunements & Keys** to preview upcoming and completed unlocks or show and hide individual chains."
+    },
     {
       "tag": "v12.0.430",
       "published": "2026-12-06",
@@ -17,17 +29,6 @@
       "tag": "v12.0.428",
       "published": "2026-12-01",
       "notes": "# Midnight Routine\n\n## v12.0.428\n[Full Changelog](https://github.com/LoyalFTW/Midnight-Routine/compare/v12.0.427...v12.0.428)\n\n- Zone / Rare Options\n\n    - Added a draggable scrollbar and mouse-wheel scrolling to the Zones tab in Rares Options.\n    - Click a zone to expand it and show or hide individual rares and bosses in the tracker.\n    - Individual visibility settings are saved to your profile and remembered when you hide and re-enable a zone."
-    },
-    {
-      "tag": "v12.0.427",
-      "published": "2026-12-01",
-      "notes": "# Midnight Routine\n\n## v12.0.427\n[Full Changelog](https://github.com/LoyalFTW/Midnight-Routine/compare/v12.0.426...v12.0.427)\n\n- Update ruRU.lua"
-    },
-    {
-      "tag": "dv12.0.48",
-      "name": "RoutineData v12.0.48",
-      "published": "2026-11-30",
-      "notes": "# RoutineData\n\n## dv12.0.48\n[Full Changelog](https://github.com/LoyalFTW/Midnight-Routine/compare/dv12.0.47...dv12.0.48)\n\n- Tooltip update\n\n    - RoutineData’s tooltip settings now show which inventory addon triggers automatic hiding.\n    - Added a **Show RoutineData counts** button that enables item counts and turns off automatic hiding."
     }
   ],
   "stats": {
@@ -36,6 +37,8 @@
     "contributors": 15,
     "lastRelease": "2026-12-06",
     "releaseDates": [
+      "2026-12-06",
+      "2026-12-06",
       "2026-12-06",
       "2026-12-02",
       "2026-12-01",
@@ -83,8 +86,6 @@
       "2026-11-17",
       "2026-11-16",
       "2026-11-16",
-      "2026-11-15",
-      "2026-11-15",
       "2026-11-15"
     ]
   },
@@ -93,19 +94,14 @@
   ],
   "technical": {
     "folders": [
-      "MidnightRoutine"
+      "RoutineData"
     ],
     "editions": [
       "forever",
       "retail"
     ],
-    "optional": [
-      "RoutineData",
-      "Blizzard_Professions",
-      "Foundry-1.0"
-    ],
     "savedVariables": [
-      "MidnightRoutineDB"
+      "RoutineDataDB"
     ]
   }
 }
