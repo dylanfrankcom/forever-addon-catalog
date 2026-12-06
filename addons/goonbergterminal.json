@@ -6,6 +6,12 @@
   "aboutTruncated": true,
   "releases": [
     {
+      "tag": "v0.67.1",
+      "name": "Goonberg Terminal 0.67.1",
+      "published": "2026-12-06",
+      "notes": "- **Overview opens without a hitch.** Its first build looked up the name of every item (ten thousand of them) in one frame; names are now looked up only for the rows on screen, or to search. The worst frame opening it about halves, and its rows are sorted on the frame after the build finishes rather than in the same one.\n- Removed a leftover unused helper (Arbitrage)."
+    },
+    {
       "tag": "v0.67.0",
       "name": "Goonberg Terminal 0.67.0",
       "published": "2026-12-06",
@@ -28,12 +34,6 @@
       "name": "Goonberg Terminal 0.66.0",
       "published": "2026-12-05",
       "notes": "- **Goonberg Terminal speaks Simplified Chinese, German and Spanish.** It shows in your game's language when it's one of those, or pick one in Settings > Appearance > Language (or `/goon language zh`, `de`, `es`, `en` or `auto`), then /reload. Item names come from the game as before. Chinese uses the game's Chinese font, since the Goonberg and Windows 95 skins' fonts don't have its characters. Anything not translated yet shows in English.\n- **Loads faster and uses half the memory.**\n  - Price history is saved in a compact form: the saved file shrinks by about 40%, the game reads it at login in about a fifth of the time, and it takes about half the memory. Each item's history is unpacked only when something first looks at it. (The first login after updating still reads the old form; the logout after it saves the new one.)\n  - The shipped price history and the three languages are now small add-ons of their own next to Goonberg Terminal (GoonbergTerminal_Seed, GoonbergTerminal_zhCN, _deDE, _esES), loaded only when they're needed. Most logins load none of them."
-    },
-    {
-      "tag": "v0.65.1",
-      "name": "Goonberg Terminal 0.65.1",
-      "published": "2026-12-05",
-      "notes": "- **Fixed: Settings didn't load in 0.65.0.** One line of its text (the Flight Path Casino description) broke across two lines, which the game can't read: the whole Settings file failed to load, with a Lua error at login.\n- **Arbitrage shows only routes between your faction's auction house and the neutral one.** The Horde <> Alliance routes are gone: the only way to carry goods between factions is to hand them to your own character of the other faction through the neutral AH, and Blizzard treats trading goods or gold across factions as an unsupported transaction (prohibited in Classic since 2025). Goonberg won't point anyone at it. The other faction's Goonberg Data isn't loaded any more either.\n- **Fixed: Net Worth showed every character's line when you picked one.** Picking a character now charts that character's own net worth, and the change next to the headline is theirs too. Each character's line starts with this update (Goonberg only saved the account's total before), so it fills in as you play; with a single character, its line goes back as far as the account's.\n- **Fixed: stutters after logging in and in crowded places.**\n  - Nothing is worked out in the background after login any more: P&L for every character, the busiest tabs, the Overview's rows and the neutral AH's prices were all made ready in the first 30 seconds, each a long frame while the game was still loading everyone around you. Each is now worked out the first time you open it, and kept.\n  - P&L isn't worked out again behind your back after every guildmate's scan or trade.\n  - Spell casts by other players no longer reach the addon. It only cares about your own disenchants, but every cast of every player nearby was passed to it to be ignored: hundreds a second in a city or a raid.\n  - Hovering a player no longer reads through every trade you've ever made to fill in their tooltip lines; the per-player totals are kept and redone only when you trade. The tooltip also stopped laying itself out twice.\n  - Sharing your P&L with the guild leaderboard works it out a little at a time, out of combat."
     }
   ],
   "stats": {
@@ -42,6 +42,7 @@
     "contributors": 5,
     "lastRelease": "2026-12-06",
     "releaseDates": [
+      "2026-12-06",
       "2026-12-06",
       "2026-12-06",
       "2026-12-06",
@@ -86,7 +87,6 @@
       "2026-11-26",
       "2026-11-24",
       "2026-11-24",
-      "2026-11-23",
       "2026-11-23",
       "2026-11-23",
       "2026-11-23",

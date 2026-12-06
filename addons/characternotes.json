@@ -5,6 +5,11 @@
   "about": "## Overview\n\nCharacter Notes is a World of Warcraft addon that allows you to set and manage notes on other player's characters. Notes are stored per realm so notes are shared across your characters on a realm. Notes can be set on any character name. The notes are simple and generic and are not tied to a friend, an ignored character, etc.\n\nNotes are displayed:\n\n* When that character logs on\n* When you do a /who on that character\n* In unit tooltips\n* Optionally as a hyperlink in chat\n* From a command line interface\n* From a GUI interface \n\nNotes can be set and managed:\n\n* By right-clicking on a unit frame\n* Right clicking a name in chat or in the friends list\n* From a command line interface\n* From a GUI interface\n* LDB launcher to bring up the GUI interface\n* Minimap button to bring up the GUI interface \n\n## Additional Features\n\nCharacter Notes can use LibAlts to get main-alt information. If no note is found for a character but one is found for the main of that character, it will display the note for the main.\n\nNotes can be stored for characters not from your server but you'll need to use /editnote or the \"Edit Note\" menu item due to the spaces in the name (from the server name added at the end).\n\nNote Links will add a hyperlink in chat next to any player name that you have set a note for. Clicking the \"note\" link will display the note in a tooltip.\n\n## Command-line options\n\n    /notes - Brings up the GUI\n    /searchnote  - Brings up the GUI. Optional search term allows filtering the list of notes.\n    /setnote   Sets a note for the character name specified.\n    /delnote  Deletes the note for the character name specified.\n    /getnote  Prints the note for the character name specified.\n    /editnote  Brings up a window to edit the note for the name specified or your target if no name if specified. \n    /setrating   Sets the rating for a note. (Rating: -1 = Negative, 0 = Neutral, 1 = Positive)\n    /notesexport Brings up the notes export window.\n    /notesimport Brings up the notes import window.\n\n## Import / Export\n\nVia the interface options or command line you can initiate an export or import of notes.\n\nExported notes can be used in spreadsheets, other applications, or imported into this\naddon.  The export is in the comma-separated value (CSV) format.  If you choose to Escape values, it will put double quotes around text fields.\n\nYou can also import notes into the addon.  **This feature can result in data loss.**  Backup\nyour data (the Saved Variables) before importing in case you need to restore your data if\nanything goes wrong.  You can find the file at `<WoW-Folder>\\<flavor>\\WTF\\Account\\<account>\\Saved Variables\\CharacterNotes.lua`.  Flavor is the game type such as `_retail_` or `_classic_`.\n\nIn order to import notes from this addon, when you export you **must** select all fields and turn on `Escape?` values.  Any spaces or newlines in a note will cause issues and possible corrupt the import.  Escaping the values will preserve the data.\n\nA preview window shows what will be imported giving you a chance to verify the data\nlooks correct.  By default the addon will not overwrite existing data.  If you wish to overwrite existing notes, then toggle the Overwrite Existing option.",
   "releases": [
     {
+      "tag": "12.1.3",
+      "published": "2026-12-06",
+      "notes": "# Character Notes\n\n## [12.1.3](https://github.com/Talryn/CharacterNotes/tree/12.1.3) (2026-12-06)\n[Full Changelog](https://github.com/Talryn/CharacterNotes/compare/12.1.2...12.1.3) [Previous Releases](https://github.com/Talryn/CharacterNotes/releases)\n\n- Fix errors in battlegrounds.  \n    * Remove old AddMessage code.  \n    * Use message filters to add note links."
+    },
+    {
       "tag": "12.1.2",
       "published": "2026-10-21",
       "notes": "# Character Notes\n\n## [12.1.2](https://github.com/Talryn/CharacterNotes/tree/12.1.2) (2026-10-20)\n[Full Changelog](https://github.com/Talryn/CharacterNotes/compare/12.1.1...12.1.2) [Previous Releases](https://github.com/Talryn/CharacterNotes/releases)\n\n- Fix Classic detection."
@@ -23,19 +28,15 @@
       "tag": "12.0.7",
       "published": "2026-06-02",
       "notes": "# Character Notes\n\n## [12.0.7](https://github.com/Talryn/CharacterNotes/tree/12.0.7) (2026-06-02)\n[Full Changelog](https://github.com/Talryn/CharacterNotes/compare/12.0.6...12.0.7) [Previous Releases](https://github.com/Talryn/CharacterNotes/releases)\n\n- Fix issue where custom font was not being used for delete confirmation window.  \n- Update TOC."
-    },
-    {
-      "tag": "12.0.6",
-      "published": "2026-04-27",
-      "notes": "# Character Notes\n\n## [12.0.6](https://github.com/Talryn/CharacterNotes/tree/12.0.6) (2026-04-26)\n[Full Changelog](https://github.com/Talryn/CharacterNotes/compare/12.0.5...12.0.6) [Previous Releases](https://github.com/Talryn/CharacterNotes/releases)\n\n- Fix errors in OnTooltipSetUnit."
     }
   ],
   "stats": {
     "stars": 5,
-    "openIssues": 9,
+    "openIssues": 7,
     "contributors": 9,
-    "lastRelease": "2026-10-21",
+    "lastRelease": "2026-12-06",
     "releaseDates": [
+      "2026-12-06",
       "2026-10-21",
       "2026-10-02",
       "2026-10-01",
@@ -79,8 +80,7 @@
       "2020-10-13",
       "2020-09-12",
       "2020-09-01",
-      "2020-08-30",
-      "2020-04-28"
+      "2020-08-30"
     ]
   },
   "technical": {
