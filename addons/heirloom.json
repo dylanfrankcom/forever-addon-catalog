@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "heirloom",
+  "repo": "Mimezu/forever-Heirloom",
+  "about": "# Heirloom\n\nBring your settings to a new character. `/heirloom`\n\nMake an alt, log in: Heirloom opens. Pick a character on the left, tick what to bring on the right, press **Bring**. Mix freely: Edit Mode from one character, addon settings from another.\n\n## What comes\n\n| Game | Addons |\n|---|---|\n| Edit Mode (character layouts, active layout for keyboard and for gamepad) | Addon list (on / off) |\n| Action bars (spells this character knows, macros, items) | Each addon's settings: its per-character save and the character's entries in its account save (profiles, profile keys, per-character tables) |\n| Key bindings | |\n| Macros (character macros) | |\n| Chat tabs (names, size, color, messages, channels) | |\n| Options (per-character game options) | |\n| Minimap buttons (angle, place, shown) | |\n\nSettings only, never data: an addon gives only what its recipe names (`Recipes.lua`); journals, history, prices and who a character is stay behind; data addons are not offered. An addon without a recipe gives at most a tiny per-character save. Class- and faction-bound choices come only between the same class or faction. Named profiles (Gamepad Companion, AceDB) come as an own copy, or **Shared** on the confirm card. **+** opens an addon's parts.\n\n## Good to know\n\n- Each character must log in once with Heirloom on to appear.\n- Bring lists what each addon changes, replaces this character's own and reloads.\n- **Undo** on the card after a bring (or `/heirloom undo`) puts this character's addon settings back as they were. One undo per character: the latest bring.\n- Heirloom never writes under another character's key; one such write stops the whole bring.\n- Settings of an addon that was off come after one more reload (**Finish**).\n- `/heirloom forget Name` drops a deleted character.\n- Addon list: only where the game sets it for one character; else \"Not supported\".\n- Gamepad: d-pad moves, A ticks, X opens parts, L1 / R1 switch character, L2 / R2 jump sections.\n\n## How it works\n\nHeirloom keeps a copy of each character's game setup and per-character addon saves (small ones whole, large ones in their small parts) at login and logout. Account saves are read live: entries keyed by the source character (GUID, `Name - Realm`, `Name-Realm`, `Name Last`, ...) at the places a recipe names are copied under the same form of the new name. `Recipes.lua` says per addon what may come, what never comes, what only comes, and what is bound to class or faction; names are rewritten only inside what is copied. Halo rings and the BindCards character set come through the addons' own copy functions when present. Every write is staged, checked and kept for Undo (`HeirloomDB.undo`) before it is made. Addon saves are written while reloading, after every other addon, so the next load picks them up.\n\n`tools/known-saves.lua` regenerates `Known.lua` (save names, in case the client hides them from addons).\n\nTests: `lua5.1 tests/Util.lua`, `lua5.1 tests/Flow.lua`, `lua5.1 tests/Recipes.lua`.",
+  "releases": [
+    {
+      "tag": "v0.4.0",
+      "name": "Heirloom 0.4.0",
+      "published": "2026-12-07",
+      "notes": "**Download `Heirloom-0.4.0.zip` below** (not \"Source code\").\n\n1. Close the game.\n2. Unzip into `World of Warcraft\\_forever_\\Interface\\AddOns\\`.\n3. Start the game.\n\nOr let WoW Helper update it (Addons page).\n\n## Heirloom 0.4.0 (first release)\n\nBring your settings to a new character: Edit Mode, game settings, addon settings and the addon list, from any character you already play.\n\n- **Settings, never data.** Each addon has a rule for what may come. Journals, logs and history (Companion Journal, Ten Minute Goblin, Mastercraft…) never do.\n- **Safe.** Every write is checked first; one touching another character stops the whole bring, nothing written.\n- **Undo.** After the bring, a card offers Undo (or `/heirloom undo`).\n- **Preview.** The confirm card says what each addon brings.\n- **Own copies.** Profiles (Gamepad Companion, AceDB addons) are cloned for the new character, never shared by accident. BindCards and Halo copy through their own functions.\n- **Addon list** per character, read from the game."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-07",
+    "releaseDates": [
+      "2026-12-07"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Heirloom"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "HeirloomDB"
+    ]
+  }
+}
