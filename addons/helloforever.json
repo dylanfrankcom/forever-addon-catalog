@@ -5,6 +5,12 @@
   "about": "# Hello Forever\n\nMalý zábavný addon pre World of Warcraft: Forever. Náhodné výsledky, výzvy pre party a zvuky.\n\n## Inštalácia\n\nSkopíruj priečinok `HelloForever` do `World of Warcraft\\_forever_\\Interface\\AddOns\\` a reštartuj hru.\n\n## Príkazy\n\n- `/iq`: náhodné IQ (1-200)\n- `/cicina`: náhodná dĺžka (1-30 cm)\n- `/iq ask`, `/cicina ask`: výzva pre celú party\n- `/melisko`: náhodný melisko zvuk\n- `/hf rnd`: náhodný zvuk zo všetkých sád\n- `/hf help`: zoznam príkazov",
   "releases": [
     {
+      "tag": "v0.9.1",
+      "name": "HelloForever v0.9.1",
+      "published": "2026-12-07",
+      "notes": "Zmeny vo verzii 0.9.1:\n- /melisko a /hf rnd už neznižujú šancu zvukov pri rolle o item.\n- Opravený zastaraný komentár o váženom random výbere.\n- Nové nastavenia v Esc → Options → AddOns, alebo cez /hf config:\n- vždy prehrať zvuk po rolle o item, alebo iba so šancou z posuvníka\n- šanca na roll1 zvuk pri prehre (predvolene 15 %)\n- ako silno sa uprednostňujú menej prehrané zvuky\n- zap/vyp zvukov pri /iq, /cicina a výzvach\n- zap/vyp špeciálnych zvukov pri 1, 7 a 9\n- Tlačidlo „Zobraziť posledný dungeon run“ a príkaz /hf last.\n- Posledný dungeon run ostane uložený aj po odhlásení.\n- Ikona bubna v zozname addonov aj v paneli nastavení.\n- Aktualizovaný /hf help."
+    },
+    {
       "tag": "v0.9.0",
       "name": "HelloForever v0.9.0",
       "published": "2026-12-06"
@@ -16,11 +22,12 @@
     }
   ],
   "stats": {
-    "stars": 0,
+    "stars": 1,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-12-06",
+    "lastRelease": "2026-12-07",
     "releaseDates": [
+      "2026-12-07",
       "2026-12-06",
       "2026-12-04"
     ]
@@ -32,8 +39,12 @@
     "editions": [
       "forever"
     ],
+    "savedVariables": [
+      "HelloForeverDB"
+    ],
     "savedVariablesPerCharacter": [
-      "HelloForeverLoot"
+      "HelloForeverLoot",
+      "HelloForeverLastRun"
     ]
   }
 }
