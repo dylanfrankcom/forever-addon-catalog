@@ -5,6 +5,18 @@
   "about": "# Fogbreaker\n\nFogbreaker is a WoW Forever addon (interface 16001) to finish the exploration Legacy challenge as fast as possible: optimized routes, flight paths, learned and shared terrain. See [art/curseforge-description.md](https://github.com/Derlys16/fogbreaker/blob/main/art/curseforge-description.md) for the full feature list.\n\n## Development\n\n```\npython3 build.py              # checks (compile, duplicates, translations en/de/es, notes), smoke test, zip in dist/\npython3 build.py bump 2.14.0  # bump the version in both .toc files (then add the Changelog entries)\n```\n\nRequires Python 3 and liblua 5.4 (`apt install liblua5.4-0`).\n\n## Release\n\nBump the version (`python3 build.py bump X.Y.Z`, add the Changelog entries) and push to `main`. When the `.toc` version has no release yet, the *Release* workflow builds, tests, uploads the zip to CurseForge (`tools/curseforge_upload.py`, secret `CF_API_KEY`, project id in `## X-Curse-Project-ID`), then creates the `vX.Y.Z` tag and GitHub release.\n\nSlash command: `/fog` (English or French subcommands).\n\nLicense: MIT.",
   "releases": [
     {
+      "tag": "v1.0.50",
+      "name": "Fogbreaker v1.0.50",
+      "published": "2026-12-07",
+      "notes": "## Characters: who finishes fastest\n\n- An explored zone counts for the whole account, so counting zones per character made no sense. The Characters view now ranks your characters by the estimated time to finish the challenge, with each one's flights, level, speed and last position. It also flags zones too high for them and when they last logged in.\n- Once the Legacy point is earned, the view simply says so: it counts for the whole account.\n\n### Français — Persos : avec qui finir le plus vite\n\n- Une zone explorée l'est pour tout le compte : compter les zones par personnage n'avait pas de sens. La vue Persos classe maintenant tes personnages selon le temps estimé pour finir le défi, avec les vols, le niveau, la vitesse et la dernière position de chacun. Elle signale aussi les zones trop hautes pour lui et la date de sa dernière connexion.\n- Une fois le point d'Héritage obtenu, la vue l'indique simplement : il compte pour tout le compte."
+    },
+    {
+      "tag": "v1.0.49",
+      "name": "Fogbreaker v1.0.49",
+      "published": "2026-12-07",
+      "notes": "## Window in front\n\n- The main window and the compact frame now show above action bars, unit frames and other addons. Clicking one brings it in front of the other windows.\n\n### Français — Fenêtre au premier plan\n\n- La fenêtre principale et le cadre réduit passent devant les barres d'action, les cadres de personnage et les autres addons. Un clic sur l'une d'elles la remet devant les autres fenêtres."
+    },
+    {
       "tag": "v1.0.48",
       "name": "Fogbreaker v1.0.48",
       "published": "2026-12-07",
@@ -21,18 +33,6 @@
       "name": "Fogbreaker v1.0.46",
       "published": "2026-12-07",
       "notes": "## Contributions integrated automatically\n\n- Records sent through the GitHub form are now checked and integrated automatically: if everything is plausible, a new version goes out right away and the player gets an answer on their submission. Otherwise, it waits for a manual review.\n- Checks: format, values within limits, entry points close to their subzone, passes between neighbouring zones, proper credit name, size, and at most 5 automatic releases per day.\n\n### Français — Contributions intégrées automatiquement\n\n- Les relevés envoyés par le formulaire GitHub sont maintenant contrôlés et intégrés automatiquement : si tout est plausible, une nouvelle version part dans la foulée et le joueur reçoit une réponse sur son envoi. Sinon, l'envoi attend une vérification à la main.\n- Contrôles : format, valeurs dans les limites, points d'entrée proches de leur sous-zone, passages entre zones voisines, nom de remerciement correct, volume, et au plus 5 publications automatiques par jour."
-    },
-    {
-      "tag": "v1.0.45",
-      "name": "Fogbreaker v1.0.45",
-      "published": "2026-12-07",
-      "notes": "## The contribution counter no longer climbs on its own\n\n- The number on the \"Contribute\" button and the reminders now only count your own records. What automatic sharing teaches you from other players arrives even when you stand still: it is still attached to the text as a bonus, but no longer raises the counter.\n- 3 more terrain measurements in the base (received through sharing).\n\n### Français — Le compteur de contribution ne monte plus tout seul\n\n- Le nombre sur le bouton « Contribuer » et les rappels ne comptent plus que tes propres relevés. Ce que le partage automatique t'apprend des autres joueurs arrive même quand tu ne bouges pas : il est toujours joint au texte, en bonus, mais ne fait plus monter le compteur.\n- 3 mesures de relief de plus dans la base (reçues par le partage)."
-    },
-    {
-      "tag": "v1.0.44",
-      "name": "Fogbreaker v1.0.44",
-      "published": "2026-12-07",
-      "notes": "## First contribution integrated\n\n- First contribution received through the form and added to the base: 6 terrain measurements between subzones (Durotar, The Barrens, Mulgore…) and the terrain of The Barrens and Dustwallow Marsh. Thank you Gros Pépère!\n- Fix: a credit choice made before 1.0.43 kept only the first name (\"Gros\"). It is now always the full name.\n\n### Français — Première contribution intégrée\n\n- Première contribution reçue par le formulaire et intégrée à la base : 6 mesures de relief entre sous-zones (Durotar, Les Tarides, Mulgore…) et le relief des Tarides et du marécage d'Âprefange. Merci Gros Pépère !\n- Correction : un choix de remerciement fait avant la 1.0.43 gardait le seul prénom (« Gros »). C'est maintenant toujours le nom complet."
     }
   ],
   "stats": {
@@ -58,7 +58,8 @@
       "2026-12-07",
       "2026-12-07",
       "2026-12-07",
-      "2026-12-02",
+      "2026-12-07",
+      "2026-12-07",
       "2026-12-02",
       "2026-12-02",
       "2026-12-02",

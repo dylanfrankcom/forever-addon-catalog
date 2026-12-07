@@ -4,6 +4,24 @@
   "repo": "sebastien1100-dev/Hydre",
   "releases": [
     {
+      "tag": "v0.7.61",
+      "name": "Hydre 0.7.61",
+      "published": "2026-12-07",
+      "notes": "## 0.7.61 · 07/12/2026\n\n- LFG en groupe : « Ton groupe » remplace « Je joue » : chaque membre avec son rôle (celui du jeu, sinon deviné\n  d'après sa classe ; un clic le change, clic droit le rend), les places libres, ce qui manque, qui est chef.\n- LFG en groupe : « Une place pour vous » ne garde que les groupes qui ont assez de places pour vous tous et de la\n  place pour vos rôles ; « Les autres » en lignes courtes grisées, avec la raison (« 2 place(s), vous êtes 3 »).\n- LFG en groupe : « Pour compléter ton groupe » range les joueurs seuls : ceux qui comblent un rôle manquant d'abord\n  (trait vert), grisés si leur rôle est déjà là ou s'ils sont trop bas pour le donjon ; « Inviter » seulement si tu\n  es chef. Les donjons « Pour vous » tiennent compte du niveau de tout le groupe.\n- LFG en groupe : « ton rôle : dégâts » sous ce qui manque : un clic ouvre les rôles de ta classe ; le rôle choisi\n  est aussi donné au jeu quand il le permet, pour que le groupe le voie.\n\n_Un /reload suffit._"
+    },
+    {
+      "tag": "v0.7.60",
+      "name": "Hydre 0.7.60",
+      "published": "2026-12-07",
+      "notes": "## 0.7.60 · 07/12/2026\n\n- LFG : un double clic sur « Demander » ou « Inviter » n'envoie plus deux fois la même chose.\n- LFG : « Inviter » vérifie d'abord que tu peux inviter : pas chef du groupe (ni assistant en raid) ou groupe de 5\n  plein, un message le dit dans le chat et le joueur n'est pas noté « invité ».\n- LFG, Langues : la langue de ton jeu est toujours cochée et verrouillée (« toujours ») : le jeu la renvoie de toute\n  façon, cochée ou non.\n\n_Un /reload suffit._"
+    },
+    {
+      "tag": "v0.7.59",
+      "name": "Hydre 0.7.59",
+      "published": "2026-12-07",
+      "notes": "## 0.7.59 · 07/12/2026\n\n- Leveling, Talents : curseur « Points dépensés » sous les arbres. Il fait défiler le plan suivi niveau par niveau : les\n  arbres montrent les points prévus jusqu'au niveau choisi (« 1 » 3 » : rang à ce niveau » rang du plan entier), le\n  journal grise ce qui a été pris après, avec un repère « au niv. 31 ». « tout le plan » revient à l'affichage normal ;\n  pendant l'aperçu, un clic sur un talent ne change pas le plan.\n\n## 0.7.58 · 06/12/2026\n\n- LFG : catégories et donjons relus quand le jeu change sa liste (au premier affichage, à chaque niveau gagné) ;\n  avant, une liste encore vide à l'ouverture restait vide jusqu'au /reload. Une catégorie sans donjon n'est plus\n  proposée.\n- LFG : quand seul le français est coché dans « Langues », le message chuchoté au chef est en français (classe, rôle\n  et donjon compris), avec son propre modèle modifiable ; « en français » est écrit sous le message.\n- LFG, nouveaux groupes : après « Actualiser », un groupe apparu depuis la recherche précédente a un halo à la couleur\n  d'Hydre qui pulse trois fois, puis garde son liseré et « nouveau » jusqu'à la recherche suivante ; un nouveau\n  joueur seul a sa ligne éclairée. Le nombre de nouveaux est écrit à côté d'« Actualiser » et dans « Une place pour\n  toi ».\n- Essai /hydre lfgauto : une recherche de groupe sans clic, pour vérifier si le jeu la bloque (elle l'est : pas\n  d'actualisation automatique possible).\n\n_Un /reload suffit._"
+    },
+    {
       "tag": "v0.7.57",
       "name": "Hydre 0.7.57",
       "published": "2026-12-06",
@@ -14,32 +32,17 @@
       "name": "Hydre 0.7.56",
       "published": "2026-12-06",
       "notes": "## 0.7.56 · 06/12/2026\n\n- Buffs et auras, paladin : un joueur qui porte déjà une bénédiction plus forte que la tienne (rang plus haut d'un\n  autre paladin, ou bénédiction supérieure) n'en reçoit plus de proposition, même quand elle finit bientôt.\n- Buffs et auras, toutes les classes : même règle pour Robustesse, Marque du fauve, Intelligence des arcanes... : un\n  rang plus fort déjà posé par un autre joueur (ou la version de groupe) n'est plus proposé à remplacer.\n- LFG, joueurs seuls : moins de « ? » à la place du nom. Quand le jeu ne donne pas le nom du chef, Hydre prend celui du\n  joueur seul ; un nom que le jeu cache aux addons est quand même affiché (sans bouton Inviter : le jeu le refuserait).\n- LFG, combat de boss : le jeu y cache toutes les annonces aux addons. Les annonces déjà relevées restent justes\n  (avant, elles se vidaient et passaient toutes dans « Pour toi » avec un chef inconnu) ; une recherche faite pendant\n  le combat le dit au lieu de « rien trouvé ».\n\n_Un /reload suffit._"
-    },
-    {
-      "tag": "v0.7.55",
-      "name": "Hydre 0.7.55",
-      "published": "2026-12-06",
-      "notes": "## 0.7.55 · 05/12/2026\n\n- Buffs et auras, chaman : les enchantements d'arme (Croque-roc, Langue de feu, Arme de givre, Furie-des-vents).\n  Un seul choisi à la fois dans « Mes buffs » (bouton rond) ; le bouton le propose quand ton arme en main droite n'en\n  porte plus, ou quand il finit bientôt, au meilleur rang appris. Nouvelle partie « Arme » : ton arme, ce qu'elle\n  porte et ce qui est prévu. Une arme qui porte déjà une pierre à aiguiser ou une huile compte comme faite (le jeu ne\n  dit pas lequel est posé).\n- Essai /hydre bouclier : ce que le jeu laisse lire du Bouclier de foudre, hors combat et en combat (en combat :\n  aucun effet, même sur toi).\n- Buffs et auras, paladin : un PNJ allié pris pour cible n'est plus proposé (seuls les joueurs et leurs familiers).\n- Buffs et auras : un clic à la souris sur le bouton ne déclenche plus « action interdite » (le sort partait au\n  clavier seulement depuis 0.7.53).\n\n## 0.7.54 · 05/12/2026\n\n- Buffs et auras : « Remercier qui te buffe ». Quand un autre joueur te pose un effet bénéfique, une émote au hasard\n  vers lui (merci, révérence, salut ou acclamer). Seulement hors groupe et hors donjon, jamais en combat, une fois par\n  joueur toutes les 2 min. Coupé au départ.\n- Buffs et auras : la touche du bouton se règle maintenant dans l'en-tête de l'aperçu (petite case à droite de\n  « Touche »).\n- Essai /hydre roles (pour les futurs buffs selon le rôle) : le rôle de chaque membre du groupe tel que le jeu le\n  donne (rôle choisi, tank principal, ligne du raid) et tes rôles cochés dans la recherche de groupe. Rien n'est changé.\n\n_Un /reload suffit._"
-    },
-    {
-      "tag": "v0.7.53",
-      "name": "Hydre 0.7.53",
-      "published": "2026-12-05",
-      "notes": "## 0.7.53 · 05/12/2026\n\n- Buffs et auras : « Les joueurs croisés ». Dehors comme en donjon, après la cible, toi et le groupe, le bouton propose aussi\n  les joueurs amis autour de toi à qui il manque ton buff (ceux cochés pour la cible ; paladin : la bénédiction de sa\n  classe). Le bouton cible le joueur par son nom, lance le sort et te rend ta cible d'avant (même façon de faire que\n  WarbandKeeper). Jamais en ville ou à l'auberge, ni à cheval ou en vol, ni sur un joueur en combat, ni sur\n  un joueur JcJ si tu ne l'es pas ; le buff d'un autre joueur n'est jamais remplacé. Un joueur que le jeu refuse (hors\n  de vue...) est passé 2 min. Coupé au départ ; activé, les barres de nom des joueurs amis s'allument et celles des PNJ\n  amis se coupent (remises comme avant quand on le coupe). Les icônes « au-dessus des alliés » s'affichent aussi sur\n  eux.\n\n_Un /reload suffit._"
-    },
-    {
-      "tag": "v0.7.52",
-      "name": "Hydre 0.7.52",
-      "published": "2026-12-05",
-      "notes": "## 0.7.52 · 05/12/2026\n\n- Buffs et auras, étape 3 : « Au-dessus des alliés ». L'icône du buff qui te reste à donner apparaît au-dessus de\n  chaque allié qui ne l'a pas (sur sa barre de nom, trois au plus), avec un petit aperçu sur la page et une taille au\n  choix. Pour voir seulement : c'est toujours le bouton qui lance le sort. Coupé au départ ; activé, les barres de nom\n  alliées s'allument, et sont remises comme avant quand on le coupe. En combat, les icônes restent figées.\n- Dressage des bêtes : « Enseigner la sélection » n'est plus bloqué par le jeu (« action interdite ») : Hydre clique pour toi la ligne de la technique dans la liste du Dressage, puis « Dresser ». Un rang par clic ; si sa ligne n'est pas visible, Hydre dit jusqu'où faire défiler la liste.\n- Micro-menu : raccourci « LFG d'Hydre » (trois silhouettes), qui ouvre la page LFG d'Hydre (un second clic la ferme). À ajouter depuis « Raccourcis possibles » dans les réglages du micro-menu ; absent quand le module LFG est coupé.\n\n_Redémarrage complet du jeu nécessaire (nouveaux fichiers)._"
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-12-06",
+    "lastRelease": "2026-12-07",
     "releaseDates": [
+      "2026-12-07",
+      "2026-12-07",
+      "2026-12-07",
       "2026-12-06",
       "2026-12-06",
       "2026-12-06",
