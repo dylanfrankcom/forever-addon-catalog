@@ -5,6 +5,12 @@
   "about": "# Halo\n\nRadial menus for WoW Forever: hold a key, point at a slice, let go to use it.\n\n## Install\n\nPut the `Halo` folder in `World of Warcraft\\_forever_\\Interface\\AddOns\\`.\n\n## Use\n\n- `/halo`, the minimap icon or the **Open Halo** key (Options) opens the window. Starter rings: Supplies, Travel, Emotes.\n- **New ring**, then set a **Key** or **Gamepad** button.\n- Drop spells, items, mounts, toys, pets or macros on the ring. **+** adds emotes, markers, lists, other rings, macros.\n- Drag a slice to move it. Drag the ring to turn it. Right-click removes a slice.\n- A ring holds 12 slices. Automatic lists fill what is left.\n- Gamepad layers: give a ring R3, another R3 + L1. Hold L1 in the R3 ring to switch, or hold L1, then press R3.\n- Emote icons: three sets in Options (Drawn, Engraved, Line).\n- **Fishing pole** (in **+**): one press, your best pole from the bags; the next, back to your weapons. The same swap as Gamepad Companion's.\n- Gamepad bar combos (R1 + D-pad): **...** → **Make macro**, put it on that slot.\n- Works in combat. Ring changes made in combat apply after.\n\n| Input | Action |\n|---|---|\n| Hold key, release on slice | Use |\n| Release in the middle | Ring stays open |\n| Click, or 1-9, 0 | Use |\n| Right-click | Back |\n| Esc | Close |\n| Gamepad: stick, then release or A, L1, R1, L2, R2 | Use |\n| Gamepad: B | Back or close |\n\n| Command | Does |\n|---|---|\n| `/halo layout a` · `b` | Window layout |\n| `/halo reset yes` | Delete all rings and options |\n| `/halo status` · `debug` · `camstate` | Diagnostics |\n\n## Data\n\n`WTF\\Account\\<account>\\SavedVariables\\Halo.lua` (`HaloDB`).\n\n## Tests\n\n```\nlua5.1 tests/Smoke.lua\n```\n\n## More\n\n[docs/Details.md](https://github.com/Mimezu/forever-Halo/blob/main/docs/Details.md): styles, folders, automatic lists, how it works.",
   "releases": [
     {
+      "tag": "v0.9.53",
+      "name": "Halo 0.9.53",
+      "published": "2026-12-07",
+      "notes": "**Download `Halo-0.9.53.zip` below** (not \"Source code\").\n\n1. Close the game.\n2. Unzip into `World of Warcraft\\_forever_\\Interface\\AddOns\\`.\n3. Start the game.\n\nOr let WoW Helper update it (Addons page).\n\n## 0.9.53 — 2026-12-06\n\n- **Copy all rings**: on another character's ring, copies every ring of theirs to this character (keys kept unless taken here, nested rings follow the copies)\n- A character without a surname keeps its rings under its own key, so two such characters never share them\n- For other addons: `Halo.OwnerKey()` and `Halo.CopyOwnedRings(fromOwnerKey)`\n\n## 0.9.52 — 2026-12-06\n\n- **Lighter rebuilds.** Loot, gear, zone and mount changes keep the last mount and pet lists; keyboard chords stop rebinding every key\n- **Pole swap** reads the bags only when they change\n- Rune colour drag, Rings tab and window keys do less while idle\n- A menu opened in a fight no longer swallows keys\n\n## 0.9.51 — 2026-12-06\n\n- **Stick released: Use catches quick let-goes again.** A release with the stick still reading as out now counts as letting go unless the stick sits on a slice border (hesitating or turning)\n\n## 0.9.50 — 2026-12-06\n\n- **Stick released: Use no longer fires while you hold the stick.** Hesitating on the border of two slices used one; now only letting go uses. If a let-go is ever missed, A uses the slice\n\n## 0.9.49 — 2026-12-06\n\n- **Gamepad Companion layers pass through.** L2 + R2 on a ring's button (R3) runs Companion's action there, not the R2 ring. Same for L2 or R2 when Halo has no ring for it\n\n## 0.9.48 — 2026-12-03\n\n- **The ring shows the slice it uses.** With a pad on and the mouse: after the stick picked a slice, the ring highlighted the mouse's slice but used the stick's\n- Opening a nested ring clears the old slice's tooltip\n- **B cancels** setting the Open Halo key on the pad\n- **This character** (was \"Only this character\")\n- Lighter ring builds; login safe from a fault in the shared fishing file; reset keeps the pole swap\n\n## 0.9.47 — 2026-11-29\n\n- **R2 switches a ring's layer without the gamepad interface too.** An open ring turned the game's pad cursor on, and with that cursor R2 is a mouse left click (R1 a right click), so R2 clicked instead of switching. A ring opened from the pad now keeps the pad cursor off while it is open"
+    },
+    {
       "tag": "v0.9.46",
       "name": "Halo 0.9.46",
       "published": "2026-11-29",
@@ -27,20 +33,15 @@
       "name": "Halo 0.9.32",
       "published": "2026-11-19",
       "notes": "Unzip into `World of Warcraft\\_forever_\\Interface\\AddOns\\`.\n\n### Fixed\n- Blizzard gamepad windows keep their buttons: R3 sets the amount while crafting\n- A ring takes its button back when the window closes"
-    },
-    {
-      "tag": "v0.9.31",
-      "name": "Halo 0.9.31",
-      "published": "2026-11-15",
-      "notes": "Unzip into `World of Warcraft\\_forever_\\Interface\\AddOns\\`.\n\n### New\n- Drag the ring's background to turn the whole ring\n- Key binding to open Halo, minimap icon, Settings page entry\n\n### Fixed\n- Equipment set slices show the set's own icon\n- The worn equipment set lights up on the ring"
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-11-29",
+    "lastRelease": "2026-12-07",
     "releaseDates": [
+      "2026-12-07",
       "2026-11-29",
       "2026-11-28",
       "2026-11-27",

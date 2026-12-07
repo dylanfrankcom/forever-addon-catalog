@@ -5,6 +5,12 @@
   "about": "# Companion Journal\n\nRemember the players you meet, and read your days together as a book.\n\n## Install\n\nPut the `CompanionJournal` folder in `World of Warcraft\\_forever_\\Interface\\AddOns\\`.\nRestart the game after an update that adds files.\n\n## Use\n\n| Command | Opens |\n|---|---|\n| `/cj` | The book (your target's journal if listed) |\n| `/cj me` | Your own journal |\n| `/cj journal [name]` | Someone's journal |\n| `/cj tag [note]` | Adds your target |\n| `/cj movelist` | Moves the list to this character |\n\n- Add people: target + key binding \"Add target to Companion Journal\", or right-click their name.\n- Groupmates are offered when the group ends.\n- Settings are in the book: Book, People, Recording, Keys, Try styles. Also in Esc > Options > AddOns.\n- The Road: a map for each day and an Atlas of the whole adventure (Recording > Record the road).\n- Story mode tells each day as a chapter. Retell gives new words, same facts.\n- Click a note to edit it. Right-click a line to remove it.\n- Works alone or with Forever Names.\n\n## Data\n\n`WTF\\Account\\<account>\\SavedVariables\\CompanionJournal.lua`. Close the game before editing it.\n\n## Tests\n\nFrom the `_forever_` folder:\n\n```\nfor f in Interface/AddOns/CompanionJournal/tests/*.lua; do lua5.1 \"$f\" | tail -1; done\n```\n\n## More\n\n- [Changes](https://github.com/Mimezu/forever-CompanionJournal/blob/main/docs/CHANGELOG.md)\n- [Details](https://github.com/Mimezu/forever-CompanionJournal/blob/main/docs/DETAILS.md)\n- [Design](https://github.com/Mimezu/forever-CompanionJournal/blob/main/DESIGN.md)",
   "releases": [
     {
+      "tag": "v1.60.3",
+      "name": "CompanionJournal 1.60.3",
+      "published": "2026-12-07",
+      "notes": "**Download `CompanionJournal-1.60.3.zip` below** (not \"Source code\").\n\n1. Close the game.\n2. Unzip into `World of Warcraft\\_forever_\\Interface\\AddOns\\`.\n3. Start the game.\n\nOr let WoW Helper update it (Addons page).\n\n## 1.60.3 (2026-12-06)\n\n- Each character's record carries its owner (the character's GUID). A record copied onto another character by another tool is never taken as theirs: they get a fresh record of their own, and nothing is written into the copy. Existing journals are only stamped, never rewritten.\n- A companion kept by another character opens on that character's live journal: with two records of the same name (the beta Alberich and the live one), the one with the newest line comes first. Mime read Dahlia's 2 beta days instead of Alberich's book.\n\n## 1.60.2 (2026-12-06)\n\n- Faster login: lore notes are built when first read, in the background.\n- Less work in fights: cheaper checks on health, casts, auras, mouseover and boss kills.\n- Lore notes open faster.\n- Same chapters, same notes.\n\n## 1.60.1 (2026-12-03)\n\n- Smoother play: a new line in your own journal no longer re-tells the whole book in the background. Finished chapters are kept as intended (the dungeon-run join wrote into the days, so they never matched). About 4x less background work per line.\n- Fixed: a book told twice from the same days told a dungeon run twice over (\"the deviate spawn ... and the deviate spawn\").\n- Less memory: two tellings kept per book instead of up to twelve.\n- Settings labels in a few words (\"Display names\", \"Tooltip notes\", \"Last seen\", \"Replay sounds\")."
+    },
+    {
       "tag": "v1.60.0",
       "name": "Companion Journal 1.60.0",
       "published": "2026-11-29",
@@ -27,20 +33,15 @@
       "name": "1.56.0",
       "published": "2026-11-24",
       "notes": "## Your book, read through\n\n- An hour and more spent fishing, mining or gathering is told, with the place and the time\n- Openings that only said where you still were fold into leaving it\n- \"I\", not \"we\", on a road travelled before anyone joined\n- Foes named only by what they are take \"the\" (the Relic Guardian); \"X killed me. X fell.\" is one sentence\n- A place said again in the next sentence is \"there\"\n- A level is never tacked onto someone else's words\n- Dungeon names with a colon read as prose; no more \"took a lot of killing\" filler\n- \"New to me\" only on a first visit; numbers in words; a thing made twice named once\n\nFull list: docs/CHANGELOG.md (1.56.0)."
-    },
-    {
-      "tag": "v1.55.10",
-      "name": "1.55.10",
-      "published": "2026-11-24",
-      "notes": "## Highlights since 1.55.4\n\n- **Smooth play**: no more stutter every few seconds; finished chapters are kept, nothing is retold near companions or in combat\n- **Pinned journals** kept; companions unpinned by the realm-name bug are pinned again\n- **Photos open large**, as big as the Atlas map, the whole screenshot (with WoW Helper)\n- **Without WoW Helper**, pictures leave no trace: no screenshots, links or empty cards\n- **Map**: each first says which (\"First zeppelin\", \"First sight of ...\")\n- **Minimap button**: a red glass bead for something new\n- Fixed: two errors while telling some days\n\nComing from an older version: a journal and companions that vanished when the game gave no realm name come back on login (since 1.55.3).\n\nFull list: docs/CHANGELOG.md (1.55.5 – 1.55.10)."
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-11-29",
+    "lastRelease": "2026-12-07",
     "releaseDates": [
+      "2026-12-07",
       "2026-11-29",
       "2026-11-29",
       "2026-11-28",
