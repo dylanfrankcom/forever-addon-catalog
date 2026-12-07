@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "gearglance",
+  "repo": "Mimezu/forever-GearGlance",
+  "about": "# Gear Glance (Forever)\n\nA small Forever version of the retail Gear Glance. It marks your bag and bank items:\n\n- **Item level** in the top-left corner, in the item's quality color (or white).\n- **Green arrow** when the item level is higher than what you wear in that slot. It compares item level only.\n- **BoE / BoA / WuE** in the bottom-left corner.\n- **Gold glow** on items you can open (lockboxes, clams, bags of loot).\n- **Junk coin** and a pulsing border on the cheapest item (vendor price x stack) when your bags are full. Profession tools are skipped.\n- **Sell marks**: alt-click a bag item to mark just that item (again to unmark). Marked items sell at the next vendor (hold Shift to skip).\n  Only the last 12 sales can be bought back.\n- **Vendor beats auction** (with Auctionator): at a vendor, a gold coin and green border on items that sell for 80% or more of their auction price.\n\n## Use\n\n- `/gg` opens the options. `/gg on` and `/gg off` turn the markings on or off.\n- The small round button in the backpack's title bar (next to the portrait) opens the options too; right-click it to turn Gear Glance on or off. It sits on the combined bag, or on the backpack when bags are separate.\n- A minimap button does the same (drag it round the edge); hide it in the window's Buttons card.\n- A key opens the window: set it in the Buttons card, or in Esc > Options > AddOns > Gear Glance.\n- It is also listed in the minimap's addon menu.\n\n## What was left out (compared with retail)\n\nExpansion filters and the bag toolbar, upgrade ranks and tracks, equipment-set names,\ntooltip scanning, and support for bag addons (Bagnon, Baganator and others). It works with Blizzard's\nbags (combined or separate) and the bank.\n\n## Forever notes\n\n- Forever keeps the classic ranged slot, so bows, guns, wands and thrown weapons compare with it.\n- Armor arrows follow classic rules: hunters and shamans move to mail, warriors and paladins to plate, at level 40.\n  Before that, both armor types count.\n- The markings are textures and text drawn on the item buttons, not frames inside the bags,\n  so they stay clear of the gamepad navigation (see the stuck-gamepad notes).\n\n## Tests\n\nFrom this folder: `lua5.1 tests/Smoke.lua` and `luajit tests/Smoke.lua`. Run both: luajit rejects bad string escapes (like a single `\\` in a texture path) that lua5.1 silently accepts.",
+  "releases": [
+    {
+      "tag": "v2.6.3",
+      "name": "GearGlance 2.6.3",
+      "published": "2026-12-07",
+      "notes": "**Download `GearGlance-2.6.3.zip` below** (not \"Source code\").\n\n1. Close the game.\n2. Unzip into `World of Warcraft\\_forever_\\Interface\\AddOns\\`.\n3. Start the game.\n\nOr let WoW Helper update it (Addons page).\n\n## 2.6.3\n\n- Sale marks belong to their character: marks from another character's save are dropped, never sold.\n\n## 2.6.2\n\n- Settings > AddOns > Gear Glance > Open no longer taints the gamepad UI.\n- The Minimap and Backpack button options no longer redraw every bag slot.\n- The backpack button stays out of the gamepad bag grid, even after a reload in combat."
+    },
+    {
+      "tag": "v2.6.1",
+      "name": "Gear Glance 2.6.1",
+      "published": "2026-11-20",
+      "notes": "## 2.6.1\n\n- Faster bag repaints while item data loads, and when nothing is marked for sale.\n\n## 2.6.0\n\n- At a vendor, with Auctionator loaded: a gold coin and a green border on items whose vendor price is 80% or more\n  of Auctionator's auction price (unit prices). Bound items and items without a known auction price are skipped.\n  Option: \"Vendor beats auction\"."
+    },
+    {
+      "tag": "v2.5.0",
+      "name": "Gear Glance 2.5.0",
+      "published": "2026-11-20",
+      "notes": "- The gamepad bag grid moved to Gamepad Companion (0.61.0, Setup > Bags > Bag grid): the plain item grid,\n  the currency line as no cursor stop, no wrap, focus back to the bag after loot, and the navigation recorder\n  (now `/gpc nav`). Gear Glance's `gamepadGrid` option and `/gg nav` are gone.\n- Kept: Gear Glance's own backpack button is never a gamepad cursor stop."
+    },
+    {
+      "tag": "v2.4.2",
+      "name": "Gear Glance 2.4.2",
+      "published": "2026-11-19",
+      "notes": "**Download `GearGlance-2.4.2.zip` below** (not \"Source code\").\n\n1. Close the game.\n2. Unzip into `World of Warcraft\\_forever_\\Interface\\AddOns\\`. You get the `GearGlance` folder.\n3. Start the game and type `/gg`.\n\nYour settings live in your WTF folder and are kept.\n\nNew since 2.2.3:\n- Gamepad bag: a plain grid of items, clean d-pad navigation, no bag icons in the grid\n- Gamepad bag: the cursor comes back to the bag after opening a container\n- Alt-click marks only the item you click\n- Window key, minimap button and an AddOns settings page\n\nFull list: CHANGELOG.md"
+    },
+    {
+      "tag": "v2.2.3",
+      "name": "Gear Glance 2.2.3",
+      "published": "2026-11-14",
+      "notes": "**Download `GearGlance-2.2.3.zip` below** (not \"Source code\").\n\n1. Close the game.\n2. Unzip into `World of Warcraft\\_forever_\\Interface\\AddOns\\`. You get the `GearGlance` folder.\n3. Start the game and type `/gg`.\n\nYour settings live in your WTF folder and are kept.\n\nFixes 2.2.2 (please update):\n- Stray coins on random items, no item levels, alt-click marking not working\n\nFull list: CHANGELOG.md"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-07",
+    "releaseDates": [
+      "2026-12-07",
+      "2026-11-20",
+      "2026-11-20",
+      "2026-11-19",
+      "2026-11-14",
+      "2026-11-14",
+      "2026-11-14"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "GearGlance"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "Auctionator"
+    ],
+    "savedVariables": [
+      "GearGlanceDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "GearGlanceCharDB"
+    ]
+  }
+}
