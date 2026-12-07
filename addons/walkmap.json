@@ -9,18 +9,6 @@
       "name": "WalkMap 1.14.28",
       "published": "2026-12-01",
       "notes": "Fixed\n- With a controller: \"WalkMap has been blocked from an action only\n  available to the Blizzard UI\", after which target changes, B and the\n  action buttons stopped working until /reload. Two causes, found with the\n  game's taint log: closing a WalkMap window with B did the closing inside\n  the game's own B handling (now on the next frame, and the game is told\n  first), and WalkMap listened to the game's quest log micro button being\n  enabled (no longer). The main one came with 1.14.27: the new CPU check\n  replaced two methods on WalkMap's windows that the game's controller code\n  calls itself. The CPU check now leaves the windows alone.\n- Debug report: notes when WalkMap closes the game's map for its own, and\n  keeps more recent events."
-    },
-    {
-      "tag": "1.14.27",
-      "name": "WalkMap 1.14.27",
-      "published": "2026-11-30",
-      "notes": "Fixed\n- Much less CPU: WalkMap's markers on the game's minimap were placed again\n  every frame, even standing still. Now only when you move, the zoom changes\n  or the data does (at most 20 times a second while moving).\n- After logging in or /reload with the map open, the sticks could stay\n  with the map until map control was entered and left once.\n\nNew\n- /walkmap cpu: measures for 15 seconds what in WalkMap uses the CPU and\n  lists the busiest parts in chat (for bug reports)."
-    },
-    {
-      "tag": "1.14.26",
-      "name": "WalkMap 1.14.26",
-      "published": "2026-11-30",
-      "notes": "New\n- Places > Other > Boats, zeppelins and portals: every boat, zeppelin,\n  airship, the Deeprun Tram and the Darnassus portal, with how long the\n  ride takes. Click one (A in map control) to open the map where it lands.\n- Places > Other > Dungeon entrances: every dungeon and raid entrance,\n  Forever's new dungeons included. Click one to open the dungeon's map.\n  Entrances still missing are learned when you walk in, and shared.\n- Zone arrows (Settings > Map > Learn zone crossings, on by default): where\n  you walk, ride or swim (not fly) into the next zone, an arrow on the zone\n  map; hover it for the name, click it to open that zone. Drag to move it,\n  mouse wheel (LB/RB in map control) to turn it, Shift-click (X) to hide it.\n  Shared with guild and group; sharing and taking in theirs can each be\n  turned off.\n- Flight times for every route, as ForeverDB.net players measured them\n  (a flight path's speed is fixed). WalkMap no longer times or shares your\n  own.\n- Zone level ranges as Forever has them (for example Riverglades 38-42).\n- Settings > Hidden markers: how many of each kind you hid, and a click\n  shows that kind again (or everything at once).\n- With the game's gamepad interface: while you control your character, a\n  round focus icon (the game's own in Classic) at the bottom of the map.\n- EasyDungeon counts as a dungeon map addon.\n- Boats, zeppelins, portals, dungeon entrances, zone levels and flight\n  times: Data from ForeverDB.net (https://foreverdb.net), GPL-3.0.\n\nChanged\n- Map control (X): the left stick moves the crosshair and the map, faster\n  the further you push it, and the right stick zooms around the crosshair.\n  The D-pad and LB/RB still work. With a marker selected (Y), A opens where\n  a zone arrow, dock or entrance leads and X hides the marker.\n- Right-click on a marker now does what it does on the map (a level up, or\n  a waypoint on zone maps); Shift-click hides a marker.\n- The coordinates sit a little higher in the footer.\n\nFixed\n- Quest areas no longer jump to the wrong place for a moment when you zoom."
     }
   ],
   "stats": {
@@ -40,8 +28,6 @@
       "2026-11-24",
       "2026-11-23",
       "2026-11-23",
-      "2026-11-22",
-      "2026-11-22",
       "2026-11-22"
     ]
   },
