@@ -5,6 +5,11 @@
   "about": "# GatherTimes\n\nHerb and ore respawn timers for World of Warcraft: learned spawn spots, gathering routes and a full-screen minimap HUD.\n\n- Respawn timers per node and per spot group, with on-screen and sound alerts\n- Learns spawn points and timings as you gather\n- Routes and map pins (optional TomTom support, GatherMate2 import)\n- Full-screen minimap HUD (`/gt hud`)\n- Minimized one-line bar docked to the top of the screen\n- Per-zone yield statistics (`/gt yield`)\n- Broker button for Titan Panel, ChocolateBar and similar (optional)\n- 11 languages\n\n## Supported clients\n\n| Client | Interface |\n|---|---|\n| Classic Era / Season of Discovery / Hardcore | 11509 |\n| Burning Crusade Classic Anniversary | 20506 |\n| Cataclysm Classic | 40402 |\n| Mists of Pandaria Classic | 50503, 50504 |\n| WoW Forever | 16001 |\n| Retail (Midnight) | 120105 |\n\n## Install\n\n1. Download the latest zip from the Releases page.\n2. Extract it so the folder is `World of Warcraft/_<client>_/Interface/AddOns/GatherTimes`.\n3. Restart the game or type `/reload`.\n\nIf you clone the repository instead, the cloned folder must be named `GatherTimes`.\n\n## Usage\n\n- `/gt` opens the main window\n- `/gt hud` toggles the minimap HUD (also bindable under Key Bindings > AddOns)\n- `/gt min` toggles the minimized bar\n- `/gt yield` shows zone yield totals\n\nThe in-game help (`?` button in the title bar) lists the rest.\n\n## Known limits\n\n- Only vanilla nodes are tracked (Peacebloom to Black Lotus, Copper to Thorium). Nodes from later expansions are not tracked yet.\n- The minimap HUD and the UI calls on Retail and WoW Forever are untested. Errors in the HUD are caught and reported, and the timers keep working.\n\n## Building a release\n\nThe `.pkgmeta` file is for the [BigWigs packager](https://github.com/BigWigsMods/packager). Pushing a tag such as `v0.23.0` runs `.github/workflows/release.yml`, which builds the zips and attaches them to a GitHub release. The libraries stay bundled in `Libs/`.\n\n## Development\n\n- `luacheck . --no-global` finds unused variables and similar slips (config in `.luacheckrc`, also run by CI on every push).\n- `TESTING.md` is the checklist of what has been tested on which client.\n\n## Credits and licenses\n\n- GatherTimes is licensed under GPL-3.0-or-later (see `LICENSE`).\n- The idea of the full-screen minimap HUD comes from [FarmHud](https://github.com/HizurosWoWAddOns/FarmHud) by Hizuro (GPL-3.0). The code and the HUD mask textures in `Masks/` are original to GatherTimes.\n- Bundled libraries keep their own licenses: HereBeDragons (BSD, by Nevcairiel), LibStub and CallbackHandler-1.0 (see their upstream projects).",
   "releases": [
     {
+      "tag": "v0.26.5",
+      "published": "2026-12-07",
+      "notes": "# GatherTimes\n\n## [v0.26.5](https://github.com/ridinsa/GatherTimes/tree/v0.26.5) (2026-12-07)\n[Full Changelog](https://github.com/ridinsa/GatherTimes/compare/v0.26.4...v0.26.5) [Previous Releases](https://github.com/ridinsa/GatherTimes/releases)\n\n- v0.26.5"
+    },
+    {
       "tag": "v0.26.4",
       "published": "2026-12-05",
       "notes": "# GatherTimes\n\n## [v0.26.4](https://github.com/ridinsa/GatherTimes/tree/v0.26.4) (2026-12-05)\n[Full Changelog](https://github.com/ridinsa/GatherTimes/compare/v0.26.3...v0.26.4) [Previous Releases](https://github.com/ridinsa/GatherTimes/releases)\n\n- v0.26.4"
@@ -23,19 +28,15 @@
       "tag": "v0.26.1",
       "published": "2026-11-29",
       "notes": "# GatherTimes\n\n## [v0.26.1](https://github.com/ridinsa/GatherTimes/tree/v0.26.1) (2026-11-29)\n[Full Changelog](https://github.com/ridinsa/GatherTimes/compare/v0.26.0...v0.26.1) [Previous Releases](https://github.com/ridinsa/GatherTimes/releases)\n\n- v0.26.1"
-    },
-    {
-      "tag": "v0.26.0",
-      "published": "2026-11-27",
-      "notes": "# GatherTimes\n\n## [v0.26.0](https://github.com/ridinsa/GatherTimes/tree/v0.26.0) (2026-11-27)\n[Full Changelog](https://github.com/ridinsa/GatherTimes/compare/v0.25.3...v0.26.0) [Previous Releases](https://github.com/ridinsa/GatherTimes/releases)\n\n- v0.26.0"
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-12-05",
+    "lastRelease": "2026-12-07",
     "releaseDates": [
+      "2026-12-07",
       "2026-12-05",
       "2026-12-02",
       "2026-11-29",
