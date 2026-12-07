@@ -6,6 +6,12 @@
   "aboutTruncated": true,
   "releases": [
     {
+      "tag": "v0.68.1",
+      "name": "Goonberg Terminal 0.68.1",
+      "published": "2026-12-07",
+      "notes": "- **New: a Volume filter on the Overview.** Sorted by % move, the top of the list used to fill with items nobody buys: one odd listing puts something up 4,000% with nothing sold. Pick 1+, 5+, 20+ or 50+ beside the price range and only items with at least that many estimated sales a day (over the last 7 days) stay, in the table, the heat map and the Top Gainer and Top Loser cards. Items whose sales haven't been measured yet are left out too. Your pick is kept between sessions. It's the filter the Deals tab had as Sold/day: that one is called Volume now too, and so is the Sold/Day column on Deals, Resets, Crafting and the Lab (still est. sales a day).\n- **Fixed: Net Worth showing 0 gold for your other characters.** Logging out saved the character you were on with no gold (the game already says 0 at that moment), so after switching, every other character showed 0 with \"gold last seen\" a minute ago. A character's gold is now kept through logout, and characters already left at 0 get their gold back at your next login. Net worth points saved while it was wrong stay as they are on the chart.\n- **Fixed: Net Worth missing the gold of characters you haven't played lately.** A character Net Worth hadn't saved gold for (last played before Net Worth came in, or only known from its bank or auctions) showed no gold, and characters you haven't logged into since then weren't listed at all. Both now take the gold from your gold list, matched to this realm and faction, so an alt with the same name on another realm isn't mixed in. Log into a character once and its own figure takes over."
+    },
+    {
       "tag": "v0.68.0",
       "name": "Goonberg Terminal 0.68.0",
       "published": "2026-12-06",
@@ -28,20 +34,15 @@
       "name": "Goonberg Terminal 0.66.2",
       "published": "2026-12-06",
       "notes": "- **Fixed: Chinese showed as boxes.** Goonberg picked a font by measuring how wide it drew Chinese characters, but a missing character draws as a box, which is wide too. It now asks the game which font it uses for Chinese characters itself, so it's the one your client really has.\n- **Fixed: some translated lines stayed in English.** Lines with a number and a plural (\"3 characters\", \"2 days\", \"12 flips sold\") were never matched to their translation.\n- A language you picked that can't be shown (its add-on is missing or off, or the client has no Chinese font) now says so in chat at login, instead of quietly staying English."
-    },
-    {
-      "tag": "v0.66.1",
-      "name": "Goonberg Terminal 0.66.1",
-      "published": "2026-12-06",
-      "notes": "- **Fixed: the Language menu in Settings did nothing, and showed no choice.** Its options were passed the wrong way round, so picking one saved nothing. It now saves the pick (then /reload), and shows it.\n- The menu names each language in English too (\"Chinese (简体中文)\"): a game client without a Chinese font draws Chinese characters as nothing.\n- Chinese uses the first of the game's fonts that actually draws Chinese characters. If the client has none, Goonberg says so and stays in English rather than showing blanks.\n- `/goon language` says which language is in use, which one is picked, how many phrases loaded, and why it's English if something's in the way (a missing or turned-off language add-on, or no Chinese font)."
     }
   ],
   "stats": {
     "stars": 6,
     "openIssues": 5,
     "contributors": 7,
-    "lastRelease": "2026-12-06",
+    "lastRelease": "2026-12-07",
     "releaseDates": [
+      "2026-12-07",
       "2026-12-06",
       "2026-12-06",
       "2026-12-06",
@@ -88,7 +89,6 @@
       "2026-11-26",
       "2026-11-24",
       "2026-11-24",
-      "2026-11-23",
       "2026-11-23",
       "2026-11-23",
       "2026-11-23"
