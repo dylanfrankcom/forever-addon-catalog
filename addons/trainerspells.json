@@ -5,6 +5,11 @@
   "about": "# TrainerSpells\n\nTrainerSpells shows what you can learn from class, pet, weapon, and profession trainers, without visiting every trainer first. Its lists sit right in your spellbook and profession window.\n\n## Features\n\n### Class spells\n\n- Adds a TrainerSpells tab to the spellbook with every trainer spell for your class, sorted into Available Now, Not Yet Available, Already Learned, and Missing Required Talents.\n- Category headers show the number of spells and the total training cost. The total turns red when you cannot afford it.\n- Shows the normal price next to the price with your best capital-city reputation discount.\n- Marks quest-taught class spells and names the quest. Left-clicking one sets a waypoint to the quest giver, if its location is known.\n- Lets you ignore single spells, or a spell rank and every rank above it, so they no longer show up as missing.\n- **Spoiler-free:** hides spells more than 2 levels above your level, and all quest spells.\n- **Train All:** learns every spell the open trainer can teach after a confirmation with the number of spells and the total cost. On WoW Forever you have to turn it on in the settings first, and it is not available in the Gamepad UI, which keeps the game's own trainer list.\n- Shift-click a spell to link it in chat.\n\n### Pets\n\n- Hunter and warlock pet abilities in their own list. Warlock spells are grouped by demon.\n- **Beast Taming (hunter):** tameable pets, their abilities, and where to find them, including rare pets. A filter shows only pets you can tame at your level.\n\n### Trainer locations (WoW Forever)\n\n- Lists every class trainer and pet trainer for your class and faction, grouped by zone and searchable, with NPC portraits.\n- A button selects the nearest trainer on your continent; every row can set a waypoint.\n- Starter-area trainers are marked and can be hidden.\n\n### Weapon skills (WoW Forever)\n\n- Shows every weapon skill, its weapon master, city, required level, and cost, grouped by weapon or by location.\n- Clicking a city icon sets a waypoint to the weapon master and opens the city map.\n- Already learned weapon skills can be hidden.\n\n### Professions\n\n- Adds a TrainerSpells tab to the profession window with three views: **From Trainer**, **Other Recipes** (with drop, vendor, and quest sources), and **Find Trainer**.\n- A dropdown switches between your own and all other professions.\n- Vendor recipes name the vendor and zone; map icons set a waypoint (TomTom as fallback).\n- Recipe item tooltips list your characters with that profession who have not learned the recipe yet.\n- Profession ignores are saved account-wide; a separate Spoiler-free option hides recipes more than 5 skill points above your skill.\n\n### More\n\n- Adjustable row height for every list.\n- Works together with **AzerothCompendium**: class and profession lists can also be shown as tabs inside the Compendium.\n- Supports the **Classic UI** spellbook layout on WoW Forever.\n\n## Supported clients\n\n- WoW Forever\n- Classic Era\n- The Burning Crusade Classic\n- Wrath of the Lich King Classic / Titan\n- Cataclysm Classic\n- Mists of Pandaria Classic\n\n## Installation\n\n1. Copy the `TrainerSpells` folder into your World of Warcraft `Interface/AddOns` directory.\n2. Enable **TrainerSpells** in the character-selection add-on list.\n3. Log in or reload the user interface.\n\n## Usage\n\nOpen your spellbook or a profession window and select the TrainerSpells tab.\n\nData that is not bundled with the addon is recorded automatically whenever you open a trainer.\n\n## Configuration\n\nEnter `/ts` or `/trainerspells` in chat, or left-click the minimap button, to open the settings window.\n\nThe settings are grouped into **General**, **Spellbook**, and **Professions**. You can turn the minimap button and every addon tab on or off per character. Changes are applied with **Save & Reload**.\n\n## Localization\n\nTrainerSpells includes translations for all World of Warcraft client locales:\n\n`deDE`, `enUS`, `esES`, `esMX`, `frFR`, `itIT`, `koKR`, `ptBR`, `ruRU`, `zhCN`, and `zhTW`.\n\n## Credits\n\n- Spell, recipe, trainer, and vendor data: [Wowhead](https://www.wowhead.com/) and [wago.tools](https://wago.tools/).\n- Part of the WoW Forever class trainer locations: [QuestieDB](https://github.com/Questie/QuestieDB).\n\n## License\n\nAll Rights Reserved, see `LICENSE`.\n\n## Author\n\nD4KiR",
   "releases": [
     {
+      "tag": "v1.2.4",
+      "published": "2026-12-07",
+      "notes": "# TrainerSpells by D4KiR\n\n## [v1.2.4](https://github.com/d4kir92/TrainerSpells/tree/v1.2.4) (2026-12-07)\n[Full Changelog](https://github.com/d4kir92/TrainerSpells/compare/v1.2.3...v1.2.4) [Previous Releases](https://github.com/d4kir92/TrainerSpells/releases)\n\n- v1.2.4  \n- Treat superseded Druid forms as known spells  \n    - Stop showing Bear Form under Available Now once Dire Bear Form is learned  \n    - Stop showing Flight Form under Available Now once Swift Flight Form is learned  \n    - Count superseded spells as known when checking spell prerequisites  \n- d4"
+    },
+    {
       "tag": "v1.2.3",
       "published": "2026-12-04",
       "notes": "# TrainerSpells by D4KiR\n\n## [v1.2.3](https://github.com/d4kir92/TrainerSpells/tree/v1.2.3) (2026-12-04)\n[Full Changelog](https://github.com/d4kir92/TrainerSpells/compare/v1.2.2...v1.2.3) [Previous Releases](https://github.com/d4kir92/TrainerSpells/releases)\n\n- v1.2.3  \n- Fix secret NPC GUID errors at trainers inside instances  \n    - Opening a trainer inside a dungeon no longer throws a \"secret string value\" error in TrainerCapture  \n    - The custom trainer list no longer compares secret NPC GUIDs and stays inactive for such NPCs  \n- d4"
@@ -23,19 +28,15 @@
       "tag": "v1.2.0",
       "published": "2026-12-03",
       "notes": "# TrainerSpells by D4KiR\n\n## [v1.2.0](https://github.com/d4kir92/TrainerSpells/tree/v1.2.0) (2026-12-03)\n[Full Changelog](https://github.com/d4kir92/TrainerSpells/compare/v1.1.42...v1.2.0) [Previous Releases](https://github.com/d4kir92/TrainerSpells/releases)\n\n- v1.2.0  \n    - Show unlearned recipe icons for your own professions on NPC nameplates (recipe icon for a single match, scroll icon for multiple)  \n    - Add Nameplates settings with default position above the nameplate, side selection, X/Y offsets, and icon size  \n    - Add nameplate setting translations across all 11 locales and refresh nameplates when profession recipes sync"
-    },
-    {
-      "tag": "v1.1.42",
-      "published": "2026-12-03",
-      "notes": "# TrainerSpells by D4KiR\n\n## [v1.1.42](https://github.com/d4kir92/TrainerSpells/tree/v1.1.42) (2026-12-03)\n[Full Changelog](https://github.com/d4kir92/TrainerSpells/compare/v1.1.41...v1.1.42) [Previous Releases](https://github.com/d4kir92/TrainerSpells/releases)\n\n- v1.1.42  \n- Add Forever Artisan First Aid doctor bandage recipes  \n    - Add Heavy Mageweave Bandage (240), Runecloth Bandage (260), and Heavy Runecloth Bandage (290) to Forever First Aid other recipes  \n    - Show faction-specific Triage doctor waypoints for Doctor Gustaf VanHowzen (Alliance) and Doctor Gregory Victor (Horde)  \n    - Format teacher-taught recipe locations as \"Taught by\" in source labels and source grouping  \n- d4"
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 4,
     "contributors": 1,
-    "lastRelease": "2026-12-04",
+    "lastRelease": "2026-12-07",
     "releaseDates": [
+      "2026-12-07",
       "2026-12-04",
       "2026-12-04",
       "2026-12-03",
@@ -84,7 +85,6 @@
       "2026-11-08",
       "2026-11-07",
       "2026-11-07",
-      "2026-11-05",
       "2026-11-05"
     ]
   },

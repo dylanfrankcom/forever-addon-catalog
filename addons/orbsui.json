@@ -5,6 +5,12 @@
   "about": "# Orbs development workspace\n\nThe installable addon is in `OrbsUI/`. See its [README](https://github.com/lachyjp/OrbsForever/blob/main/OrbsUI/README.md) and [CHANGELOG](https://github.com/lachyjp/OrbsForever/blob/main/OrbsUI/CHANGELOG.md).\n\n- `dist/Orbs-<version>.zip`: generated package to upload to CurseForge.\n- `preview.png`: texture proof sheet using the shipped TGA assets, not a game screenshot.\n- `tools/gen_textures.py`: dependency-free original art generator.\n- `tools/preview.py`: optional Pillow proof-sheet renderer.\n- `tools/package.py`: build and verify the ZIP.\n- `tests/run.py`: Lua 5.1 behavioural tests using Python's `lupa` package.\n\n```powershell\npython tools/gen_textures.py\npython -m pip install --target .test-deps lupa==2.8\npython tests/run.py\npython tools/package.py\n```\n\nTo release: bump `O.version` in `OrbsUI/Core.lua` and `## Version` in `OrbsUI/OrbsUI.toc` (the packager checks they match), add a CHANGELOG entry, run the tests, then run the packager.\n\nOn this machine, `_forever_\\Interface\\AddOns\\OrbsUI` is a directory junction to `OrbsUI/`, so `/reload` in game picks up edits directly.\n\nThe buff, debuff, tooltip and loot-frame tweaks that used to be part of Orbs now live in the separate `wow-hud-tweaks` project (HUD Tweaks, `/hud`).",
   "releases": [
     {
+      "tag": "v1.3.0",
+      "name": "Orbs 1.3.0",
+      "published": "2026-12-07",
+      "notes": "- Drag a macro from the Macros window onto a consumable slot to run it from there. If the macro uses an item, the slot shows its count and cooldown.\n- Left-click a locked orb to target yourself. Right-clicks still pass through to turn the camera. Turn it off under /orbs > Moving > Click an orb to target yourself."
+    },
+    {
       "tag": "v1.2.1",
       "name": "Orbs 1.2.1",
       "published": "2026-11-28",
@@ -27,20 +33,15 @@
       "name": "Orbs 1.0.3",
       "published": "2026-11-20",
       "notes": "- Renamed from OrbsForever to Orbs, since it runs on Classic and Retail as well as WoW Forever. Your settings are kept."
-    },
-    {
-      "tag": "v1.0.2",
-      "name": "OrbsForever 1.0.2",
-      "published": "2026-11-20",
-      "notes": "- Fixed another source of \"OrbsForever has been blocked from an action only available to the Blizzard UI\" when pressing Escape. The add-on no longer reassigns the game's popup dialog table."
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
     "contributors": 2,
-    "lastRelease": "2026-11-28",
+    "lastRelease": "2026-12-07",
     "releaseDates": [
+      "2026-12-07",
       "2026-11-28",
       "2026-11-28",
       "2026-11-23",
