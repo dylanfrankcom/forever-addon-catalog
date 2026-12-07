@@ -1,7 +1,7 @@
 {
   "$schema": "./schema/catalog.schema.json",
   "schemaVersion": 4,
-  "version": "2026.12.07.10",
+  "version": "2026.12.07.11",
   "editions": {
     "retail": {
       "name": "World of Warcraft (Retail)",
@@ -1707,6 +1707,7 @@
         "overbound",
         "iwin-forever",
         "buffradar",
+        "farmernodes",
         "mactotem",
         "atlas-transportation",
         "iteminfooverlay",
@@ -1769,6 +1770,7 @@
         "thumber",
         "everlookdbauctions-shared",
         "easylibrarybooks",
+        "spelldpstooltips",
         "telepath",
         "moneyforever",
         "soft-targeting",
@@ -1838,6 +1840,7 @@
         "screenshothelper",
         "customnames-mrt",
         "fastspamblock",
+        "fishinghelper",
         "betterbags-craftinglegendaries",
         "remindmewhen",
         "fastmythplus",
@@ -1859,11 +1862,15 @@
         "foreverquestitembar",
         "unbrokenguildmanager",
         "bufftap",
+        "eqmanager",
         "latencyguard",
         "snack-bar",
         "foreverflip",
         "questitemstatus",
         "actionbarauras",
+        "druidbuffdownranker",
+        "farmerroutes",
+        "spellcheck",
         "mountsjournal-elvui-skin",
         "romaji2kana",
         "requiemledger",
@@ -2380,13 +2387,13 @@
         "simsforeverexporter",
         "waylaidcratesmadeeasy",
         "combatweather",
-        "fogbreaker",
         "foreverelixirmanager",
         "foreverpetmodes",
         "guildwordle",
         "patchtoolsbags",
         "acquainted",
         "djinnisdatatexts",
+        "fogbreaker",
         "foreverwindows",
         "luapad",
         "neutzemobinfo",
@@ -2432,7 +2439,6 @@
         "translate",
         "valet",
         "whattobuy",
-        "crazyjackutils",
         "ellesmereui-windtools",
         "eui-aurafonts",
         "gabbaproctracker",
@@ -2445,6 +2451,7 @@
         "snag",
         "arcaneburnhelper",
         "azerothante",
+        "crazyjackutils",
         "ellesmereuivoidlol",
         "fastfpsandping",
         "guardianhelper",
@@ -6788,6 +6795,13 @@
     "kaspou": {
       "name": "Kallye of Elune (EU)",
       "githubId": 22183542
+    },
+    "kbswowforeveraddons": {
+      "name": "Gemini",
+      "profiles": [
+        "https://github.com/KBSWoWForeverAddons"
+      ],
+      "githubId": 358005664
     },
     "kdotiv": {
       "name": "TotalWarcraft",
@@ -13481,6 +13495,12 @@
           "released": "2026-02-06"
         }
       },
+      "similar": [
+        {
+          "id": "spellcheck",
+          "why": "Also flags downranked spells on your bars, and unbound ones too."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -14050,6 +14070,10 @@
         {
           "id": "itemrack",
           "why": "Also gear sets with quick swaps, events and a set-switching bar."
+        },
+        {
+          "id": "eqmanager",
+          "why": "Also quick switching between gear sets, bound to keys or macros."
         },
         {
           "id": "gearquipper-forever",
@@ -17317,8 +17341,20 @@
       ],
       "similar": [
         {
-          "id": "bagsync",
-          "why": "Shows items your other characters hold directly in item tooltips."
+          "id": "foreveralts",
+          "why": "Also an alt overview: gold, bags, gear, reputation and lockouts in one view."
+        },
+        {
+          "id": "armory",
+          "why": "Also a per-character view of equipment, stats, professions and spells."
+        },
+        {
+          "id": "forevercharacterdataexporter",
+          "why": "Dumps gear, recipes and bags as text, for a different way to inspect alts."
+        },
+        {
+          "id": "altglance",
+          "why": "Also shows where each alt is and which character holds an item."
         }
       ],
       "from": {
@@ -26615,19 +26651,19 @@
       "similar": [
         {
           "id": "makeroomclassic",
-          "why": "Also deletes the cheapest items in your bags to free room."
-        },
-        {
-          "id": "bagsortautodeletejunk",
-          "why": "Also deletes the cheapest eligible items, so loot has room."
+          "why": "Also deletes the cheapest items in your inventory to free space."
         },
         {
           "id": "dropthecheapestthing",
-          "why": "Also drops the cheapest item you carry to free a slot."
+          "why": "Also drops the cheapest carried item when your bags need room."
+        },
+        {
+          "id": "bagsortautodeletejunk",
+          "why": "Also deletes the cheapest eligible items, with bag sorting as an extra."
         },
         {
           "id": "bagnon-cheapest",
-          "why": "Finds the lowest-value stack in your bags to free a slot."
+          "why": "Finds the lowest vendor-value stack so you can free a slot by hand."
         }
       ],
       "from": {
@@ -27414,11 +27450,11 @@
       "similar": [
         {
           "id": "swiftquest",
-          "why": "Also accepts and turns in quests automatically, just by talking to the giver."
+          "why": "Also accepts and hands in quests on talking to the giver, with a single command."
         },
         {
           "id": "everythingquests",
-          "why": "Has auto-accept and auto-turn-in too, plus quest markers and a quest browser."
+          "why": "Also does auto-accept and auto-turn-in, plus a quest browser and chain guide."
         }
       ],
       "from": {
@@ -27840,6 +27876,10 @@
         {
           "id": "ddmactionbarmanager",
           "why": "Also finds and replaces lower ranks on your action bars."
+        },
+        {
+          "id": "spellcheck",
+          "why": "Flags downranked spells on your bars so you can fix them yourself."
         },
         {
           "id": "glowingbars",
@@ -30603,15 +30643,15 @@
       "similar": [
         {
           "id": "scrap-bagbridge",
-          "why": "Also works with Baganator, adding junk icons and modifier-click toggles."
-        },
-        {
-          "id": "bagsteward",
-          "why": "Also works with Baganator, adding stack value and sell or disenchant advice."
+          "why": "Works with Baganator too, adding junk icons and modifier-click toggles."
         },
         {
           "id": "embolsao",
-          "why": "Alternative bag system with category filter tabs and custom item tabs."
+          "why": "Alternative bag with category filter tabs and custom tabs you define."
+        },
+        {
+          "id": "warpee",
+          "why": "Alternative one-bag window with categories and smart selling."
         }
       ],
       "from": {
@@ -30757,11 +30797,11 @@
       "similar": [
         {
           "id": "snack-bar",
-          "why": "Also keeps your best food, drink and potions one click away from your bags."
+          "why": "Also shows your best food, water and potions from bags, ready to click."
         },
         {
           "id": "provisions",
-          "why": "Item bar and macros for food, drink, potions and buff food, with raid bars."
+          "why": "Item bar and macros for food, drink, potions and buff food, instead of a grid."
         }
       ],
       "standing": "provisional",
@@ -30833,19 +30873,19 @@
       "similar": [
         {
           "id": "warpee",
-          "why": "Also one bag window, with categories and snapshots instead of fixed spots."
-        },
-        {
-          "id": "wandererbags",
-          "why": "Also one bag window, sortable and searchable, with item level comparisons."
+          "why": "Also a one-bag inventory, with categories and snapshots to sort items."
         },
         {
           "id": "cubby",
-          "why": "Also all bags in one window, with search, groups and sell protection."
+          "why": "All bags in one searchable window, with groups and sell protection."
         },
         {
-          "id": "patchtoolsbags",
-          "why": "Also a compact shared bag with search and sorting."
+          "id": "wandererbags",
+          "why": "One bag window, sorted by kind or bag by bag, with item level hints."
+        },
+        {
+          "id": "gearsetcolors",
+          "why": "Colours bag items by equipment set, so set pieces stay out of vendor piles."
         }
       ],
       "from": {
@@ -31047,19 +31087,19 @@
       "similar": [
         {
           "id": "wandererbags",
-          "why": "Also one bag window, sorted by kind or bag by bag, with search."
-        },
-        {
-          "id": "baggie",
-          "why": "Also one bag and bank window, where items stay in spots you choose."
-        },
-        {
-          "id": "cubby",
-          "why": "Also all bags in one window, with search and groups."
+          "why": "Also one bag window, sorted by kind or bag by bag, with searchable items."
         },
         {
           "id": "bleakfibersbags-forever",
-          "why": "Also a full inventory suite that handles bags and containers."
+          "why": "An all-in-one inventory and container suite, an alternative to the bank window."
+        },
+        {
+          "id": "baggie",
+          "why": "One bag and bank window where items stay in spots you choose."
+        },
+        {
+          "id": "cubby",
+          "why": "All bags in one window, with search, groups and sell protection."
         }
       ],
       "from": {
@@ -31249,15 +31289,15 @@
         },
         {
           "id": "makeroomclassic",
-          "why": "Also deletes the cheapest items in your inventory to free space."
+          "why": "Also deletes the cheapest inventory items to free space."
         },
         {
-          "id": "bagsteward",
-          "why": "Ranks stacks by value to suggest what to discard, with vendor and AH prices."
+          "id": "junkdrop",
+          "why": "Drops the lowest-priced junk item, a narrower version of the same idea."
         },
         {
-          "id": "bagvaluetracker",
-          "why": "Shows vendor sell value per bag, so you can see the numbers it ranks by."
+          "id": "bagsortautodeletejunk",
+          "why": "Also finds and deletes the cheapest eligible items to make room."
         }
       ],
       "from": {
@@ -31721,19 +31761,19 @@
       "similar": [
         {
           "id": "bagnon-itemlevel",
-          "why": "Also a Bagnon plugin, showing item levels on gear in the corner."
+          "why": "The plugin this is based on; shows item level on gear instead."
         },
         {
           "id": "bagnon-iteminfo",
-          "why": "Bagnon plugin showing item level and bind status on gear."
+          "why": "Also shows item level on gear, plus bind status and uncollected appearances."
         },
         {
           "id": "bagnon-boe",
-          "why": "Another Bagnon plugin, labelling Bind on Equip items."
+          "why": "Another Bagnon plugin; adds a Bind on Equip label to items."
         },
         {
           "id": "bagnon-garbage",
-          "why": "Bagnon plugin that dims junk so it stands out less."
+          "why": "Another Bagnon plugin; dims and desaturates junk so it stands out less."
         }
       ],
       "standing": "provisional",
@@ -31873,12 +31913,6 @@
           "released": "2026-11-20"
         }
       },
-      "similar": [
-        {
-          "id": "hide-increase-backpack-button",
-          "why": "Also hides the plus button in the backpack, the same kind of tweak."
-        }
-      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -31945,19 +31979,19 @@
       "similar": [
         {
           "id": "baggins",
-          "why": "Also one inventory window, with virtual bags divided into sections you set."
+          "why": "Also virtual bags split into sections, one window you arrange."
         },
         {
           "id": "cubby",
-          "why": "All bags in one searchable window, with groups and sell protection."
+          "why": "Also all bags in one searchable window, with groups."
         },
         {
           "id": "wandererbags",
-          "why": "Your bags in one searchable window, sorted by kind or bag by bag."
+          "why": "Also one searchable window of bags, sorted by kind or bag by bag."
         },
         {
-          "id": "baudbag",
-          "why": "Combines bags into one and lets you customize how they display."
+          "id": "betterbags",
+          "why": "Another full bag replacement that changes how your bags look."
         }
       ],
       "from": {
@@ -36057,15 +36091,11 @@
       "similar": [
         {
           "id": "guildgreet",
-          "why": "Also greets guildmates with automated messages and tracks who was welcomed."
+          "why": "Also greets guild members with automated welcome messages and player tracking."
         },
         {
           "id": "niceguild",
-          "why": "Welcomes new members and congratulates guildmates, using templates you set."
-        },
-        {
-          "id": "guildnotedisplay",
-          "why": "Shows a guildmate's guild note when they talk in chat, alongside the greeting."
+          "why": "Also welcomes guildmates with message templates, plus level-up announcements."
         }
       ],
       "from": {
@@ -37113,20 +37143,12 @@
       ],
       "similar": [
         {
-          "id": "rxpguides",
-          "why": "The guide engine BestedXP runs on; it supplies the quests and waypoints."
-        },
-        {
           "id": "ellesmereui",
-          "why": "The shared framework whose look BestedXP reproduces; needed for its styling."
-        },
-        {
-          "id": "rxp-navigator",
-          "why": "Companion navigation for RestedXP Guides, adding waypoint and travel help."
+          "why": "The shared framework whose EllesmereUI styling this frontend copies."
         },
         {
           "id": "rxp-wowforeverguide",
-          "why": "Supplies the 1-60 RestedXP route content that the guide engine follows."
+          "why": "Leveling route content that plays through the RestedXP engine BestedXP drives."
         }
       ],
       "from": {
@@ -37373,19 +37395,19 @@
       "similar": [
         {
           "id": "craftpath",
-          "why": "Also finds the cheapest way to level, using live Auction House prices."
+          "why": "Also finds the cheapest way to level a profession, using Auction House prices."
         },
         {
           "id": "craftersjournal",
-          "why": "Also the cheapest leveling route, plus where to learn each recipe."
+          "why": "Also finds the cheapest leveling route, plus where to learn each recipe."
         },
         {
           "id": "everlookdbcrafting",
-          "why": "Also skill-up routes at today's prices, with a crafting list."
+          "why": "Also gives skill-up routes at current prices, with a crafting list."
         },
         {
-          "id": "craftcolors",
-          "why": "Colors recipe names by skill-up difficulty, so you can see gains."
+          "id": "craftbound",
+          "why": "Also guides profession leveling with one-click auction shopping."
         }
       ],
       "from": {
@@ -37622,19 +37644,19 @@
       "similar": [
         {
           "id": "wandererbags",
-          "why": "Also replaces the bags with one window, sorted by kind or bag by bag."
+          "why": "Alternative all-in-one bag window, sorted by kind or bag by bag, searchable."
         },
         {
           "id": "baggins",
-          "why": "Alternative bag replacement with virtual bags divided into sections."
-        },
-        {
-          "id": "betterbags-bound",
-          "why": "Adds Bound on X filters to BetterBags."
+          "why": "Alternative bag replacement using virtual bags divided into sections."
         },
         {
           "id": "betterbags-themes",
           "why": "Adds more visual themes to BetterBags."
+        },
+        {
+          "id": "betterbags-bound",
+          "why": "Adds Bound on X filters to BetterBags."
         }
       ],
       "from": {
@@ -37823,19 +37845,11 @@
       "similar": [
         {
           "id": "betterbags",
-          "why": "The base bag addon this plugin needs to run."
-        },
-        {
-          "id": "betterbags-bears-ultimate",
-          "why": "Adds more BetterBags categories, including profession reagents."
+          "why": "The core bag addon this plugin extends with its Archaeology group."
         },
         {
           "id": "betterbags-tww-crafting",
-          "why": "Another BetterBags filter, for War Within crafting items."
-        },
-        {
-          "id": "baggins",
-          "why": "Alternative bag addon with virtual sections for sorting items."
+          "why": "Another BetterBags plugin adding a profession-focused filter group."
         }
       ],
       "from": {
@@ -37931,19 +37945,15 @@
       "similar": [
         {
           "id": "betterbags",
-          "why": "The core BetterBags addon these category filters are built to extend."
+          "why": "The base bag addon these category filters extend; needed to run them."
         },
         {
           "id": "warpee",
-          "why": "Also a one-bag inventory with categories, plus snapshots and smart selling."
+          "why": "Alternative one-bag inventory with its own categories instead of BetterBags."
         },
         {
           "id": "baudbag",
-          "why": "Also combines bags into one window, with customizable display."
-        },
-        {
-          "id": "keeporsell",
-          "why": "Sorts bags into keep, auction house and junk, and shows bag value."
+          "why": "Alternative bag addon that combines bags and customizes their display."
         }
       ],
       "from": {
@@ -38547,15 +38557,11 @@
       "similar": [
         {
           "id": "betterbags",
-          "why": "The base bag addon this category plugin works inside."
+          "why": "The base bag window this category plugin needs to show its groups."
         },
         {
           "id": "betterbags-worldevents",
-          "why": "Also groups world event items into BetterBags categories."
-        },
-        {
-          "id": "betterbags-warwithin",
-          "why": "Another content filter for BetterBags, covering War Within items."
+          "why": "Groups other World Event items in BetterBags, so the events sit together."
         }
       ],
       "from": {
@@ -38688,15 +38694,15 @@
       "similar": [
         {
           "id": "betterbags",
-          "why": "The base bag addon this plugin extends; it needs it to run."
+          "why": "The base bag window this plugin needs to show its virtual group."
         },
         {
           "id": "betterbags-teleports",
-          "why": "Also groups hearthstones, plus teleport items, into one BetterBags category."
+          "why": "Also groups hearthstones, plus other teleport items, into one category."
         },
         {
           "id": "baggins",
-          "why": "Alternative bag addon with virtual bags divided into sections."
+          "why": "Standalone virtual bags divided into sections, an alternative to BetterBags."
         }
       ],
       "from": {
@@ -38989,11 +38995,15 @@
       "similar": [
         {
           "id": "betterbags",
-          "why": "The base BetterBags bag window this plugin adds its virtual groups to."
+          "why": "The core BetterBags bag addon this module plugs into."
         },
         {
           "id": "betterbags-appearances",
-          "why": "Also sorts collectible items into categories, for transmog appearances."
+          "why": "Another BetterBags category set, grouping collection items for farming."
+        },
+        {
+          "id": "baggins",
+          "why": "Alternative: virtual bag sections for sorting, without BetterBags."
         }
       ],
       "from": {
@@ -39101,7 +39111,7 @@
       "similar": [
         {
           "id": "betterbags",
-          "why": "The base bag addon this category plugin needs to run inside."
+          "why": "The base BetterBags window that this category filter works inside."
         }
       ],
       "from": {
@@ -39362,19 +39372,19 @@
       "similar": [
         {
           "id": "betterbags",
-          "why": "The base BetterBags bag window this filter pack plugs into."
+          "why": "The base BetterBags bag window that this filter plugs into."
         },
         {
           "id": "betterbags-tww-crafting",
-          "why": "Adds War Within crafting item categories alongside these filters."
+          "why": "Adds War Within crafting item categories to the same BetterBags bags."
         },
         {
           "id": "betterbags-dragonflight",
-          "why": "Same kind of expansion filter, for Dragonflight items instead."
+          "why": "Same kind of filter, for Dragonflight items instead of War Within."
         },
         {
           "id": "betterbags-bears-ultimate",
-          "why": "Broader all-in-one sorting pack covering many categories, an alternative."
+          "why": "Sorts many item types into categories, including War Within-era reagents."
         }
       ],
       "from": {
@@ -40419,19 +40429,19 @@
       "similar": [
         {
           "id": "betterlfg",
-          "why": "Also a cleaner group finder, with more info and better filters."
-        },
-        {
-          "id": "arclfgfilter",
-          "why": "Filters the group list by role, class and level, and whispers invitees."
+          "why": "Also a cleaner group finder with more info and better filters."
         },
         {
           "id": "betterlfgfilters",
-          "why": "Adds role, class and level filters for the group finder."
+          "why": "Also offers role, class and level filters for the Group Finder."
+        },
+        {
+          "id": "arclfgfilter",
+          "why": "Filters the list by role, class and level, and can whisper invitees."
         },
         {
           "id": "terriblegroupfinder",
-          "why": "Orders groups and players, with quick messages for the finder."
+          "why": "Also sorts groups and players, with quick messages to send."
         }
       ],
       "from": {
@@ -40496,19 +40506,19 @@
       "similar": [
         {
           "id": "bettergroupfinder",
-          "why": "Also improves the Group Finder with smart filters and group composition rating."
+          "why": "Also filters and rates groups in the Group Finder, plus message templates."
         },
         {
           "id": "arclfgfilter",
-          "why": "Filters the group list by role, class, and level, like this one does."
+          "why": "Also filters the Looking For Group list by role, class and level."
         },
         {
           "id": "hackrlfg",
-          "why": "Compact group browser with role slots and a dungeon picker."
+          "why": "Also a compact group browser with role slots and a dungeon picker."
         },
         {
           "id": "terriblegroupfinder",
-          "why": "Group Finder replacement that orders groups and players, with quick messages."
+          "why": "Also orders groups and players in the Group Finder, with quick messages."
         }
       ],
       "from": {
@@ -45193,20 +45203,20 @@
       },
       "similar": [
         {
-          "id": "baggins",
-          "why": "Also a bag replacement, with virtual bags split into sections."
+          "id": "wandererbags",
+          "why": "Also one searchable bag window, sorted by kind or bag by bag."
         },
         {
-          "id": "wandererbags",
-          "why": "Also one bag window, sortable and searchable, with item level comparisons."
+          "id": "cubby",
+          "why": "Also all bags in one window, with search, groups and sell protection."
+        },
+        {
+          "id": "baggins",
+          "why": "Alternative: virtual bags in one window, divided into sections."
         },
         {
           "id": "warpee",
-          "why": "Also a one-bag inventory, sorted into categories with smart selling."
-        },
-        {
-          "id": "betterbags",
-          "why": "Another full replacement for the default bags and bank windows."
+          "why": "Alternative: one-bag inventory with categories and smart selling."
         }
       ],
       "from": {
@@ -49242,11 +49252,7 @@
       "similar": [
         {
           "id": "btwquestsdragonflight",
-          "why": "The main Dragonflight quest data this prologue pack feeds into."
-        },
-        {
-          "id": "btwqueststhewarwithinprologue",
-          "why": "Same kind of BtWQuests prologue data, for The War Within."
+          "why": "Main Dragonflight quest data, the full questline this prologue leads into."
         }
       ],
       "from": {
@@ -49970,15 +49976,15 @@
       "similar": [
         {
           "id": "buffyourallies",
-          "why": "Also buffs nearby allies missing a buff with one button, in range only."
+          "why": "Also buffs nearby non-group players missing your buff, with one button."
         },
         {
-          "id": "buffradar",
-          "why": "Clickable list of nearby players who need your buffs, bound to a key or macro."
+          "id": "manners",
+          "why": "Buffs back whoever buffed you, pairing well with requesting buffs from others."
         },
         {
           "id": "buffeteria",
-          "why": "Works out who casts which buff across the group and serves them with one click."
+          "why": "Coordinates who casts which buff for a group, instead of one-click buffing."
         }
       ],
       "from": {
@@ -50905,16 +50911,12 @@
       },
       "similar": [
         {
-          "id": "buffbarter",
-          "why": "Buffs nearby players from their nameplates, and can take buff requests."
-        },
-        {
           "id": "buffeteria",
-          "why": "Players rank the buffs they want, and one click casts them for the group."
+          "why": "Also serves buffs to allies in one click, but assigns who casts what by ranking."
         },
         {
-          "id": "rebuff",
-          "why": "Casts the next missing buff on you or your party with one hotkey."
+          "id": "buffradar",
+          "why": "Clickable list of in-range players missing your buffs, so you pick who to buff."
         }
       ],
       "from": {
@@ -51178,7 +51180,15 @@
       "similar": [
         {
           "id": "bulkgoods",
-          "why": "Also buys more than one stack at once, using Blizzard's own quantity window."
+          "why": "Also buys several stacks at once, using Blizzard's own quantity window."
+        },
+        {
+          "id": "merchantplus",
+          "why": "Reworks the merchant window, so it pairs with bulk buying at vendors."
+        },
+        {
+          "id": "autosellminmax",
+          "why": "Restocks items like water at vendors, so it works alongside bulk buying."
         }
       ],
       "from": {
@@ -51595,6 +51605,12 @@
           "released": "2026-11-08"
         }
       },
+      "similar": [
+        {
+          "id": "alarartremover",
+          "why": "Strips Blizzard's action bar art, so the bunny sits above a plain bar."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -53020,19 +53036,19 @@
       "similar": [
         {
           "id": "bleakfibersmaps-forever",
-          "why": "Also a full map and square minimap suite, as an alternative to Carbonite."
+          "why": "Also a map and square minimap suite, a lighter take on the same job."
+        },
+        {
+          "id": "mapster",
+          "why": "Simple map mod that restyles the world map, without the full suite."
         },
         {
           "id": "foreverplusplus",
-          "why": "Small UI and bag tweaks for the default interface, lighter than a full suite."
+          "why": "Small default UI tweaks, including bags, without replacing the whole interface."
         },
         {
-          "id": "handynotes",
-          "why": "Adds map icons for treasures and locations on top of your map."
-        },
-        {
-          "id": "azerothunrolled",
-          "why": "Smooth zoom on the world map with dungeon entrances and bosses marked."
+          "id": "basicminimap",
+          "why": "Replaces only the minimap, with basic configurable options."
         }
       ],
       "from": {
@@ -53972,8 +53988,8 @@
       },
       "similar": [
         {
-          "id": "homedecor",
-          "why": "Another housing addon, so it pairs with your room names and layout."
+          "id": "decorvendor",
+          "why": "Tracks where to buy the housing decor you'll place in the rooms you name."
         }
       ],
       "from": {
@@ -54652,11 +54668,7 @@
       "similar": [
         {
           "id": "badboy-ignore",
-          "why": "Also keeps chat calm, by blocking incoming messages from players you pick."
-        },
-        {
-          "id": "guildloginhush",
-          "why": "Hides guild login and logout lines, so less noise fills your chat window."
+          "why": "Also filters chat, but blocks messages coming in from players you choose."
         }
       ],
       "from": {
@@ -58263,6 +58275,16 @@
         "bartender4",
         "dominos"
       ],
+      "similar": [
+        {
+          "id": "weakauras",
+          "why": "Can build custom visual alerts for procs and buffs, a broader alternative."
+        },
+        {
+          "id": "tellmewhen",
+          "why": "Shows visual and sound alerts for buffs and other combat events."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -61846,16 +61868,16 @@
       ],
       "similar": [
         {
-          "id": "advancedcooldownmanager",
-          "why": "Adds untracked spells to Blizzard's Cooldown Manager and centers its rows."
-        },
-        {
           "id": "cleancooldownmanager",
-          "why": "Also tweaks Blizzard's Cooldown Manager look, without adding new options."
+          "why": "Also tweaks Blizzard's Cooldown Manager look, without replacing its frames."
         },
         {
           "id": "squashbuffgaps",
-          "why": "Closes gaps between shown tracked buffs, working alongside the Cooldown Manager."
+          "why": "Closes gaps between tracked buffs in the same Blizzard Cooldown Manager."
+        },
+        {
+          "id": "advancedcooldownmanager",
+          "why": "Adds untracked spells to Blizzard's Cooldown Manager and centers its rows."
         }
       ],
       "from": {
@@ -62424,6 +62446,10 @@
         {
           "id": "wayfarer",
           "why": "All-in-one map addon that includes coordinates, zone levels and dungeon maps."
+        },
+        {
+          "id": "farmernodes",
+          "why": "Marks resource nodes on the map, handy alongside coordinates for farming."
         }
       ],
       "from": {
@@ -62653,7 +62679,7 @@
       "similar": [
         {
           "id": "pasteng",
-          "why": "Same job: multi-line and unlimited-length pasting into WoW chat."
+          "why": "Does the same multi-line and long-message pasting, as an alternative."
         }
       ],
       "from": {
@@ -63526,7 +63552,7 @@
       "similar": [
         {
           "id": "marketplace",
-          "why": "Also finds guild crafters for a recipe and lets you whisper them directly."
+          "why": "Also finds guild crafters and whispers them the recipe, from a browse list."
         },
         {
           "id": "talentshare",
@@ -63534,11 +63560,7 @@
         },
         {
           "id": "craftswithbenefits",
-          "why": "Finds a crafter, compares quotes and arranges the trade."
-        },
-        {
-          "id": "tradebook",
-          "why": "Shows which of your characters or contacts can craft a given item."
+          "why": "Finds a crafter, compares material-aware quotes and arranges the trade."
         }
       ],
       "from": {
@@ -63667,15 +63689,15 @@
       "similar": [
         {
           "id": "everlookdbcrafting",
-          "why": "Carries the same recipe colours and skill-up chance; CraftColors now lives here."
+          "why": "Successor to this one: same colours and skill-up chances, plus crafting lists."
         },
         {
           "id": "colorcraft",
-          "why": "Also colours recipe names by skill-up chance, the classic orange-to-gray way."
+          "why": "Also colors recipe names by skill-up chance in the professions window."
         },
         {
           "id": "skillupforever",
-          "why": "Shows the colour thresholds and skill-up chance for each recipe in the window."
+          "why": "Shows each recipe's required skill and colour thresholds in the window."
         }
       ],
       "from": {
@@ -63844,16 +63866,16 @@
       },
       "similar": [
         {
-          "id": "guildforge",
-          "why": "Shares guild members' recipes with reagents and craft requests, in game."
+          "id": "talentshare",
+          "why": "Also shares guild members' recipes and reagents, plus a crafting order board."
         },
         {
-          "id": "talentshare",
-          "why": "Shares guild members' recipes and reagents, plus a crafting order board."
+          "id": "guildforge",
+          "why": "Also shows guild recipes with reagents and craft requests, with a shopping list."
         },
         {
           "id": "professionshoppinglist",
-          "why": "Tracks recipes and reagents, so you can see what to gather before crafting."
+          "why": "Tracks recipes and reagents too, with a shopping list for what you need."
         },
         {
           "id": "tradebook",
@@ -64747,7 +64769,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-11-29"
+          "released": "2026-12-07"
         }
       },
       "optional": [
@@ -64824,16 +64846,8 @@
       ],
       "similar": [
         {
-          "id": "phenomraidtools",
-          "why": "Also plans raid messages per boss, synced from the raid lead before pulls."
-        },
-        {
           "id": "tellmewhen",
-          "why": "Alerts you when healer cooldowns come up, so ramps are timed on cue."
-        },
-        {
-          "id": "cooldownmanagerutils",
-          "why": "Shows icons for tracked buffs you are missing, inside the Cooldown Manager."
+          "why": "Alerts on cooldowns and buffs in combat, so you can time ramps as they come up."
         }
       ],
       "standing": "provisional",
@@ -67492,6 +67506,12 @@
           "released": "2026-11-21"
         }
       },
+      "similar": [
+        {
+          "id": "spelldpstooltips",
+          "why": "Also adds DPS numbers to spell tooltips, though only for damage over time."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -68047,7 +68067,11 @@
       "similar": [
         {
           "id": "bufftimers",
-          "why": "Shows buff timers, so you can track the Darkmoon buff once it's applied."
+          "why": "Shows buff durations, useful for tracking Sayge's long-lasting buffs."
+        },
+        {
+          "id": "basicbuffs",
+          "why": "Moves the buff frame so Sayge's buffs are easier to see."
         }
       ],
       "from": {
@@ -68368,19 +68392,19 @@
       "similar": [
         {
           "id": "bagsteward",
-          "why": "Same shared evaluator the badges use, with its own review window."
-        },
-        {
-          "id": "daylightoutgoingmail",
-          "why": "Uses the same item decisions to send chosen items to your bank alt."
+          "why": "Same keep, vendor and auction decision, with stack-value discard advice."
         },
         {
           "id": "smoothbrain",
-          "why": "Alternative: marks every item as vendor, auction, keep or delete."
+          "why": "Also marks each item keep, vendor, auction or disenchant, as a text marker."
         },
         {
           "id": "keeporsell",
-          "why": "Alternative: sorts bags into keep, auction and junk groups."
+          "why": "Sorts bags into keep, auction and junk piles using AH value."
+        },
+        {
+          "id": "daylightoutgoingmail",
+          "why": "Mail Steward uses the same item decision for sending alt upgrades by mail."
         }
       ],
       "from": {
@@ -68451,20 +68475,20 @@
       ],
       "similar": [
         {
-          "id": "bagsteward",
-          "why": "Supplies the shared Keep/Vendor/Auction/Bank advice this add-on builds on."
+          "id": "daylightitemtreekva",
+          "why": "Shared Steward badges for Daylight, including mailing alt upgrades."
         },
         {
-          "id": "daylightitemtreekva",
-          "why": "Uses the same Steward evaluator to set Keep, Vendor, Auction or Bank per item."
+          "id": "postage",
+          "why": "Also a mailbox upgrade with bulk open and a contact book."
         },
         {
           "id": "parcel",
-          "why": "Alternative full mailbox that also sorts, sends and tracks your mail."
+          "why": "Full mailbox replacement that collects, sorts, sends and tracks mail."
         },
         {
-          "id": "bulkmail2",
-          "why": "Alternative for bulk sending of mail items with less setup."
+          "id": "togbankclassic",
+          "why": "Requests items from bank alts' inventories, like the order feature here."
         }
       ],
       "from": {
@@ -72233,15 +72257,19 @@
       "similar": [
         {
           "id": "makeroomclassic",
-          "why": "Also deletes the cheapest items in your bags, with a simpler flow."
+          "why": "Also finds and deletes the cheapest inventory items, the same job another way."
         },
         {
           "id": "bagsortautodeletejunk",
           "why": "Also finds and deletes the cheapest eligible items to free bag space."
         },
         {
+          "id": "wowclearance",
+          "why": "Also handles deleting and selling unwanted items with protection rules."
+        },
+        {
           "id": "bagvaluetracker",
-          "why": "Shows each bag's vendor value, so you can judge stacks before deleting."
+          "why": "Shows vendor sell value of each bag, pairing well with cheapest-item deletion."
         }
       ],
       "from": {
@@ -72308,16 +72336,6 @@
           "released": "2026-12-02"
         }
       },
-      "similar": [
-        {
-          "id": "midnighthelper",
-          "why": "Also a reference guide, with a boss guide for every dungeon and raid."
-        },
-        {
-          "id": "arclootplanner",
-          "why": "Adds loot expected-value and bonus roll planning for Delve and dungeon gear."
-        }
-      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -73780,15 +73798,11 @@
       "similar": [
         {
           "id": "betterblizzcc",
-          "why": "Loss of Control display, similar to Retail, shows crowd control timers."
+          "why": "Shows loss of control on screen, pairing with DR timers in PvP."
         },
         {
           "id": "easycc",
-          "why": "Tracks crowd control on units, a different way to watch CC duration."
-        },
-        {
-          "id": "lossofcontrolmessages",
-          "why": "Posts loss of control events to chat, pairs with a visual tracker."
+          "why": "Tracks crowd control and interrupts, with custom debuffs you add."
         }
       ],
       "from": {
@@ -75617,11 +75631,11 @@
       "similar": [
         {
           "id": "weakauras",
-          "why": "Can build custom debuff displays on enemy health, a broader alternative."
+          "why": "Can build custom enemy debuff displays, so it covers similar DoT tracking."
         },
         {
-          "id": "tellmewhen",
-          "why": "Tracks debuffs on targets with visual alerts, a simpler alternative."
+          "id": "details",
+          "why": "Damage meter to pair with DoT damage numbers during a fight."
         }
       ],
       "standing": "provisional",
@@ -76325,15 +76339,15 @@
       "similar": [
         {
           "id": "grid2",
-          "why": "Another modular party and raid frame set that saves screen space."
+          "why": "Another modular grid of party and raid frames, lighter on screen space."
         },
         {
           "id": "plexus",
-          "why": "Compact party and raid frames, a different layout for the same job."
+          "why": "Alternative compact party and raid frame layout that does the same job."
         },
         {
-          "id": "aptechka",
-          "why": "Simple raid frames that replace the default ones, a lighter alternative."
+          "id": "dandersframes",
+          "why": "Alternative custom party and raid frames with their own look and settings."
         }
       ],
       "from": {
@@ -77159,6 +77173,85 @@
         "releases": 12,
         "stars": 12,
         "careful": false
+      }
+    },
+    {
+      "id": "druidbuffdownranker",
+      "name": "DruidBuffDownranker",
+      "summary": "Automatically selects the correct rank of MotW and Thorns for your target when out of combat.",
+      "author": "kbswowforeveraddons",
+      "tags": [
+        "class",
+        "combat"
+      ],
+      "added": "2026-12-07",
+      "sources": [
+        {
+          "type": "github",
+          "repo": "KBSWoWForeverAddons/DruidBuffDownranker",
+          "assetPattern": "(?i)\\.zip$"
+        },
+        {
+          "type": "curseforge",
+          "projectId": 1469686
+        }
+      ],
+      "links": {
+        "repository": "https://github.com/KBSWoWForeverAddons/DruidBuffDownranker",
+        "issues": "https://github.com/KBSWoWForeverAddons/DruidBuffDownranker/issues",
+        "curseforge": "https://www.curseforge.com/projects/1469686"
+      },
+      "folders": [
+        "DruidBuffDownranker"
+      ],
+      "editions": {
+        "anniversary": {
+          "interface": "20506",
+          "upToDate": true,
+          "released": "2026-11-24"
+        },
+        "classic_era": {
+          "interface": "11509",
+          "upToDate": true,
+          "released": "2026-11-24"
+        },
+        "forever": {
+          "interface": "16001",
+          "upToDate": true,
+          "released": "2026-11-24"
+        },
+        "classic_era_ptr": {
+          "interface": "20506",
+          "upToDate": true,
+          "released": "2026-11-24"
+        }
+      },
+      "from": {
+        "name": "toc-title",
+        "summary": "toc-notes",
+        "author": "repo-owner",
+        "tags": "inferred",
+        "curseforge": "toc"
+      },
+      "downloads": {
+        "total": 347,
+        "latest": 143,
+        "read": "2026-12-07"
+      },
+      "trust": {
+        "repoSince": "2026-02-22",
+        "ownerSince": "2026-11-17",
+        "releases": 1,
+        "stars": 1,
+        "badges": [
+          "new"
+        ],
+        "warnings": [
+          "new-owner",
+          "single-release"
+        ],
+        "careful": true,
+        "ownerAddons": 6
       }
     },
     {
@@ -81894,19 +81987,19 @@
       "similar": [
         {
           "id": "webbyframes",
-          "why": "Alternative player frame in a retail style, with buffs and debuffs."
+          "why": "Also replaces the player frame with a retail-style one, with buffs and debuffs."
+        },
+        {
+          "id": "foreverunitframes",
+          "why": "Another flat player frame replacement, with debuffs and profiles."
         },
         {
           "id": "umbraunitframes",
-          "why": "Alternative compact player frame with class color and portrait column."
+          "why": "Alternative compact unit frame with class color at the edge."
         },
         {
-          "id": "mattminimalframes",
-          "why": "Alternative minimal player frames with a visual designer."
-        },
-        {
-          "id": "miniovershields",
-          "why": "Adds overshield and absorb display to the player frame."
+          "id": "perl-player-buff",
+          "why": "Shows your buffs below the Player Frame, which this skin keeps in place."
         }
       ],
       "from": {
@@ -81978,8 +82071,16 @@
       },
       "similar": [
         {
+          "id": "levelingconsumables",
+          "why": "Keeps food, drink and potion macros in sync with what is in your bags."
+        },
+        {
           "id": "foodguardian",
-          "why": "Handles food and camp buffs, and tracks class buffs alongside your consumables."
+          "why": "Also handles food and camp benefits, plus an optional class buff tracker."
+        },
+        {
+          "id": "buffreminders",
+          "why": "Shows at a glance which buffs are missing, such as elixirs or flasks you used."
         }
       ],
       "from": {
@@ -86303,6 +86404,84 @@
         "releases": 77,
         "stars": 0,
         "careful": false
+      }
+    },
+    {
+      "id": "eqmanager",
+      "name": "EqManager",
+      "summary": "Quick switch your gear sets.",
+      "author": "kbswowforeveraddons",
+      "tags": [
+        "gear",
+        "keybinds-macros"
+      ],
+      "added": "2026-12-07",
+      "sources": [
+        {
+          "type": "github",
+          "repo": "KBSWoWForeverAddons/EqManager",
+          "assetPattern": "(?i)\\.zip$"
+        },
+        {
+          "type": "curseforge",
+          "projectId": 1519879
+        }
+      ],
+      "links": {
+        "repository": "https://github.com/KBSWoWForeverAddons/EqManager",
+        "issues": "https://github.com/KBSWoWForeverAddons/EqManager/issues",
+        "curseforge": "https://www.curseforge.com/projects/1519879"
+      },
+      "folders": [
+        "EqManager"
+      ],
+      "editions": {
+        "anniversary": {
+          "interface": "20506",
+          "upToDate": true,
+          "released": "2026-12-07"
+        },
+        "classic_era": {
+          "interface": "11509",
+          "upToDate": true,
+          "released": "2026-12-07"
+        },
+        "forever": {
+          "interface": "16001",
+          "upToDate": true,
+          "released": "2026-12-07"
+        },
+        "classic_era_ptr": {
+          "interface": "20506",
+          "upToDate": true,
+          "released": "2026-12-07"
+        }
+      },
+      "from": {
+        "name": "toc-title",
+        "summary": "toc-notes",
+        "author": "repo-owner",
+        "curseforge": "toc",
+        "tags": "inferred"
+      },
+      "downloads": {
+        "total": 351,
+        "latest": 21,
+        "read": "2026-12-07"
+      },
+      "trust": {
+        "repoSince": "2026-04-20",
+        "ownerSince": "2026-11-17",
+        "releases": 3,
+        "stars": 1,
+        "badges": [
+          "new"
+        ],
+        "warnings": [
+          "new-owner"
+        ],
+        "careful": true,
+        "ownerAddons": 6
       }
     },
     {
@@ -90654,6 +90833,170 @@
       }
     },
     {
+      "id": "farmernodes",
+      "name": "FarmerNodes",
+      "summary": "Tracks and displays resource nodes on the world map and minimap.",
+      "author": "kbswowforeveraddons",
+      "tags": [
+        "map-travel",
+        "professions"
+      ],
+      "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/farmernodes.png",
+      "iconSize": 128,
+      "added": "2026-12-07",
+      "sources": [
+        {
+          "type": "github",
+          "repo": "KBSWoWForeverAddons/FarmerNodes",
+          "assetPattern": "(?i)\\.zip$"
+        },
+        {
+          "type": "curseforge",
+          "projectId": 1553119
+        }
+      ],
+      "links": {
+        "repository": "https://github.com/KBSWoWForeverAddons/FarmerNodes",
+        "issues": "https://github.com/KBSWoWForeverAddons/FarmerNodes/issues",
+        "curseforge": "https://www.curseforge.com/projects/1553119"
+      },
+      "folders": [
+        "FarmerNodes"
+      ],
+      "editions": {
+        "anniversary": {
+          "interface": "20505",
+          "upToDate": false,
+          "released": "2026-12-06"
+        },
+        "classic_era": {
+          "interface": "11508",
+          "upToDate": false,
+          "released": "2026-12-06"
+        },
+        "forever": {
+          "interface": "16001",
+          "upToDate": true,
+          "released": "2026-12-06"
+        },
+        "classic_era_ptr": {
+          "interface": "20505",
+          "upToDate": false,
+          "released": "2026-12-06"
+        }
+      },
+      "optional": [
+        "gathermate2",
+        "gathermate2-data"
+      ],
+      "from": {
+        "name": "toc-title",
+        "summary": "toc-notes",
+        "author": "repo-owner",
+        "curseforge": "toc",
+        "tags": "inferred",
+        "icon": "toc-icon"
+      },
+      "downloads": {
+        "total": 669,
+        "latest": 0,
+        "read": "2026-12-07"
+      },
+      "trust": {
+        "repoSince": "2026-05-24",
+        "ownerSince": "2026-11-17",
+        "releases": 5,
+        "stars": 0,
+        "badges": [
+          "new"
+        ],
+        "warnings": [
+          "new-owner"
+        ],
+        "careful": true,
+        "ownerAddons": 6
+      }
+    },
+    {
+      "id": "farmerroutes",
+      "name": "FarmerRoutes",
+      "summary": "Graph-based routing system for farming routes.",
+      "author": "kbswowforeveraddons",
+      "tags": [
+        "map-travel",
+        "professions"
+      ],
+      "added": "2026-12-07",
+      "sources": [
+        {
+          "type": "github",
+          "repo": "KBSWoWForeverAddons/FarmerRoutes",
+          "assetPattern": "(?i)\\.zip$"
+        },
+        {
+          "type": "curseforge",
+          "projectId": 1534169
+        }
+      ],
+      "links": {
+        "repository": "https://github.com/KBSWoWForeverAddons/FarmerRoutes",
+        "issues": "https://github.com/KBSWoWForeverAddons/FarmerRoutes/issues",
+        "curseforge": "https://www.curseforge.com/projects/1534169"
+      },
+      "folders": [
+        "FarmerRoutes"
+      ],
+      "editions": {
+        "anniversary": {
+          "interface": "20505",
+          "upToDate": false,
+          "released": "2026-11-24"
+        },
+        "classic_era": {
+          "interface": "11508",
+          "upToDate": false,
+          "released": "2026-11-24"
+        },
+        "forever": {
+          "interface": "16001",
+          "upToDate": true,
+          "released": "2026-11-24"
+        },
+        "classic_era_ptr": {
+          "interface": "20505",
+          "upToDate": false,
+          "released": "2026-11-24"
+        }
+      },
+      "from": {
+        "name": "toc-title",
+        "summary": "toc-notes",
+        "author": "repo-owner",
+        "curseforge": "toc",
+        "tags": "inferred"
+      },
+      "downloads": {
+        "total": 347,
+        "latest": 147,
+        "read": "2026-12-07"
+      },
+      "trust": {
+        "repoSince": "2026-05-04",
+        "ownerSince": "2026-11-17",
+        "releases": 1,
+        "stars": 2,
+        "badges": [
+          "new"
+        ],
+        "warnings": [
+          "new-owner",
+          "single-release"
+        ],
+        "careful": true,
+        "ownerAddons": 6
+      }
+    },
+    {
       "id": "farmhand",
       "name": "Farmhand Classic",
       "summary": "Adds on-screen buttons for farming tools, seeds, turnins, portals. Helpers for Dark Soil, tooltip reminders for faction NPCs and Items. Enhanced navigation with TomTom (installed separately). /farmhand or /fh for options.",
@@ -91205,6 +91548,10 @@
         {
           "id": "gathermate2",
           "why": "Supplies the resource nodes the planner builds its optimized routes from."
+        },
+        {
+          "id": "farmerroutes",
+          "why": "Also builds farming routes, using a graph-based system instead."
         },
         {
           "id": "gathercraft",
@@ -92505,19 +92852,19 @@
       "similar": [
         {
           "id": "dungeonteleports",
-          "why": "Also adds teleport buttons for Mythic+ dungeons and raids, as an alternative."
+          "why": "Also gives teleport buttons for M+ dungeons and raids, the same job."
         },
         {
-          "id": "azerothunrolled",
-          "why": "Zooms the world map down to dungeon and raid entrances, to find where to go."
+          "id": "teleportmenu",
+          "why": "Teleport buttons on the game menu, an alternative place to start trips."
         },
         {
           "id": "instanceportalsadv",
-          "why": "Shows dungeon and raid pins on maps where Blizzard leaves them out."
+          "why": "Adds dungeon and raid pins on maps, showing where each portal leads."
         },
         {
           "id": "worlddungeonlocations",
-          "why": "Shows Blizzard's dungeon and raid locations on the world map."
+          "why": "Shows dungeon and raid locations on the world map to pair with teleports."
         }
       ],
       "from": {
@@ -94310,6 +94657,10 @@
       },
       "similar": [
         {
+          "id": "fishinghelper",
+          "why": "Also manages your fishing outfit and lures, a similar job in another way."
+        },
+        {
           "id": "onekeyfishing",
           "why": "Alternative: casts, hooks and loots from one key instead of right-clicks."
         },
@@ -94444,6 +94795,87 @@
         "releases": 19,
         "stars": 4,
         "careful": false
+      }
+    },
+    {
+      "id": "fishinghelper",
+      "name": "Fishing Helper",
+      "summary": "A helper addon for fishing. Manages your fishing outfit and lures.",
+      "author": "kbswowforeveraddons",
+      "tags": [
+        "professions",
+        "bags"
+      ],
+      "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/fishinghelper.png",
+      "iconSize": 128,
+      "added": "2026-12-07",
+      "sources": [
+        {
+          "type": "github",
+          "repo": "KBSWoWForeverAddons/FishingHelper",
+          "assetPattern": "(?i)\\.zip$"
+        },
+        {
+          "type": "curseforge",
+          "projectId": 1476008
+        }
+      ],
+      "links": {
+        "repository": "https://github.com/KBSWoWForeverAddons/FishingHelper",
+        "issues": "https://github.com/KBSWoWForeverAddons/FishingHelper/issues",
+        "curseforge": "https://www.curseforge.com/projects/1476008"
+      },
+      "folders": [
+        "FishingHelper"
+      ],
+      "editions": {
+        "anniversary": {
+          "interface": "20505",
+          "upToDate": false,
+          "released": "2026-12-07"
+        },
+        "classic_era": {
+          "interface": "11508",
+          "upToDate": false,
+          "released": "2026-12-07"
+        },
+        "forever": {
+          "interface": "16001",
+          "upToDate": true,
+          "released": "2026-12-07"
+        },
+        "classic_era_ptr": {
+          "interface": "20505",
+          "upToDate": false,
+          "released": "2026-12-07"
+        }
+      },
+      "from": {
+        "name": "toc-title",
+        "summary": "toc-notes",
+        "author": "repo-owner",
+        "curseforge": "toc",
+        "tags": "inferred",
+        "icon": "repo-logo"
+      },
+      "downloads": {
+        "total": 393,
+        "latest": 6,
+        "read": "2026-12-07"
+      },
+      "trust": {
+        "repoSince": "2026-03-02",
+        "ownerSince": "2026-11-17",
+        "releases": 6,
+        "stars": 1,
+        "badges": [
+          "new"
+        ],
+        "warnings": [
+          "new-owner"
+        ],
+        "careful": true,
+        "ownerAddons": 6
       }
     },
     {
@@ -94791,6 +95223,10 @@
         {
           "id": "onecast",
           "why": "Also double right-click to cast and reel, as a single-button fishing option."
+        },
+        {
+          "id": "fishinghelper",
+          "why": "Also manages your fishing outfit and lures, which pairs with the bait buttons."
         }
       ],
       "from": {
@@ -96959,20 +97395,16 @@
       },
       "similar": [
         {
-          "id": "shortwave",
-          "why": "Also plays music and ambience, but from playlists you build yourself."
-        },
-        {
           "id": "aquaticambience",
-          "why": "Adds underwater music while submerged, extending the zone music."
+          "why": "Adds underwater music while submerged, filling a gap the zone music leaves."
         },
         {
           "id": "soundstone",
-          "why": "Compact mixer to set music volume against effects and master."
+          "why": "Compact mixer to set the music channel volume alongside the zone tracks."
         },
         {
           "id": "volumesliders",
-          "why": "Separate volume sliders for each sound channel, including music."
+          "why": "Sliders for each sound channel, so you can tune the music volume directly."
         }
       ],
       "from": {
@@ -97714,20 +98146,20 @@
       },
       "similar": [
         {
-          "id": "vendorprofit",
-          "why": "Also ranks crafts by profit, selling at auction or to a vendor."
+          "id": "profit",
+          "why": "Also ranks your most profitable crafts, using Auctionator prices."
         },
         {
-          "id": "profiteer",
-          "why": "Ranks what all your characters can craft by profit, with a full AH scan."
+          "id": "foreverprofit",
+          "why": "Also shows profitable recipes for one character, using Auctionator prices."
         },
         {
           "id": "craftopportunities",
-          "why": "Finds profitable crafts across your characters, priced with TSM or Auctionator."
+          "why": "Profitable crafts across all your characters, with TSM or Auctionator prices."
         },
         {
-          "id": "profit",
-          "why": "Lists your most profitable crafts using Auctionator prices."
+          "id": "profiteer",
+          "why": "Ranks what all your characters can craft by profit and ROI, with AH history."
         }
       ],
       "from": {
@@ -98971,20 +99403,20 @@
       },
       "similar": [
         {
-          "id": "reciperegistry-forever",
-          "why": "Also tracks guild professions for WoW Forever, as an addon feeding recipe data."
-        },
-        {
           "id": "talentshare",
-          "why": "Also shares members' recipes and reagents, plus a crafting order board."
+          "why": "Also shares guild members' recipes and reagents, plus a crafting order board."
         },
         {
           "id": "guildforge",
-          "why": "Also lists guild recipes with reagents, plus craft requests and a shopping list."
+          "why": "Guild recipes with reagents, craft requests and a shopping list."
+        },
+        {
+          "id": "reciperegistry-forever",
+          "why": "Tracks guild profession recipes for the same Forever guild setup."
         },
         {
           "id": "epuguild",
-          "why": "Also a crafter directory and recipe lookup for guild members."
+          "why": "Crafter directory and recipe lookup, plus a guild bank wish list."
         }
       ],
       "from": {
@@ -99341,20 +99773,16 @@
       ],
       "similar": [
         {
-          "id": "rambleon",
-          "why": "Also a adventure journal that remembers where you went and who you met."
+          "id": "wowwrapped",
+          "why": "Another adventure journal that quietly logs where you went and what you did."
         },
         {
           "id": "myepoch",
-          "why": "Also a scrapbook of adventures and progress, more of a memory album."
+          "why": "A character scrapbook of adventures and progress, more visual than a log."
         },
         {
-          "id": "lorepath",
-          "why": "Maps each zone's questlines, showing what you've done and what's next."
-        },
-        {
-          "id": "wowwrapped",
-          "why": "Another adventure journal tracking places visited and people met."
+          "id": "expansionutils",
+          "why": "Shows weekly progress and quest-related goals, covering what to do next."
         }
       ],
       "standing": "provisional",
@@ -100477,19 +100905,19 @@
       "similar": [
         {
           "id": "profs",
-          "why": "Also gives leveling routes and shopping lists, with guided crafting."
+          "why": "Also profession leveling routes with shopping lists and guided crafting."
         },
         {
           "id": "craftbound",
-          "why": "Also levels professions step by step, with one-click auction shopping."
+          "why": "Also levels professions step by step with one-click auction shopping."
         },
         {
           "id": "craftersjournal",
-          "why": "Also finds the cheapest leveling path and where to get each recipe."
+          "why": "Also the cheapest leveling route, plus where to get each recipe."
         },
         {
           "id": "craftpath",
-          "why": "Also finds the cheapest or fastest leveling route using live auction prices."
+          "why": "Also finds the cheapest leveling route using live auction prices."
         }
       ],
       "from": {
@@ -100564,7 +100992,7 @@
       "similar": [
         {
           "id": "profit",
-          "why": "Also ranks your most profitable crafts, priced with Auctionator."
+          "why": "Also ranks your most profitable crafts using Auctionator prices."
         },
         {
           "id": "forevercrafter",
@@ -100572,7 +101000,7 @@
         },
         {
           "id": "craftopportunities",
-          "why": "Ranks profitable crafts across all your characters, using TSM or Auctionator."
+          "why": "Profitable crafts across all your characters, priced with TSM or Auctionator."
         },
         {
           "id": "profiteer",
@@ -101752,6 +102180,10 @@
         {
           "id": "barplan",
           "why": "Also places spells you learn later onto your bars, from a saved plan."
+        },
+        {
+          "id": "spellcheck",
+          "why": "Also flags downranked spells on your bars, without changing them."
         }
       ],
       "from": {
@@ -102760,20 +103192,12 @@
       },
       "similar": [
         {
-          "id": "grid2",
-          "why": "Alternative: a modular grid of party and raid frames instead of a list."
+          "id": "framesort",
+          "why": "Places your player frame at a chosen spot among party or raid frames."
         },
         {
-          "id": "plexus",
-          "why": "Alternative: a compact grid of party and raid frames with combat tools."
-        },
-        {
-          "id": "dandersframes",
-          "why": "Alternative: custom party and raid frames rather than FoxFrames' party layout."
-        },
-        {
-          "id": "latticepartyraidframes",
-          "why": "Alternative: clean configurable party and raid frames with click-casting."
+          "id": "petsbuffs",
+          "why": "Shows your chosen buffs on pets in the party and raid frames."
         }
       ],
       "standing": "provisional",
@@ -103211,20 +103635,16 @@
       ],
       "similar": [
         {
-          "id": "sarena-reloaded",
-          "why": "Enhances the arena frames FrameSort can also sort, so they work together."
-        },
-        {
           "id": "raidframesettings",
-          "why": "Adds options to the default raid frames that FrameSort rearranges."
+          "why": "Customizes the default raid frames FrameSort arranges, with aura indicators."
         },
         {
           "id": "raidgroupwrap",
-          "why": "Also changes raid frame layout in Edit Mode, wrapping groups onto more rows."
+          "why": "Changes raid frame layout into rows and columns, alongside FrameSort's ordering."
         },
         {
-          "id": "betterblizzframes",
-          "why": "Extra options for Blizzard frames, including party castbars and aura filters."
+          "id": "stackedraidgroups",
+          "why": "Another way to arrange raid groups, stacking them into rows."
         }
       ],
       "from": {
@@ -103915,15 +104335,15 @@
       "similar": [
         {
           "id": "hidebattlenetfriends",
-          "why": "Also filters friends, hiding Battle.net friends with its own friend filters."
-        },
-        {
-          "id": "friendlistcolors",
-          "why": "Works on the same friends list, changing how each friend appears."
+          "why": "Also filters friends, hiding Battle.net friends and offering friend filters."
         },
         {
           "id": "betterfriendlist",
-          "why": "Replaces the whole friends frame, with custom groups and quick join."
+          "why": "Replaces the whole friends window with custom groups and more options."
+        },
+        {
+          "id": "friendlistcolors",
+          "why": "Adds color customization to the friends list that filters already show."
         }
       ],
       "from": {
@@ -104104,20 +104524,8 @@
       },
       "similar": [
         {
-          "id": "betterfriendlist",
-          "why": "Replaces the whole friends frame, with custom groups and more."
-        },
-        {
-          "id": "friendfilter",
-          "why": "Adds checkboxes to filter which friends show in the list."
-        },
-        {
           "id": "hidebattlenetfriends",
-          "why": "Hides Battle.net friends and real names, with profiles and filters."
-        },
-        {
-          "id": "oldfriends",
-          "why": "Compact one-line-per-friend list as an alternative friends window."
+          "why": "Hides Battle.net friends and real names, with profiles and filters for the list."
         }
       ],
       "from": {
@@ -104184,6 +104592,12 @@
       "optional": [
         "openmap",
         "rxpguides"
+      ],
+      "similar": [
+        {
+          "id": "partypace",
+          "why": "Also shares party quest progress and works with RestedXP, for leveling together."
+        }
       ],
       "from": {
         "name": "toc-title",
@@ -104756,7 +105170,19 @@
       "similar": [
         {
           "id": "dyrestoolkit",
-          "why": "Shared settings home and minimap menu for Dyre's addons, with one layout mode."
+          "why": "Same job for Dyre's addons: one settings home, minimap menu and profiles."
+        },
+        {
+          "id": "bizzalsforevertoolkit",
+          "why": "Same kind of hub for Bizzal's addons, with on/off switches and update alerts."
+        },
+        {
+          "id": "libsaddontools",
+          "why": "A shared toolkit with a profile manager and more, all in one place."
+        },
+        {
+          "id": "unifiedprofilemanager",
+          "why": "Overview of all profiles for AceDB addons, a companion to a settings hub."
         }
       ],
       "from": {
@@ -104908,15 +105334,19 @@
       "similar": [
         {
           "id": "dyresbuffreminders",
-          "why": "Also shows and sounds your procs, alongside class buff reminders."
-        },
-        {
-          "id": "classicspellactivations",
-          "why": "Shows the proc glow on your action bars when a spell procs."
+          "why": "Also shows and sounds your procs, alongside class buff and cooldown reminders."
         },
         {
           "id": "weakauras",
-          "why": "Can build custom proc alerts from buffs and other triggers."
+          "why": "Can display proc and buff triggers as custom graphics you build yourself."
+        },
+        {
+          "id": "tellmewhen",
+          "why": "Notifies you of buffs and cooldowns with visual and sound alerts."
+        },
+        {
+          "id": "classicspellactivations",
+          "why": "Shows the glow when your spells proc, as on your action bars."
         }
       ],
       "from": {
@@ -105288,8 +105718,16 @@
       },
       "similar": [
         {
+          "id": "provisions",
+          "why": "One-button macros and an item bar for food, drink, potions and bandages."
+        },
+        {
           "id": "emotepanel",
-          "why": "Adds a controller wheel for emotes, so you don't need emote macros for them."
+          "why": "Controller wheel for emotes, so you don't need a macro for each one."
+        },
+        {
+          "id": "backhand",
+          "why": "Extra controller paddle slots to put these macros on."
         }
       ],
       "from": {
@@ -105433,11 +105871,11 @@
       "similar": [
         {
           "id": "freecontrol",
-          "why": "Also a controller cross hotbar (LT/RT/LT+RT), but for the normal interface."
+          "why": "Also a controller cross hotbar, but for the normal interface, not Gamepad UI."
         },
         {
-          "id": "gamepadmacros",
-          "why": "Ready-made controller macros for healing, bandaging, eating and drinking."
+          "id": "backhand",
+          "why": "Adds extra action slots on controller back paddles to the same gamepad crossbar."
         }
       ],
       "from": {
@@ -105815,6 +106253,10 @@
           "why": "Also remembers every herb, ore and treasure you gather, shown on both maps."
         },
         {
+          "id": "farmernodes",
+          "why": "Also tracks resource nodes on the world map and minimap."
+        },
+        {
           "id": "forevernodes",
           "why": "Also marks herb, ore and fishing spots on both maps, with a skill panel."
         }
@@ -105930,19 +106372,19 @@
       "similar": [
         {
           "id": "fishkeeper",
-          "why": "Also logs gathered catches and prices the haul, though only for fishing."
-        },
-        {
-          "id": "profiteer",
-          "why": "Adds full auction scans and price history that this one only displays."
+          "why": "Tracks fishing catches and prices the haul, like a gathering item tracker."
         },
         {
           "id": "tradewise",
-          "why": "Adds a gathering gold-per-hour meter and craft-or-sell advice."
+          "why": "Gathering gold-per-hour meter and price charts alongside your session."
         },
         {
           "id": "gatherlite",
-          "why": "Keeps a gathering history across characters, which this tracker does not."
+          "why": "Keeps a gathering history across characters, complementing live tracking."
+        },
+        {
+          "id": "gathertimes",
+          "why": "Adds a gathering HUD and routes, showing node timers on the minimap."
         }
       ],
       "from": {
@@ -106405,15 +106847,15 @@
       "similar": [
         {
           "id": "gathermate2",
-          "why": "The collector this data dump feeds; these nodes show on the map."
+          "why": "The node database this data file feeds; it shows the added locations on the map."
         },
         {
           "id": "gathermate2-gasclouds",
-          "why": "Gas cloud data for GatherMate2, the same kind of data pack."
+          "why": "Adds gas cloud locations to GatherMate2, the same kind of data as this dump."
         },
         {
           "id": "goblincompass",
-          "why": "Points an arrow to the nearest GatherMate2 node, so the data gets used."
+          "why": "Points an arrow at the nearest GatherMate2 node, so the data gets used in play."
         }
       ],
       "from": {
@@ -106889,8 +107331,20 @@
       },
       "similar": [
         {
+          "id": "simpleitemlevel",
+          "why": "Also shows item levels on items, in other places than bags."
+        },
+        {
           "id": "caerdonwardrobe",
-          "why": "Also marks BoE/BoA items on bag and bank, plus unlearned pets, toys and mounts."
+          "why": "Also shows BoE and BoA labels on bag and bank items."
+        },
+        {
+          "id": "bettergearing",
+          "why": "Adds upgrade advice based on your spec, beyond the simple arrows."
+        },
+        {
+          "id": "canopener",
+          "why": "Adds a movable button to open items, pairing with the openable glow."
         }
       ],
       "from": {
@@ -107134,6 +107588,10 @@
           "why": "Also gear sets with quick swaps, plus events and AutoQueue."
         },
         {
+          "id": "eqmanager",
+          "why": "Same job: quick switching between your saved gear sets."
+        },
+        {
           "id": "zacgearmanager",
           "why": "Gear sets on buttons, auto-swaps trinkets by stance, form or spec."
         },
@@ -107257,6 +107715,10 @@
         "libiconpicker"
       ],
       "similar": [
+        {
+          "id": "eqmanager",
+          "why": "Also quick-switches saved gear sets, with keybinds for one-press changes."
+        },
         {
           "id": "outfitter",
           "why": "Also manages gear sets and automates equipment changes for clothing and weapons."
@@ -107613,16 +108075,8 @@
       },
       "similar": [
         {
-          "id": "fadeui",
-          "why": "Also fades frames out of combat, element by element, with its own settings."
-        },
-        {
-          "id": "conceal",
-          "why": "Hides the player frame and action bars when not in use."
-        },
-        {
-          "id": "blizzardbars-mouseover",
-          "why": "Hides the default action bars and shows them only on mouseover."
+          "id": "hidingbar",
+          "why": "Tucks buttons into a hiding panel you open on demand, keeping the screen clear."
         }
       ],
       "from": {
@@ -107807,19 +108261,19 @@
       "similar": [
         {
           "id": "sarena-reloaded",
-          "why": "Another enemy arena frame set, an alternative to Gladdy's frames."
+          "why": "Another enhanced set of enemy arena frames, an alternative to Gladdy."
         },
         {
           "id": "sheepdog",
-          "why": "Enemy arena frames with CC timers and trinkets, built for mages."
-        },
-        {
-          "id": "kickscope",
-          "why": "Locks onto enemies casting crowd control so you interrupt the right cast."
+          "why": "Enemy arena frames with CC countdowns and diminishing returns, built for mages."
         },
         {
           "id": "killwindow",
-          "why": "Adds a countdown on the kill target once your outs are spent."
+          "why": "Adds a countdown on the kill target once your outs are spent, on Gladdy frames."
+        },
+        {
+          "id": "kickscope",
+          "why": "Overlay that locks onto enemies casting crowd control so you can kick them."
         }
       ],
       "from": {
@@ -112084,6 +112538,10 @@
           "why": "Shows mana while in bear form, alongside the rage bar."
         },
         {
+          "id": "druidbuffdownranker",
+          "why": "Picks the right rank of Mark of the Wild and Thorns out of combat."
+        },
+        {
           "id": "druidmacrohelper",
           "why": "Helper functions for building efficient druid macros."
         }
@@ -112806,12 +113264,6 @@
           "released": "2026-10-21"
         }
       },
-      "similar": [
-        {
-          "id": "dumpster",
-          "why": "Quickly dumps your bags into the guild bank, a source of transactions to log."
-        }
-      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -112860,20 +113312,20 @@
       },
       "similar": [
         {
+          "id": "guildsearch",
+          "why": "Also a search UI for the guild roster, without the dashboard view."
+        },
+        {
           "id": "guild-roster-manager",
-          "why": "Also a guild roster view with alt/main tagging for all guildies."
+          "why": "Tracks roster changes and tags alts and mains across all guildies."
         },
         {
           "id": "nootropicguildmanager",
-          "why": "Searchable roster with mains and alts, plus officer tools."
-        },
-        {
-          "id": "guildsearch",
-          "why": "Adds a dedicated search window for the guild roster."
+          "why": "Roster with mains and alts, plus searching and officer tools."
         },
         {
           "id": "alts",
-          "why": "Tracks main-alt links, which pairs with its alt detection."
+          "why": "Focuses on linking mains and alts, which pairs with alt detection."
         }
       ],
       "standing": "provisional",
@@ -112966,19 +113418,19 @@
       "similar": [
         {
           "id": "talentshare",
-          "why": "Also shares guild members' recipes and reagents, plus a crafting order board."
-        },
-        {
-          "id": "gabbaguildcraft",
-          "why": "Shares learned recipes, reagents and effects with the guild, much like this one."
-        },
-        {
-          "id": "epuguild",
-          "why": "Adds a crafter directory and recipe lookup, plus a guild bank wish list."
+          "why": "Also shares members' recipes and reagents, plus a crafting order board."
         },
         {
           "id": "marketplace",
-          "why": "Finds who in the guild can craft an item and whispers them the recipe."
+          "why": "Finds who can craft an item, then whispers them the recipe."
+        },
+        {
+          "id": "epuguild",
+          "why": "Crafter directory and recipe lookup, alongside a guild bank wish list."
+        },
+        {
+          "id": "guildie",
+          "why": "Shows who-can-craft-what in a guild armory with gear and talents."
         }
       ],
       "from": {
@@ -113169,15 +113621,15 @@
       "similar": [
         {
           "id": "niceguild",
-          "why": "Also welcomes new members, with up to 50 message templates per section."
+          "why": "Also welcomes new guild members with message templates you can customize."
         },
         {
           "id": "guildkeeper-welcomer",
-          "why": "Whispers each new guild member a welcome, plus a short guild-chat line."
+          "why": "Sends a welcome whisper to each new guild member, plus a guild-chat line."
         },
         {
           "id": "bears-greeter",
-          "why": "Greets guildmates the first time they speak in guild chat each day."
+          "why": "Greets guild members the first time they speak in guild chat each day."
         }
       ],
       "from": {
@@ -113557,19 +114009,19 @@
       "similar": [
         {
           "id": "guildkeeper-recruiter",
-          "why": "Add-on module for GuildKeeper: finds and whispers unguilded players to recruit."
+          "why": "Adds recruiting: /who and chat searches, a queue, whispers and invites."
         },
         {
           "id": "guildkeeper-welcomer",
-          "why": "Add-on module for GuildKeeper: whispers and welcomes each new guild member."
+          "why": "Adds whispers and guild-chat greetings for new members."
         },
         {
           "id": "guildkeeper-kicker",
-          "why": "Add-on module for GuildKeeper: removes members from the guild, one press each."
+          "why": "Adds a Remove Members page with a kick list and standings."
         },
         {
           "id": "guildkeeper-promoter",
-          "why": "Add-on module for GuildKeeper: promotes and demotes members, one press each."
+          "why": "Adds Promote and Demote pages for members, one press each."
         }
       ],
       "from": {
@@ -113648,16 +114100,16 @@
       },
       "similar": [
         {
-          "id": "guildkeeper",
-          "why": "The base add-on this needs; it holds the settings and roster data it uses."
-        },
-        {
           "id": "everlookdbchat",
-          "why": "Also keeps chat history, with timestamps and copy chat, as separate modules."
+          "why": "Also keeps a chat history, as one of several optional chat modules."
         },
         {
-          "id": "badboy-history",
-          "why": "Logs the chat that other BadBoy add-ons remove, so you can still read it."
+          "id": "chat",
+          "why": "Also gives longer chat history, with compact formatting and drag-to-select copy."
+        },
+        {
+          "id": "guildkeeper-welcomer",
+          "why": "Companion to GuildKeeper that greets new guild members in chat."
         }
       ],
       "from": {
@@ -114052,15 +114504,11 @@
         },
         {
           "id": "olympus",
-          "why": "Live census of guild members and where they are on the map."
-        },
-        {
-          "id": "guild",
-          "why": "Full guild roster and chat window, which this roster view could sit beside."
+          "why": "Live guild census showing where members are on the map."
         },
         {
           "id": "guildsearch",
-          "why": "Searches the guild roster, complementing this add-on's roster view."
+          "why": "Adds a search box for finding people in the guild roster."
         }
       ],
       "from": {
@@ -114565,15 +115013,11 @@
       "similar": [
         {
           "id": "guildboard",
-          "why": "Visual roster dashboard, an in-game view of the same roster data."
+          "why": "Shows the same roster as a visual dashboard with grouping and alt detection."
         },
         {
-          "id": "guildsearch",
-          "why": "Search the guild roster in a dedicated window."
-        },
-        {
-          "id": "guild-roster-manager",
-          "why": "Tracks roster changes and alt/main tags for every guildie."
+          "id": "theguildregistrar",
+          "why": "Checks your roster against an outside member list, a complementary roster check."
         }
       ],
       "from": {
@@ -115376,20 +115820,20 @@
     },
     {
       "id": "gulli-toolkit",
-      "name": "Gulli-WorthIt",
+      "name": "Gulli-CraftsmansWrit",
       "otherNames": [
         "gulli toolkit"
       ],
-      "summary": "Quests whose reward is worth the walk: bags, quivers and pouches against what you wear, the class quests of your class, with a guide that leads you to them. /gwi",
+      "summary": "Plans the cheapest Craftsman's Writs to your trade camp standing, buys them at the auction house, counts every Coin Pouch and leads you to the customers. /gcw",
       "summaries": {
-        "deDE": "Quests, deren Belohnung den Weg lohnt: Taschen, Köcher und Beutel im Vergleich zu deinen, die Klassenquests deiner Klasse, mit einer Führung dorthin. /gwi",
-        "esES": "Misiones cuya recompensa vale el viaje: bolsas, carcajes y bolsas de munición frente a las tuyas, las misiones de tu clase, con una guía hasta ellas. /gwi",
-        "esMX": "Misiones cuya recompensa vale el viaje: bolsas, carcajes y bolsas de munición frente a las tuyas, las misiones de tu clase, con una guía hasta ellas. /gwi",
-        "frFR": "Les quêtes dont la récompense vaut le détour : sacs, carquois et gibernes comparés aux vôtres, les quêtes de votre classe, avec un guide pour y aller. /gwi",
-        "ptBR": "Missões cuja recompensa vale a viagem: bolsas, aljavas e bolsas de munição comparadas às suas, as missões da sua classe, com um guia até elas. /gwi",
-        "ruRU": "Задания, награда за которые того стоит: сумки, колчаны и подсумки в сравнении с вашими, классовые задания вашего класса и маршрут, который к ним ведёт. /gwi",
-        "zhCN": "奖励值得跑一趟的任务：背包、箭袋和弹药包，与你身上的对比，你职业的职业任务，并引导你前往。 /gwi",
-        "zhTW": "奖励值得跑一趟的任务：背包、箭袋和弹药包，与你身上的对比，你职业的职业任务，并引导你前往。 /gwi"
+        "deDE": "Plant die günstigsten Handwerksaufträge bis zu deinem Ruf beim Handelslager, kauft sie im Auktionshaus, zählt jeden Münzbeutel und führt dich zu den Kunden. /gcw",
+        "esES": "Planea los encargos de artesano más baratos hasta tu reputación con el campamento comercial, los compra en la casa de subastas, cuenta cada bolsa de monedas y te guía a los clientes. /gcw",
+        "esMX": "Planea los encargos de artesano más baratos hasta tu reputación con el campamento comercial, los compra en la casa de subastas, cuenta cada bolsa de monedas y te guía a los clientes. /gcw",
+        "frFR": "Planifie les commandes d'artisan les moins chères jusqu'à votre réputation au camp marchand, les achète à l'hôtel des ventes, compte chaque bourse de pièces et vous guide vers les clients. /gcw",
+        "ptBR": "Planeja as encomendas de artesão mais baratas até sua reputação com o acampamento comercial, compra-as na casa de leilões, conta cada bolsa de moedas e guia você até os clientes. /gcw",
+        "ruRU": "Планирует самые дешёвые ремесленные заказы до нужной репутации торгового лагеря, покупает их на аукционе, учитывает мешочки монет и ведёт к заказчикам. /gcw",
+        "zhCN": "规划达到贸易营地声望最便宜的工匠委托，在拍卖行购买，计算每个钱币袋，并带你去找委托人。 /gcw",
+        "zhTW": "规划达到贸易营地声望最便宜的工匠委托，在拍卖行购买，计算每个钱币袋，并带你去找委托人。 /gcw"
       },
       "languages": [
         "enUS",
@@ -115423,7 +115867,7 @@
         "issues": "https://github.com/Gulliby-development/gulli-toolkit/issues"
       },
       "folders": [
-        "Gulli-WorthIt"
+        "Gulli-CraftsmansWrit"
       ],
       "editions": {
         "forever": {
@@ -115432,6 +115876,9 @@
           "released": "2026-12-07"
         }
       },
+      "optional": [
+        "naowhforever"
+      ],
       "similar": [
         {
           "id": "midnighthelper",
@@ -115942,12 +116389,20 @@
       },
       "similar": [
         {
+          "id": "betterlfg",
+          "why": "Also a cleaner group browser, with more info per group and better filters."
+        },
+        {
+          "id": "bettergroupfinder",
+          "why": "Adds group composition rating, favourites and message templates to the finder."
+        },
+        {
           "id": "arclfgfilter",
           "why": "Filters the group list by role, class and level, and can whisper invitees."
         },
         {
-          "id": "bettergroupfinder",
-          "why": "Adds smart filters, group composition ratings and message templates."
+          "id": "grupofacil",
+          "why": "Filters the group list by level, class and role, with a message to leaders."
         }
       ],
       "from": {
@@ -119816,20 +120271,6 @@
           "released": "2026-11-29"
         }
       },
-      "similar": [
-        {
-          "id": "holymath",
-          "why": "Ranks gear upgrades by healing per second, using your live stats and spell data."
-        },
-        {
-          "id": "buffomatic",
-          "why": "Manages paladin blessings, useful alongside a Holy Paladin healing setup."
-        },
-        {
-          "id": "shamanforever",
-          "why": "Shaman HUD for shields, imbues and totems, for a restoration shaman."
-        }
-      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -122359,6 +122800,10 @@
         {
           "id": "advancedhotkeyoverlaysystem",
           "why": "Shows keybind labels on buttons, so you can see what each routed key casts."
+        },
+        {
+          "id": "spellcheck",
+          "why": "Flags unbound spells on your bars, so you can find spells this fix cannot reach."
         }
       ],
       "standing": "provisional",
@@ -122433,19 +122878,19 @@
       "similar": [
         {
           "id": "healerstatweights",
-          "why": "Live healer stat weights, the same healing-per-stat maths for your gear choices."
+          "why": "Also computes healer stat weights from live stats, for Healing, Crit and Haste."
         },
         {
           "id": "foresight",
-          "why": "Explains what each stat and item does for you, in plain terms."
+          "why": "Explains what items and stats do for you, as tooltips."
         },
         {
-          "id": "simulationcraft",
-          "why": "Exports your gear and talents as a string for a healing sim."
+          "id": "spellcoda",
+          "why": "Spell tooltips and info, to go with the spell rank details."
         },
         {
-          "id": "vulcansimbench",
-          "why": "Copies gear, talents and stats into the Vulcan Sim to test upgrades."
+          "id": "jdruclasscodex",
+          "why": "Browse class spellbooks and talents, with real in-game spell tooltips."
         }
       ],
       "from": {
@@ -122602,12 +123047,6 @@
           "released": "2026-10-14"
         }
       },
-      "similar": [
-        {
-          "id": "preyhunttracker",
-          "why": "Tracks the weekly Prey Hunt activity, which this tracker's weeklies can cover."
-        }
-      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -123430,16 +123869,8 @@
       },
       "similar": [
         {
-          "id": "keyui",
-          "why": "Shows your keyboard and keybinds visually, so you can see where marker keys sit."
-        },
-        {
-          "id": "tagger",
-          "why": "Targets named mobs with the mouse wheel, so you can pick the unit to mark."
-        },
-        {
-          "id": "halo",
-          "why": "Radial menus for quick actions, a different quick-access way to place markers."
+          "id": "clicked",
+          "why": "Also manages keybinds and macros, so it pairs with HoverMark's keybind setup."
         }
       ],
       "from": {
@@ -125335,20 +125766,16 @@
       ],
       "similar": [
         {
+          "id": "consoleport",
+          "why": "Another full gamepad addon suite, so an alternative to the whole package."
+        },
+        {
+          "id": "deckforever",
+          "why": "Steam Deck performance presets that pair well with controller play."
+        },
+        {
           "id": "gamepadmacros",
           "why": "Ready-made controller macros for healing, potions, eating and hearthing."
-        },
-        {
-          "id": "freecontrol",
-          "why": "Also a controller cross hotbar, for the normal interface instead of Gamepad UI."
-        },
-        {
-          "id": "gamepadxiv",
-          "why": "Also cross hotbars and targeting for controller play, in an FFXIV-style layout."
-        },
-        {
-          "id": "emotepanel",
-          "why": "Adds a controller wheel for emotes, quick chat and panels."
         }
       ],
       "from": {
@@ -125714,11 +126141,15 @@
       "similar": [
         {
           "id": "bulkmail2inbox",
-          "why": "Collects inbox mail in bulk, so it pairs well with an inbox bag."
+          "why": "Also bulk-takes mail from your inbox, so it pairs well with this bag view."
         },
         {
           "id": "postage",
-          "why": "Opens or returns mail in bulk and adds search and shortcuts to the mailbox."
+          "why": "Mailbox upgrade that opens or returns mail in bulk, alongside the inbox bag."
+        },
+        {
+          "id": "parcel",
+          "why": "Full mailbox alternative: collect, sort, search and track mail in one window."
         }
       ],
       "from": {
@@ -127606,19 +128037,19 @@
       "similar": [
         {
           "id": "accountant-classic",
-          "why": "Also tracks gold earned and spent across your characters, as a ledger."
-        },
-        {
-          "id": "myaccountant",
-          "why": "Also records where your gold comes from and where it goes."
-        },
-        {
-          "id": "moneyforever",
-          "why": "Shows today's gain or loss and other characters' gold, in an info bar."
+          "why": "Also tracks gold earned and spent across characters, as a similar ledger."
         },
         {
           "id": "aurarium",
-          "why": "Also gives account-wide balance overviews and how they change over time."
+          "why": "Account-wide gold overviews that show how balances change over time."
+        },
+        {
+          "id": "kiwifarm",
+          "why": "Also a gold tracker with reset-period totals, like the This Reset view."
+        },
+        {
+          "id": "xangoldmine",
+          "why": "Tracks gold progression per character across the account."
         }
       ],
       "from": {
@@ -128300,6 +128731,10 @@
         "masque"
       ],
       "similar": [
+        {
+          "id": "eqmanager",
+          "why": "Also quick-switches gear sets, a lighter take on the same job."
+        },
         {
           "id": "gearquipper-forever",
           "why": "Also quick-switches gear sets, revived for WoW Forever."
@@ -131370,16 +131805,20 @@
       },
       "similar": [
         {
-          "id": "betterblizzframes",
-          "why": "Adds party frame options to Blizzard frames, like aura filtering and castbars."
+          "id": "raidframesettings",
+          "why": "Customizes the default raid-style frames this add-on displays while solo."
         },
         {
           "id": "framesort",
-          "why": "Moves your player frame to a set spot within the raid-style party frames."
+          "why": "Moves your player frame within the raid-style party frames it shows."
         },
         {
-          "id": "gabbaunitframes",
-          "why": "Adds compact party and raid layout enhancements to the Blizzard frames."
+          "id": "betterblizzframes",
+          "why": "Adds more options for the Blizzard party and raid frames."
+        },
+        {
+          "id": "groupselfhide",
+          "why": "Hides your own frame in raid-style party frames, if you prefer that."
         }
       ],
       "standing": "provisional",
@@ -132661,47 +133100,47 @@
         "retail": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-06"
+          "released": "2026-12-07"
         },
         "classic": {
           "interface": "50504",
           "upToDate": true,
-          "released": "2026-12-06"
+          "released": "2026-12-07"
         },
         "anniversary": {
           "interface": "20506",
           "upToDate": true,
-          "released": "2026-12-06"
+          "released": "2026-12-07"
         },
         "classic_era": {
           "interface": "11509",
           "upToDate": true,
-          "released": "2026-12-06"
+          "released": "2026-12-07"
         },
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-06"
+          "released": "2026-12-07"
         },
         "retail_ptr": {
           "interface": "120107",
           "upToDate": true,
-          "released": "2026-12-06"
+          "released": "2026-12-07"
         },
         "retail_ptr2": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-06"
+          "released": "2026-12-07"
         },
         "classic_ptr": {
           "interface": "50504",
           "upToDate": true,
-          "released": "2026-12-06"
+          "released": "2026-12-07"
         },
         "classic_era_ptr": {
           "interface": "20506",
           "upToDate": true,
-          "released": "2026-12-06"
+          "released": "2026-12-07"
         }
       },
       "similar": [
@@ -133145,16 +133584,8 @@
       ],
       "similar": [
         {
-          "id": "gladdy",
-          "why": "The arena enemy frames this cue attaches to; it needs Gladdy installed."
-        },
-        {
-          "id": "diminish",
-          "why": "Tracks diminishing returns, showing when enemy crowd control is weakened."
-        },
-        {
-          "id": "kickscope",
-          "why": "Locks onto enemies casting crowd control, helping you interrupt their key casts."
+          "id": "battlegroundenemiesfixed",
+          "why": "Alternative enemy frames for arena, if you want a different base than Gladdy."
         }
       ],
       "from": {
@@ -137056,15 +137487,11 @@
         },
         {
           "id": "simpleswing",
-          "why": "Also a swing timer, but a text-free bar you place in Edit Mode."
+          "why": "Text-free swing bar you place and size yourself in Edit Mode."
         },
         {
-          "id": "dyrescombattools",
-          "why": "Also a swing timer with a range box, plus threat warnings and pull countdowns."
-        },
-        {
-          "id": "nock",
-          "why": "Swing timer inside a hunter combat HUD with cast bar and cooldowns."
+          "id": "swingtimerfader",
+          "why": "Fades the built-in swing timer when you are not auto-attacking."
         }
       ],
       "from": {
@@ -137227,19 +137654,19 @@
       "similar": [
         {
           "id": "levelmates",
-          "why": "Also one book for guild chat, who's online and dungeon groups."
-        },
-        {
-          "id": "theguild",
-          "why": "Also a live guild map and roster, with dungeon groups."
+          "why": "Also shows who is online and where, plus dungeon groups and guild chat."
         },
         {
           "id": "partylens",
-          "why": "Also a group finder, pulling in the LookingForGroup channel."
+          "why": "Alternative group finder that pulls in the LookingForGroup channel."
         },
         {
-          "id": "guild",
-          "why": "Also guild chat and roster, without the group finder or map."
+          "id": "pandyguildmanagement",
+          "why": "Adds a group finder with roster and online activity in one window."
+        },
+        {
+          "id": "theguild",
+          "why": "Live guild map and roster, showing where members are."
         }
       ],
       "from": {
@@ -149816,15 +150243,15 @@
         },
         {
           "id": "kutzinventory",
-          "why": "Records each character's bags and bank, viewable across all your alts."
+          "why": "Records each character's bags and bank for checking from anywhere."
         },
         {
           "id": "baggie",
-          "why": "Also one bag window where items stay in the spots you choose."
+          "why": "One bag window where items stay in spots you choose."
         },
         {
           "id": "warpee",
-          "why": "Also a one-bag inventory, sorted into categories instead of by slot."
+          "why": "Also one-bag inventory, with categories and sorting."
         }
       ],
       "from": {
@@ -151144,15 +151571,15 @@
       "similar": [
         {
           "id": "forever",
-          "why": "The main WoW Forever addon this snapshot feeds into; they work together."
+          "why": "The main WoW Forever addon that this snapshot feeds into."
         },
         {
           "id": "polypode-data",
-          "why": "Records similar character data for Polypode, with item search across banks."
+          "why": "Records a similar character snapshot for Polypode, with item search."
         },
         {
           "id": "forevercharacterexport",
-          "why": "One-click character export as readable text, from a minimap button."
+          "why": "Exports your character as readable text from a window, on demand."
         }
       ],
       "from": {
@@ -151619,15 +152046,7 @@
       "similar": [
         {
           "id": "magetoolsforever",
-          "why": "The Mage Tools Forever addon this launcher controls; needed for it to work."
-        },
-        {
-          "id": "chronobound",
-          "why": "Another mage helper: conjured food and water, buff reminders, travel panel."
-        },
-        {
-          "id": "buttonsforever",
-          "why": "Mage portal flyouts and a trade helper for conjured food and water."
+          "why": "The main addon this launcher controls; it requires it to work."
         }
       ],
       "from": {
@@ -153412,11 +153831,7 @@
       "similar": [
         {
           "id": "bignotebox",
-          "why": "Also a notepad, and it can send notes to chat or capture chat as notes."
-        },
-        {
-          "id": "guildnotes",
-          "why": "Also notes, but shared with your guild and pinned on the world map."
+          "why": "Also a notepad, and it sends notes to chat or saves chat as notes."
         }
       ],
       "from": {
@@ -156021,8 +156436,16 @@
       },
       "similar": [
         {
+          "id": "palaver",
+          "why": "Also shows quests and NPC talks in a side panel, answered from the keyboard."
+        },
+        {
+          "id": "dialogueui",
+          "why": "Also reworks quest dialogue into its own window instead of the default frame."
+        },
+        {
           "id": "chattylittlenpc",
-          "why": "Plays voice recordings for quests and gossip, adding audio to the NPC dialogue."
+          "why": "Adds recorded voice lines to the quest and gossip text you read."
         }
       ],
       "from": {
@@ -159019,16 +159442,16 @@
       ],
       "similar": [
         {
-          "id": "forevermoments",
-          "why": "Also captures automatic screenshots of your adventure's little and big moments."
+          "id": "shotta",
+          "why": "Also takes screenshots on in-game events, so it does the same job."
         },
         {
-          "id": "shotta",
-          "why": "Also takes screenshots on in-game events, as an alternative."
+          "id": "forevermoments",
+          "why": "Also captures small and big moments automatically while you play."
         },
         {
           "id": "memoria",
-          "why": "Also screenshots character milestones automatically, tracked per alt."
+          "why": "Automatically screenshots character milestones instead of chosen events."
         }
       ],
       "from": {
@@ -159703,16 +160126,20 @@
       },
       "similar": [
         {
-          "id": "tar",
-          "why": "Repeats a chat command from a macro or keybind, like sending stored messages."
-        },
-        {
           "id": "itemautocomplete",
           "why": "Searches and links items in chat, which pairs with its item linking."
         },
         {
           "id": "ttell",
-          "why": "Adds keybind shortcuts for whispering your target."
+          "why": "Keybind shortcuts for whispering your target, a quick way to send messages."
+        },
+        {
+          "id": "tar",
+          "why": "Repeats your last /tar command from a macro or keybind, similar quick sending."
+        },
+        {
+          "id": "reactwheel",
+          "why": "Radial wheel of quick chat reactions, another fast way to send messages."
         }
       ],
       "standing": "provisional",
@@ -161679,11 +162106,11 @@
       "similar": [
         {
           "id": "rangedisplay",
-          "why": "Also shows your estimated range to targets, configured with a slash command."
+          "why": "Also shows estimated range, with its own config options."
         },
         {
           "id": "dyrescombattools",
-          "why": "Adds a range box around a swing timer, plus threat warnings and pull countdowns."
+          "why": "Its swing timer includes a range box, plus threat and pull tools."
         }
       ],
       "standing": "provisional",
@@ -163544,6 +163971,10 @@
         }
       },
       "similar": [
+        {
+          "id": "druidbuffdownranker",
+          "why": "Also a druid helper: picks the right rank of MotW and Thorns out of combat."
+        },
         {
           "id": "nugenergy",
           "why": "Shows your energy bar, useful when you shift into cat form."
@@ -166087,20 +166518,20 @@
       ],
       "similar": [
         {
-          "id": "foreverauras",
-          "why": "Also builds icons and bars from buffs, debuffs and triggers, on WoW Forever."
+          "id": "arcauras",
+          "why": "Also icons and bars for cooldowns and auras, set up from one panel."
         },
         {
-          "id": "arcauras",
-          "why": "Icons and bars for cooldowns and auras, set up from one panel."
+          "id": "foreverauras",
+          "why": "Another buff and debuff display utility, built on trigger-based graphics."
         },
         {
           "id": "tellmewhen",
-          "why": "Alerts on cooldowns and buffs with visual, sound and text notices."
+          "why": "Alternative that alerts on cooldowns and buffs with visual, sound and text."
         },
         {
           "id": "xephui",
-          "why": "A set of ready-made WeakAuras-style utility auras you can use alongside."
+          "why": "A set of former utility WeakAuras, so it works alongside WeakAuras-based setups."
         }
       ],
       "from": {
@@ -170509,12 +170940,16 @@
           "why": "Also announces your level-ups in guild chat, plus rare loot and boss kills."
         },
         {
-          "id": "automatic-guild-interactions",
-          "why": "Automatically welcomes members back and announces dings, much like this one."
+          "id": "guildachieves",
+          "why": "Adds guild congratulations for achievements, a different kind of shout-out."
         },
         {
           "id": "guildgreet",
-          "why": "Automated welcome messages for new members, with player tracking."
+          "why": "Another system for automatic welcome messages to new guild members."
+        },
+        {
+          "id": "guildkeeper-welcomer",
+          "why": "Whispers each new guild member a welcome, with the guild's rules attached."
         }
       ],
       "from": {
@@ -171305,15 +171740,11 @@
       "similar": [
         {
           "id": "nodeicons",
-          "why": "Also marks nearby herbs and ore in the world, with a clean native icon."
+          "why": "Also marks nearby herbs and ore, with a native action icon over each one."
         },
         {
           "id": "gatherlabels",
-          "why": "Labels each nearby node and makes the one in front of you glow."
-        },
-        {
-          "id": "forevernodes",
-          "why": "Shows node locations with your skill and where to train, on the world map."
+          "why": "Labels minimap dots and glows the node in front of you, instead of sparkles."
         }
       ],
       "from": {
@@ -171714,16 +172145,16 @@
       },
       "similar": [
         {
-          "id": "expansionutils",
-          "why": "Also tracks your characters' weekly progress and vault across alts."
-        },
-        {
           "id": "raiderio",
-          "why": "Shows Mythic+ scores in-game, for comparing players against top runs."
+          "why": "Shows Mythic+ scores in-game, for comparing your run level with other players."
         },
         {
-          "id": "alts",
-          "why": "Links your alts to your main, so the alt roster stays organized."
+          "id": "alterego",
+          "why": "Tracks Mythic+ progress across all your characters, like the alt progress view."
+        },
+        {
+          "id": "expansionutils",
+          "why": "Character overview and weekly progress across your alts."
         }
       ],
       "from": {
@@ -172923,19 +173354,15 @@
       "similar": [
         {
           "id": "tellmewhen",
-          "why": "Alternative: also tracks cooldowns and buffs, with alerts and visual icons."
+          "why": "Also shows cooldowns and buffs as icons, bars or sounds, fully configurable."
         },
         {
           "id": "foreverauras",
-          "why": "Alternative: shows graphics for buffs, debuffs and other triggers."
+          "why": "Displays graphics and timers from buffs, debuffs and other triggers."
         },
         {
-          "id": "musca-auras",
-          "why": "Alternative: icons and bars for buffs and cooldowns, based on WeakAuras."
-        },
-        {
-          "id": "tullactc",
-          "why": "Works alongside it: customizes the cooldown countdown text on action bars."
+          "id": "bufftimers",
+          "why": "Shows remaining time on your buffs, with options for how time is displayed."
         }
       ],
       "from": {
@@ -174986,20 +175413,20 @@
       ],
       "similar": [
         {
-          "id": "horizonsuite",
-          "why": "Also a core addon with pluggable modules you add as needed."
+          "id": "bazui",
+          "why": "Also one addon for the whole interface, with bags, bars and one settings panel."
         },
         {
-          "id": "bazui",
-          "why": "One suite for bags, bars and frames under one look and one settings panel."
+          "id": "horizonsuite",
+          "why": "Also a core hub with pluggable modules you add only as needed."
         },
         {
           "id": "realui",
-          "why": "Modular interface suite covering action bars and combat, as a core plus parts."
+          "why": "Also a modular interface suite covering action bars and combat tools."
         },
         {
-          "id": "hui",
-          "why": "Modular UI framework that lets you pick which parts to load."
+          "id": "gw2-ui",
+          "why": "Also a modular full interface, where you can disable parts you do not want."
         }
       ],
       "from": {
@@ -176364,11 +176791,15 @@
       "similar": [
         {
           "id": "questlogrouter",
-          "why": "Plans which quest to do next to save the most travel, instead of sorting by XP."
+          "why": "Orders your doable quests by travel route instead of XP, to plan the trip."
         },
         {
           "id": "foreverquestpath",
-          "why": "Quest routing and leveling stats, so you know the best quest order to level."
+          "why": "Suggests the best quest order for leveling, weighing rewards and routing."
+        },
+        {
+          "id": "wandererquests",
+          "why": "Lists quests by chain with what each asks and where to get it."
         }
       ],
       "from": {
@@ -177376,16 +177807,12 @@
           "why": "Also flags quest items in your bags as done, needed, or safe to delete."
         },
         {
-          "id": "gulli-questcleaner",
-          "why": "Also removes leftover quest items and low-level quests, after showing a list."
-        },
-        {
           "id": "smoothbrain",
-          "why": "Also marks each bag item keep, keep for quest, or delete, with a marker."
+          "why": "Marks every bag item as vendor, auction, disenchant, keep, or delete."
         },
         {
-          "id": "magiceraser",
-          "why": "Also erases completed quest items and vendor junk to free bag space."
+          "id": "keeporsell",
+          "why": "Sorts bags into keep, auction house, and junk, and shows bag value."
         }
       ],
       "from": {
@@ -179282,12 +179709,6 @@
           "released": "2026-12-07"
         }
       },
-      "similar": [
-        {
-          "id": "tagger",
-          "why": "Also cycles your target with the mouse wheel, but for named mobs and quest NPCs."
-        }
-      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -179446,15 +179867,7 @@
       "similar": [
         {
           "id": "copypasta2",
-          "why": "Same multi-line, unlimited-length pasting, from a different add-on."
-        },
-        {
-          "id": "copyanything",
-          "why": "Copies text out of any frame, the reverse direction of pasting into chat."
-        },
-        {
-          "id": "tar",
-          "why": "Repeats your last /tar chat command from a macro or keybind."
+          "why": "Same job: multi-line and unlimited-length pasting into WoW chat."
         }
       ],
       "standing": "provisional",
@@ -179633,7 +180046,7 @@
       "similar": [
         {
           "id": "patchtools",
-          "why": "The toolkit this bag depends on; its item rules power the sorting."
+          "why": "The PatchTools framework this bag needs for its item rules and sorting."
         },
         {
           "id": "cubby",
@@ -179645,7 +180058,7 @@
         },
         {
           "id": "wandererbags",
-          "why": "One searchable bag window, sorted by kind or bag by bag."
+          "why": "One searchable window, sorted by kind or bag by bag."
         }
       ],
       "from": {
@@ -179726,20 +180139,20 @@
       ],
       "similar": [
         {
-          "id": "persistentworldmap",
-          "why": "Also keeps the world map's zoom and pan between openings."
+          "id": "patchtools",
+          "why": "The parent toolkit this map module plugs into, with other quality-of-life tools."
         },
         {
-          "id": "mapster",
-          "why": "Also restyles the world map frame, with its own look and fonts."
+          "id": "persistentworldmap",
+          "why": "Also keeps your world map zoom and pan between openings."
         },
         {
           "id": "openmap",
-          "why": "Also changes the world map, joining zones into one seamless view."
+          "why": "Reworks the world map into one seamless view of all zones."
         },
         {
-          "id": "modernmapmarkers",
-          "why": "Adds dungeon, raid and travel markers that work with the world map."
+          "id": "mapster",
+          "why": "Another simple world map mod that restyles the map frame."
         }
       ],
       "from": {
@@ -181844,19 +182257,19 @@
       "similar": [
         {
           "id": "per-hour",
-          "why": "Also tracks experience and net gold per hour, with a similar rate view."
+          "why": "Same job: tracks experience and estimated net gold per hour too."
         },
         {
           "id": "goldperhour",
-          "why": "Also shows gold per hour, plus loot history and account wealth."
+          "why": "Also a gold per hour counter, plus loot history and account wealth."
         },
         {
           "id": "chronolog-forever",
-          "why": "Also tracks XP, gold and level ETA, with time split by activity."
+          "why": "Adds level ETA and pace splits, showing where your leveling time goes."
         },
         {
           "id": "sessionrecap",
-          "why": "Also tallies time, money and experience for the current play session."
+          "why": "Running session tally of money and experience, opened with /session."
         }
       ],
       "from": {
@@ -182115,20 +182528,20 @@
       },
       "similar": [
         {
-          "id": "worldmaptrackingenhanced",
-          "why": "Adds a World Map button to control icons from popular map addons."
+          "id": "azerothunrolled",
+          "why": "Also changes world map zooming, one smooth zoom from Azeroth down to dungeons."
         },
         {
-          "id": "handynotes-worldmapbutton",
-          "why": "Puts a button on the World Map to toggle HandyNotes icons."
+          "id": "openmap",
+          "why": "Also reworks the world map zoom, stitching all zones into one seamless map."
+        },
+        {
+          "id": "worldmaptrackingenhanced",
+          "why": "Adds a World Map button that controls the map icons of other map addons."
         },
         {
           "id": "easyfind",
-          "why": "Searches map locations and UI elements, so you find things on the map faster."
-        },
-        {
-          "id": "azerothunrolled",
-          "why": "Also reworks map zooming, one smooth zoom from the world down to dungeons."
+          "why": "Searches for map locations and UI elements, to find what you need on the map."
         }
       ],
       "standing": "provisional",
@@ -182587,20 +183000,16 @@
       ],
       "similar": [
         {
-          "id": "trueshotlodge",
-          "why": "Field guide to tameable beasts: what each teaches, where to find it, its look."
-        },
-        {
           "id": "everlookpets",
-          "why": "Bestiary of tameable beasts with a wishlist and map pins for each one."
-        },
-        {
-          "id": "beastscout",
-          "why": "Shows taming info like skills taught and diet right on beast tooltips."
+          "why": "Bestiary of tameable beasts with a wishlist and map pins for where to find them."
         },
         {
           "id": "tamed",
-          "why": "Another guide to what tamed pets can learn, with abilities listed."
+          "why": "Guide to tamed pet abilities, for checking what a pet can learn."
+        },
+        {
+          "id": "beastscout",
+          "why": "Shows taming info on beast tooltips: skills taught, family abilities and diet."
         }
       ],
       "from": {
@@ -183707,16 +184116,16 @@
       },
       "similar": [
         {
+          "id": "everlookpets",
+          "why": "Shows your pet's abilities and how to reach its next rank, alongside its XP."
+        },
+        {
           "id": "huntersuite",
-          "why": "Pet card with feeding and mending, so pet info sits in one more place."
+          "why": "Adds a pet card with feeding and mending, so pet care sits beside the XP bar."
         },
         {
           "id": "petstatusalert",
-          "why": "Alerts when your pet's status changes, pairing with the XP bar."
-        },
-        {
-          "id": "everlookpets",
-          "why": "Shows your pet's abilities and the next rank to reach."
+          "why": "Alerts you to pet status changes, such as the pet dying or leaving combat."
         }
       ],
       "from": {
@@ -184591,6 +185000,20 @@
           "released": "2026-11-29"
         }
       },
+      "similar": [
+        {
+          "id": "way",
+          "why": "Same /way command and map pin, but only if no other addon provides /way."
+        },
+        {
+          "id": "worldmappin",
+          "why": "Places a world map pin that shows the direction to it in 3D."
+        },
+        {
+          "id": "wayfinder",
+          "why": "Simple addon that also helps you find your way around the world."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -185222,16 +185645,20 @@
       ],
       "similar": [
         {
+          "id": "globalplayed",
+          "why": "Shows played time for all your characters, with a per-character list."
+        },
+        {
           "id": "libs-timeplayed",
-          "why": "Tracks /played across characters in a class-grouped display."
+          "why": "Also tracks /played across characters, grouped by class, in an info bar."
+        },
+        {
+          "id": "accountplayed",
+          "why": "Sorts account /played by class, from a minimap button or command."
         },
         {
           "id": "hourstone",
-          "why": "Account-wide playtime tracker for every character you have."
-        },
-        {
-          "id": "myxpbarplayedtime",
-          "why": "Puts time played at your level and in total beside the XP bar."
+          "why": "Account-wide playtime tracker for each of your characters."
         }
       ],
       "standing": "provisional",
@@ -185301,19 +185728,19 @@
       "similar": [
         {
           "id": "personalplayernotes",
-          "why": "Also sets a personal comment on players, shown in their tooltip."
+          "why": "Also a personal comment on players, shown in the player tooltip."
         },
         {
           "id": "characternotes",
-          "why": "Also manages character notes in unit tooltips and /who results."
+          "why": "Also character notes, shown in unit tooltips and /who results."
         },
         {
           "id": "iwillremember",
-          "why": "Also keeps personalized notes on players so you remember them later."
+          "why": "Also personal notes on players, for remembering who you met."
         },
         {
           "id": "playertags",
-          "why": "Tags players instead of noting them, shown on nameplates and group frames."
+          "why": "Tags players you meet instead of notes, shown in tooltips and chat."
         }
       ],
       "from": {
@@ -186565,19 +186992,11 @@
       "similar": [
         {
           "id": "plexus",
-          "why": "The base Plexus frames this layout plugin arranges by role."
+          "why": "The host frame addon this layout plugin needs to run."
         },
         {
           "id": "plexuscustomlayouts",
-          "why": "Adds more layouts for Plexus, so you can switch between arrangements."
-        },
-        {
-          "id": "plexusstatushealtracker",
-          "why": "Shows which members your multi-target heals hit, useful with these groupings."
-        },
-        {
-          "id": "plexusstatusaltrole",
-          "why": "Adds talent specialization role status to Plexus frames."
+          "why": "Adds more layouts for Plexus, alongside this role-based one."
         }
       ],
       "from": {
@@ -191103,19 +191522,19 @@
       "similar": [
         {
           "id": "buffreminders",
-          "why": "Also flags missing buffs, shown as icons you can read at a glance."
-        },
-        {
-          "id": "dyresbuffreminders",
-          "why": "Reminds you of class buffs, so you can skip the dungeon-entry checks."
-        },
-        {
-          "id": "pleebpotreminder",
-          "why": "Covers the potion and healthstone part of the checklist this one skips."
+          "why": "Also reminds you of missing buffs, shown as icons at a glance."
         },
         {
           "id": "foodguardian",
-          "why": "Tracks food and camp buffs, a good companion for the consumables reminders."
+          "why": "Covers food and camp buffs, plus an optional class buff tracker."
+        },
+        {
+          "id": "opcowsbuffreminder",
+          "why": "Adds icons that remind you when important buffs are missing."
+        },
+        {
+          "id": "dyresbuffreminders",
+          "why": "Reminds you of class buffs and chimes before cooldowns are ready."
         }
       ],
       "from": {
@@ -192399,20 +192818,6 @@
           "released": "2026-11-08"
         }
       },
-      "similar": [
-        {
-          "id": "autotrackherbs",
-          "why": "Re-enables Find Herbs after death or reload, so the highlight stays on."
-        },
-        {
-          "id": "nodesight",
-          "why": "Sparkles nearby herbs and ore, a visual aid alongside the tracking."
-        },
-        {
-          "id": "forevernodes",
-          "why": "Shows herb and ore locations on the minimap and world map."
-        }
-      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -196159,16 +196564,16 @@
       },
       "similar": [
         {
+          "id": "autoturnin",
+          "why": "Turns quests in automatically, so more turn-ins reach the pump break."
+        },
+        {
           "id": "quickquest",
-          "why": "Also automates quest turn-ins, so each completion reaches the pump prompt."
+          "why": "Automates quest accept and turn-in, so more turn-ins trigger the pump."
         },
         {
-          "id": "dialogkey-numy",
-          "why": "Complete quests with a key press, keeping hands free for the pump moves."
-        },
-        {
-          "id": "everythingquests",
-          "why": "Auto-accept and auto-turn-in as well as quest tracking on the map."
+          "id": "justquest",
+          "why": "Automates quest turn-in and reward picking, so the pump triggers more often."
         }
       ],
       "from": {
@@ -196453,20 +196858,16 @@
       ],
       "similar": [
         {
-          "id": "wowish",
-          "why": "Also suggests what to do next, as out-of-combat advice for your character."
-        },
-        {
           "id": "unbored",
-          "why": "Also points you to the next event or quest chain, shown by a guide character."
+          "why": "Also says what to do next, from quest chains and events, with map travel."
         },
         {
-          "id": "dropoff",
-          "why": "Adds the route to turn in finished quests, with flights and boats included."
+          "id": "wowish",
+          "why": "Also suggests what to do next for your character, out of combat."
         },
         {
-          "id": "lorepath",
-          "why": "Shows where the next quest in each questline starts, on a storyline map."
+          "id": "vimdialogue",
+          "why": "Adds keyboard control for quest dialogue, so you can move on without the mouse."
         }
       ],
       "from": {
@@ -197420,19 +197821,19 @@
       "similar": [
         {
           "id": "goingonce",
-          "why": "Also adds a one-click Buyout button, on every row of the auction list."
+          "why": "Also one-click buying, plus one-click posting and tooltip prices."
         },
         {
-          "id": "floor",
-          "why": "Finds underpriced auctions to buy, so quick buy has bargains to act on."
+          "id": "auctionmate",
+          "why": "Another auction house window with shopping lists and suggested prices."
         },
         {
-          "id": "foreverflip",
-          "why": "Finds lots below vendor or next-seller price, then helps you buy them."
+          "id": "auctionhousecustomcategories",
+          "why": "Adds custom categories, so quick buy can cover groups you define."
         },
         {
           "id": "upgradescout",
-          "why": "Lists gear upgrades you can afford, which you can then buy with one click."
+          "why": "Finds gear and consumables you can use and afford, for quick buying."
         }
       ],
       "from": {
@@ -203679,19 +204080,19 @@
       "similar": [
         {
           "id": "pograid",
-          "why": "Also a guild dashboard with a loot log, attendance and raid rosters."
+          "why": "Also a guild dashboard with a loot log, raid rosters and attendance."
         },
         {
           "id": "unbrokenguildmanager",
-          "why": "Guild window with recipes, raid groups and loot tracking, as an alternative."
+          "why": "Also guild professions, recipes, raid groups and a loot master tool."
         },
         {
-          "id": "guildforge",
-          "why": "Adds recipe lookup with reagents and craft requests for guild crafters."
+          "id": "nootropicguildmanager",
+          "why": "Also a guild roster with ratings, an officer log and audit history."
         },
         {
-          "id": "pandyguildmanagement",
-          "why": "Guild roster and loot log, with alts and attendance history."
+          "id": "guildie",
+          "why": "Adds a guild armory showing who can craft what, plus recruit tracking."
         }
       ],
       "from": {
@@ -205751,6 +206152,10 @@
         {
           "id": "farmrouteplanner",
           "why": "Also draws routes on the zone map, with import and export strings."
+        },
+        {
+          "id": "farmerroutes",
+          "why": "Also plans farming routes, using a graph-based routing system."
         }
       ],
       "from": {
@@ -205851,6 +206256,10 @@
         {
           "id": "quickroutes",
           "why": "Adds Routes information to a Data Broker bar you can glance at."
+        },
+        {
+          "id": "farmerroutes",
+          "why": "Also plans routes, built around farming paths instead of manual waypoints."
         }
       ],
       "from": {
@@ -207865,11 +208274,11 @@
       "similar": [
         {
           "id": "friendssync",
-          "why": "Shares RestedXP guide progress with friends, so it pairs with the guide buttons."
+          "why": "Shares RestedXP guide progress with friends, so it pairs with the guide button."
         },
         {
           "id": "mama",
-          "why": "Group assist and follow tools that also help coordinate who your team targets."
+          "why": "Team assist and follow setup that also pulls the group onto one target."
         }
       ],
       "from": {
@@ -208439,19 +208848,19 @@
       "similar": [
         {
           "id": "dejunk",
-          "why": "Also sells junk at vendors, with configurable rules you set."
+          "why": "Configurable junk seller that works alongside merchant tools like repairs."
         },
         {
           "id": "fastautosell",
-          "why": "Also sells gray items to a vendor in one click, a simpler option."
+          "why": "Sells all gray trash items to a vendor in one step."
         },
         {
           "id": "justjunk",
-          "why": "Also sells junk at vendors, choosing by market price."
+          "why": "Sells junk with market price checks, so it can keep valuable grays."
         },
         {
-          "id": "bulkbuy",
-          "why": "Works at the same merchant window, buying vendor items in bulk."
+          "id": "bettervendorprice",
+          "why": "Shows vendor prices, which pairs with selling and repairing at merchants."
         }
       ],
       "from": {
@@ -210449,20 +210858,16 @@
       },
       "similar": [
         {
-          "id": "per-hour",
-          "why": "Also tracks XP and gold per hour, plus honor and reputation."
-        },
-        {
           "id": "perhour",
           "why": "Gold and experience per hour, each with its own pause and reset."
         },
         {
-          "id": "sessiontime",
-          "why": "Shows the current session's playtime and recent daily averages."
+          "id": "per-hour",
+          "why": "Experience, honor, reputation and estimated net gold per hour."
         },
         {
-          "id": "lifetimestats",
-          "why": "Lifetime totals for gold, quests, kills and more, beyond one session."
+          "id": "chronolog-forever",
+          "why": "Splits time by activity per level, with kills, XP, gold and charts."
         }
       ],
       "from": {
@@ -212722,6 +213127,10 @@
         {
           "id": "maxdps-druid",
           "why": "Highlights Druid rotation spells on action bars for the same playstyle."
+        },
+        {
+          "id": "druidbuffdownranker",
+          "why": "Picks the right Druid buff rank out of combat, a separate Druid helper."
         }
       ],
       "from": {
@@ -215567,19 +215976,19 @@
       "similar": [
         {
           "id": "forevercharacterexport",
-          "why": "Also exports gear and bags as readable text, with a one-click window."
+          "why": "Also exports gear, bags and talents as readable text, from a minimap button."
         },
         {
           "id": "forevercharacterdataexporter",
-          "why": "Also exports gear and bags, by slash command, with stats and recipes."
+          "why": "Also dumps gear, stats and bags via chat commands for copying out."
         },
         {
           "id": "charcontext",
-          "why": "Also copies gear and bag contents, as Markdown, with a slash command."
+          "why": "Copies gear, bags, talents and quest log as Markdown with one command."
         },
         {
           "id": "polypode-data",
-          "why": "Also exports gear and bags, plus item search, for a different site."
+          "why": "Also keeps gear and bag contents per character, with item search."
         }
       ],
       "from": {
@@ -216242,16 +216651,20 @@
       ],
       "similar": [
         {
-          "id": "everlookdbcrafting",
-          "why": "Also gives skill-up routes with today's prices, plus a crafting list."
+          "id": "craftersjournal",
+          "why": "Also finds the cheapest way to level professions, with where to get recipes."
         },
         {
-          "id": "craftersjournal",
-          "why": "Also a cheapest-route leveller, with where to get each recipe."
+          "id": "everlookdbcrafting",
+          "why": "Also gives skill-up routes and a crafting list, using today's prices."
         },
         {
           "id": "bestskillup",
-          "why": "Finds the cheapest skill-ups using Auctionator prices."
+          "why": "Also finds the cheapest skill-ups, priced with Auctionator."
+        },
+        {
+          "id": "colorcraft",
+          "why": "Colors recipe names by skill-up chance, working alongside its thresholds."
         }
       ],
       "from": {
@@ -216978,19 +217391,11 @@
       "similar": [
         {
           "id": "ruilhenn",
-          "why": "Also saves and restores action bars and macros, but per specialization."
-        },
-        {
-          "id": "barsnap",
-          "why": "Also saves action bar presets to switch between, within the same character."
+          "why": "Also saves and restores action bars and macros, but keyed to specializations."
         },
         {
           "id": "btwloadouts",
-          "why": "Swaps action bars along with spec, talents and gear in one go."
-        },
-        {
-          "id": "gse",
-          "why": "Builds the macros and sequence buttons you would then move between characters."
+          "why": "Also swaps action bars, bundled with spec, talents and equipment."
         }
       ],
       "from": {
@@ -217311,6 +217716,12 @@
           "released": "2026-11-27"
         }
       },
+      "similar": [
+        {
+          "id": "shamanpower",
+          "why": "Coordinates raid and party shaman totems, a similar support role for buffs."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -218297,16 +218708,12 @@
       },
       "similar": [
         {
-          "id": "provisions",
-          "why": "Also one-click best food, drink and potions, as macros and an item bar."
-        },
-        {
           "id": "clickables",
-          "why": "Secure button that clicks the next usable item, a simpler take on the same idea."
+          "why": "Also a secure button for the next item to click, from your bags."
         },
         {
           "id": "bagbuffs",
-          "why": "Shows your bag food and potions in one grid, with buffs and weapon enhancements."
+          "why": "Also shows your food and potions in bags, in one quiet grid."
         }
       ],
       "from": {
@@ -218983,15 +219390,11 @@
       "similar": [
         {
           "id": "pvptabtarget",
-          "why": "Also tunes tab targeting, switching between players and enemies by zone."
-        },
-        {
-          "id": "cvars",
-          "why": "Also sets console variables, the same kind of setting this one changes."
+          "why": "Smart TAB targeting that switches between players and enemies by zone."
         },
         {
           "id": "sparc",
-          "why": "Includes smart tab-targeting along with unit frames and nameplates."
+          "why": "Includes its own Smart Tab-Targeting alongside a rotation queue and unit frames."
         }
       ],
       "from": {
@@ -219180,16 +219583,6 @@
           "released": "2026-12-01"
         }
       },
-      "similar": [
-        {
-          "id": "healerprotection",
-          "why": "Alternative: warns chat when the healer runs out of mana or gets aggro."
-        },
-        {
-          "id": "dyrescombattools",
-          "why": "Tank tools for pulls: pull countdowns, markers, and threat warnings."
-        }
-      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -219831,20 +220224,20 @@
       ],
       "similar": [
         {
-          "id": "combatmode",
-          "why": "Also action-style combat controls, replacing tab-targeting with aiming."
-        },
-        {
           "id": "shouldercam",
-          "why": "Also an action camera, over-the-shoulder, lighter on CPU and memory."
+          "why": "Also an action camera: over-the-shoulder view, lighter on CPU and memory."
         },
         {
-          "id": "pvptabtarget",
-          "why": "Also smart TAB targeting that changes with the zone."
+          "id": "combatmode",
+          "why": "Action-game style aiming controls that pair with an action camera."
         },
         {
-          "id": "webbyframes",
-          "why": "Also replaces the player and target unit frames with a retail style."
+          "id": "bazui",
+          "why": "Also covers unit frames and nameplates, within one full interface suite."
+        },
+        {
+          "id": "thugui",
+          "why": "Also covers nameplates and unit frames, as a suite with action bars."
         }
       ],
       "from": {
@@ -222532,6 +222925,85 @@
       }
     },
     {
+      "id": "spellcheck",
+      "name": "SpellCheck",
+      "summary": "Checks action bars for downranked and unbound spells.",
+      "author": "kbswowforeveraddons",
+      "tags": [
+        "action-bars",
+        "keybinds-macros"
+      ],
+      "added": "2026-12-07",
+      "sources": [
+        {
+          "type": "github",
+          "repo": "KBSWoWForeverAddons/SpellCheck",
+          "assetPattern": "(?i)\\.zip$"
+        },
+        {
+          "type": "curseforge",
+          "projectId": 1519888
+        }
+      ],
+      "links": {
+        "repository": "https://github.com/KBSWoWForeverAddons/SpellCheck",
+        "issues": "https://github.com/KBSWoWForeverAddons/SpellCheck/issues",
+        "curseforge": "https://www.curseforge.com/projects/1519888"
+      },
+      "folders": [
+        "SpellCheck"
+      ],
+      "editions": {
+        "anniversary": {
+          "interface": "20506",
+          "upToDate": true,
+          "released": "2026-11-24"
+        },
+        "classic_era": {
+          "interface": "11509",
+          "upToDate": true,
+          "released": "2026-11-24"
+        },
+        "forever": {
+          "interface": "16001",
+          "upToDate": true,
+          "released": "2026-11-24"
+        },
+        "classic_era_ptr": {
+          "interface": "20506",
+          "upToDate": true,
+          "released": "2026-11-24"
+        }
+      },
+      "from": {
+        "name": "toc-title",
+        "summary": "toc-notes",
+        "author": "repo-owner",
+        "curseforge": "toc",
+        "tags": "inferred"
+      },
+      "downloads": {
+        "total": 347,
+        "latest": 147,
+        "read": "2026-12-07"
+      },
+      "trust": {
+        "repoSince": "2026-04-20",
+        "ownerSince": "2026-11-17",
+        "releases": 1,
+        "stars": 1,
+        "badges": [
+          "new"
+        ],
+        "warnings": [
+          "new-owner",
+          "single-release"
+        ],
+        "careful": true,
+        "ownerAddons": 6
+      }
+    },
+    {
       "id": "spellclarity",
       "name": "SpellClarity",
       "summary": "Compact equipment bonuses, comparison stats and Shift spell details. Standalone.",
@@ -222796,6 +223268,88 @@
         "releases": 7,
         "stars": 0,
         "careful": false,
+        "ownerAddons": 6
+      }
+    },
+    {
+      "id": "spelldpstooltips",
+      "name": "Spell DPS Tooltips",
+      "summary": "Adds DPS calculations to Damage over Time spell tooltips.",
+      "author": "kbswowforeveraddons",
+      "tags": [
+        "tooltips",
+        "class"
+      ],
+      "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/spelldpstooltips.png",
+      "iconSize": 256,
+      "added": "2026-12-07",
+      "sources": [
+        {
+          "type": "github",
+          "repo": "KBSWoWForeverAddons/SpellDPSTooltips",
+          "assetPattern": "(?i)\\.zip$"
+        },
+        {
+          "type": "curseforge",
+          "projectId": 1477794
+        }
+      ],
+      "links": {
+        "repository": "https://github.com/KBSWoWForeverAddons/SpellDPSTooltips",
+        "issues": "https://github.com/KBSWoWForeverAddons/SpellDPSTooltips/issues",
+        "curseforge": "https://www.curseforge.com/projects/1477794"
+      },
+      "folders": [
+        "SpellDPSTooltips"
+      ],
+      "editions": {
+        "anniversary": {
+          "interface": "20506",
+          "upToDate": true,
+          "released": "2026-11-21"
+        },
+        "classic_era": {
+          "interface": "11509",
+          "upToDate": true,
+          "released": "2026-11-21"
+        },
+        "forever": {
+          "interface": "16001",
+          "upToDate": true,
+          "released": "2026-11-21"
+        },
+        "classic_era_ptr": {
+          "interface": "20506",
+          "upToDate": true,
+          "released": "2026-11-21"
+        }
+      },
+      "from": {
+        "name": "toc-title",
+        "summary": "toc-notes",
+        "author": "repo-owner",
+        "curseforge": "toc",
+        "tags": "inferred",
+        "icon": "repo-logo"
+      },
+      "downloads": {
+        "total": 520,
+        "latest": 320,
+        "read": "2026-12-07"
+      },
+      "trust": {
+        "repoSince": "2026-03-04",
+        "ownerSince": "2026-11-17",
+        "releases": 1,
+        "stars": 1,
+        "badges": [
+          "new"
+        ],
+        "warnings": [
+          "new-owner",
+          "single-release"
+        ],
+        "careful": true,
         "ownerAddons": 6
       }
     },
@@ -223331,6 +223885,10 @@
         {
           "id": "statlens",
           "why": "Explains how your talents change your stats."
+        },
+        {
+          "id": "spelldpstooltips",
+          "why": "Adds DPS math to damage over time spell tooltips."
         }
       ],
       "from": {
@@ -223700,7 +224258,7 @@
       "similar": [
         {
           "id": "spoken",
-          "why": "The base add-on this playlist records lines from; needed for it to work."
+          "why": "The reader this playlist records lines from; it needs Spoken to run."
         }
       ],
       "from": {
@@ -225206,8 +225764,16 @@
       },
       "similar": [
         {
+          "id": "shamanforever",
+          "why": "Also a shaman helper: shields, imbues and totem timers, shown as a HUD."
+        },
+        {
+          "id": "totembarforgamepad",
+          "why": "Totem bar with timers, built for gamepad players and Edit Mode."
+        },
+        {
           "id": "maxdps-shaman",
-          "why": "Highlights shaman spells on action bars, so it pairs with the reminders here."
+          "why": "Adds spell highlighting on action bars and DPS helper functions for shaman."
         }
       ],
       "standing": "provisional",
@@ -229710,8 +230276,8 @@
       },
       "similar": [
         {
-          "id": "autoreequipcloak",
-          "why": "Re-equips your gear after using a teleport cloak, so it pairs with teleport use."
+          "id": "hearthstonemessages",
+          "why": "Also announces teleports, but to group chat with a random farewell message."
         }
       ],
       "standing": "provisional",
@@ -230354,20 +230920,20 @@
       },
       "similar": [
         {
-          "id": "betterlfg",
-          "why": "Also a sortable view of all groups and players, with more info per listing."
+          "id": "bettergroupfinder",
+          "why": "Also adds filters and message templates to the group finder."
         },
         {
-          "id": "bettergroupfinder",
-          "why": "Also a sortable browser with filters and whisper message templates."
+          "id": "betterlfg",
+          "why": "Also a cleaner group finder with sortable groups and players."
         },
         {
           "id": "lfgforever",
-          "why": "Also restyles the group finder, keeping its layout with visual tweaks."
+          "why": "Also restyles the group finder with visual enhancements."
         },
         {
           "id": "arclfgfilter",
-          "why": "Filters the group list by role, class and level, and whispers invited players."
+          "why": "Also filters the group list and can whisper players you invite."
         }
       ],
       "from": {
@@ -231357,16 +231923,20 @@
       },
       "similar": [
         {
-          "id": "provisions",
-          "why": "Item bar and macros for the food, drink and potions you'd be putting out."
-        },
-        {
           "id": "nursenancy",
-          "why": "Same kind of group announcer, but for who you are resurrecting."
+          "why": "Also announces an action to party or raid chat, here for resurrections."
         },
         {
           "id": "canthealannounce",
-          "why": "Same kind of group announcer, for when a healer can't heal."
+          "why": "Also posts an automatic status message to party or raid chat."
+        },
+        {
+          "id": "provisions",
+          "why": "Puts your food, drink and potions on one-button macros, so it pairs with this."
+        },
+        {
+          "id": "warlegendraidtool",
+          "why": "Includes a raid consumables checklist, tracking the same supplies for the group."
         }
       ],
       "standing": "provisional",
@@ -231745,19 +232315,19 @@
       "similar": [
         {
           "id": "weakauras-sharedmedia",
-          "why": "Also adds textures, sounds and fonts to LibSharedMedia for other add-ons."
+          "why": "Also adds textures, sounds and fonts to LibSharedMedia for other addons to use."
         },
         {
           "id": "sharedmedia-noto",
-          "why": "Adds Noto fonts to the SharedMedia pool this add-on feeds into."
+          "why": "Adds the Noto fonts to the SharedMedia pool this addon feeds."
         },
         {
           "id": "sharedmedia-classicalfonts",
-          "why": "Adds classic world-style fonts to LibSharedMedia-3.0 for your other add-ons."
+          "why": "Adds classic world-style fonts into LibSharedMedia-3.0."
         },
         {
-          "id": "hzfontpack1",
-          "why": "Another small font pack for add-ons that read shared fonts."
+          "id": "fontbridge",
+          "why": "Manages custom fonts and shares them through LibSharedMedia."
         }
       ],
       "from": {
@@ -232278,19 +232848,19 @@
       "similar": [
         {
           "id": "rateplayer",
-          "why": "Also rates players with a score and a note, shown on their tooltip."
+          "why": "Also rates players with a score and note, so it does the same job."
         },
         {
           "id": "kehets-fellowship",
-          "why": "Scores the players you group with and shows the score when you meet again."
+          "why": "Scores the players you group with and shows the score when you regroup."
         },
         {
           "id": "playernotes",
-          "why": "Free-text notes on players, shown in tooltips, chat and the group finder."
+          "why": "Puts a free-text note on players, shown in tooltips and the group finder."
         },
         {
           "id": "playertags",
-          "why": "Private tags on players, shown on nameplates, tooltips and group frames."
+          "why": "Tags players you meet, shown on nameplates and tooltips. Stays private."
         }
       ],
       "from": {
@@ -233075,15 +233645,11 @@
       "similar": [
         {
           "id": "artificer",
-          "why": "Also a personal collection of UI tweaks, in one place."
+          "why": "Also a personal collection of UI tweaks, for the same kind of small tools."
         },
         {
           "id": "melloui",
-          "why": "Also modular UI tweaks, configured from one command window."
-        },
-        {
-          "id": "libsaddontools",
-          "why": "Also a bundle of several tools in one add-on, including a profile manager."
+          "why": "Module-based UI tweaks you toggle in a config window, like this one."
         }
       ],
       "from": {
@@ -237065,7 +237631,19 @@
       "similar": [
         {
           "id": "sourcebook",
-          "why": "Shows where each recipe's gear comes from: drops, vendors and what it crafts."
+          "why": "Shows where the gear it crafts drops, sells, or gathers from."
+        },
+        {
+          "id": "fabrikao",
+          "why": "Shows where to get each recipe, so you can find the trainer that teaches it."
+        },
+        {
+          "id": "foreverprofessionplanner",
+          "why": "Covers recipe acquisition and shopping lists alongside trainer-based leveling."
+        },
+        {
+          "id": "craftpilotpro",
+          "why": "Adds trainer waypoints and material costs for the recipes you are weighing."
         }
       ],
       "from": {
@@ -237412,8 +237990,12 @@
       ],
       "similar": [
         {
+          "id": "bigwigs-transcriptor",
+          "why": "Starts and stops Transcriptor logging automatically on BigWigs pulls and wipes."
+        },
+        {
           "id": "autologgerclassic",
-          "why": "Also switches combat logging on and off automatically during raids."
+          "why": "Turns combat logging on and off automatically in raids, without Transcriptor."
         }
       ],
       "from": {
@@ -237546,20 +238128,20 @@
       },
       "similar": [
         {
-          "id": "transmogloothelper",
-          "why": "Also marks collection status on items, shown as icons in bags and loot."
-        },
-        {
           "id": "caerdonwardrobe",
-          "why": "Flags unlearned transmog and pet items on bank, bag and auction frames."
+          "why": "Marks unlearned appearances and pets on bags, bank and auction house too."
         },
         {
-          "id": "appearancetooltip",
-          "why": "Shows the item under your mouse on your character in a tooltip."
+          "id": "transmogloothelper",
+          "why": "Puts collection-status icons on items in bags and loot instead of tooltips."
+        },
+        {
+          "id": "everlookdbauctions",
+          "why": "Adds auction house price tooltips and a selling tab alongside collection marks."
         },
         {
           "id": "allthethings",
-          "why": "Tracks your collections across the account, including appearances."
+          "why": "Tracks overall collection progress, including appearances, with checklists."
         }
       ],
       "standing": "provisional",
@@ -240370,6 +240952,10 @@
         {
           "id": "gathererreforged",
           "why": "Also remembers gathering spots and shows them on the world map and minimap."
+        },
+        {
+          "id": "farmernodes",
+          "why": "Also tracks resource nodes on the world map and minimap."
         }
       ],
       "from": {
@@ -240928,15 +241514,15 @@
       "similar": [
         {
           "id": "scout",
-          "why": "Also finds gear on the auction house, plus recipes to learn, via /scout."
+          "why": "Also finds gear for sale on the auction house, plus recipes to learn."
         },
         {
           "id": "gearhawk",
-          "why": "Shows which bag items beat your gear and where to find better for your level."
+          "why": "Checks which bag items beat your gear and where to get better for your level."
         },
         {
-          "id": "goingonce",
-          "why": "Adds a one-click buyout on each row, handy once you spot an upgrade."
+          "id": "auctionsuite",
+          "why": "Has a Suffix Finder page for gear deals on the auction house."
         }
       ],
       "from": {
@@ -241839,15 +242425,19 @@
       "similar": [
         {
           "id": "tradebook",
-          "why": "Replaces the Professions window with a fuller one and recipe lookup."
-        },
-        {
-          "id": "easycrafting",
-          "why": "Profession window plus shopping lists for materials you are still missing."
+          "why": "Also a better Professions window, with a view of every character's recipes."
         },
         {
           "id": "forevercraft",
-          "why": "Wider professions window with a reagent planner."
+          "why": "Wider professions window with a reagent planner, so it pairs with this filter."
+        },
+        {
+          "id": "easycrafting",
+          "why": "Adds a profession window with material shopping lists and bulk buying."
+        },
+        {
+          "id": "craftpilotpro",
+          "why": "Adds material lists and auction prices to the profession window."
         }
       ],
       "from": {
@@ -241979,7 +242569,7 @@
       "similar": [
         {
           "id": "narcissus",
-          "why": "Its in-game studio pairs with filming, for posing and framing your character."
+          "why": "Adds an in-game studio for posing and staging your character on camera."
         },
         {
           "id": "conceal",
@@ -241987,7 +242577,11 @@
         },
         {
           "id": "basicbuffs",
-          "why": "Moves the buff frame, so you can place it for the vertical crop."
+          "why": "Moves the buff frame, so you can place it where your vertical crop needs it."
+        },
+        {
+          "id": "minimapbuttonframeredux",
+          "why": "Gathers minimap buttons into one movable frame, keeping the recorded view tidy."
         }
       ],
       "from": {
@@ -242314,15 +242908,15 @@
       "similar": [
         {
           "id": "foreverunitframes",
-          "why": "Also a movable player frame, flat style, with per-frame scaling."
-        },
-        {
-          "id": "ksui",
-          "why": "Dark reskin of the default player frame for WoW Forever, a look to pair with it."
+          "why": "Alternative flat player frame, also built for WoW Forever."
         },
         {
           "id": "sanctummini",
-          "why": "Adds a per-level goals checklist for leveling, useful alongside XP and rep bars."
+          "why": "Adds a per-level goals checklist for leveling, like this HUD's progress focus."
+        },
+        {
+          "id": "perl-player-buff",
+          "why": "Shows buffs under the player frame, pairing with a player HUD."
         }
       ],
       "from": {
@@ -245683,6 +246277,16 @@
           "released": "2026-10-29"
         }
       },
+      "similar": [
+        {
+          "id": "advancedmythictracker",
+          "why": "Also a Mythic+ timer, with a dashboard view of your runs."
+        },
+        {
+          "id": "mythicpluspullreestimated",
+          "why": "Adds per-pull and per-mob progress percentages alongside the timer."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "repo-description",
@@ -245775,19 +246379,19 @@
       "similar": [
         {
           "id": "baggie",
-          "why": "Also one bag and bank window, where items stay in spots you choose."
+          "why": "Also one bag and bank window, with search, themes and items you pin to spots."
+        },
+        {
+          "id": "baggins",
+          "why": "Also one inventory window, with virtual bags divided into sections."
         },
         {
           "id": "embolsao",
-          "why": "One-bag window with category filter tabs and custom tabs."
+          "why": "Also a single-bag system with category filter tabs."
         },
         {
           "id": "wandererbags",
-          "why": "Your bags in one window, sorted by kind or bag by bag."
-        },
-        {
-          "id": "luzennaforever",
-          "why": "Movable one-bag window with sort and reverse order."
+          "why": "Also one window sorted by kind or bag by bag, with searchable items."
         }
       ],
       "from": {
@@ -248144,19 +248748,19 @@
       "similar": [
         {
           "id": "easycrafting",
-          "why": "Also builds material shopping lists from recipes you plan to craft."
+          "why": "Also builds material shopping lists, plus bulk buying at merchants."
         },
         {
           "id": "professionshoppinglist",
-          "why": "Tracks the reagents your recipes need, so you know what to gather."
+          "why": "Tracks the reagents needed for recipes you plan to craft."
         },
         {
           "id": "everlookdbcrafting",
-          "why": "Crafting list with your materials shown on every character."
+          "why": "Crafting list with the materials you need on every character."
         },
         {
-          "id": "fabrikao",
-          "why": "Plans crafts and shows where to get each ingredient."
+          "id": "craftpilotpro",
+          "why": "Shows materials alongside AH prices and profession planning."
         }
       ],
       "from": {
@@ -251390,19 +251994,19 @@
       "similar": [
         {
           "id": "luapad",
-          "why": "Also runs your own Lua snippets in game, with line-accurate error reporting."
+          "why": "Also runs your own Lua snippets in game, with line-accurate error reports."
         },
         {
           "id": "luaworkbench",
-          "why": "Lua editor with saved snippets, search and debugging for the code you run."
+          "why": "Alternative Lua editor with saved snippets, search and debugging tools."
         },
         {
           "id": "forevercore",
-          "why": "Shared code for Forever addons, which this Forever addon may depend on."
+          "why": "Shared code for WoW Forever addons, so it fits alongside this one."
         },
         {
           "id": "bugsack",
-          "why": "Collects Lua errors so you can review them after running snippets."
+          "why": "Collects Lua errors from your addons so you can review them after running code."
         }
       ],
       "from": {
@@ -251532,20 +252136,20 @@
       ],
       "similar": [
         {
-          "id": "keeporsell",
-          "why": "Sorts bags into keep, auction and junk, and destroys the junk."
-        },
-        {
-          "id": "deletecheapestitem",
-          "why": "Finds the least valuable stacks to delete or sell when bags are full."
+          "id": "bagsortautodeletejunk",
+          "why": "Deletes the cheapest items to free bag room, with separate bag sorting."
         },
         {
           "id": "makeroomclassic",
           "why": "Easily deletes the cheapest items in your inventory to free space."
         },
         {
-          "id": "selllock",
-          "why": "Locks items so they can't be sold by accident, guarding what you keep."
+          "id": "dropthecheapestthing",
+          "why": "Drops the cheapest carried item, a quick way to free a slot."
+        },
+        {
+          "id": "bagnon-cheapest",
+          "why": "Finds the lowest vendor-value stack so you can free a slot."
         }
       ],
       "from": {
@@ -253365,10 +253969,6 @@
         {
           "id": "simpleaddonmanager",
           "why": "Also manages addons in-game, with profiles, search and category filters."
-        },
-        {
-          "id": "reload",
-          "why": "Reloading the UI is what triggers this add-on's update notification."
         }
       ],
       "from": {
@@ -256102,19 +256702,15 @@
       "similar": [
         {
           "id": "conceal",
-          "why": "Also hides the player frame and action bars when they aren't in use."
+          "why": "Also hides frames and action bars when you are not using them."
         },
         {
-          "id": "blizzardbars-mouseover",
-          "why": "Hides the default Blizzard bars and shows them on mouseover instead."
+          "id": "hidingbar",
+          "why": "Tucks buttons away in a panel you can open when needed."
         },
         {
           "id": "xanachievementmover",
-          "why": "Moves the achievement and dungeon popups, which fits the popup cleanup."
-        },
-        {
-          "id": "interfaceautofade",
-          "why": "Fades interface elements based on where you are, a different way to declutter."
+          "why": "Moves the achievement and dungeon popups, which this one leaves alone."
         }
       ],
       "standing": "provisional",

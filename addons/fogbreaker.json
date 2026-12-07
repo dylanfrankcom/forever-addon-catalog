@@ -5,34 +5,34 @@
   "about": "# Fogbreaker\n\nFogbreaker is a WoW Forever addon (interface 16001) to finish the exploration Legacy challenge as fast as possible: optimized routes, flight paths, learned and shared terrain. See [art/curseforge-description.md](https://github.com/Derlys16/fogbreaker/blob/main/art/curseforge-description.md) for the full feature list.\n\n## Development\n\n```\npython3 build.py              # checks (compile, duplicates, translations en/de/es, notes), smoke test, zip in dist/\npython3 build.py bump 2.14.0  # bump the version in both .toc files (then add the Changelog entries)\n```\n\nRequires Python 3 and liblua 5.4 (`apt install liblua5.4-0`).\n\n## Release\n\nBump the version (`python3 build.py bump X.Y.Z`, add the Changelog entries) and push to `main`. When the `.toc` version has no release yet, the *Release* workflow builds, tests, uploads the zip to CurseForge (`tools/curseforge_upload.py`, secret `CF_API_KEY`, project id in `## X-Curse-Project-ID`), then creates the `vX.Y.Z` tag and GitHub release.\n\nSlash command: `/fog` (English or French subcommands).\n\nLicense: MIT.",
   "releases": [
     {
-      "tag": "v1.0.41",
-      "name": "Fogbreaker v1.0.41",
+      "tag": "v1.0.48",
+      "name": "Fogbreaker v1.0.48",
       "published": "2026-12-07",
-      "notes": "## Zone names in English\n\n- Addon in English on a game in another language: the 43 zones now show their English name everywhere (tabs, compact frame, arrow, messages). Subzones too, when the base knows their English name; otherwise the game's name is kept.\n- Slightly wider tabs: \"Azeroth\" and the others are no longer cut off. Wider \"Characters\" button.\n\n### Français — Noms de zones en anglais\n\n- Addon en anglais sur un jeu dans une autre langue : les 43 zones s'affichent maintenant sous leur nom anglais partout (onglets, cadre réduit, flèche, messages). Les sous-zones aussi, quand la base connaît leur nom anglais ; sinon le nom du jeu reste affiché.\n- Onglets un peu plus larges : « Azeroth » et les autres ne sont plus coupés. Bouton « Persos » élargi (« Characters » en anglais)."
+      "notes": "## Contributions: trust by default\n\n- Records you send are integrated and released right away as long as they are plausible. An odd record (out of limits, far from its subzone, pass between non-neighbouring zones…) is simply left out and costs its author some trust. A contributor who piles up too many has their submissions reviewed by hand.\n- Shortcuts and position fixes are kept aside for a manual check; the rest of the submission is released as usual.\n\n### Français — Contributions : confiance par défaut\n\n- Les relevés envoyés sont intégrés et publiés tout de suite dès qu'ils sont plausibles. Une donnée étrange (hors limites, loin de sa sous-zone, passage entre zones non voisines…) est simplement écartée, et coûte du crédit à son auteur. Un contributeur qui en accumule trop voit ses envois vérifiés à la main.\n- Les raccourcis et corrections de position sont mis de côté pour une vérification à la main, le reste de l'envoi est publié normalement."
     },
     {
-      "tag": "v1.0.40",
-      "name": "Fogbreaker v1.0.40",
+      "tag": "v1.0.47",
+      "name": "Fogbreaker v1.0.47",
       "published": "2026-12-07",
-      "notes": "## Credits tab\n\n- New Credits tab (the crown): credited contributors from biggest to smallest, with the records they added to the base and the zones they covered. The top 5 stand out (gold, silver and bronze medals, progress bar), the others are listed below, and anonymous explorers are counted together.\n- At the bottom of the tab: your place in the ranking, or how many records you could add, with the Contribute button.\n- The Notes tab now only holds the patch notes. The main window is slightly wider to fit the new tab.\n\n### Français — Onglet Crédits\n\n- Nouvel onglet Crédits (la couronne) : les contributeurs cités, du plus gros au plus petit, avec leurs relevés apportés à la base et les zones couvertes. Les 5 premiers sont mis en valeur (médailles or, argent, bronze, barre de progression), les suivants listés dessous, et les explorateurs anonymes comptés ensemble.\n- En bas de l'onglet : ta place au classement, ou combien de relevés tu pourrais apporter, avec le bouton Contribuer.\n- L'onglet Notes ne contient plus que les notes de version. La fenêtre principale est un peu plus large pour loger le nouvel onglet."
+      "notes": "## Contribution fingerprint\n\n- The text in the \"Contribute\" window now ends with a fingerprint (CHECK line). A text cut off while copying or edited by hand is refused by the automatic integration, with an answer explaining how to resend it. The text stays readable: you still see exactly what you send.\n\n### Français — Empreinte des contributions\n\n- Le texte de la fenêtre « Contribuer » finit maintenant par une empreinte (ligne CHECK). Un texte coupé au copier-coller ou modifié à la main est refusé par l'intégration automatique, avec une réponse qui explique comment le renvoyer. Le texte reste lisible : tu vois toujours exactement ce que tu envoies."
     },
     {
-      "tag": "v1.0.39",
-      "name": "Fogbreaker v1.0.39",
+      "tag": "v1.0.46",
+      "name": "Fogbreaker v1.0.46",
       "published": "2026-12-07",
-      "notes": "## Credits: pick one of your characters\n\n- \"Contribute\" window: no more free text for the name, but a ‹ › selector among your characters, in class colour. Your main character comes first: highest level, then most played with the addon, then furthest in exploration.\n- /fog contribute name  now only accepts one of your characters.\n\n### Français — Remerciements : choix parmi tes personnages\n\n- Fenêtre « Contribuer » : plus de texte libre pour le nom, mais un sélecteur ‹ › parmi tes personnages, en couleur de classe. Ton personnage principal est proposé d'abord : le plus haut niveau, puis le plus joué avec l'addon, puis le plus avancé en exploration.\n- /fog contribuer nom  n'accepte plus qu'un de tes personnages."
+      "notes": "## Contributions integrated automatically\n\n- Records sent through the GitHub form are now checked and integrated automatically: if everything is plausible, a new version goes out right away and the player gets an answer on their submission. Otherwise, it waits for a manual review.\n- Checks: format, values within limits, entry points close to their subzone, passes between neighbouring zones, proper credit name, size, and at most 5 automatic releases per day.\n\n### Français — Contributions intégrées automatiquement\n\n- Les relevés envoyés par le formulaire GitHub sont maintenant contrôlés et intégrés automatiquement : si tout est plausible, une nouvelle version part dans la foulée et le joueur reçoit une réponse sur son envoi. Sinon, l'envoi attend une vérification à la main.\n- Contrôles : format, valeurs dans les limites, points d'entrée proches de leur sous-zone, passages entre zones voisines, nom de remerciement correct, volume, et au plus 5 publications automatiques par jour."
     },
     {
-      "tag": "v1.0.38",
-      "name": "Fogbreaker v1.0.38",
+      "tag": "v1.0.45",
+      "name": "Fogbreaker v1.0.45",
       "published": "2026-12-07",
-      "notes": "## Thank you, Gros Pépère\n\n- Contributors are credited by their character name: first on the list, Gros Pépère.\n\n### Français — Merci, Gros Pépère\n\n- Les contributeurs sont cités sous leur nom de personnage : premier de la liste, Gros Pépère."
+      "notes": "## The contribution counter no longer climbs on its own\n\n- The number on the \"Contribute\" button and the reminders now only count your own records. What automatic sharing teaches you from other players arrives even when you stand still: it is still attached to the text as a bonus, but no longer raises the counter.\n- 3 more terrain measurements in the base (received through sharing).\n\n### Français — Le compteur de contribution ne monte plus tout seul\n\n- Le nombre sur le bouton « Contribuer » et les rappels ne comptent plus que tes propres relevés. Ce que le partage automatique t'apprend des autres joueurs arrive même quand tu ne bouges pas : il est toujours joint au texte, en bonus, mais ne fait plus monter le compteur.\n- 3 mesures de relief de plus dans la base (reçues par le partage)."
     },
     {
-      "tag": "v1.0.37",
-      "name": "Fogbreaker v1.0.37",
+      "tag": "v1.0.44",
+      "name": "Fogbreaker v1.0.44",
       "published": "2026-12-07",
-      "notes": "## Get credited, or stay anonymous\n\n- \"Contribute\" window: a \"Credit me as\" checkbox with the name of your choice (your character's by default). Ticked, your name is attached to the text you send and you appear in the Notes tab and on the CurseForge page. Unticked (the default), you stay anonymous. Your choice is remembered.\n- As a command: /fog contribute name , or /fog contribute anonymous.\n\n### Français — Être remercié, ou rester anonyme\n\n- Fenêtre « Contribuer » : case « Me remercier sous le nom » avec le nom de ton choix (celui du personnage par défaut). Cochée, ton nom est joint au texte envoyé et tu apparais dans l'onglet Notes et sur la page CurseForge. Décochée (par défaut), tu restes anonyme. Le choix est gardé.\n- En commande : /fog contribuer nom , ou /fog contribuer anonyme."
+      "notes": "## First contribution integrated\n\n- First contribution received through the form and added to the base: 6 terrain measurements between subzones (Durotar, The Barrens, Mulgore…) and the terrain of The Barrens and Dustwallow Marsh. Thank you Gros Pépère!\n- Fix: a credit choice made before 1.0.43 kept only the first name (\"Gros\"). It is now always the full name.\n\n### Français — Première contribution intégrée\n\n- Première contribution reçue par le formulaire et intégrée à la base : 6 mesures de relief entre sous-zones (Durotar, Les Tarides, Mulgore…) et le relief des Tarides et du marécage d'Âprefange. Merci Gros Pépère !\n- Correction : un choix de remerciement fait avant la 1.0.43 gardait le seul prénom (« Gros »). C'est maintenant toujours le nom complet."
     }
   ],
   "stats": {
@@ -41,6 +41,13 @@
     "contributors": 3,
     "lastRelease": "2026-12-07",
     "releaseDates": [
+      "2026-12-07",
+      "2026-12-07",
+      "2026-12-07",
+      "2026-12-07",
+      "2026-12-07",
+      "2026-12-07",
+      "2026-12-07",
       "2026-12-07",
       "2026-12-07",
       "2026-12-07",
