@@ -1,7 +1,7 @@
 {
   "$schema": "./schema/catalog.schema.json",
   "schemaVersion": 4,
-  "version": "2026.12.08.2",
+  "version": "2026.12.08.3",
   "editions": {
     "retail": {
       "name": "World of Warcraft (Retail)",
@@ -937,9 +937,9 @@
         "petbattleperformance",
         "crossfactionrequestinvite",
         "elvui-pdbc",
-        "maputils",
         "titanprofessionsmulti",
         "combatmode",
+        "maputils",
         "mappintimers",
         "btwquestsshadowlands",
         "azeriteui5-junnez-edition",
@@ -1242,8 +1242,8 @@
         "guildpricecheck",
         "customnames-guild",
         "forevermeter",
-        "squizzframes",
         "forever21",
+        "squizzframes",
         "textureatlasviewer",
         "latticepartyraidframes",
         "sippycup",
@@ -1828,8 +1828,8 @@
         "guild",
         "simplerareelite",
         "forevericonsearch",
-        "goonbergterminal",
         "stackedraidgroups",
+        "goonbergterminal",
         "groupselfhide",
         "mizusraidtracker",
         "showdurability",
@@ -2206,12 +2206,12 @@
         "beledartimebroker",
         "druidcatbarshift",
         "foreverscout",
-        "oakui-installer",
         "shardsource",
         "whatmats",
         "blacklistwarden",
         "fishywashy",
         "libkeystoneportal",
+        "oakui-installer",
         "decortreasurehunt",
         "inthebinkos",
         "betterbagshousing",
@@ -2282,10 +2282,10 @@
         "onemorequest",
         "soapstone",
         "tarballsdadabase",
-        "wuber",
         "prepbar",
         "qfxminimaptools",
         "testflight",
+        "wuber",
         "bettergroupfinder",
         "hideknownvendoritems",
         "mqol",
@@ -18507,11 +18507,19 @@
       "similar": [
         {
           "id": "apr",
-          "why": "The route-travel addon this recorder feeds; it follows the routes you record."
+          "why": "The route pilot this recorder feeds; it follows the routes you record."
+        },
+        {
+          "id": "fogbreaker",
+          "why": "Also plans optimized exploration routes, with flight paths and shared paths."
         },
         {
           "id": "farmrouteplanner",
-          "why": "Also records paths and shares them as import/export strings, for farming routes."
+          "why": "Also records paths and shares routes, aimed at farming rather than travel."
+        },
+        {
+          "id": "wanderermaps",
+          "why": "Shows recorded-style routes as steps on the world map with an on-screen arrow."
         }
       ],
       "standing": "provisional",
@@ -23262,8 +23270,16 @@
       ],
       "similar": [
         {
-          "id": "scotty",
-          "why": "Also a transportation helper, for planning travel between places."
+          "id": "atlas",
+          "why": "The core addon this plugin needs to run; it provides the map viewer."
+        },
+        {
+          "id": "atlas-classicwow",
+          "why": "Adds Kalimdor and Eastern Kingdoms instance maps to the same Atlas viewer."
+        },
+        {
+          "id": "yatlas",
+          "why": "Alternative map that browses the world with flight paths and entrances shown."
         }
       ],
       "from": {
@@ -47802,20 +47818,12 @@
       },
       "similar": [
         {
-          "id": "shortestpathforever",
-          "why": "Does the same job: fastest route across walking, flights, boats and portals."
-        },
-        {
           "id": "wanderermaps",
-          "why": "Also leads you by arrow, along a route of steps you set."
+          "why": "Plans a route with steps on the world map, with an on-screen arrow to follow."
         },
         {
-          "id": "onflight",
-          "why": "Adds a flight timer and destination list for the taxi leg of a trip."
-        },
-        {
-          "id": "padvinder",
-          "why": "Routes an arrow over paths you walked, plus flight paths and boats."
+          "id": "starfalltrail",
+          "why": "Shows a 3D arrow and ground trail to a chosen quest or party member."
         }
       ],
       "from": {
@@ -53431,19 +53439,19 @@
       "similar": [
         {
           "id": "bleakfibersmaps-forever",
-          "why": "Also a map and square minimap suite, a lighter take on the same job."
+          "why": "Also a full map and square minimap suite, as an alternative to Carbonite."
         },
         {
-          "id": "mapster",
-          "why": "Simple map mod that restyles the world map, without the full suite."
+          "id": "azerothunrolled",
+          "why": "Smooth world map zoom down to dungeon maps, bosses and entrances."
+        },
+        {
+          "id": "wayfarer",
+          "why": "All-in-one map with dungeon maps and boss locations, for Classic Era."
         },
         {
           "id": "foreverplusplus",
-          "why": "Small default UI tweaks, including bags, without replacing the whole interface."
-        },
-        {
-          "id": "basicminimap",
-          "why": "Replaces only the minimap, with basic configurable options."
+          "why": "Small default UI additions that can work alongside a map suite."
         }
       ],
       "from": {
@@ -61408,15 +61416,15 @@
       "similar": [
         {
           "id": "asthecrowflies",
-          "why": "Also gives compass and flight time estimates to a chosen destination."
+          "why": "Also gives compass and flight-time estimates to a chosen destination."
         },
         {
           "id": "waypointui",
-          "why": "Shows waypoint distance and info in the world instead of on a strip."
+          "why": "Shows waypoint distance and details in the world instead of on a strip."
         },
         {
           "id": "compasscrew",
-          "why": "Adds your party as markers on the same compass strip."
+          "why": "Adds your party's positions to the Wayfinder compass alongside headings."
         }
       ],
       "from": {
@@ -63856,7 +63864,7 @@
       "similar": [
         {
           "id": "warmth",
-          "why": "Also marks campfires on your map, lit by players, with what each camp offers."
+          "why": "Also maps campfires lit by players, showing what each camp offers."
         }
       ],
       "from": {
@@ -68244,7 +68252,7 @@
         },
         {
           "id": "wowtranslator",
-          "why": "Also translates WoW terms and slang, but only in chat."
+          "why": "Also translates WoW terms, acronyms and slang, a lighter take on translation."
         }
       ],
       "standing": "provisional",
@@ -68332,47 +68340,47 @@
         "retail": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-04"
+          "released": "2026-12-08"
         },
         "classic": {
           "interface": "50504",
           "upToDate": true,
-          "released": "2026-12-04"
+          "released": "2026-12-08"
         },
         "anniversary": {
           "interface": "20506",
           "upToDate": true,
-          "released": "2026-12-04"
+          "released": "2026-12-08"
         },
         "classic_era": {
           "interface": "11509",
           "upToDate": true,
-          "released": "2026-12-04"
+          "released": "2026-12-08"
         },
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-04"
+          "released": "2026-12-08"
         },
         "retail_ptr": {
           "interface": "120105",
           "upToDate": false,
-          "released": "2026-12-04"
+          "released": "2026-12-08"
         },
         "retail_ptr2": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-04"
+          "released": "2026-12-08"
         },
         "classic_ptr": {
           "interface": "50504",
           "upToDate": true,
-          "released": "2026-12-04"
+          "released": "2026-12-08"
         },
         "classic_era_ptr": {
           "interface": "20506",
           "upToDate": true,
-          "released": "2026-12-04"
+          "released": "2026-12-08"
         }
       },
       "similar": [
@@ -73326,27 +73334,27 @@
         "classic": {
           "interface": "50504",
           "upToDate": true,
-          "released": "2026-11-11"
+          "released": "2026-12-08"
         },
         "anniversary": {
           "interface": "20506",
           "upToDate": true,
-          "released": "2026-11-11"
+          "released": "2026-12-08"
         },
         "classic_era": {
           "interface": "11509",
           "upToDate": true,
-          "released": "2026-11-11"
+          "released": "2026-12-08"
         },
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-11-11"
+          "released": "2026-12-08"
         },
         "retail_ptr": {
-          "interface": "120105",
-          "upToDate": false,
-          "released": "2026-11-11"
+          "interface": "120107",
+          "upToDate": true,
+          "released": "2026-12-08"
         },
         "retail_ptr2": {
           "interface": "120105",
@@ -73356,12 +73364,12 @@
         "classic_ptr": {
           "interface": "50504",
           "upToDate": true,
-          "released": "2026-11-11"
+          "released": "2026-12-08"
         },
         "classic_era_ptr": {
           "interface": "20506",
           "upToDate": true,
-          "released": "2026-11-11"
+          "released": "2026-12-08"
         }
       },
       "optional": [
@@ -73873,8 +73881,8 @@
       },
       "similar": [
         {
-          "id": "everythingquests",
-          "why": "Auto-accepts and auto-turns-in quests, so it covers the same quest dialogs."
+          "id": "gulli-toolkit",
+          "why": "Handles loot rolls by your rules, so it pairs with confirming loot dialogs."
         }
       ],
       "from": {
@@ -78662,20 +78670,16 @@
       ],
       "similar": [
         {
-          "id": "dungeonbuddy",
-          "why": "Also tracks dungeon quest chains, grouped by instance, with reminders."
-        },
-        {
           "id": "guidelime-dungeonquests",
-          "why": "Another list of every quest that matters for dungeon rewards and keys."
+          "why": "Lists the dungeon quests worth doing for rewards, XP and keys."
         },
         {
           "id": "dungeonquesthelper",
-          "why": "Horde-focused prep: shows which dungeon quests to pick up and where."
+          "why": "Shows which dungeon quests to pick up and where, and whether you're ready."
         },
         {
-          "id": "midnighthelper",
-          "why": "Adds a boss guide for each dungeon plus class quest arrows."
+          "id": "maputils",
+          "why": "Adds dungeon and raid maps and quest markers to the world map."
         }
       ],
       "from": {
@@ -91633,19 +91637,19 @@
       "similar": [
         {
           "id": "farmrouteplanner",
-          "why": "Draws and optimizes farming routes too, with import/export strings to share."
-        },
-        {
-          "id": "gathererreforged",
-          "why": "Remembers gathering spots and shows them on the map to plan routes around."
-        },
-        {
-          "id": "farmernodes",
-          "why": "Shows resource nodes on the world map and minimap, to guide your route."
+          "why": "Also draws farming routes on a zone map, with import and export strings."
         },
         {
           "id": "routes",
-          "why": "Draws routes on the world map and minimap, a simpler take on the same job."
+          "why": "Also shows routes on the world map and minimap, without the graph model."
+        },
+        {
+          "id": "padvinder",
+          "why": "Records walked paths as a heatmap and routes a TomTom arrow over them."
+        },
+        {
+          "id": "gathererreforged",
+          "why": "Remembers gathering spots to display on the map, which routes can follow."
         }
       ],
       "from": {
@@ -92131,19 +92135,19 @@
       "similar": [
         {
           "id": "farmmode",
-          "why": "The original gathering minimap toggle, with settings to tune it."
+          "why": "Same job for the gathering map: toggle with /farm and configure its size."
         },
         {
           "id": "farmhud",
-          "why": "Also turns the minimap into a gathering HUD, without the full-screen resize."
+          "why": "Turns the minimap into a gathering HUD instead of enlarging it."
         },
         {
           "id": "forevertrack",
-          "why": "Keeps the resource tracking you choose switched on while you farm."
+          "why": "Keeps the gathering tracking you pick switched on while you farm."
         },
         {
-          "id": "gathertimes",
-          "why": "Adds a full-screen minimap HUD plus respawn timers for herbs and ore."
+          "id": "bleakfibersmaps-forever",
+          "why": "Another square minimap suite built for WoW Forever."
         }
       ],
       "from": {
@@ -92219,7 +92223,7 @@
       "similar": [
         {
           "id": "gathermate2",
-          "why": "Supplies the resource nodes the planner builds its optimized routes from."
+          "why": "Supplies the node locations the planner builds its optimized routes from."
         },
         {
           "id": "farmerroutes",
@@ -92227,11 +92231,11 @@
         },
         {
           "id": "gathercraft",
-          "why": "Also builds live farm routes from your map nodes, plus fishing and rare alerts."
+          "why": "Also offers live farm routes over every node on your map."
         },
         {
           "id": "farmhud",
-          "why": "Puts the gathering route and nodes on the minimap as a HUD overlay."
+          "why": "Shows the planned route on a gathering HUD over your minimap."
         }
       ],
       "from": {
@@ -96318,20 +96322,16 @@
       },
       "similar": [
         {
-          "id": "onflight",
-          "why": "Also times taxi flights, with a list of destinations to pick from."
+          "id": "flytraveltimes",
+          "why": "Also times flights with a progress bar showing remaining flight time."
         },
         {
           "id": "taxitimer",
-          "why": "Also estimates flight times for taxi trips, without remembering routes."
+          "why": "Also estimates how long taxi flights take."
         },
         {
-          "id": "asthecrowflies",
-          "why": "Estimates flight times and distances for destinations you search for."
-        },
-        {
-          "id": "shortestpathforever",
-          "why": "Plans routes that include flight points, so it pairs with your flight timer."
+          "id": "onflight",
+          "why": "Also a taxi flight timer, plus a list of destinations."
         }
       ],
       "from": {
@@ -97683,16 +97683,6 @@
           "released": "2026-12-05"
         }
       },
-      "similar": [
-        {
-          "id": "handynotes",
-          "why": "Pins notes on your maps, so you can mark the places whose history you read."
-        },
-        {
-          "id": "wayfarer",
-          "why": "Dungeon maps with boss locations, useful alongside the history of each dungeon."
-        }
-      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -99216,19 +99206,19 @@
       "similar": [
         {
           "id": "dungeoncrawlerforever",
-          "why": "Also dungeon and raid maps with clickable bosses, loot and abilities."
-        },
-        {
-          "id": "openmapdungeonroutes",
-          "why": "Brings the same routes and boss portraits into the OpenMap addon."
+          "why": "Also dungeon and raid maps with clickable bosses, plus loot and abilities."
         },
         {
           "id": "vulcanrunbook",
-          "why": "Logs clear times, boss splits and deaths for each run you make."
+          "why": "Logs your dungeon run times, boss splits and drops, which routes don't track."
         },
         {
-          "id": "cleared",
-          "why": "Shows a toast for each boss kill and a banner when a dungeon is done."
+          "id": "modernmapmarkers",
+          "why": "Marks dungeon and raid entrances on the world map to find them faster."
+        },
+        {
+          "id": "openmapdungeonroutes",
+          "why": "Same Forever routes and boss portraits, shown inside the OpenMap world map."
         }
       ],
       "from": {
@@ -105891,20 +105881,12 @@
       ],
       "similar": [
         {
-          "id": "dyrestoolkit",
-          "why": "Same job for Dyre's addons: one settings home, minimap menu and profiles."
+          "id": "per-hour",
+          "why": "Also tracks XP per hour, plus honor, reputation and estimated gold."
         },
         {
-          "id": "bizzalsforevertoolkit",
-          "why": "Same kind of hub for Bizzal's addons, with on/off switches and update alerts."
-        },
-        {
-          "id": "libsaddontools",
-          "why": "A shared toolkit with a profile manager and more, all in one place."
-        },
-        {
-          "id": "unifiedprofilemanager",
-          "why": "Overview of all profiles for AceDB addons, a companion to a settings hub."
+          "id": "perhour",
+          "why": "Also shows experience per hour, with its own pause and reset."
         }
       ],
       "from": {
@@ -106440,15 +106422,19 @@
       "similar": [
         {
           "id": "provisions",
-          "why": "One-button macros and an item bar for food, drink, potions and bandages."
+          "why": "Also one-button food, drink, potion and bandage macros, plus an item bar."
         },
         {
-          "id": "emotepanel",
-          "why": "Controller wheel for emotes, so you don't need a macro for each one."
+          "id": "rummage",
+          "why": "Macros per item type that always use your best item in bags."
         },
         {
           "id": "backhand",
-          "why": "Extra controller paddle slots to put these macros on."
+          "why": "Adds extra controller slots for back paddles, to hold more of these macros."
+        },
+        {
+          "id": "emotepanel",
+          "why": "Controller wheel for emotes, so you can skip the emote macros."
         }
       ],
       "from": {
@@ -111205,7 +111191,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-07"
+          "released": "2026-12-08"
         }
       },
       "similar": [
@@ -116732,6 +116718,24 @@
       },
       "optional": [
         "naowhforever"
+      ],
+      "similar": [
+        {
+          "id": "toadslc",
+          "why": "Also decides loot by priority, with priorities shown on item tooltips."
+        },
+        {
+          "id": "cleo",
+          "why": "Another loot system that settles rolls by its own set of rules."
+        },
+        {
+          "id": "gargul",
+          "why": "Broader loot tool with auto looting, which can work alongside your roll rules."
+        },
+        {
+          "id": "dialogkey-numy",
+          "why": "Confirms loot and quest dialogs from the keyboard, so rolls go faster."
+        }
       ],
       "from": {
         "name": "toc-title",
@@ -148892,7 +148896,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-06"
+          "released": "2026-12-08"
         }
       },
       "similar": [
@@ -154694,32 +154698,32 @@
         "classic": {
           "interface": "50504",
           "upToDate": true,
-          "released": "2026-12-07"
+          "released": "2026-12-08"
         },
         "anniversary": {
           "interface": "20506",
           "upToDate": true,
-          "released": "2026-12-07"
+          "released": "2026-12-08"
         },
         "classic_era": {
           "interface": "11509",
           "upToDate": true,
-          "released": "2026-12-07"
+          "released": "2026-12-08"
         },
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-07"
+          "released": "2026-12-08"
         },
         "classic_ptr": {
           "interface": "50504",
           "upToDate": true,
-          "released": "2026-12-07"
+          "released": "2026-12-08"
         },
         "classic_era_ptr": {
           "interface": "20506",
           "upToDate": true,
-          "released": "2026-12-07"
+          "released": "2026-12-08"
         }
       },
       "similar": [
@@ -161018,12 +161022,16 @@
       },
       "similar": [
         {
-          "id": "corpui",
-          "why": "Another full interface in modules: unit frames, action bars, bags and reminders."
+          "id": "bazui",
+          "why": "Also a flat all-in-one suite: bags, bars, unit frames, chat and minimap."
         },
         {
           "id": "aritlokui",
-          "why": "Flat, dark all-in-one overhaul covering unit frames, action bars, chat and bags."
+          "why": "Flat, dark full-interface overhaul covering frames, bars, chat and bags."
+        },
+        {
+          "id": "corpui",
+          "why": "Full interface in modules: unit frames, action bars, bags and reminders."
         },
         {
           "id": "qui",
@@ -168960,20 +168968,20 @@
       ],
       "similar": [
         {
-          "id": "openmap",
-          "why": "Same seamless world map this one is built on, zooming zone to zone."
+          "id": "lodestar",
+          "why": "Also guides levelling with a route and waypoint arrow, plus quest automation."
         },
         {
-          "id": "valhalla",
-          "why": "A fork of OpenMap doing the same seamless world map job."
+          "id": "foreverquestpath",
+          "why": "Also plans an optimal 1-60 quest route, a different way to level."
         },
         {
-          "id": "everythingquests",
-          "why": "Quest markers on the map, nameplates and a quest browser, like this one."
+          "id": "shortestpathforever",
+          "why": "Adds the fastest travel options: flight points, boats, portals and trams."
         },
         {
-          "id": "walkmap",
-          "why": "Controller-friendly zone map for players who prefer a pad."
+          "id": "wanderermaps",
+          "why": "Also draws a step-by-step route on the world map with an on-screen arrow."
         }
       ],
       "from": {
@@ -171060,16 +171068,8 @@
       },
       "similar": [
         {
-          "id": "shortestpathforever",
-          "why": "Finds the fastest route, counting flight points, with live departure times."
-        },
-        {
-          "id": "onflight",
-          "why": "Adds a flight timer and destination list for the flight you take."
-        },
-        {
           "id": "taxitimer",
-          "why": "Estimates how long the flight will take once you board."
+          "why": "Estimates how long a taxi flight will take once you board."
         }
       ],
       "from": {
@@ -174922,22 +174922,22 @@
         "retail": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-08"
         },
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-08"
         },
         "retail_ptr": {
           "interface": "120107",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-08"
         },
         "retail_ptr2": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-08"
         }
       },
       "optional": [
@@ -179361,15 +179361,19 @@
       "similar": [
         {
           "id": "farmrouteplanner",
-          "why": "Also records paths and follows them with TomTom, aimed at farming routes."
+          "why": "Also records paths and follows them with TomTom, plus drawn farming routes."
         },
         {
           "id": "routes",
-          "why": "Also draws routes on the world map and minimap instead of an arrow."
+          "why": "Also draws routes on the world map and minimap."
+        },
+        {
+          "id": "shortestpathforever",
+          "why": "Finds the fastest way using walking paths, boats, zeppelins and flight points."
         },
         {
           "id": "quickroute",
-          "why": "Also estimates fast routes using teleports, portals and transports."
+          "why": "Estimates fast routes using teleports, portals and transports."
         }
       ],
       "from": {
@@ -191457,19 +191461,19 @@
       "similar": [
         {
           "id": "portaxi",
-          "why": "Mage portal taxi network, so you can also hop between cities by portal."
+          "why": "Also a mage portal network, but lets warlocks use it too."
         },
         {
           "id": "forevertaxi",
-          "why": "Inn-to-inn mage portal taxi using a scroll, another way to travel by portal."
+          "why": "Another mage portal taxi, using inn-to-inn scrolls instead of a wheel."
         },
         {
-          "id": "shortestpathforever",
-          "why": "Finds the fastest route, including portals, with departure times."
+          "id": "quickroute",
+          "why": "Estimates the fastest route using the same teleports and portals you know."
         },
         {
           "id": "interactivewormholes",
-          "why": "Shows teleport destinations from gossip windows on the world map."
+          "why": "Adds clickable teleport destinations to the world map from gossip windows."
         }
       ],
       "from": {
@@ -194380,20 +194384,12 @@
       },
       "similar": [
         {
-          "id": "basicminimap",
-          "why": "Also reshapes and configures the minimap, with basic options."
-        },
-        {
           "id": "sexymap",
-          "why": "Another way to restyle the minimap, with many visual options."
-        },
-        {
-          "id": "keyring",
-          "why": "Gathers minimap buttons into one drawer once the minimap is reshaped."
+          "why": "Another minimap styling addon, with shape and look options."
         },
         {
           "id": "handyminimaparrow",
-          "why": "Moves the minimap arrow so other addons' overlays don't cover it."
+          "why": "Moves the minimap arrow so it sits clear of the square edge and other addons."
         }
       ],
       "from": {
@@ -197355,15 +197351,15 @@
       "similar": [
         {
           "id": "questlogrouter",
-          "why": "Also orders your quests to save travel, but guides only when you click."
+          "why": "Also plans quest order to cut travel, but only guides you when you ask."
         },
         {
           "id": "shortestpathforever",
-          "why": "Fastest routes between stops, with flight, boat and portal options for the legs."
+          "why": "Covers fast travel routes and flight points that complement quest stop routing."
         },
         {
           "id": "everythingquests",
-          "why": "Quest markers on the world map and minimap, showing what each stop needs."
+          "why": "Shows quest markers on the world map and minimap, plus a quest browser."
         }
       ],
       "from": {
@@ -197776,20 +197772,6 @@
           "released": "2026-11-27"
         }
       },
-      "similar": [
-        {
-          "id": "autoturnin",
-          "why": "Turns quests in automatically, so more turn-ins reach the pump break."
-        },
-        {
-          "id": "quickquest",
-          "why": "Automates quest accept and turn-in, so more turn-ins trigger the pump."
-        },
-        {
-          "id": "justquest",
-          "why": "Automates quest turn-in and reward picking, so the pump triggers more often."
-        }
-      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -199426,16 +199408,16 @@
       },
       "similar": [
         {
-          "id": "asthecrowflies",
-          "why": "Destination search with honest compass and flight time estimates."
-        },
-        {
           "id": "routes",
-          "why": "Draws routes on your world map and minimap instead of listing them."
+          "why": "Draws routes on the world and minimap instead of estimating them in a list."
         },
         {
-          "id": "taxitimer",
-          "why": "Estimates how long a flight will take once you are using the taxi."
+          "id": "asthecrowflies",
+          "why": "Searches destinations and gives compass and flight time estimates to them."
+        },
+        {
+          "id": "portalroulette",
+          "why": "Puts your mage teleports and portals on one wheel to use directly."
         }
       ],
       "from": {
@@ -199551,11 +199533,11 @@
       "similar": [
         {
           "id": "routes",
-          "why": "The add-on QuickRoutes supports; it draws the routes this list hides."
+          "why": "The base add-on QuickRoutes controls; it draws the routes you hide."
         },
         {
           "id": "routesimportexport",
-          "why": "Extension for Routes that moves route sets in and out, so you can share them."
+          "why": "Extends Routes with import and export of route sets."
         }
       ],
       "from": {
@@ -199847,20 +199829,20 @@
       ],
       "similar": [
         {
-          "id": "nearestflight",
-          "why": "Also finds the nearest service, flight masters, with distance and direction."
-        },
-        {
           "id": "way",
-          "why": "Sets a plain map waypoint pin with a simple command, like this one does."
+          "why": "Also sets a map waypoint, via a simple /way command."
         },
         {
           "id": "waypointui",
-          "why": "Shows the waypoint in the world itself, so you can follow it on screen."
+          "why": "Shows the waypoint in the world itself, not only on the map."
         },
         {
           "id": "azerothwaypoint",
-          "why": "Adds waypoint queues and 3D world markers for routes to the vendor."
+          "why": "Alternative waypoint navigation with routing and 3D world markers."
+        },
+        {
+          "id": "nearestflight",
+          "why": "Also finds the nearest target on the map, with distance and direction."
         }
       ],
       "from": {
@@ -200670,15 +200652,19 @@
       "similar": [
         {
           "id": "arbitersoftreserve",
-          "why": "Soft reserve with one roll per item and every roll shown to the whole group."
+          "why": "Another soft reserve system: import a list, roll once, show every roll."
         },
         {
-          "id": "warlegendraidtool",
-          "why": "Also covers soft reserves, a loot log and attendance in one raid tool."
+          "id": "rclootcouncil",
+          "why": "Alternative fair-loot method: a council votes on each item instead of rolls."
         },
         {
-          "id": "gargul",
-          "why": "Soft reserves and loot handling in one addon, with a different system behind it."
+          "id": "corpsr",
+          "why": "Guild-wide soft reserve that uses points, unlike this one's no-points approach."
+        },
+        {
+          "id": "rollframes",
+          "why": "Live group roll window with a saved history, to see rolls as they happen."
         }
       ],
       "from": {
@@ -207395,19 +207381,19 @@
       "similar": [
         {
           "id": "routesimportexport",
-          "why": "Extension for Routes that imports and exports route files."
+          "why": "Extension for Routes that adds import and export of route data."
         },
         {
           "id": "quickroutes",
-          "why": "Adds Routes support to Data Broker info bars."
+          "why": "Adds Routes support to a Data Broker bar, for quick access from the bar."
         },
         {
           "id": "farmrouteplanner",
-          "why": "Also draws routes on the zone map, with import and export strings."
+          "why": "Plans and records farming routes, then shares them as import/export strings."
         },
         {
           "id": "farmerroutes",
-          "why": "Also plans farming routes, using a graph-based routing system."
+          "why": "Also builds farming routes, using a graph-based routing system."
         }
       ],
       "from": {
@@ -208579,16 +208565,12 @@
       },
       "similar": [
         {
-          "id": "flightdatarecorder",
-          "why": "Also counts down a trip to its end, but for flights instead of the run back."
-        },
-        {
-          "id": "taxitimer",
-          "why": "Also estimates travel time, for taxi flights rather than graveyard runs."
-        },
-        {
           "id": "enhancebattlefieldminimap",
-          "why": "Adds battleground map features, useful alongside PvP play."
+          "why": "Adds features to the battleground minimap, useful alongside PvP run timing."
+        },
+        {
+          "id": "atlas-battlegrounds",
+          "why": "Battleground maps for Atlas, for seeing the layout you are running across."
         }
       ],
       "from": {
@@ -214666,20 +214648,16 @@
       ],
       "similar": [
         {
-          "id": "shortestpathforever",
-          "why": "The travel planner this broker shows; it needs it to run."
-        },
-        {
           "id": "quickroutes",
-          "why": "Also a Data Broker bar for routes, a different way to see travel."
-        },
-        {
-          "id": "asthecrowflies",
-          "why": "Adds destination search and travel time estimates for Forever."
+          "why": "Also a Data Broker route display, showing your route on a bar."
         },
         {
           "id": "broker-compass",
-          "why": "Another Data Broker readout, showing your facing on the same bar."
+          "why": "Another Data Broker bar, showing your facing alongside the destination."
+        },
+        {
+          "id": "onflight",
+          "why": "Taxi flight timer and destination list, covering flights the broker shows."
         }
       ],
       "from": {
@@ -215615,15 +215593,15 @@
       "similar": [
         {
           "id": "routes",
-          "why": "Draws routes on your map and minimap, which the terrain data can shape."
+          "why": "Draws the routes this terrain data makes safer, around cliffs, on your map."
         },
         {
           "id": "fogbreaker",
-          "why": "Plans an optimized exploration route, with terrain for the Legacy challenges."
+          "why": "Its exploration routes and terrain can use the same ground data."
         },
         {
-          "id": "bootybaybrokerferryman",
-          "why": "Finds the fastest way to a destination and shows an arrow to follow."
+          "id": "padvinder",
+          "why": "Routes your TomTom arrow over walked paths, a route guide it can pair with."
         }
       ],
       "from": {
@@ -226203,12 +226181,12 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-01"
+          "released": "2026-12-08"
         },
         "retail_ptr": {
           "interface": "120107",
           "upToDate": true,
-          "released": "2026-12-01"
+          "released": "2026-12-08"
         },
         "retail_ptr2": {
           "interface": "120105",
@@ -243883,20 +243861,12 @@
       },
       "similar": [
         {
-          "id": "narcissus",
-          "why": "In-game studio for posing characters, useful for filming the vertical video."
-        },
-        {
           "id": "conceal",
-          "why": "Hides the player frame and action bars so the vertical shot stays clean."
-        },
-        {
-          "id": "minimapbuttonframeredux",
-          "why": "Gathers minimap buttons into one frame, keeping the footage uncluttered."
+          "why": "Hides the player frame and action bars, giving cleaner footage for the crop."
         },
         {
           "id": "basicbuffs",
-          "why": "Moves the buff frame, so you can place it where the vertical crop needs it."
+          "why": "Moves the buff frame, so you can place it for the vertical layout."
         }
       ],
       "from": {
@@ -247524,15 +247494,15 @@
       "similar": [
         {
           "id": "cozyfire",
-          "why": "Also marks campfires on the map, with buff and profession tooltips at camps."
+          "why": "Also marks campfires on the map, with tooltips on camp objects."
         },
         {
           "id": "pingpong",
-          "why": "Quickly shows a group member a spot on their map, to meet at a fire."
+          "why": "Quickly shows a spot to your group on their map, like sharing a fire."
         },
         {
           "id": "compasscrew",
-          "why": "Shows your party on the map and compass, so you can find who is around."
+          "why": "Shows your party on the map, so you can see who is near a camp."
         }
       ],
       "from": {
@@ -253058,19 +253028,19 @@
       "similar": [
         {
           "id": "way",
-          "why": "Also drops a map waypoint pin with a /way command, lighter than TomTom."
+          "why": "Drops a map waypoint pin with a simple /way command, like TomTom."
         },
         {
           "id": "mappintimers",
-          "why": "Adds an arrival timer to the Blizzard map pins you place."
-        },
-        {
-          "id": "wanderermaps",
-          "why": "Routes with an on-screen arrow pointing to the next step."
+          "why": "Adds a travel-time countdown to the Blizzard map pins you place."
         },
         {
           "id": "pingpong",
-          "why": "Shares a spot with your group without creating a pin."
+          "why": "Shares a spot with your group without placing pins or sending chat links."
+        },
+        {
+          "id": "wanderermaps",
+          "why": "Guides you along a route with an on-screen arrow toward the next step."
         }
       ],
       "from": {
@@ -253891,20 +253861,16 @@
       },
       "similar": [
         {
-          "id": "latticepartyraidframes",
-          "why": "Party and raid frames with click-casting, an alternative way to heal."
-        },
-        {
-          "id": "lifeline",
-          "why": "Light party and raid frames for healing, instead of a spell wheel."
-        },
-        {
-          "id": "heallane",
-          "why": "Configurable click-casting party and raid frames for easy healing."
-        },
-        {
           "id": "gamepadmacros",
-          "why": "Ready-made controller macros for healing, potions, and other everyday actions."
+          "why": "Ready-made controller macros for healing, bandaging, eating and hearthing."
+        },
+        {
+          "id": "emotepanel",
+          "why": "Controller wheel for emotes and quick chat, alongside this add-on's chat tools."
+        },
+        {
+          "id": "buffradar",
+          "why": "Lists nearby players who need your buffs, so you can cast on them with a press."
         }
       ],
       "from": {
@@ -255998,7 +255964,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-06"
+          "released": "2026-12-08"
         }
       },
       "optional": [
@@ -256006,8 +255972,12 @@
       ],
       "similar": [
         {
+          "id": "portaxi",
+          "why": "Another travel service for warlocks, using portals instead of summons."
+        },
+        {
           "id": "portalroulette",
-          "why": "Mage teleports and portals on one wheel, an alternative way to get around."
+          "why": "Mage teleports and portals on a wheel; a different class travel option."
         }
       ],
       "from": {
