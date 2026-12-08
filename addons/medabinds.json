@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "medabinds",
+  "repo": "Medalink/MedaBinds",
+  "about": "# ⌨️ MedaBinds\n\n**Keybind overlays for Blizzard's Cooldown Viewers.** See your bindings at a glance.\n\n![WoW](https://img.shields.io/badge/WoW-12.0%2B-orange) ![License](https://img.shields.io/badge/license-MIT-blue)\n\n---\n\n## ✨ Features\n\n- \uD83D\uDD0D **Auto-detect** keybinds from all action bars, macros & Bartender4\n- \uD83C\uDFAF **Multi-viewer** support (Essential, Utility, Buff icons & bars)\n- \uD83D\uDD17 **External tracking** - attach overlays to any addon's icons\n- \uD83C\uDFA8 **Fully customizable** fonts, colors, positioning & per-spell overrides\n- ⚡ **Smart abbreviations** (`SHIFT-CTRL-5` → `SC5`)\n\n---\n\n## \uD83D\uDE80 Quick Start\n\n```\n/mbinds        → Open settings\n/mbinds config → Toggle config mode (ALT+click icons to customize)\n/mbinds scan   → Force keybind rescan\n```\n\n---\n\n## \uD83D\uDCE6 Install\n\nDownload from [CurseForge](https://www.curseforge.com/wow/addons/medabinds) • [Wago](https://addons.wago.io/addons/medabinds) • [GitHub Releases](https://github.com/Medalink/MedaBinds/releases)\n\nExtract to `World of Warcraft/_retail_/Interface/AddOns/` → `/reload`\n\n---\n\nMade by **Medalink** \uD83C\uDFAE",
+  "releases": [
+    {
+      "tag": "v1.0.5",
+      "published": "2026-12-07",
+      "notes": "# MedaBinds\n\n## [v1.0.5](https://github.com/Medalink/MedaBinds/tree/v1.0.5) (2026-12-07)\n[Full Changelog](https://github.com/Medalink/MedaBinds/compare/v1.0.4...v1.0.5) [Previous Releases](https://github.com/Medalink/MedaBinds/releases)\n\n- Fix keybind detection on WoW 12.1.7  \n    Keybind labels on the Cooldown Manager no longer break when Blizzard's deprecated action bar functions are switched off. Paged bars, druid and rogue form bars, and vehicle bars now map to the correct slots. Buff icons in combat, encounters, Mythic+ and rated PvP no longer raise errors when auras are restricted.  \n    What changes  \n    - HasAction, GetActionBarPage, GetBonusBarOffset, Has{Override,Vehicle,TempShapeshift}ActionBar -> C\\_ActionBar.* (the globals exist only when the loadDeprecationFallbacks CVar is on)  \n    - Bottom bar slot mapping: LE\\_EXPANSION\\_LEVEL\\_CURRENT branch -> fixed pages from Blizzard's MultiActionBars (bottom left page 6 / MULTIACTIONBAR1, bottom right page 5 / MULTIACTIONBAR2); same slot-to-binding pairs as before  \n    - C\\_UnitAuras.GetAuraDataByAuraInstanceID reads -> MedaBinds:GetAuraSpellID (pcall, secret checks before any compare)  \n    - Trinket texture match skips secret textures instead of comparing them  \n    - TOC Interface: 120007..110207 -> 120107, 120105, 120100, 120007..120000; version 1.0.4 -> 1.0.5  \n    Unchanged on purpose  \n    - Slot range 1-180, event list, settings and saved variables  \n    - MedaUI (its API surface checks clean against 12.1.7)  \n    Verification  \n    - Every global and C\\_ call in Core/ and Config/ checked against Blizzard UI source 12.1.7.71319 (API docs plus Deprecated\\_* files): 0 deprecated, 0 missing apart from the embedded LibStub and the nil-guarded GetMacroItem  \n    - All 13 registered events exist in 12.1.7  \n    - luajit -bl compiles all 5 changed/owned Lua files; no goto or labels  \n    - check-comments passes  \n    - Not run in game: the WoW client was not launched from this session"
+    },
+    {
+      "tag": "v1.0.4",
+      "published": "2026-06-16",
+      "notes": "# MedaBinds\n\n## [v1.0.4](https://github.com/Medalink/MedaBinds/tree/v1.0.4) (2026-06-16)\n[Full Changelog](https://github.com/Medalink/MedaBinds/compare/v1.0.3...v1.0.4) [Previous Releases](https://github.com/Medalink/MedaBinds/releases)\n\n- Release v1.0.4  \n- Update TOC for WoW 12.0.7"
+    },
+    {
+      "tag": "v1.0.3",
+      "published": "2026-04-21",
+      "notes": "# MedaBinds\n\n## [v1.0.3](https://github.com/Medalink/MedaBinds/tree/v1.0.3) (2026-04-21)\n[Full Changelog](https://github.com/Medalink/MedaBinds/compare/v1.0.2-fix...v1.0.3) [Previous Releases](https://github.com/Medalink/MedaBinds/releases)\n\n- Bump TOC and defer keybind rescans in combat  \n- Upgrade MedaUI and add configurable logging"
+    },
+    {
+      "tag": "v1.0.2-fix",
+      "published": "2026-03-04",
+      "notes": "# MedaBinds\n\n## [v1.0.2-fix](https://github.com/Medalink/MedaBinds/tree/v1.0.2-fix) (2026-03-04)\n[Full Changelog](https://github.com/Medalink/MedaBinds/compare/v1.0.2...v1.0.2-fix) [Previous Releases](https://github.com/Medalink/MedaBinds/releases)\n\n- Add AbstractFramework as a hard dependency  \n    MedaUI widgets require AbstractFramework for pixel-perfect positioning. Without this dependency, users without AF get silent failures."
+    },
+    {
+      "tag": "v1.0.2",
+      "published": "2026-03-03",
+      "notes": "# MedaBinds\n\n## [v1.0.2](https://github.com/Medalink/MedaBinds/tree/v1.0.2) (2026-03-03)\n[Full Changelog](https://github.com/Medalink/MedaBinds/compare/v1.0.1...v1.0.2) [Previous Releases](https://github.com/Medalink/MedaBinds/releases)\n\n- Add combat lockdown protection and adapt to MedaUI API changes  \n    - OverlayManager: skip keybind overlay updates during combat, refresh on combat end  \n    - SettingsPanel: adapt to CreateSectionHeader single-return API  \n    - TOC: add MedaUI dependency  \n- update submodule  \n- Add addon icon watermark to settings panel  \n    Uses the binding-chain icon as a subtle watermark in the bottom-right  \n    corner of the settings panel.  \n    Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>  \n- Match paged preview size to global styles preview  \n    Update paged keybind preview to use same dimensions as global styles:  \n    - Frame: 200x80 (was 160x60)  \n    - Icon: 40x40 (was 36x36)  \n    Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>  \n- Fix paged keybind preview to use global style settings  \n    The paged preview now uses global style for font, size, flags, anchor,  \n    offset, and shadow - but applies the paged keybind color instead of the  \n    global color. This ensures the preview accurately reflects how paged  \n    keybinds will appear in-game.  \n    Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>  \n- Simplify paged keybinds UI with separator-based format and preview  \n    Redesign the paged keybinds settings for a simpler, more intuitive experience:  \n    - Remove format dropdown, replace with simple Separator input (default \">\")  \n    - Rename \"Page Switch Key\" to \"Custom Paged Keybind\" for clarity  \n    - Rename checkbox to \"Enable Paged Keybinds Support\" (now off by default)  \n    - Reorder UI: checkbox -> color picker -> separator -> custom keybind  \n    - Add live preview showing how paged keybind will appear (e.g., \"Q>E\" or \">E\")  \n    - Update option names: pagedKeybindSeparator, customPagedKeybind  \n    The new format logic:  \n    - If Custom Paged Keybind is set (e.g., \"Q\"): shows \"Q>E\"  \n    - If empty: shows \">E\" (just separator + slot key)  \n    Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>  \n- Fix custom prefix not saving - use same input pattern as page switch key  \n    The custom prefix editbox was using OnValueChanged which doesn't properly  \n    persist the value. Now uses OnEnterPressed and OnEditFocusLost hooks like  \n    the page switch key input, with \"Saved!\" confirmation feedback.  \n    Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>  \n- Add paged keybinds support for spells on other action bar pages  \n    Enable detection and display of keybinds for spells that are on non-current  \n    action bar pages (e.g., \"Q>E\" meaning press Q to switch page, then E for the  \n    spell). This helps players see keybinds for all their abilities regardless of  \n    which page they're on.  \n    Features:  \n    - Detect ACTIONPAGE1-6 bindings or use manual page switch key override  \n    - Three format options: auto-detect (Q>E), page number (P2>E), custom prefix  \n    - Configurable paged keybind color (default light blue) to distinguish from  \n      direct keybinds  \n    - New Options tab layout with two columns for better organization  \n    - Bar/slot location info shown in icon editor and configured icons list  \n    - Theme selector with persistence support  \n    - MedaDebug integration for improved debugging output  \n    Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>  \n- Refactor SettingsPanel to use MedaUI widgets  \n    - Replace custom widget implementations with MedaUI library equivalents  \n    - Use MedaUI:CreatePanel() for main settings panel with resize support  \n    - Use MedaUI:CreateTabBar() instead of inline tab system  \n    - Use MedaUI widgets: CreateSlider, CreateDropdown, CreateCheckbox,  \n      CreateColorPicker, CreateButton, CreateSectionHeader  \n    - Remove ~1,100 lines of custom widget code  \n    - Update MedaUI submodule to include new SectionHeader widget  \n    Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>  \n- Update MedaUI submodule  \n    - ResizeGrip widget with visible grip indicator  \n    - Panel state management (GetState, RestoreState, OnMove, OnResize)  \n    - UI spacing improvements  \n    Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>  \n- Update MedaUI submodule  \n- Normalize line endings to LF  \n- Add .gitattributes for consistent line endings"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-07",
+    "releaseDates": [
+      "2026-12-07",
+      "2026-06-16",
+      "2026-04-21",
+      "2026-03-04",
+      "2026-03-03",
+      "2026-01-28",
+      "2026-01-28"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "MedaBinds"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "optional": [
+      "MedaDebug"
+    ],
+    "savedVariables": [
+      "MedaBindsDB"
+    ]
+  }
+}
