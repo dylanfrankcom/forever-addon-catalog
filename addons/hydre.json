@@ -4,6 +4,18 @@
   "repo": "sebastien1100-dev/Hydre",
   "releases": [
     {
+      "tag": "v0.7.88",
+      "name": "Hydre 0.7.88",
+      "published": "2026-12-08",
+      "notes": "## 0.7.88 · 08/12/2026\n\n- Rangement : quand une partie seulement d'une pile doit partir par courrier, Hydre coupe la pile et n'envoie que\n  cette partie (avant, toute la pile partait). Les petites piles partent d'abord, entières.\n\n_Un /reload suffit._"
+    },
+    {
+      "tag": "v0.7.87",
+      "name": "Hydre 0.7.87",
+      "published": "2026-12-08",
+      "notes": "## 0.7.87 · 07/12/2026\n\n- Macros : à droite, « Autres macros » : les macros du perso qu'Hydre n'a pas créées, avec leur nombre d'idées.\n  « améliorer » ouvre au milieu le texte actuel, les propositions (icône et infobulle, survol puis cible, attaque\n  auto, familier, meilleur rang) et le texte après, qu'on peut aussi écrire à la main. Les erreurs sont dites\n  dessous (commande, sort, condition inconnus, crochets, trop longue...). « Enregistrer » garde le nom et l'icône.\n  Une ligne qui ne contient que « / » est signalée comme commande inconnue, sans faire planter la vérification.\n\n_Un /reload suffit._"
+    },
+    {
       "tag": "v0.7.86",
       "name": "Hydre 0.7.86",
       "published": "2026-12-07",
@@ -20,26 +32,16 @@
       "name": "Hydre 0.7.76",
       "published": "2026-12-07",
       "notes": "## 0.7.76 · 07/12/2026\n\n- Buffs et auras : en groupe, un membre trop loin n'est plus proposé, même quand il est ta cible ; la portée est\n  revue chaque seconde en groupe (avant : toutes les 5 s), le bouton suit quand on s'éloigne ou se rapproche.\n\n## 0.7.75 · 07/12/2026\n\n- LFG : fenêtre « Messages reçus » (nouvelle, à placer en mode édition), montrée tant que ton annonce est en ligne et\n  qu'un joueur t'a chuchoté : une ligne par joueur, avec sa classe et son niveau quand il est dans ta dernière\n  recherche, le rôle deviné de son message (en vert s'il comble ce qui manque) et son message ; « Inviter »,\n  « Répondre » (ouvre le chuchotement), « Ignorer ». Se ferme quand tu retires l'annonce.\n\n## 0.7.74 · 07/12/2026\n\n- LFG, « Ton annonce » : plus de ligne « 0 candidat » (sur Forever, on ne postule pas à un groupe, on chuchote au\n  chef) ; l'infobulle d'« Inscrire » le dit.\n\n## 0.7.73 · 07/12/2026\n\n- LFG : le nombre à côté de chaque donjon compte seulement les groupes où tu peux aller (en groupe : ceux qui vous\n  prennent tous) ; plus les groupes sans place pour toi ni les joueurs seuls.\n\n## 0.7.72 · 07/12/2026\n\n- LFG : plus d'erreur « C stack overflow » en cliquant un donjon en groupe : un évènement du jeu reçu pendant\n  l'affichage ne relance plus l'affichage sans fin.\n\n## 0.7.71 · 07/12/2026\n\n- LFG : un groupe inscrit pour plusieurs donjons compte (et se montre) pour chacun, plus seulement pour le premier :\n  le nombre de groupes par donjon correspond à ce qu'il y a vraiment.\n\n## 0.7.70 · 07/12/2026\n\n- LFG en groupe : le rôle choisi dans Hydre est donné au jeu (« ton rôle », clic sur une tuile, et pour tout le groupe\n  au moment d'« Inscrire ») : l'annonce montre aux autres le même rôle qu'Hydre, et plus « dégâts » par défaut.\n\n## 0.7.69 · 07/12/2026\n\n- Relevé /hydre candidats (pour la fenêtre des candidats du LFG) : ce que le jeu montre des candidatures à ton annonce\n  (état, message, nom, classe, niveau et rôles de chaque joueur). Rien n'est accepté ni refusé.\n\n_Redémarrage complet du jeu nécessaire (nouveaux fichiers)._"
-    },
-    {
-      "tag": "v0.7.68",
-      "name": "Hydre 0.7.68",
-      "published": "2026-12-07",
-      "notes": "## 0.7.68 · 07/12/2026\n\n- Métiers, Désenchanter : quand il ne reste dans les sacs que des objets « à garder », le panneau s'ouvre quand même,\n  objets grisés (« 1 objet à garder ») et bouton grisé ; un clic droit rend l'objet au panneau. Avant, le panneau\n  restait fermé et on ne pouvait plus les retrouver.\n- Métiers, Désenchanter : un objet que le jeu dit « Ne peut pas être désenchanté » (comme la Baguette magique\n  supérieure fabriquée) n'est plus jamais proposé.\n\n## 0.7.67 · 07/12/2026\n\n- Relevé /hydre deliste (objets fabriqués non proposés au désenchantement) : chaque objet vert ou mieux des sacs, ce\n  que le jeu en dit (qualité, sorte, niveau, lié) et ce qu'en fait le panneau Désenchanter.\n\n_Un /reload suffit._"
-    },
-    {
-      "tag": "v0.7.66",
-      "name": "Hydre 0.7.66",
-      "published": "2026-12-07",
-      "notes": "## 0.7.66 · 07/12/2026\n\n- Relevé /hydre buffsgroupe (le bouton des buffs ne propose que toi en donjon) : pour chaque membre du groupe, ce que\n  le jeu en dit (nom, classe, niveau, effets lisibles, portée), puis ce que le module Buffs en garde.\n- Buffs et auras : un membre du groupe hors de vue ou trop loin n'est plus proposé (le bouton restait bloqué sur lui\n  et le sort ne partait pas) ; le bouton passe à ceux qui sont à portée.\n- Buffs et auras : en donjon, les membres du groupe ne reviennent plus en double comme « joueurs croisés ».\n\n## 0.7.65 · 07/12/2026\n\n- LFG : bloc « Ton annonce » en haut à droite. « Inscrire · Cimetière » met ton groupe (ou toi seul) dans la\n  recherche de groupe du jeu pour le donjon choisi à gauche (nom coupé s'il est trop long) ; ensuite « en ligne »\n  et depuis combien de temps, le donjon, le nombre de candidats, et « Retirer ». En groupe, seul le chef a les\n  boutons.\n\n_Un /reload suffit._"
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-12-07",
+    "lastRelease": "2026-12-08",
     "releaseDates": [
+      "2026-12-08",
+      "2026-12-08",
       "2026-12-07",
       "2026-12-07",
       "2026-12-07",
@@ -85,8 +87,6 @@
       "2026-12-03",
       "2026-12-03",
       "2026-12-03",
-      "2026-12-02",
-      "2026-12-02",
       "2026-12-02",
       "2026-12-02",
       "2026-12-02"

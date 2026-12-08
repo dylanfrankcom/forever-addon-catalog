@@ -5,6 +5,16 @@
   "about": "# Lattice: Party & Raid Frames\n\nParty and raid frames for WoW Forever: corner spell indicators, an easy settings window, click-casting, aura and dispel highlights, and profiles.\n\n## Use\n- `/lattice` opens the settings. `/lattice unlock` lets you move the frames. `/lattice preview 20` shows fake frames.\n- `/lattice status` shows why frames or auras are or aren't showing.\n- `/lattice tank <name>`, `/lattice notank <name>`, `/lattice autotank <name>` fix the tank guess for a player; `/lattice tanks` lists who counts as tank.\n- `/lattice feedback` (or the Feedback button in the settings) shows a link for reporting bugs and ideas.\n- `/lattice ai` (or the AI help button in the settings) shows a description of every setting to paste into an AI chat assistant along with what you want; paste its answer into `/lattice apply`, which shows each change before applying it. Changes made in combat apply when combat ends.\n- `/lattice <setting> <value>` changes one setting from chat (`/lattice get` lists them), e.g. `/lattice layouts.raid.width 90`.\n- `/lattice show <spell>`, `/lattice hide <spell>`, `/lattice unlist <spell>` edit the aura filters (name or spell ID).\n- `/lattice search <words>` opens the settings with the search box filled; `/lattice version`; `/lattice help` (or `?`) lists every command, and a mistyped one suggests the nearest. `/lat` works as well as `/lattice`.\n- Ctrl+Alt+Right-click a frame: tank choice for that player and a picker for their auras.\n\n## Features\n- Party, raid and large-raid layouts that switch automatically. Pet frames in their own movable block (Layout page).\n- Click-casting on frames: mouse buttons 1-5 with Shift, Ctrl and Alt.\n- Hover-casting: bind a key to a spell and it casts on whoever the mouse is over, optionally falling back to your friendly target, then to you (friendly spells only; on for new keys, a switch per key, and \"New keys cast on me\" sets where it starts).\n- Your HoTs and buffs, debuffs, boss debuff and big defensives, with optional seconds-left numbers. Spell indicators in the frame corners, plus one-click presets for your class.\n- Dispel highlight: a big icon of a debuff you can remove in the middle of the frame, edged in its type's colour, plus an optional coloured border or tint.\n- Raid buffs in a row beside each frame, and a mark on players missing your class's buff.\n- The 5-second rule: after a mana spell, a thin line over the mana bar drains for 5 seconds, then glows while mana comes back (you and your healers, or anyone you pick). `/lattice 5sr` turns it on or off.\n- The 5Sr bar: a thin bar to place anywhere. It counts up for the 5 seconds after you spend mana, then turns bright and shows your mp5 while your mana comes back (in combat, or always if you like). `/lattice 5sr move` to place it, `/lattice 5sr widget off` to turn it off.\n- Incoming heals, shields, low health warning, range fade (by your heal's range), role, leader, raid marker, ready check, resurrect and summon icons. Dead players tint red, offline players grey.\n- Tank frames with each tank's target, in raids.\n- Profiles per spec (on clients with specs), and one string to share your whole setup.\n- Works in combat: health, heals, shields, range and auras keep updating during fights.\n- Tank guessing when the group has no roles, power bars by power type and role, and aura filters (always show / never show).\n\n## Changes\n\nWhat's new in each version: [CHANGELOG.md](https://github.com/quikmn/LatticePartyRaidFrames/blob/main/CHANGELOG.md).\n\n## Install\nWowUp: pick **World of Warcraft: Forever**, then Get Addons → Install from URL, and paste `https://github.com/quikmn/LatticePartyRaidFrames`.\n\nBy hand: download the latest zip from Releases and unzip it into `World of Warcraft\\_forever_\\Interface\\AddOns`.\n\n## License\n\nGPL-3.0-or-later (see LICENSE). Not affiliated with Blizzard Entertainment.",
   "releases": [
     {
+      "tag": "v0.11.3",
+      "published": "2026-12-08",
+      "notes": "- The small box you get while frames are unlocked or the preview is up now looks the same as in the other EverlookDB addons.\n- A name or spell you started typing in a box clears with Escape."
+    },
+    {
+      "tag": "v0.11.2",
+      "published": "2026-12-08",
+      "notes": "- Unlock frames: a small box on screen now has a Lock frames button, and Escape locks too. No more typing /lattice lock or finding the settings window again.\n- The same box shows while the preview (made-up frames) is up, with Stop preview; Escape stops it as well. Moving the 5Sr bar gets it too.\n- Closing the settings window while the frames are unlocked no longer takes the preview frames away from under the boxes.\n- Hover-casting: cancelling the key box with Escape keeps the key you had picked on the button, and the box stops waiting for a key when a fight starts.\n- Removing a click-cast binding or a hover-cast key now asks first (click again)."
+    },
+    {
       "tag": "v0.11.1",
       "published": "2026-12-08",
       "notes": "- The General page has a picture at the top: a band of adventurers lit by the healer’s staff."
@@ -18,16 +28,6 @@
       "tag": "v0.10.9",
       "published": "2026-12-08",
       "notes": "- Frames and their text are a little bigger by default (about 5%).\n- A thin mana bar you had from before (3 or less) now gets the new, thicker height. Change it under Appearance, Power bar height."
-    },
-    {
-      "tag": "v0.10.8",
-      "published": "2026-12-08",
-      "notes": "- Names are small and tucked into the bottom-left corner by default, first 4 letters, so the middle of the frame stays clear for health and debuffs. Change it under Appearance, Name."
-    },
-    {
-      "tag": "v0.10.7",
-      "published": "2026-12-08",
-      "notes": "- The mana bar is twice as thick by default, so a healer's mana is easy to see at a glance. Set your own height under Appearance, Power bar height."
     }
   ],
   "screenshots": [
@@ -47,6 +47,8 @@
     "contributors": 1,
     "lastRelease": "2026-12-08",
     "releaseDates": [
+      "2026-12-08",
+      "2026-12-08",
       "2026-12-08",
       "2026-12-08",
       "2026-12-08",
