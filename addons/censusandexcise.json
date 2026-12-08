@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "censusandexcise",
+  "repo": "sodamonster01/censusandexcise",
+  "about": "# Census and Excise\n\n*\"Ahhh yes, we've been expecting you...\"*\n\n**A passive, 100% organic realm demographics observatory for World of Warcraft: Forever (`1.60.1`). Zero `/who` spam, zero `COMBAT_LOG_EVENT_UNFILTERED`, zero external libraries.**\n\nUnlike old-school census addons that hammer `/who`, **Census and Excise** quietly records only the real players you physically cross paths with in towns, roads, dungeons, contested zones, and Battlegrounds—so your charts mirror the actual living population around you.\n\n**Links:** [CurseForge](https://www.curseforge.com/wow/addons/census-and-excise) · [GitHub](https://github.com/sodamonster01/censusandexcise) · [Patreon](https://www.patreon.com/Vaehl)\n\n## Features\n- **Modular Breaker Panel (Top-Right Gear Icon / `/census breakers` / `Esc -> Options -> AddOns`):** Fully modular — toggle modules ON (green) or OFF (grey) immediately (Minimap Icon, Unit Tooltip Footnotes, live **Shift-Only Tooltips**, Passive World Scanning, Battleground Clipboard, Level Growth Tracking, Guild Charter Tracking, opt-in **Login Chat Banner**) with hover descriptions plus **`ALL ON`**, **`MINIMAL`**, **`DEFAULTS`**, and **`RESET POS`** controls. Quiet on login by default.\n- **Visual Demographics (`DEMOGRAPHICS` tab):**\n  - **Class Distribution** horizontal bar chart in official class colors (hover for average level & top race).\n  - **Race Distribution** horizontal bar chart supporting custom Forever races (hover for average level & gender split).\n  - **Level Bell-Curve Histogram** (`1-9`, `10-19`, `20-29`, `30-39`, `40-49`, `50-59`, `60`) with Average & Median Level KPIs—watch your server's leveling wave shift rightward over time.\n  - Filter cleanly by **Faction (`ALL | ALLIANCE | HORDE`)** and **Scope (`ALL ZONES | THIS ZONE`)**.\n  - **L500** compares race/class combinations in the 500 most recently seen stored characters with older stored records, after applying the same filters to both groups. It shows sample sizes and differences in percentage points; these sightings are not a representative realm sample. Records without usable timestamps are excluded, and ties at the cutoff are broken by stored key. Percentages exclude records without a known race and class.\n  - **ZONE 24H** counts distinct stored characters recorded in your current zone during the past 24 hours, with Alliance, Horde, and unknown-faction counts based on their latest stored faction. It always includes both factions, independent of chart filters. The zone is yours at capture; group or battleground scoreboard members may be elsewhere. These are recorded sightings, not players currently present or a representative population. Older zone histories lack timestamps except for a record's last known zone, so counts can be incomplete. New per-zone timestamps retain up to 32 recent zones per character and are pruned on their next sighting.\n- **Guild Charters (`GUILD CHARTERS` tab):** Ranked leaderboard of active guilds encountered in the wild (unique members seen, total sightings, average level, top class, common zones, and member roster tooltip).\n- **Familiar Faces & Growth Tracking (`CITIZENS` tab):** Searchable registry of every cataloged player, sorted by `FAMILIAR`, `RECENT`, `GROWTH` (highlights players you watched level up, e.g. `L29->L38`), or `LEVEL`.\n- **Zone Demographics (`ZONES` tab):** Unique citizens per zone with Alliance vs. Horde proportion bars, average level, top class, and largest local guild.\n- **Passive Battleground Clipboard (`UPDATE_BATTLEFIELD_SCORE`):** Automatically requests and catalogs Horde & Alliance players encountered inside live Battlegrounds (faction, class, custom Forever races, cross-realm safe) without polluting level bell curves.\n- **Unit Tooltip Footnotes (Optional `TIPS: ON`):** Out-of-combat safe 1-line note showing how many times you've met a player and whether they've leveled up since you first crossed paths.\n- **Unlimited Packed & Indexed Storage (Schema v2):** Zero citizen cap — compacts each citizen into a single dictionary-interned string (~80–90 B/player, ~8× smaller on disk and 25× fewer Lua table nodes on `/reload`) paired with a materialized incremental index for instant O(1) Demographics, Guild Charters, Zone Breakdown, `ZONE 24H`, and unit tooltip lookups. Migrates existing databases automatically with zero data loss.\n- **Circular Minimap Button (`CEN`):** Sits cleanly on the minimap ring alongside **Azeroth Meteorology (`AM`)**, **Vigilance (`VIG`)**, and **Chronometry (`CHR`)**.\n\n## Slash Commands\n- `/census` (or `/excise`, `/ce`) — Toggle the Imperial Field Registry\n- `/census charts | guilds | citizens | zones` — Open a specific tab\n- `/census stats | reindex` — Print a quick demographic summary or rebuild the materialized index\n- `/census tips | minimap | reset` — Toggle unit tooltip notes, minimap icon, or reset positions\n\n## Quick Start\n1. Install via [CurseForge](https://www.curseforge.com/wow/addons/census-and-excise) or copy the `CensusAndExcise` folder from [GitHub](https://github.com/sodamonster01/censusandexcise) into `World of Warcraft/_forever_/Interface/AddOns/`.\n2. Enable **Census and Excise** at Character Select.\n3. Click the circular **`CEN`** icon on the minimap ring or run `/census`.\n\n## The Forever Zero-Library Suite\nAll four addons are 100% standalone, zero-library, zero-CLEU, and share a unified circular minimap ring (`AM` · `VIG` · `CHR` · `CEN`) with optional read-only cross-addon synergies:\n\n| Addon | Focus | Links |\n| :--- | :--- | :--- |\n| **Azeroth Meteorology** | AH economy, DE snipes, craft profit, gathering pins & live Farm Heatmap | [CurseForge](https://www.curseforge.com/wow/addons/azeroth-meteorology) · [GitHub](https://github.com/sodamonster01/BetaSoul) |\n| **Vigilance** | Zero-CLEU World PvP radar, Grudge Book, Rival map pins & BG forecast | [CurseForge](https://www.curseforge.com/wow/addons/vigilance) · [GitHub](https://github.com/sodamonster01/Vigilance) |\n| **Chronometry** | Flight/boat router, cross-alt FP matrix, tempo tracker & AM Farm Hotspots | [CurseForge](https://www.curseforge.com/wow/addons/chronometry) · [GitHub](https://github.com/sodamonster01/Chronometry) |\n| **Census and Excise** | Passive organic realm demographics, guild charters & BG roster clipboard | [CurseForge](https://www.curseforge.com/wow/addons/census-and-excise) · [GitHub](https://github.com/sodamonster01/censusandexcise) |\n\n## Support\nEvery addon in the Forever suite is **100% free and open source** — no paywalls, no locked features, and no in-game nags. If **Census and Excise** brings your realm's story to life and you'd like to fuel ongoing development across all four addons:\n\n- **Patreon:** https://www.patreon.com/Vaehl\n\n## Credits & Authors\n**Authors:** **Vaehl & Vane (Gemini)**\n\nDesigned, directed, and field-tested by **Vaehl**, and co-authored in collaboration with **Vane** (Google Gemini / Antigravity).",
+  "releases": [
+    {
+      "tag": "v0.5.0",
+      "published": "2026-12-06",
+      "notes": "# Census and Excise\n\n## [v0.5.0](https://github.com/sodamonster01/censusandexcise/tree/v0.5.0) (2026-12-06)\n[Full Changelog](https://github.com/sodamonster01/censusandexcise/compare/v0.4.0...v0.5.0) [Previous Releases](https://github.com/sodamonster01/censusandexcise/releases)\n\n- v0.5.0: Unlimited packed dictionary storage (~83 B/citizen, 25x fewer Lua nodes) + O(1) materialized incremental index + lossless v1->v2 migration"
+    },
+    {
+      "tag": "v0.4.0",
+      "published": "2026-12-06",
+      "notes": "# Census and Excise\n\n## [v0.4.0](https://github.com/sodamonster01/censusandexcise/tree/v0.4.0) (2026-12-06)\n[Full Changelog](https://github.com/sodamonster01/censusandexcise/compare/v0.3.0...v0.4.0) [Previous Releases](https://github.com/sodamonster01/censusandexcise/releases)\n\n- v0.4.0: L500 recent comparison, ZONE 24H distinct sightings, live Shift-only tooltips, Esc->Options panel, quiet login, and Breaker DEFAULTS/RESET POS"
+    },
+    {
+      "tag": "v0.3.0",
+      "published": "2026-12-04",
+      "notes": "# Census and Excise\n\n## [v0.3.0](https://github.com/sodamonster01/censusandexcise/tree/v0.3.0) (2026-12-04)\n[Full Changelog](https://github.com/sodamonster01/censusandexcise/compare/v0.2.0...v0.3.0) [Previous Releases](https://github.com/sodamonster01/censusandexcise/releases)\n\n- Release v0.3.0: Modular 6-switch Breaker Panel (top-right gear + ALL ON/MINIMAL presets) gating minimap, tooltips, world scan, BG clipboard, growth & guilds  \n- Docs: Cross-link CurseForge, GitHub, and Patreon across the 4-addon suite"
+    },
+    {
+      "tag": "v0.2.0",
+      "published": "2026-12-03",
+      "notes": "# Census and Excise\n\n## [v0.2.0](https://github.com/sodamonster01/censusandexcise/tree/v0.2.0) (2026-12-03)\n[Full Changelog](https://github.com/sodamonster01/censusandexcise/compare/v0.1.0...v0.2.0) [Previous Releases](https://github.com/sodamonster01/censusandexcise/releases)\n\n- Release v0.2.0: Passive battleground roster clipboard, cross-realm keying, wider race labels"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-06",
+    "releaseDates": [
+      "2026-12-06",
+      "2026-12-06",
+      "2026-12-04",
+      "2026-12-03"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "CensusAndExcise"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "CensusAndExciseDB"
+    ]
+  }
+}

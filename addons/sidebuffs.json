@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "sidebuffs",
+  "repo": "turlockmike/sidebuffs-forever",
+  "about": "# SideBuffs\n\nClickable missing-buff icons anchored cleanly beside Blizzard raid, party, and player frames for **World of Warcraft: Forever** (Interface `16001`).\n\nBuilt for **Druids**, **Mages**, and **Priests** with zero Blizzard frame taint, full WoW Forever 1.60.1 secret-value safety, and seamless combat fallback handoff.\n\n## Screenshots\n\n| Party & Raid Frames (Mark + Tank Thorns) | Solo Player Frame (Mark + Self Thorns) |\n| :---: | :---: |\n| ![Party & Raid Frames](https://raw.githubusercontent.com/turlockmike/sidebuffs-forever/main/media/party-raid-frames.png) | ![Solo Player Frame](https://raw.githubusercontent.com/turlockmike/sidebuffs-forever/main/media/solo-player-frame.png) |\n\n## Features\n\n- **Side-Anchored Click-to-Cast Buttons**: Places crisp, color-bordered `SecureActionButtonTemplate` icons cleanly beside raid, party, and player frames (`right` or `left` side) — never covering health bars or tainting Blizzard unit frames.\n- **Smart Raid Group-Buff Switching**:\n  - Solo and 5-man parties always default to the single-target buff.\n  - In raids, automatically switches to the group buff (**Left-click: Group**, **Right-click: Single**) only when at least `groupMinMissing` (default `3`) eligible living players in that raid subgroup are missing the buff; otherwise **Left-click: Single**, **Right-click: Group**.\n- **Smart Class & Role Filtering**:\n  - Mana buffs (**Arcane Intellect**, **Divine Spirit**) filter by unit class (`UnitClass`), so Bear/Cat Druids stay eligible while Warriors and Rogues are automatically skipped and never inflate raid subgroup missing counts.\n  - **Thorns** defaults to assigned tanks (`TANK` role or raid `MAINTANK`) when any tank is set in your group, and falls back to yourself when solo or no tank role is assigned.\n- **WoW Forever 1.60.1 Combat Safety**:\n  - All `C_UnitAuras` reads, field accesses, and comparisons run inside `pcall` with a GUID-keyed combat secrecy cache.\n  - If a buff drops mid-combat while the secure button is hidden, a non-secure visual indicator appears in the exact same spot and swaps seamlessly to the clickable secure button on `PLAYER_REGEN_ENABLED`.\n- **Zero-Overhead Architecture**:\n  - Single-pass aura scanner with per-refresh memoization (walks a unit's auras at most once per pass even with multiple tracked Priest buffs).\n  - Zero `OnUpdate` loops; coalesced event refreshes and an on-demand `0.75s` ticker that stops completely when idle.\n  - Complete no-op on non-buffing classes (Warrior, Rogue, Hunter, Warlock, Paladin, Shaman).\n- **In-Game Options Panel & Slash Commands**: Native Retail/Forever `Settings` canvas panel plus full `/sb` and `/sidebuffs` CLI control.\n\n## Supported Classes & Default Rules\n\n| Class | Buff ID | Single Spell | Group Spell (Raid) | Eligibility | Default |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| **Druid** | `mark` | Mark of the Wild (`1126`) | Gift of the Wild (`21849`) | All living allies | ON |\n| **Druid** | `thorns` | Thorns (`467`) | — | Tanks if assigned, else self (`default`) | ON |\n| **Mage** | `intellect` | Arcane Intellect (`1459`) | Arcane Brilliance (`23028`) | Mana classes (incl. Bear/Cat Druids) | ON |\n| **Priest** | `fortitude` | Power Word: Fortitude (`1243`) | Prayer of Fortitude (`21562`) | All living allies | ON |\n| **Priest** | `spirit` | Divine Spirit (`14752`) | Prayer of Spirit (`27681`) | Mana classes (incl. Bear/Cat Druids) | ON |\n| **Priest** | `shadow` | Shadow Protection (`976`) | Prayer of Shadow Protection (`27683`) | All living allies | OFF |\n\n## Slash Commands\n\nUse `/sb` or `/sidebuffs`:\n\n- `/sb` — print current status\n- `/sb help` — list available commands\n- `/sb config` or `/sb options` — open the Blizzard Settings panel\n- `/sb on` | `/sb off` — enable or disable SideBuffs\n- `/sb side left` | `/sb side right` — anchor icons on the left or right edge of frames (default `right`)\n- `/sb offset <x> <y>` — set outward horizontal gap `x` and vertical nudge `y` for raid/party frames (default `3 0`, range `-200..200`)\n- `/sb playeroffset <x> <y>` — set outward horizontal gap `x` and vertical nudge `y` for solo `PlayerFrame` (default `4 0`, range `-200..200`)\n- `/sb size <12-36>` — set icon size in pixels (default `20`)\n- `/sb groupmin <1-5>` — set raid subgroup missing threshold for group buffs (default `3`)\n- `/sb buff <id> on|off` — toggle a tracked buff (e.g. `/sb buff shadow on`)\n- `/sb thorns default|tanks|self|everyone|off` — set Druid Thorns targeting mode\n- `/sb click on|off` — toggle click-to-cast secure buttons\n- `/sb player on|off` — toggle icon beside solo `PlayerFrame` (auto-hides whenever a Compact Party/Raid frame already displays you)\n- `/sb warn <0-1800>` — also show expiring buffs with `<= N` seconds remaining (`0` = missing only)\n- `/sb debug` — print live tracked frame and button state\n- `/sb reset` — reset all settings to defaults\n\n## Installation\n\n1. Download the latest `SideBuffs-x.y.z.zip` from Releases (or CurseForge).\n2. Extract the `SideBuffs` folder into your WoW Forever AddOns directory:\n   ```text\n   World of Warcraft/_forever_/Interface/AddOns/SideBuffs/\n   ```\n3. Confirm `SideBuffs.toc` is directly inside `Interface/AddOns/SideBuffs/`.\n4. Launch World of Warcraft: Forever and type `/sb help` or open **Options -> AddOns -> SideBuffs**.\n\n## License\n\nMIT License — see [LICENSE](https://github.com/turlockmike/sidebuffs-forever/blob/main/LICENSE).",
+  "releases": [
+    {
+      "tag": "v1.0.0",
+      "name": "SideBuffs 1.0.0",
+      "published": "2026-12-07",
+      "notes": "- Initial release for World of Warcraft: Forever (Interface `16001`).\n- Added declarative multi-class buff tracking for **Druids** (Mark/Gift of the Wild, Thorns), **Mages** (Arcane Intellect/Brilliance), and **Priests** (Power Word: Fortitude/Prayer, Divine Spirit/Prayer, Shadow Protection/Prayer — Shadow off by default).\n- Added class-based mana eligibility filtering so Bear/Cat Druids remain eligible for Intellect and Spirit while Warriors and Rogues are skipped.\n- Added smart raid subgroup threshold switching (`groupMinMissing`, default `3`) with Left-click / Right-click primary and secondary spell binding.\n- Added single-pass secret-safe `C_UnitAuras` engine with GUID-keyed combat secrecy cache, periodic pruning, and per-refresh-pass unit memoization.\n- Added zero-taint side-anchored `SecureActionButtonTemplate` overlays supporting CompactRaid, CompactParty, Party, and Player frames with automatic combat fallback and post-combat handoff.\n- Added Blizzard Settings canvas options panel and `/sb` (`/sidebuffs`) slash commands."
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/turlockmike/sidebuffs-forever/main/media/party-raid-frames.png",
+    "https://raw.githubusercontent.com/turlockmike/sidebuffs-forever/main/media/solo-player-frame.png"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-07",
+    "releaseDates": [
+      "2026-12-07"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "SideBuffs"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariablesPerCharacter": [
+      "SideBuffsDB"
+    ]
+  }
+}

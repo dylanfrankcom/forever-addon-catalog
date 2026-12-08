@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "chronometry",
+  "repo": "sodamonster01/Chronometry",
+  "about": "# Chronometry\n\n**Classic wayfinding, Direct vs. Hearthstone route planner, self-calibrating Flight Path & Boat timers, cross-alt Flight Master matrix, level-aware Zone/Dungeon Compass, XP/hr & Gold/hr tempo tracker, and Farm Hotspot routing for World of Warcraft: Forever (`1.60.1`).**\n\nZero external libraries, zero `COMBAT_LOG_EVENT_UNFILTERED`, and 100% standalone — with optional read-only bridges that pull live Farm Hotspots & Mob EV / Gold/hr from **Azeroth Meteorology** and Zone PvP Traffic / Rivals from **Vigilance** when installed.\n\n**Links:** [CurseForge](https://www.curseforge.com/wow/addons/chronometry) · [GitHub](https://github.com/sodamonster01/Chronometry) · [Patreon](https://www.patreon.com/Vaehl)\n\n## Features\n- **Modular Breaker Panel (Top-Right Gear Icon / `/chron breakers` / `Esc -> Options -> AddOns`):** Fully modular — toggle modules ON (green) or OFF (grey) immediately (Minimap Icon, Compact Widget, In-Flight Bar, opt-in Boat HUD, Map Pin Auto-Routing, Auto-Learn Flight Paths, Tempo/Session Tracking, Vigilance Danger Bridge, AM Hotspots Bridge, opt-in **Login Chat Banner**) with hover explanations plus **`ALL ON`**, **`MINIMAL`**, **`DEFAULTS`**, and **`RESET POS`** controls. Quiet on login by default.\n- **Minimap Ring Button (`CHR`), Compact Widget (`/chron widget`) & Opt-In Boat HUD (`/chron dock`):** Circular emerald minimap badge (Left-Click opens dashboard, Right-Click starts/stops a session, Shift-Click toggles Compact Widget) plus toggleable `XP/h · Gold/h` and Boat/Zeppelin countdown HUDs.\n- **Level-Aware Zone & Dungeon Compass (`ZONES | DUNGEONS`):** Dynamically color-codes Classic zones and dungeons against your live level, compares **Direct (From Here)** vs. **Via Hearthstone** travel times using your character's actually **discovered Flight Masters** (`[NO FP]` warnings), displays empirical XP/hr, G/hr, **Commute Payback** minutes, and pulls **Vigilance Path Danger** (`Route HOT / ACTIVE` + Rivals along route legs).\n- **World Map Pin (`Ctrl+Click`) Auto-Routing (`/chron pin`) & Farm Hotspots (`/chron heat`):** Drop any map pin to compute Direct vs. Fly+Ride vs. Hearth ETA using your live walk/mount speed, step-by-step transit legs, and Vigilance Path Danger — plus an optional **`HOTSPOTS`** modal with Azeroth Meteorology's estimated farm value, travel ETA and 1-click routing. Where AM has a valued sample of at least three kills in your current grid cell, it estimates farming time to recover one-way travel's opportunity cost versus staying there; absent or lower-value comparisons are labeled unavailable. Estimates assume constant rates and omit return travel and fees; hover for sample sizes and last-recorded times when available.\n- **Self-Calibrating Flight Path Bar, Cross-Alt FP Matrix (`/chron fps all`) & Boat Oracle:** Slim Flight Progress Bar auto-shows while flying; **`FLIGHTS & BOATS`** compares unlocked Flight Masters across all your characters side-by-side (`[Alts Matrix]`, scored per-character by faction), alongside calibrated boat/tram/zeppelin timers that feed live wait times into routes.\n- **Tempo Meter, Efficiency Sessions (`/chron start` | `/chron stop`) & Chronicle:** Tracks live rolling XP/hr, Ding ETA, Kills-to-Ding, Rested bars, Projected Gold/hr, **Active / Transit / Town** split, zone hours, and level-up milestones.\n- **Chronicle quest NPC count:** For the current character, counts distinct NPC types whose quest offer, greeting, progress, or turn-in windows were opened (excluding bag-item quest starters, targeting alone, and ordinary gossip/vendor windows). Repeated NPC types count once.\n- **Questing tab:** Records the current character's quest turn-in XP by observed turn-in zone, with zone XP/hr based on all recorded online time there (including travel, town, and idle), level-grouped XP and its share of that level's requirement, and the largest single quest reward. The Tempo/Session Tracking breaker pauses both quest rewards and zone time. Rewards stay under **Level unknown** if a level-up occurs during or immediately adjacent to the turn-in; normal non-level-crossing turn-ins settle onto the observed level after a 2-second stability check.\n- **Custom Goals Checklist (`GOALS` tab / `/chron goals` / `/chron goal <text>`):** Keep custom per-character (`THIS CHAR`) and shared (`ACCOUNT`) reminders right inside Chronometry (e.g. *\"Reach Level 14\"*, *\"Level up First Aid in City\"*, *\"Get blues from mailbox\"*). Click any checkbox or goal line to check it off with a strikethrough, use the trash-bin icon or **`CLEAR DONE`** to formally delete goals, and see your open goal count on the `CHR` minimap tooltip.\n- **Chronicle Zone-Time Map (`/chron zonemap` or `ZONE MAP` in the dashboard navigation):** Independently toggles a World Map overlay on Kalimdor and Eastern Kingdoms. Blizzard's zone highlight glows are tinted green, amber, or red by recorded total time relative to the most-recorded drawable zone on that continent; the legend lists durations and explains the scale. Glows follow the available highlight art, not exact zone boundaries or within-zone positions. The data is the same account-wide zone ledger as Chronicle, not per-character time. Unrecorded zones and zones without a matching map highlight are left uncolored. Changes while in combat are applied after combat. If nothing appears, open a continent map and run `/chron zonemap status` for read-only diagnostics.\n\n## Quick Start\n1. Install via [CurseForge](https://www.curseforge.com/wow/addons/chronometry) or copy the `Chronometry` folder from [GitHub](https://github.com/sodamonster01/Chronometry) into `World of Warcraft/_forever_/Interface/AddOns/`.\n2. Enable **Chronometry** at Character Select.\n3. Click the circular **`CHR`** icon on the minimap ring or run `/chron` (`/chron help` for all commands).\n\n## The Forever Zero-Library Suite\nAll four addons are 100% standalone, zero-library, zero-CLEU, and share a unified circular minimap ring (`AM` · `VIG` · `CHR` · `CEN`) with optional read-only cross-addon synergies:\n\n| Addon | Focus | Links |\n| :--- | :--- | :--- |\n| **Azeroth Meteorology** | AH economy, DE snipes, craft profit, gathering pins & live Farm Heatmap | [CurseForge](https://www.curseforge.com/wow/addons/azeroth-meteorology) · [GitHub](https://github.com/sodamonster01/BetaSoul) |\n| **Vigilance** | Zero-CLEU World PvP radar, Grudge Book, Rival map pins & BG forecast | [CurseForge](https://www.curseforge.com/wow/addons/vigilance) · [GitHub](https://github.com/sodamonster01/Vigilance) |\n| **Chronometry** | Flight/boat router, cross-alt FP matrix, tempo tracker & AM Farm Hotspots | [CurseForge](https://www.curseforge.com/wow/addons/chronometry) · [GitHub](https://github.com/sodamonster01/Chronometry) |\n| **Census and Excise** | Passive organic realm demographics, guild charters & BG roster clipboard | [CurseForge](https://www.curseforge.com/wow/addons/census-and-excise) · [GitHub](https://github.com/sodamonster01/censusandexcise) |\n\n## Support\nEvery addon in the Forever suite is **100% free and open source** — no paywalls, no locked features, and no in-game nags. If **Chronometry** smooths out your leveling routes and travel planning and you'd like to fuel ongoing development across all four addons:\n\n- **Patreon:** https://www.patreon.com/Vaehl\n\n## Credits & Authors\n**Authors:** **Vaehl & Vane (Gemini)**\n\nDesigned, directed, and field-tested by **Vaehl**, and co-authored in collaboration with **Vane** (Google Gemini / Antigravity).",
+  "releases": [
+    {
+      "tag": "v0.8.0",
+      "published": "2026-12-06",
+      "notes": "# Chronometry\n\n## [v0.8.0](https://github.com/sodamonster01/Chronometry/tree/v0.8.0) (2026-12-06)\n[Full Changelog](https://github.com/sodamonster01/Chronometry/compare/v0.7.0...v0.8.0) [Previous Releases](https://github.com/sodamonster01/Chronometry/releases)\n\n- v0.8.0: Add custom Goals checklist tab (per-char & account scopes, checkboxes with strikethrough, trash-bin delete, and /chron goals)"
+    },
+    {
+      "tag": "v0.7.0",
+      "published": "2026-12-06",
+      "notes": "# Chronometry\n\n## [v0.7.0](https://github.com/sodamonster01/Chronometry/tree/v0.7.0) (2026-12-06)\n[Full Changelog](https://github.com/sodamonster01/Chronometry/compare/v0.6.0...v0.7.0) [Previous Releases](https://github.com/sodamonster01/Chronometry/releases)\n\n- v0.7.0: Questing XP tab, Chronicle quest NPC counter, Hotspots opportunity-cost payback, Esc->Options panel, quiet login, and Breaker DEFAULTS/RESET POS"
+    },
+    {
+      "tag": "v0.6.0",
+      "published": "2026-12-05",
+      "notes": "# Chronometry\n\n## [v0.6.0](https://github.com/sodamonster01/Chronometry/tree/v0.6.0) (2026-12-05)\n[Full Changelog](https://github.com/sodamonster01/Chronometry/compare/v0.5.0...v0.6.0) [Previous Releases](https://github.com/sodamonster01/Chronometry/releases)\n\n- Release Chronometry v0.6.0  \n    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>  \n- Add Chronicle zone-time map overlay  \n    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
+    },
+    {
+      "tag": "v0.5.0",
+      "published": "2026-12-04",
+      "notes": "# Chronometry\n\n## [v0.5.0](https://github.com/sodamonster01/Chronometry/tree/v0.5.0) (2026-12-04)\n[Full Changelog](https://github.com/sodamonster01/Chronometry/compare/v0.4.0...v0.5.0) [Previous Releases](https://github.com/sodamonster01/Chronometry/releases)\n\n- Release v0.5.0: Modular 9-switch Breaker Panel (top-right gear + ALL ON/MINIMAL presets) gating HUDs, routing, tempo tracking & bridges  \n- Docs: Cross-link CurseForge, GitHub, and Patreon across the 4-addon suite"
+    },
+    {
+      "tag": "v0.4.0",
+      "published": "2026-12-03",
+      "notes": "# Chronometry\n\n## [v0.4.0](https://github.com/sodamonster01/Chronometry/tree/v0.4.0) (2026-12-03)\n[Full Changelog](https://github.com/sodamonster01/Chronometry/compare/v0.3.0...v0.4.0) [Previous Releases](https://github.com/sodamonster01/Chronometry/releases)\n\n- Release v0.4.0: Azeroth Meteorology Farm Hotspots modal + /chron heat with live travel ETA and 1-click routing"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-06",
+    "releaseDates": [
+      "2026-12-06",
+      "2026-12-06",
+      "2026-12-05",
+      "2026-12-04",
+      "2026-12-03",
+      "2026-12-03",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Chronometry"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "AzerothMeteorology",
+      "Vigilance"
+    ],
+    "savedVariables": [
+      "ChronometryDB"
+    ]
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "vigilance",
+  "repo": "sodamonster01/Vigilance",
+  "about": "# Vigilance\n\n**Zero-CLEU World PvP threat radar, Grudge Book, Rival-tagged World Map danger overlay, separated World/BG PvP K/D tracker, and Battleground matchup analyzer for World of Warcraft: Forever (`1.60.1`).**\n\nZero external libraries, zero `COMBAT_LOG_EVENT_UNFILTERED`, and 100% ToS-compliant (no stealth detection, no coordinate/distance radar, no combat automation).\n\n**Links:** [CurseForge](https://www.curseforge.com/wow/addons/vigilance) · [GitHub](https://github.com/sodamonster01/Vigilance) · [Patreon](https://www.patreon.com/Vaehl)\n\n## Features\n- **Modular Breaker Panel (Top-Right Gear Icon / `/vig breakers` / `Esc -> Options -> AddOns`):** Fully modular — flip modules ON (green) or OFF (grey) immediately (Threat Radar HUD, Audio Pings, Target-You Escalation, Twink Alerts, Rival Chat Pings, Zone/BG Briefings, World Map Pins, Enemy Traffic, K/D Logging, BG HUD, Tooltips, live **Shift-Only Tooltips**, opt-in **Login Chat Banner**, Minimap Icon) with hover descriptions plus **`ALL ON`**, **`MINIMAL`**, **`DEFAULTS`**, and **`RESET POS`** controls. Quiet on login by default.\n- **Minimap Ring Button (`VIG`):** Circular crimson badge opening the Grudge Book & PvP Record (`/vig book`), with hover readout of separated World PvP & Battleground K/D and Rival counts.\n- **Universal 9×9 Class Matchup Engine (`/vig matchups`):** Auto-detects your class on login across all 9 Classic classes (`Warrior`, `Paladin`, `Hunter`, `Rogue`, `Priest`, `Shaman`, `Mage`, `Warlock`, `Druid`) with tuned matchup tiers (`MEAN`, `SLOG`, `GOOD`), tactical cues, live personal World PvP `W-L` vs. each class, and 1-click per-character spec overrides (`Reset Defaults` anytime).\n- **World PvP Threat Radar & BG Healer Watch:** Scans visible nameplates, targets, and mouseovers (secret-value & combat guarded) with full First + Last names, matchup tier badges (`[RUN]` +6 levels / Skull, `MEAN`, `SLOG`, `GOOD`), **`[TGT YOU!]`** escalation, **`[TWINK +XX%]`** HP-vs-curve alerts, **`[HEAL]`** active Battleground healer spotter, Rival gold proximity flash + toggleable chat alert (`/vig rivalping`), subtle audio pings, and Zone & BG Entry Briefings (`/vig brief`).\n- **Separated World PvP vs. Battleground K/D (`/vig kd`):**\n  - **World PvP:** Zero-CLEU kill logging (`CHAT_MSG_COMBAT_HONOR_GAIN` + alive-to-dead engagement transitions with Feign Death guard) and PvP-only death attribution (never contaminated by PvE deaths), with a `KILLS | DEATHS` log inside `[BOOK]`.\n  - **Battlegrounds:** Live BG match tracking (Killing Blows, Honorable Kills, Deaths, Damage, Healing, `WIN`/`LOSS`) surfaced live in the BG HUD footer and **`BG LOG`** tab.\n- **Grudge Book & Enemy Guild Vendetta Rollup (`RIVALS` & `GUILDS` tabs):** Mark individual players or `<Guilds>` as **`RIVAL`** (gold alert, tracks personal `W-L`) or **`TRUCE`** (quiet cyan). Dedicated **`GUILDS`** rollup aggregates Kills, Deaths, Sightings, members, and roaming zones per enemy guild.\n- **World Map PvP, Death & Rival Pin Overlay (`/vig maptest`):** Plots open-world PvP kills, PvP/PvE deaths, and skirmish pins on zone maps (`FrameLevel 2520+`) with gold **`R`** borders & Grudge W-L tooltips on Rival pins, scaled zone danger bubbles on continent maps, and **Zone Enemy Traffic** (`enemies/hr` by hour of day — also read by **Chronometry** for route danger warnings).\n- **Traffic evidence:** Zone briefings and traffic/map tooltips show a time-weighted rate for up to the last two prospectively recorded visits, with sighting counts, duration, recency and partial/low-sample labels. Tracking starts on zone entry; login, reload or re-enabling tracking starts a partial visit, and leaving, entering an instance, logout/reload or disabling tracking ends one. Interrupted visits are marked partial. Only open-world time is recorded, with sightings deduplicated per enemy and zone for 15 minutes across visits. Visits are saved on normal logout/reload; an abrupt disconnect may lose visits since the last save. Older aggregate zone/hour data has no visit dates and is not backfilled. Under 10 minutes is a low sample; missing or low traffic does not mean safe. Aggregate sightings can credit a minimum of one minute.\n- **Class-Aware Battleground Forecast:** Scores the enemy BG roster against *your* class's counters, flags active enemy healers (`Healers (N)`), counts known Rivals, and tailors tactical verdicts.\n\n## Quick Start\n1. Install via [CurseForge](https://www.curseforge.com/wow/addons/vigilance) or copy the `Vigilance` folder from [GitHub](https://github.com/sodamonster01/Vigilance) into `World of Warcraft/_forever_/Interface/AddOns/`.\n2. Enable **Vigilance** at Character Select.\n3. Click the circular **`VIG`** icon on the minimap ring or run `/vig book` (`/vig` for all commands).\n\n## The Forever Zero-Library Suite\nAll four addons are 100% standalone, zero-library, zero-CLEU, and share a unified circular minimap ring (`AM` · `VIG` · `CHR` · `CEN`) with optional read-only cross-addon synergies:\n\n| Addon | Focus | Links |\n| :--- | :--- | :--- |\n| **Azeroth Meteorology** | AH economy, DE snipes, craft profit, gathering pins & live Farm Heatmap | [CurseForge](https://www.curseforge.com/wow/addons/azeroth-meteorology) · [GitHub](https://github.com/sodamonster01/BetaSoul) |\n| **Vigilance** | Zero-CLEU World PvP radar, Grudge Book, Rival map pins & BG forecast | [CurseForge](https://www.curseforge.com/wow/addons/vigilance) · [GitHub](https://github.com/sodamonster01/Vigilance) |\n| **Chronometry** | Flight/boat router, cross-alt FP matrix, tempo tracker & AM Farm Hotspots | [CurseForge](https://www.curseforge.com/wow/addons/chronometry) · [GitHub](https://github.com/sodamonster01/Chronometry) |\n| **Census and Excise** | Passive organic realm demographics, guild charters & BG roster clipboard | [CurseForge](https://www.curseforge.com/wow/addons/census-and-excise) · [GitHub](https://github.com/sodamonster01/censusandexcise) |\n\n## Support\nEvery addon in the Forever suite is **100% free and open source** — no paywalls, no locked features, and no in-game nags. If **Vigilance** saves you from a gank or tracks your rivalries and you'd like to fuel ongoing development across all four addons:\n\n- **Patreon:** https://www.patreon.com/Vaehl\n\n## Credits & Authors\n**Authors:** **Vaehl & Vane (Gemini)**\n\nDesigned, directed, and field-tested by **Vaehl**, and co-authored in collaboration with **Vane** (Google Gemini / Antigravity).",
+  "releases": [
+    {
+      "tag": "v0.12.1",
+      "published": "2026-12-06",
+      "notes": "# Vigilance\n\n## [v0.12.1](https://github.com/sodamonster01/Vigilance/tree/v0.12.1) (2026-12-06)\n[Full Changelog](https://github.com/sodamonster01/Vigilance/compare/v0.12.0...v0.12.1) [Previous Releases](https://github.com/sodamonster01/Vigilance/releases)\n\n- v0.12.1: Modular 6-file split (Core, MapTraffic, Radar, Book, Battlegrounds, Vigilance) dropping max top-level locals from 175 to 36"
+    },
+    {
+      "tag": "v0.12.0",
+      "published": "2026-12-06",
+      "notes": "# Vigilance\n\n## [v0.12.0](https://github.com/sodamonster01/Vigilance/tree/v0.12.0) (2026-12-06)\n[Full Changelog](https://github.com/sodamonster01/Vigilance/compare/v0.11.0...v0.12.0) [Previous Releases](https://github.com/sodamonster01/Vigilance/releases)\n\n- v0.12.0: Prospective last-2-visits traffic evidence, live Shift-only tooltips, Esc->Options panel, quiet login, and Breaker DEFAULTS/RESET POS"
+    },
+    {
+      "tag": "v0.11.0",
+      "published": "2026-12-04",
+      "notes": "# Vigilance\n\n## [v0.11.0](https://github.com/sodamonster01/Vigilance/tree/v0.11.0) (2026-12-04)\n[Full Changelog](https://github.com/sodamonster01/Vigilance/compare/v0.10.0...v0.11.0) [Previous Releases](https://github.com/sodamonster01/Vigilance/releases)\n\n- Release v0.11.0: Modular 13-switch Breaker Panel (top-right gear + ALL ON/MINIMAL presets) with live per-module enforcement  \n- Docs: Cross-link CurseForge, GitHub, and Patreon across the 4-addon suite"
+    },
+    {
+      "tag": "v0.10.0",
+      "published": "2026-12-03",
+      "notes": "# Vigilance\n\n## [v0.10.0](https://github.com/sodamonster01/Vigilance/tree/v0.10.0) (2026-12-03)\n[Full Changelog](https://github.com/sodamonster01/Vigilance/compare/v0.9.1...v0.10.0) [Previous Releases](https://github.com/sodamonster01/Vigilance/releases)\n\n- Release v0.10.0: Rival-tagged map pins, proximity alert + /vig rivalping toggle, shared pin tooltip handler"
+    },
+    {
+      "tag": "v0.9.1",
+      "published": "2026-12-02",
+      "notes": "# Vigilance\n\n## [v0.9.1](https://github.com/sodamonster01/Vigilance/tree/v0.9.1) (2026-12-02)\n[Full Changelog](https://github.com/sodamonster01/Vigilance/compare/v0.9.0...v0.9.1) [Previous Releases](https://github.com/sodamonster01/Vigilance/releases)\n\n- v0.9.1: Circular minimap ring icon with native hover glow"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-06",
+    "releaseDates": [
+      "2026-12-06",
+      "2026-12-06",
+      "2026-12-04",
+      "2026-12-03",
+      "2026-12-02",
+      "2026-12-02",
+      "2026-12-02"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Vigilance"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "VigilanceDB"
+    ]
+  }
+}
