@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "levelpath",
+  "repo": "muffins/levelpath",
+  "about": "# LevelPath\n\nA WoW Forever addon that plans the most XP-per-hour leveling route from your live character, re-plans\nwhen you go off-route (dungeons, group play, level-ups), and tells you when to change zones. It only\nshows information: every action in the game is still your own click or keypress.\n\nDesign doc: see the \"Leveling Route Addon — Design Doc\" artifact.\n\n## Status\n\nMilestones 1–4: skeleton and tests, data pipeline, zone advice, and step-by-step routing.\n\n- **Guide frame** (drag to move): the current quest's title as a heading with a plain instruction\n  under it (\"Turn it in to Grunt Logmar (52, 31).\"), then a checklist for the current stop (a quest\n  giver, or an area of objectives). The current step is yellow, finished ones are struck through,\n  and later stops follow as \"Then: turn in 2, accept 3 at ...\" lines. The route respects the quest\n  log's size, so it sends you back to turn in before taking more. Also: zone advice, estimated\n  XP/hour, an arrow with distance, Skip / Replan, and a `-` button that collapses the frame to its\n  title bar. Progress comes from your quest log on every quest-log update, so the guide moves on by\n  itself, and detours, dungeons and /reload never desync it. With TomTom installed the waypoint goes\n  to TomTom's arrow instead.\n- **Planning ahead**: routes predict your XP step by step, so they run past the next level and pick up\n  quests that open at a level you will reach on the way (behind a \"Reach level N\" step that is skipped\n  when you are on track).\n- **Re-planning**: a new route is built at first login, when the route is finished, when you get well\n  ahead of its XP prediction (a dungeon, a group; checked when you leave the instance), when the zone\n  advice points somewhere new, when the data pack changes, or on `/lp replan`. Levelling up along the\n  route keeps it. Objective progress alone never re-ranks zones.\n- **Commands**: `/lp` status, `/lp route` next steps, `/lp skip`, `/lp replan`, `/lp show`, `/lp hide`,\n  `/lp min` collapse/expand, `/lp zones` zone ranking, `/lp dump [label]` save context for tests,\n  `/lp dump clear`, `/lp spec arms|fury|prot|auto`.\n- **Places and solo play** (0.5.1): step text names the town or area (\"from X at Crossroads (52, 31)\"); the\n  arrow and distance stay on the title bar when the frame is minimized; dungeon and elite quests are never\n  routed, even ones already in your log (a chat line lists them), except to turn in finished ones.\n- **Not yet**: auto-accept/turn-in in quest dialogs, flight paths and hearthstone in routes, session\n  XP/hour reports for tuning (milestones 5–6).\n- **Unverified in game**: the frame layout, the built-in arrow's direction convention (TomTom is the safe\n  choice until checked), and all time-model numbers.\n\n## Layout\n\n```text\naddon/LevelPath/        the addon (Lua 5.1)\n  Core/                 pure: namespace, utilities, event bus, scheduler\n  Profiles/             the only code that knows specific classes, factions, races, game versions\n  Model/                pure: PlayerContext\n  Planner/              pure: eligibility, geography, quest estimates, zone scoring; never names a class or faction\n  Format/               pure: step text, zone report, arrow math, the guide panel model\n  UI/                   the guide frame (draws a Format/Panel model)\n  Adapters/             the only code that calls the WoW API, always through an injected `api` table\n  Integrations/         optional addons (TomTom)\n  App/                  Runtime (refresh, data, zone planning), Guide (route + frame), Commands (/lp)\n  LevelPath.lua         bootstrap: wires game events to the app\npipeline/               Python: QuestieDB export -> normalized data -> Lua data pack\ntests/lua/              busted: unit/, contract/ (every profile), mocks/ (fake WoW API)\ntests/python/           pytest\ntools/                  bootstrap.py, test.py, deploy.py, addons_dir.py\nbuild/                  generated output (git-ignored)\n```\n\n## Setup (Windows or Linux)\n\n```sh\npython tools/bootstrap.py     # creates .venv/ and .tools/lua51/ (Lua 5.1, busted, luacheck)\npython tools/test.py          # luacheck + busted + ruff + pytest\npython tools/test.py --watch  # rerun on every save\n```\n\nBuilding Lua needs a C compiler: gcc/make on Linux; on Windows the Visual Studio Build Tools\n(\"Desktop development with C++\"). The bootstrap finds them with `vswhere`, so a normal terminal works.\n\n## Install into the game\n\n**From a release (any OS, no tools needed):** download `LevelPath-<version>.zip` from the repo's\nReleases page and extract it into the AddOns folder below; it creates `LevelPath` and\n`LevelPath_Data_Horde`. Restart the game. Releases are built by the `package` workflow whenever a\n`v*` tag is pushed (or run it by hand from the Actions tab), from the QuestieDB commit in `questiedb.ref`.\n\n**From this repo:**\n\n```sh\npython tools/deploy.py --dry-run   # show what would be copied\npython tools/deploy.py             # copy addon/LevelPath* and build/addon/LevelPath* into AddOns\n```\n\nThe AddOns folder is found in this order: `--addons-dir PATH`, the `LEVELPATH_ADDONS_DIR` environment\nvariable, then the default:\n\n- Windows: `C:\\Program Files\\Blizzard\\World of Warcraft\\_forever_\\Interface\\AddOns`\n- Linux (Steam/Proton): `~/.local/share/Steam/steamapps/compatdata/3356947353/pfx/drive_c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns`\n\nDeploy only writes folders named `LevelPath*` and never touches other addons.\n`python tools/package.py` builds the same zip locally into `dist/`.\n\n## Building a data pack\n\nQuest data comes from [QuestieDB](https://github.com/Questie/QuestieDB), which already includes WoW\nForever's changes. Use a separate checkout at a pinned commit (its hash is recorded in the pack):\n\n```sh\ngit clone https://github.com/Questie/QuestieDB.git ../QuestieDB\n# In the QuestieDB checkout, produce the merged Forever export (writes src/corrections/Forever/combined/):\n#   lua tools/export-forever.lua --include-authored\n# Then, from this repo:\n.venv/bin/python -m levelpath_pipeline build --questiedb ../QuestieDB --faction Horde\n```\n\nOn Windows use `.venv\\Scripts\\python`. `--run-export` runs QuestieDB's exporter for you with this\nrepo's Lua, but only when the checkout is exactly the commit in `questiedb.ref` with no local changes\n(it runs that repo's code; `--allow-unpinned` overrides after you have reviewed it). The pack is written to `build/addon/LevelPath_Data_Horde/` (about 2.6 MB for Horde) and\n`tools/deploy.py` installs it with the addon. `build/` is not committed, so build the pack on each\nmachine you deploy from (or copy the folder over).\n\n## Conventions\n\n- Pure modules take everything they need as arguments; tests load the addon in `.toc` order into a fresh\n  namespace (`tests/lua/helpers/addon.lua`) and drive the WoW API through `tests/lua/mocks/wow_api.lua`.\n- `tests/lua/unit/architecture_guard_spec.lua` fails if a pure module touches the WoW API or if\n  `Planner/` names a specific class, faction, race or spec.\n- `tests/lua/contract/profile_contract_spec.lua` runs against every registered profile automatically.\n- Quest race masks exceed 32 bits on Forever (Skyborne); use `LP.Util.HasBit`, never `bit.band`.\n- Numbers marked UNVERIFIED (mob XP, class timings) are first guesses to be checked against play.",
+  "releases": [
+    {
+      "tag": "0.5.1",
+      "name": "LevelPath 0.5.1",
+      "published": "2026-12-08",
+      "notes": "Adds rrow when minimized, place names, solo filter"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-08",
+    "releaseDates": [
+      "2026-12-08"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "LevelPath",
+      "LevelPath_Data_Horde"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "Questie",
+      "TomTom"
+    ],
+    "savedVariables": [
+      "LevelPathDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "LevelPathCharDB"
+    ]
+  }
+}
