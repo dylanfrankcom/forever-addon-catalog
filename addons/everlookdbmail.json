@@ -5,6 +5,11 @@
   "about": "# EverlookDB Mail\n\nA simple mailbox helper for WoW Forever, built into the game's own mailbox: tick mails and open or return them, Open all, Shift-click a mail to take everything in it, a small tag on every mail saying what it is, and Tab completes names when you send. `/email` opens the settings (`/mail` too, when no other addon uses it).\n\n## At the mailbox\n\n- **Tags:** every mail is read as soon as the mailbox opens (without opening it) and gets a short coloured tag next to its subject: **AH sold**, **AH expired**, **AH cancelled**, **AH won**, **AH outbid**, **Player**, **Your alt**, **NPC** or **C.O.D.**\n- **Tick boxes:** a tick box on the left of every mail. At the top of the inbox: **Select** (all, none, auction house, sold, items back, won, your alts, NPC, players, with gold, with items), **Open selected** (takes the gold and items) and **Return selected** (sends them back). On a tick box, Shift-click ticks every mail from the last one you ticked, and Ctrl-click every mail from the same sender.\n- **Shift-click** a mail: takes all of its gold and items, without opening it. Click a few in a row and they are all taken. C.O.D. mail is never taken this way: open it to pay.\n- **Ctrl-click** a mail: returns it to the sender. Only mail from players can go back.\n- **Open all** (where the game's button is) takes the gold and items of your mail, the last mail first, a little at a time. It never takes C.O.D. or Game Master mail, and leaves unread mail from players alone unless you switch that on, so you don't miss a letter. Which kinds it takes are settings (right-click the button); Shift-click it to take every mail anyway. When your bags are full it still takes the gold, then pauses and goes on when you make room. Closing the mailbox stops it at once. When it's done it says what it took and what it left.\n- More than 50 mails: Open all asks for the rest and goes on when they arrive.\n- When you close the mailbox, one chat line says how much gold you took.\n- A plain click opens a mail as always.\n\n## Sending\n\n- **Tab** in **To:** takes the suggested name. With nothing to complete, Tab moves on as usual.\n- Names complete as you type, from your recent recipients, your characters on this realm, your friends and your guild.\n- A small arrow next to **To:** lists them all (recent first). Click a name to fill **To:**.\n- Under the postage: what the mail costs you in all when you send gold.\n- Send gold with an empty subject and the subject becomes the amount (\"5g 20s\").\n- No bulk sending.\n\n`/email forget <name>` takes a name off your recent recipients and alts.\n\nIf you use another mail addon that already does these things, EverlookDB Mail leaves its buttons and clicks to it (it says so once in chat) and keeps the tags.\n\n## With EverlookDB Auctions\n\nWhen EverlookDB Auctions is loaded, its income ledger ticks off your auctions as you take your mail: a sale's money taken, an expired or cancelled auction's item back. Gold from your alts counts as a transfer, not income, and nothing is counted twice. Each addon also works on its own.\n\n## Chat commands\n\n- `/email`: the settings. `/email help` lists the commands.\n- `/email open`: Open all now (at a mailbox). `/email stop`: stop it.\n- `/email alts`: your characters on this realm. `/email forget <name>`.\n- `/email <setting> <value>`, `/email get`, `/email status`, `/email version`, as in every EverlookDB addon.\n\n## Your data\n\nYour settings, recent recipients and your characters' names stay on your computer. Nothing is uploaded.\n\n## Licence\n\nGPL-3.0 (see LICENSE).",
   "releases": [
     {
+      "tag": "v0.4.0",
+      "published": "2026-12-08",
+      "notes": "- Has its own page in the EverlookDB window (/edb): the Inbox, Open all and Sending settings in one click."
+    },
+    {
       "tag": "v0.3.4",
       "published": "2026-12-06",
       "notes": "- Fixed: an open window could sometimes stop movement and key bindings from working."
@@ -23,11 +28,6 @@
       "tag": "v0.3.1",
       "published": "2026-11-25",
       "notes": "- Send Mail: the gold total now sits on the \"Amount to send\" line above the money boxes, so it no longer runs into the Postage line and the Subject box."
-    },
-    {
-      "tag": "v0.3.0",
-      "published": "2026-11-24",
-      "notes": "- `/email alts` and the settings window show each alt's gold (with what waits in its mail) when EverlookDB Auctions is installed."
     }
   ],
   "screenshots": [
@@ -39,8 +39,9 @@
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-12-06",
+    "lastRelease": "2026-12-08",
     "releaseDates": [
+      "2026-12-08",
       "2026-12-06",
       "2026-11-27",
       "2026-11-26",
