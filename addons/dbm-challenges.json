@@ -5,6 +5,11 @@
   "about": "[![Build Status](https://github.com/DeadlyBossMods/DBM-Dungeons/workflows/CI/badge.svg)](https://github.com/DeadlyBossMods/DBM-Dungeons/actions?workflow=CI)\n[![DeadlyBossMods on Discord](https://img.shields.io/badge/discord-DeadlyBossMods-738bd7.svg?style=flat)](https://discord.gg/DeadlyBossMods) \n\n[https://www.patreon.com/deadlybossmods](https://www.patreon.com/deadlybossmods)\n\nDeadly Boss Mods: Dungeons, Delves, & Events\n==========================\n\nDescription\n-----------\nThis mod will add support for 5 man Dungeons, Delves, and World Events, spanning Classic all the way to The War Within, to Deadly Boss Mods (DBM).\n\nFeatures:\n* Helpful alerts, timers, and frames for 5 player dungeons (This includes all dungeons ever made into a Timewalker dungeon in a single package)\n* Helpful alerts, timers, and frames for 1-5 player delves\n* Helpful alerts, timers, and frames for most special event content (World events, holiday events, Darkmoon Faire, and even some misc quests)\n* All alerts are configurable through DBM GUI\n\nForever Dungeon Scaffolds\n-------------------------\nThe Forever package includes 34 encounter scaffolds for The Drowned City, Krol'dok Stronghold, Alcaz Prison, Blackmaw Hold, and The Shaper's Terrace, using Wago.tools build `1.60.1.70840` with hotfixes enabled. These modules register encounters and enable generic trash support; custom boss timers and warnings are not yet implemented.\n\nLooking for Raid mods?\n----------------------\nYou can find them at these links:\n* [Battle for Azeroth Raids](https://wow.curseforge.com/projects/deadly-boss-mods-dbm-bfa)\n* [Legion Raids](https://wow.curseforge.com/projects/deadly-boss-mods-dbm-legion)\n* [Warlords of Draenor Raids](https://wow.curseforge.com/projects/deadly-boss-mods-wod)\n* [Mists of Pandaria Raids](https://wow.curseforge.com/projects/deadly-boss-mods-mop)\n* [Cataclysm Raids](https://wow.curseforge.com/projects/deadly-boss-mods-cataclysm-mods)\n* [Wrath of the Lich King Raids](https://wow.curseforge.com/projects/deadly-boss-mods-wotlk)\n* [Burning Crusade and Vanilla Raids](https://wow.curseforge.com/projects/dbm-bc)\n\nRequirements\n------------\nRequires [Deadly Boss Mods](https://curseforge.com/wow/addons/deadly-boss-mods)\n\nSupport\n-------\nhttps://deadlybossmods.com",
   "releases": [
     {
+      "tag": "r274",
+      "published": "2026-12-09",
+      "notes": "# DBM - Dungeons, Delves, & Events\n\n## [r274](https://github.com/DeadlyBossMods/DBM-Dungeons/tree/r274) (2026-12-09)\n[Full Changelog](https://github.com/DeadlyBossMods/DBM-Dungeons/compare/r273...r274) [Previous Releases](https://github.com/DeadlyBossMods/DBM-Dungeons/releases)\n\n- nitpick, but train auto localization to actually care about placement  \n- Add 4 new bosses added in todays forever build  \n- Update localization.ru.lua (#684)  \n- Season 2 dungeon templating prep  \n- toc updates  \n- scafold new content in 12.2  \n- Fix CoS gossip options not being visible  \n- Merge pull request #681 from Timo425:fix-herod-whirlwind  \n    Herod: fix Whirlwind handler checking Enrage's spell ID  \n- Herod: fix Whirlwind handler checking Enrage's spell ID  \n    The Whirlwind branch tested 8269 (Enrage) instead of 8989, so Whirlwind showed  \n    no warning and didn't restart its timer, while Enrage showed the Whirlwind  \n    announce and restarted it. Its option check also read SpecWarn8269run, which  \n    doesn't exist, so the run-away warning never showed even when enabled.  \n- update pkgmeta"
+    },
+    {
       "tag": "r273",
       "published": "2026-11-22",
       "notes": "# DBM - Dungeons, Delves, & Events\n\n## [r273](https://github.com/DeadlyBossMods/DBM-Dungeons/tree/r273) (2026-11-22)\n[Full Changelog](https://github.com/DeadlyBossMods/DBM-Dungeons/compare/r272...r273) [Previous Releases](https://github.com/DeadlyBossMods/DBM-Dungeons/releases)\n\n- Update DBM-WorldEvents.toc (#678)  \n- Update DBM-WorldEvents.toc (#663)  \n- Update Forever boss localizations (#680)  \n- update CI  \n- Optimize memory by using toc directives for localization loading, preventing unneeded localizations from existing in memory going forward (even if they do return on first linie, they still loaded. well not anymore!)  \n- Add other debuff too  \n- add aura sound for Varrox Bleakhoof's bomb"
@@ -23,19 +28,15 @@
       "tag": "270",
       "published": "2026-11-03",
       "notes": "# DBM - Dungeons, Delves, & Events\n\n## [270](https://github.com/DeadlyBossMods/DBM-Dungeons/tree/270) (2026-11-02)\n[Full Changelog](https://github.com/DeadlyBossMods/DBM-Dungeons/compare/r269...270) [Previous Releases](https://github.com/DeadlyBossMods/DBM-Dungeons/releases)\n\n- Fix and close https://github.com/DeadlyBossMods/DBM-Dungeons/issues/648  \n- Fixed bug causing two dungeon packs not to have addon icon  \n    Fixed bug causing world events to show on forever"
-    },
-    {
-      "tag": "r269",
-      "published": "2026-10-26",
-      "notes": "# DBM - Dungeons, Delves, & Events\n\n## [r269](https://github.com/DeadlyBossMods/DBM-Dungeons/tree/r269) (2026-10-26)\n[Full Changelog](https://github.com/DeadlyBossMods/DBM-Dungeons/compare/r268...r269) [Previous Releases](https://github.com/DeadlyBossMods/DBM-Dungeons/releases)\n\n- CI tweak  \n- always play sound when routing fails  \n- Fix and close  \n- Headless Horseman locale  \n    Fixes and closes #647  \n- fix regression  \n- Update tocs for 12.1.7 ptr  \n- Fix missing zhCN localization loading and names in TBC dungeons (#645)  \n- Just silence a false error at this point  \n- revise follower/normal timers for 3rd and 4th boss of MT Closes https://github.com/DeadlyBossMods/DBM-Dungeons/issues/643"
     }
   ],
   "stats": {
     "stars": 33,
     "openIssues": 8,
     "contributors": 26,
-    "lastRelease": "2026-11-22",
+    "lastRelease": "2026-12-09",
     "releaseDates": [
+      "2026-12-09",
       "2026-11-22",
       "2026-11-12",
       "2026-11-07",
@@ -84,8 +85,7 @@
       "2026-02-13",
       "2026-02-10",
       "2026-02-01",
-      "2026-01-20",
-      "2025-12-23"
+      "2026-01-20"
     ]
   },
   "languages": [
