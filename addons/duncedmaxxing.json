@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "duncedmaxxing",
+  "repo": "DuncedLogs/Duncedmaxxing",
+  "about": "# Duncedmaxxing\n\nDuncedmaxxing is a lightweight Tip of the Spear stack tracker for Survival\nHunters in World of Warcraft Retail.\n\nVersion 1.1.2 supports Retail 12.1.5 (`Interface 120105`).\n\n## Instant tracking\n\nThe tracker predicts stack changes from the player's successful ability casts,\nso the display updates immediately instead of waiting for the aura display to\ncatch up. Delayed aura checks then reconcile the prediction with the live buff\nstate. It does not continuously poll during combat.\n\nThe current spell model tracks:\n\n- Kill Command as the stack generator: one stack, or two with Primal Surge.\n- Boomstick, Takedown, Wildfire Bomb, Raptor Strike, and Raptor Swipe as stack\n  consumers.\n- The Twin Fangs interaction with Takedown.\n\n## Display and options\n\nChoose between a three-segment bar and a numeric stack display. The tracker can\nbe moved, scaled, recolored, locked, previewed, and hidden when empty. Bar size,\nborder size, empty-segment opacity, numeric font size, and per-stack number\ncolors are configurable.\n\nOpen the options with `/dmax` or `/duncedmaxxing`.\n\nDuncedmaxxing is standalone and has no addon dependencies.",
+  "releases": [
+    {
+      "tag": "v1.1.2",
+      "name": "Duncedmaxxing v1.1.2",
+      "published": "2026-10-14",
+      "notes": "# Duncedmaxxing 1.1.2\n\n- Updated for World of Warcraft Retail 12.1.5 (Interface 120105).\n- Fixed spellcast-event handling so cast-bar IDs cannot be mistaken for spell IDs and cause false stack predictions.\n- Added explicit checks for restricted spell and aura values. Unreadable aura data leaves the current prediction intact.\n- Corrected Kill Command prediction to grant one stack without Primal Surge and two with it; talent changes refresh this behavior automatically.\n\nRestart WoW or run `/reload` after updating."
+    },
+    {
+      "tag": "v1.1.1",
+      "name": "Duncedmaxxing v1.1.1",
+      "published": "2026-08-21",
+      "notes": "Initial public release.\n\n- Immediate Tip of the Spear stack prediction from successful player casts.\n- Delayed aura reconciliation without continuous combat polling.\n- Configurable segmented bar and numeric display modes.\n- Position, scale, sizing, border, color, hide-when-empty, lock, and preview controls.\n- Supports World of Warcraft Retail 12.1.0."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-10-14",
+    "releaseDates": [
+      "2026-10-14",
+      "2026-08-21"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Duncedmaxxing"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "savedVariables": [
+      "DuncedmaxxingDB"
+    ]
+  }
+}

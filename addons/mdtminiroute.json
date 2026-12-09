@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "mdtminiroute",
+  "repo": "DuncedLogs/MDTMiniRoute",
+  "about": "# MDTMiniRoute\n\nA small World of Warcraft companion addon/plugin for Mythic Dungeon Tools.\n\nAdds a movable mini overlay that shows the current MDT dungeon map, MDT-style pull outlines, pull colors, selected/current pull, optional map mob dots, and an optional clickable pull sidebar.\n\nMDTMiniRoute is a separate addon and does not edit Mythic Dungeon Tools files. The WoW 12.1.5 build reads routes through MDT's public API and loads the installed MDT dungeon definitions into its own plugin namespace, keeping maps and enemy data aligned with the installed MDT version.\n\nIt opens a floating options window alongside MDT instead of injecting controls into MDT's settings page. Options include separate map and icon alpha, sidebar and map fonts, frame/title visibility, a configurable clickable pull sidebar, mouseover and combat visibility, per-dungeon layouts, progress/proximity auto-selection, and route recovery tools.\n\nRecovery suggestions are calculated as complete MDT packs rather than individual mobs. The scorer uses exact enemy-forces units, pack links, health-per-force efficiency, spell and control metadata, tank detour, nearby-pack risk, and how often each pack appears in the local MDT preset library. It chooses a small combination that lands as close to 100% as possible, highlights the proposed additions or skips, and leaves the route unchanged until `Apply` is pressed.\n\n## Requirements\n\n- World of Warcraft Retail 12.1.5 (`Interface 120105`)\n- Mythic Dungeon Tools 6.2 or newer\n\n## Version 0.3.5\n\n- Updates compatibility metadata for World of Warcraft Retail 12.1.5.\n- Restores the sidebar and map font pickers using Blizzard's current menu API. Opening a picker no longer resets the font when `EasyMenu` is unavailable.\n- Validates dungeon loading and route recovery against Mythic Dungeon Tools 6.3.6.\n\n## Version 0.3.4\n\n- Fixes the dungeon-only overlay appearing in Silvermoon and other outdoor entrance zones.\n- Uses WoW's native instance state and dungeon IDs to match the selected route, including before a keystone starts.\n- Hides the overlay and detached sidebar outside the matching dungeon; manual viewing still works when dungeon-only mode is disabled.\n\n## Version 0.3.3\n\n- Fixes dungeon-loading errors with Mythic Dungeon Tools 6.2.17, including the missing `RegisterDungeonLocation` call reported in every dungeon.\n- Uses localized entrance names to distinguish dungeons that share a zone.\n- Keeps support for earlier MDT 6.2 dungeon definitions and safely handles unavailable map or subzone information.\n\n## Install\n\n1. Download [`MDTMiniRoute-latest.zip`](https://github.com/DuncedLogs/MDTMiniRoute/raw/main/MDTMiniRoute-latest.zip).\n2. Extract `MDTMiniRoute` into `World of Warcraft\\_retail_\\Interface\\AddOns`.\n3. Restart the game or run `/reload`.\n4. Enable `MDTMiniRoute` in the addon list. Mythic Dungeon Tools must also be enabled.\n\n## Commands\n\nOptions open by right-clicking the overlay. Opening `/mdt` also opens the MiniRoute options window.\n\n- `/mdtmini` toggles the overlay.\n- `/mdtmini options` opens the floating options window.\n- `/mdtmini lock` locks movement.\n- `/mdtmini unlock` unlocks movement.\n- `/mdtmini pull 3` selects pull 3 and switches the mini route to selected-pull mode.\n- `/mdtmini all` toggles all pulls vs selected/current pull only.\n- `/mdtmini outlines` toggles MDT-style pull outlines.\n- `/mdtmini lines` toggles route connection lines.\n- `/mdtmini numbers` toggles pull numbers.\n- `/mdtmini dots` toggles mob dots on the map.\n- `/mdtmini unpulled` toggles unpulled mob dots on the map.\n- `/mdtmini frame` toggles the overlay frame, title, and background artwork.\n- `/mdtmini dungeon` toggles only showing the overlay inside the matching dungeon. When enabled, position, width, alpha, icon alpha, and frame/title visibility are saved per dungeon.\n- `/mdtmini mouseover` toggles mouseover-only visibility.\n- `/mdtmini combat` toggles hiding the overlay in combat.\n- `/mdtmini autopull` toggles automatic pull selection from dungeon progress.\n- `/mdtmini proximity` toggles tank-proximity assistance.\n- `/mdtmini proxradius 85` sets the proximity radius.\n- `/mdtmini drift 6` enables the drift watcher and sets its tolerance percentage.\n- `/mdtmini recovery` opens the recovery panel.\n- `/mdtmini recoverymode` toggles manual recovery-map editing.\n- `/mdtmini recover` calculates and highlights a pack-aware recovery plan.\n- `/mdtmini applyrecovery` applies the highlighted recovery plan.\n- `/mdtmini undo`, `/mdtmini redo`, and `/mdtmini revert` manage recovery edits.\n- `/mdtmini sidebar` toggles the clickable pull sidebar.\n- `/mdtmini side` toggles the sidebar between left and right.\n- `/mdtmini detach` toggles the sidebar between attached and detached.\n- `/mdtmini sidebarlock` locks or unlocks movement for the detached sidebar.\n- `/mdtmini percent` toggles sidebar percentages.\n- `/mdtmini size 348` sets overlay width.\n- `/mdtmini alpha 0.85` sets map transparency.\n- `/mdtmini iconalpha 0.85` sets route marker transparency.\n- `/mdtmini reset` resets size and position.\n\nClick the pull sidebar to choose the selected pull. The fixed `All Pulls` button at the top toggles all pulls versus the selected pull without scrolling away. It also works as the detached sidebar drag handle when `Lock detached sidebar` is off.\n\nThe font pickers use LibSharedMedia fonts when available and include built-in Blizzard/ElvUI fallback choices; outline buttons cycle between thin, thick, and none.\n\n- Mouse wheel over the sidebar scrolls it.\n- Drag the title bar, or the map itself when the frame/title is hidden, to move the overlay.\n- Mouse wheel over the overlay resizes it.\n\nCreated with Codex Pro.",
+  "releases": [
+    {
+      "tag": "v0.3.5",
+      "name": "MDTMiniRoute v0.3.5",
+      "published": "2026-10-14",
+      "notes": "# MDTMiniRoute 0.3.5\n\n- Updated for World of Warcraft Retail 12.1.5 (Interface 120105).\n- Restored map and sidebar font selection using Blizzard's current menu API. Opening a font picker no longer silently selects the first font when EasyMenu is unavailable.\n- Checked dungeon data loading and route recovery against Mythic Dungeon Tools 6.3.6, retaining the native dungeon-visibility and per-clone enemy-force fixes.\n\nRequires Mythic Dungeon Tools. Restart WoW or run `/reload` after updating."
+    },
+    {
+      "tag": "v0.3.4",
+      "name": "MDTMiniRoute v0.3.4",
+      "published": "2026-09-21",
+      "notes": "## Version 0.3.4\n\n- Fixed the \"Only show in matching dungeon\" option displaying routes in Silvermoon and other outdoor dungeon-entrance zones.\n- MiniRoute now uses WoW's native instance state and dungeon IDs to decide whether the selected route matches your current dungeon. It no longer uses MDT's outdoor zone registrations for automatic visibility.\n- Supports entering a matching dungeon before a keystone starts and hides both the overlay and detached sidebar when you leave. Manual outdoor viewing remains available when dungeon-only mode is disabled.\n- Keeps the MDT 6.2.17 dungeon-loading compatibility fix from 0.3.3.\n\nSupports World of Warcraft Retail 12.1.0 (Interface 120100). After updating, run `/reload` or restart WoW."
+    },
+    {
+      "tag": "v0.3.3",
+      "name": "MDTMiniRoute v0.3.3",
+      "published": "2026-09-21",
+      "notes": "## Version 0.3.3\n\n- Fixed dungeon-loading errors with Mythic Dungeon Tools 6.2.17. MiniRoute now supports the new `RegisterDungeonLocation` calls used by all dungeon definitions.\n- Added localized entrance matching for dungeons that share a zone.\n- Preserved support for earlier MDT 6.2 dungeon definitions and added safe fallbacks for unavailable map or subzone information.\n\nSupports World of Warcraft Retail 12.1.0 (Interface 120100). After updating, run `/reload` or restart WoW."
+    },
+    {
+      "tag": "v0.3.2",
+      "name": "MDTMiniRoute v0.3.2",
+      "published": "2026-09-02",
+      "notes": "## Version 0.3.2\n\n- Added per-clone enemy-forces support for Mythic Dungeon Tools 6.2.10.\n- Corrected recovery, sidebar, map labels/tooltips, and auto-pull totals for Temple of Sethraliss.\n- Retained World of Warcraft Retail Interface 120100."
+    },
+    {
+      "tag": "v0.3.1",
+      "name": "MDTMiniRoute v0.3.1",
+      "published": "2026-08-21",
+      "notes": "## Highlights\n\n- Updated MDTMiniRoute for World of Warcraft Retail 12.1 (`Interface 120100`) and Mythic Dungeon Tools 6.2+.\n- Added a dedicated MDT compatibility/data layer so MiniRoute can use current dungeon definitions without modifying MDT or intercepting its `/mdt` startup path.\n- Hardened scenario-progress and party/tank map-position reads for the current WoW API.\n\n## Recovery overhaul\n\n- Replaced the beta single-mob hint with pack-aware route recalculation.\n- Uses exact enemy-forces units and MDT-linked packs rather than rounded percentages or isolated clones.\n- Scores additions and skips using health-per-force efficiency, spell and dispel metadata, crowd-control susceptibility, patrols, tank detour, nearby-pack risk, and frequency across local MDT presets.\n- Finds small multi-pack combinations while ensuring additions reach at least 100% and skips never reduce the projected route below 100%.\n- Adds non-destructive Suggest and Apply actions, green/orange map highlights, alternatives, stale-route checks, and full validation before route mutation.\n- Manual recovery edits now add or remove complete MDT packs and continue to support undo, redo, and revert.\n\n## Reliability and validation\n\n- Removed the obsolete MDT hook path that previously risked interfering with `/mdt`.\n- Added focused recovery tests and an audit against current local MDT routes.\n- Validated 25 simulated drift cases across 15 current saved routes with no applied result below 100%.\n- Lua syntax, archive layout, and installed-file hashes were verified before release.\n\nExisting `MDTMiniRouteDB` settings remain compatible. Replace the addon folder and use `/reload` after upgrading."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-10-14",
+    "releaseDates": [
+      "2026-10-14",
+      "2026-09-21",
+      "2026-09-21",
+      "2026-09-02",
+      "2026-08-21",
+      "2026-07-01",
+      "2026-06-30"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "MDTMiniRoute"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "requires": [
+      "MythicDungeonTools"
+    ],
+    "optional": [
+      "MythicDungeonTools_UI",
+      "ElvUI",
+      "LibSharedMedia-3.0",
+      "SharedMedia"
+    ],
+    "savedVariables": [
+      "MDTMiniRouteDB"
+    ]
+  }
+}
