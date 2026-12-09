@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "dmg",
+  "repo": "Konlet/WayDMG",
+  "about": "# DMG\n\nDMG is a small standalone damage meter for **WoW Forever**. It was split out of Waynotes and has no dependencies.\n\nForever blocks addons from reading the combat log, so DMG shows the client's built-in damage meter data (you, your group, and pets merged by the client) with class icons and class colors.\n\n## Install\n\nCopy this folder into your Forever `Interface\\AddOns` folder so you have:\n\n`World of Warcraft\\_forever_\\Interface\\AddOns\\DMG\\`\n\nThen restart the client (or `/reload`) and enable **DMG** in the AddOns list.\n\n## Use\n\n- Drag the title bar to move the meter.\n- Click the title to switch between the current fight and the overall total.\n- Mouse wheel scrolls. Hover a row for a spell breakdown.\n- Shift-click the title to step through saved past sessions. Click it to return to live data.\n- Right-click the meter, or type `/dmg`, to open the options.\n\n## Commands\n\n- `/dmg` opens the options (`/wdmg` and `/waydmg` also work)\n- `/dmg show`, `hide`, `toggle`\n- `/dmg reset` clears the damage data (the session is saved to history first)\n- `/dmg history` lists saved sessions, `history 2` shows the second one, `history clear` deletes them all\n- `/dmg lock`, `unlock`\n- `/dmg center` moves the window back to the middle of the screen\n- `/dmg style modern`, `classic`, `minimal` applies a style preset\n- `/dmg debug` prints the raw sources the client returns\n\n## Options\n\nFind them in the game's **Options > AddOns > DMG** page. `/dmg` and right-clicking the meter open that page too. While it is open the meter is forced visible so you can preview changes.\n\nThe options are split into tabs:\n\n- **General**: view mode, only show in a group, reset on dungeon enter, lock position, width, scale, visible rows, and fading (idle and in combat).\n- **Appearance**: style presets (Modern, Classic, Minimal), corner radius, background color and opacity, an optional border (thickness, color, opacity), and the header (show or hide, color, opacity, title color, fight timer, reset button).\n- **Rows**: class icons, class colors or one bar color, bar opacity, row background, bar texture, row height and spacing, and which columns show (total, per second, percent).\n- **Text**: font, outline, size, shadow, text color, and class colored names.\n\nThe default look has rounded corners, no border, and a darkened header. The rounded shapes use `Media\\Corners.tga`, which `tools\\make_corners.py` generates.\n\n## Auto reset and history\n\nWith **Reset on dungeon enter** on (the default), the meter clears when you enter a dungeon, and again when a keystone run starts. Reloading inside a dungeon does not clear it.\n\nBefore every reset (automatic, the Reset button, or `/dmg reset`), the overall session is saved locally: zone, date, fight length, and each player's name, class, damage and DPS. The last 5 sessions are kept by default. Change that with **Saved sessions** in the General tab (0 turns history off). A new fight returns the meter to live data.\n\nSettings and history are saved in `DMGDB`. Resetting settings does not delete history. Existing `WayDMGDB` data is migrated automatically on first load.\n\n## Note\n\nIf Waynotes is also installed, its built-in damage meter will still run. Turn it off in the Waynotes options (Show damage meter) to avoid two meters.",
+  "releases": [
+    {
+      "tag": "v1.0.0",
+      "name": "DMG 1.0.0",
+      "published": "2026-12-08",
+      "notes": "First public release. Standalone damage meter for WoW Forever, split out of Waynotes.\n\n## Added\n\n- Live damage meter driven by the client's built-in damage meter data (group and pets)\n- Current fight / overall views, with auto and hold modes\n- Class icons, class colors, and per-spell breakdown tooltips\n- Style presets: Modern, Classic, Minimal\n- Options for window size, scale, rows, fonts, colors, borders, and fading\n- Fight timer, reset button, and drag-to-move title bar\n- Session history saved on reset (zone, date, duration, per-player totals)\n- Auto reset when entering a dungeon or starting a keystone run\n- Docking with Waynotes when both addons are installed\n- Slash commands: `/dmg` (aliases `/wdmg`, `/waydmg`)\n- Addon icon and release zip via the build script\n\nSee [CHANGELOG.md](https://github.com/Konlet/WayDMG/blob/master/CHANGELOG.md) for details."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-08",
+    "releaseDates": [
+      "2026-12-08"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "DMG"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "DMGDB"
+    ]
+  }
+}

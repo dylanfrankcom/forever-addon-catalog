@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "nowelcome",
+  "repo": "SeanShaffer88/NoWelcome",
+  "about": "# NoWelcome 0.1.0\n\nChoose which addons may show startup chat messages in WoW Forever (Interface 16001).\n\n## Install Or Update\n\n1. Close WoW before replacing addon files.\n2. For an update, remove the old `!NoWelcome` addon folder, then copy the new `!NoWelcome` folder into `Interface/AddOns`. Replacing the whole addon folder removes the unused diagnostic file from test builds.\n3. Keep your WoW `WTF` SavedVariables files to preserve existing choices.\n4. Start WoW and open **Settings → AddOns → NoWelcome**.\n\nChecked means allowed. Uncheck an addon to mute identifiable startup messages, or use **Check All** and **Uncheck All**. Bulk actions include search-hidden rows and retain your search. Choices save account-wide and apply on the next login or UI reload. New addons start allowed. NoWelcome prints no welcome message.\n\nThe native panel includes search, scrolling, addon/muted counts, visible-result counts and folder hints when display names differ.\n\n## Behavior And Limits\n\nFiltering ends 15 seconds after first world entry, 60 seconds after initialization, or on combat entry, whichever comes first. Other notices from muted addons may also be hidden during that window. Unknown or ambiguous sources and typed player/game/system messages pass through. Earlier messages, custom chat frames, cached original methods and messages outside startup may escape.\n\nStandard chat frames use bounded outer guards to handle late method replacement. Chattynator uses its optional public display-filter API without deleting backing history. Matching retained startup message IDs remain hidden on later redraws; new messages after startup are allowed. Safety caps allow output after 32 guard generations per frame, 128 Chattynator window/tab filters or 4,096 retained Chattynator decisions.\n\nKnown history/player-message sources remain protected even when unchecked: native output from Leatrix_Plus, EnhanceQoLChatSocial's ChatIM/ChannelHistory.lua and BasicChatMods' gmotd.lua. Chattynator lacks originating-file metadata, so its filter conservatively preserves output from those three addons. Their own notices may escape. Historical chat entries are preserved.\n\nNoWelcome uses no external runtime libraries, polling, telemetry or network calls. WoW stores account choices in NoWelcomeDB through its normal SavedVariables mechanism. Removing the addon does not remove that saved file.\n\n## Verification\n\nThe 0.1.0 package has local Lua 5.1 syntax, functional mock and static packaging checks. Earlier alpha.11 core tests observed selected startup filtering with Chattynator, Prat, BasicChatMods, BetterForeverChat and Lingo. Lingo's counter readback used a temporary typed own-report relay. Those observations do not certify every addon feature, combat/taint behavior, performance or all UI scales and keyboard paths. No fresh in-game check of the diagnostic-free 0.1.0 package was run.\n\nTemporary diagnostics, `/nowelcome` commands and status counters have been removed. The old diagnostic toggle is cleared when settings load; addon choices and unrelated saved data remain intact.\n\nReviewed UI source: Forever 1.60.1 (71139), commit d9c22e32cb240afb82bb2ecefbb78ef935333f59. The installed client's exact build was not inspected. See [verification evidence](https://github.com/SeanShaffer88/NoWelcome/blob/main/docs/VERIFICATION.md).\n\nRun trusted offline mocks from the repository root with `lua5.1 tests/run.lua !NoWelcome`; check Lua syntax with `luac5.1 -p`. The HTML mockup is illustrative, not a game screenshot.",
+  "releases": [
+    {
+      "tag": "v0.1.0",
+      "name": "NoWelcome 0.1.0",
+      "published": "2026-12-03",
+      "notes": "# NoWelcome 0.1.0\n\nFirst regular release for WoW Forever, Interface 16001.\n\n- Choose which addons may show startup chat messages under Settings → AddOns → NoWelcome.\n- Search the installed-addon list, use Check All or Uncheck All, and keep account-wide choices.\n- See addon/muted counts and readable folder hints.\n- Handle late chat-method replacement and optional Chattynator rendering while preserving protected history and typed game/player/system messages.\n- Temporary diagnostics and slash commands have been removed. The retired debug preference is cleared; existing addon choices remain intact.\n\n## Install\n\nClose WoW, replace the old `!NoWelcome` addon folder with the folder from the ZIP, and reopen WoW. Keep your `WTF` SavedVariables files to preserve choices. Open Settings → AddOns → NoWelcome.\n\n## Verification And Limits\n\nRelease 0.1.0 has local Lua 5.1 syntax, functional mock and package checks. Earlier alpha.11 core tests observed selected startup filtering with Chattynator, Prat, BasicChatMods, BetterForeverChat and Lingo; the Lingo readback required a temporary typed report relay. No fresh in-game check of the diagnostic-free release package was run.\n\nFiltering is limited to startup and ends on timeout or combat entry. Unknown sources, custom chat paths and some early/shared-library messages may escape; other startup notices from muted addons may also be hidden. Historical chat is preserved. Full combat/taint, performance, UI-scale/keyboard and third-party-feature coverage is not certified."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-03",
+    "releaseDates": [
+      "2026-12-03"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "!NoWelcome"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "NoWelcomeDB"
+    ]
+  }
+}

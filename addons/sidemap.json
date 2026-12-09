@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "sidemap",
+  "repo": "slgoodrich-dev/SideMap",
+  "about": "# SideMap\n\nFeeds the SideMap app (github.com/slgoodrich-dev/SideMapApp), which draws your map on a side monitor while the game stays fullscreen. For the WoW: Forever client.\n\n## Use\n\nThe addon draws a strip of colored blocks along the top edge of the screen (1,456 x 4 px, from the top left), ten times a second. The app reads it off the screen. Nothing goes back into the game.\n\n- `/sidemap`: strip on or off. Off, the app loses you.\n- `/sidemap info`: what the strip is sending.\n- `/sidemap unexplored`: the app shows unexplored land too, shaded. Game's map only; OpenMap has its own setting.\n- `/sidemap questie`, `/sidemap handynotes` (or `hn`), `/sidemap openmap`: switch each off in the app, as if it weren't installed. On by default.\n\nSettings are saved for the account. Alt+Z doesn't hide the strip.\n\n## What it pins\n\n- Questie's pins as its world map shows them, townsfolk included, with your icon choices.\n- Blizzard's quest marker where Questie has no pin for a quest, by Questie's hide rules. With Questie off, for every quest.\n- HandyNotes: the plugins you have on in HandyNotes, with their tooltips.\n- Flight points (gray until learned), your map pin, your corpse.\n\n## What the strip sends\n\n364 blocks of 4x4 px: 4 sync (white, black, white, black), 4 grays (0, 85, 170, 255), then 356 data blocks at 2 bits per color channel, 267 bytes:\n\n| Byte | |\n|---|---|\n| 0 | version (8) |\n| 1 | counter |\n| 2-3 | your map |\n| 4-7 | x, y (0 to 65535) |\n| 8 | facing, in 256ths of a turn |\n| 9 | flags: 1 combat, 2 dead, 4 instance, 8 no position, 16 position hidden, 32 no facing, 64 no Questie, 128 no OpenMap |\n| 10-264 | five slots of 51 bytes |\n| 265-266 | Fletcher checksum, both sums |\n\nEach slot is about one map:\n\n| Byte | |\n|---|---|\n| 0-1 | map |\n| 2 | pin set: random at load, +1 when the pins change |\n| 3-4 | first pin's index; 65535: text in place of pins |\n| 5-6 | pins in the set, up to 1,000 |\n| 7-30 | three pins of 8 bytes (x, y, icon with overlay in the top 2 bits, color 5-6-5, tip number), or 24 bytes of text |\n| 31-34 | tip number, tips in the set (up to 255), where the piece starts (a multiple of 8, +4 if it holds the end), stamp |\n| 35-50 | 16 bytes of text |\n\nOrder: your map's pins and changed tips, then the lists below, then your map's other tips, then other maps with something new. Then your map every other slot and the rest in turn.\n\nIcons: 1-24 Questie's, 31 your corpse, 32-61 a picture (number: icon - 32 + 30 x overlay), 62 and 63 Blizzard's marker, unfinished and finished. Questie's overlay: 1 bag, 2 cog.\n\nA tip is a quest and its progress, a HandyNotes tooltip, or a name. At most 240 bytes.\n\nLists, sent as the tips of a map with no pins:\n\n- 65535: Questie's icon choices, `<type> <file>`.\n- 65534: pictures by number: `q:` Questie icon, `g:` game texture, `f:` file ID, `a:` atlas, `h:` HandyNotes picture. Numbers never change; kept in SideMapDB.\n- 65533: `level <n>`, `fishing <n>`, `unexplored 1`; `doors 1` and `travel 1` while a HandyNotes plugin you have on shows dungeon doors (DungeonRaidLocations, WoW Forever), or boats, zeppelins, trams and portals (Traveler).\n- 65532: explored pieces, `<map> <w.h.x.y> ...` in base 36.\n- 65531: the dungeon you're in, from ForeverDungeonJournal's map of it: `dungeon <name>`, `start <floor>`, per floor `floor <n> tiles <stem>` (the game's `<stem>1` to `12`) or `floor <n> picture <right> <bottom> <path>`, `patch <n> <x0> <y0> <x1> <y1> <alpha> <path>`, `boss <n> <x> <y> <picture> <name>` (the journal's picture for it, a path without its ending, or `-` if it has none), `entrance <n> <x> <y>`. Places are shares of the 3:2 floor. Empty outside a dungeon.\n\nHandyNotes picture: `h:<scale>;<layer>;...`, each layer `<file>,<left>,<right>,<top>,<bottom>,<rrggbbaa>,<size>,<n|r|a>` (as is, round, glow).\n\n## Limits\n\n- No position in instances.\n- The strip has to be visible, and the screen at least 1,456 px wide.\n- Over 1,000 pins on a map, the busiest objectives are thinned. Past 255 tips, the rest lose theirs.\n\n## Install\n\nUnzip the release into `World of Warcraft\\_forever_\\Interface\\AddOns`. From the repo: run `install.sh`, then `/reload` in game.\n\n## Tests\n\nFrom the addon folder: `lua tests/harness.lua`\n\n## Release\n\nSee `RELEASING.md`.\n\n## License\n\nMIT",
+  "releases": [
+    {
+      "tag": "v0.1.1",
+      "name": "SideMap 0.1.1",
+      "published": "2026-12-08",
+      "notes": "- Eastern Plaguelands' four tower flight points removed.\n- Nighthaven flight point: druids only.\n\nUnzip into `World of Warcraft\\_forever_\\Interface\\AddOns`. Draws strip version 8, for SideMap app releases that read it (https://github.com/slgoodrich-dev/SideMapApp/releases).\n\nNot made or approved by Blizzard Entertainment."
+    },
+    {
+      "tag": "v0.1.0",
+      "name": "SideMap 0.1.0",
+      "published": "2026-12-07",
+      "notes": "First release. Feeds the SideMap app (https://github.com/slgoodrich-dev/SideMapApp/releases), which draws your WoW: Forever map on a side monitor while the game stays fullscreen.\n\nUnzip `SideMap-0.1.0.zip` into `World of Warcraft\\_forever_\\Interface\\AddOns` and log in. The addon draws a thin strip of colored blocks along the top edge of the screen for the app to read. The README has its slash commands.\n\nNot made or approved by Blizzard Entertainment."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-08",
+    "releaseDates": [
+      "2026-12-08",
+      "2026-12-07"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "SideMap"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "SideMapDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "SideMapCharDB"
+    ]
+  }
+}
