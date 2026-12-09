@@ -5,6 +5,11 @@
   "about": "# GravityUI\n\nModern, modular complete UI for World of Warcraft (Retail, Season 3).\nDevelopment build — installed in-game as `GravityUI` (folder `Interface\\AddOns\\GravityUI`, replaces GravityUI v1), slash command `/gui` (also `/gravityui`).\n\n## Structure\n\n| Folder | Purpose |\n|---|---|\n| `Core/` | Init, DB/profiles, theme, events, combat queue, media, pixel styling, modules, import/export, movers, slash, boot |\n| `Widgets/` | Themed controls (button, toggle, slider, dropdown, color swatch, edit boxes), window & scroll area, layout builder |\n| `Options/` | Options window + one page per area |\n| `Modules/` | Feature modules (one folder each), listed in `Modules/Modules.xml` |\n| `Media/` | Logo, own statusbar/shadow/glow textures, fonts, sounds |\n| `Profiles/` | Predefined installable profiles |\n\n## Rules\n\n- Never write fields or methods onto Blizzard frames (taint). Per-frame state lives in weak tables (`GUI.Utils.FrameData`).\n- Use `hooksecurefunc` / `HookScript` for Blizzard frames, never replace their functions.\n- Protected changes go through `GUI:RunOOC(fn, key)`.\n- Every design color comes from `GUI.Theme` and is bound via `GUI.Theme:Bind(obj, fn, tag)`.\n- Disabled modules create no frames and register no events.\n\n## Dev workflow\n\n`G:\\World of Warcraft\\_retail_\\Interface\\AddOns\\GravityUI` is a junction to this repository — edit, then `/reload`.",
   "releases": [
     {
+      "tag": "v5.16",
+      "published": "2026-12-09",
+      "notes": "# GravityUI\n\n## [v5.16](https://github.com/helmuth99/GravityUI/tree/v5.16) (2026-12-09)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.15...v5.16) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Nameplates: absorb events registered (widgets before oUF enable), whole-shield display like an overlay: missing health first, excess back over the health from the fill edge  \n- Nameplates: shield display 'whole shield over the health bar' (clamped to max health, shrinks per hit), default on plates  \n- Buff Reminder ready check: count top left while the time sits inside (no '5149' overlap)  \n- Buff Reminder: ready check consumables close with Blizzard's window after answering (option, default on)  \n- Pixel: forbidden frames (embedded item tooltip in widget tooltips) no longer error on border layout; changelog 5.14 / 5.15 / 5.16 as tagged  \n- Quest tracker: no tex coords on masked icons (bonus objective bars, item buttons)"
+    },
+    {
       "tag": "v5.15",
       "published": "2026-12-09",
       "notes": "# GravityUI\n\n## [v5.15](https://github.com/helmuth99/GravityUI/tree/v5.15) (2026-12-09)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.14...v5.15) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Bags: Free Slots tile accepts every item on the cursor (guild bank etc.), falls back to the next free slot when its slot was filled"
@@ -23,11 +28,6 @@
       "tag": "v5.12",
       "published": "2026-12-08",
       "notes": "# GravityUI\n\n## [v5.12](https://github.com/helmuth99/GravityUI/tree/v5.12) (2026-12-08)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.11...v5.12) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- TOC: 120200 (12.2 PTR loads GravityUI)  \n- Profiles > Characters: last played per character, bulk cleanup (not played for 3 months / never played / all except this + main)  \n- Revert \"12.2: TOC 120200, GUI.is122, Compat.CanAccess / BarValue\"  \n- Revert \"12.2: Cooldown Manager lock handling (skip refusing viewer items, lift refresh), untagged secrets kept off bars (resources, tracking bars, Damage Meter, M+ pull / kick gates, Skyriding), action bar proc alert / desaturation / shown lists, new boss frame container hidden\"  \n- 12.2: Cooldown Manager lock handling (skip refusing viewer items, lift refresh), untagged secrets kept off bars (resources, tracking bars, Damage Meter, M+ pull / kick gates, Skyriding), action bar proc alert / desaturation / shown lists, new boss frame container hidden  \n- 12.2: TOC 120200, GUI.is122, Compat.CanAccess / BarValue"
-    },
-    {
-      "tag": "v5.11",
-      "published": "2026-12-08",
-      "notes": "# GravityUI\n\n## [v5.11](https://github.com/helmuth99/GravityUI/tree/v5.11) (2026-12-08)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.10...v5.11) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Changelog: split into 5.08 / 5.09 / 5.10 / 5.11 as tagged  \n- Changelog 5.08 complete  \n- Buffs & Debuffs: own duration color also after Blizzard's SetTextColor (hour durations stayed yellow)  \n- Menus: hide our leftover box on pooled menus that come back restricted (NPC menu after a player menu looked greyed out)  \n- Menus: fade off by default (once), alpha reset on every show + safety restore - unit menus stayed half transparent  \n- Nameplates > Advanced: NPC names (CVar UnitNameNPC) - names on the game's friendly plates in instances  \n- Menus: restricted menus (e.g. NPC unit menus in instances) are not faded - they stayed half transparent  \n- UF tags: AFK / DND / dead / connected / classification checks secret-safe (UnitIsAFK is secret in instances)  \n- Proc glows (action bars, CDM, buff reminder): start in the loop state - new glow frames kept showing the whole start flipbook sheet  \n- Changelog: unit frame dispel look  \n- Unit frames: dispel highlight uses the Party & Raid look by default (one look everywhere, toggle per profile)"
     }
   ],
   "stats": {
@@ -36,6 +36,7 @@
     "contributors": 2,
     "lastRelease": "2026-12-09",
     "releaseDates": [
+      "2026-12-09",
       "2026-12-09",
       "2026-12-09",
       "2026-12-09",
@@ -58,7 +59,6 @@
       "2026-11-16",
       "2026-11-15",
       "2026-11-13",
-      "2026-11-09",
       "2026-11-09",
       "2026-11-09"
     ]
