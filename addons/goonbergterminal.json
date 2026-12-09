@@ -6,6 +6,12 @@
   "aboutTruncated": true,
   "releases": [
     {
+      "tag": "v0.70.1",
+      "name": "Goonberg Terminal 0.70.1",
+      "published": "2026-12-09",
+      "notes": "- **`/goon casino` opens the Flight Path Casino anywhere again**, not only on a flight path. Opened on the ground it stays until you close it (`/goon casino` again, or its X); opened on a flight it still folds away when you land. Flights are still the only time the banner offers it.\n- **New on the Chart: a buys and listings bar.** Under the stats, for whatever window the chart shows: Volume (gold bought plus gold newly listed), Buys in green (units bought and their gold, each at the price before it sold) and Listings in red (units newly listed and their gold), with a bar split by the two, and the change. Buys are Est. sold. Listings are what a scan found on top of what was left, so an expiry at the same scan hides as many: read them as a floor. Hover a column for what it counts."
+    },
+    {
       "tag": "v0.70.0",
       "name": "Goonberg Terminal 0.70.0",
       "published": "2026-12-08",
@@ -29,20 +35,15 @@
       "name": "Goonberg Terminal 0.68.1",
       "published": "2026-12-07",
       "notes": "- **New: a Volume filter on the Overview.** Sorted by % move, the top of the list used to fill with items nobody buys: one odd listing puts something up 4,000% with nothing sold. Pick 1+, 5+, 20+ or 50+ beside the price range and only items with at least that many estimated sales a day (over the last 7 days) stay, in the table, the heat map and the Top Gainer and Top Loser cards. Items whose sales haven't been measured yet are left out too. Your pick is kept between sessions. It's the filter the Deals tab had as Sold/day: that one is called Volume now too, and so is the Sold/Day column on Deals, Resets, Crafting and the Lab (still est. sales a day).\n- **Fixed: Net Worth showing 0 gold for your other characters.** Logging out saved the character you were on with no gold (the game already says 0 at that moment), so after switching, every other character showed 0 with \"gold last seen\" a minute ago. A character's gold is now kept through logout, and characters already left at 0 get their gold back at your next login. Net worth points saved while it was wrong stay as they are on the chart.\n- **Fixed: Net Worth missing the gold of characters you haven't played lately.** A character Net Worth hadn't saved gold for (last played before Net Worth came in, or only known from its bank or auctions) showed no gold, and characters you haven't logged into since then weren't listed at all. Both now take the gold from your gold list, matched to this realm and faction, so an alt with the same name on another realm isn't mixed in. Log into a character once and its own figure takes over."
-    },
-    {
-      "tag": "v0.68.0",
-      "name": "Goonberg Terminal 0.68.0",
-      "published": "2026-12-06",
-      "notes": "- **Looking for Group filters.** A small window beside the game's Looking for Group window (Browse): tick any roles (Tank, Healer, DPS) and classes, several at once, and the list shows only the listings that fit. Roles: players listed alone who'll play one of them, and groups that still have room for one. Classes: players of those classes, and groups with one in them. Tick both and a listing has to fit both. Players or groups can be hidden too. Your own listing always shows. The picks are kept between sessions; Clear resets them. Settings > Extras turns it off. (The game doesn't say which spec anyone plays, so there's no spec filter.)\n- **Live listings for gear** (#28, by Tox616). The Chart's Market Depth now loads live listings for gear and other non-stackable items, where it used to sit on \"Loading live listings...\". Buying from the list is still for stackable goods only: gear says to buy at the Auction House. Its searches follow the same rule as the rest: none while another addon is searching.\n- **Fixed: windows jumping when restored on ultrawide screens** (#37, by jakobdylanc). With a centred or scaled UI, the main window, the bank and bag value panels and the casino no longer shift each time they are reopened or rescaled.\n- **New: keep something you bought.** Bought gear to wear, or goods to use, and it sits under Positions as if it were waiting to be sold? Right-click it there (or `/goon pnl use <item> [count]`) and it leaves your open positions without counting as a loss. Right-click its \"kept for yourself\" line to undo. Bought gear you put on while the mailbox or Auction House is still open is now noticed too.\n- **Recipes know what vendors charge.** Materials a vendor sells (threads, vials, flux, coal, dyes, bleach, salt, spices and the like, 36 of them) are priced at the vendor when that is cheaper than the Auction House, even before you have opened that vendor. Open the vendor once and Goonberg uses the price you really pay. Hover a material to see both prices. `/goon price <item> forget vendor` drops the vendor price for an item.\n- **The dealings panel under the target frame can be moved or turned off.** Alt + drag it anywhere; it stays there, away from other unit frame add-ons. Settings > Panels has a switch for it, and one for the dealings altogether. `/goon player target off`, `on` or `reset` (back under the target frame) do the same.\n- **Settings, in categories.** The Settings tab is now a row of categories across the top (General, Tooltips, Auction House, Alerts, Panels, Data, Extras), each one a page that fits without scrolling, so it stays easy to find things as options are added. A search box at the end of the row looks through all of them: type \"popup\", \"guild\" or a slash command and the options that match are listed under their category, ready to set. It opens on the category you last had open, and on a narrow window the categories that don't fit go into a \"More\" menu. An option that does nothing while another is off is dimmed (the tooltip lines with tooltips off, buying everything under the cap outside direct mode, pop-ups after a guildmate's scan with Deal pop-ups off), and an option for an add-on you don't have says \"Not installed\" beside it. Two new buttons: **Reset panel positions** (General) puts everything of Goonberg's you've dragged back where it started (worth panels, Quick sell and Quick search, the panel under the target frame, AH popups, the casino, the minimap button), and **Move the AH buy popup** (Auction House) opens the box you drag to where the Buy popup should open. A button says what it did beside it for a moment.\n- **Fixed:** Rare find pop-ups went quiet when Deal pop-ups were switched off, though each has its own switch; the bank worth panel now shows at once when switched on with the bank open.\n- **Less lag at login and in crowded places.** Guild sharing no longer opens every item's saved price history fifteen seconds after login and each time a guildmate asks what you have (since 0.66.0). Auctionator's history is read again only for items it has new days for. The Adventure Guide's loot is read once a week, and after a game patch, rather than at every login. Open positions are recounted at login only, not after every loading screen. Goonberg no longer reads every line of the combat log window.\n- **Fixed: gear listings.** A piece of gear that sold out kept showing its old listings, Goonberg's own gear searches could be taken for another add-on's and hold its searches back, and another add-on refreshing a gear search went unnoticed.\n- **Fixed:** the casino window shifting after being dragged on a centred or scaled UI; the Loot tab breaking on a guildmate's kill that came without a boss or instance name; a guildmate's scan with a price or amount of zero being taken in; a scan not updating an item while an old Auctionator import sat ahead of it (players east of UTC); and deal pop-ups for the market you had just left after switching markets."
     }
   ],
   "stats": {
     "stars": 6,
     "openIssues": 5,
     "contributors": 7,
-    "lastRelease": "2026-12-08",
+    "lastRelease": "2026-12-09",
     "releaseDates": [
+      "2026-12-09",
       "2026-12-08",
       "2026-12-07",
       "2026-12-07",
@@ -91,7 +92,6 @@
       "2026-12-01",
       "2026-12-01",
       "2026-11-26",
-      "2026-11-24",
       "2026-11-24"
     ]
   },
