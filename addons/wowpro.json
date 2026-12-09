@@ -5,6 +5,11 @@
   "about": "# WoW-Pro-Guides\nA World of Warcraft addon bringing WoW-Pro's paper guides into the game as an addon..\n\nThis repository is for the code for the addon.\n\nAny bugs with the guides themselves should go to https://github.com/Ludovicus-Maior/WoW-Pro-Guides/issues or to our discord https://discord.gg/aarduK7 in \uD83D\uDCE8get-support",
   "releases": [
     {
+      "tag": "20261209",
+      "published": "2026-12-09",
+      "notes": "# Release 2026.12.09.A\n## Bug Fixes\n* **Forever** Support: The Ace3 r1428-alpha is now activated for Forever only until they release a final candidate\n* Update TOC files to 120107\n* Fix protected item use through secure overlay\n* Make GossipText comparison case insensitive\n* Clean up compatibility utilities, as the client API's are getting more similar\n* fix  trash step button and cancellation\n* Add opt-in quest discrepancy reporting\n* Fix group objective progress attribution\n* Prevent loot icons overlapping guide text\n* Add independent guide section backgrounds and borders\n* Add character-specific and account-wide reset options\n* Hide guide steps in Current Guide that don’t apply to the player’s race or class.\n* Defer quest objective mismatch checks until completion\n* Validate that fonts exist and reset to a safe default if not\n## Guide Updates\n* Forever Leveling\n\t* Alliance: Dun Morogh, Elwynn, Zephras Isle, Darkshore, Deadmines, Alliance (19-25, 25-30)\n\t* Horde: Durotar, Zephras Isle, Barrens 1, Horde Chapter 3, Winterspring\n* Mists Leveling\n\t* Searing Gorge\n* Retail Leveling\n\t* Belf Intro,\n* Forever Professions!"
+    },
+    {
       "tag": "20261121",
       "published": "2026-11-21",
       "notes": "# Release 2026.11.21.A\n## Bug Fixes\n* **Forever** Support\n\t* Note: Installing the Ace3 [r1424-alpha](https://www.curseforge.com/wow/addons/ace3/files/9350543) addon is **necessary** till Ace3 does a formal release.\n\t* The Ace3 addon is *not* necessary for the other WoW clients.\n\t* We will update the addon as frequently as necessary as the ecosystem catches up and we all collectively learn what tweaks Blizzard may have made.\n* Set the default DebugLevel to 0 correctly\n* Deprecate WoWProCharDB.DebugLevel and use WoWProCharDB.DebugLevel2 cause Ludo is stupid.\n* Make quest event handlers nil-safe; drop redundant QUEST_ACCEPTED update\n* Remove some compat util functions that are not needed\n## Guide Updates\n* Forever Leveling\n\t* Alliance: Dun Morogh, Elwynn, Teldrassil, Zephras Isle, Eastern Kingdom, Deadmines, Alliance (12-20, 19-25, 25-30), Stockades, Ruins of Maraudon Lordaeron\n\t* Horde: Durotar, Zephras Isle, Horde Chapters 1+2, Ragefire Chasm\n\t* Neutral: Sleeping Bag!"
@@ -23,19 +28,15 @@
       "tag": "20261105",
       "published": "2026-11-05",
       "notes": "# Release 2026.11.05.A\n## Bug Fixes\n* **Forever** Support\n\t* Note: Installing the Ace3 [r1424-alpha](https://www.curseforge.com/wow/addons/ace3/files/9350543) addon is **necessary** till Ace3 does a formal release.\n\t* The Ace3 addon is *not* necessary for the other WoW clients.\n\t* We will update the addon as frequently as necessary as the ecosystem catches up and we all collectively learn what tweaks Blizzard may have made.\n* Bad guide reference in *Forever/Horde/Guides.xml* fixed.\n* Adjust defaults for minimum height.\n* Fit titles and separate progress\n    - Keep the guide title on one line, shrinking only as needed to a 10 pt minimum.\n    - Show progress centered below the title, 2 pt smaller with a 10 pt minimum.\n    - Adjust the bar height to fit both lines and account for border insets.\n    - Restore the configured title size when space allows without changing saved settings.\n    - Clear progress when no guide is loaded.\n## Guide Updates\n* Forever\n\t* Alliance:\n\t\t* Dun Morogh, Elwynn,Zephras_Isle 1-12\n\t\t* Level 50-55 guide\n\t* Horde:\n\t\t* Durotar, Zephras_Isle, 1-12\n\t\t* The Barrens 15-18\n* TBC Alliance 50-55\n* Vanilla Horde: Durotar 1-12"
-    },
-    {
-      "tag": "20261104",
-      "published": "2026-11-04",
-      "notes": "# Release 2026.11.04.A\n## Bug Fixes (Long!)\n* **Forever** Support\n\t** Note: Installing the Ace3 [r1424-alpha](https://www.curseforge.com/wow/addons/ace3/files/9350543) addon is **necessary** till Ace3 does a formal release.\n\t** The Ace3 addon is *not* necessary for the other WoW clients.\n\t** We will update the addon as frequently as necessary as the ecosystem catches up and we all collectively learn what tweaks Blizzard may have made.\n* New Interactive Tutorial\n* Major Guide Window Improvements\n\t* Reworked window layout and row rendering for more consistent sizing and positioning.\n\t* Improved resizing, screen-edge handling, expansion anchors, and saved window geometry.\n\t* Drag the title bar, empty button-bar space, or settings cog to reposition the window when dragging is enabled.\n\t* Added Reset window to restore position, size, and scale without clearing guide progress or other settings.\n\t* Improved default window sizing, dark backgrounds, and toolbar spacing.\n\t* Fixed profile resets and switching so appearance and window settings apply correctly.\n\t* Fixed Eli-Theme failing to apply correctly after a reset and reload.\n* Settings and Usability: Reorganized configuration options.\n* Click a step icon to open Report Step Problem, with copyable diagnostic details and the community Discord link.\n* Updated addon loading so unsupported modules are excluded for the relevant game version.\n* Fixed a Lua error when scenarios end.\n* Prevented the guide from incorrectly auto-hiding inside Warlords of Draenor garrisons.\n* Added combat safeguards for window recovery.\n## Guide Updates\n* Forever Leveling Guides!\n* Updated Vanilla leveling content, including Horde Chapter 3, with additional community-submitted corrections.\n* Other guides may have been changed, but since we reorganized things, I can't tell what!"
     }
   ],
   "stats": {
     "stars": 145,
     "openIssues": 18,
     "contributors": 68,
-    "lastRelease": "2026-11-21",
+    "lastRelease": "2026-12-09",
     "releaseDates": [
+      "2026-12-09",
       "2026-11-21",
       "2026-11-12",
       "2026-11-08",
@@ -84,8 +85,7 @@
       "2024-07-25",
       "2024-07-24",
       "2024-07-12",
-      "2024-05-08",
-      "2024-05-03"
+      "2024-05-08"
     ]
   },
   "technical": {
