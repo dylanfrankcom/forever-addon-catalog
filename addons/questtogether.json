@@ -4,6 +4,18 @@
   "repo": "AlexAllocated/QuestTogether",
   "releases": [
     {
+      "tag": "v10.6.1",
+      "name": "QuestTogether 10.6.1",
+      "published": "2026-12-09",
+      "notes": "Release notes are readable again in every supported language.\n\n## Release-note text repaired\n\n- Restored apostrophes, accents, and translated text that appeared as question marks in the previous minor release notes. The corrected in-game notes are included in all eleven languages and will remain intact in release history.\n\n## Source and licensing\n\n[Exact corresponding source](https://github.com/AlexAllocated/QuestTogether/tree/1461ba4bca30e08f0b279f971f367b4eeaed188a) (commit `1461ba4bca30e08f0b279f971f367b4eeaed188a`). The attached source archive includes editable assets and build scripts.\n\nProject-owned work is GPL-3.0-only; [licensing scope and preserved third-party terms](https://github.com/AlexAllocated/QuestTogether/blob/1461ba4bca30e08f0b279f971f367b4eeaed188a/LICENSING.md) apply. Earlier MIT permissions remain unchanged."
+    },
+    {
+      "tag": "v10.6.0",
+      "name": "QuestTogether 10.6.0",
+      "published": "2026-12-09",
+      "notes": "Bring your party’s quest progress into FlareUI, with QT hover details and focus controls alongside its quest tracker. The Party Quest Log also gets a clearer map shortcut.\n\n## Party progress in FlareUI\n\n- QT automatically detects FlareUI when its public quest-tracker API is available. In /qt settings, open “Party Tracker & Focus” and set “Display” to “Hovered Quest” or “Focus and Hover”.\n- Hover a quest title or its objectives to see the Party Objective Tracker instead of FlareUI’s quest tooltip. Partially visible rows work too, and the panel stays aligned with the title as you move over indented objectives.\n- The handoff avoids a brief flash of FlareUI’s tooltip. Quest-item and focus buttons keep their own behavior; display modes without QT hover retain the original tooltip.\n\n> \uD83D\uDCA1 Tip: Trying it on your own? Turn off “Hide when not in a party” under “Party Tracker & Focus” to see the panel while solo.\n\n## Focus controls and clearer navigation\n\n- Party focus rings and follower markers appear beside FlareUI quests and use QT’s existing follow controls. In HUD edit mode, the focused quest panel can also snap to the active supported tracker.\n- The Party Quest Log’s book shortcut is now an outlined map icon. It still opens the quest in Blizzard’s quest log and map.\n- Other tracker authors can integrate through the documented public registration API. Each tracker still needs an adapter; installing an arbitrary tracker does not automatically add support.\n## Source and licensing\n\n[Exact corresponding source](https://github.com/AlexAllocated/QuestTogether/tree/0ba1e4ac4e3c23ed63c45422cdb0bb9ea6fbabae) (commit `0ba1e4ac4e3c23ed63c45422cdb0bb9ea6fbabae`). The attached source archive includes editable assets and build scripts.\n\nProject-owned work is GPL-3.0-only; [licensing scope and preserved third-party terms](https://github.com/AlexAllocated/QuestTogether/blob/0ba1e4ac4e3c23ed63c45422cdb0bb9ea6fbabae/LICENSING.md) apply. Earlier MIT permissions remain unchanged."
+    },
+    {
       "tag": "v10.5.4",
       "name": "QuestTogether 10.5.4",
       "published": "2026-12-09",
@@ -20,18 +32,6 @@
       "name": "QuestTogether 10.5.2",
       "published": "2026-12-04",
       "notes": "Smoother background updates during combat and dungeon runs.\n\n## Performance fixes\n\n- QT now spreads heavier background work across frames to help prevent script timeouts. Party synchronization and announcements remain enabled during combat.\n- Removed repeated cleanup of hidden minimap markers and unnecessary send-queue scans when no send credit is available.\n- Improved recovery across loading screens and added timing diagnostics to help identify slow or interrupted updates.\n\n## Source and licensing\n\n[Exact corresponding source](https://github.com/AlexAllocated/QuestTogether/tree/dac21851e1c171af55b3ab6857015432f8b18969) (commit `dac21851e1c171af55b3ab6857015432f8b18969`). The attached source archive includes editable assets and build scripts.\n\nProject-owned work is GPL-3.0-only; [licensing scope and preserved third-party terms](https://github.com/AlexAllocated/QuestTogether/blob/dac21851e1c171af55b3ab6857015432f8b18969/LICENSING.md) apply. Earlier MIT permissions remain unchanged."
-    },
-    {
-      "tag": "v10.5.1",
-      "name": "QuestTogether 10.5.1",
-      "published": "2026-12-04",
-      "notes": "A quick fix for the startup error introduced in 10.5.0.\n\n## Startup fix\n\n- Fixed a protected-action error during login on Forever. QT now checks combat-log access before registering its healing detector.\n- Correction to 10.5.0: automatic thanks for healing is unavailable on Forever because the required combat-log access is blocked. Thanks for buffs and resurrection remain available.\n\n## Source and licensing\n\n[Exact corresponding source](https://github.com/AlexAllocated/QuestTogether/tree/33c33af486b7625ff294e9f0a84476a155d6dfd6) (commit `33c33af486b7625ff294e9f0a84476a155d6dfd6`). The attached source archive includes editable assets and build scripts.\n\nProject-owned work is GPL-3.0-only; [licensing scope and preserved third-party terms](https://github.com/AlexAllocated/QuestTogether/blob/33c33af486b7625ff294e9f0a84476a155d6dfd6/LICENSING.md) apply. Earlier MIT permissions remain unchanged."
-    },
-    {
-      "tag": "v10.5.0",
-      "name": "QuestTogether 10.5.0",
-      "published": "2026-12-04",
-      "notes": "More useful party progress, and more ways to say thanks!\n\n## Party progress, even without QT\n\n- The Party Objective Tracker can now show the progress Blizzard provides when a party member?s QT details are unavailable?even if that player does not use QuestTogether. This replaces ?Loading? whenever the game has useful information to show.\n- Keep using your usual focused-quest or hover display. Native progress updates automatically, while QT?s detailed objectives and confirmed completion still take priority. Available information depends on what the game exposes.\n\n## Thank the players who lend a hand\n\n- Auto-thanks now celebrates effective healing from players outside your group, plus their resurrections once you accept and return to life. Repeated healing is grouped; declined or expired resurrection offers do not trigger thanks.\n- Open QT settings ? Emotes ? ?Automatically thank helpful players? to control buffs, heals and resurrection thanks together. Your existing auto-thanks preference is preserved.\n- QT uses the shared friendly emote pool, a short random pause and movement-aware choices. All thanks share cooldowns, and detection requires readable game data and available chat.\n\n## Source and licensing\n\n[Exact corresponding source](https://github.com/AlexAllocated/QuestTogether/tree/7cd6cf2f8d45fb1576e50175feac88d2fd91a033) (commit `7cd6cf2f8d45fb1576e50175feac88d2fd91a033`). The attached source archive includes editable assets and build scripts.\n\nProject-owned work is GPL-3.0-only; [licensing scope and preserved third-party terms](https://github.com/AlexAllocated/QuestTogether/blob/7cd6cf2f8d45fb1576e50175feac88d2fd91a033/LICENSING.md) apply. Earlier MIT permissions remain unchanged."
     }
   ],
   "stats": {
@@ -40,6 +40,8 @@
     "contributors": 6,
     "lastRelease": "2026-12-09",
     "releaseDates": [
+      "2026-12-09",
+      "2026-12-09",
       "2026-12-09",
       "2026-12-05",
       "2026-12-04",
@@ -85,9 +87,7 @@
       "2026-11-10",
       "2026-11-10",
       "2026-11-09",
-      "2026-11-09",
-      "2026-11-07",
-      "2026-11-05"
+      "2026-11-09"
     ]
   },
   "languages": [
