@@ -5,6 +5,21 @@
   "about": "# GravityUI\n\nModern, modular complete UI for World of Warcraft (Retail, Season 3).\nDevelopment build — installed in-game as `GravityUI` (folder `Interface\\AddOns\\GravityUI`, replaces GravityUI v1), slash command `/gui` (also `/gravityui`).\n\n## Structure\n\n| Folder | Purpose |\n|---|---|\n| `Core/` | Init, DB/profiles, theme, events, combat queue, media, pixel styling, modules, import/export, movers, slash, boot |\n| `Widgets/` | Themed controls (button, toggle, slider, dropdown, color swatch, edit boxes), window & scroll area, layout builder |\n| `Options/` | Options window + one page per area |\n| `Modules/` | Feature modules (one folder each), listed in `Modules/Modules.xml` |\n| `Media/` | Logo, own statusbar/shadow/glow textures, fonts, sounds |\n| `Profiles/` | Predefined installable profiles |\n\n## Rules\n\n- Never write fields or methods onto Blizzard frames (taint). Per-frame state lives in weak tables (`GUI.Utils.FrameData`).\n- Use `hooksecurefunc` / `HookScript` for Blizzard frames, never replace their functions.\n- Protected changes go through `GUI:RunOOC(fn, key)`.\n- Every design color comes from `GUI.Theme` and is bound via `GUI.Theme:Bind(obj, fn, tag)`.\n- Disabled modules create no frames and register no events.\n\n## Dev workflow\n\n`G:\\World of Warcraft\\_retail_\\Interface\\AddOns\\GravityUI` is a junction to this repository — edit, then `/reload`.",
   "releases": [
     {
+      "tag": "v5.14",
+      "published": "2026-12-09",
+      "notes": "# GravityUI\n\n## [v5.14](https://github.com/helmuth99/GravityUI/tree/v5.14) (2026-12-09)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.13...v5.14) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Libs: same state as the release packager (upstream oUF without the local tag patch, LibSharedMedia / LibCustomGlow as packaged)"
+    },
+    {
+      "tag": "v5.13",
+      "published": "2026-12-09",
+      "notes": "# GravityUI\n\n## [v5.13](https://github.com/helmuth99/GravityUI/tree/v5.13) (2026-12-08)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.12...v5.13) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Changelog 5.13 complete  \n- Community profile Cronix - DK: updated GravityUI string  \n- Profile backups: keep the last 5 (was 10), older lists trimmed  \n- Community profile Cronix - DK: new Edit Mode layout  \n- Characters: drop the 'never played with GravityUI 2' cleanup button  \n- Changelog: 5.12 (as tagged) and 5.13  \n- One import window for every import (full / modules / single module; into current or new named profile), module exports carry positions + on/off, community: into current possible, undo covers all  \n- Partial import (choose modules: settings, on/off, frame positions; into current or new profile) for strings and community profiles; undo last import; backup before every import"
+    },
+    {
+      "tag": "v5.12",
+      "published": "2026-12-08",
+      "notes": "# GravityUI\n\n## [v5.12](https://github.com/helmuth99/GravityUI/tree/v5.12) (2026-12-08)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.11...v5.12) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- TOC: 120200 (12.2 PTR loads GravityUI)  \n- Profiles > Characters: last played per character, bulk cleanup (not played for 3 months / never played / all except this + main)  \n- Revert \"12.2: TOC 120200, GUI.is122, Compat.CanAccess / BarValue\"  \n- Revert \"12.2: Cooldown Manager lock handling (skip refusing viewer items, lift refresh), untagged secrets kept off bars (resources, tracking bars, Damage Meter, M+ pull / kick gates, Skyriding), action bar proc alert / desaturation / shown lists, new boss frame container hidden\"  \n- 12.2: Cooldown Manager lock handling (skip refusing viewer items, lift refresh), untagged secrets kept off bars (resources, tracking bars, Damage Meter, M+ pull / kick gates, Skyriding), action bar proc alert / desaturation / shown lists, new boss frame container hidden  \n- 12.2: TOC 120200, GUI.is122, Compat.CanAccess / BarValue"
+    },
+    {
       "tag": "v5.11",
       "published": "2026-12-08",
       "notes": "# GravityUI\n\n## [v5.11](https://github.com/helmuth99/GravityUI/tree/v5.11) (2026-12-08)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.10...v5.11) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Changelog: split into 5.08 / 5.09 / 5.10 / 5.11 as tagged  \n- Changelog 5.08 complete  \n- Buffs & Debuffs: own duration color also after Blizzard's SetTextColor (hour durations stayed yellow)  \n- Menus: hide our leftover box on pooled menus that come back restricted (NPC menu after a player menu looked greyed out)  \n- Menus: fade off by default (once), alpha reset on every show + safety restore - unit menus stayed half transparent  \n- Nameplates > Advanced: NPC names (CVar UnitNameNPC) - names on the game's friendly plates in instances  \n- Menus: restricted menus (e.g. NPC unit menus in instances) are not faded - they stayed half transparent  \n- UF tags: AFK / DND / dead / connected / classification checks secret-safe (UnitIsAFK is secret in instances)  \n- Proc glows (action bars, CDM, buff reminder): start in the loop state - new glow frames kept showing the whole start flipbook sheet  \n- Changelog: unit frame dispel look  \n- Unit frames: dispel highlight uses the Party & Raid look by default (one look everywhere, toggle per profile)"
@@ -13,29 +28,17 @@
       "tag": "v5.10",
       "published": "2026-12-07",
       "notes": "# GravityUI\n\n## [v5.10](https://github.com/helmuth99/GravityUI/tree/v5.10) (2026-12-07)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.09...v5.10) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Boss frames (Unit Frames) on by default; healable NPCs off, old 'all boss units' frames turned off once  \n- Profiles: update Cronix - DK export string  \n- AFK screen: hide the minimap while it is up (its blips ignore UIParent alpha)  \n- Unit Frames > Boss (boss1-5 like Target/Focus, castbars, side auras); Party & Raid reorganized (Portrait/Party Targets on Party, Portrait/Group Label on Raid, Extra Frames tab), old boss frames -> Healable NPCs  \n- Support: /gui textdebug (text anchors of the boss frames)  \n- Boss frames 'All boss units': auto auras serve enemies and friendly NPCs at once (your debuffs + dispellable/boss debuffs, buffs without indicator spells, indicators on); preview paints indicators only on friendly bosses  \n- Boss frames: castbar, boss auras (auto: your debuffs + its buffs on enemies), buff indicators only on friendly units  \n- Indicator cards: one line each, summary cut before the buttons, short scope text; full-width rows no longer take a second line from rounding  \n- Scrollbars: thumb above the page content (clicks no longer swallowed), wider grab area, hover, click on the track in the options  \n- Party & Raid Buff Indicators page: preview + focus outline, cards, spell picker, which/look/when steps, quick setup  \n- Swing Timer options tab only where the game has swing data (hidden on Retail)"
-    },
-    {
-      "tag": "v5.09",
-      "published": "2026-12-07",
-      "notes": "# GravityUI\n\n## [v5.09](https://github.com/helmuth99/GravityUI/tree/v5.09) (2026-12-07)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.08...v5.09) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Options search: cleared after picking a result and when the window closes  \n- Options search: build the index in the background (6 ms per frame) instead of all pages at once - no more multi-second freeze"
-    },
-    {
-      "tag": "v5.08",
-      "published": "2026-12-07",
-      "notes": "# GravityUI\n\n## [v5.08](https://github.com/helmuth99/GravityUI/tree/v5.08) (2026-12-07)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.07...v5.08) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- CDM Resources: swing timer (main hand / off hand / ranged, WoW Forever C\\_SwingTimer), options + Edit Mode tab, changelog  \n- WoW Forever: Action Bars, Bags, Cooldown Manager, Buff Reminder on by default (opt-in removed), changelog 5.08"
-    },
-    {
-      "tag": "v5.07",
-      "published": "2026-12-07",
-      "notes": "# GravityUI\n\n## [v5.07](https://github.com/helmuth99/GravityUI/tree/v5.07) (2026-12-07)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.06...v5.07) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Changelog: 5.07 (BigWigs bar style, DK profile)  \n- Profiles: Cronix - DK BigWigs string (GravityUI bar style)  \n- BigWigs style: neutral grey track behind the progress line  \n- BigWigs style: background opacity option (default 65%)  \n- BigWigs style: progress line 7 px default + dim track behind it  \n- BigWigs style: progress line 5 px by default, adjustable (1-16 px)  \n- BigWigs style: GravityUI look - dark box, outlined texts, thin accent progress line (option: flat filled bar); no gradient  \n- BigWigs style: gradient fill, outlined theme texts with shadow, drop shadow, spark, darker background  \n- UI Styling: GravityUI bar style for BigWigs (accent unless colored in BigWigs); changelog 5.06"
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 1,
     "contributors": 2,
-    "lastRelease": "2026-12-08",
+    "lastRelease": "2026-12-09",
     "releaseDates": [
+      "2026-12-09",
+      "2026-12-09",
+      "2026-12-08",
       "2026-12-08",
       "2026-12-07",
       "2026-12-07",
@@ -57,10 +60,7 @@
       "2026-11-09",
       "2026-11-09",
       "2026-11-09",
-      "2026-11-07",
-      "2026-11-06",
-      "2026-11-06",
-      "2026-11-06"
+      "2026-11-07"
     ]
   },
   "technical": {
