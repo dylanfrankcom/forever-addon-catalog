@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "elvui-clicktohelp",
+  "repo": "Emzime/ElvUI_ClickToHelp",
+  "about": "# ElvUI ClickToHelp\n\n**ElvUI plugin.** Buff, dispel and heal your group by clicking (or hovering) the ElvUI party and raid frames. The raid leader can hand out buff assignments to every buffer of the group.\n\n[Français](#français) · [English](#english)\n\n---\n\n## Français\n\nPlugin pour **ElvUI** qui réunit trois modules, chacun activable séparément : **Buffs**, **Dissipation** (anciennement ElvUI_ClickToDispell) et **Soins**.\n\n### Buffs\n\n- **Premier buff manquant** : un raccourci lance le premier buff qui manque au joueur cliqué, un autre sa version de groupe (Prière, Illumination, Don, Bénédiction supérieure).\n- **Buffs par classe cible et par rôle** (tank, soigneur, dégâts), filtre par groupe de raid (1 à 8). Le paladin choisit une bénédiction par classe, et une bénédiction à part pour les tanks.\n- **Raccourcis par sort** en option : chaque buff et chaque bénédiction peut avoir le sien.\n- **Renouvellement** : un buff présent n'est relancé que s'il lui reste moins de 1 à 5 minutes (au choix).\n- **Buffer le suivant** : une seule touche (ou la molette), sans viser ; chaque appui lance le prochain buff manquant du groupe sur un joueur à portée. Hors combat.\n- **Version de groupe automatique** au-delà d'un nombre de joueurs qui en ont besoin (2 à 5).\n- **Rappel des buffs manquants** : petit cadre déplaçable avec les « Cadres mobiles » d'ElvUI.\n- **Assignations de raid** : le chef ou un assistant règle les buffs de chaque joueur et les envoie au groupe. Envoi impossible en combat, aucun message dans le chat. Les classes sans buff gardent l'onglet Raid quand elles sont chef ou assistant.\n\n| Classe | Classic Era, Forever, TBC | Wrath | Cataclysm, Mists | Retail |\n|---|---|---|---|---|\n| Prêtre | Robustesse, Esprit divin, Protection contre l'Ombre (et versions Prière) | idem | Robustesse | Robustesse |\n| Mage | Intelligence / Illumination des arcanes, Amplification, Atténuation | + Focalisation | Illumination des arcanes | Intelligence des arcanes |\n| Druide | Marque / Don du fauve, Épines | idem | Marque du fauve | Marque du fauve |\n| Paladin | Bénédictions et Bénédictions supérieures | sans Salut ni Lumière | Rois, Puissance | — |\n| Démoniste | Respiration interminable | idem | Intention sombre | — |\n| Moine | — | — | Legs de l'empereur, Legs du tigre blanc | — |\n| Évocateur, Chaman, Guerrier | — | — | — | Bénédiction du bronze, Furie des cieux, Cri de guerre |\n\n### Dissipation\n\n- Un raccourci par type de debuff : **Magie**, **Malédiction**, **Poison**, **Maladie**. Le sort est trouvé selon votre classe et vos sorts connus ; deux types qui lancent le même sort peuvent partager un raccourci (Épuration pour Poison et Maladie).\n- **Cible** : dissipation offensive sur les cadres de la cible et du focus (Dissipation de la magie, Expiation, Tir tranquillisant, Vol de sort, Apaisement, Consumer la magie selon la classe et la version du jeu).\n- **Signalement** sur le cadre d'un joueur qui a un debuff que vous pouvez retirer : icône du sort (position et taille réglables) et/ou **cadre qui clignote** avec une bordure à la couleur du type, mis à jour en combat.\n\n### Soins\n\n- Jusqu'à 12 de vos sorts de soin (soins, soins sur la durée, boucliers), chacun avec son raccourci, comme Clique. Seuls les sorts de soin appris par votre classe sont proposés. Pour les sorts à rangs, c'est le rang le plus élevé qui est lancé.\n\n### Raccourcis\n\n- Un seul raccourci par action, saisi directement : un **clic** avec Alt, Ctrl et/ou Maj (n'importe quel bouton de souris) agit en cliquant sur le cadre ; une **touche** (modificateurs et molette acceptés) agit sur le cadre survolé, en combat aussi. Les raccourcis s'appliquent aux cadres du joueur, du groupe et du raid, ainsi qu'aux cadres de la cible et du focus quand ils affichent un allié (option). Sur ces deux cadres, un même clic peut servir à la dissipation d'un allié et à la dissipation offensive d'un ennemi.\n- Garde-fous : doublons refusés, clics gauche, droit et milieu sans modificateur refusés (ciblage, menu, focalisation d'ElvUI), avertissement si un autre addon utilise déjà le raccourci.\n- Les raccourcis qui ne dépendent pas du joueur cliqué (dissipations, soins) sont aussi posés sur les cadres créés en plein combat.\n- Résumé de tous les raccourcis actifs dans l'onglet Général.\n\n### Installation\n\n1. Téléchargez `ElvUI_ClickToHelp-x.y.z.zip` dans Releases.\n2. Décompressez-le dans `Interface\\AddOns` (par exemple `_forever_\\Interface\\AddOns`) : vous devez obtenir le dossier `AddOns\\ElvUI_ClickToHelp`.\n3. **ElvUI** doit être installé et activé.\n\n### Utilisation\n\n- `/cth` ou `/clicktohelp` : ouvre les options (`/ec` > ClickToHelp).\n- `/cth on` / `/cth off` : active ou désactive le plugin.\n- Par défaut : **Alt + clic gauche** = premier buff manquant, **Alt + clic droit** = sa version de groupe, **Maj + clic** = dissipations (selon la classe).\n\nEn combat, le jeu interdit de modifier les sorts liés aux cadres : chaque raccourci de buff garde le choix fait juste avant le combat. Le plugin se désactive si **Clique** est chargé.\n\n### Compatibilité\n\nElvUI sur WoW Forever, Classic Era, TBC, Wrath, Mists et Retail. Traduit dans les 11 langues officielles du jeu.\n\n---\n\n## English\n\n**ElvUI** plugin with three modules, each one can be turned off: **Buffs**, **Dispel** (formerly ElvUI_ClickToDispell) and **Heals**.\n\n### Buffs\n\n- **First missing buff**: one shortcut casts the first buff the clicked player is missing, another its group version (Prayer, Brilliance, Gift, Greater Blessing).\n- **Buffs per target class and role** (tank, healer, damage), raid group filter (1 to 8). Paladins pick one blessing per class, and a separate blessing for tanks.\n- Optional **per-spell shortcuts**: every buff and blessing can have its own.\n- **Renewal**: a buff already on the player is only cast again when it has less than 1 to 5 minutes left (your choice).\n- **Buff the next one**: a single key (or the mouse wheel), no aiming; each press casts the next missing buff of the group on a player in range. Out of combat.\n- **Automatic group version** when enough players need it (2 to 5).\n- **Missing-buffs reminder**: small frame, movable with ElvUI's \"Movers\".\n- **Raid assignments**: the leader or an assistant sets each player's buffs and sends them to the group. Nothing is sent in combat, nothing is printed in the chat. Classes without buffs keep the Raid tab when they are leader or assistant.\n\n### Dispel\n\n- One shortcut per debuff type: **Magic**, **Curse**, **Poison**, **Disease**. The spell is found from your class and known spells; two types casting the same spell may share a shortcut (Cleanse for Poison and Disease).\n- **Target**: offensive dispel on the target and focus frames (Dispel Magic, Purge, Tranquilizing Shot, Spellsteal, Soothe, Consume Magic depending on class and game version).\n- **Dispel alert** on the frame of a player with a debuff you can remove: spell icon (position and size can be changed) and/or a **flashing border** in the debuff type color, updated in combat.\n\n### Heals\n\n- Up to 12 of your healing spells (heals, heals over time, shields), each with its own shortcut, like Clique. Only the healing spells learned by your class are offered. For spells with ranks, the highest rank is cast.\n\n### Shortcuts\n\n- One shortcut per action, recorded directly: a **click** with Alt, Ctrl and/or Shift (any mouse button) acts when clicking the frame; a **key** (modifiers and mouse wheel allowed) acts on the hovered frame, in combat too. Shortcuts work on the player, party and raid frames, and on the target and focus frames when they show an ally (option). On these two frames one click can dispel an ally and purge an enemy.\n- Safeguards: duplicates refused, left, right and middle click without a modifier refused (targeting, menu, ElvUI focus), warning when another addon already uses the shortcut.\n- Shortcuts that do not depend on the clicked player (dispels, heals) are also set on frames created in combat.\n- Summary of every active shortcut in the General tab.\n\n### Installation\n\n1. Download `ElvUI_ClickToHelp-x.y.z.zip` from Releases.\n2. Extract it into `Interface\\AddOns` (for example `_forever_\\Interface\\AddOns`): you should get the folder `AddOns\\ElvUI_ClickToHelp`.\n3. **ElvUI** must be installed and enabled.\n\n### Usage\n\n- `/cth` or `/clicktohelp`: open the options (`/ec` > ClickToHelp).\n- `/cth on` / `/cth off`: enable or disable the plugin.\n- Default: **Alt + left click** = first missing buff, **Alt + right click** = its group version, **Shift + click** = dispels (depending on class).\n\nIn combat the game forbids changing the spells bound to frames: each buff shortcut keeps the choice made right before the fight. The plugin turns itself off when **Clique** is loaded.\n\n### Compatibility\n\nElvUI on WoW Forever, Classic Era, TBC, Wrath, Mists and Retail. Translated into the 11 official game languages.\n\n---\n\n## License\n\n[MIT](https://github.com/Emzime/ElvUI_ClickToHelp/blob/main/LICENSE)",
+  "releases": [
+    {
+      "tag": "v1.0.0",
+      "name": "ElvUI_ClickToHelp v1.0.0",
+      "published": "2026-12-10",
+      "notes": "## ElvUI_ClickToHelp 1.0.0\n\n- Cache spell checks and defer shortcut updates\n- Add ElvUI ClickToHelp addon"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-10",
+    "releaseDates": [
+      "2026-12-10"
+    ]
+  },
+  "languages": [
+    "deDE",
+    "esES",
+    "esMX",
+    "frFR",
+    "itIT",
+    "koKR",
+    "ptBR",
+    "ruRU",
+    "zhCN",
+    "zhTW"
+  ],
+  "technical": {
+    "folders": [
+      "ElvUI_ClickToHelp"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era",
+      "forever",
+      "retail"
+    ],
+    "requires": [
+      "ElvUI"
+    ],
+    "savedVariablesPerCharacter": [
+      "ElvUI_ClickToHelpCharDB"
+    ]
+  }
+}
