@@ -5,6 +5,11 @@
   "about": "![ForeverCore icon](https://raw.githubusercontent.com/cjber/forever-core/main/media/icon-400.png)\n\n# ForeverCore\n\nA library for my own addons only (Adventure Guide, Shortest Path, SkillUp and the rest). It comes with those addons and needs no setup.\n\n  [![CI](https://github.com/cjber/forever-core/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/forever-core/actions/workflows/ci.yml)\n  [![Latest release](https://img.shields.io/github/v/release/cjber/forever-core)](https://github.com/cjber/forever-core/releases)\n\n**Interface:** 16001 (WoW: Forever, live client folder `_forever_`, beta `_classic_beta_`)\n\n## What it is\n\nForeverCore is a library, not a feature addon. Every Forever addon declares it with `## OptionalDeps: ForeverCore`,\nso the game loads the standalone library first when installed. Each addon also ships with an embedded copy. It has no settings page of its own. Your\nForever addons use it for:\n\n- **One tracker column.** Forever addons with a tracker section add it to the same column, a frame of its own that sits to\n  the left of the game's quest tracker, top edges level, and follows it when you move that tracker in Edit Mode. Drag\n  any section's header to put it anywhere; Lock in the header's right-click menu keeps it there. Scale it once, and\n  every addon follows. It never changes the game's quest tracker.\n- **A bug report window.** Each addon's report command opens a ready-to-copy report with the version, the client\n  build, the character, the place, recent errors, a performance table and a log.\n- **Debug capture.** `/forever debug on` turns on the client's own chat, combat and taint logs for a report and\n  `/forever debug off` puts the client's settings back, so a player can attach what the report needs without a\n  developer's addon.\n- **Shared tabs, settings and logs.** Addons share the world map quest log tabs, settings layout, error journal and debug log.\n\nThe column can wear an optional dark background from any section's right-click menu, drawn with the game's own tooltip\nbackground art. It offers off, 25%, 50%, 75% or 100%, and starts off, so a player who reads the tracker fine over dark\nterrain keeps the stock look.\n\n## Addon integration\n\nEach section belongs to the addon that provides the feature. See the suite's\n[ownership boundaries](https://github.com/cjber/forever-core/blob/main/docs/handoff/boundaries.md). Addons use the shared code through `ForeverCore.Register` and the\nmodules on the `ForeverCore` table; see\n[`docs/adoption.md`](https://github.com/cjber/forever-core/blob/main/docs/adoption.md). The shape every addon's own public API follows is in\n[`docs/api-conventions.md`](https://github.com/cjber/forever-core/blob/main/docs/api-conventions.md).\nA third-party addon reads the members it may rely on, and the suite's published APIs, in [`docs/api.md`](https://github.com/cjber/forever-core/blob/main/docs/api.md).\n\n## Install\n\nThe library comes with each Forever addon. To install the standalone library, drop the\n`ForeverCore` folder in `Interface/AddOns`. `/fcore tracker` prints the column's anchors, heights and combat state, which is\nthe same diagnostic the addons print from their own slash commands.\n\n## Development\n\nThe repo also owns a reusable offline UI mock renderer in [`tools/wowmock/`](https://github.com/cjber/forever-core/blob/main/tools/wowmock/README.md) and the Discord\nrelease digest in [`tools/discord_digest.py`](https://github.com/cjber/forever-core/blob/main/tools/discord_digest.py). Every tool pin lives in `tools/toolchain.json` and is\ninstalled by `.github/actions/toolchain` from the manifest of whichever repository calls it; a daily `bump-toolchain`\nworkflow moves them, and an hourly `dependabot-merge` job arms auto-merge for Dependabot's patch and minor updates in\nthis repo and every Forever addon, while a major waits for review.\n\n## Credits\n\nForeverCore is built on the game's own UI and the work of other addon authors, listed with every player who helped in\n[THIRD_PARTY.md](https://github.com/cjber/forever-core/blob/main/THIRD_PARTY.md).\n\nThanks to moshoutegong, ZiiMs, TechnoHunter, user_efwsfml273dlvfm5, serb1tar, tommyekholm, Crypa7, Shuro, dokiz, user_vyffn82yvmu3bflh, user_8vheexbirr5v6h4a, Laddylucks, thirex, axejess, p1tu, Mirades96, silhouetteone, kowakowa93, xh43k, cotijelucie, iPulse, _spada, Darkwavez76, Naburiel, MrFIXlT, deathmvp1, berserkerlxl, Alex21xx, Torpdotorgx, dryzee, procque, Fareed, Bolton_wow, hknylmz, Flangemuffler, Raynfeathyr, I3igAl, Wavebreaker90, Zerkuleez, user_h1s2g8ruvulbm6909075, KiraAkashiya, itanne99, existenzial, zobark, Naxorl, wesslan, AlexVMD, jonasherfort, BulletProof187, forleong and everyone who reported a bug or asked for a feature.\n\n## Licence\n\nGPL-3.0-or-later. See `LICENSE`.",
   "releases": [
     {
+      "tag": "v1.18.8",
+      "published": "2026-12-09",
+      "notes": "### Fixed\n\n- The tracker section's attach check now waits for combat to end instead of checking every few seconds through combat."
+    },
+    {
       "tag": "v1.18.7",
       "published": "2026-12-09",
       "notes": "### Fixed\n\n- **Logging in during combat no longer prints a false \"couldn't add a section to the objective tracker\" message.** The section attaches once combat ends. (#1191)"
@@ -23,19 +28,15 @@
       "tag": "v1.18.4",
       "published": "2026-12-05",
       "notes": "### Fixed\n\n- **A controller press on a menu button closes its open menu.** With the controller interface on, pressing the button that opened a suite menu again now closes it, as a second click does with the mouse, instead of opening it again in place. A right click still reopens the menu at the cursor. (#1150)"
-    },
-    {
-      "tag": "v1.18.2",
-      "published": "2026-12-04",
-      "notes": "### Fixed\n\n- **The game's add-on profiler charges each Forever addon its own work.** ForeverCore used to show the CPU cost of every Forever addon installed with it, at login, on zone changes and when windows open, while those addons showed none. Each addon now runs its files from a frame of its own, so the profiler bills them to that addon and ForeverCore shows only its own cost. (#1161)"
     }
   ],
   "stats": {
     "stars": 1,
-    "openIssues": 16,
+    "openIssues": 15,
     "contributors": 3,
     "lastRelease": "2026-12-09",
     "releaseDates": [
+      "2026-12-09",
       "2026-12-09",
       "2026-12-09",
       "2026-12-09",
@@ -81,7 +82,6 @@
       "2026-11-12",
       "2026-11-12",
       "2026-11-12",
-      "2026-11-11",
       "2026-11-11",
       "2026-11-11",
       "2026-11-11",
