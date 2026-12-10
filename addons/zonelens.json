@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "zonelens",
+  "repo": "arithmandar/ZoneLens",
+  "about": "# Zone Lens\n\nA lightweight WoW Forever addon that shows a zone's suggested level range when\nyou hover over it on Blizzard's world map. It also works when viewing a zone map\nitself. The name comes from the game and is localized by the client.\n\n## Installation\n\nCopy this folder as `ZoneLens` to\n`World of Warcraft\\_forever_\\Interface\\AddOns\\ZoneLens`, with\n`ZoneLens.toc` directly inside it. If you installed the earlier `ZoneLevels`\nfolder, remove it to avoid loading both copies. Restart the game or run\n`/reload`, open the world map, and hover over a zone.\n\nThe interface number targets Forever 1.60.1. If your client has a newer build,\nthe addon may need an updated interface number in the TOC.\n\n## Level ranges\n\nThe addon uses the client's range when available. Forever currently may return\nzeroes, so the addon falls back to approximate ranges for original-world zones,\nZephras Isle, and Riverglades. These are guides, not guaranteed creature or\nquest levels. Cities and zones without reliable range data show no level\ntooltip; Shen'dralas and Mount Hyjal are not currently in the fallback table.\nEach end of the range uses the game's difficulty color for that level relative\nto your character's current level.\n\n- Original-world ranges: [Warcraft Wiki: Zones by level (original)](https://warcraft.wiki.gg/wiki/Zones_by_level_(original)).\n- Forever zones: [Zephras Isle](https://warcraft.wiki.gg/wiki/Zephras_Isle) and [Riverglades](https://warcraft.wiki.gg/wiki/Riverglades).\n- Map IDs: [OpenMap Forever level data](https://github.com/openmap-world/openmap/blob/main/OpenMap/Data/Forever/Levels.lua).\n\n## Development\n\nRun `lua tests\\ZoneLensTest.lua` from the addon folder. The tests mock the\nWoW UI; an in-game check is still needed for actual map behavior and layout.\n\n## License\n\nZone Lens is licensed under the GNU General Public License, version 2 or\nany later version (GPL-2.0-or-later). See [LICENSE](https://github.com/arithmandar/ZoneLens/blob/main/LICENSE) and\n[NOTICE](https://github.com/arithmandar/ZoneLens/blob/main/NOTICE).",
+  "releases": [
+    {
+      "tag": "v1.1.0",
+      "published": "2026-12-08",
+      "notes": "# Changelog\n\n## v1.1.0 - Dec. 08, 2026\n\n- Color each level in the suggested range by its difficulty relative to the\n  player's current level.\n\n## v1.0.0 - Dec. 08, 2026\n\n- Initial release of Zone Lens for WoW Forever.\n- Show suggested zone levels when hovering over Blizzard's world map.\n- Use client-provided levels when available, with approximate fallback ranges\n  for original-world zones, Zephras Isle, and Riverglades."
+    },
+    {
+      "tag": "v1.0.0",
+      "published": "2026-12-08",
+      "notes": "# Changelog\n\n## v1.0.0\n\n- Initial release of Zone Lens for WoW Forever.\n- Show suggested zone levels when hovering over Blizzard's world map.\n- Use client-provided levels when available, with approximate fallback ranges\n  for original-world zones, Zephras Isle, and Riverglades."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-08",
+    "releaseDates": [
+      "2026-12-08",
+      "2026-12-08"
+    ]
+  },
+  "languages": [
+    "deDE",
+    "esES",
+    "esMX",
+    "frFR",
+    "itIT",
+    "koKR",
+    "ptBR",
+    "ruRU",
+    "zhCN",
+    "zhTW"
+  ],
+  "technical": {
+    "folders": [
+      "ZoneLens"
+    ],
+    "editions": [
+      "forever"
+    ]
+  }
+}

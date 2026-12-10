@@ -5,6 +5,11 @@
   "about": "# DailyReals\n\n[Español](https://github.com/GG-Forge-Dev/daily-reals/blob/main/README.es.md)\n\nAddon for WoW Forever (client 1.60, Interface 16001). Tracks which dungeon bosses already gave you **Tarnished Undermine Reals** today and which are still left. In English, Spanish and Portuguese.\n\n## Usage\n- Minimap icon (also collected by minimap button bags) or `/reals`: open or close the window. `/dailyreals` always works too; Spanish clients also get `/reales` and Portuguese clients `/reais`.\n- `/reals reset`: clear today's list. `/reals minimap`: show or hide the minimap icon.\n- Loot reminder: when a listed boss is dead and you have not taken its reals, a small coin at the top of the screen reminds you (and its tooltip says how many). It sees the death when the boss is your target or under your mouse. `/reals reminder` turns it off.\n- In the window: click a boss to mark or unmark it by hand, click a dungeon to fold it, drag the corner to resize.\n\n## How it knows\nWhen you loot, it checks which corpse each stack comes from. Taking reals from a listed boss marks it as collected; if that boss's loot has no reals, it is marked \"no reals\" (you already got them today). It is right even when several bosses die at once. It does not read the combat log.\n\nThe list clears itself at the daily quest reset.",
   "releases": [
     {
+      "tag": "v0.5.2",
+      "published": "2026-12-10",
+      "notes": "# DailyReals 0.5.2\n\n- The loot reminder now shows up as soon as your group defeats a boss, without targeting or mousing over the corpse. Inside dungeons the game hides who each NPC is, so the reminder now uses the end of the boss encounter.\n- Bosses without an encounter (Ezra Grimm, Pusillin, Shade of Hakkar) still need to be targeted or moused over.\n\n# DailyReals 0.5.1\n\nFirst public release.\n\n- Daily checklist of the 79 dungeon bosses that drop Tarnished Undermine Reals, grouped by dungeon.\n- Exact detection when you loot, even when several bosses die at once.\n- Subtle loot reminder: a small coin at the top of the screen when a boss with reals is dead and not looted, plus a tooltip line on the corpse.\n- Cap warnings before 165 reals.\n- Compact, resizable window with foldable dungeons and a minimap icon (LibDBIcon).\n- English, Spanish and Portuguese."
+    },
+    {
       "tag": "v0.5.1",
       "published": "2026-12-06",
       "notes": "# DailyReals 0.5.1\n\nFirst public release.\n\n- Daily checklist of the 79 dungeon bosses that drop Tarnished Undermine Reals, grouped by dungeon.\n- Exact detection when you loot, even when several bosses die at once.\n- Subtle loot reminder: a small coin at the top of the screen when a boss with reals is dead and not looted, plus a tooltip line on the corpse.\n- Cap warnings before 165 reals.\n- Compact, resizable window with foldable dungeons and a minimap icon (LibDBIcon).\n- English, Spanish and Portuguese."
@@ -14,8 +19,9 @@
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-12-06",
+    "lastRelease": "2026-12-10",
     "releaseDates": [
+      "2026-12-10",
       "2026-12-06"
     ]
   },
