@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "sanbeisuspin",
+  "repo": "LeoQuote/SanbeisuSpin",
+  "about": "# SanbeisuSpin\n\n跳起来，在空中转体，落地那一刻在头顶飘出评分 —— 像跳水比赛的记分牌。\n\n装上就生效，零配置。\n\n## 玩法\n\n1. 跳起来，在空中把角色转起来，落地。\n2. 落地瞬间结算，头顶飘出分数、品级和一句话说明，上浮后渐隐。\n3. 地面上转身不算，空跳不算，转不够 0.75 周不算 —— 不打扰普通跑跳。\n\n圈数按半周取整：转 2.4 周会算成「两周半」，差的那点按完成度扣分。角度显示的是实际转过的精确值。\n\n## 评分\n\n| 维度 | 看什么 | 权重 |\n| --- | --- | --- |\n| 完成度 | 离最近的半周有多近 | 60% |\n| 平稳度 | 转速匀不匀 | 40% |\n| 抖动 | 中途反向，每次扣 0.2 | 扣分 |\n\n**转几周不影响分数**：五周和半周，精度一样分数就一样。只看你转得正不正、稳不稳。\n\n手感大致是：正对半周又稳 9.8；偏十几度 8.8；偏二十度 8.4；欠转 60° 7.8；欠转四分之一圈 6.1。\n\n## 品级\n\n| 分数 | 品级 | 颜色 |\n| --- | --- | --- |\n| 9 – 10 | 传说 | 橙 |\n| 7 – 9 | 史诗 | 紫 |\n| 6 – 7 | 稀有 | 蓝 |\n| 6 以下 | 金色稀有 | 暗金 |\n\n飘字长这样：\n\n```\n        传说\n        9.9\n向前转体两周半 851°\n```\n\n## 命令\n\n`/sanbeisu`（别名 `/sbs`、`/spin`）\n\n| 子命令 | 作用 |\n| --- | --- |\n| 无参数 | 状态 + 帮助 |\n| `on` / `off` | 开关 |\n| `sens loose\\|normal\\|strict` | 灵敏度（也认「灵敏/标准/严格」），同时带上起评门槛 |\n| `turns 0.75` | 单独改起评门槛（周） |\n| `flight` | 御空 / 载具飞行是否也算转体（默认不算） |\n| `demo` | 连放四条示例，四种品级各一条 |\n| `selftest` | 用合成数据跑内建自检 |\n| `sound` | 音效开关 |\n| `debug` | 每 0.5 秒打印角速度，调阈值时用 |\n| `reset` | 重置配置 |\n\n## 几条要知道的边界\n\n- **只认偏航**：客户端只给朝向（yaw）和「是否在空中」，没有俯仰，所以前空翻 / 后空翻测不出来。\n- **战斗中完全停摆**：不算、不出字、不响，出战斗自动恢复。\n- **飘字是屏幕坐标**：客户端没有世界坐标转屏幕的接口，锚点固定在屏幕中心上方（`SanbeisuSpinDB.anchor`，想改就改存档里的 `x` / `y`）。\n\n## 多语言\n\n所有给玩家看的字都在 `SanbeisuSpin/Locales.lua` 的 `zhCN` 表里（键名清单也就是它）。\n\n`Locales_enUS.lua` 是英文的壳子：把对应行前面的 `--` 删掉、值换成英文就生效，没填的键继续显示中文，可以一条一条补。\n\n周数写法用的是汉字数字（`Wording.CountTitle`），英文要换成 \"3.5 turns\" 这类写法需要另外替换那个函数。\n\n## 文件结构\n\n```\nSanbeisuSpin/\n├── SanbeisuSpin.toc\n├── Locales.lua       # 多语言：默认中文 + 覆盖机制\n├── Locales_enUS.lua  # 英文（待填）\n├── Core.lua          # 配置、事件、调度、斜杠命令\n├── Tracker.lua       # 纯逻辑：采样流 + 空中状态 -> 一次动作\n├── Grader.lua        # 纯逻辑：动作 -> 评分\n├── Wording.lua       # 纯逻辑：评分 -> 文案\n├── Sensor.lua        # 运行时：读朝向与空中状态（唯一依赖游戏接口的输入层）\n├── Display.lua       # 运行时：头顶飘字（品级 / 分数 / 说明，上浮渐隐）\n└── Diagnostics.lua   # 运行时：效果预览、内置自检\ntests/\n├── run.lua           # 离线逻辑测试，不需要游戏\n└── smoke.lua         # 假 WoW API 跑通整条链路\n```\n\n`Tracker` / `Grader` / `Wording` 不碰任何 WoW API，纯逻辑、可离线测试。\n\n## 开发\n\n```bash\nlua tests/run.lua     # 逻辑测试\nlua tests/smoke.lua   # 端到端冒烟\n./localtest.sh        # 复制到本机两个客户端目录\n```\n\n`lua` 不在 PATH 里时用绝对路径 `/opt/homebrew/bin/lua`。",
+  "releases": [
+    {
+      "tag": "1.0.2",
+      "published": "2026-12-09",
+      "notes": "# SanbeisuSpin\n\n## [1.0.2](https://github.com/LeoQuote/SanbeisuSpin/tree/1.0.2) (2026-12-09)\n[Full Changelog](https://github.com/LeoQuote/SanbeisuSpin/compare/1.0.1...1.0.2) [Previous Releases](https://github.com/LeoQuote/SanbeisuSpin/releases)\n\n- Update main.yml  \n- Add .pkgmeta for package configuration  \n- add auto release (#1)  \n    * Create main.yml  \n    * Update SanbeisuSpin.toc"
+    },
+    {
+      "tag": "1.0.1",
+      "published": "2026-12-09",
+      "notes": "**Full Changelog**: https://github.com/LeoQuote/SanbeisuSpin/commits/1.0.1"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-09",
+    "releaseDates": [
+      "2026-12-09",
+      "2026-12-09"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "SanbeisuSpin"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era",
+      "forever",
+      "retail"
+    ],
+    "savedVariables": [
+      "SanbeisuSpinDB"
+    ]
+  }
+}
