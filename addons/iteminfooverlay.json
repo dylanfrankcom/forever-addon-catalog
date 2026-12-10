@@ -5,6 +5,11 @@
   "about": "# ItemInfoOverlay\n[![Curseforge](https://cf.way2muchnoise.eu/short_1229101_downloads.svg)](https://www.curseforge.com/wow/addons/item-info-overlay)\n\nOther Language README:  \n[简体中文](https://github.com/Sanluli36li/ItemInfoOverlay/blob/main/README-zhCN.md)\n \n# Feature\n\nDisplays item level (including Keystone level), binding type (BoE/WuE), and item type (equipment slot, profession recipe, mount, toy, pet) above item icons.  \n![](https://img.nga.178.com/attachments/mon_202503/26/7mQ7i87-idfvKgToS4l-3f.jpg)\n![](https://img.nga.178.com/attachments/mon_202503/26/7mQ7i87-6ph5KdToS49-3m.jpg)  \n\nShows item level, enchants, gems, and missing enchant alerts on equipment icons in the Character Frame and Inspect Frame.  \nAdds a total item level display at the bottom of the Inspect Frame.  \n![](https://img.nga.178.com/attachments/mon_202503/26/7mQ7i87-addxZtT3cSvz-gq.jpg)  \n  \nAdds an equipment summary panel on the right side of the Character Frame and Inspect Frame for quick access to gear stats, set bonuses, and other details. \n![](https://img.nga.178.com/attachments/mon_202504/08/7mQ2v-2dh0ZhT3cSi0-g8.jpg)  \n\nChat Link Enhancements  \n![](https://img.nga.178.com/attachments/mon_202503/19/5kQ2v-jp0cK8ToS8j-12.jpg)\n\n# Compatibility\nThe following addons have been tested for compatibility and generally work as expected:  \n|Category|Addon|Compatibility|\n|-|-|-|\n|Inventory|[Baganator](https://www.curseforge.com/wow/addons/baganator)|Compatible. Go to Baganator Settings → Icons → Item Corners and disable Item Level to avoid overlapping displays.|\n|Inventory|[Bagnon](https://www.curseforge.com/wow/addons/bagnon)|Compatible|\n|UI Overhaul|[ElvUI](https://tukui.org/elvui)|Compatible. Disable the following to prevent overlap:\nElvUI Settings → General → Blizzard UI Improvements → Item Level → Show Inspect/Character Info\nElvUI Settings → Bags → General → Item Level → Enable|\n|UI Overhaul|[NDui](https://ngabbs.com/read.php?tid=5483616&rand=929)|Compatible. Disable the following:\nNDui Settings → Convenience → Show Gem/Enchant Info\nNDui Settings → Bags → Show Item Levels\nNDui Settings → Chat → Show Item Levels in Chat Links|\n|Inventory|[NDui Bags](https://ngabbs.com/read.php?tid=34318074)|Compatible. Disable NDui_Bags → Show Item Levels in addon settings.|\n||||\n|Database|[Battle Pet Breed ID](https://www.curseforge.com/wow/addons/battle_pet_breedid)|If enabled, the item icon of caged pets will also display their BreedID.|",
   "releases": [
     {
+      "tag": "2.5.2",
+      "published": "2026-12-10",
+      "notes": "# ItemInfoOverlay\n\n## [2.5.2](https://github.com/Sanluli36li/ItemInfoOverlay/tree/2.5.2) (2026-12-10)\n[Full Changelog](https://github.com/Sanluli36li/ItemInfoOverlay/compare/2.5.1...2.5.2) [Previous Releases](https://github.com/Sanluli36li/ItemInfoOverlay/releases)\n\n- fix(utils): 颜色值为 nil 时按白色处理  \n    存档里还没有颜色值(老配置, 或代理设置项的颜色项从未写入默认值)时,  \n    GetRGBAFromHexColor 会直接 strsub(nil, 1, 1) 报错. 先判断类型再判断前缀.  \n- docs(core): 同步 GetConfig 拼接完整键的注释  \n- refactor: 按模块创建顺序遍历, 保证 ForAllModules 顺序稳定  \n    原来用 pairs(AddOn.Modules) 遍历, 顺序由表的哈希决定, 同样的事件在不同会话  \n    里可能以不同顺序通知模块. OnLoad / Startup / OnLogin / AfterLogin 这些钩子里  \n    跨模块的依赖 (例如\"先初始化缓存再使用\") 就变成碰运气.  \n    - NewModule 时把模块名追加到 ModuleOrder (即文件加载顺序, 与 .toc 一致)  \n    - ForAllModules 改为按 ModuleOrder 遍历  \n    - GetConfig 增加注释, 说明不传 key 时返回整张模块配置表, 模块里必须显式传 key  \n    与 SanluliUtils 仓库保持 Core.lua 一致."
+    },
+    {
       "tag": "2.5.1",
       "published": "2026-12-10",
       "notes": "# ItemInfoOverlay\n\n## [2.5.1](https://github.com/Sanluli36li/ItemInfoOverlay/tree/2.5.1) (2026-12-10)\n[Full Changelog](https://github.com/Sanluli36li/ItemInfoOverlay/compare/2.5.0...2.5.1) [Previous Releases](https://github.com/Sanluli36li/ItemInfoOverlay/releases)\n\n- perf: 按 itemString 缓存物品链接的 tooltip 解析结果  \n    原来每条聊天消息里的每个物品链接都要调一次 C\\_TooltipInfo.GetHyperlink,  \n    这个接口会完整构造一遍 tooltip (包含插槽、绑定等所有行), 在频道刷屏或者  \n    一次贴多个链接时开销很明显.  \n    - 抽出 GetItemTooltipData, 按 itemString (metaData) 缓存 bonding / canUse /  \n      插槽图标 / 物品等级  \n    - 缓存里只存原始信息, 插槽是否显示仍由 displaySockets 现读配置决定,  \n      避免开关切换后读到旧结果  \n    - 拿不到有效 tooltip 时不缓存, 下次再试; 超过 300 条直接整表清空, 不维护 LRU  \n    - 解析逻辑本身没有变化, 只是从每条消息一次变成每个 itemString 一次  \n    与 SanluliUtils 仓库同步.  \n- fix: 修复物品等级行解析的 nil 与参数错位  \n    tooltipInfo.lines 里并不是每行都有 leftText (空行、分隔线等), 原来直接  \n    strfind(line.leftText, ...) 会因第一个参数为 nil 报错.  \n    另外 ITEM\\_LEVEL:gsub(\"%%d\", \"%%d+\") 处在 strfind 的最后一个实参位置, gsub 的  \n    第二个返回值 (替换次数) 会被一并传进去, 变成 strfind 的 init 参数. 目前  \n    ITEM\\_LEVEL 里只有一个 \"%d\", init 正好等于 1 所以没出问题, 但这是个定时炸弹.  \n    改为: 顶层用局部变量算出 ITEM\\_LEVEL\\_PATTERN (顺带省掉每条消息每个链接的重复  \n    拼接), 解析前先判 line.leftText 是否存在.  \n    与 SanluliUtils 仓库同步.  \n- chore: 去掉公会新闻钩子里的调试残留  \n    if true and (...) 里的 true 是调试时留下的, 语义上等于原来的条件, 直接删掉即可,  \n    避免以后有人误以为这里还有个待补的判断.  \n    与 SanluliUtils 仓库同步."
@@ -23,11 +28,6 @@
       "tag": "2.4.24",
       "published": "2026-11-20",
       "notes": "# ItemInfoOverlay\n\n## [2.4.24](https://github.com/Sanluli36li/ItemInfoOverlay/tree/2.4.24) (2026-10-19)\n[Full Changelog](https://github.com/Sanluli36li/ItemInfoOverlay/compare/2.4.23...2.4.24) [Previous Releases](https://github.com/Sanluli36li/ItemInfoOverlay/releases)\n\n- fix: 更新接口  \n- fix: 更新接口"
-    },
-    {
-      "tag": "2.4.23",
-      "published": "2026-10-15",
-      "notes": "# ItemInfoOverlay\n\n## [2.4.23](https://github.com/Sanluli36li/ItemInfoOverlay/tree/2.4.23) (2026-10-15)\n[Full Changelog](https://github.com/Sanluli36li/ItemInfoOverlay/compare/2.4.22...2.4.23) [Previous Releases](https://github.com/Sanluli36li/ItemInfoOverlay/releases)\n\n- fix: 更新接口"
     }
   ],
   "stats": {
@@ -36,6 +36,7 @@
     "contributors": 3,
     "lastRelease": "2026-12-10",
     "releaseDates": [
+      "2026-12-10",
       "2026-12-10",
       "2026-12-09",
       "2026-12-08",
