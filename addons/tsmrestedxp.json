@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "tsmrestedxp",
+  "repo": "byWulf/wow-tsm-restedxp",
+  "about": "# RestedXP Shopping List for TSM\n\nShows the items your [RestedXP](https://www.restedxp.com/) guide wants you to buy at the auction house, in the quantity you still need, and searches them in [TradeSkillMaster](https://www.curseforge.com/wow/addons/tradeskill-master) with one click. TSM then stops at exactly the quantity you still need.\n\nWhen you open the auction house, a small window **RestedXP Shopping** opens next to the auction house window (TSM's or the default one, it follows when you switch). It lists every item the remaining steps of your current RestedXP guide and the guide after it tell you to buy from an auctioneer, minus what you already have, with an estimated price (TSM `dbmarket`).\n\n## Supported game versions\n\n| Version | Interface |\n|---|---|\n| WoW Forever | 16001 |\n\nClassic Era and other versions are not supported.\n\n## Requirements\n\n- TradeSkillMaster\n- RestedXP Guides with a guide loaded\n\n## Installation\n\nInstall it from [CurseForge](https://www.curseforge.com/wow/addons/restedxp-shopping-list-for-tsm), e.g. with the CurseForge app.\n\nFor a manual installation, note that the folder in your AddOns directory **must** be named `TSMRestedXP`, otherwise WoW will not load the addon:\n\n```bash\ncd \"C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns\"\ngit clone https://github.com/byWulf/wow-tsm-restedxp.git TSMRestedXP\n```\n\nAlternatively, download the ZIP from the [releases](https://github.com/byWulf/wow-tsm-restedxp/releases) and extract it into `Interface/AddOns`.\n\nThen `/reload` in game.\n\n## Usage\n\n1. Open the auction house. If the guide wants you to buy something, the window **RestedXP Shopping** opens.\n2. Click **Search all in TSM**. The addon enters a search like `i:2449/x5;i:765/x3` into the search box of TSM's **Browse** tab and starts it. `i:<itemID>` is an exact match and `/x<number>` is the maximum quantity TSM lets you buy.\n3. Buy as usual in TSM. The list updates by itself after every purchase.\n\nClick a single row to search only that item. Hover a row to see how many the guide needs and how many you have.\n\nTSM has no official way for other addons to start a search, so the addon fills TSM's search box like you would. If that ever fails (e.g. after a TSM update, or when TSM shows another tab), the filter is shown at the bottom of the window: click it, copy it with Ctrl+C and paste it into the TSM search.\n\nIf you close the window, it stays closed until you open the auction house again.\n\nThe window is in English and German (other client languages show English). The TSM search box is found in every language TSM supports, and the guide detection works with translated guides too.\n\nSlash commands:\n\n- `/txp` (or `/tsmrestedxp`): show or hide the window\n- `/txp list`: print the list in the chat\n- `/txp reset`: put the window back next to the auction house window after you moved it\n- `/txp debug`: show whether the TSM window and its search box were found (helpful for bug reports)\n\n## Tip: keep what you bought\n\nThe items you buy this way are often needed only much later in the guide. To make sure you don't sell, bank or destroy them by accident in the meantime, have a look at [ArkInventory [Rules] RestedXP](https://www.curseforge.com/wow/addons/arkinventory-rules-restedxp). It lets ArkInventory put every item your RestedXP guide still needs into its own bar, so it is out of the way of your junk and sell rules.\n\n## Which items count\n\nA guide step counts as an auction house purchase when it\n\n- is marked as an auction house step in the guide (`#ah`, hidden by RestedXP in Solo Self Found mode),\n- targets an auctioneer (`.target Auctioneer …`), and\n- asks you to collect items (`.collect itemID,quantity`).\n\nFrom these steps the addon takes\n\n- the current step and all following steps of the loaded guide, plus earlier steps that are still active, leaving out steps you skipped,\n- all steps of the next guide (`#next`),\n- only steps RestedXP would show for your character (class, season, phase, dungeon and other step filters),\n- per item the largest quantity of any of these steps, minus the items in your bags, bank and mailbox. Items you just bought at the auction house count right away, because TSM tracks them as mail until you pick them up. Items whose quest is already turned in are left out. For the active step, quest objectives you already completed are subtracted, like RestedXP does.\n\nIf Solo Self Found is enabled in RestedXP, the list stays empty.\n\n## Limitations\n\n- Steps that only mention the auction house in their text (e.g. \"you can also buy these at the auction house\") without targeting an auctioneer are not included.\n- Mail is counted as TSM knows it: mail that arrived from other characters is only known after you opened the mailbox once.\n\n## License\n\nMIT, see [LICENSE](https://github.com/byWulf/wow-tsm-restedxp/blob/main/LICENSE).",
+  "releases": [
+    {
+      "tag": "v1.0.0",
+      "published": "2026-12-08",
+      "notes": "# RestedXP Shopping List for TSM\n\n## [v1.0.0](https://github.com/byWulf/wow-tsm-restedxp/tree/v1.0.0) (2026-12-08)\n[Full Changelog](https://github.com/byWulf/wow-tsm-restedxp/commits/v1.0.0) [Previous Releases](https://github.com/byWulf/wow-tsm-restedxp/releases)\n\n- Add CurseForge project ID and language note  \n    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  \n- Attach the window to the auction house window that is on screen  \n    TSM keeps the default auction house frame shown and only moves it off  \n    screen, so the window followed it out of view. Pick TSM's window while  \n    the TSM UI is visible, re-check every second and add /txp debug.  \n    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  \n- Add RestedXP Shopping List for TSM  \n    Shows the items the current RestedXP guide wants you to buy at the  \n    auction house, minus bags, bank and mail (incl. TSM's pending auction  \n    purchases), and starts a TSM shopping search with the max quantity per  \n    item (i:/x).  \n    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-08",
+    "releaseDates": [
+      "2026-12-08"
+    ]
+  },
+  "languages": [
+    "deDE"
+  ],
+  "technical": {
+    "folders": [
+      "TSMRestedXP"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "requires": [
+      "TradeSkillMaster"
+    ],
+    "optional": [
+      "RXPGuides"
+    ],
+    "savedVariables": [
+      "TSMRestedXPDB"
+    ]
+  }
+}

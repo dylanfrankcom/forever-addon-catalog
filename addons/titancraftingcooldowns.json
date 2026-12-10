@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "titancraftingcooldowns",
+  "repo": "Rambomst/titan-crafting-cooldowns",
+  "about": "# Titan Panel [Crafting Cooldowns]\n\nYour crafting cooldowns on the Titan Panel bar, for World of Warcraft: Forever: Mooncloth, the transmutes, the Salt\nShaker, the Snowmaster 9000 and Dedicated Study, for every character on your account, with a reminder when one is\nready.\n\n## What it shows\n\nThe bar names your next cooldown with its icon and the time left: **Mooncloth 3d 4h**. When one is ready the text\nturns green: **Mooncloth ready**, or **Mooncloth ready +1** when another is ready too. Another character's cooldown\ncarries that character's first name: **Mooncloth ready (Mira)**.\n\nHover it for every character's cooldowns, each character in its class colour, with the time left and the day and\ntime each one is ready. Under each cooldown is what that character had of its reagents in bags and bank when you last\nplayed it, **Felcloth 6/2**, green when there is enough for a craft and red when there is not.\n\n## Reminders\n\n- When a cooldown comes ready, one line in chat says so, with a short sound:\n\n      Crafting Cooldowns: Mooncloth is ready.\n\n  Once per cooldown, including one that came ready while you were logged out.\n- At login, one line lists everything ready and still unused, on every character:\n\n      Crafting Cooldowns: Ready now: Mooncloth, Salt Shaker (Mira Vale).\n\n- Optional: a heads-up 15 minutes or an hour before a cooldown is ready, and a flash of the game's taskbar icon.\n- Messages wait until a fight is over.\n\n## What it tracks\n\n| Cooldown | Profession | Length on Forever |\n|---|---|---|\n| Mooncloth | Tailoring | 95 hours |\n| Transmute: Arcanite, Transmute: Legionite | Alchemy | 47 hours |\n| The elemental transmutes | Alchemy | 23 hours |\n| Transmute: Iron to Gold, Transmute: Mithril to Truesilver | Alchemy | 1 hour each |\n| Salt Shaker | Leatherworking | 71 hours |\n| Snowmaster 9000 | Engineering | 23 hours |\n| Dedicated Study | Legacy talent | 23 hours |\n\nArcanite, Legionite and the elemental transmutes share one timer in the game, so they show as one line, Transmute.\nIron to Gold and Mithril to Truesilver each have their own hour and start unticked under **Cooldowns to show**.\nForever runs each of these an hour shorter than the original game did.\n\nCooldowns Forever adds later are picked up as you play: a recipe your profession window shows on cooldown, or a spell\nof yours that starts a cooldown of 6 hours or more, is tracked from then on, and a chat line says so.\n\n## Getting started\n\nLog in on each crafter and open the profession that has the cooldown once: Tailoring for Mooncloth, Alchemy for\ntransmutes. From then on every character's timers keep counting while you play the others, and a craft starts its\ntimer the moment you make it. The Salt Shaker and the Snowmaster 9000 are read from your bags, and Dedicated Study\nfrom your spell book.\n\n## Clicks\n\n- **Left-click**: open the recipe that is ready, or your next one. For the transmutes, the one you made last.\n- **Right-click**: Titan's menu, with\n  - **Chat message when one is ready**, **Sound when one is ready**, **Flash the taskbar icon when one is ready**\n  - **Remind at login while one is ready**\n  - **Heads-up before one is ready**: off, 15 minutes or 1 hour before\n  - **Only this character**: hide the others' cooldowns, and their messages\n  - **Cooldowns to show**: tick the ones you want\n  - **Forget a character**: drop a character you deleted or that dropped the profession. One you forget comes back,\n    with what it still knows, the next time it logs in.\n  - Titan's usual options: show the icon, the label and coloured text, right side, and hide.\n\nThe options hold for all your characters.\n\n## Notes\n\n- In combat, boss fights and battlegrounds the game hides cooldowns from addons. The plugin reads them again once that\n  ends, and a cooldown with time left never turns ready early because of a zone change.\n- The first time it loads, the plugin goes on your first Titan bar. After that it stays where you put it, and Titan's\n  menus can move or hide it like any plugin.\n- Needs Titan Panel 9.3.7 or later.\n\n## Install\n\nInstall it from [CurseForge](https://www.curseforge.com/wow/addons/titan-panel-crafting-cooldowns) or\n[Wago Addons](https://addons.wago.io/addons/titan-panel-crafting-cooldowns), by hand or with an addon manager, or\nextract the zip from the newest\n[release](https://github.com/Rambomst/titan-crafting-cooldowns/releases) into\n`World of Warcraft/_forever_/Interface/AddOns`, next to Titan Panel.\n\n## Bugs and ideas\n\nReport them as an [issue](https://github.com/Rambomst/titan-crafting-cooldowns/issues), with the cooldown and what\nthe plugin showed.\n\n## Support\n\nIf it saves you a forgotten Mooncloth and you'd like to say thanks, you can\n[buy me a coffee on Ko-fi](https://ko-fi.com/ram01). It's free either way.\n\n## Tests\n\n`tests/run.sh` runs the scenarios on forever_sim, the headless Forever client from cjber/forever-core, with the real\nTitan Panel (fetched at test time). The cooldown APIs are answered from a small model in the test file.\n\n## License\n\nMIT. See `LICENSE`.",
+  "releases": [
+    {
+      "tag": "v1.0.0",
+      "published": "2026-12-10",
+      "notes": "# Changelog\n\n## v1.0.0\n\nFirst release.\n\n- Crafting cooldowns on the Titan bar: the next one with its icon and time left, green when ready, \"+1\" when more\n  are ready, an alt's first name on an alt's cooldown.\n- A tooltip with every character's cooldowns, in class colour, with the time left, when each is ready, and the\n  reagents each character has in bags and bank.\n- A chat line and a short sound when a cooldown comes ready, including one that came ready while logged out; one line\n  at login listing everything ready; an optional heads-up 15 minutes or an hour before, and an optional taskbar flash.\n  Messages wait until a fight is over.\n- Mooncloth, the transmutes as one shared line, Iron to Gold and Mithril to Truesilver (unticked at first), the Salt\n  Shaker, the Snowmaster 9000 and Dedicated Study, at their Forever lengths.\n- New cooldowns are picked up in play: a recipe the profession window shows on cooldown, or a spell that starts one\n  of 6 hours or more.\n- Left-click opens the recipe that is ready, the transmute made last for the transmutes.\n- Options in Titan's right-click menu, kept for all characters: messages, sound, taskbar flash, login reminder,\n  heads-up, only this character, cooldowns to show, forget a character.\n- Waits out combat, boss fights and battlegrounds, where the game hides cooldowns; ignores the moment of \"no\n  cooldown\" the game reports on some zone changes; reads cooldowns begun before the session right, though the game\n  reports their start 2^32 ms late."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-10",
+    "releaseDates": [
+      "2026-12-10"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "TitanCraftingCooldowns"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "requires": [
+      "Titan"
+    ],
+    "savedVariables": [
+      "TitanCraftingCooldownsDB"
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "winautocorrectlink",
+  "repo": "Mimezu/WinAutocorrect",
+  "about": "# WinAutocorrect\n\nA Windows tray app that fixes typos, missing French accents and capitals as you type, in English and French, in any app. It never touches names or acronyms, learns from your undos, and stays out of games. Working name.\n\n## Get it\n\n1. Download **[WinAutocorrect.exe](https://github.com/Mimezu/WinAutocorrect/releases/latest/download/WinAutocorrect.exe)** (Windows 10/11, 64-bit; one file, no installer).\n2. Put it anywhere (for example `%LOCALAPPDATA%\\Programs\\WinAutocorrect\\`) and run it. Windows may warn that the publisher is unknown (the exe is not signed): **More info › Run anyway**.\n3. On its first start it downloads its dictionaries by itself (about 24 MB, once, from this repo's [`data` release](https://github.com/Mimezu/WinAutocorrect/releases/tag/data)) into `%LOCALAPPDATA%\\WinAutocorrect\\data`, then starts correcting. A purple check appears in the tray.\n4. Then, in the background, it downloads the sentence model (about 620 MB, once, into `%LOCALAPPDATA%\\WinAutocorrect\\sentence`): a small language model (Qwen3-0.6B through llama.cpp) that re-reads each word with the words after it (their / there, it start → starts) and suggests the next word. It runs on the graphics card through Vulkan, or on the processor when there is none. The Visual C++ runtime it needs comes with it. A notification says when it is ready; `WinAutocorrect.exe --check-sentence` says where it runs and how fast.\n5. Optional: **Settings › General › Start with Windows**.\n\nBoth downloads resume where they stopped and are checked (SHA-256) before use. Turn them off in **Settings › Privacy & data › Download automatically**; the tray menu's **Download data…** or `WinAutocorrect.exe --download-data` does them by hand.\n\nWorld of Warcraft chat: install the **WinAutocorrectLink** addon from the same release (unzip into `Interface\\AddOns`), then turn on **Apps › World of Warcraft › Correct via link** ([docs/WOW-LINK.md](https://github.com/Mimezu/WinAutocorrect/blob/main/docs/WOW-LINK.md)).\n\n## Develop\n\n- **Spec:** [docs/SPEC.md](https://github.com/Mimezu/WinAutocorrect/blob/main/docs/SPEC.md). The app: [docs/APP.md](https://github.com/Mimezu/WinAutocorrect/blob/main/docs/APP.md). The engine: [docs/ENGINE.md](https://github.com/Mimezu/WinAutocorrect/blob/main/docs/ENGINE.md). WoW chat: [docs/WOW-LINK.md](https://github.com/Mimezu/WinAutocorrect/blob/main/docs/WOW-LINK.md).\n- **Run (dev):** `cargo build --release -p winautocorrect`, then `target\\release\\WinAutocorrect.exe` (an exe still in this repo's `target` finds `data\\build\\bin`).\n- **Data:** built by `tools/data/build_all.py` into `data/build/` (not in git), then `cargo run --release -p engine --bin build-data`. Sources and licenses: `data/licenses/`. Publish a new package with `pack-data`, then `gh release upload data target/data-package/* --clobber`. The sentence model's package: `python tools/release/stage_sentence.py` (llama.cpp b12774 DLLs, the model, the Visual C++ runtime, the licenses into `target/sentence-stage`), then `pack-data --sentence target/sentence-stage` into the same folder.\n- **Release the app:** `cargo build --release -p winautocorrect --bin WinAutocorrect` (the C runtime is linked statically, `.cargo/config.toml`), then `gh release create vX.Y.Z target/release/WinAutocorrect.exe target/WinAutocorrectLink.zip --latest` (the `data` release is never Latest).\n- **Tests:** `cargo test --workspace`; engine quality: `target\\release\\eval` (see docs/research/M1-eval.md).\n\nLayout: `crates/engine` (the pure correction engine), `crates/app` (the resident app and settings window), `addons/WinAutocorrectLink` (the WoW addon), `tools/` (data pipeline), `spikes/` (M0 measurements), `docs/`.",
+  "releases": [
+    {
+      "tag": "v0.2.0",
+      "name": "WinAutocorrect 0.2.0",
+      "published": "2026-12-07",
+      "notes": "**Install:** download **WinAutocorrect.exe**, put it anywhere (for example `%LOCALAPPDATA%\\Programs\\WinAutocorrect\\`) and run it. Windows may say the publisher is unknown (the exe is not signed): More info › Run anyway.\n\nOn its first start it downloads, by itself, from the [data release](https://github.com/Mimezu/WinAutocorrect/releases/tag/data):\n1. its dictionaries (about 24 MB): it starts correcting as soon as they are in (a purple check in the tray);\n2. then, in the background, the sentence model (about 620 MB): a notification says when it is ready.\n\nBoth resume if cut and are checked before use. Nothing else to install: the Visual C++ runtime the model needs comes with it. `WinAutocorrect.exe --check-sentence` (from a terminal) says where the model runs (graphics card or processor) and how fast.\n\n**New since 0.1.0**\n- The sentence check (\"second look\"): a small local language model (Qwen3-0.6B through llama.cpp, on the graphics card through Vulkan or on the processor) re-reads each word with the words after it: their / there, it start → starts. English on, French in Settings.\n- Next-word suggestions in a bubble: Tab takes the word, Shift+Tab picks another (keys in Settings › Suggestions). Learns your phrases on this PC only, encrypted, per app.\n- Faster sentence checks; smarter suggestions in French (elisions like l'école); learns a word only from undone corrections.\n- Fixes: the space before a period after taking a suggestion in Chromium apps (Antigravity); Antigravity's message box no longer taken for an address bar; Caps Lock flipping twice when held; keys lost when a held key was released early.\n- Games: alt-tabbing in and out no longer reloads the model; the graphics card is given back after 30 s in a game.\n\n**World of Warcraft chat (optional):** unzip **WinAutocorrectLink.zip** into `Interface\\AddOns`, then turn on Apps › World of Warcraft › Correct via link (docs/WOW-LINK.md).\n\nWindows 10/11, 64-bit. No installer."
+    },
+    {
+      "tag": "v0.1.0",
+      "name": "WinAutocorrect 0.1.0",
+      "published": "2026-12-06",
+      "notes": "First public build: a Windows tray app that fixes typos, missing French accents and capitals as you type, in English and French, in any app.\n\n**Install:** download **WinAutocorrect.exe**, put it anywhere and run it. Windows may say the publisher is unknown (the exe is not signed): More info > Run anyway. On its first start it downloads its dictionaries by itself (about 31 MB, once, from the [data release](https://github.com/Mimezu/WinAutocorrect/releases/tag/data)), then starts correcting. A purple check appears in the tray.\n\n**World of Warcraft chat (optional):** unzip **WinAutocorrectLink.zip** into `Interface\\AddOns`, then turn on Apps > World of Warcraft > Correct via link. See docs/WOW-LINK.md.\n\nWindows 10/11, 64-bit. No installer, no Visual C++ runtime needed."
+    },
+    {
+      "tag": "data",
+      "name": "Engine data and sentence model 2026-12-07",
+      "published": "2026-12-06",
+      "notes": "Engine data for WinAutocorrect (dictionaries, frequencies, language models), version 2026-12-05. The app downloads these files itself (tray menu > Download data...), checks each SHA-256 and unpacks them into %LOCALAPPDATA%\\WinAutocorrect\\data. 30.7 MB.\n\nSources and licenses (texts included as licenses-*.txt.zst): SCOWL (MIT-like), Grammalecte fr dictionary (MPL-2.0), wordfreq and Lexique 3.83 frequencies (CC BY-SA 4.0), Leipzig Corpora Collection n-gram counts (CC BY 4.0)."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-07",
+    "releaseDates": [
+      "2026-12-07",
+      "2026-12-06",
+      "2026-12-06"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "WinAutocorrectLink"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "AutocorrectForever"
+    ]
+  }
+}

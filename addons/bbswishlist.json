@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "bbswishlist",
+  "repo": "GREYsaurus/BBsWishList",
+  "about": "# BB's Wish List\n\nA gear upgrade finder for **WoW Forever** (interface 16001), part of Grey's Addons. Type a character's name, yours or someone else's, and see which upgrades you can buy for them on the auction house.\n\n- **Shop for anyone.** Pick a saved character (or type a name) and every result is scored for *their* class, spec, level and current gear.\n- **Cheap Upgrades.** Best upgrade per slot and best value (gold per 1% gain), with budget and price filters, priced from your most recent Auctionator scan. It only tells you what to look for: it doesn't scan, bid or buy.\n- **One window.** Everything is in the `/bbwl` window. The addon adds nothing to item tooltips and no tab to the auction house.\n- **Scored with Pawn.** Uses your Pawn scales (the class starter scales and your own custom ones) to value items.\n- **Three ways to get someone's gear:** an import code from the companion website, inspecting them in game, or a pasted `/simc` string.\n\n## Installation\n\n1. Download the zip from the [latest release](https://github.com/GREYsaurus/BBsWishList/releases/latest) and unzip it. Copy the `BBsWishList` folder into `World of Warcraft\\_forever_\\Interface\\AddOns\\`.\n   The result should be `...\\AddOns\\BBsWishList\\BBsWishList.toc`.\n2. Restart the game, or `/reload`. Enable **BB's Wish List** in the AddOns list.\n\n[Pawn](https://www.curseforge.com/wow/addons/pawn) is needed to find upgrades (it values the items). [Auctionator](https://www.curseforge.com/wow/addons/auctionator) is needed for Cheap Upgrades: prices come from its scans, so run an Auctionator scan at the auction house first.\n\n## Usage\n\n- `/bbwl` or the minimap button opens the window. Type a character's name, or pick a saved one.\n- Right-click the minimap button for the paste box, drag it to move it, `/bbwl minimap` hides or shows it.\n- `/bbwl <name>` opens it on that character.\n- `/bbwl import` opens the paste box. It takes an import code or `/simc` text.\n- `/bbwl inspect` (or **Inspect target** in the window) saves the gear of the player you are targeting. They have to be close enough to inspect, and you can't be in combat.\n- `/bbwl export` makes an import code from your own character, to send to someone else.\n- For Cheap Upgrades, scan the auction house with Auctionator, then open `/bbwl`, pick a character and press **Find upgrades**.\n  - **Scale** chooses the Pawn scale for that character (their class's starter scales and your own custom scales). It is remembered per character.\n  - The button next to the scale switches the list: **Best per slot** (the biggest upgrade for each slot), **Best value per slot** (one item per slot, the cheapest per 1% gain) and **Best value** (every upgrade, cheapest per 1% gain first).\n  - **Max price**, **Budget**, **Min gain** and **Levels ahead** filter the list. Max price and Budget take gold, silver and copper: `5g 20s`, `50s`, `75c`; a bare number is gold. With a budget, the list is the set that fits it, and the total is shown at the bottom.\n  - Only items from your most recent Auctionator scan are listed, so the list is what was for sale then. Auctionator records the day an item was seen and not the scan itself, so with several scans on one day, an item that sold between them can still show. The status line says how old the scan is.\n  - \"VS. WORN\" is the gain over the item it replaces; \"CHARACTER\" is the gain to all their gear together.\n  - Shift-click a row to put the item's link in the chat box or the auction house search box.\n\n## Website and import codes\n\nAddons can't make web requests, so the game can't look up another player's gear by itself. The companion website does it instead:\n\n1. Open **https://greysaurus.github.io/BBsWishList/**.\n2. Enter the character's first name, surname and region (US / EU).\n3. Press **Copy import code**.\n4. In game, type `/bbwl`, press **Import**, paste the code and confirm.\n\nThe armory only shows characters from level 10, and only updates when they log out. If the gear looks old, ask them to log out and try again.\n\nAn import code is a short text starting with `BBWL1:`. It holds the character's class, level, spec and equipped items, nothing else. The format is documented in [FORMAT.md](https://github.com/GREYsaurus/BBsWishList/blob/main/FORMAT.md).\n\n## Repository layout\n\n| Path | What |\n|------|------|\n| `BBsWishList/` | The addon (this is the folder that goes into `Interface\\AddOns`) |\n| `docs/` | The companion website (GitHub Pages, plain HTML/JS) |\n| `worker/` | The Cloudflare Worker that talks to the Blizzard API for the website |\n| `tests/` | Offline tests for the addon |\n| `FORMAT.md` | Import code format |\n\n## Development\n\n- `python tests/run.py` runs the addon's offline tests (needs `pip install lupa`).\n- `npm test` in `worker/` runs the website and Worker tests.\n- `tools/install.ps1` links the addon folder into the game's AddOns folder.\n\n## License\n\n[MIT](https://github.com/GREYsaurus/BBsWishList/blob/main/LICENSE)",
+  "releases": [
+    {
+      "tag": "v1.0.0",
+      "name": "BB's Wish List 1.0.0",
+      "published": "2026-12-08",
+      "notes": "First release of BB's Wish List, a gear upgrade finder for **WoW Forever** (interface 16001).\n\nType a character's name, yours or someone else's, and see which upgrades you can buy for them on the auction house.\n\n## What it does\n\n- **Upgrades in one window.** `/bbwl` or the minimap button opens it. Nothing is added to item tooltips or the auction house.\n- **Shop for anyone.** Results are scored for the chosen character's class, spec, level and current gear, using your Pawn scales.\n- **Priced from Auctionator.** Only items from your most recent Auctionator scan are listed. The addon doesn't scan, bid or buy.\n- **Three lists:** best per slot, best value per slot, and best value overall (gold per 1% gain).\n- **Filters:** max price and budget (gold, silver and copper, e.g. `5g 20s`), minimum gain, and levels ahead.\n- **Three ways to get someone's gear:** an import code from the [companion website](https://greysaurus.github.io/BBsWishList/), inspecting them in game (`/bbwl inspect`), or pasted `/simc` text.\n\n## Install\n\n1. Download `BBsWishList-1.0.0.zip` below and unzip it.\n2. Copy the `BBsWishList` folder into `World of Warcraft\\_forever_\\Interface\\AddOns\\`.\n3. Restart the game or `/reload`.\n\nNeeds [Pawn](https://www.curseforge.com/wow/addons/pawn) to value items and [Auctionator](https://www.curseforge.com/wow/addons/auctionator) for prices."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-08",
+    "releaseDates": [
+      "2026-12-08"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "BBsWishList"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "Pawn",
+      "Auctionator"
+    ],
+    "savedVariables": [
+      "BBsWishListDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "BBsWishListCharDB"
+    ]
+  }
+}

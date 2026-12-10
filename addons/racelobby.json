@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "racelobby",
+  "repo": "phuelsebus/wow-race-lobby",
+  "about": "# Mirage Raceway (RaceLobby) – WoW Forever\n\nWettrennen-Addon: Der Host erstellt eine Lobby, würfelt einen Zielort aus, alle bekommen einen Countdown von 10 Sekunden, wer zuerst ankommt, gewinnt. Optional mit Goldeinsätzen und Kassenbuch.\n\n## Installation\n\nDen Ordner `RaceLobby` nach `<WoW Forever>\\Interface\\AddOns\\` kopieren und das Spiel neu starten.\nOhne Gruppe läuft alles als Solo-Test (Nachrichten werden lokal zugestellt).\n\n## Befehle\n\n| Befehl | Wirkung |\n|---|---|\n| `/mirage` (kurz `/mr`, oder `/raceway`) | Fenster öffnen/schließen. Der alte Befehl `/race` funktioniert weiter. |\n| `/mirage create` / `join` / `leave` / `ready` | Lobby |\n| `/mirage invite Name` | Spieler in die Gruppe einladen |\n| `/mirage roll [1-3]` / `range 1-3` | Ziel würfeln (Stufe Easy/Medium/Hard), Reichweite Near/Medium/Far (Host) |\n| `/mirage start` / `abort` / `next` | Rennen starten, abbrechen, neue Runde (Host) |\n| `/mirage bet Gold` / `stake Gold` | Einsatz setzen / fester Einsatz für alle (Host, 0 = frei) |\n| `/mirage ledger` / `board` / `minimap` | Kassenbuch, Abstandsliste, Minimap-Button ein/aus |\n| `/mirage mark [1-3] [Name]` | aktuelle Position als eigenes Ziel speichern |\n| `/mirage unmark Name` / `list` / `export` | eigene Ziele verwalten und exportieren |\n\n## Regeln im Rennen\n\n- Startpunkt = Position des Hosts beim Start; Teilnehmer müssen höchstens 50 Yards entfernt stehen.\n- Bewegung während des Countdowns = Fehlstart (DQ).\n- Ruhestein, Astraler Rückruf und Magier-Teleports = DQ. Reittier, Flugpunkte und Richtungspfeil sind einstellbar; das Ziel kann bis zum Start geheim bleiben.\n- Als Geist zählt das Ziel nicht. Zeitlimit: 15 Minuten.\n- Platzierung = Reihenfolge, in der die Ziel-Meldungen beim Host ankommen.\n\n## Einsätze und Kassenbuch\n\n- Jeder Teilnehmer setzt in der Lobby einen Einsatz in Gold (höchstens so viel, wie der Charakter besitzt).\n- Fester Einsatz: Der Host trägt einen Betrag ein und schaltet „Fixed for all“ ein; alle anderen klicken „Accept“.\n- Ohne festen Einsatz müssen alle genau den höchsten Einsatz setzen („Call“), sonst kann der Host nicht starten.\n- Gewinner des Pots ist der bestplatzierte Spieler **mit** Einsatz; jeder andere Spieler mit Einsatz schuldet ihm seinen Einsatz.\n- Das Addon bewegt kein Gold. Die Schulden stehen im Kassenbuch; nach dem Bezahlen per Handel oder Post auf „Settled“ klicken. Ist die andere Seite in der Gruppe, wird der Eintrag dort ebenfalls abgehakt.\n\n## Zielorte\n\n- `DestinationData.lua` enthält 528 Ziele auf beiden Kontinenten in drei Stufen: **Easy** (Hauptstädte, große Dörfer), **Medium** (Dörfer, Außenposten, Instanzeingänge), **Hard** (Felder, Höfe, Minen, kleine Orte).\n- Die Koordinaten wurden gegen die Erkundungsdaten des Spiels geprüft bzw. über die Kartendaten von wowhead.com/forever nachgemessen. Ein Ziel gilt zusätzlich als erreicht, sobald man die gleichnamige Subzone/Zone betritt.\n- Ortsnamen erscheinen in der Sprache des Spiel-Clients (über die Area-IDs in `ns.DEST_AREA`).\n- Mit `/mirage mark` gespeicherte Ziele haben Vorrang vor der Datenbank.\n\n## Design\n\n- Look einer Goblin-Rennstrecke in Tausend Nadeln: dunkle Fenster, Kopfbanner, Zielflaggen-Streifen, Akzentfarben Wüstenorange, Gold und Goblin-Grün.\n- Schrift **Russo One** (SIL Open Font License, Lizenz in `Media/RussoOne-OFL.txt`).\n- Countdown als Startampel; HUD mit Kompass, Entfernung, Zeit, Live-Position und Fortschrittsbalken.\n- Bausteine (Fenster, Knöpfe, Schalter, Eingabefelder) stehen in `Theme.lua`, die Texturen in `Media/`. Neu erzeugen mit `python tools/make_textures.py` und `python tools/make_logo.py` (Pillow).\n- Neue Dateien erkennt WoW erst nach einem kompletten Neustart des Spiels, nicht nach `/reload`.",
+  "releases": [
+    {
+      "tag": "v0.3.0",
+      "name": "Mirage Raceway 0.3.0",
+      "published": "2026-12-07",
+      "notes": "## Mirage Raceway 0.3.0\n\n**Installation:** Download `MirageRaceway-0.3.0.zip`, extract it into `<WoW Forever>\\Interface\\AddOns\\` (so you get `AddOns\\RaceLobby\\`), then restart the game completely. When updating, delete the old `RaceLobby` folder first.\n\n### What's new\n- 528 checked destinations on both continents, re-measured against the game's exploration data and wowhead map data\n- Place names in the client's language (German, French, Spanish, Russian, … via the game's area IDs)\n- No-arrow mode hides the compass entirely; the countdown lights no longer overlap\n- Leaner and faster: rolling a destination reuses cached positions, and the race ticker only runs while you are racing\n- Removed dev tools (`/mirage test`, `verify`, `maprects`, `areaids`) and the automatic subzone recorder; their old saved data is cleaned up on login\n\nNetwork protocol unchanged (5), so it works together with 0.2.0."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-07",
+    "releaseDates": [
+      "2026-12-07"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "RaceLobby"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "RaceLobbyDB"
+    ]
+  }
+}

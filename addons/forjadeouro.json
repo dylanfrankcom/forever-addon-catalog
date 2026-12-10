@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "forjadeouro",
+  "repo": "gregorigiampietro/forja-de-ouro-addon",
+  "about": "# Forja de Ouro (addon)\n\nAddon do **World of Warcraft: Forever** que guarda as recargas de profissão para o site Forja de Ouro:\no **Salt Shaker** (Couraria), as **transmutações** (Alquimia) e a **Mooncloth** (Alfaiataria).\n\n- **Não faz nada em combate.** Em luta, em chefe, em chave ou em PvP o addon não pergunta nada ao jogo.\n- **Lê só quando precisa:** ao entrar no jogo, logo depois de você usar um item ou uma receita com recarga, ao sair\n  da luta (se ficou leitura pendente) e ao sair do jogo.\n- **Não envia nada para a internet.** Ele só grava as recargas no arquivo de dados do próprio jogo (SavedVariables),\n  ao sair ou no `/reload`.\n- **Nunca mostra erro no meio do jogo.** Se algo der errado, ele guarda o erro, avisa uma vez no chat e segue quieto.\n\n## Instalar e manter atualizado (WowUp)\n\n1. Abra o [WowUp](https://wowup.io/) e escolha **World of Warcraft: Forever** no topo.\n2. Vá em **Obter addons** (Get Addons) e clique em **Instalar pelo endereço** (Install from URL).\n3. Cole `https://github.com/gregorigiampietro/forja-de-ouro-addon` e confirme.\n\nPronto: o WowUp avisa e instala as versões novas sozinho, como faz com os outros addons.\n\n### Sem o WowUp\n\nBaixe o arquivo `ForjaDeOuro-<versão>-forever.zip` da [última versão](https://github.com/gregorigiampietro/forja-de-ouro-addon/releases/latest)\ne descompacte em `World of Warcraft/_forever_/Interface/AddOns/`. Para atualizar, repita.\n\n## Ligar no jogo\n\nNa tela de personagens, abra **AddOns**, escolha **Todos os personagens** e marque **Forja de Ouro**.\nO addon só guarda o que o jogo diz do personagem que está jogando, então ligue em todos os que têm profissão.\n\n## Comando\n\n`/forja` mostra o que o addon leu do personagem: as recargas correndo, quando foi a última leitura e, se houver,\no último erro.\n\n## Para quem mexe no código\n\n- `ForjaDeOuro/Recargas.lua` é gerado a partir do catálogo do site (não edite à mão).\n- `luajit tests/run.lua` roda os testes com a API do jogo simulada, inclusive os valores \"secretos\" que o cliente\n  do Forever devolve em luta e em masmorra.\n- Cada versão é um release com o zip e o `release.json` (`\"flavor\": \"forever\"`), que o WowUp lê para saber que o\n  pacote é do Forever.",
+  "releases": [
+    {
+      "tag": "v1.1.0",
+      "name": "Forja de Ouro 1.1.0",
+      "published": "2026-12-08",
+      "notes": "- Não faz nada em luta nem sob as restrições do jogo para addons (chefe, chave, PvP): nenhuma pergunta ao jogo,\n  nenhum erro. A versão anterior lia as recargas a cada atualização do jogo, que em luta chega o tempo todo.\n- Lê a recarga logo depois de você usar o Salt Shaker, uma transmutação ou a Mooncloth, além de ao entrar e ao sair\n  do jogo.\n- Erros ficam contidos: guardados para o `/forja` e para o site, sem a janela de erro do jogo. Depois de três na\n  mesma sessão, a leitura para até o próximo `/reload`.\n- O `/forja` mostra a versão, quando foi a última leitura e o último erro.\n- Grava a versão do addon, para o site saber qual você usa."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-08",
+    "releaseDates": [
+      "2026-12-08"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "ForjaDeOuro"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "ForjaDeOuroDB"
+    ]
+  }
+}
