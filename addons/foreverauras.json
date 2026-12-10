@@ -5,6 +5,11 @@
   "about": "# ForeverAuras\nForeverAuras is a powerful and flexible framework that allows the display of highly customizable graphics on World of Warcraft's user interface to indicate buffs, debuffs, and other relevant information. This addon was created to be a replacement for WeakAuras2 in WoW Forever.\n\n## Quick Start\nTo open the options window, type `/fa` or `/foreverauras` into your chat and hit enter or use the minimap icon.\n\n## FAQ\n### Q: I thought Blizzard disabled addons for WoW Forever just like Retail?\n*A: Addons are not disabled they just work differently now. There are \"Secret\" APIs which cannot be controlled by addons. Blizzard controls these APIs but Addons can tell them how to be displayed through the Blizzard CDM (Cooldown Manager). To see Blizzard's CDM, type `/cdm` in game chat.*\n\n### Q: What is the Blizzard Cooldown Manager (CDM)?\n*A: The CDM in WoW Forever is intended to enhance gameplay by pulling critical information from the buff bar or action bar and placing it in a fully customizable location. By default, the Cooldown Manager is disabled, and it can be enabled in Options under the Gameplay Enhancement settings.*\n\n### Q: I thought WeakAuras are dead. Why should I download ForeverAuras?\n*A: WeakAuras is only \"dead\" because the WA devs have decided not to update the addon.\nMyself and a few others have spent a considerable amount of time to update the WeakAuras addon to work in WoW Forever. This is posted as a new addon [ForeverAuras](https://github.com/neroxrw/foreverauras/blob/main/%5Bhttps%3A/www.curseforge.com/wow/addons/foreverauras%5D%28https%3A/www.curseforge.com/wow/addons/foreverauras%29) and follows the license posted by WeakAuras.*\n\n### Q: Will my old WeakAuras imports work in ForeverAuras?\n*A: It depends on what the WeakAura is doing. Certain things are no longer accessible in Combat but most out of combat WeakAuras should work.*\n\n### Q: I have a question about how to accomplish something in the ForeverAuras addon\n*A: You can ask the community for help in our Discord. The Discord link is in the footer of the in-game addon.*\n\n### Q: What's up with Modern Auras not being able to do `xyz`?\n*A: Think of a Modern aura icon as a picture the game draws for you, not one the addon draws. During a fight, the game locks that picture: addons can look at it but can't touch it. So anything the addon figures out on its own (like \"you're out of range\") can't be painted onto that icon until the fight ends, and that's when it catches up.*\n\n*The only exceptions are the 'Aura Active' conditions, because the game itself paints those when it draws the icon.*\n\n*Old-style (Legacy) icons are drawn by the addon, so those can be recolored mid-fight, but they can't see auras in combat anymore, which is why you switched to Modern in the first place. You can't have both on one icon. The workaround is a second, addon-drawn thing laid over the top, like a red square that appears when you're out of range. This is what still makes ForeverAuras incredibly strong and powerful compared to any other aura displaying mechanism; the Addon still allows for complete customization; you just need to understand the limitations.*\n\n## Acknowledgements\n\nThis project is a modified version of [WeakAuras2](https://github.com/WeakAuras/WeakAuras2).\n\n- Original work - Copyright © Stanzilla\n\nThis modified version is licensed under the GNU General Public License, version 2.0.\n\n- Modifications and additions - Copyright © 2026 Neroxrw\n- See [LICENSE](https://github.com/neroxrw/foreverauras/blob/main/LICENSE) for the complete GPL-2.0 license.\n\nThis project also includes code from [M33kAuras](https://github.com/m33shoq/M33kAuras).",
   "releases": [
     {
+      "tag": "1.4.49",
+      "published": "2026-12-10",
+      "notes": "## 1.4.49\n- Auras set to load in a 20 Man Raid now load inside Mount Hyjal"
+    },
+    {
       "tag": "1.4.48",
       "published": "2026-12-09",
       "notes": "## 1.4.48\n[Full Changelog](https://github.com/neroxrw/foreverauras/pull/265/changes)\n- Party and raid aura rows do less work when entering or leaving combat\n- Raid-frame buff reminders use less temporary memory when the roster or assigned roles change\n- Spell-known load checks now reuse lookups for player and pet spells\n\n## 1.4.46\n- `UNIT_FLAGS` no longer causes multiple refreshes on smart group triggers\n\n## 1.4.45\n- Less work when you change target, when a group member goes out of range or disconnects, and when you leave combat, most noticeable with many auras loaded\n- Member name text on group icons has new options: name format, realm, shortening and class colour\n- Caster name text can be class coloured and can show the realm\n- The unit text (%unit) now works on group debuff icons, next to the member name\n- Selecting a group icon display in the options shows its preview again"
@@ -23,19 +28,15 @@
       "tag": "1.4.33",
       "published": "2026-12-05",
       "notes": "## 1.4.33\n[Full Changelog](https://github.com/neroxrw/foreverauras/pull/252/changes)\n- Found original WeakAuras memory leaks, and improved them\n- Wand users: spell cooldown icons no longer redo their timers on nearly every update\n- Buff displays that ignore dead, offline or out-of-range players no longer make every other display react to health changes\n- Item count displays only look up their icon and name when they have something to show\n- Spell cooldown tracking makes fewer checks during the global cooldown\n- Custom events sent between auras use less memory"
-    },
-    {
-      "tag": "1.4.31",
-      "published": "2026-12-04",
-      "notes": "## 1.4.31\n[Full Changelog](https://github.com/neroxrw/foreverauras/pull/245/changes)\n- Smoother gameplay in battlegrounds and large groups\n- Less stutter when players join or leave your group\n- Less stutter when leaving combat"
     }
   ],
   "stats": {
     "stars": 31,
     "openIssues": 20,
     "contributors": 2,
-    "lastRelease": "2026-12-09",
+    "lastRelease": "2026-12-10",
     "releaseDates": [
+      "2026-12-10",
       "2026-12-09",
       "2026-12-08",
       "2026-12-07",
@@ -84,7 +85,6 @@
       "2026-10-16",
       "2026-10-16",
       "2026-10-16",
-      "2026-10-15",
       "2026-10-15"
     ]
   },
