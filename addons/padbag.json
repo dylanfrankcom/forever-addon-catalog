@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "padbag",
+  "repo": "Ironship/PadBag",
+  "about": "# PadBag\n\nGamepad-first World of Warcraft unified bag replacement addon built on the [PadMail](https://github.com/Ironship/PadMail) architecture, with full mouse & keyboard support (WoW Forever `16001`, Classic Era `1.15.9`, TBC Anniversary `2.5.6`, WotLK Classic `3.4.5`/`3.80.2`, Cataclysm `4.4.2`, MoP `5.5.x`, and Retail `12.1`–`12.2`).\n\nPart of the **Pad Suite**: **[PadMail](https://github.com/Ironship/PadMail)** · **[PadBag](https://github.com/Ironship/PadBag)** · **[PadBank](https://github.com/Ironship/PadBank)**.\n\n## Features\n\n- **Unified Bag Replacement & Left Side Tabs** — Replaces Blizzard's default bags with a native WoW-styled window featuring Baganator-style protruding Left Side Icon Tabs (`Bags | Alts & Currencies | Settings`, cycled with `LB`/`RB`), zero-jump fixed window sizing across tabs and filters, and a one-click **Blizzard UI** switch.\n- **Combat-Safe Opening & Zero-Taint Item Use** — Permanent per-`(bag, slot)` native container buttons preallocated out of combat + secure gamepad override-binding bridge so you can open bags, filter, and right-click or press `[X]` (`PAD3`) to drink potions, eat food, use Hearthstone, equip gear, sell at merchants, deposit to bank, or attach to mail cleanly without taint.\n- **Dynamic All-Slots Grid + Category Grouping** — Displays all bag slots at once (no slot pagination) with configurable columns (`8–16`), slot size (`32–48px`), and panel scale (`75–135%`), plus one-click **Group by Category** sections (`Quest`, `Gear`, `Consumables`, `Trade`, `Other`, `Junk`, `Empty`).\n- **Icon-First Toolbar & Instant Search** — Filter by `All`, `Gear`, `Consumables`, `Trade`, `Quest`, or `Junk` (stepped with `R-Stick Left/Right`), search by name/subtype/keywords (`boe`, `junk`, `quest`, `reagent`), or click equipped bag icons in the footer to focus a single bag (supports Reagent Bag & Keyring).\n- **Selected Item Inspector & `[Y]` Item Menu** — Compact 2-line inspector strip showing item quality, type, item level, binding, vendor value, and bag slot; `[Y]` opens quick actions (Pickup, Context Transfer, Split Stack, Link to Chat, Dress Up, and 2-step safe Delete).\n- **Sort & Restack, Combine Stacks & Sell Junk** — Merge partial stacks, sort using either Blizzard's native sorter or PadBag's deterministic bag-family-safe throttled sorter, and sell all grey junk at merchants in one press (or enable auto-sell on vendor open).\n- **PadBank, PadMail & Vendor Synergy** — Opens automatically at Vendors, Banks, Mailboxes, Auction House, and Trade (configurable per interaction), docks cleanly side-by-side inside the viewport with zero overlap, and lets you jump focus between windows with `LT`/`RT`.\n- **Alts & Currencies Tab** — Tracks bags, gold, and realm totals across all alts (including WoW Forever `First Surname` two-word names), lets you search and inspect any alt's cached bags offline, and displays tracked currencies.\n- **All 12 WoW Locales** — Full translations for English (`enUS`/`enGB`), Polish (`plPL`), German (`deDE`), French (`frFR`), Spanish (`esES`/`esMX`), Portuguese (`ptBR`/`ptPT`), Italian (`itIT`), Russian (`ruRU`), Korean (`koKR`), Simplified Chinese (`zhCN`), and Traditional Chinese (`zhTW`) with live language switching.\n\n## Commands\n\n- `/pbag` or `/padbag` — Toggle PadBag window\n- `/pbag settings` — Open Settings\n- `/pbag sort` — Sort & restack bags\n- `/pbag junk` — Sell all junk at a merchant (or print junk value)\n- `/pbag blizzard` — Switch to Blizzard's default bags\n- `/pbag pad` — Print live gamepad binding diagnostics",
+  "releases": [
+    {
+      "tag": "v0.1.5",
+      "name": "PadBag v0.1.5",
+      "published": "2026-12-10",
+      "notes": "## What's Changed\n- **Pixel-Exact Rounded Selection Highlight**: Replaced BackdropTemplate (UI-Tooltip-Border) on the gamepad selection cursor with a pure GPU-anchored 2px rounded golden frame (+2px hug, 3px smooth rounded corner bevels, subtle amber outer glow) so every item slot, toolbar icon, search bar, and settings row is highlighted at its exact real dimensions with zero overlap or stale-size glitches.\n- **Search Anchor & Resize Sync**: Fixed Bags toolbar and Alts search box anchors (TOPLEFT + TOPRIGHT), refreshed ocusGlow on window resize, and added live Gamepad:SyncSelection() re-anchoring on every refresh."
+    },
+    {
+      "tag": "v0.1.4",
+      "name": "PadBag v0.1.4",
+      "published": "2026-12-10",
+      "notes": "## What's Changed\n- **Automatic Gamepad vs Keyboard/Mouse Mode Detection**: Fixed GamePadEnable CVar false positives in MKB mode, added InputUtil.IsGamepadUIEnabled and live GAME_PAD_ACTIVE_CHANGED / INPUT_DEVICE_INTERFACE_TRANSITION mode switching (Panel:OnInputModeChanged) to cleanly adapt chrome, focus glow, companion yield state, and [X] close button.\n- **Keyboard & Mouse UX**: Ctrl+F search focus (Bags & Alts), safe Alt+1..3 tab switching (never steals WASD or 1..9 action bars), **Middle-Click** (or Alt+Right-Click) item actions menu, mouse-wheel paging on Alts & Currencies, native GameTooltip hover popups on toolbar/category/bag icon buttons, and contextual MKB status hints."
+    },
+    {
+      "tag": "v0.1.3",
+      "name": "PadBag v0.1.3",
+      "published": "2026-12-10",
+      "notes": "## PadBag v0.1.3\n\n### Improvements\n- **Full-Width Alts View When No Currencies**: Automatically hides the empty **Currencies** side panel on the Alts tab when a character has no tracked currencies (e.g. Classic Era / WoW Forever) and expands the character list & alt bag viewer across the full window width (13+ columns, 38px slots, up to 120 slots per page) with zero window size change.\n- Automatically restores the dual-pane split whenever tracked currencies are present."
+    },
+    {
+      "tag": "v0.1.2",
+      "name": "PadBag v0.1.2",
+      "published": "2026-12-10",
+      "notes": "## PadBag v0.1.2\n\n### Fixes\n- **Disenchant / Loot Window & Modal Stacking**: Lowered PadBagPanel and PadBagSettingsWindow from DIALOG to standard MEDIUM strata (and [Y] item menu to HIGH) so Blizzard's Disenchant/Loot popup (LootFrame / GamepadLootFrame), StackSplitFrame, StaticPopup confirmations, GameMenuFrame, and disenchant addons always draw on top of bags.\n- **Gamepad Loot & Modal Yield**: Automatically yields gamepad focus on LOOT_OPENED / LOOT_CLOSED and Blizzard modal overlays (LootFrame, GamepadLootFrame, StaticPopup1..4, StackSplitFrame, GameMenuFrame) so [A] Loot / [X] Loot All / [B] Close work seamlessly while disenchanting and immediately return control to PadBag once closed."
+    },
+    {
+      "tag": "v0.1.1",
+      "name": "PadBag v0.1.1",
+      "published": "2026-12-10",
+      "notes": "## PadBag v0.1.1\n\n### Fixes\n- **Alts Viewer Layout**: Replaced hardcoded 9-column alt bag grid with a responsive grid (ltCols / ltRows, up to 64 slots/page) and slimmer Currencies sidebar (216px) so alt items fit cleanly inside the left parchment pane with zero overflow at any window width.\n- **Gamepad Focus & Header**: Added single-line truncation on the alt header title and fixed stale gamepad selection highlight remaining on the hidden character list row when opening or leaving an alt's bag view."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-10",
+    "releaseDates": [
+      "2026-12-10",
+      "2026-12-10",
+      "2026-12-10",
+      "2026-12-10",
+      "2026-12-10",
+      "2026-12-10"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "PadBag"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era",
+      "forever",
+      "retail"
+    ],
+    "savedVariables": [
+      "PadBagDB"
+    ]
+  }
+}

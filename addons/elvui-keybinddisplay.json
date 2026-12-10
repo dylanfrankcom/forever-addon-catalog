@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "elvui-keybinddisplay",
+  "repo": "Repooc/ElvUI_KeybindDisplay",
+  "about": "[![Discord](https://img.shields.io/discord/1162274244487561216?style=for-the-badge&logo=discord&label=Discord)](https://repoocreforged.dev/discord) [![GitHub Repo stars](https://img.shields.io/github/stars/repooc/ElvUI_KeybindDisplay?style=for-the-badge&logo=github)](https://github.com/Repooc/ElvUI_KeybindDisplay)\n\n[![CurseForge Game Versions](https://img.shields.io/curseforge/game-versions/557231?style=for-the-badge&logo=curseforge)](https://curseforge.com/wow/addons/keybinddisplay-elvui-plugin) [![Version (CF)](https://img.shields.io/curseforge/v/557231?style=for-the-badge&logo=curseforge)](https://curseforge.com/wow/addons/keybinddisplay-elvui-plugin) [![GitHub tag (with filter)](https://img.shields.io/github/v/tag/Repooc/ElvUI_KeybindDisplay?logo=github&label=Version&style=for-the-badge)](https://github.com/Repooc/ElvUI_KeybindDisplay/tags) [Wago AddOns](https://addons.wago.io/addons/keybind-display-elvui-plugin)\n\n[![Patreon](https://img.shields.io/badge/Patreon-F96854?style=for-the-badge&logo=patreon&logoColor=white)](https://www.patreon.com/repoocreforged) [![ko-fi](https://img.shields.io/badge/_-KO--FI-red?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/repoocreforged) \n\n# Keybind Display (ElvUI Plugin)\n\nKeybind Display customizes the keybinding labels on ElvUI action buttons. Choose which assigned key to display, replace its text, add colors, and give long labels more room. Your actual keybindings stay unchanged.\n\n## Setup\n\n1. Install ElvUI and Keybind Display for your version of WoW.\n2. Enable ElvUI action bars for the buttons you want to customize.\n3. Open ElvUI settings with `/ec`, then select **Repooc Reforged Plugins > Keybind Display**.\n\n## Choose which key to display\n\nOpen **Player Bars**, **Pet Bar**, or **Stance Bar**, then choose a button's displayed binding. **Blizzard Default** uses its first assigned keybinding. Other choices come from the keys already bound to that button.\n\nIf a selected key is unbound, the label falls back to the first remaining key. The saved preference returns if that key is bound again.\n\n## Replace keybind text\n\nOpen **General > Text Replacements**. Replacements match the whole keybind text, including capitalization, after optional ElvUI shortening.\n\nFor example, with English ElvUI abbreviations and **Use ElvUI Short Keybind Text** enabled:\n\n1. Bind a button to `SHIFT-6`, which is shortened to `S6`.\n2. Enter `S6` as **Original Text** and `Sh-6` as **New Text**.\n3. Choose **Add**. The button displays `Sh-6`.\n\nWith shortening disabled, use `SHIFT-6` as the original text instead. A rule for `S6` does not match `SHIFT-6`, and a rule for `S` does not replace part of `S6`.\n\nTo change an existing rule, choose it under **Select a Replacement**, enter the replacement text, and choose **Save Changes**. **Delete** removes the rule and refreshes the button labels.\n\nWoW color codes work in replacement text. For example, replacing `N2` with `|cffFF0000N|r2` makes the `N` red while leaving the `2` in the normal text color.\n\n## Give text more room\n\nEnable **Reduce Keybind Text Truncating** to use the full button width for keybind text. ElvUI's text position and offsets are preserved, so text can extend outside the button when positioned there. The width follows button resizing while enabled; disabling the option restores normal text width.\n\nMasque-skinned buttons keep their skin's text sizing. Key selection and text replacements still apply.\n\n## Profiles and support\n\nEach ElvUI profile keeps its own text replacements and displayed-key choices. Save your changes before switching profiles.\n\nThe addon's **Help** tab links to downloads and support. Include the addon version shown above the options when reporting an issue. Help remains available when ElvUI action bars are disabled.\n\n![Demo Image](https://i.imgur.com/QgKZwcs.png)",
+  "releases": [
+    {
+      "tag": "1.5",
+      "published": "2026-12-10",
+      "notes": "## 1.5\n\n### Added\n- display full plugin build version\n- add addon-specific Help links\n- register plugin locale defaults\n\n### Fixed\n- fall back when selected binding is removed\n- restore keybind width when truncation returns\n- follow ElvUI bindings across WoW clients\n- validate incoming replacement text\n- clear replacement drafts on profile changes\n- resolve button preferences on redraw\n- preserve hidden ElvUI hotkey text\n- skip updates for uninitialized action bars"
+    }
+  ],
+  "stats": {
+    "stars": 4,
+    "openIssues": 0,
+    "contributors": 2,
+    "lastRelease": "2026-12-10",
+    "releaseDates": [
+      "2026-12-10"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "ElvUI_KeybindDisplay"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era",
+      "forever"
+    ],
+    "requires": [
+      "ElvUI"
+    ]
+  }
+}
