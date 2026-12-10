@@ -5,6 +5,11 @@
   "about": "# Easy Swap Forever\n\nQueue equipment swaps through WoW's native interface while in combat.\nEasy Swap Forever does not create replacement frames or item buttons.\n\n## Features\n\n- Queues armor selections from the character panel's native item flyout.\n- Queues equippable gear right-clicked in the bags.\n- Queues item actions triggered from action-bar buttons.\n- Leaves weapons, shields, and off-hand swaps on the game's native immediate\n  combat-safe path.\n- Applies a queued swap as soon as combat ends and the item is available.\n- Waits safely while items are locked, the player is casting, or the cursor is\n  holding something.\n- Preserves merchant, bank, mail, auction, trade, and item-upgrade behavior.\n\n## Requirements\n\n- World of Warcraft: Forever\n- No addon libraries or SavedVariables are required.\n\n## Installation\n\n1. Download the latest release zip.\n2. Extract it so the result is\n   `World of Warcraft\\_forever_\\Interface\\AddOns\\EasySwapForever`.\n3. Confirm that `EasySwapForever.toc` is directly inside that folder.\n4. Restart WoW or run `/reload`.\n\n## Usage\n\nUse the character panel's normal Alt-hover flyout, right-click equipment in\nyour bags, or activate an equipment item on an action bar. If normal armor\ncannot be changed during combat, the request is queued until combat ends.\n\nCommands:\n\n- `/easyswap` or `/esf` - show queue status.\n- `/esf now` - retry queued swaps immediately when permitted.\n- `/esf clear` or `/esf cancel` - discard queued swaps.\n\n## Development\n\nLua 5.1 is required for local checks:\n\n```text\nluac5.1 -p EasySwapForever.lua\nluacheck EasySwapForever.lua\n```\n\nAfter loading in-game, exercise character-panel, bag, and action-bar swaps in\ncombat, run `/reload`, and check BugSack/BugGrabber for errors. Push a `v*` tag\nto create a GitHub release and upload the package to CurseForge.\n\nThe release workflow expects a repository Actions secret named `CF_API_KEY` or\n`CURSEFORGE_API_TOKEN`. GitHub secrets cannot be read or copied from another\nrepository, so the token must be added once to this repository.\n\n## License\n\n[MIT](https://github.com/psykzz/wow-easyswap-forever/blob/main/LICENSE)",
   "releases": [
     {
+      "tag": "v1.1.5",
+      "published": "2026-12-10",
+      "notes": "# Easy Swap Forever\n\n## [v1.1.5](https://github.com/psykzz/wow-easyswap-forever/tree/v1.1.5) (2026-12-10)\n[Full Changelog](https://github.com/psykzz/wow-easyswap-forever/compare/v1.1.4...v1.1.5) [Previous Releases](https://github.com/psykzz/wow-easyswap-forever/releases)\n\n- fix: only queue combat-locked equipment slots"
+    },
+    {
       "tag": "v1.1.4",
       "published": "2026-12-10",
       "notes": "# Easy Swap Forever\n\n## [v1.1.4](https://github.com/psykzz/wow-easyswap-forever/tree/v1.1.4) (2026-12-10)\n[Full Changelog](https://github.com/psykzz/wow-easyswap-forever/compare/v1.1.3...v1.1.4) [Previous Releases](https://github.com/psykzz/wow-easyswap-forever/releases)\n\n- fix: use hooksecurefunc for container item clicks"
@@ -26,6 +31,7 @@
     "contributors": 1,
     "lastRelease": "2026-12-10",
     "releaseDates": [
+      "2026-12-10",
       "2026-12-10",
       "2026-12-07",
       "2026-12-07"
