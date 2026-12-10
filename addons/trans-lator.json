@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "trans-lator",
+  "repo": "ShaunaAyala/Trans-lator",
+  "about": "# Trans-lator\n\n**Traduce el chat de World of Warcraft en tiempo real, sin conexión.**\n*Read and answer World of Warcraft chat in your own language, offline. English summary below.*\n\nTrans-lator es un addon pequeño para WoW más una ventana para Windows que se pone encima del chat del juego. Los mensajes en inglés, portugués y otros idiomas aparecen traducidos al instante, con el formato del chat de WoW, y puedes responder en tu idioma.\n\n## Funciones\n\n- **Traducción en vivo** de grupo, banda, hermandad, susurros, Battle.net, decir y canales.\n- **Sin conexión:** el motor de traducción (Bergamot, el de Firefox Translations) corre en tu PC. Nada sale de tu computadora.\n- **Responde en su idioma.** La caja de respuesta entiende `/g`, `/p`, `/ra`, `/s`, `/1`…`/9`, `/w Nombre`, `/r`, Ctrl+R y Ctrl+A. Con \"Enter envía a WoW\" el mensaje va directo al juego.\n- **Se ve como WoW:** colores de canal y de clase, ítems con el color de su calidad, misiones y hechizos linkeados, y marcas de banda (`{rt1}`…`{rt8}`, `{skull}`…).\n- **Entiende la jerga** (LFG, WTS, pst, omw, lock, VC, BoE…) y el inglés informal (\"ill be back\", \"its ok\", \"u\", mensajes en mayúsculas). Agrega tus propias palabras con `/keep palabra`.\n- **Filtros por canal** dentro del juego (`/tl`), con la configuración compartida por toda tu cuenta.\n- **Estilos:** estilo WoW o tarjetas; texto original debajo, al pasar el mouse o oculto; etiqueta de idioma opcional; ícono flotante al minimizar.\n- **Motores opcionales:** MyMemory (gratis, en línea), Google Cloud, DeepL y Azure con tu propia clave. Si fallan, vuelve solo al motor offline.\n\n## Instalar\n\n1. Descarga `Trans-lator-Setup.exe` desde Releases.\n2. Ejecútalo. Windows puede avisar que el archivo no está firmado: \"Más información\" → \"Ejecutar de todas formas\".\n3. El instalador pone la app en `%LOCALAPPDATA%\\Programs\\Trans-lator` y copia el addon a tu carpeta de WoW.\n4. Entra al juego y escribe `/tl` para elegir qué canales traducir.\n5. Pon la ventana de Trans-lator encima del chat de WoW.\n\nRequisitos: Windows 10 u 11 (64 bits) y World of Warcraft (Classic Era, Anniversary, Forever, Mists of Pandaria Classic o Retail).\n\n## Cómo funciona\n\nEl addon escucha el chat dentro de WoW y dibuja cada mensaje como una franja diminuta de píxeles de colores. Trans-lator lee esa franja de la pantalla unas 30 veces por segundo, arma el mensaje, lo traduce en tu PC y lo muestra. No se inyecta nada en el juego.\n\nEn mazmorras y peleas de jefe de Retail, Blizzard oculta el chat a los addons. Esos mensajes no se pueden leer ni traducir.\n\n## Compilar\n\nNecesitas Go 1.24 o más nuevo. Ejecuta `build.bat`: genera `Trans-lator.exe`, `Trans-lator-Setup.exe` y el zip del addon. Más detalles en [docs/BUILDING.md](https://github.com/ShaunaAyala/Trans-lator/blob/master/docs/BUILDING.md).\n\n## Créditos y licencia\n\nTrans-lator es un fork de [Parley](https://github.com/Duhlude/parley), de Magichouse Media, y se publica con la misma licencia MIT (ver [LICENSE](https://github.com/ShaunaAyala/Trans-lator/blob/master/LICENSE)). Usa Bergamot, los modelos de Firefox Translations, CLD2 y datos de jerga de BabelChat y WoW Translator; el detalle está en [THIRD_PARTY_NOTICES.md](https://github.com/ShaunaAyala/Trans-lator/blob/master/THIRD_PARTY_NOTICES.md).\n\nProyecto de fans, no afiliado a Blizzard Entertainment. World of Warcraft es una marca registrada de Blizzard Entertainment, Inc.\n\n---\n\n## English\n\nTrans-lator is a small WoW addon plus a Windows overlay that sits on top of the game's chat. Messages in other languages appear translated instantly, in WoW's own chat format, and you can reply in your language. Translation runs **offline on your PC** (Bergamot / Firefox Translations models); MyMemory, Google Cloud, DeepL and Azure are optional.\n\nInstall: download `Trans-lator-Setup.exe` from Releases, run it, then type `/tl` in game. A fork of [Parley](https://github.com/Duhlude/parley) by Magichouse Media, MIT licence. Fan project, not affiliated with Blizzard Entertainment.",
+  "releases": [
+    {
+      "tag": "1.0.0",
+      "name": "Trans-lator 1.0.0",
+      "published": "2026-12-10",
+      "notes": "First release of **Trans-lator**: live, offline World of Warcraft chat translation.\n\n- Download **Trans-lator-Setup.exe** and run it; it installs the app and the WoW addon.\n- In game, type `/tl` to choose what to translate.\n\nSee CHANGELOG.md for everything that's new."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-10",
+    "releaseDates": [
+      "2026-12-10"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Trans-lator"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era",
+      "forever",
+      "retail"
+    ],
+    "savedVariables": [
+      "TranslatorDB"
+    ]
+  }
+}
