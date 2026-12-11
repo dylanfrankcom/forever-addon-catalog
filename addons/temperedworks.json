@@ -6,6 +6,12 @@
   "aboutTruncated": true,
   "releases": [
     {
+      "tag": "v1.169.2",
+      "name": "TemperedWorks 1.169.2",
+      "published": "2026-12-11",
+      "notes": "## 1.169.2 - Tracker reveal fix, bag upgrade combat fix\n- Fix: the dungeon *Time* line and the *Gains* lines of the quest tracker replayed their appearance animation every second. They now keep a stable key, so the reveal plays only once.\n- Fix: the bag upgrade rows are no longer shown or hidden during combat (their secure button parents are protected).\n- Not checked in game (needs `/reload`).\n\n## 1.169.1 - Dungeon run reset, dungeon quest marks\n- Fix: redoing the same dungeon (within an hour) kept the boss kills and kill times of the previous run in the quest tracker. A new run (first combat) and `/tw dungeon reset` now clear that dungeon's kills.\n- Quest list: elite quests show `[24+]` and dungeon quests get a portal icon before the title (from the quest tag).\n- Not checked in game (needs `/reload` and captures).\n\n## 1.169.0 - Upgrade arrows in the bags\n- The bag window marks with a green arrow (top right of the slot) every item that beats what you wear. The Gear module decides, so with Pawn installed it is your Pawn scales (the same pieces as the *Bag upgrades* widget, ignored ones excluded). New option *Upgrade arrows* (Bags > Window, on by default).\n- New art `Art/Icon/upgrade.tga`: supplied gold arrow (`Tools/src/upgrade_arrow.webp`) recoloured to green by `make_upgrade_arrow` in `Tools/build_art.py`.\n- The arrow has a light white outline (around the arrow's own shape); an upgrade judged on your preferred Pawn scale (Gear > Pawn scales) gets a fully gold arrow instead (`Art/Icon/upgrade_pref.tga`). Ignored pieces get no arrow.\n- The *Bag upgrades* widget shows only the icon and the gain (no name, narrower). Left-clicking the item (icon or gain, highlighted on hover) equips it (secure button, set out of combat; Shift-click links it in the chat); right-click opens the gear window to compare. The hover tooltip shows the item.\n- The *Bag upgrades* widget is bigger (title 15 pt, gain 16 pt, 32 px icons, 200 px wide); *Show the background* and *Background opacity* now sit in its own settings group, in the basic mode.\n- New option *Preferred scale only* (Gear > Bag upgrades): the *Bag upgrades* widget (and its notifications) lists only the pieces that are upgrades on the preferred Pawn scale; the arrows in the bags are unchanged.\n- The bag upgrade list now uses the same judgement as vendors and quest rewards (Pawn needs a second pass after waking up), and opening the bag wakes Pawn. New `/tw gear bagup` diagnostic.\n- Not checked in game: all of the above (needs `/reload` and captures). Arrows cover the bags only, not the bank or other characters' cached bags."
+    },
+    {
       "tag": "v1.168.3",
       "name": "TemperedWorks 1.168.3",
       "published": "2026-12-11",
@@ -28,12 +34,6 @@
       "name": "TemperedWorks 1.166.1",
       "published": "2026-12-10",
       "notes": "## 1.166.1 - Maelstrom Weapon charges in combat\n- Fix: the Maelstrom Weapon row froze in combat (the client refuses `GetPlayerAuraBySpellID` and aura lists to addon code then; checked in game: `/tw uf combo` finds 408505 out of combat). The charges are now drawn by the game's aura display: one AuraContainer on the player, five aura slots filtered on the buff's ids (`candidateFilters.includeSpellIDs`, a map), each slot frame laid over its point and holding a bar bound with `SetApplicationBar(bar, { minApplications = i - 1, maxApplications = i })`, the way KstyleUI shows Lightning Shield charges on Forever. The addon never reads the count. Without the container, the old reading stays (out of combat only).\n- `/tw uf combo` also says whether the game's display took.\n- Checked in game: the points light in combat (one charge), `/tw uf combo` reports the display on."
-    },
-    {
-      "tag": "v1.166.0",
-      "name": "TemperedWorks 1.166.0",
-      "published": "2026-12-10",
-      "notes": "## 1.166.0 - Unit frames: combo points, Maelstrom Weapon, druid mana bar settings\n- **Combo points** on the player frame (Editor > Combo points): a row of 5 points above or below the frame (as wide as the bars; below, it sits under the druid mana bar and pushes the cast bar down), for rogues and druids in cat form. Each point is a small bar of range [i-1, i] handed the same count, so a secret count (`GetComboPoints(\"player\", \"target\")`, else `UnitPower(\"player\", 4)`) lights the right points without being compared.\n- **Shamans**: option *Maelstrom Weapon for shamans* shows the buff's charges in the row instead (`C_UnitAuras.GetPlayerAuraBySpellID` with the Wrath, Season of Discovery and current ids, then the localized name). `/tw uf combo` says what the client answers.\n- **Druid mana bar**: at the left under the power bar by default, with *alignment* (left / centre / right), *width* (% of the power bar, default 60) and *thickness* (3-14 px, default 8).\n- The Editor preview shows the row (3 sample points, 4 charges for a shaman).\n- Not checked in game: the combo count in combat, the Maelstrom Weapon id of this client, the layout.\n\n## 1.165.2 - Raid frames: aura strips fill from their corner\n- A buff or debuff strip in a right corner now starts at the frame's right edge and fills leftwards; a bottom strip grows upwards; the centre one starts at its left. Live frames: the container's flow layout (`SetFlowLayoutAnchorPoint`, `SetFlowLayoutGrowthDirection`, `SetFlowLayoutMaximumLineSize`, as oUF sets them, each in a pcall). The editor's sample icons follow the same rule (`R.StripFlow`).\n- Checked in game (screenshot, 1.165.1): the editor drew right-corner icons from the strip's left. The fix is not checked in game.\n\n## 1.165.1 - Unit frames: the editors follow the settings\n- Fix: the simulated frames of the Editor and Raid frames pages were only painted when the page opened (and by their sample buttons). A setting changed in the page goes to the module's `Changed`, not to the settings refresh: `U:OnOption` now repaints both editors on every change, raid part on or off, also in combat.\n- Not checked in game."
     }
   ],
   "stats": {
@@ -42,6 +42,7 @@
     "contributors": 2,
     "lastRelease": "2026-12-11",
     "releaseDates": [
+      "2026-12-11",
       "2026-12-11",
       "2026-12-11",
       "2026-12-10",
