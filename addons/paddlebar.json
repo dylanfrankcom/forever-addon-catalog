@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "paddlebar",
+  "repo": "petermiles/PaddleBar",
+  "about": "# PaddleBar\n\nA small World of Warcraft addon that gives the **DualSense Edge** back paddles and Fn buttons their own action bar.\n\nFour round action buttons sit under the native gamepad (L2+R2) bar and are bound to the extra buttons:\n\n| Button | Binding key | Action slot |\n|---|---|---|\n| Back paddle (left) | `PADPADDLE2` | 25 |\n| Back paddle (right) | `PADPADDLE1` | 26 |\n| Fn (left) | `PADPADDLE4` | 27 |\n| Fn (right) | `PADPADDLE3` | 28 |\n\nThe buttons use action slots 25–28 (the normally hidden Right Action Bar), so whatever you put on them is saved by the game like any other bar. The bindings are override bindings, so they win over the game's own and ConsolePort's bindings.\n\nBuilt for **WoW Forever**, and the TOC also lists the Classic Era and Anniversary interface versions. Cooldown, count and range checks are written to cope with the \"secret\" values the modern client returns in combat.\n\n## Install\n\n1. Download `PaddleBar-vX.Y.Z.zip` from the Releases page.\n2. Unzip it into your addons folder so you end up with `Interface/AddOns/PaddleBar/PaddleBar.toc`. On a Mac running WoW Forever that's\n   `/Applications/World of Warcraft/_forever_/Interface/AddOns/`.\n3. Restart the game (a `/reload` isn't enough for a newly added addon).\n\n## Use\n\nDrag a spell, item or macro onto a button, the same way as any action bar. Shift-drag removes it once the bar is locked. Drag and drop is blocked in combat.\n\n## Commands\n\n| Command | What it does |\n|---|---|\n| `/paddlebar move <x> <y>` | Offset the bar from its anchor (default `0 -30`) |\n| `/paddlebar reset` | Reset the position |\n| `/paddlebar size <n>` | Button size in pixels (default 32) |\n| `/paddlebar gap <n>` | Space between buttons (default 30) |\n| `/paddlebar lock` | Toggle lock (when locked, Shift-drag to remove) |\n| `/paddlebar bind` | Re-apply the paddle bindings |\n\n## Requirements\n\n- A DualSense Edge controller, or any gamepad the client reports as `PADPADDLE1`–`4`\n- The game's gamepad mode enabled\n\n## License\n\nMIT",
+  "releases": [
+    {
+      "tag": "v1.0.0",
+      "name": "PaddleBar 1.0.0",
+      "published": "2026-12-10",
+      "notes": "First release. Four action buttons bound to the DualSense Edge back paddles and Fn buttons (PADPADDLE1-4), using action slots 25-28. Unzip into Interface/AddOns and restart the game."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-10",
+    "releaseDates": [
+      "2026-12-10"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "PaddleBar"
+    ],
+    "editions": [
+      "classic_era",
+      "forever"
+    ],
+    "savedVariables": [
+      "PaddleBarDB"
+    ]
+  }
+}
