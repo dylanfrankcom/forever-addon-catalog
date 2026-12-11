@@ -1,7 +1,7 @@
 {
   "$schema": "./schema/catalog.schema.json",
   "schemaVersion": 4,
-  "version": "2026.12.11.5",
+  "version": "2026.12.11.6",
   "editions": {
     "retail": {
       "name": "World of Warcraft (Retail)",
@@ -1264,9 +1264,9 @@
         "elvui-thingsui",
         "forevernodes",
         "darkmodespellbook",
-        "outfitterforever",
         "profit",
         "whack",
+        "outfitterforever",
         "forallthenerds",
         "warcraft3levelup",
         "minecraftlevelup",
@@ -2156,8 +2156,8 @@
         "mythic-plus-key-announcer",
         "twitchemotes",
         "quotemediawq2",
-        "shyway-ground-0",
         "verticrop",
+        "shyway-ground-0",
         "bleakfibersaddonconfig-forever",
         "classicerafixes",
         "npcabilities",
@@ -2653,12 +2653,12 @@
         "easycc",
         "f1forever",
         "guildkeeper-promoter",
-        "partyscroll",
         "questpin",
         "selltoforever",
         "chronolog-forever",
         "craftswithbenefits",
         "guildkeeper-kicker",
+        "partyscroll",
         "rxptargetping",
         "sprint-bar",
         "dialogueui-zygorrewards",
@@ -15838,12 +15838,20 @@
       ],
       "similar": [
         {
-          "id": "mythicrankhud",
-          "why": "Shows regional M+ rank and season and weekly data beside the group finder."
+          "id": "warpdeplete",
+          "why": "Also a Mythic+ timer, a lighter alternative to the built-in timer."
         },
         {
-          "id": "mythic-plus-key-announcer",
-          "why": "Shows group keystones in LFG, overlapping with its party key view."
+          "id": "keymaster",
+          "why": "Shares party keystone info and lets the group coordinate keys."
+        },
+        {
+          "id": "mythicrankhud",
+          "why": "Shows regional Mythic+ rank data alongside group finder listings."
+        },
+        {
+          "id": "mythicpluspullreestimated",
+          "why": "Shows percent progress per pull, pairing well with the key timer."
         }
       ],
       "from": {
@@ -16117,7 +16125,7 @@
         "map-travel"
       ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/adventureguideforever.png",
-      "iconSize": 256,
+      "iconSize": 64,
       "added": "2026-11-28",
       "sources": [
         {
@@ -16142,7 +16150,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-10"
+          "released": "2026-12-11"
         }
       },
       "optional": [
@@ -16177,7 +16185,7 @@
         "author": "repo-owner",
         "tags": "inferred",
         "curseforge": "toc",
-        "icon": "repo-logo"
+        "icon": "toc-icon"
       },
       "downloads": {
         "total": 4462,
@@ -22231,19 +22239,19 @@
       "similar": [
         {
           "id": "atlas",
-          "why": "Required core addon that these Battle for Azeroth maps plug into."
-        },
-        {
-          "id": "atlas-shadowlands",
-          "why": "Same Atlas instance maps, for the Shadowlands expansion."
+          "why": "The core addon this map module needs to run."
         },
         {
           "id": "atlas-legion",
-          "why": "Same Atlas instance maps, for the Legion expansion."
+          "why": "Same Atlas format, with Legion instance maps instead."
         },
         {
           "id": "atlas-warlordsofdraenor",
-          "why": "Same Atlas instance maps, for the Warlords of Draenor expansion."
+          "why": "Same Atlas format, with Warlords of Draenor instance maps."
+        },
+        {
+          "id": "azerothunrolled",
+          "why": "Alternative: one zoomable map from the world down to dungeon and raid maps."
         }
       ],
       "from": {
@@ -22632,15 +22640,19 @@
       "similar": [
         {
           "id": "atlas",
-          "why": "The core Atlas addon this module needs to run; it's required."
+          "why": "Required core addon that this Cataclysm map module plugs into."
         },
         {
-          "id": "atlas-dungeonlocs",
-          "why": "Adds dungeon location maps for Atlas, alongside the instance maps here."
+          "id": "atlas-wrathofthelichking",
+          "why": "Adds the Wrath of the Lich King instance maps to the same Atlas browser."
         },
         {
-          "id": "atlas-outdoorraids",
-          "why": "Adds outdoor raid encounter maps to Atlas, complementing the instance maps here."
+          "id": "atlas-mistsofpandaria",
+          "why": "Adds the Mists of Pandaria instance maps to the same Atlas browser."
+        },
+        {
+          "id": "atlas-burningcrusade",
+          "why": "Adds the Burning Crusade instance maps to the same Atlas browser."
         }
       ],
       "from": {
@@ -22890,19 +22902,19 @@
       "similar": [
         {
           "id": "atlas",
-          "why": "The core Atlas addon this plugin needs to run."
+          "why": "The core Atlas addon this plugin needs to run; it does not work alone."
         },
         {
           "id": "atlas-legion",
-          "why": "Legion instance maps for Atlas, same expansion as the order halls."
+          "why": "Also Atlas maps, for Legion instances, the same expansion as these halls."
         },
         {
-          "id": "atlas-warlordsofdraenor",
-          "why": "Another Atlas map plugin, covering Warlords of Draenor instances."
+          "id": "atlas-outdoorraids",
+          "why": "More Atlas map plugins, covering Legion-era outdoor raid encounters."
         },
         {
-          "id": "atlas-battleforazeroth",
-          "why": "Another Atlas map plugin, covering Battle for Azeroth instances."
+          "id": "atlas-dungeonlocs",
+          "why": "Atlas plugin showing where dungeons are located on the map."
         }
       ],
       "from": {
@@ -23150,19 +23162,19 @@
       "similar": [
         {
           "id": "atlas",
-          "why": "The core Atlas addon this Legion map module requires to run."
-        },
-        {
-          "id": "atlas-warlordsofdraenor",
-          "why": "Same kind of Atlas instance maps, for the Warlords of Draenor expansion."
-        },
-        {
-          "id": "atlas-battleforazeroth",
-          "why": "Same kind of Atlas instance maps, for the Battle for Azeroth expansion."
+          "why": "The required core addon; Atlas Legion will not run without it."
         },
         {
           "id": "atlas-classorderhalls",
-          "why": "Atlas maps for class order halls, which date from the Legion era."
+          "why": "Adds the Legion class order hall maps this module leaves out."
+        },
+        {
+          "id": "atlas-outdoorraids",
+          "why": "Adds outdoor raid encounter maps, a separate kind of Atlas content."
+        },
+        {
+          "id": "atlas-warlordsofdraenor",
+          "why": "Another expansion's instance maps for Atlas, used the same way."
         }
       ],
       "from": {
@@ -23415,11 +23427,7 @@
       "similar": [
         {
           "id": "atlas",
-          "why": "The core addon this plugin needs to run, so it is required alongside it."
-        },
-        {
-          "id": "atlas-warlordsofdraenor",
-          "why": "Another Atlas map plugin, adding Warlords of Draenor instance and raid maps."
+          "why": "The core Atlas addon this plugin requires to run."
         },
         {
           "id": "atlas-cataclysm",
@@ -23428,6 +23436,10 @@
         {
           "id": "atlas-legion",
           "why": "Another Atlas map plugin, adding Legion instance maps."
+        },
+        {
+          "id": "atlas-warlordsofdraenor",
+          "why": "Another Atlas map plugin, adding Warlords of Draenor instance maps."
         }
       ],
       "from": {
@@ -23781,19 +23793,19 @@
       "similar": [
         {
           "id": "atlas",
-          "why": "The required core addon that this Draenor map module plugs into."
-        },
-        {
-          "id": "atlas-legion",
-          "why": "Another Atlas expansion map module, covering the Legion instances."
-        },
-        {
-          "id": "atlas-battleforazeroth",
-          "why": "Another Atlas expansion map module, covering Battle for Azeroth instances."
+          "why": "The core Atlas addon this module needs to run."
         },
         {
           "id": "atlas-cataclysm",
-          "why": "Another Atlas expansion map module, covering Cataclysm instances."
+          "why": "Same kind of Atlas instance maps, for the Cataclysm expansion."
+        },
+        {
+          "id": "atlas-legion",
+          "why": "Same kind of Atlas instance maps, for the Legion expansion."
+        },
+        {
+          "id": "atlas-battleforazeroth",
+          "why": "Same kind of Atlas instance maps, for Battle for Azeroth."
         }
       ],
       "from": {
@@ -24190,12 +24202,20 @@
       ],
       "similar": [
         {
-          "id": "gulli-toolkit",
-          "why": "Also a dungeon guide listing each dungeon's quests and how to get them."
+          "id": "everlookdb",
+          "why": "Also lists dungeons with their quests, in game and without a separate window."
         },
         {
-          "id": "everlookdb",
-          "why": "Also lists dungeon quests in game, with loot and dungeon info."
+          "id": "midnighthelper",
+          "why": "Class quests with an arrow and a boss guide for each dungeon."
+        },
+        {
+          "id": "foreverdungeonroutes",
+          "why": "Dungeon maps with boss order and notes, to pair with the quest list."
+        },
+        {
+          "id": "grupofacil",
+          "why": "Finds groups for the dungeons and quests you are looking at."
         }
       ],
       "from": {
@@ -27289,6 +27309,12 @@
           "released": "2026-03-19"
         }
       },
+      "similar": [
+        {
+          "id": "loggerheadlite",
+          "why": "Also turns on the combat log automatically in raid and mythic+ instances."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -35601,7 +35627,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-09"
+          "released": "2026-12-11"
         }
       },
       "optional": [
@@ -51609,7 +51635,12 @@
         "deDE",
         "esES",
         "frFR",
-        "ptBR"
+        "itIT",
+        "koKR",
+        "ptBR",
+        "ruRU",
+        "zhCN",
+        "zhTW"
       ],
       "author": "hitshade",
       "tags": [
@@ -51637,7 +51668,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-10"
+          "released": "2026-12-11"
         }
       },
       "similar": [
@@ -59271,19 +59302,7 @@
       "similar": [
         {
           "id": "tidyplates-threatplates",
-          "why": "Alternative full nameplate skin, reacting to threat status."
-        },
-        {
-          "id": "flyplatebuffsfixed",
-          "why": "Shows buffs and debuffs on nameplates, overlapping its tracking."
-        },
-        {
-          "id": "removenameplatedebuffs",
-          "why": "Hides enemy nameplate debuff icons, a Classic-flavor option to pair with it."
-        },
-        {
-          "id": "nameplatesthreat",
-          "why": "Colors the nameplate healthbar by threat, a threat feature it lacks."
+          "why": "Also a full nameplate replacement, with threat-reactive colors and buff display."
         }
       ],
       "from": {
@@ -71498,7 +71517,7 @@
       "similar": [
         {
           "id": "foreverdungeonroutes",
-          "why": "Dungeon maps with boss positions and routes, a fuller map for instances."
+          "why": "Dungeon maps with boss positions and routes, to pair with the on-screen map."
         }
       ],
       "from": {
@@ -79921,15 +79940,19 @@
       "similar": [
         {
           "id": "teleportmenu",
-          "why": "Another teleport list, placed on the game menu instead of a tab."
+          "why": "Also gives teleport buttons, but on the game menu instead of a tab."
         },
         {
           "id": "instanceportalsadv",
-          "why": "Shows dungeon and raid entrances on maps, so you can see where to go."
+          "why": "Adds dungeon and raid entrance pins to maps, so you can see where each one is."
         },
         {
-          "id": "mythicdungeontools",
-          "why": "Plans Mythic+ runs, so it pairs well with teleports to the dungeons."
+          "id": "quickroute",
+          "why": "Estimates the fastest route using the teleports you know, so it pairs well."
+        },
+        {
+          "id": "atlas-mistsofpandaria",
+          "why": "Shows Mists of Pandaria instance maps, useful once you arrive at a dungeon."
         }
       ],
       "from": {
@@ -95279,12 +95302,12 @@
       },
       "similar": [
         {
-          "id": "mythicdungeontools",
-          "why": "Plan your dungeon routes once you've teleported in."
+          "id": "instanceportalsadv",
+          "why": "Adds dungeon and raid pins to maps, showing where each entrance is."
         },
         {
-          "id": "mdthelper",
-          "why": "Shows your live route through a dungeon planned in MDT."
+          "id": "mythicdungeontools",
+          "why": "Plan the route of the dungeon you port to for a Mythic+ run."
         }
       ],
       "from": {
@@ -98086,7 +98109,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-10"
+          "released": "2026-12-11"
         }
       },
       "similar": [
@@ -113102,7 +113125,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-06"
+          "released": "2026-12-11"
         }
       },
       "optional": [
@@ -131370,16 +131393,20 @@
       },
       "similar": [
         {
-          "id": "keymaster",
-          "why": "Also shares keystones and key info among group members, as a collaboration tool."
+          "id": "astralkeys",
+          "why": "Shares group keystones with guild and friends, like isiLive's key sharing."
         },
         {
-          "id": "astralkeys",
-          "why": "Also tracks guild and friends' keystones in a list, for key sharing."
+          "id": "keymaster",
+          "why": "Also shows keystone info and shares it with your group."
+        },
+        {
+          "id": "fastmythport",
+          "why": "Quick buttons for unlocked dungeon teleports, without the rest of the window."
         },
         {
           "id": "premadegroupsfilter",
-          "why": "Filters premade groups in the finder, to help choose which LFG runs to join."
+          "why": "Filters premade groups in the finder, to help with LFG choices."
         }
       ],
       "from": {
@@ -132693,19 +132720,19 @@
       "similar": [
         {
           "id": "professionsforever",
-          "why": "Also a one-window professions view, with alt-aware bags and a crafting queue."
+          "why": "Alternative professions window that also knows your bags, bank and alts."
         },
         {
           "id": "tradewise",
-          "why": "Also a crafting advisor: craft-or-sell verdicts and best crafts to make."
+          "why": "Craft-or-sell verdicts and best crafts, overlapping the market advisor."
         },
         {
-          "id": "auctionx",
-          "why": "Also finds crafting profit from auction prices, ranked by what sells."
+          "id": "azerothmeteorology",
+          "why": "Active flips book and market charts, another way to find flips."
         },
         {
-          "id": "subassembly",
-          "why": "Also a crafting planner with a shopping list, priced from your AH scans."
+          "id": "forevercraft",
+          "why": "Wider professions window with a reagent planner."
         }
       ],
       "from": {
@@ -137638,19 +137665,19 @@
       "similar": [
         {
           "id": "kiwiplatesprofiles",
-          "why": "Adds more ready-made profiles for KiwiPlates, so you can switch layouts easily."
+          "why": "Extra ready-made profiles for this same addon."
         },
         {
           "id": "plater",
-          "why": "Another full nameplate addon, built for advanced users who want deep control."
+          "why": "Another full nameplate addon, with far deeper customization."
         },
         {
           "id": "tidyplates-threatplates",
-          "why": "Alternative nameplate style that recolors plates by threat."
+          "why": "Alternative nameplate set that colors plates by threat."
         },
         {
-          "id": "flyplatebuffsfixed",
-          "why": "Adds buff and debuff icons to nameplates, which plates alone may not show."
+          "id": "betterblizzplates",
+          "why": "Keeps Blizzard's default nameplates and adds options to them."
         }
       ],
       "from": {
@@ -137738,19 +137765,19 @@
       "similar": [
         {
           "id": "kiwiplates",
-          "why": "The base addon these extra profiles are built for."
-        },
-        {
-          "id": "tidyplates-threatplates",
-          "why": "Alternative nameplate addon with its own ready-made threat-reactive look."
+          "why": "The base addon these extra profiles are built for; required to use them."
         },
         {
           "id": "plater",
-          "why": "Alternative nameplate addon for advanced users, with many layout options."
+          "why": "Another full nameplate addon, with its own profile system, for advanced users."
         },
         {
-          "id": "neatplates",
-          "why": "Alternative nameplate addon with its own themes and combat features."
+          "id": "tidyplates-threatplates",
+          "why": "Alternative themed nameplate addon with threat-based styling."
+        },
+        {
+          "id": "kui-nameplates",
+          "why": "Nameplate framework that works with layouts, similar to swapping profile styles."
         }
       ],
       "from": {
@@ -139669,20 +139696,16 @@
       ],
       "similar": [
         {
-          "id": "plater",
-          "why": "Also a full nameplate framework, aimed at advanced users who want deep control."
-        },
-        {
           "id": "tidyplates-threatplates",
-          "why": "Another complete nameplate layout, with colors driven by threat."
-        },
-        {
-          "id": "neatplates",
-          "why": "Alternative nameplate framework with its own layouts and combat features."
+          "why": "Complete threat-reactive nameplate style, an alternative to Kui's look."
         },
         {
           "id": "kiwiplates",
-          "why": "Alternative nameplate addon that replaces the default plates with its own style."
+          "why": "Standalone nameplate addon that replaces the look Kui provides."
+        },
+        {
+          "id": "neatplates",
+          "why": "Full nameplate theme that does the job Kui's framework needs a layout for."
         }
       ],
       "from": {
@@ -143098,16 +143121,16 @@
       ],
       "similar": [
         {
-          "id": "atlas-warlordsofdraenor",
-          "why": "Maps of Warlords of Draenor instances, to find the old raid areas."
+          "id": "atlas-legion",
+          "why": "Maps of Legion instances, useful alongside older LFR raids."
         },
         {
           "id": "atlas-cataclysm",
-          "why": "Maps of Cataclysm instances, to locate older raid areas."
+          "why": "Maps of Cataclysm instances, useful alongside older LFR raids."
         },
         {
-          "id": "atlas-legion",
-          "why": "Maps of Legion instances, to locate older raid areas."
+          "id": "atlas-battleforazeroth",
+          "why": "Maps of Battle for Azeroth instances, useful alongside older LFR raids."
         }
       ],
       "from": {
@@ -162369,11 +162392,11 @@
       "similar": [
         {
           "id": "mythicdungeontools",
-          "why": "The base planner this plugin extends with older dungeon routes and maps."
+          "why": "The base planner this plugin extends, adding older dungeons to its maps."
         },
         {
           "id": "mdthelper",
-          "why": "Follows your MDT route live, step by step, during the run."
+          "why": "Follows your MDT route live in dungeon, so the planned pulls are easy to follow."
         }
       ],
       "from": {
@@ -162463,15 +162486,19 @@
       "similar": [
         {
           "id": "mythicdungeontools",
-          "why": "The planner that builds the route MDTHelper reads and displays."
+          "why": "The planner whose saved routes MDTHelper reads and runs as a checklist."
         },
         {
           "id": "mdt-legacy",
-          "why": "Adds routes for older expansion dungeons, which the live guide can then follow."
+          "why": "Adds older dungeon maps to MDT, so MDTHelper can guide those routes too."
         },
         {
           "id": "mythicplusutility",
-          "why": "Shows which utility abilities to take and where to use them during the key."
+          "why": "Shows which utility abilities to take and where, alongside the pull checklist."
+        },
+        {
+          "id": "littlewigs",
+          "why": "Boss warnings for the dungeon bosses you meet while following the route."
         }
       ],
       "from": {
@@ -170235,15 +170262,15 @@
       "similar": [
         {
           "id": "mythicrankhud",
-          "why": "Also shows Mythic+ rank data, tied into the group finder."
+          "why": "Also shows regional Mythic+ rank data, placed in group finder UIs."
         },
         {
-          "id": "advancedmythictracker",
-          "why": "Adds a Mythic+ dashboard and timer alongside your rating data."
+          "id": "keymaster",
+          "why": "Also gives Mythic+ keystone info and sharing, a different take on group data."
         },
         {
           "id": "capping",
-          "why": "Adds battleground timers and PvP features to go with PvP data."
+          "why": "Adds PvP features to the battleground side, a complement for PvP players."
         }
       ],
       "standing": "provisional",
@@ -172140,19 +172167,19 @@
       "similar": [
         {
           "id": "mdthelper",
-          "why": "Follows your MDT route live in a guide while you run the dungeon."
+          "why": "Runs your MDT routes live in-dungeon as a step-by-step guide."
         },
         {
           "id": "mdt-legacy",
-          "why": "Adds MDT maps for dungeons from previous expansions."
+          "why": "Adds MDT maps and routes for dungeons from earlier expansions."
+        },
+        {
+          "id": "fastmythport",
+          "why": "Gets you to the dungeon entrances you plan routes for, with one click."
         },
         {
           "id": "warpdeplete",
-          "why": "Runs the Mythic+ timer while you follow a planned route."
-        },
-        {
-          "id": "mythicpluspullreestimated",
-          "why": "Shows how much progress each pull gives, to check your planned pulls."
+          "why": "Times your Mythic+ run while you follow the route you planned."
         }
       ],
       "from": {
@@ -172368,20 +172395,20 @@
       ],
       "similar": [
         {
-          "id": "mythicrankhud",
-          "why": "Shows Mythic+ rank and season info in the group finder, like this one."
-        },
-        {
-          "id": "mythic-plus-key-announcer",
-          "why": "Tracks group keystones in the LFG list, overlapping its dungeon frame."
-        },
-        {
           "id": "mythicplustweaks",
-          "why": "Adds general Mythic+ interface improvements that can sit alongside it."
+          "why": "Adds more Mythic+ improvements to the same dungeon and raid interface."
+        },
+        {
+          "id": "mythicrankhud",
+          "why": "Shows regional Mythic+ rank data alongside the group finder UIs."
         },
         {
           "id": "advancedmythictracker",
-          "why": "Adds a Mythic+ dashboard and timer, a separate view to pair with it."
+          "why": "Mythic+ dashboard that shows your season progress in one place."
+        },
+        {
+          "id": "keymaster",
+          "why": "Shows keystone information and lets you coordinate keys with your group."
         }
       ],
       "from": {
@@ -172459,12 +172486,16 @@
       },
       "similar": [
         {
+          "id": "whatadrop",
+          "why": "Also shows keystone and weekly chest item levels, as a tooltip."
+        },
+        {
           "id": "warpdeplete",
-          "why": "Another M+ run timer, a substitute for the top-right countdown."
+          "why": "Alternative M+ run timer that tracks your progress against the key."
         },
         {
           "id": "advancedmythictracker",
-          "why": "Adds a Mythic+ dashboard and timer, a broader alternative to the timer."
+          "why": "Alternative M+ timer, plus a dashboard for your keys and runs."
         }
       ],
       "from": {
@@ -172653,20 +172684,20 @@
       ],
       "similar": [
         {
+          "id": "fastrolecheck",
+          "why": "Also skips the role selection, so queueing for dungeons takes fewer clicks."
+        },
+        {
+          "id": "automaticrolecheck",
+          "why": "Also auto-accepts role check pop-ups, a lighter take on the same time-saver."
+        },
+        {
           "id": "mythiciograbber",
-          "why": "Replaces the Blizzard Dungeons & Raids frame, another M+ interface tweak."
+          "why": "Replaces the Dungeons & Raids frame, so it pairs with these M+ interface tweaks."
         },
         {
-          "id": "advancedmythictracker",
-          "why": "Adds an M+ dashboard and timer, covering the run info this one leaves out."
-        },
-        {
-          "id": "mythicplusdrop",
-          "why": "Shows Mythic dungeon info in tooltips, complementing the M+ improvements."
-        },
-        {
-          "id": "mythicpluspullreestimated",
-          "why": "Tracks M+ progress per pull, a combat-side companion to these tweaks."
+          "id": "warpdeplete",
+          "why": "Adds a Mythic+ timer that works alongside these run improvements."
         }
       ],
       "from": {
@@ -172763,20 +172794,16 @@
       ],
       "similar": [
         {
-          "id": "luckys-loadouts",
-          "why": "Also gives class loadout assignments and reminders per dungeon or raid."
-        },
-        {
-          "id": "mythicdungeontools",
-          "why": "Plan your dungeon route and pulls, then use this for the utility timing."
-        },
-        {
-          "id": "bosshelper",
-          "why": "Minimal boss tips for each Mythic+ encounter, alongside utility guidance."
+          "id": "smartres2",
+          "why": "Coordinates battle res use after wipes, a utility your group can plan around."
         },
         {
           "id": "mythichandholding",
-          "why": "One-click party callouts for interrupts and boss tips during the run."
+          "why": "Party-chat callouts for interrupts and tips, to pair with your utility timing."
+        },
+        {
+          "id": "mythicdungeontools",
+          "why": "Plan the route and pulls, so you know where your utilities should be used."
         }
       ],
       "from": {
@@ -172853,16 +172880,16 @@
       ],
       "similar": [
         {
-          "id": "murlokexport",
-          "why": "Shows rated Mythic+ data from Murlok.io, another source for rating standings."
-        },
-        {
-          "id": "mythic-plus-key-announcer",
-          "why": "Tracks keystones in the Group Finder, alongside its season and weekly info."
+          "id": "advancedmythictracker",
+          "why": "Mythic+ dashboard with season info and a timer, pairs with rank tracking."
         },
         {
           "id": "keymaster",
-          "why": "Shows keystone info and group collaboration, which pairs with Group Finder use."
+          "why": "Keystone info and sharing, which fits alongside Group Finder season data."
+        },
+        {
+          "id": "mythic-plus-key-announcer",
+          "why": "Tracks group keystones in the Group Finder, adding to its listing info."
         }
       ],
       "from": {
@@ -181227,7 +181254,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-09"
+          "released": "2026-12-11"
         }
       },
       "similar": [
@@ -183659,6 +183686,12 @@
         "plater",
         "tidyplates-threatplates"
       ],
+      "similar": [
+        {
+          "id": "friendglow",
+          "why": "Also marks party and friends on nameplates, with a green name and triangle."
+        }
+      ],
       "standing": "provisional",
       "places": [
         {
@@ -184031,7 +184064,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-07"
+          "released": "2026-12-11"
         }
       },
       "similar": [
@@ -211267,27 +211300,27 @@
         "classic": {
           "interface": "50504",
           "upToDate": true,
-          "released": "2026-12-10"
+          "released": "2026-12-11"
         },
         "anniversary": {
           "interface": "20506",
           "upToDate": true,
-          "released": "2026-12-10"
+          "released": "2026-12-11"
         },
         "classic_era": {
           "interface": "11509",
           "upToDate": true,
-          "released": "2026-12-10"
+          "released": "2026-12-11"
         },
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-10"
+          "released": "2026-12-11"
         },
         "retail_ptr": {
           "interface": "120107",
           "upToDate": true,
-          "released": "2026-12-10"
+          "released": "2026-12-11"
         },
         "retail_ptr2": {
           "interface": "120105",
@@ -211297,12 +211330,12 @@
         "classic_ptr": {
           "interface": "50504",
           "upToDate": true,
-          "released": "2026-12-10"
+          "released": "2026-12-11"
         },
         "classic_era_ptr": {
           "interface": "20506",
           "upToDate": true,
-          "released": "2026-12-10"
+          "released": "2026-12-11"
         }
       },
       "optional": [
@@ -218325,7 +218358,7 @@
         "quests"
       ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/shortestpathforever.png",
-      "iconSize": 256,
+      "iconSize": 64,
       "added": "2026-11-28",
       "sources": [
         {
@@ -218350,7 +218383,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-10"
+          "released": "2026-12-11"
         }
       },
       "optional": [
@@ -218385,7 +218418,7 @@
         "author": "repo-owner",
         "tags": "inferred",
         "curseforge": "toc",
-        "icon": "repo-logo"
+        "icon": "toc-icon"
       },
       "downloads": {
         "total": 14451,
@@ -219327,7 +219360,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-10"
+          "released": "2026-12-11"
         }
       },
       "similar": [
@@ -219404,7 +219437,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-10"
+          "released": "2026-12-11"
         }
       },
       "requires": [
@@ -220750,20 +220783,20 @@
       ],
       "similar": [
         {
-          "id": "everythingquests",
-          "why": "Also shows quest icons on nameplates, plus map markers and a quest browser."
+          "id": "sqp-classic",
+          "why": "Same quest icons on enemy plates, built for Classic clients."
+        },
+        {
+          "id": "sqp",
+          "why": "Same quest progress icons on enemy plates, in the Forever version."
         },
         {
           "id": "foreverquestpins",
-          "why": "Also puts quest icons on NPC nameplates, with quest start markers on the map."
+          "why": "Adds quest start markers on the map and quest icons on NPC plates."
         },
         {
-          "id": "trackerplus",
-          "why": "Works alongside it: a quest tracker that highlights quest targets on nameplates."
-        },
-        {
-          "id": "smorgsqol",
-          "why": "Adds sound: a voice line when you finish a quest objective or the whole quest."
+          "id": "everythingquests",
+          "why": "Adds quest markers on maps plus a quest browser and auto-turn-in."
         }
       ],
       "from": {
@@ -230278,16 +230311,20 @@
       ],
       "similar": [
         {
+          "id": "simplequestplates",
+          "why": "Same quest progress icons on enemy nameplates, the non-Classic version."
+        },
+        {
           "id": "everythingquests",
           "why": "Also puts quest icons on nameplates, plus map markers and a quest browser."
         },
         {
-          "id": "tidyplates-threatplates",
-          "why": "A full nameplate replacement; the quest icons can sit alongside its plates."
+          "id": "mouseovertooltip",
+          "why": "Shows unit quest progress in a tooltip on hover instead of on nameplates."
         },
         {
-          "id": "plater",
-          "why": "Advanced nameplate framework that can host the quest icons on its plates."
+          "id": "smorgsqol",
+          "why": "Adds spoken worker voice lines when quest objectives and whole quests finish."
         }
       ],
       "from": {
@@ -232891,6 +232928,12 @@
           "released": "2026-12-11"
         }
       },
+      "similar": [
+        {
+          "id": "accwideuilayoutselection",
+          "why": "Keeps interface settings the same across characters in game, not between PCs."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -247981,8 +248024,8 @@
       },
       "similar": [
         {
-          "id": "mythicpluspullreestimated",
-          "why": "Tracks Mythic+ pull progress, the weekly activity that fills the Great Vault."
+          "id": "fastmythport",
+          "why": "Another quick-access launcher, this one for dungeon and raid teleports."
         }
       ],
       "from": {

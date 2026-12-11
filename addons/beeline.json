@@ -5,6 +5,12 @@
   "about": "# Beeline\n\n*Formerly ForeverRoute. Same addon, new name: the command is `/bee`.*\n\nLeveling routes for WoW Forever, 1 to 60, for all 56 race and class combinations, Alliance and Horde. A step card, an\narrow and map pins tell you what to accept, kill, hand in and train, and how to get to the next zone. Install it and\nplay: your plan loads by itself, quests you've already done are skipped, and it works at any level.\n\n![The human paladin plan, 1 to 60](https://raw.githubusercontent.com/noopz/Beeline/main/docs/img/journey.gif)\n\n## The card\n\n**The next thing to do, always on screen.** It reads your quest log live, counts kills and loot, ticks steps off as you\nplay, and fits in hand-ins you finished early when you pass by. Skip a quest or a dungeon and the route keeps up.\nThe **?** on the card says why it picked a step, and the game's 3D navigation marker shows where to go. A rail down\nthe card's left side opens your route, Where to?, the side trips and the quest log check, each with its count (the\ntab beside it folds it away).\n\nHave [Shortest Path Forever](https://github.com/cjber/shortest-path-forever)? Turn on *Guide with Shortest Path Forever* (Options > Map) and it leads\nyou to each step with its own routes. It is a separate addon: Beeline doesn't include it, and the option is greyed out\nwithout it.\n\n![The card, step by step](https://raw.githubusercontent.com/noopz/Beeline/main/docs/img/card.gif)\n\n## Pick your own zone\n\n**Bored of a zone? Pick another.** \"Where to?\" (the signpost on the card's rail, or `/bee home`) lists the zones you could go to\nnow, with the XP each still has for you and the level that gets you to. Pick one and the route takes you there. If a\nzone's quests need an earlier part you haven't done, those steps come first when they're close by, and a chain you\ncarry that's about to turn gray is pointed out before you leave. PLANNED NEXT takes you back to your plan, wherever\nyou wandered.\n\n![Picking a zone](https://raw.githubusercontent.com/noopz/Beeline/main/docs/img/where-to.gif)\n\n## How the plans are made\n\nRoutes aren't hand-written. A planner builds them from the quest data and the game's own terrain, and every plan is\nplayed from 1 to 60 by simulated players before it ships - including ones that wander off to other zones.\n\n**It picks the next zone** by planning out every zone that fits your level:\n\n![Choosing the next zone](https://raw.githubusercontent.com/noopz/Beeline/main/docs/img/planner-choice.gif)\n\n**It keeps the quests worth doing**, and says why the rest were cut or left for later:\n\n![Picking a zone's quests](https://raw.githubusercontent.com/noopz/Beeline/main/docs/img/quest-pick.gif)\n\n**It finds the fastest way there** across one network of roads, boats, the tram, flights, class teleports and the\nSkyborne skyship:\n\n![Finding a trip](https://raw.githubusercontent.com/noopz/Beeline/main/docs/img/travel.gif)\n\n**Every plan, checked** - hours to 60, no grinding:\n\n![Every plan, checked](https://raw.githubusercontent.com/noopz/Beeline/main/docs/img/plans.gif)\n\n## Getting started\n\nInstall Beeline from CurseForge or from [Releases](https://github.com/noopz/Beeline/releases) and log in.\nThe plan for your race and class loads by itself and starts you on the best part of it for your level and where you\nare. Open any flight master's map once so the addon knows your flight paths.\n\n| Command | What it does |\n|---|---|\n| `/bee` | Show or hide the card |\n| `/bee list` | The Beeline window on your route (its sidebar has the rest: zones, side trips, log check) |\n| `/bee home` | Home base - the zones you could go to now |\n| `/bee dungeons` · `/bee class` · `/bee attune` · `/bee items` | Side trips: dungeons, class quests, attunements, special items |\n| `/bee skip` · `/bee back` · `/bee undo` | Move through the steps by hand |\n| `/bee logcheck` | Quests in your log the route won't use |\n| `/bee why` | Why the addon did what it just did |\n| `/bee report` | Copy a bug report to paste to us (anonymous) |\n| `/bee news` | What changed in recent versions |\n| `/bee options` | Settings |\n\nWhat changed in each release: [CHANGELOG.md](https://github.com/noopz/Beeline/blob/main/CHANGELOG.md). Something look wrong? `/bee report` and an issue here.\n\nThis repository holds the addon and its built-in plans. The planner that builds the plans and its simulator are not\npublic.\n\nBeeline by noopz. [CC BY-NC-SA 4.0](https://github.com/noopz/Beeline/blob/main/LICENSE): share and adapt it with credit, never sell it. The quest data it is\nbuilt from is GPL-3.0 (QuestieDB); see [NOTICE](https://github.com/noopz/Beeline/blob/main/NOTICE). Contributions: [CONTRIBUTING.md](https://github.com/noopz/Beeline/blob/main/CONTRIBUTING.md).",
   "releases": [
     {
+      "tag": "v3.20.10",
+      "name": "Beeline v3.20.10",
+      "published": "2026-12-11",
+      "notes": "- Fixed: a pick-up you walked past early on no longer holds the card. The card kept the skipped pick-up as the plan's next step, so it jumped back and forth between that long walk and a nearby hand-in. For example, The Ancient Hilt on Zephras Isle did this. It now offers the pick-up when it's on your way, and always before you hand in the quest it leads to.\n- Fixed: at 59, a quest waiting in your log (like Return to Chromie) no longer leaves the card with nothing to do while a pick-up waits.\n- Fixed: a far-off stop the card added no longer pushes ahead of the plan's own work nearby.\n- Fixed: before you head out of a zone, the card finishes quests from behind you whose work is all in that zone. For example, it could leave Western Plaguelands with quests still to do.\n- Fixed: a ride between stops only picks up a stop you can reach on foot from it.\n- Fixed: when a finished quest's hand-in is far away, the card still takes the pick-up in the town you're in first.\n- /bee report now only includes the \"why\" lines of the character you run it on."
+    },
+    {
       "tag": "v3.20.9",
       "name": "Beeline v3.20.9",
       "published": "2026-12-10",
@@ -27,12 +33,6 @@
       "name": "Beeline v3.20.6",
       "published": "2026-12-09",
       "notes": "- Fixed: the card told druids to cast Teleport: Moonglade before they had learned it. The spell comes from a druid class quest, not from reaching level 10. Trips now use a class teleport only when the game says you know it. The same goes for mage city teleports, which you buy from a trainer."
-    },
-    {
-      "tag": "v3.20.5",
-      "name": "Beeline v3.20.5",
-      "published": "2026-12-08",
-      "notes": "- Faster windows: the route window opens about ten times faster, because it now builds only the rows you can see instead of the whole plan to 60. The log check and side trips windows create their buttons only when a row needs one.\n- Lighter level ups and quest changes: the quest log is read once per change instead of once by each part of the addon, and the card works out each step once per redraw.\n- Fixed: a background check kept deciding a finished stretch of the route wasn't finished, and threw away the remembered walk each time. Nothing on screen was wrong, but it was wasted work."
     }
   ],
   "screenshots": [
@@ -48,8 +48,9 @@
     "stars": 2,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-12-10",
+    "lastRelease": "2026-12-11",
     "releaseDates": [
+      "2026-12-11",
       "2026-12-10",
       "2026-12-10",
       "2026-12-09",
@@ -98,8 +99,7 @@
       "2026-12-01",
       "2026-11-30",
       "2026-11-29",
-      "2026-11-29",
-      "2026-11-28"
+      "2026-11-29"
     ]
   },
   "technical": {
