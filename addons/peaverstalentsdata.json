@@ -5,6 +5,12 @@
   "about": "# PeaversTalentsData\n\n[![AddonSentry](https://addonsentry.io/api/public/repos/peavers-warcraft/PeaversTalentsData/badge.svg)](https://addonsentry.io/dashboard/peavers-warcraft/PeaversTalentsData)\n\nA data library addon for World of Warcraft that provides daily updated talent export codes from [parses.gg](https://parses.gg/).\n\n## Features\n\n- Talent builds from parses.gg, taken from real logged pulls\n- Every build is a loadout somebody actually ran, not a consensus assembled pick by pick\n- Daily updates\n- Optimized for minimal performance impact\n- Designed for integration with other addons\n\n## Version 1.0 is a breaking change\n\nThe sources this drew on were retired -- Archon at their request that we stop\nusing their data, and Wowhead alongside them -- so source names, category names\nand the build shape all moved. `API.VERSION` is how a consumer detects it; WoW's\n`## Dependencies:` carries no version constraint, so the TOC number cannot be\nread from code. See the [docs](https://github.com/peavers-warcraft/PeaversTalentsData/blob/master/docs/index.md) for the before/after.\n\n## Where the builds come from\n\nEvery build here comes from [parses.gg](https://parses.gg/), and nothing else.\nArchon and Wowhead were both retired as sources -- Archon at their request that\nwe stop using their data.\n\nThat is a smaller pool than the addon used to draw on, and the databases say so\nrather than papering over it: a spec with no logged pulls at a difficulty is\nsimply absent from that database. Coverage grows as people log fights, with no\nchange needed here.\n\n**Only the current season's content is published**, and a database with none of\nit yet ships empty rather than stale. A season opens on a server-side switch\nrather than a client patch, so a partition holds the pre-season week\npermanently -- filtering on the patch alone leaves last expansion's raids in the\npool for good. `ParsesHeroicRaidDB` and `ParsesMythicRaidDB` are empty at the\ntime of writing for exactly that reason: they are real, loadable databases that\nhold nothing, and they fill in as the season is logged.\n\n| Database | Content |\n| --- | --- |\n| `ParsesLfrRaidDB` | Raid, Looking For Raid |\n| `ParsesNormalRaidDB` | Raid, Normal |\n| `ParsesHeroicRaidDB` | Raid, Heroic |\n| `ParsesMythicRaidDB` | Raid, Mythic |\n| `ParsesMythicDB` | Mythic+, pooled by keystone band |\n\n**A raid is data, not a database.** One file per difficulty, and each boss build\ncarries `instanceId` and `instanceName`, so a difficulty holds every raid being\nrun at it. A new raid appears as new rows -- no new file, no new scraper, and no\nchange in any addon reading this one.\n\nBuilds also carry `gameBuild`, the patch the loadout string was spelled against.\nA loadout code is a walk over every node of the spec's talent tree in the\nclient's order, so it only means anything against the tree that produced it.\n\n## For Developers\n\nImport the library in your addon and access talent data through the provided API. See [PeaversTalents](https://github.com/peavers/PeaversTalents) for a practical implementation example.\n\nAPI documentation is available in the [docs folder](https://github.com/peavers/PeaversTalentsData/blob/master/docs/index.md).\n\n## Installation\n\nThis is a data library used by other Peavers addons and doesn't require direct user interaction. It is released exclusively through [addons.peavers.io](https://addons.peavers.io/) and is no longer published to CurseForge. [PeaversUpdater](https://github.com/peavers-warcraft/PeaversUpdater/releases/latest) installs and updates it automatically alongside its parent addon, or you can download the zip from [Releases](https://github.com/peavers-warcraft/PeaversTalentsData/releases/latest).\n\n---\n\n*Part of the [Peavers](https://peavers.io/) addon collection · [Report an issue](https://github.com/peavers-warcraft/PeaversTalentsData/issues) · [Support development on Patreon](https://www.patreon.com/Peavers)*",
   "releases": [
     {
+      "tag": "PeaversTalentsData-1.0.357",
+      "name": "PeaversTalentsData v1.0.357",
+      "published": "2026-12-11",
+      "notes": "Maintenance update — internal improvements"
+    },
+    {
       "tag": "PeaversTalentsData-1.0.356",
       "name": "PeaversTalentsData v1.0.356",
       "published": "2026-12-10",
@@ -21,8 +27,9 @@
     "stars": 5,
     "openIssues": 0,
     "contributors": 5,
-    "lastRelease": "2026-12-10",
+    "lastRelease": "2026-12-11",
     "releaseDates": [
+      "2026-12-11",
       "2026-12-10",
       "2026-12-10"
     ]

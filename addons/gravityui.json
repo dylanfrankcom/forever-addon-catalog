@@ -5,6 +5,11 @@
   "about": "# GravityUI\n\nModern, modular complete UI for World of Warcraft (Retail, Season 3).\nDevelopment build — installed in-game as `GravityUI` (folder `Interface\\AddOns\\GravityUI`, replaces GravityUI v1), slash command `/gui` (also `/gravityui`).\n\n## Structure\n\n| Folder | Purpose |\n|---|---|\n| `Core/` | Init, DB/profiles, theme, events, combat queue, media, pixel styling, modules, import/export, movers, slash, boot |\n| `Widgets/` | Themed controls (button, toggle, slider, dropdown, color swatch, edit boxes), window & scroll area, layout builder |\n| `Options/` | Options window + one page per area |\n| `Modules/` | Feature modules (one folder each), listed in `Modules/Modules.xml` |\n| `Media/` | Logo, own statusbar/shadow/glow textures, fonts, sounds |\n| `Profiles/` | Predefined installable profiles |\n\n## Rules\n\n- Never write fields or methods onto Blizzard frames (taint). Per-frame state lives in weak tables (`GUI.Utils.FrameData`).\n- Use `hooksecurefunc` / `HookScript` for Blizzard frames, never replace their functions.\n- Protected changes go through `GUI:RunOOC(fn, key)`.\n- Every design color comes from `GUI.Theme` and is bound via `GUI.Theme:Bind(obj, fn, tag)`.\n- Disabled modules create no frames and register no events.\n\n## Dev workflow\n\n`G:\\World of Warcraft\\_retail_\\Interface\\AddOns\\GravityUI` is a junction to this repository — edit, then `/reload`.",
   "releases": [
     {
+      "tag": "v5.19",
+      "published": "2026-12-11",
+      "notes": "# GravityUI\n\n## [v5.19](https://github.com/helmuth99/GravityUI/tree/v5.19) (2026-12-11)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.18...v5.19) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Changelog: extra frame auras, offline and favorites moved to 5.19 (5.18 already tagged)  \n- Extra Frames: favorites (star per chosen player) and 'Remove players who leave the group' for players without star (session-seen only, 3 s grace, out of combat)  \n- Extra Frames: Hide offline players (chosen players filtered, automatic roles as an online name list out of combat; UNIT\\_CONNECTION re-reads)  \n- Extra Frames auras: chosen indicators show there even while switched off (off = not on party / raid frames)  \n- Extra Frames: own aura settings (buff indicators all / chosen / off, debuffs, big debuffs, private, buff icons); indicator Show in 'Only where chosen'; changelog 5.18"
+    },
+    {
       "tag": "v5.18",
       "published": "2026-12-11",
       "notes": "# GravityUI\n\n## [v5.18](https://github.com/helmuth99/GravityUI/tree/v5.18) (2026-12-11)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.17...v5.18) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Party & Raid Extra Frames: automatic healers / damage dealers, spec filter, player list with order and column breaks, /gui ef; changelog 5.18  \n- Options sidebar: Edit Mode button fixed below the search, stays in view while the page list scrolls"
@@ -24,11 +29,6 @@
       "tag": "v5.15",
       "published": "2026-12-09",
       "notes": "# GravityUI\n\n## [v5.15](https://github.com/helmuth99/GravityUI/tree/v5.15) (2026-12-09)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.14...v5.15) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Bags: Free Slots tile accepts every item on the cursor (guild bank etc.), falls back to the next free slot when its slot was filled"
-    },
-    {
-      "tag": "v5.14",
-      "published": "2026-12-09",
-      "notes": "# GravityUI\n\n## [v5.14](https://github.com/helmuth99/GravityUI/tree/v5.14) (2026-12-09)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.13...v5.14) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Libs: same state as the release packager (upstream oUF without the local tag patch, LibSharedMedia / LibCustomGlow as packaged)"
     }
   ],
   "stats": {
@@ -37,6 +37,7 @@
     "contributors": 2,
     "lastRelease": "2026-12-11",
     "releaseDates": [
+      "2026-12-11",
       "2026-12-11",
       "2026-12-11",
       "2026-12-09",
@@ -60,8 +61,7 @@
       "2026-12-02",
       "2026-11-30",
       "2026-11-16",
-      "2026-11-15",
-      "2026-11-13"
+      "2026-11-15"
     ]
   },
   "technical": {
