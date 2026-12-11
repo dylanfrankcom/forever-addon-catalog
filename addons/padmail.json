@@ -5,6 +5,18 @@
   "about": "# PadMail\n\nGamepad-first World of Warcraft unified mailbox replacement addon with full mouse & keyboard support (WoW Forever `16001`, Classic Era, TBC Anniversary, WotLK Classic `3.4.5`/`3.80.2`, Cataclysm `4.4.2`, MoP `5.5.x`, and Retail `12.1`–`12.2`).\n\n## Features\n\n- **Unified Mailbox Replacement** — Replaces Blizzard's default mailbox with a single native WoW-styled dual-pane window with Baganator-style **Left Side Icon Tabs** (`Inbox | Send Mail | Settings`, cycled with `LB`/`RB`) and a one-click **Blizzard UI** switch.\n- **Incoming Mail & Inline Reader** — Browse incoming mail pages with `R-Stick Left/Right`, read letters & AH invoices inline, collect individual attachments/gold (`X`), reply (`Y`), or delete/return with double-press safety.\n- **Take All** — Fast, throttled batch looting of all eligible mail directly into your bags (always skips C.O.D. mail).\n- **Take Only Money** — Loots gold/silver/copper across your entire inbox while leaving item attachments safely stored in mail.\n- **Take Expiring** — Collects mail at or below your configurable day threshold (`1–29` days in `/pm` Settings) with a live warning badge and optional chat reminder.\n- **Take AH Mail** — Collects Auction House sales, won auctions, outbid refunds, and expired/cancelled auctions while leaving personal/alt mail untouched.\n- **Clean Empty Mail** — Safely deletes read, empty text-only mail (double-press confirmation; protects unread letters, GM mail, C.O.D., and pending AH payouts).\n- **Free Bag Slot Reserve** — Stop looting items before your bags hit full while still allowing pure gold looting.\n- **Unified Send Mail** — Live compose fields (`To:` combo input + paginated Alts dropdown showing detected professions, `Subject`, scrolled `Message`), 12 square attachment slots, Gold/C.O.D. toggle with icons, 1-press icon batch attach (**Trade**, **BoE Gear**, **Consumables**, **Clear**), compact `5x2` **Send by Profession** 9-profession auto-routing tiles (including Inscription), and quick gold buttons (`+1g`, `+10g`, `+50g`, `-1g`, `0g`).\n- **3rd Tab: Settings & Profession Overrides** — Accessible right from the Left Side Tabs and via `/pm` away from a mailbox, including **Override profession mails** with per-profession alt dropdown + optional manual nick input.\n- **WoW Forever Two-Word Names & Zero-Taint Gamepad** — Full `RegionalUniqueNamesEnabled` (`First Surname`) alt & ruleset support, D-Pad / Left Stick 2D navigation with rounded golden selection borders, native controller button glyphs, automatic handoff to `ClassicConsoleGamepadUI` on-screen keyboard & ConsolePort, and full mouse support.\n- **PadBag & PadBank Suite Synergy** — Automatically opens your bags when visiting a mailbox ([PadBag](https://github.com/Ironship/PadBag), Blizzard default bags, Baganator, Bagnon, ElvUI, BetterBags), docks cleanly side-by-side without overlapping, and lets you switch gamepad focus to Bags (`LT`/`RT`/`R3`) and back with zero taint. Companion addons: **[PadBag](https://github.com/Ironship/PadBag)** & **[PadBank](https://github.com/Ironship/PadBank)**.\n- **All 12 WoW Locales** — Full translations for English (`enUS`/`enGB`), Polish (`plPL`), German (`deDE`), French (`frFR`), Spanish (`esES`/`esMX`), Portuguese (`ptBR`/`ptPT`), Italian (`itIT`), Russian (`ruRU`), Korean (`koKR`), Simplified Chinese (`zhCN`), and Traditional Chinese (`zhTW`) with live language switching and zero-idle-cost performance.\n\n## Commands\n\n- `/pm` or `/padmail` — Open Settings window (with live preview & simulator)\n- `/pm take` — Start Take All\n- `/pm money` — Start Take Only Money\n- `/pm expiring` — Start Take Expiring\n- `/pm ah` — Start Take AH Mail\n- `/pm clean` — Clean Empty Mail\n- `/pm stop` — Stop active collection\n- `/pm show` — Toggle mailbox panel while at a mailbox\n- `/pm blizzard` — Switch to Blizzard's stock mailbox UI for the current visit\n- `/pm pad` — Print live gamepad binding diagnostics",
   "releases": [
     {
+      "tag": "v0.5.6",
+      "name": "PadMail v0.5.6",
+      "published": "2026-12-11",
+      "notes": "## What's Changed\n\n- **To: Dropdown & Profession Override Picker Click Fix (WoW Forever 16001 / Retail)**:\n  - Removed the full-screen invisible click-outside catcher `Button` entirely and replaced it with a `GLOBAL_MOUSE_DOWN` click-outside watcher so nothing can ever sit above dropdown rows and swallow hover/clicks.\n  - Reparented `PadMailToDropdown` and `*OverridePicker` directly to `UIParent` on `DIALOG` strata (`level 100`, scale-synced to host window) and explicitly synchronized every interactive child button/row to `DIALOG` (`level 105`, remove button `level 110`) on open.\n  - Closed active popups automatically when dragging `PadMailPanel`, and added `/pm dbgdrop` diagnostic command."
+    },
+    {
+      "tag": "v0.5.5",
+      "name": "PadMail v0.5.5",
+      "published": "2026-12-11",
+      "notes": "## What's Changed\n\n- **Mouse & Keyboard Audit, Dropdown Fix & Combat Safety**:\n  - Fixed clicking recipients (alts/contacts) in the `To:` dropdown and Settings Profession Override Picker by separating the click-outside catcher (`HIGH` strata) from the floating popups (`DIALOG` strata with `SetFixedFrameStrata(true)` + `Raise()`) so `SetToplevel(true)` can never push menus underneath their catcher.\n  - Removed `EnableKeyboard(true)` / `OnKeyDown` interception from `PadMailPanel` and `PadMailSettingsWindow` and registered popups/settings in `UISpecialFrames` so `Esc` closes cleanly without blocking `WASD` or action keys in combat.\n  - Prevented Blizzard's hidden `SendMailNameEditBox` (and other hidden `SendMailFrame` editboxes) from stealing keyboard focus on Send tab open or after `MAIL_SEND_SUCCESS`.\n  - Improved compose UX: click-to-focus on padding/scroll area for `To:`, `Subject:`, `Message:`, and Settings custom nick; focusing `To:` or pressing `Tab` closes the dropdown; `Enter` in `Subject:` advances to `Message:`; combat start clears EditBox focus, hides gamepad catchers, and closes popups.\n  - Added `tip:SetOwner(WorldFrame, \"ANCHOR_NONE\")` before bag tooltip scanning in `Send.lua`.\n- **Item Slot Mouse Hover Highlight**:\n  - Added a crisp 2px golden hover border and soft additive icon sheen on Send Mail attachment slots and Mail Reader attachment slots."
+    },
+    {
       "tag": "v0.5.4",
       "name": "PadMail v0.5.4",
       "published": "2026-12-10",
@@ -21,26 +33,16 @@
       "name": "PadMail v0.5.2",
       "published": "2026-12-10",
       "notes": "## What's Changed\n- **Mailbox Escape Reopen Fix**: Closing the mailbox with Escape (or [B]) now calls C_PlayerInteractionManager.ClearInteraction(MailInfo) before CloseMail(), cleanly dismisses Blizzard's MailFrame in MKB mode (and lets Blizzard's untainted CloseWindows() handle MailFrame in Gamepad mode with zero taint), and adds PLAYER_INTERACTION_MANAGER_FRAME_SHOW / MailFrame:OnShow reopen guards so clicking the mailbox always reopens PadMail.\n- **Automatic Gamepad vs Keyboard/Mouse Mode Detection**: Fixed GamePadEnable CVar false positives in MKB mode, added InputUtil.IsGamepadUIEnabled and live GAME_PAD_ACTIVE_CHANGED / INPUT_DEVICE_INTERFACE_TRANSITION mode switching (Panel:OnInputModeChanged).\n- **Keyboard & Mouse UX**: Right-click quick-loot on Inbox rows (with C.O.D. protection), mouse-wheel inbox paging, Tab / Shift+Tab compose field cycling (To -> Subject -> Body), Ctrl+Enter send, Ctrl+F recipient focus, safe Alt+1..3 tab switching, native GameTooltip hover popups on icon buttons & profession tiles, and contextual MKB status hints."
-    },
-    {
-      "tag": "v0.5.1",
-      "name": "PadMail v0.5.1",
-      "published": "2026-12-10",
-      "notes": "## PadMail v0.5.1\n\n### Fixes\n- **Modal & Loot Window Stacking**: Lowered PadMailPanel and PadMailSettingsWindow from DIALOG to standard MEDIUM strata (and floating dropdown/override popups to HIGH) so LootFrame, StackSplitFrame, StaticPopup confirmations, and GameMenuFrame always draw on top of PadMail.\n- **Gamepad Modal Yield**: Automatically yields gamepad focus while Blizzard modal overlays (LootFrame, GamepadLootFrame, StaticPopup1..4, StackSplitFrame, GameMenuFrame) are shown."
-    },
-    {
-      "tag": "v0.5.0",
-      "name": "PadMail v0.5.0",
-      "published": "2026-12-10",
-      "notes": "## What's New in PadMail v0.5.0\n\n### Unified Pad Suite Visual Overhaul\n- Replaced bottom tab strip with Baganator-style protruding **Left Side Icon Tabs** (Inbox, Send Mail, Settings cycled with LB/RB) with active golden accent bars and hover tooltips.\n- Docked the floating gamepad prompt bar flush (-6px) beneath the window frame.\n- Switched gamepad selection highlight to rounded golden tooltip borders (UI-Tooltip-Border) with subtle warm glow across the entire UI.\n\n### Icon-First & Compact Controls\n- Streamlined Quick Collect tiles, Quick Attach buttons, and compact **5x2 Send by Profession** icon tiles (34px height) to reduce visual clutter and give more breathing room to mail & compose views.\n\n### PadBag & PadBank Integration\n- Unified LT / RT / R3 window focus switching between PadMail and [PadBag](https://github.com/Ironship/PadBag) (with zero-taint Bag Focus Mode and R-Stick Left/Right inbox paging).\n- Added non-overlapping side-by-side docking when PadBag or default bags are open alongside PadMail."
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-12-10",
+    "lastRelease": "2026-12-11",
     "releaseDates": [
+      "2026-12-11",
+      "2026-12-11",
       "2026-12-10",
       "2026-12-10",
       "2026-12-10",

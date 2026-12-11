@@ -5,6 +5,12 @@
   "about": "# PadBag\n\nGamepad-first World of Warcraft unified bag replacement addon built on the [PadMail](https://github.com/Ironship/PadMail) architecture, with full mouse & keyboard support (WoW Forever `16001`, Classic Era `1.15.9`, TBC Anniversary `2.5.6`, WotLK Classic `3.4.5`/`3.80.2`, Cataclysm `4.4.2`, MoP `5.5.x`, and Retail `12.1`–`12.2`).\n\nPart of the **Pad Suite**: **[PadMail](https://github.com/Ironship/PadMail)** · **[PadBag](https://github.com/Ironship/PadBag)** · **[PadBank](https://github.com/Ironship/PadBank)**.\n\n## Features\n\n- **Unified Bag Replacement & Left Side Tabs** — Replaces Blizzard's default bags with a native WoW-styled window featuring Baganator-style protruding Left Side Icon Tabs (`Bags | Alts & Currencies | Settings`, cycled with `LB`/`RB`), zero-jump fixed window sizing across tabs and filters, and a one-click **Blizzard UI** switch.\n- **Combat-Safe Opening & Zero-Taint Item Use** — Permanent per-`(bag, slot)` native container buttons preallocated out of combat + secure gamepad override-binding bridge so you can open bags, filter, and right-click or press `[X]` (`PAD3`) to drink potions, eat food, use Hearthstone, equip gear, sell at merchants, deposit to bank, or attach to mail cleanly without taint.\n- **Dynamic All-Slots Grid + Category Grouping** — Displays all bag slots at once (no slot pagination) with configurable columns (`8–16`), slot size (`32–48px`), and panel scale (`75–135%`), plus one-click **Group by Category** sections (`Quest`, `Gear`, `Consumables`, `Trade`, `Other`, `Junk`, `Empty`).\n- **Icon-First Toolbar & Instant Search** — Filter by `All`, `Gear`, `Consumables`, `Trade`, `Quest`, or `Junk` (stepped with `R-Stick Left/Right`), search by name/subtype/keywords (`boe`, `junk`, `quest`, `reagent`), or click equipped bag icons in the footer to focus a single bag (supports Reagent Bag & Keyring).\n- **Selected Item Inspector & `[Y]` Item Menu** — Compact 2-line inspector strip showing item quality, type, item level, binding, vendor value, and bag slot; `[Y]` opens quick actions (Pickup, Context Transfer, Split Stack, Link to Chat, Dress Up, and 2-step safe Delete).\n- **Sort & Restack, Combine Stacks & Sell Junk** — Merge partial stacks, sort using either Blizzard's native sorter or PadBag's deterministic bag-family-safe throttled sorter, and sell all grey junk at merchants in one press (or enable auto-sell on vendor open).\n- **PadBank, PadMail & Vendor Synergy** — Opens automatically at Vendors, Banks, Mailboxes, Auction House, and Trade (configurable per interaction), docks cleanly side-by-side inside the viewport with zero overlap, and lets you jump focus between windows with `LT`/`RT`.\n- **Alts & Currencies Tab** — Tracks bags, gold, and realm totals across all alts (including WoW Forever `First Surname` two-word names), lets you search and inspect any alt's cached bags offline, and displays tracked currencies.\n- **All 12 WoW Locales** — Full translations for English (`enUS`/`enGB`), Polish (`plPL`), German (`deDE`), French (`frFR`), Spanish (`esES`/`esMX`), Portuguese (`ptBR`/`ptPT`), Italian (`itIT`), Russian (`ruRU`), Korean (`koKR`), Simplified Chinese (`zhCN`), and Traditional Chinese (`zhTW`) with live language switching.\n\n## Commands\n\n- `/pbag` or `/padbag` — Toggle PadBag window\n- `/pbag settings` — Open Settings\n- `/pbag sort` — Sort & restack bags\n- `/pbag junk` — Sell all junk at a merchant (or print junk value)\n- `/pbag blizzard` — Switch to Blizzard's default bags\n- `/pbag pad` — Print live gamepad binding diagnostics",
   "releases": [
     {
+      "tag": "v0.1.9",
+      "name": "PadBag v0.1.9",
+      "published": "2026-12-11",
+      "notes": "## What's Changed\n\n- **Item Slot Mouse Hover Highlight**:\n  - Added a crisp 2px golden hover border and soft additive icon sheen across all live inventory bag slots (layered cleanly above `pbSkin` and below `pbOverlayHost` upgrade arrows), Alts tab item slots, and bottom bag selector buttons.\n- **Item Menu Popup Layering Fix**:\n  - Raised `PadBagItemMenu` to `DIALOG` strata (`SetFixedFrameStrata(true)` + `Raise()`) above its `HIGH` click-outside catcher so `SetToplevel(true)` can never push the menu underneath its catcher."
+    },
+    {
       "tag": "v0.1.8",
       "name": "PadBag v0.1.8",
       "published": "2026-12-10",
@@ -27,20 +33,15 @@
       "name": "PadBag v0.1.5",
       "published": "2026-12-10",
       "notes": "## What's Changed\n- **Pixel-Exact Rounded Selection Highlight**: Replaced BackdropTemplate (UI-Tooltip-Border) on the gamepad selection cursor with a pure GPU-anchored 2px rounded golden frame (+2px hug, 3px smooth rounded corner bevels, subtle amber outer glow) so every item slot, toolbar icon, search bar, and settings row is highlighted at its exact real dimensions with zero overlap or stale-size glitches.\n- **Search Anchor & Resize Sync**: Fixed Bags toolbar and Alts search box anchors (TOPLEFT + TOPRIGHT), refreshed ocusGlow on window resize, and added live Gamepad:SyncSelection() re-anchoring on every refresh."
-    },
-    {
-      "tag": "v0.1.4",
-      "name": "PadBag v0.1.4",
-      "published": "2026-12-10",
-      "notes": "## What's Changed\n- **Automatic Gamepad vs Keyboard/Mouse Mode Detection**: Fixed GamePadEnable CVar false positives in MKB mode, added InputUtil.IsGamepadUIEnabled and live GAME_PAD_ACTIVE_CHANGED / INPUT_DEVICE_INTERFACE_TRANSITION mode switching (Panel:OnInputModeChanged) to cleanly adapt chrome, focus glow, companion yield state, and [X] close button.\n- **Keyboard & Mouse UX**: Ctrl+F search focus (Bags & Alts), safe Alt+1..3 tab switching (never steals WASD or 1..9 action bars), **Middle-Click** (or Alt+Right-Click) item actions menu, mouse-wheel paging on Alts & Currencies, native GameTooltip hover popups on toolbar/category/bag icon buttons, and contextual MKB status hints."
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-12-10",
+    "lastRelease": "2026-12-11",
     "releaseDates": [
+      "2026-12-11",
       "2026-12-10",
       "2026-12-10",
       "2026-12-10",
