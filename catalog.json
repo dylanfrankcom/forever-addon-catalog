@@ -1,7 +1,7 @@
 {
   "$schema": "./schema/catalog.schema.json",
   "schemaVersion": 4,
-  "version": "2026.12.11.17",
+  "version": "2026.12.11.18",
   "editions": {
     "retail": {
       "name": "World of Warcraft (Retail)",
@@ -810,8 +810,8 @@
         "libeditmode",
         "lifeonazeroth-market",
         "rollhistory",
-        "trainerspells",
         "chatutils",
+        "trainerspells",
         "nopenode",
         "lossofcontrolmessages",
         "blizzmoveplugin-questtracker",
@@ -1198,8 +1198,8 @@
         "lorekeeperscodex",
         "staysheathed",
         "guildnotedisplay",
-        "opcowsbuffreminder",
         "artificer",
+        "opcowsbuffreminder",
         "yetanothernotepad",
         "lodestar",
         "chatify",
@@ -1431,10 +1431,10 @@
         "wowtoolsforever",
         "everlookdbcrafting",
         "ksui",
-        "meredanui",
         "slysuite-char",
         "cooldowncollaborator",
         "craftalert",
+        "meredanui",
         "wildly",
         "betterlfgfilters",
         "chattylittlenpc-warlords-of-draenor-enus-voiceovers",
@@ -2671,7 +2671,6 @@
         "easycc",
         "rxptargetping",
         "sprint-bar",
-        "thelordnelson",
         "zygorforgeskin",
         "dialogueui-zygorrewards",
         "groupfinderoverhaul",
@@ -2679,6 +2678,7 @@
         "hovermark",
         "petal",
         "provisioner",
+        "thelordnelson",
         "forevergraphics",
         "holdthepull",
         "quivermark",
@@ -24965,8 +24965,8 @@
       ],
       "similar": [
         {
-          "id": "auctionatorrestedxp",
-          "why": "Fills an Auctionator shopping list, which Effects searches can also use."
+          "id": "auctionhousecustomcategories",
+          "why": "Adds custom categories to the auction house for narrowing down what you browse."
         }
       ],
       "from": {
@@ -25045,6 +25045,16 @@
       "optional": [
         "rxpguides"
       ],
+      "similar": [
+        {
+          "id": "gorloccraftscan",
+          "why": "Fills Auctionator lists too, for profession materials rather than guide items."
+        },
+        {
+          "id": "auctionatortools",
+          "why": "Uses the same Auctionator scan data to find profitable auction house deals."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -25105,8 +25115,20 @@
       ],
       "similar": [
         {
+          "id": "foreverflip",
+          "why": "Also finds underpriced lots, then helps buy, post and track profit."
+        },
+        {
+          "id": "floor",
+          "why": "Also finds auctions priced below vendor or normal value, read-only scans."
+        },
+        {
           "id": "auctionhouseprofits",
-          "why": "Also finds vendor-to-auction profit, with a Profits tab in the auction house."
+          "why": "Adds vendor-to-auction profit calculations and a vendor sniper."
+        },
+        {
+          "id": "foreverauctionatorledger",
+          "why": "Works with Auctionator to record your sales and suggest next steps."
         }
       ],
       "from": {
@@ -25194,20 +25216,20 @@
       ],
       "similar": [
         {
+          "id": "ledger",
+          "why": "Tracks your buys and sales, and can take its prices from AHDB."
+        },
+        {
           "id": "goonbergterminal",
-          "why": "Also keeps price history, with market depth and alerts added."
+          "why": "Also price history and alerts, with market depth and an overview."
         },
         {
           "id": "goldbook",
           "why": "Also scans the auction house and shows prices in item tooltips."
         },
         {
-          "id": "ledger",
-          "why": "Tracks your auction purchases and sales, using AHDB's prices for profit."
-        },
-        {
           "id": "everlookdbauctions",
-          "why": "Also shows auction prices and tooltips, plus a selling tab and income ledger."
+          "why": "Also shows auction prices in tooltips, plus shopping lists and a sales tab."
         }
       ],
       "from": {
@@ -25376,19 +25398,15 @@
       "similar": [
         {
           "id": "everlookdbauctions",
-          "why": "Also shows auction house prices and price tooltips, plus a Selling tab."
+          "why": "Also shows auction prices and tooltips, plus a Selling tab for posting."
         },
         {
           "id": "goldbook",
-          "why": "Scans the auction house and shows prices in tooltips, like this one."
+          "why": "Also scans the auction house and shows prices in item tooltips."
         },
         {
-          "id": "auctiondb",
-          "why": "Auction house price database that gives item values in tooltips."
-        },
-        {
-          "id": "goingonce",
-          "why": "Shows auction prices in item tooltips for your faction and neutral house."
+          "id": "houseledger",
+          "why": "Buying and selling with your own price history to spot deals."
         }
       ],
       "from": {
@@ -25478,12 +25496,12 @@
       },
       "similar": [
         {
-          "id": "quickbuyout",
-          "why": "Also speeds up buying in the default auction house, but with one-click buyouts."
+          "id": "wandererauction",
+          "why": "Another auction house window covering buying, selling and bids in one place."
         },
         {
-          "id": "goingonce",
-          "why": "Buy and post in one click, with prices in item tooltips."
+          "id": "auctionhousenotifications",
+          "why": "Adds sound alerts for auction house activity, alongside the default window."
         }
       ],
       "from": {
@@ -25595,11 +25613,15 @@
       "similar": [
         {
           "id": "whattobuy",
-          "why": "Also finds enchants, gems and consumables to buy at the auction house."
+          "why": "Also lists enchants, gems and consumables to buy, but picks them for you."
         },
         {
-          "id": "upgradescout",
-          "why": "Finds usable consumables and gear upgrades on the auction house you can afford."
+          "id": "auctiondb",
+          "why": "Adds auction price data, so you can judge which listings are overpriced."
+        },
+        {
+          "id": "auctionhouseconfirmquantity",
+          "why": "Adds a confirm step for multi-item buys on the default auction house."
         }
       ],
       "from": {
@@ -25730,11 +25752,11 @@
       "similar": [
         {
           "id": "goonbergterminal",
-          "why": "Has its own market alerts, which sound alerts can announce audibly."
+          "why": "Has market alerts in a full trading terminal; pairs with your sound cues."
         },
         {
           "id": "wowflipledger",
-          "why": "Sends in-game alerts for your targets, which pair well with sound cues."
+          "why": "Shows your buy and sell alerts in game; sound cues can announce them."
         }
       ],
       "from": {
@@ -25799,20 +25821,20 @@
       },
       "similar": [
         {
-          "id": "floor",
-          "why": "Also finds auctions below vendor price, with every buy a manual click."
+          "id": "foreverflip",
+          "why": "Also finds lots below vendor price and helps buy, post and track profit."
         },
         {
-          "id": "foreverflip",
-          "why": "Also finds lots below vendor price and helps buy and track profit."
+          "id": "floor",
+          "why": "Also flags auctions below vendor price, with every purchase left to your click."
         },
         {
           "id": "flipper",
-          "why": "Also lists auctions below vendor price, plus item and craft profit ideas."
+          "why": "Also lists auctions under vendor price and ranks craft margins for your recipes."
         },
         {
-          "id": "auctionatortools",
-          "why": "Also finds profit deals, using Auctionator's scan data for prices."
+          "id": "wowflipledger",
+          "why": "Records your buys and sales so you can track the profit you make."
         }
       ],
       "from": {
@@ -25881,15 +25903,15 @@
       "similar": [
         {
           "id": "wandererauction",
-          "why": "Also a full auction house window for selling, buying and tracking your auctions."
+          "why": "Also a full auction house window, covering selling, buying and your auctions."
         },
         {
-          "id": "everlookdbauctions",
-          "why": "Adds a Selling tab, shopping lists and income tracking to the auction house."
+          "id": "upgradescout",
+          "why": "Also finds usable gear upgrades on the auction house that you can afford."
         },
         {
           "id": "auctionx",
-          "why": "Ranks crafts by profit from auction prices, extending the crafting cost view."
+          "why": "Also ranks crafts by profit, going deeper on the crafting cost and profit check."
         }
       ],
       "from": {
@@ -25983,16 +26005,20 @@
       ],
       "similar": [
         {
-          "id": "auctioneer",
-          "why": "Also adds item value info to auction house tooltips, for buying and selling."
+          "id": "everlookdbauctions",
+          "why": "Adds auction price tooltips and a shopping list alongside the seller list."
         },
         {
           "id": "goldbook",
-          "why": "Shows auction house prices in tooltips, alongside the item listings."
+          "why": "Shows auction prices in tooltips, complementing the seller list."
         },
         {
-          "id": "petauctionlevels",
-          "why": "Adds extra details to auction results, like pet levels, in the same lists."
+          "id": "auctionmate",
+          "why": "A cleaner auction house window where the seller tooltip could also show."
+        },
+        {
+          "id": "auctioneer",
+          "why": "Tracks item values on the auction house, adding price context to sellers."
         }
       ],
       "from": {
@@ -26061,19 +26087,19 @@
       "similar": [
         {
           "id": "floor",
-          "why": "Also finds auctions below vendor price, with your own clicks for each buy."
-        },
-        {
-          "id": "upgradescout",
-          "why": "Also finds gear upgrades you can use and afford on the auction house."
+          "why": "Also finds auctions below vendor price, the same deal hunt as the Vendor page."
         },
         {
           "id": "foreverflip",
-          "why": "Also flags lots below vendor price and tracks the profit on each flip."
+          "why": "Also flags lots below vendor price and helps buy and track them."
+        },
+        {
+          "id": "upgradescout",
+          "why": "Finds gear upgrades you can use and afford on the auction house."
         },
         {
           "id": "auctionhouseprofits",
-          "why": "Also a vendor-to-auction profit calculator with a sniper for cheap auctions."
+          "why": "Adds a vendor-to-auction profit calculator and a vendor sniper."
         }
       ],
       "from": {
@@ -26131,19 +26157,19 @@
       "similar": [
         {
           "id": "everlookdbauctions",
-          "why": "Keeps an income ledger of your sales, plus a Selling tab and price tooltips."
-        },
-        {
-          "id": "ledger",
-          "why": "Tracks your sales and purchases with profit and loss, read-only."
-        },
-        {
-          "id": "houseledger",
-          "why": "Records your buys and sales with your own price history."
+          "why": "Has an income ledger that tracks sales totals, plus a Selling tab."
         },
         {
           "id": "foreverauctionatorledger",
-          "why": "Records your auction house sales and purchases from Auctionator activity."
+          "why": "Records your auction house activity and sales for Auctionator."
+        },
+        {
+          "id": "ledger",
+          "why": "Tracks purchases, sales and profit/loss across your auction history."
+        },
+        {
+          "id": "wowflipledger",
+          "why": "Records your auction house sales and stock in a separate in-game view."
         }
       ],
       "standing": "provisional",
@@ -26215,15 +26241,15 @@
         },
         {
           "id": "flipper",
-          "why": "Also finds craft margins for your recipes, plus AH bargains below vendor price."
+          "why": "Also finds craft margins for your recipes, plus auction lots below vendor price."
+        },
+        {
+          "id": "gorloccraftscan",
+          "why": "Syncs Auctionator shopping lists for profession materials and crafted items."
         },
         {
           "id": "goonbergterminal",
           "why": "Also a trading terminal for the auction house, with price history and alerts."
-        },
-        {
-          "id": "goingonce",
-          "why": "Also buys and posts in one click, with prices shown in item tooltips."
         }
       ],
       "from": {
@@ -27175,12 +27201,12 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-10"
+          "released": "2026-12-11"
         },
         "retail_ptr": {
           "interface": "120107",
           "upToDate": true,
-          "released": "2026-12-10"
+          "released": "2026-12-11"
         },
         "retail_ptr2": {
           "interface": "120105",
@@ -29410,11 +29436,19 @@
       "similar": [
         {
           "id": "goonbergterminal",
-          "why": "Also price history and alerts, as a full trading terminal with market depth."
+          "why": "Also price history and market depth, with alerts and a market overview."
+        },
+        {
+          "id": "houseledger",
+          "why": "Also tracks your own price history to spot deals at the auction house."
         },
         {
           "id": "liteflipper",
-          "why": "Also price history and flipping hints, lighter and Auctionator-powered."
+          "why": "Also price history and flipping hints, using market values from Auctionator."
+        },
+        {
+          "id": "lifeonazeroth-market",
+          "why": "Also price indexes and item history, shown in game through a search window."
         }
       ],
       "standing": "provisional",
@@ -29492,20 +29526,20 @@
       },
       "similar": [
         {
+          "id": "goonbergterminal",
+          "why": "Also a market terminal with depth, price history and alerts."
+        },
+        {
           "id": "arbitrage",
-          "why": "Also finds craft-and-flip profits by comparing prices against craft costs."
+          "why": "Also spots craft-and-flip profits by comparing craft cost to sale prices."
         },
         {
           "id": "flipper",
-          "why": "Also spots underpriced auctions and craft margins for your recipes."
+          "why": "Also finds listings below vendor price and craft margins for recipes."
         },
         {
-          "id": "auctionx",
-          "why": "Also ranks profession recipes by profit from auction house scans."
-        },
-        {
-          "id": "coinforge",
-          "why": "Also scans the auction house for arbitrage and disenchant opportunities."
+          "id": "floor",
+          "why": "Also flags auctions priced well under normal value for quick flips."
         }
       ],
       "from": {
@@ -35588,7 +35622,7 @@
         "combat"
       ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/battletextforever.png",
-      "iconSize": 256,
+      "iconSize": 64,
       "added": "2026-11-26",
       "sources": [
         {
@@ -35639,7 +35673,7 @@
         "author": "repo-owner",
         "curseforge": "toc",
         "tags": "inferred",
-        "icon": "repo-logo"
+        "icon": "toc-icon"
       },
       "downloads": {
         "total": 1656,
@@ -41156,19 +41190,19 @@
       "similar": [
         {
           "id": "iconbrowser",
-          "why": "Replacement icon browser with a search bar and preset filters, like this one."
+          "why": "Replacement icon browser for macros, bank and transmog, with search and presets."
         },
         {
           "id": "iconsearch",
-          "why": "Also searches icons for macros, equipment sets and bank tabs."
+          "why": "Icon search for macros, equipment sets and bank icons."
         },
         {
           "id": "forevericonsearch",
-          "why": "Adds a search box to the same icon pickers, a lighter option."
+          "why": "Adds a search box to icon pickers for macros, gear and guild bank tabs."
         },
         {
           "id": "macrosense",
-          "why": "Macro editor with its own icon picker, to pair with icon search."
+          "why": "Macro editor with its own icon picker, plus previews and error checks."
         }
       ],
       "standing": "provisional",
@@ -48107,19 +48141,19 @@
       "similar": [
         {
           "id": "auctioneer",
-          "why": "Also tracks item values for buying and selling, with price data for tooltips."
+          "why": "Also tracks item values for buying and selling, with its own auction price data."
         },
         {
           "id": "auctiondb",
-          "why": "Also gives auction house price data, for checking item values."
+          "why": "Alternative price database for auction house values, used across many realms."
         },
         {
           "id": "wowflipledger",
-          "why": "Also records your auction buys and sales in a ledger."
+          "why": "Also keeps a record of auction buys and sales, with stock and profit tracking."
         },
         {
-          "id": "shoppinglister",
-          "why": "Builds shopping lists for the auction house, to pair with your buying."
+          "id": "auctionsellers",
+          "why": "Adds a list of sellers to item tooltips, alongside the prices you already see."
         }
       ],
       "from": {
@@ -52539,12 +52573,6 @@
           "released": "2026-11-08"
         }
       },
-      "similar": [
-        {
-          "id": "frostforge",
-          "why": "Fantasy portrait surrounds, so it pairs with the bunny ears on your portrait."
-        }
-      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -55240,6 +55268,16 @@
           "released": "2026-07-24"
         }
       },
+      "similar": [
+        {
+          "id": "extendedcharacterstats",
+          "why": "Also shows stats like crit, hit and block, in an extra window."
+        },
+        {
+          "id": "reforgedarmory",
+          "why": "Also shows character and gear details, so you can check your stats."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -60239,20 +60277,8 @@
       },
       "similar": [
         {
-          "id": "vulcanrunbook",
-          "why": "Logs clear times and boss splits per run, so kills you see here get recorded."
-        },
-        {
-          "id": "dbm-core",
-          "why": "Another boss mod, with its own kill and wipe announcements during fights."
-        },
-        {
           "id": "bigwigs",
-          "why": "Lightweight boss mod that adds encounter warnings alongside kill toasts."
-        },
-        {
-          "id": "meeyraslockouttracker",
-          "why": "Shows your dungeon and raid lockouts on a bar, tracking what you've cleared."
+          "why": "Boss encounter warnings during the fight, which pair with kill toasts afterward."
         }
       ],
       "from": {
@@ -61414,47 +61440,47 @@
         "retail": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-11"
         },
         "classic": {
           "interface": "50504",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-11"
         },
         "anniversary": {
           "interface": "20506",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-11"
         },
         "classic_era": {
           "interface": "11509",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-11"
         },
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-11"
         },
         "retail_ptr": {
           "interface": "120105",
           "upToDate": false,
-          "released": "2026-12-05"
+          "released": "2026-12-11"
         },
         "retail_ptr2": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-11"
         },
         "classic_ptr": {
           "interface": "50504",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-11"
         },
         "classic_era_ptr": {
           "interface": "20506",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-11"
         }
       },
       "similar": [
@@ -76332,15 +76358,15 @@
       "similar": [
         {
           "id": "auctionatortools",
-          "why": "Also finds profitable moves from Auctionator scan data, beyond Prize Tickets."
+          "why": "Also reads Auctionator scan data, to find auction house profit opportunities."
+        },
+        {
+          "id": "waylaidcratesmadeeasy",
+          "why": "Shows Auctionator cost against bag count for each crate turn-in bundle."
         },
         {
           "id": "goldwise",
-          "why": "Also tells you what is worth doing with the items you carry."
-        },
-        {
-          "id": "liteflipper",
-          "why": "Also Auctionator-based market values and price history, with flipping hints."
+          "why": "Tracks prices for what you carry and suggests what is worth doing with it."
         }
       ],
       "from": {
@@ -81442,19 +81468,19 @@
       "similar": [
         {
           "id": "gogoloot",
-          "why": "Speeds up auto loot further, emptying corpses without opening the loot window."
-        },
-        {
-          "id": "fastloothide",
-          "why": "Hides the loot window quickly so auto loot stays out of your way."
+          "why": "Also auto-loots corpses, skipping the loot window, plus auto rolls on drops."
         },
         {
           "id": "abstracttweaks",
-          "why": "Adds a Fast Loot option among other quality-of-life tweaks."
+          "why": "Adds Fast Loot and other quality-of-life tweaks that work alongside auto loot."
+        },
+        {
+          "id": "fastloothide",
+          "why": "Hides the loot window quickly, pairing well with auto loot."
         },
         {
           "id": "moosemode",
-          "why": "Adds fast looting along with auto-selling junk and other tools."
+          "why": "Includes fast loot among its quality-of-life tools."
         }
       ],
       "from": {
@@ -82189,20 +82215,12 @@
       },
       "similar": [
         {
-          "id": "timbersraidsummoner",
-          "why": "Also sorts incoming whispers into requests, using keyword detection."
-        },
-        {
           "id": "autogroupfinder",
-          "why": "Also finds tanks, healers and damage to fill your group."
+          "why": "Also fills your group with tanks, healers and damage automatically."
         },
         {
-          "id": "rallypoint",
-          "why": "Lets guild members sign up for a spot in planned dungeon runs."
-        },
-        {
-          "id": "arclfgfilter",
-          "why": "Can whisper the players you invite, and filters the group list too."
+          "id": "bettergroupfinder",
+          "why": "Adds group composition rating and message templates for the Group Finder."
         }
       ],
       "from": {
@@ -83376,19 +83394,11 @@
       "similar": [
         {
           "id": "editmodeplus",
-          "why": "Adds visibility, opacity and draw order controls inside Edit Mode."
-        },
-        {
-          "id": "edittime",
-          "why": "Adds match width/height and visibility options to Edit Mode."
+          "why": "Adds visibility, opacity and draw order controls to anything Edit Mode moves."
         },
         {
           "id": "blizzmove",
-          "why": "Also makes Blizzard frames movable, as an alternative approach."
-        },
-        {
-          "id": "libeditmode",
-          "why": "Library for letting other add-on frames join Edit Mode, like this one's library."
+          "why": "Also makes Blizzard frames movable, without the Edit Mode integration."
         }
       ],
       "from": {
@@ -85755,15 +85765,19 @@
       "similar": [
         {
           "id": "elvui",
-          "why": "The ElvUI interface this plugin customizes; it needs ElvUI action bars."
-        },
-        {
-          "id": "elvui-actionbarmasks",
-          "why": "Also changes ElvUI action buttons, making them round instead of square."
+          "why": "The ElvUI action bars this plugin needs to relabel the buttons."
         },
         {
           "id": "holdtocastfix",
-          "why": "Also works on ElvUI action bar keybinds, fixing press-and-hold casting."
+          "why": "Makes press-and-hold casting work on the same ElvUI bar buttons."
+        },
+        {
+          "id": "elvui-actionbarmasks",
+          "why": "Rounds the ElvUI action bar buttons this plugin relabels."
+        },
+        {
+          "id": "elvui-windtools",
+          "why": "Adds more customizable tweaks on top of ElvUI."
         }
       ],
       "from": {
@@ -86683,6 +86697,24 @@
       ],
       "requiresFolders": [
         "Scrap"
+      ],
+      "similar": [
+        {
+          "id": "scrap-bagbridge",
+          "why": "Also shows Scrap junk icons, on EUI bags and Baganator instead."
+        },
+        {
+          "id": "elvui",
+          "why": "The ElvUI interface suite this plugin needs to show its bag icons."
+        },
+        {
+          "id": "dejunk",
+          "why": "Another junk seller and destroyer, configured by your own rules."
+        },
+        {
+          "id": "keeporsell",
+          "why": "Sorts bags into keep, auction and junk groups for Scrap to sell."
+        }
       ],
       "from": {
         "name": "toc-title",
@@ -90428,15 +90460,19 @@
       "similar": [
         {
           "id": "everlookdbauctions-shared",
-          "why": "Feeds this add-on other players' newest auction scans from everlookdb.com."
+          "why": "Adds other players' newest auction scans as a price feed for this add-on."
         },
         {
-          "id": "auctioneer",
-          "why": "Also tracks item values on the auction house, for buying and selling."
+          "id": "auctionmate",
+          "why": "Another auction house window with shopping lists and usual prices shown."
         },
         {
           "id": "goldbook",
-          "why": "Scans the auction house and shows prices in item tooltips."
+          "why": "Scans the auction house and shows prices in tooltips, like this add-on."
+        },
+        {
+          "id": "ledger",
+          "why": "Tracks auction purchases, sales and profit and loss, like the income ledger."
         }
       ],
       "from": {
@@ -90500,16 +90536,20 @@
       ],
       "similar": [
         {
+          "id": "everlookdbauctions",
+          "why": "Its companion addon; the feed fills the prices this one shows."
+        },
+        {
           "id": "auctiondb",
-          "why": "Also a price database for the auction house, without the EverlookDB feed."
+          "why": "Another auction house price database, a different source for the same prices."
         },
         {
           "id": "goldwright",
-          "why": "Also shows auction house prices, for WoW Forever."
+          "why": "Also shows auction house prices for WoW Forever."
         },
         {
           "id": "azerothmercantileexchange",
-          "why": "Price history and charts, built from your own scans instead of shared ones."
+          "why": "Price history and charts built from your own scans, not shared prices."
         }
       ],
       "from": {
@@ -91857,7 +91897,11 @@
       "similar": [
         {
           "id": "characterstatsclassic",
-          "why": "Also lists your stats in a character panel, with more advanced detail."
+          "why": "Also shows advanced character stats, as an alternative to this window."
+        },
+        {
+          "id": "slysuite-char",
+          "why": "Enhanced character sheet with a Stats tab, which can sit alongside this."
         }
       ],
       "from": {
@@ -97519,17 +97563,17 @@
         "retail": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-11-21"
+          "released": "2026-12-11"
         },
         "retail_ptr": {
           "interface": "120100",
           "upToDate": false,
-          "released": "2026-11-21"
+          "released": "2026-12-11"
         },
         "retail_ptr2": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-11-21"
+          "released": "2026-12-11"
         }
       },
       "optional": [
@@ -98584,11 +98628,11 @@
       "similar": [
         {
           "id": "foreverflip",
-          "why": "Also finds lots below vendor price, and helps buy and track profit."
+          "why": "Also finds lots below vendor price and helps you buy and track them."
         },
         {
           "id": "floor",
-          "why": "Also finds auctions below vendor price and below normal price."
+          "why": "Finds auctions under vendor or normal price; purchases are your own clicks."
         },
         {
           "id": "auctionhouseprofits",
@@ -98596,7 +98640,7 @@
         },
         {
           "id": "auctionx",
-          "why": "Ranks crafting recipes by profit from live auction house prices."
+          "why": "Ranks crafting profit from material cost against auction sale prices."
         }
       ],
       "from": {
@@ -98956,16 +99000,20 @@
       },
       "similar": [
         {
+          "id": "foreverflip",
+          "why": "Also finds lots below vendor price or far below the next seller."
+        },
+        {
+          "id": "flipper",
+          "why": "Also lists auctions below vendor price, plus craft margins."
+        },
+        {
           "id": "auctionhouseprofits",
-          "why": "Vendor sniper that buys auctions below vendor price, one press at a time."
+          "why": "Vendor-to-auction profit finder with a one-press vendor sniper."
         },
         {
           "id": "auctionatortools",
-          "why": "Finds auction house profit opportunities from Auctionator's scan data."
-        },
-        {
-          "id": "everlookdbauctions",
-          "why": "Adds the auction price data that shows what an item normally sells for."
+          "why": "Finds auction profit opportunities from Auctionator's scan data."
         }
       ],
       "from": {
@@ -100247,19 +100295,19 @@
       "similar": [
         {
           "id": "ledger",
-          "why": "Also tracks buys and sales with profit and loss, but as a standalone portfolio."
+          "why": "Also tracks your AH buys, sales and profit, as a portfolio view."
         },
         {
           "id": "wowflipledger",
-          "why": "Also records your auction buys and sales, with positions and alerts in game."
-        },
-        {
-          "id": "auctionatortools",
-          "why": "Finds profit deals from Auctionator scan data, which this plugin builds on."
+          "why": "Also records your AH buys and sales, with positions and alerts in game."
         },
         {
           "id": "everlookdbauctions",
-          "why": "Also keeps an income ledger, alongside prices and a selling tab."
+          "why": "Also keeps an income ledger, plus a Selling tab and price tooltips."
+        },
+        {
+          "id": "auctionatortools",
+          "why": "Works with Auctionator's scan data to find profit opportunities to act on."
         }
       ],
       "from": {
@@ -101493,15 +101541,15 @@
         },
         {
           "id": "openmapdungeonroutes",
-          "why": "Same routes and boss portraits, shown inside the OpenMap world map."
-        },
-        {
-          "id": "vulcanrunbook",
-          "why": "Logs clear times, boss splits and loot per run; pairs well with routes."
+          "why": "Same Forever routes, shown inside the OpenMap world map instead."
         },
         {
           "id": "cleared",
-          "why": "Shows boss kill toasts and a dungeon complete banner as you progress."
+          "why": "Shows a toast as each boss dies, alongside your route's boss order."
+        },
+        {
+          "id": "vulcanrunbook",
+          "why": "Logs clear times, boss splits and drops for each dungeon run."
         }
       ],
       "from": {
@@ -101730,12 +101778,20 @@
       },
       "similar": [
         {
-          "id": "auctionatortools",
-          "why": "Finds auction house profit opportunities from Auctionator's scan data."
+          "id": "floor",
+          "why": "Also finds auctions below vendor or normal price, with read-only scans."
+        },
+        {
+          "id": "auctionhouseprofits",
+          "why": "Vendor-to-auction profit finder with a sniper that buys below vendor price."
         },
         {
           "id": "wowflipledger",
           "why": "Records your buys and sales and tracks positions and targets in game."
+        },
+        {
+          "id": "everlookdbauctions",
+          "why": "Price data, shopping lists and an income ledger to track your trading."
         }
       ],
       "from": {
@@ -102435,16 +102491,20 @@
       },
       "similar": [
         {
-          "id": "iconsearch",
-          "why": "Also adds icon search to macro, equipment set and bank icon pickers."
+          "id": "bettermacroicons",
+          "why": "Also searches and filters the macro and equipment set icon pickers."
         },
         {
-          "id": "bettermacroicons",
-          "why": "Also searches and filters the icon pickers, including transmog and guild bank."
+          "id": "iconsearch",
+          "why": "Also adds icon search to macro, equipment set and bank pickers."
         },
         {
           "id": "iconbrowser",
           "why": "Replaces the icon browser with a search bar and preset filters."
+        },
+        {
+          "id": "macrosense",
+          "why": "Macro editor with its own icon picker, for building the macros you style."
         }
       ],
       "from": {
@@ -112549,20 +112609,16 @@
       },
       "similar": [
         {
-          "id": "quickbuyout",
-          "why": "Also a one-click buyout at the auction house, limited to chosen categories."
+          "id": "foreverflip",
+          "why": "Finds underpriced lots, then helps buy and post them, tracking profit."
+        },
+        {
+          "id": "goldbook",
+          "why": "Scans the house for prices shown in tooltips, plus cloud sync."
         },
         {
           "id": "everlookdbauctions",
-          "why": "Adds auction prices in tooltips plus a selling tab for posting."
-        },
-        {
-          "id": "foreverflip",
-          "why": "Finds underpriced lots and helps buy and post them."
-        },
-        {
-          "id": "auctionsellers",
-          "why": "Shows the sellers of each item in its tooltip, to pick who to buy from."
+          "why": "Adds house prices in tooltips and a Selling tab for posting."
         }
       ],
       "from": {
@@ -112649,19 +112705,19 @@
       "similar": [
         {
           "id": "craftsim",
-          "why": "Also estimates crafting profit from live prices, using your profession stats."
+          "why": "Also estimates crafting profit from auction prices, using your profession stats."
         },
         {
           "id": "lazycrawler",
-          "why": "Alternative guided crafting and arbitrage workflow with portfolio tracking."
+          "why": "Also guides crafting and arbitrage, with portfolio tracking in one workflow."
         },
         {
-          "id": "foreverflip",
-          "why": "Finds underpriced auction lots and helps buy, post and track profit."
+          "id": "auctioneer",
+          "why": "Tracks item values on the Auction House for buying and selling decisions."
         },
         {
           "id": "wowflipledger",
-          "why": "Records your auction buys and sales, and shows positions and targets in game."
+          "why": "Records your auction buys and sales, so you can follow profit in game."
         }
       ],
       "from": {
@@ -112718,19 +112774,19 @@
       "similar": [
         {
           "id": "everlookdbauctions",
-          "why": "Also AH prices, a selling tab and tooltips, plus an income ledger."
+          "why": "Also auction prices in tooltips and an income ledger, with a selling tab."
+        },
+        {
+          "id": "auctioneer",
+          "why": "Tracks item values at the auction house for buying and selling decisions."
+        },
+        {
+          "id": "goingonce",
+          "why": "Prices in item tooltips for your faction's house and the neutral one."
         },
         {
           "id": "houseledger",
-          "why": "Also tracks your buys and sales with price history, and spots deals."
-        },
-        {
-          "id": "goonbergterminal",
-          "why": "Adds price history, market depth and alerts for auction house trading."
-        },
-        {
-          "id": "floor",
-          "why": "Finds auctions priced below vendor or well below normal, for quick deals."
+          "why": "Spots auction deals using your own price history."
         }
       ],
       "from": {
@@ -112833,16 +112889,16 @@
       },
       "similar": [
         {
+          "id": "foreverflip",
+          "why": "Also finds underpriced auction lots and helps you buy and post them."
+        },
+        {
           "id": "floor",
-          "why": "Also finds underpriced auctions, with every purchase left to you."
+          "why": "Also flags auctions below vendor price or well below normal price."
         },
         {
           "id": "auctionhouseprofits",
-          "why": "Adds a Profits tab in the auction house for vendor-to-auction flips."
-        },
-        {
-          "id": "auctionatortools",
-          "why": "Also surfaces auction house profit opportunities from scan data."
+          "why": "Also adds an auction house tab, with vendor-to-auction profit figures."
         }
       ],
       "from": {
@@ -113090,19 +113146,19 @@
       "similar": [
         {
           "id": "coinforge",
-          "why": "Also ranks profitable mobs and crafts from auction house scans."
+          "why": "Also ranks gold sources like mobs, crafts and flips, using auction scans."
         },
         {
           "id": "goldperhour",
-          "why": "Tracks gold per hour from your loot and auction house, not a ranked list."
+          "why": "Tracks gold per hour from your real loot, to check the estimates against."
         },
         {
           "id": "profit",
-          "why": "Ranks your most profitable crafts from Auctionator prices."
+          "why": "Ranks your most profitable crafts using Auctionator prices."
         },
         {
-          "id": "arbitrage",
-          "why": "Finds craft-and-flip profits by comparing prices against craft cost."
+          "id": "vendorprofit",
+          "why": "Ranks profitable crafts too, and can shop, craft and post them for you."
         }
       ],
       "from": {
@@ -113297,12 +113353,20 @@
       },
       "similar": [
         {
-          "id": "goonbergterminal",
-          "why": "Adds price history, market depth and alerts for judging when to sell."
+          "id": "ledger",
+          "why": "Tracks your holdings with prices and profit/loss, like Goldwise's asset view."
         },
         {
-          "id": "foreverauctionatorledger",
-          "why": "Records your auction activity and suggests possible next steps."
+          "id": "goonbergterminal",
+          "why": "Price history and market overview for judging whether to sell or hold."
+        },
+        {
+          "id": "everlookdbauctions",
+          "why": "Auction prices, price tooltips and an income ledger in one addon."
+        },
+        {
+          "id": "auctioneer",
+          "why": "Tracks item values on the auction house for buying and selling decisions."
         }
       ],
       "from": {
@@ -113400,16 +113464,20 @@
       ],
       "similar": [
         {
+          "id": "everlookdbauctions",
+          "why": "Also shows auction prices in tooltips, plus a Selling tab for posting."
+        },
+        {
+          "id": "lifeonazeroth-market",
+          "why": "Price indexes and price history for items, viewed in an in-game market window."
+        },
+        {
           "id": "auctionmate",
-          "why": "Fills in a sell price and shows the usual price, in a cleaner auction window."
+          "why": "Fills in a sell price and shows the usual price in a cleaner auction window."
         },
         {
-          "id": "auctioneer",
-          "why": "Tracks item values for both buying and selling, so you can compare prices."
-        },
-        {
-          "id": "goonbergterminal",
-          "why": "Offers price history and a market overview, shown in its own trading terminal."
+          "id": "goldbook",
+          "why": "Scans the auction house and shows prices in item tooltips."
         }
       ],
       "from": {
@@ -113572,8 +113640,8 @@
       },
       "similar": [
         {
-          "id": "azerothmercantileexchange",
-          "why": "Price history, charts and market signals from your own scans, the same core job."
+          "id": "foreverflip",
+          "why": "Finds underpriced lots and helps track profit, like the terminal's deal finder."
         }
       ],
       "from": {
@@ -113734,12 +113802,12 @@
           "why": "Also builds Auctionator shopping lists, but from your TSM groups instead."
         },
         {
-          "id": "craftpilotpro",
-          "why": "Plans professions and materials with AH prices, and adds trainer waypoints."
+          "id": "easycrafting",
+          "why": "Also makes material shopping lists for crafting, plus a profession window."
         },
         {
-          "id": "foreverprofessionplanner",
-          "why": "Guides you through profession paths and builds auction shopping lists for them."
+          "id": "auctionx",
+          "why": "Ranks recipes by profit using auction prices, to show what is worth crafting."
         }
       ],
       "from": {
@@ -115137,11 +115205,15 @@
       "similar": [
         {
           "id": "esattendance",
-          "why": "Compares your roster with the raid group, so it checks the same members."
+          "why": "Also compares your roster against the raid group, plus attendance records."
+        },
+        {
+          "id": "cowfeeraidtools",
+          "why": "Saves and applies raid group layouts, which pairs with checking the group."
         },
         {
           "id": "warlegendraidtool",
-          "why": "Manages raid groups and roster, so it can set up the five-player subgroup."
+          "why": "Also manages raid groups, with attendance and a consumables checklist."
         }
       ],
       "from": {
@@ -118291,7 +118363,11 @@
       "similar": [
         {
           "id": "priceanswer",
-          "why": "Also answers item links in chat with prices, the same job by another route."
+          "why": "Also answers chat item links with auction prices, doing the same job."
+        },
+        {
+          "id": "auctionsuite",
+          "why": "Has a Disenchant tab that estimates value from auction house prices."
         }
       ],
       "from": {
@@ -119067,20 +119143,20 @@
     },
     {
       "id": "gulli-toolkit",
-      "name": "Gulli-Treasury",
+      "name": "Gulli-Reminders",
       "otherNames": [
         "gulli toolkit"
       ],
-      "summary": "A catalog of what the game gives outside the dungeons: every profession recipe by slot with where it comes from, what each reputation gives at each standing, and a wish list. /gtr",
+      "summary": "Icons for what is missing before a fight: class buffs, poisons and imbues, ammo, soul shards. /grm",
       "summaries": {
-        "deDE": "Ein Katalog für alles außerhalb der Dungeons: jedes Berufsrezept nach Platz mit seiner Quelle, die Belohnungen jedes Rufs nach Stufe und eine Wunschliste. /gtr",
-        "esES": "Un catálogo de lo que el juego da fuera de las mazmorras: cada receta de profesión por ranura y su fuente, lo que da cada reputación en cada nivel y una lista de deseos. /gtr",
-        "esMX": "Un catálogo de lo que el juego da fuera de las mazmorras: cada receta de profesión por ranura y su fuente, lo que da cada reputación en cada nivel y una lista de deseos. /gtr",
-        "frFR": "Un catalogue de ce que le jeu donne hors des donjons : chaque recette de métier par emplacement avec sa source, ce que donne chaque réputation à chaque rang et une liste de souhaits. /gtr",
-        "ptBR": "Um catálogo do que o jogo dá fora das masmorras: cada receita de profissão por espaço com a fonte, o que cada reputação dá em cada posição e uma lista de desejos. /gtr",
-        "ruRU": "Каталог того, что игра даёт вне подземелий: все рецепты профессий по слотам с источником, награды каждой репутации по уровням и список желаний. /gtr",
-        "zhCN": "地下城之外的收藏目录：按部位列出每个专业配方及其来源，每个声望在各等级提供的奖励，以及心愿单。 /gtr",
-        "zhTW": "地下城之外的收藏目录：按部位列出每个专业配方及其来源，每个声望在各等级提供的奖励，以及心愿单。 /gtr"
+        "deDE": "Symbole für das, was vor dem Kampf fehlt: Klassenbuffs, Gifte, Munition, Seelensplitter. /grm",
+        "esES": "Iconos de lo que falta antes de luchar: buffs de clase, venenos, munición, fragmentos de alma. /grm",
+        "esMX": "Iconos de lo que falta antes de luchar: buffs de clase, venenos, munición, fragmentos de alma. /grm",
+        "frFR": "Icônes de ce qui manque avant un combat : buffs de classe, poisons, munitions, fragments d'âme. /grm",
+        "ptBR": "Ícones do que falta antes da luta: bônus de classe, venenos, munição, fragmentos de alma. /grm",
+        "ruRU": "Значки о том, чего не хватает перед боем: бафы класса, яды и чары, боеприпасы, осколки души. /grm",
+        "zhCN": "战斗前缺少什么一目了然：职业增益、毒药和附魔、弹药、灵魂碎片。 /grm",
+        "zhTW": "战斗前缺少什么一目了然：职业增益、毒药和附魔、弹药、灵魂碎片。 /grm"
       },
       "languages": [
         "enUS",
@@ -119114,7 +119190,7 @@
         "issues": "https://github.com/Gulliby-development/gulli-toolkit/issues"
       },
       "folders": [
-        "Gulli-Treasury"
+        "Gulli-Reminders"
       ],
       "editions": {
         "forever": {
@@ -119123,25 +119199,14 @@
           "released": "2026-12-11"
         }
       },
-      "optional": [
-        "naowhforever"
-      ],
       "similar": [
         {
-          "id": "everlookdb",
-          "why": "Also shows dungeon loot in game, so you can see where gear drops."
-        },
-        {
-          "id": "readycheck",
-          "why": "Covers your gear and trinket choices, so it works alongside a best-in-slot list."
-        },
-        {
           "id": "dungeonquestatlas",
-          "why": "Lists bosses and their loot for each dungeon, next to where the gear comes from."
+          "why": "Also covers quests and reputations, with dungeon loot and maps."
         },
         {
-          "id": "dungeoncrawlerforever",
-          "why": "Clickable dungeon and raid maps with each boss's loot, shown on the map."
+          "id": "everlookdb",
+          "why": "Also catalogs in-game dungeon loot and quests, with the game facts shared."
         }
       ],
       "from": {
@@ -124757,6 +124822,16 @@
       "optional": [
         "waynotes"
       ],
+      "similar": [
+        {
+          "id": "zugzuggo",
+          "why": "Adds a walking route with its own arrow to your map pin, on map and minimap."
+        },
+        {
+          "id": "worldmaptrackingenhanced",
+          "why": "Adds one World Map button to toggle icons from other map addons."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -127052,20 +127127,20 @@
       },
       "similar": [
         {
+          "id": "ledger",
+          "why": "Also tracks your buys and sales with profit, using auction house prices."
+        },
+        {
           "id": "goonbergterminal",
-          "why": "Also tracks price history and alerts, with a market overview of the house."
+          "why": "Also shows price history and alerts, for watching the market more closely."
         },
         {
           "id": "foreverflip",
-          "why": "Also spots underpriced lots and helps you buy, post and track profit."
-        },
-        {
-          "id": "ledger",
-          "why": "Also records your buys and sales, with profit and loss on what you hold."
+          "why": "Also hunts underpriced lots and helps you buy, post and track profit."
         },
         {
           "id": "everlookdbauctions",
-          "why": "Also gives price history, a selling tab and an income ledger."
+          "why": "Also offers price tooltips, a selling tab and an income ledger."
         }
       ],
       "from": {
@@ -133798,20 +133873,16 @@
       ],
       "similar": [
         {
-          "id": "foreversixty",
-          "why": "Also covers gear upgrades, talents and raid sign-ups, with on-item markers."
-        },
-        {
           "id": "mentorforever",
-          "why": "Also a guide for levels, trainers and talents, as an in-game helper."
-        },
-        {
-          "id": "foreverprofessionplanner",
-          "why": "Adds detailed profession leveling paths and auction shopping lists."
+          "why": "Also an in-game guide to trainers and talents, so you know where to go."
         },
         {
           "id": "planto60",
-          "why": "Sets a target level and deadline, with a daily XP goal to pace you."
+          "why": "Also plans your leveling toward a deadline, with a daily XP goal."
+        },
+        {
+          "id": "foreverprofessionplanner",
+          "why": "Also lays out profession leveling paths and the auction shopping lists."
         }
       ],
       "from": {
@@ -141773,19 +141844,19 @@
       "similar": [
         {
           "id": "foreverflip",
-          "why": "Also finds underpriced auction lots and helps buy, post and track profit."
-        },
-        {
-          "id": "wowflipledger",
-          "why": "Records your auction buys, sales and stock, so your positions show in game."
+          "why": "Also finds underpriced auction lots and tracks profit from flips."
         },
         {
           "id": "azerothmercantileexchange",
-          "why": "Builds arbitrage signals and price history from your own auction scans."
+          "why": "Also covers arbitrage, with price history and charts from your own scans."
+        },
+        {
+          "id": "wowflipledger",
+          "why": "Also records your buys, sales and stock, and shows positions in game."
         },
         {
           "id": "goldadvisormidnight",
-          "why": "Compares crafting profits against live Auction House prices."
+          "why": "Also compares crafting profits against live Auction House prices."
         }
       ],
       "from": {
@@ -142324,20 +142395,16 @@
       ],
       "similar": [
         {
-          "id": "auctiondb",
-          "why": "Supplies the price data Ledger can read for its valuations."
-        },
-        {
           "id": "wowflipledger",
-          "why": "Also records your buys, sales and stock, with alerts in game."
+          "why": "Also records your buys, sales and stock, with positions and alerts in game."
         },
         {
-          "id": "foreverauctionatorledger",
-          "why": "Also logs your auction activity, via an Auctionator plugin."
+          "id": "auctiondb",
+          "why": "Supplies the AHDB price data Ledger can use for its valuations."
         },
         {
           "id": "auctionx",
-          "why": "Also prices profession recipes against material costs and ranks profit."
+          "why": "Also ranks crafting recipes by profit, scanning the auction house for prices."
         }
       ],
       "from": {
@@ -147815,16 +147882,20 @@
       },
       "similar": [
         {
-          "id": "goonbergterminal",
-          "why": "Price history and market overview in its own window, like this one."
+          "id": "azerothmercantileexchange",
+          "why": "Also shows auction price history and charts, built from your own scans."
         },
         {
-          "id": "azerothmercantileexchange",
-          "why": "Price history and charts from your own scans, for the same question."
+          "id": "goonbergterminal",
+          "why": "Also gives price history and market overview, plus price alerts."
         },
         {
           "id": "goldwright",
-          "why": "Auction house prices for WoW Forever, a simpler alternative."
+          "why": "Also shows auction house prices, without the history or window."
+        },
+        {
+          "id": "everlookdbauctions",
+          "why": "Also shows auction prices in tooltips, with a selling tab and shopping lists."
         }
       ],
       "from": {
@@ -148463,16 +148534,20 @@
       },
       "similar": [
         {
-          "id": "auctionatortools",
-          "why": "Also finds flips from Auctionator scan data, so it pairs with the same prices."
+          "id": "foreverflip",
+          "why": "Also finds lots below vendor price and helps buy, post and track profit."
         },
         {
           "id": "flipper",
-          "why": "Also finds listings below vendor price and craft margins for your recipes."
+          "why": "Also finds auction listings below vendor price and craft margins."
         },
         {
-          "id": "everlookdbauctions",
-          "why": "Alternative: price tooltips and an income ledger from its own auction scans."
+          "id": "auctionatortools",
+          "why": "Finds flip profits from Auctionator scan data, which LiteFlipper also reads."
+        },
+        {
+          "id": "goonbergterminal",
+          "why": "Adds price history, market depth and alerts for deeper market tracking."
         }
       ],
       "from": {
@@ -151425,20 +151500,6 @@
           "released": "2026-11-04"
         }
       },
-      "similar": [
-        {
-          "id": "kong",
-          "why": "Also fades frames on conditions you pick, like mouseover, combat or health."
-        },
-        {
-          "id": "mouseoveractionsettings",
-          "why": "Also hides and unhides UI frames based on game events."
-        },
-        {
-          "id": "interfaceautofade",
-          "why": "Fades interface elements depending on where you are."
-        }
-      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -157965,19 +158026,15 @@
       "similar": [
         {
           "id": "auctiondb",
-          "why": "Also keeps a price database from auction scans, for looking up item values."
+          "why": "Also keeps a shared auction house price database, from scans by many players."
         },
         {
           "id": "azerothmercantileexchange",
-          "why": "Builds price history and charts from your own scans, a similar data-driven view."
+          "why": "Builds price history and charts from your own scans, like this data pack does."
         },
         {
           "id": "auctioneer",
-          "why": "Tracks item values on the auction house, another way to gauge prices."
-        },
-        {
-          "id": "wowmarkets",
-          "why": "Shares Auctionator full scans to a markets site, feeding the same kind of data."
+          "why": "Tracks item values on the auction house to help you buy and sell."
         }
       ],
       "from": {
@@ -163272,7 +163329,15 @@
       "similar": [
         {
           "id": "advancedmythictracker",
-          "why": "Another info-bar dashboard, but focused on Mythic+ keys and run timers."
+          "why": "Another info-bar dashboard for your Mythic+ runs and timers."
+        },
+        {
+          "id": "vulcanrunbook",
+          "why": "Logs clear times and tracks the instance cap per run, which pairs with lockouts."
+        },
+        {
+          "id": "mythicrankhud",
+          "why": "Also an info-bar display, adding regional Mythic+ rank and weekly data."
         }
       ],
       "from": {
@@ -163443,7 +163508,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-09"
+          "released": "2026-12-11"
         }
       },
       "similar": [
@@ -163458,7 +163523,7 @@
         "author": "repo-owner",
         "tags": "inferred",
         "curseforge": "toc",
-        "icon": "repo-logo"
+        "icon": "toc-icon"
       },
       "downloads": {
         "total": 4596,
@@ -164103,7 +164168,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-10"
+          "released": "2026-12-11"
         }
       },
       "similar": [
@@ -164127,7 +164192,7 @@
         "tags": "inferred",
         "curseforge": "toc",
         "wago": "toc",
-        "icon": "repo-logo"
+        "icon": "toc-icon"
       },
       "downloads": {
         "total": 1074,
@@ -165264,42 +165329,42 @@
         "retail": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-11"
         },
         "classic": {
           "interface": "50504",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-11"
         },
         "anniversary": {
           "interface": "20506",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-11"
         },
         "classic_era": {
           "interface": "11509",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-11"
         },
         "retail_ptr": {
           "interface": "120107",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-11"
         },
         "retail_ptr2": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-11"
         },
         "classic_ptr": {
           "interface": "50504",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-11"
         },
         "classic_era_ptr": {
           "interface": "20506",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-11"
         }
       },
       "optional": [
@@ -175664,6 +175729,16 @@
           "released": "2026-12-02"
         }
       },
+      "similar": [
+        {
+          "id": "blizzmove",
+          "why": "Lets you drag Blizzard windows apart so several stay open side by side."
+        },
+        {
+          "id": "moveany",
+          "why": "Unlocks and moves other UI elements, so open windows can sit where you want."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -180048,7 +180123,7 @@
         "combat"
       ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/opcowsbuffreminder.png",
-      "iconSize": 256,
+      "iconSize": 32,
       "added": "2026-11-26",
       "sources": [
         {
@@ -180073,7 +180148,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-11-30"
+          "released": "2026-12-11"
         }
       },
       "similar": [
@@ -180100,7 +180175,7 @@
         "author": "repo-owner",
         "curseforge": "toc",
         "tags": "inferred",
-        "icon": "repo-logo"
+        "icon": "toc-icon"
       },
       "downloads": {
         "total": 1361,
@@ -180365,22 +180440,22 @@
         "retail": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-11"
         },
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-11"
         },
         "retail_ptr": {
           "interface": "120105",
           "upToDate": false,
-          "released": "2026-12-05"
+          "released": "2026-12-11"
         },
         "retail_ptr2": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-11"
         }
       },
       "optional": [
@@ -182504,6 +182579,12 @@
           "released": "2026-12-10"
         }
       },
+      "similar": [
+        {
+          "id": "rangeshade",
+          "why": "Shades action buttons red when out of range, on the paddle bar too."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -187939,7 +188020,11 @@
       "similar": [
         {
           "id": "battlepetbreedid",
-          "why": "Adds pet breed IDs to auction house tooltips, alongside the level info."
+          "why": "Adds pet BreedIDs to auction house tooltips, alongside the pet levels."
+        },
+        {
+          "id": "caerdonwardrobe",
+          "why": "Marks unlearned pets on the auction frame, so you see them while browsing."
         }
       ],
       "from": {
@@ -196769,12 +196854,20 @@
       ],
       "similar": [
         {
-          "id": "auctioneer",
-          "why": "Supplies auction house item values that a chat price reply can draw on."
+          "id": "guildpricecheck",
+          "why": "Also answers price queries in chat, using Auctionator prices for guild requests."
         },
         {
           "id": "everlookdbauctions",
-          "why": "Gives auction house prices from its own scans, another source for price replies."
+          "why": "Supplies auction house prices that replies can use, plus price tooltips."
+        },
+        {
+          "id": "goldbook",
+          "why": "Scans the auction house for prices that replies can draw on."
+        },
+        {
+          "id": "goldwright",
+          "why": "Provides auction house prices for WoW Forever, a supported client."
         }
       ],
       "from": {
@@ -202728,16 +202821,20 @@
       },
       "similar": [
         {
-          "id": "auctionhouseconfirmquantity",
-          "why": "Also skips popups in the auction house; asks to confirm multi-item buys."
+          "id": "floor",
+          "why": "Finds underpriced auctions to buy; you still make each purchase yourself."
         },
         {
-          "id": "auctionatorrestedxp",
-          "why": "Fills an Auctionator shopping list from your RestedXP leveling guide."
+          "id": "auctioneer",
+          "why": "Tracks item values so you can judge whether a buyout price is worth it."
         },
         {
           "id": "goingonce",
-          "why": "Buys and posts in one click, with prices shown in item tooltips."
+          "why": "Buys and reposts in one click, with prices shown in item tooltips."
+        },
+        {
+          "id": "upgradescout",
+          "why": "Lists gear upgrades you can use and afford, so you know what to buy."
         }
       ],
       "from": {
@@ -207753,12 +207850,20 @@
       ],
       "similar": [
         {
-          "id": "blizzmove",
-          "why": "Lets you move the character and inspect frames that this one restyles."
+          "id": "characterstatsclassic",
+          "why": "Also expands the character sheet with a fuller, more detailed stats view."
         },
         {
-          "id": "demodal",
-          "why": "Makes the default character and inspect panels movable, alongside these tweaks."
+          "id": "slysuite-char",
+          "why": "Also enhances the character sheet, with movable frame and gear picker tabs."
+        },
+        {
+          "id": "armory",
+          "why": "Also shows gear and stats, but for all your characters in one place."
+        },
+        {
+          "id": "extendedcharacterstats",
+          "why": "Adds a separate window with crit, hit and block figures for your character."
         }
       ],
       "standing": "provisional",
@@ -213651,19 +213756,19 @@
       "similar": [
         {
           "id": "azerothmercantileexchange",
-          "why": "Also scans the auction house for prices and arbitrage signals, with charts."
+          "why": "Also scans the auction house for prices and market signals, with charts."
         },
         {
           "id": "foreverflip",
-          "why": "Also hunts underpriced auction lots and helps buy and resell them."
-        },
-        {
-          "id": "auctioneer",
-          "why": "Also tracks auction item values from scans, for buying and selling."
+          "why": "Also hunts for lots priced well below the next seller, in game."
         },
         {
           "id": "auctiondb",
-          "why": "Also builds a price database from auction house scans."
+          "why": "Also keeps auction house price data to compare listings against."
+        },
+        {
+          "id": "auctionhousenotifications",
+          "why": "Adds sound alerts for auction house events, so you hear new listings."
         }
       ],
       "from": {
@@ -218739,6 +218844,12 @@
           "released": "2026-10-15"
         }
       },
+      "similar": [
+        {
+          "id": "bootybaybroker",
+          "why": "Also makes shopping lists alongside AH price scanning and tooltips."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -223399,7 +223510,15 @@
       "similar": [
         {
           "id": "extendedcharacterstats",
-          "why": "Adds a window with fuller crit, hit and block details than the stats tab."
+          "why": "Adds an extra window with detailed crit, hit and block stats."
+        },
+        {
+          "id": "reforgedarmory",
+          "why": "Also shows equipment details for your character and for inspected players."
+        },
+        {
+          "id": "demodal",
+          "why": "Makes Blizzard panels movable, as the character sheet already is here."
         }
       ],
       "from": {
@@ -224180,15 +224299,11 @@
       "similar": [
         {
           "id": "ora3",
-          "why": "Also gives raid assists tools to coordinate the group during a fight."
+          "why": "Raid and party assist tools that pair with coordinated recovery after a wipe."
         },
         {
-          "id": "cowfeeraidtools",
-          "why": "Shows raid debuffs in combat and tracks who is late, useful during recovery."
-        },
-        {
-          "id": "groupguard",
-          "why": "Checks that the expected players are all in the raid group after a wipe."
+          "id": "timbersraidsummoner",
+          "why": "Handles raid summon requests, complementing resurrection after a wipe."
         }
       ],
       "from": {
@@ -232926,20 +233041,20 @@
       ],
       "similar": [
         {
-          "id": "fasterloot",
-          "why": "Also makes the loot window instant, but does only that one job."
+          "id": "kroolworldforever",
+          "why": "Also cleans up quest items and has loot tweaks, each with its own switch."
         },
         {
-          "id": "kroolworldforever",
-          "why": "Also lets you choose which quest items get deleted."
+          "id": "fasterloot",
+          "why": "Makes the loot frame instant, like the fast loot part of this toolbox."
         },
         {
           "id": "moosemode",
-          "why": "Also has fast loot, plus auto-selling junk."
+          "why": "Also offers fast loot, plus auto-selling junk to tidy your bags."
         },
         {
           "id": "odysseusutilitysuite",
-          "why": "Also tracks XP and reputation, in a modular set of tools."
+          "why": "Tracks XP and reputation on a bar, an alternative to the XP bar here."
         }
       ],
       "from": {
@@ -235186,15 +235301,15 @@
       "similar": [
         {
           "id": "rcpt",
-          "why": "Also gives pull timers, plus ready checks and talent checks."
+          "why": "Also gives pull timers and ready checks, plus rapid pulls after wipes."
         },
         {
           "id": "ora3",
           "why": "Raid assist tools, including marking targets with raid icons."
         },
         {
-          "id": "phenomraidtools",
-          "why": "Lets the raid lead sync per-boss messages before the pull."
+          "id": "cowfeeraidtools",
+          "why": "Raid tools with ready checks and raid notes, pairs with pull timing."
         }
       ],
       "from": {
@@ -236964,19 +237079,19 @@
       "similar": [
         {
           "id": "goldwise",
-          "why": "Also a guide to buying and selling, with advice on what to do with items."
+          "why": "Also a guide to buying and selling, with advice on what to do with your items."
         },
         {
           "id": "foreverflip",
-          "why": "Finds underpriced lots and helps buy, post and track profit."
+          "why": "Also finds underpriced lots and helps you buy, post and track profit."
+        },
+        {
+          "id": "foreverauctionatorledger",
+          "why": "Auctionator plugin that logs your auction activity and suggests next steps."
         },
         {
           "id": "auctionatortools",
-          "why": "Finds profit deals from the same Auctionator scan data this one needs."
-        },
-        {
-          "id": "flipper",
-          "why": "Finds below-vendor listings and craft margins for your recipes."
+          "why": "Uses Auctionator's scan data to find profit opportunities."
         }
       ],
       "from": {
@@ -239445,12 +239560,20 @@
       },
       "similar": [
         {
+          "id": "gulli-toolkit",
+          "why": "Also catalogs profession recipes with where each one comes from."
+        },
+        {
           "id": "fieldguide",
-          "why": "Also lists profession recipes and where to get them, with gathering spots."
+          "why": "Also lists recipes and where to get them, plus gathering spawn points."
         },
         {
           "id": "headwow",
-          "why": "In-game database showing drop sources and vendors for items and NPCs."
+          "why": "In-game database for item and NPC drop sources, with a wishlist."
+        },
+        {
+          "id": "allthethings",
+          "why": "Tracks what you have collected and finished, to pair with this list."
         }
       ],
       "from": {
@@ -239527,16 +239650,12 @@
       },
       "similar": [
         {
-          "id": "pugzraidtools",
-          "why": "Also manages raid groups, with auto-swap for members, in a similar way."
-        },
-        {
           "id": "warlegendraidtool",
-          "why": "Also runs raid groups, with attendance and roster tools for the whole raid."
+          "why": "Also handles raid groups and roster tasks, adding loot and attendance tracking."
         },
         {
           "id": "groupguard",
-          "why": "Checks the raid group is set up right, which pairs well with summoning it."
+          "why": "Checks that the expected players are actually in the raid group after summons."
         }
       ],
       "from": {
@@ -239700,7 +239819,15 @@
       "similar": [
         {
           "id": "shotta",
-          "why": "Also takes screenshots automatically on in-game events, instead of by hand."
+          "why": "Also takes screenshots, automatically on in-game events rather than by hand."
+        },
+        {
+          "id": "simpleitemlevel",
+          "why": "Shows item levels in more places, the gear figure TimeStamp puts in its shots."
+        },
+        {
+          "id": "realscore",
+          "why": "Rates character power from class stats instead of item level."
         }
       ],
       "standing": "provisional",
@@ -250912,15 +251039,19 @@
       "similar": [
         {
           "id": "auctionmate",
-          "why": "Also a clean auction house window, with prices filled in for what you sell."
+          "why": "Also a clean auction house window, with price fill-in and shopping lists."
         },
         {
           "id": "everlookdbauctions",
-          "why": "Also a Selling tab and shopping lists, with price tooltips and a sales ledger."
+          "why": "Adds a Selling tab, shopping lists and price tooltips to the auction house."
         },
         {
           "id": "goingonce",
-          "why": "Buy and post in one click, with prices shown in item tooltips."
+          "why": "Buys and posts in one click, with prices shown in item tooltips."
+        },
+        {
+          "id": "auctionhousenotifications",
+          "why": "Adds sound alerts for auction house events, alongside your window."
         }
       ],
       "from": {
@@ -253864,7 +253995,7 @@
       "similar": [
         {
           "id": "wowtoolsforever",
-          "why": "Exports writ and crate payouts, so the same data can be used elsewhere."
+          "why": "Exports writ and crate payouts, the same data this add-on plans around."
         }
       ],
       "from": {
@@ -259443,16 +259574,16 @@
       },
       "similar": [
         {
-          "id": "foreverauctionatorledger",
-          "why": "Records your auction house buys and sales, using Auctionator as the source."
+          "id": "houseledger",
+          "why": "Also logs your buys and sales, with your own price history for spotting deals."
         },
         {
-          "id": "houseledger",
-          "why": "Logs your buys and sells with your own price history to spot deals."
+          "id": "foreverauctionatorledger",
+          "why": "Also records your auction activity and suggests next steps from it."
         },
         {
           "id": "everlookdbauctions",
-          "why": "Includes an income ledger alongside auction prices and a Selling tab."
+          "why": "Also keeps an income ledger, plus auction prices and a selling tab."
         }
       ],
       "from": {
@@ -260586,15 +260717,19 @@
       "similar": [
         {
           "id": "lifeonazeroth-market",
-          "why": "Also shows companion-app market prices in game, with item search and history."
+          "why": "Also shows auction price data from a companion app, in game with a search."
         },
         {
-          "id": "liteflipper",
-          "why": "Shows market values and flipping hints in game, from its own price data."
+          "id": "everlookdbauctions",
+          "why": "Also shows auction prices in tooltips, from a companion app's scans."
         },
         {
-          "id": "goldwright",
-          "why": "Adds auction house prices in game, an alternative source for price lookups."
+          "id": "goldbook",
+          "why": "Also shows auction prices in tooltips and syncs scan data to the cloud."
+        },
+        {
+          "id": "foreverflip",
+          "why": "Also finds underpriced auction lots and tracks profit from buying and posting."
         }
       ],
       "from": {
@@ -265536,7 +265671,7 @@
       "similar": [
         {
           "id": "meeyraslockouttracker",
-          "why": "Also shows raid and dungeon lockouts, as a data bar."
+          "why": "Shows your raid and dungeon lockouts on a data bar, so you see resets too."
         }
       ],
       "standing": "provisional",
