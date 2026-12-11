@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "dmgmetercontrol",
+  "repo": "tf4482/DmgMeterControl",
+  "about": "# DmgMeterControl\n\nTwo hotkeys for Blizzard's built-in damage meter: one shows or hides all damage meter\nwindows, the other resets all damage meters.\n\n## Features\n\n- **Show or hide** - one key switches all damage meter windows on or off, through\n  Blizzard's own \"Enable Damage Meter\" option, so the state survives `/reload`.\n- **Reset** - one key clears all damage meter sessions.\n- **Key bindings** - both keys are set in Options > Keybindings > DmgMeterControl or on\n  the settings page.\n- **Settings page** - both key bindings in the game menu under Options > AddOns, also\n  opened from the addon compartment menu; whether they apply per character is set by the\n  game's own key binding option.\n- **Chat commands** - every action can also be run by slash command.\n\n## Screenshots\n\n![Key bindings in Options > Keybindings](https://raw.githubusercontent.com/tf4482/DmgMeterControl/main/docs/keybindings.png)\n\n## Install\n\n1. Download `DmgMeterControl-vX.Y.Z.zip` from the\n   [releases](https://github.com/tf4482/DmgMeterControl/releases) (or CurseForge).\n2. Unzip it into `World of Warcraft/_forever_/Interface/AddOns/`.\n3. Restart the game or type `/reload`.\n\n## Usage\n\n```text\n/dmc                  show the current state\n/dmc toggle           show or hide all damage meters\n/dmc reset            reset all damage meters\n/dmc debug on         show what the addon does, until /reload\n/dmc config           open the settings page\n/dmc help             list all commands\n```\n\n`/dmgmetercontrol` works as a long alias of `/dmc`.\n\n## Examples\n\n- Before a boss pull: press the reset key so the meter shows only that fight.\n- Clean screen while questing: press the toggle key to hide all meters, press it again\n  to bring them back.\n- In a macro: `/dmc reset` clears the meters together with other pull commands.\n- Meter still invisible after toggling on: its Edit Mode visibility (for example \"In\n  combat\") decides when it appears; `/dmc` shows a hint then.\n\n## Develop\n\nCheck the code with [Luacheck](https://github.com/lunarmodules/luacheck) before each commit\n(CI runs it on every push):\n\n```text\nluacheck .\n```\n\nDeploy locally: run `deploy.bat`; it builds `release/DmgMeterControl-vX.Y.Z.zip` from `VERSION`.\n\nRelease: set `VERSION` to `X.Y.Z`, then push an annotated tag `vX.Y.Z`; GitHub Actions\npackages the addon with the BigWigs packager and publishes it.\n\n## License\n\nAll rights reserved, see [LICENSE](https://github.com/tf4482/DmgMeterControl/blob/main/LICENSE).",
+  "releases": [
+    {
+      "tag": "v0.1.0",
+      "published": "2026-12-10",
+      "notes": "# Changelog\n\nAll notable changes to this project are documented in this file.\nThe format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and\n[Semantic Versioning](https://semver.org/).\n\n## [0.1.0] - 2026-12-10\n\n### Added\n\n- Key binding and `/dmc toggle` to show or hide all Blizzard damage meters.\n- Key binding and `/dmc reset` to reset all Blizzard damage meters.\n- Settings page with both key bindings; account or character comes from the game's\n  key binding option."
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/tf4482/DmgMeterControl/main/docs/keybindings.png"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-10",
+    "releaseDates": [
+      "2026-12-10"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "DmgMeterControl"
+    ],
+    "editions": [
+      "forever"
+    ]
+  }
+}

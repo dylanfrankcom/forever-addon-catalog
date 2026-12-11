@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "auctiondesk",
+  "repo": "mdiener/wow-addons",
+  "about": "# WoW Forever addons\n\nAddons for World of Warcraft Forever (interface 16001). Each one lives in\n`addons/<Name>/`, has its own README (linked below) and is released on its own.\n\n| Addon | What it does |\n|---|---|\n| [AuctionDesk](https://github.com/mdiener/wow-addons/blob/main/addons/AuctionDesk/README.md) | Auction house helper: tooltip prices, your auctions with cancel-next, posting help, buying several at once, shopping list. Needs a market-data file from an outside collector for its price history; its README explains how to build one. |\n| [BagExport](https://github.com/mdiener/wow-addons/blob/main/addons/BagExport/README.md) | Saves each character's bags, bank, gold and auctions to SavedVariables for outside tools. |\n| [CastCoach](https://github.com/mdiener/wow-addons/blob/main/addons/CastCoach/README.md) | Combat coach: per-spell damage, healing, survival, cooldowns, leveling, and a rotation plan built from your own fights. |\n\n## Install\n\nDownload the zip for an addon from Releases and unzip it into\n`World of Warcraft/_forever_/Interface/AddOns/`.\n\n## Working on the addons\n\n`main` only takes changes through pull requests, and every merge into `main` can\nrelease.\n\n1. Branch, change an addon (keep its `README.md` up to date), and raise `## Version:` in its `.toc`:\n   patch (1.0.1) for fixes, minor (1.1.0) for features.\n2. Open a PR. The `check` job runs a Lua 5.1 syntax check, makes sure every\n   changed addon has a higher version than on `main`, and scans for private\n   names (the repo is public).\n3. Merge. The `release` workflow builds `<Addon>-<version>.zip` for every version\n   that has no release yet and publishes it as release `<Addon>-v<version>`.\n\nLocally (first copy `.env.example` to `.env` and set your game's AddOns folder,\nand `LUAC` if `luac5.1` isn't on your PATH):\n\n```\npython scripts/addons.py check --base origin/main   # what the PR check runs\npython scripts/addons.py build [Addon ...]          # zips into dist/\npython deploy.py [Addon ...] [--dry-run]            # copy into the game's AddOns folder\n```\n\n`deploy.py` mirrors each addon folder into the game, but never touches\nAuctionDesk's `Data.lua` and `ShoppingList.lua`, which a price tracker writes\nthere. Files in `scripts/release-extras/<Addon>/` are added to that addon's zip\n(AuctionDesk ships empty example data files).",
+  "releases": [
+    {
+      "tag": "AuctionDesk-v1.2.1",
+      "name": "AuctionDesk 1.2.1",
+      "published": "2026-12-11",
+      "notes": "AuctionDesk 1.2.1\n\nInstall: unzip into `World of Warcraft/_forever_/Interface/AddOns/`.\n\n## Changes since AuctionDesk-v1.2.0\n\n- AuctionDesk 1.2.1: recipe tooltips, steadier cancel and Post, list prices (#7)"
+    },
+    {
+      "tag": "AuctionDesk-v1.2.0",
+      "name": "AuctionDesk 1.2.0",
+      "published": "2026-12-10",
+      "notes": "AuctionDesk 1.2.0\n\nInstall: unzip into `World of Warcraft/_forever_/Interface/AddOns/`.\n\n## Changes since AuctionDesk-v1.1.1\n\n- AuctionDesk 1.2.0: \"behind N\" from auction IDs (#6)"
+    },
+    {
+      "tag": "AuctionDesk-v1.1.1",
+      "name": "AuctionDesk 1.1.1",
+      "published": "2026-12-10",
+      "notes": "AuctionDesk 1.1.1\n\nInstall: unzip into `World of Warcraft/_forever_/Interface/AddOns/`.\n\n## Changes since AuctionDesk-v1.1.0\n\n- AuctionDesk 1.1.1: smoother cancelling in My Auctions (#5)"
+    },
+    {
+      "tag": "AuctionDesk-v1.1.0",
+      "name": "AuctionDesk 1.1.0",
+      "published": "2026-12-10",
+      "notes": "AuctionDesk 1.1.0\n\nInstall: unzip into `World of Warcraft/_forever_/Interface/AddOns/`.\n\n## Changes since AuctionDesk-v1.0.1\n\n- AuctionDesk 1.1.0: live prices beat the snapshot everywhere (#4)"
+    },
+    {
+      "tag": "CastCoach-v0.9.1",
+      "name": "CastCoach 0.9.1",
+      "published": "2026-12-10",
+      "notes": "CastCoach 0.9.1\n\nInstall: unzip into `World of Warcraft/_forever_/Interface/AddOns/`.\n\n## Changes since CastCoach-v0.9.0\n\n- Add a README to every addon (#2)"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-11",
+    "releaseDates": [
+      "2026-12-11",
+      "2026-12-10",
+      "2026-12-10",
+      "2026-12-10",
+      "2026-12-10",
+      "2026-12-10",
+      "2026-12-10",
+      "2026-12-10",
+      "2026-12-10",
+      "2026-12-10"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "AuctionDesk"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "AuctionDeskDB"
+    ]
+  }
+}

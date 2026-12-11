@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "keepquestsuntracked",
+  "repo": "Rambomst/keep-quests-untracked",
+  "about": "# Keep Quests Untracked\n\nQuests you untrack stay untracked. For WoW: Forever.\n\nBlizzard tracks quests by itself in two ways: a quest you accept goes on the quest tracker, and a quest you untracked\ngoes back on it every time one of its objectives updates. So untracking a quest you are still working on only lasts\nuntil your next kill or loot for it. This addon turns that second way off and leaves the first as it is.\n\n## Untracking a quest\n\nBlizzard's tracker already does it:\n\n- Shift-click the quest's name in the tracker, or\n- right-click the quest's name and pick **Untrack**.\n\nHovering a quest's name in the tracker shows Blizzard's reminder, \"\": as the last line\nof the party's progress tooltip when you are in a group, and in a small tooltip with the quest's name when you are on\nyour own.\n\nTo untrack every quest of a zone at once, right-click the zone's header in the quest log and pick **Untrack All**.\n\nWith this addon a quest stays off the tracker after that, until you track it again: Shift-click it in the quest log,\nor right-click it there and pick **Track Quest**.\n\n## Options\n\nEsc, Options, AddOns, Keep Quests Untracked, or type `/kqu`.\n\n- **Keep quests you untrack off the tracker** (on): untick it for Blizzard's way, where an untracked quest comes back\n  each time one of its objectives updates.\n- **Track quests you accept** (on): a quest you accept goes on the tracker, as Blizzard does it.\n- **Untrack hint when hovering a quest** (on): the Shift-click reminder on hover.\n\nBoth of Blizzard's ways only work while its `autoQuestWatch` setting is on, which it is unless it was changed with\n`/console autoQuestWatch 0`. If it is off, the addon says so at login.\n\n## Why there is no untrack button\n\nAn addon that untracks a quest itself makes the quest tracker's next update run as that addon's code, and in combat\nsuch an update can stop the tracker until a `/reload`. Blizzard's own Shift-click and right-click untrack do not have\nthat problem, so the addon leaves untracking to them. It only changes which of Blizzard's own events its frames hear,\nand never calls the quest tracking functions. For the same reason the hint only goes into Blizzard's tooltip through\nBlizzard's own tooltip hook, which keeps an addon's line apart from the tooltip's later work, and on your own it is a\nsmall tooltip of its own.\n\n## Install\n\nInstall it from [CurseForge](https://www.curseforge.com/wow/addons/keep-quests-untracked) or\n[Wago Addons](https://addons.wago.io/addons/keep-quests-untracked), by hand or with an addon manager, or extract the\nzip from the newest [release](https://github.com/Rambomst/keep-quests-untracked/releases) into\n`World of Warcraft/_forever_/Interface/AddOns`.\n\n## Bugs and ideas\n\nReport them as an [issue](https://github.com/Rambomst/keep-quests-untracked/issues), with what you did and what the\ntracker did.\n\n## Support\n\nIf it keeps your tracker tidy and you'd like to say thanks, you can\n[buy me a coffee on Ko-fi](https://ko-fi.com/ram01). It's free either way.\n\n## Tests\n\n`tests/run.sh` runs the scenarios on forever_sim, the headless Forever client from cjber/forever-core, with Blizzard's\nreal quest tracker and quest log. The quest log and watch list come from a small model in the test file, which fires\nthe watch events inside the watch calls the way the client does, so the scenarios also check that nothing of\nBlizzard's runs as the addon's code. Format with [StyLua](https://github.com/JohnnyMorganz/StyLua) (`stylua .`).\n\n## License\n\nMIT. See `LICENSE`.",
+  "releases": [
+    {
+      "tag": "v1.0.0",
+      "published": "2026-12-10",
+      "notes": "# Changelog\n\n## 1.0.0\n\n- Quests you untrack stay untracked: Blizzard no longer puts a quest back on the tracker each time one of its\n  objectives updates.\n- Hovering a quest's name in the tracker shows Blizzard's \"\" reminder: as the last line\n  of the party's progress tooltip in a group, and in a small tooltip with the quest's name on your own.\n- Options: Keep quests you untrack off the tracker (on), Track quests you accept (on), Untrack hint when hovering a\n  quest (on). `/kqu` opens them.\n- A one-time chat tip on how to untrack, and a login line when Blizzard's `autoQuestWatch` setting is off."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-10",
+    "releaseDates": [
+      "2026-12-10"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "KeepQuestsUntracked"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "KeepQuestsUntrackedDB"
+    ]
+  }
+}

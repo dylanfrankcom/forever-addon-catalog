@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "ledforeversync",
+  "repo": "ChuckBuilds/LEDForeverSync",
+  "about": "# LED Forever Sync\n\nA tiny World of Warcraft: Forever addon that saves each character's progress\nfor the [LEDMatrix](https://github.com/ChuckBuilds/LEDMatrix) plugin\n**WoW: Forever Characters**, so your LED matrix can show level, XP, rested XP,\ngold, mail, honor, PvP rank, reputations and more.\n\nIt has no UI, never touches the network, and wraps every game API call so a\nmissing one can't throw errors. Data is written to `WTF/.../SavedVariables/\nLEDForeverSync.lua` when you log out or `/reload`, and the **LEDForeverSync\napp** (in [`app/`](https://github.com/ChuckBuilds/LEDForeverSync/blob/main/app/README.md)) sends it to the matrix: install it on the\ngaming PC, type the code the panel shows, and it does the rest from the tray.\n\n## Install\n\n- **WowUp**: select your WoW Forever install, *Get Addons → Install from URL*,\n  paste `https://github.com/ChuckBuilds/LEDForeverSync`.\n- **CurseForge / Wago**: search *LED Forever Sync*.\n- **Manual**: download the latest `LEDForeverSync-*-forever.zip` from\n  Releases and unzip it into `World of Warcraft/_forever_/Interface/AddOns/`.\n\n## Use\n\nLog in to each character once. `/lfs` prints what was saved. Open your\nmailbox now and then so the mail count and expiry stay current (the game\nonly reveals them at a mailbox; the new-mail flag is tracked everywhere).\n\n## Saved per character\n\nname, surname, faction, race, class, ruleset, level, XP and XP to level,\nrested XP and resting state, logout time, gold, guild, zone, honor, PvP rank\nand progress, honorable kills, weekly rank points, reputations and the\nwatched faction, professions, lowest durability and the four most worn items\n(slot, name, quality, durability and the game's icon number, which lets the\ndisplay show the item's official icon), free bag slots, item level, and mail\n(count, unread, soonest expiry).\n\n## Privacy and security\n\nWoW addons can't use the network or touch files, so this addon's only output\nis its own SavedVariables file, written by the game. Nothing in it is\nsecret: it's what the panel shows. It goes no further than your own display,\ncarried by the app on your home network (see\n[the app's notes](https://github.com/ChuckBuilds/LEDForeverSync/blob/main/app/README.md#privacy-and-security)). Every game call is\nwrapped so a missing API can't cause errors. `lua tests/smoke.lua` runs the\naddon outside the game against stand-in game functions and checks what it\nsaves.\n\n## Releasing\n\nTag `vX.Y.Z` and push the tag: the workflow packages\n`LEDForeverSync-X.Y.Z-forever.zip` with BigWigsMods/packager and attaches it\nto a GitHub Release. Add `CF_API_KEY` / `WAGO_API_TOKEN` secrets and the\n`## X-Curse-Project-ID` / `## X-Wago-ID` toc lines once those projects exist\nto publish there as well.\n\nLicense: GPL-3.0.",
+  "releases": [
+    {
+      "tag": "v0.1.3",
+      "published": "2026-12-07",
+      "notes": "# Changelog\n\n## Unreleased\n\n- Saves the four most worn items with their icon numbers, so the display\n  shows their official icons without Battle.net keys.\n- Name diagnostics for `/lfs debug` are kept in memory only, never saved.\n\n## v0.1.0\n\n- First release: saves level, XP, rested XP and resting state, gold, mail\n  (count, unread, soonest expiry), honor, PvP rank and progress, honorable\n  kills, reputations and the watched faction, professions, lowest durability,\n  free bag slots, item level, zone and guild for each character, on logout\n  and `/reload`.\n- `/lfs` shows what was saved."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-07",
+    "releaseDates": [
+      "2026-12-07"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "LEDForeverSync"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "LEDForeverSyncDB"
+    ]
+  }
+}

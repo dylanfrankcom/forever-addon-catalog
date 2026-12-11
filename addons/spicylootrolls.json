@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "spicylootrolls",
+  "repo": "zednx/spicy-loot-rolls",
+  "about": "# Spicy Loot Rolls\n\nRaid loot for your guild on WoW Forever: BIS → MS → OS → Disenchant with rolls, synced BIS lists, a roll popup for everyone with the addon, chat rounds for those without, and a shared loot history. And murlocs.\n\n## Try it\n\nCopy `SpicyLootRolls/` into `World of Warcraft/_forever_/Interface/AddOns/` and restart the game, then:\n\n- `/slr` (or the minimap chilli) opens the window: the Home page explains how it all works. `/slr help` lists the commands.\n- `/slr test rolls` runs a fake raid so you can try everything solo (`solo`, `rolls`, `tie`, `lock`, `pug`, `regular`, `derby`; `/slr test stop` ends it). Nothing is saved in test mode. Lead a group (or assist) and your real players join the fake raid: their addons get the test rolls, their answers and `/roll`s count, and they see the Derby.\n\n## Development\n\n- `lua5.1 tests/smoke.lua SpicyLootRolls` runs the headless smoke test.\n- `node tools/preview/serve.js` shows the windows in your browser (see `tools/preview/README.md`).\n- `.\\scripts\\sync-local.ps1` copies the addon into your AddOns folder (set `WOW_ADDONS_DIR` in `.env`, from `.env.example`).\n- `.\\scripts\\release.ps1 minor` releases.\n\nBy Spicy Bubbletea. GPL-2.0.",
+  "releases": [
+    {
+      "tag": "v0.1.0",
+      "name": "Spicy Loot Rolls v0.1.0",
+      "published": "2026-12-11",
+      "notes": "First test build.\n\n- **The window** (`/slr`, the minimap button): a home page that explains what it does and how to use it, tonight's loot, your BIS list, the records and the settings, in Spicy Kill Streaks' look.\n- **Records:** every raid (where, who came, who got what), the loot history, and the raiders (nights in the last 4 weeks, items won).\n- **Loot list:** everything epic or better that drops or is looted this raid, for the leader or an officer to roll on in any order.\n- **Rolls:** players with the addon press BIS, MS, OS or Pass and roll at once; players without it `/roll` in chat rounds (BIS, MS, OS) the leader starts. Only a player's first 1-100 roll counts.\n- **Addon check:** names who isn't running the addon, with a button to post their names in raid chat.\n- **Results:** BIS > MS > OS, armor matching (someone who can wear heavier armor is flagged and placed after those who can't), BIS on that slot already won tonight, a BIS on that slot in the last 3 months, regulars, BIS lists. Officers can overrule.\n- **Session bonuses** the leader turns on per night: Regular +5, Bad luck +5 per earlier lost roll on the item, Winner tax -5 per item won tonight.\n- **BIS lists** players mark themselves, shared with the guild; **loot history** shared guild-wide (only accepted from officers and raid leaders).\n- **Murloc Derby:** the top rollers race as murlocs before the winner is revealed.\n- **Sounds** for opening a roll, counted rolls, rounds, the derby and the award: a dropdown for each, from game sounds and Spicy stingers.\n- **Test mode:** `/slr test` scenarios with a fake raid, so you can try everything solo. Started by the leader in a group, the group's real players join in: their addons get the rolls (marked TEST), their answers and `/roll`s count, and they see the Derby. Nobody's addon saves anything from it.\n- Classic WoW and Modern looks, a minimap button, and in-game patch notes (`/slr news`).\n\n---\n**Install:** download `SpicyLootRolls-v*.zip`, extract it into `World of Warcraft/_forever_/Interface/AddOns/`, then restart the game.\n\nBuilt by GitHub Actions from this tag's source. To check: `gh attestation verify <file> --repo zednx/spicy-loot-rolls`"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 2,
+    "lastRelease": "2026-12-11",
+    "releaseDates": [
+      "2026-12-11"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "SpicyLootRolls"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "SpicyLootRollsDB"
+    ]
+  }
+}

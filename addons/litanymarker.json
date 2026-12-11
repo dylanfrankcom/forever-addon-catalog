@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "litanymarker",
+  "repo": "trevjonez/LitanyMarker",
+  "about": "# LitanyMarker\n\n![LitanyMarker icon](https://raw.githubusercontent.com/trevjonez/LitanyMarker/main/media/litanymarker-thumb.png)\n\nA World of Warcraft: Forever addon for Holy priests. Litany of Light refunds part of a heal's mana\nwhen it differs from the heal before it. LitanyMarker draws a gold outline on every action button\nholding the heal you cast last, so the outlined button is the one not to press next.\n\n![LitanyMarker on the stock main bar: the outline moves to each heal as it finishes casting](https://raw.githubusercontent.com/trevjonez/LitanyMarker/main/media/litany-main-row.gif)\n\n- Works on EllesmereUI's action bars and on the stock Blizzard bars, including mouseover macros.\n  Bartender and Dominos aren't supported.\n- Marks nothing unless the active spec has Litany of Light, so Shadow stays clean.\n- All ranks of a heal count as one spell, as Litany itself treats them (checked in game).\n- `/litany` prints whether the talent was found and which heal it is tracking.\n\n## Install\n\nWith WoWForge: `wowforge-cli install gh:trevjonez/LitanyMarker --flavor forever`. By hand: unzip\nthe release zip into `_forever_/Interface/AddOns/`. For development, symlink the clone itself\nthere as `LitanyMarker`.\n\n## Releasing\n\nPush a `v*` tag. The workflow runs BigWigs' packager, which attaches `LitanyMarker-<tag>.zip`\nand `release.json` to a GitHub release.\n\n## Test\n\n`lua5.1 test.lua` runs a self-check against a stubbed WoW API.\n\n## License\n\nGPL-3.0-or-later. See [LICENSE](https://github.com/trevjonez/LitanyMarker/blob/main/LICENSE).\n\n## Status\n\nTested in game on EllesmereUI bars and on the stock Blizzard bars.",
+  "releases": [
+    {
+      "tag": "v0.1.1",
+      "published": "2026-12-10",
+      "notes": "# LitanyMarker\n\n## v0.1.1\n\n- First release on CurseForge. No code changes.\n\n## v0.1.0\n\nFirst release, for WoW: Forever.\n\n- Outlines every action button holding your last heal, so you can see which heal not to cast\n  next for the Litany of Light refund. Mouseover macros count.\n- EllesmereUI and stock Blizzard action bars.\n- Only active when your spec has Litany of Light. All ranks of a heal count as one spell.\n- `/litany` shows the talent state and the heal being tracked."
+    },
+    {
+      "tag": "v0.1.0",
+      "published": "2026-12-10",
+      "notes": "# LitanyMarker\n\n## v0.1.0\n\nFirst release, for WoW: Forever.\n\n- Outlines every action button holding your last heal, so you can see which heal not to cast\n  next for the Litany of Light refund. Mouseover macros count.\n- EllesmereUI and stock Blizzard action bars.\n- Only active when your spec has Litany of Light. All ranks of a heal count as one spell.\n- `/litany` shows the talent state and the heal being tracked."
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/trevjonez/LitanyMarker/main/media/litanymarker-thumb.png",
+    "https://raw.githubusercontent.com/trevjonez/LitanyMarker/main/media/litany-main-row.gif"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-10",
+    "releaseDates": [
+      "2026-12-10",
+      "2026-12-10"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "LitanyMarker"
+    ],
+    "editions": [
+      "forever"
+    ]
+  }
+}

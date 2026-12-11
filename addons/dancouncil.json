@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "dancouncil",
+  "repo": "yenst/dancouncil",
+  "about": "# Dancouncil\n\nMinimal guild Loot Council addon for **World of Warcraft: Forever** (`Interface: 16001`), built with the flat dark EllesmereUI-adaptive style of `Marketplace` & `BestedXP` and Marketplace's `GUILD` gossip sync protocol.\n\n## What It Does\n\n- **Corpse-Direct Master Loot:** Opening a boss corpse shows a tiny 1-click **Start Council** prompt for eligible drops (automatically skipping quest items, consumables, and tradeskill mats). Re-opening the corpse silently re-binds loot slots without re-prompting.\n- **Minimal Raider Popup:** Compact cards with your guild's custom response buttons + `Pass`, an optional 1-line note, automatic equipped-gear attachment, and silent auto-pass for class-unusable armor/weapons.\n- **Council Window (`/dc`):** Dedicated voting screen with Marketplace-style loot item icon tabs on the left edge and bare-bones candidate rows (Player, Response, Equipped gear icons, Note, 1-click Vote with optional Blind Voting, and direct `GiveMasterLoot` Award / DE / Bank).\n- **Standalone Loot History (`/dc history`):** Separate window you can open anytime (or left-click the minimap icon) with infinite guild-synced history, search, **Copy CSV**, and guild-synced deletion via tombstones.\n- **Native WoW Settings (`Options -> AddOns -> Dancouncil`):** Build your council (guild rank threshold + extra named players), customize response options (label, color, order), toggle Blind Voting / Raid announcements / Auto-pass / Minimap button, and run **Debug Mode**.\n- **Marketplace-Style Guild Sync:** Both Guild Setup and History + Tombstones automatically converge over `GUILD` hidden addon messages (16-bucket digest + jittered single responder), so offline guildmates catch up automatically on login.\n- **Built-in Debug Mode:** Test everything solo outside a raid — switch between `ML + Council`, `Council Only`, and `Raider Only`, simulate boss corpses with staggered mock responses & votes, seed history, and test guild sync loopback without touching real guild history.\n\n## Slash Commands\n\n- `/dc` (or `/dancouncil`) — toggle Council & History window\n- `/dc settings` — open Blizzard Settings -> AddOns -> Dancouncil\n- `/dc history` — open History tab\n- `/dc add <itemLink|itemID>` — stage an item manually\n- `/dc sync` — trigger guild sync\n- `/dc test` — simulate a boss loot drop (enables Debug Mode)\n- `/dc debug [on|off|ml|council|raider|loot|seed|sync|reset|log]` — control Debug Mode\n\n## Development & Packaging\n\n```bash\nlua5.1 tests/run.lua       # Pure Lua 5.1 core & sync unit tests\nlua5.1 tests/smoke.lua     # Mocked WoW Forever end-to-end smoke tests\ntools/install.sh           # Symlink into WoW Forever AddOns folder\ntools/package.sh           # Run tests and build dist/Dancouncil-<version>.zip\n```",
+  "releases": [
+    {
+      "tag": "v1.0.1",
+      "published": "2026-12-11",
+      "notes": "# Changelog\n\n## 1.0.1 - 2026-12-11\n- Added 1-click **Tiebreaker Roll** (`1-100`, guaranteed unique rolls synced across Council) and **Raid Poll** (30s live mini bar graph popup for the whole raid, locked-in votes, blind until you vote or the poll closes).\n- Added a **contender picker popover** on both Roll and Poll so the ML can pick any 2+ responders (with tied/top contenders pre-selected).\n- Bundled the Raid Poll voice cue (`Media/poll.mp3`) with a personal **Raid Poll Voice Cue** toggle in Settings.\n- Added a **right-click context menu** on Council rows (Ask to Re-choose, Set Response, Award Item, Whisper).\n- Replaced `Poll`, `Roll`, `DE`, and `Bank` text buttons with crisp in-game WoW icons.\n\n## 1.0.0 - 2026-12-11\n- Minimal corpse-direct Master Loot Council addon for WoW Forever.\n- Dedicated Council window (`/dc`) with Marketplace-style left-side loot icon tabs, stable option-priority A-Z ordering, optional Blind Voting, and direct `GiveMasterLoot` awarding.\n- Minimal 1-line inline Raider loot bars with collapsible notes and configurable guild-synced response timeout.\n- Standalone infinite Loot History window (`/dc history`) with rarity-colored items, search, Copy CSV, and guild-synced deletion tombstones.\n- Guild-synced setup (strictly editable by Guild Master & max rank - 1) over Marketplace-style `GUILD` gossip: council rank threshold + class-colored member picker, customizable response buttons, Blind Voting, Raid announcements, response timeout, and multi-player DE fallback priority queue with Auto-DE quality threshold.\n- Native Blizzard Settings panel (`Options -> AddOns -> Dancouncil`) with EllesmereUI Skinning API support, bundled flat UI icons, and a built-in solo Debug Mode simulator."
+    },
+    {
+      "tag": "v1.0.0",
+      "published": "2026-12-11",
+      "notes": "# Changelog\n\n## 1.0.0 - 2026-12-11\n- Minimal corpse-direct Master Loot Council addon for WoW Forever.\n- Dedicated Council window (`/dc`) with Marketplace-style left-side loot icon tabs, stable option-priority A-Z ordering, optional Blind Voting, and direct `GiveMasterLoot` awarding.\n- Minimal 1-line inline Raider loot bars with collapsible notes and configurable guild-synced response timeout.\n- Standalone infinite Loot History window (`/dc history`) with rarity-colored items, search, Copy CSV, and guild-synced deletion tombstones.\n- Guild-synced setup (strictly editable by Guild Master & max rank - 1) over Marketplace-style `GUILD` gossip: council rank threshold + class-colored member picker, customizable response buttons, Blind Voting, Raid announcements, response timeout, and multi-player DE fallback priority queue with Auto-DE quality threshold.\n- Native Blizzard Settings panel (`Options -> AddOns -> Dancouncil`) with EllesmereUI Skinning API support, bundled flat UI icons, and a built-in solo Debug Mode simulator."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-11",
+    "releaseDates": [
+      "2026-12-11",
+      "2026-12-11"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Dancouncil"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "EllesmereUI",
+      "EllesmereUIBlizzardSkin",
+      "LibDataBroker-1.1",
+      "LibDBIcon-1.0"
+    ],
+    "savedVariables": [
+      "DancouncilDB"
+    ]
+  }
+}
