@@ -5,6 +5,11 @@
   "about": "# GravityUI\n\nModern, modular complete UI for World of Warcraft (Retail, Season 3).\nDevelopment build — installed in-game as `GravityUI` (folder `Interface\\AddOns\\GravityUI`, replaces GravityUI v1), slash command `/gui` (also `/gravityui`).\n\n## Structure\n\n| Folder | Purpose |\n|---|---|\n| `Core/` | Init, DB/profiles, theme, events, combat queue, media, pixel styling, modules, import/export, movers, slash, boot |\n| `Widgets/` | Themed controls (button, toggle, slider, dropdown, color swatch, edit boxes), window & scroll area, layout builder |\n| `Options/` | Options window + one page per area |\n| `Modules/` | Feature modules (one folder each), listed in `Modules/Modules.xml` |\n| `Media/` | Logo, own statusbar/shadow/glow textures, fonts, sounds |\n| `Profiles/` | Predefined installable profiles |\n\n## Rules\n\n- Never write fields or methods onto Blizzard frames (taint). Per-frame state lives in weak tables (`GUI.Utils.FrameData`).\n- Use `hooksecurefunc` / `HookScript` for Blizzard frames, never replace their functions.\n- Protected changes go through `GUI:RunOOC(fn, key)`.\n- Every design color comes from `GUI.Theme` and is bound via `GUI.Theme:Bind(obj, fn, tag)`.\n- Disabled modules create no frames and register no events.\n\n## Dev workflow\n\n`G:\\World of Warcraft\\_retail_\\Interface\\AddOns\\GravityUI` is a junction to this repository — edit, then `/reload`.",
   "releases": [
     {
+      "tag": "v5.23",
+      "published": "2026-12-12",
+      "notes": "# GravityUI\n\n## [v5.23](https://github.com/helmuth99/GravityUI/tree/v5.23) (2026-12-12)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.22...v5.23) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Changelog 5.23 title  \n- World Marks: Set Marks button placed at the ready check window (side / distance / offset, below the UI Styling countdown bar; computed from the window rect on UIParent, no anchor to Blizzard's frame, OOC only; Edit Mode position as fallback); PopupTimer.ShownFrame; changelog 5.23  \n- UI Styling: Bonus Roll skin (BonusRollFrame art faded, flat box on BlackBackgroundHoist below timer + buttons, flat timer, theme fonts; no own frames / levels / anchors, re-apply next frame after OnShow); changelog 5.23  \n- Forever Surnames: party and raid frames switch separately (raid off by default)  \n- WoW Forever: Surnames as Forever feature (nameplates / unit frames / party & raid, each switchable, off by default) via GUI.Compat.Surname; nameplate-only switch removed; changelog 5.23  \n- Nameplates (WoW Forever): optional surname on friendly / enemy player plates (Name > Show surname, off by default; UnitName surname only with regional unique names); changelog 5.23  \n- WoW Forever: new module Utilities > Forever (Forever-only files, not loaded on Retail): Threat bar + group list, Mana Cost preview on the player power bar, Pet Happiness (oUF element on the pet frame or standalone); Edit Mode group Forever; changelog 5.23  \n- WoW Forever: community profile Cronix - Forever + GravityUI Standard (foreverString) updated to the current setup; changelog 5.23"
+    },
+    {
       "tag": "v5.22",
       "published": "2026-12-12",
       "notes": "# GravityUI\n\n## [v5.22](https://github.com/helmuth99/GravityUI/tree/v5.22) (2026-12-12)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.21...v5.22) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Changelog 5.22: background performance note  \n- Perf pass 2 (background events): CVar / combat logging notifies only when needed, travel bar bag scan early-out + signature refresh, Buff Reminder bag snapshot array, kick engine plate unit memo, bounty map cache, minimap texts pause while hidden (OnShow catch-up), release cover idle text once, widget bar constant opts; changelog 5.22  \n- Perf pass (audit combat frames + combat tools): oUF tag dispatch unit-first, health/power color skip on value ticks (UF / PR / NP, opt-in fields), nameplate highlight only on changed plates, class power token filter, click-cast check coalesced, roster pass flag, classpower empty table, FormatKey cache, slot flush identity cache, coalesced count pass, stance SetSize check, Movement onlyInCombat, GCD Stop early-out, raid warnings custom lookup, swing SetFormattedText, Pet sacrifice aura change check, Secondary Stats row memo; changelog 5.22  \n- Changelog: 5.20 entry restored (RCLootCouncil note belongs to 5.22 only); CRLF for the new skin file  \n- UI Styling: RCLootCouncil skin (RCFrame windows / title tab, RCButton, LibST tables + scroll bar; hooks UI:New / NewNamed / UpdateFrames, frame:Update and st:SetBackdrop); changelog 5.22  \n- Theme login text refresh: secret-safe (texts with secret font / colors keep their font, no comparisons on secrets), each text protected; changelog 5.22"
@@ -23,11 +28,6 @@
       "tag": "v5.19",
       "published": "2026-12-11",
       "notes": "# GravityUI\n\n## [v5.19](https://github.com/helmuth99/GravityUI/tree/v5.19) (2026-12-11)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.18...v5.19) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Changelog: extra frame auras, offline and favorites moved to 5.19 (5.18 already tagged)  \n- Extra Frames: favorites (star per chosen player) and 'Remove players who leave the group' for players without star (session-seen only, 3 s grace, out of combat)  \n- Extra Frames: Hide offline players (chosen players filtered, automatic roles as an online name list out of combat; UNIT\\_CONNECTION re-reads)  \n- Extra Frames auras: chosen indicators show there even while switched off (off = not on party / raid frames)  \n- Extra Frames: own aura settings (buff indicators all / chosen / off, debuffs, big debuffs, private, buff icons); indicator Show in 'Only where chosen'; changelog 5.18"
-    },
-    {
-      "tag": "v5.18",
-      "published": "2026-12-11",
-      "notes": "# GravityUI\n\n## [v5.18](https://github.com/helmuth99/GravityUI/tree/v5.18) (2026-12-11)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.17...v5.18) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Party & Raid Extra Frames: automatic healers / damage dealers, spec filter, player list with order and column breaks, /gui ef; changelog 5.18  \n- Options sidebar: Edit Mode button fixed below the search, stays in view while the page list scrolls"
     }
   ],
   "stats": {
@@ -36,6 +36,7 @@
     "contributors": 2,
     "lastRelease": "2026-12-12",
     "releaseDates": [
+      "2026-12-12",
       "2026-12-12",
       "2026-12-11",
       "2026-12-11",
@@ -59,8 +60,7 @@
       "2026-12-07",
       "2026-12-07",
       "2026-12-06",
-      "2026-12-04",
-      "2026-12-02"
+      "2026-12-04"
     ]
   },
   "technical": {
