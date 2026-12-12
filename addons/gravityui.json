@@ -5,6 +5,11 @@
   "about": "# GravityUI\n\nModern, modular complete UI for World of Warcraft (Retail, Season 3).\nDevelopment build — installed in-game as `GravityUI` (folder `Interface\\AddOns\\GravityUI`, replaces GravityUI v1), slash command `/gui` (also `/gravityui`).\n\n## Structure\n\n| Folder | Purpose |\n|---|---|\n| `Core/` | Init, DB/profiles, theme, events, combat queue, media, pixel styling, modules, import/export, movers, slash, boot |\n| `Widgets/` | Themed controls (button, toggle, slider, dropdown, color swatch, edit boxes), window & scroll area, layout builder |\n| `Options/` | Options window + one page per area |\n| `Modules/` | Feature modules (one folder each), listed in `Modules/Modules.xml` |\n| `Media/` | Logo, own statusbar/shadow/glow textures, fonts, sounds |\n| `Profiles/` | Predefined installable profiles |\n\n## Rules\n\n- Never write fields or methods onto Blizzard frames (taint). Per-frame state lives in weak tables (`GUI.Utils.FrameData`).\n- Use `hooksecurefunc` / `HookScript` for Blizzard frames, never replace their functions.\n- Protected changes go through `GUI:RunOOC(fn, key)`.\n- Every design color comes from `GUI.Theme` and is bound via `GUI.Theme:Bind(obj, fn, tag)`.\n- Disabled modules create no frames and register no events.\n\n## Dev workflow\n\n`G:\\World of Warcraft\\_retail_\\Interface\\AddOns\\GravityUI` is a junction to this repository — edit, then `/reload`.",
   "releases": [
     {
+      "tag": "v5.25",
+      "published": "2026-12-12",
+      "notes": "# GravityUI\n\n## [v5.25](https://github.com/helmuth99/GravityUI/tree/v5.25) (2026-12-12)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.24...v5.25) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Forever Surnames: damage meter (name -> surname map of the group, applied in DM:SourceName after the name format; switchable, on with the feature); changelog 5.25  \n- Auras: duration color also applied when Blizzard passes a secret color (was skipped -> yellow durations); changelog 5.25"
+    },
+    {
       "tag": "v5.24",
       "published": "2026-12-12",
       "notes": "# GravityUI\n\n## [v5.24](https://github.com/helmuth99/GravityUI/tree/v5.24) (2026-12-12)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.23...v5.24) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- WoW Forever: GravityUI Standard (foreverString) + community profile Cronix - Forever updated to the current setup; changelog 5.24  \n- Forever: Threat feature removed (no reliable threat data in-game); Loot Rolls style label 'Compact bar'; changelog 5.24  \n- Swing Timer: mover / root size from the switched-on rows that are equipped (off-hand / ranged only with such a weapon), updated on gear changes; changelog 5.24  \n- Forever Threat: options page sample drawn above the options window (DIALOG while the page is open, previous strata restored)  \n- Forever Threat: sample while the Forever options page is open (page onEnter/onLeave + window OnHide); secret-safe status nil checks; changelog 5.24  \n- Loot Rolls: compact bar layout (GravityUI v1 look: icon outside left + item level, name + BoE, full-width quality timer with dark background, 22 px roll buttons in a row; saved anchors restored for box / off; compact strips stacked without own position); changelog 5.24  \n- Changelog: Edit Mode search note only in 5.24 (was added to older Fixes entries by mistake)  \n- Dropdowns: search field (Edit Mode element picker always, other lists > 20 items): filters rows, Enter picks first match, Escape clears / closes; changelog 5.24  \n- Forever Surnames: party / raid surname appended after the name format + Max letters limit (was cut off); changelog 5.24"
@@ -23,11 +28,6 @@
       "tag": "v5.21",
       "published": "2026-12-11",
       "notes": "# GravityUI\n\n## [v5.21](https://github.com/helmuth99/GravityUI/tree/v5.21) (2026-12-11)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.20...v5.21) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Changelog 5.21: per-second note  \n- Damage Meter: per-second values of enemy attackers / targets use the segment duration (source tables carry none)  \n- Damage Meter: targets under a player's spells in a muted red  \n- Damage Meter: Enemy Damage Taken entries read the attacker's damage from totalAmount (details.amount is 0) - attackers no longer show 0, Targets tab / top targets / spell targets fill; secret enemy GUIDs passed to the API as is; changelog 5.21  \n- Damage Meter Targets tab: enemies with secret names are kept (merged by creature, name only via SetFormattedText); diagnostics in the empty list (what the game handed out)  \n- Damage Meter breakdown: Targets tab - damage per enemy (merged by name), boss / adds split, spells per target; changelog 5.21  \n- Fresh login text refresh keeps text / shadow colors (SetFont brought back the font object's yellow on aura durations); Buffs & Debuffs restyle once 6 s after the first login; changelog 5.21  \n- Kick Tracker bars: bar color (class / accent / custom), border color, name and countdown colors (white / class / custom); changelog 5.21"
-    },
-    {
-      "tag": "v5.20",
-      "published": "2026-12-11",
-      "notes": "# GravityUI\n\n## [v5.20](https://github.com/helmuth99/GravityUI/tree/v5.20) (2026-12-11)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.19...v5.20) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Changelog 5.20: fresh login blank texts (moved from 5.19, which was tagged before the fix)  \n- Changelog 5.19: fresh login blank texts  \n- Fresh login: texts set while font files were still loading stayed blank (data panels, world marks buttons ...) - texts noted until the world shows are set again 1.5 s / 5 s after the first login; data panels re-set slot texts on every layout and re-lay out after login"
     }
   ],
   "stats": {
@@ -39,6 +39,7 @@
       "2026-12-12",
       "2026-12-12",
       "2026-12-12",
+      "2026-12-12",
       "2026-12-11",
       "2026-12-11",
       "2026-12-11",
@@ -59,8 +60,7 @@
       "2026-12-07",
       "2026-12-07",
       "2026-12-07",
-      "2026-12-07",
-      "2026-12-06"
+      "2026-12-07"
     ]
   },
   "technical": {
