@@ -5,6 +5,11 @@
   "about": "# Quivermark: Forever\n\nFinds the nearest vendor that sells your arrows or shots in WoW Forever, and sets a waypoint to it.\n\n- Minimap button or `/qm`: the window. Nearest lists friendly vendors for your best ammo, closest first; click one for a waypoint\n- Find ammo: every arrow and shot vendors sell, with its level and nearest seller\n- All vendors: every vendor for your kind of ammo, by zone. `/qm <text>` opens the window with that search\n\nNeeds QuestieDB (installed with Questie) for vendor data. Uses TomTom for the arrow if you have it,\notherwise the game's map pin.",
   "releases": [
     {
+      "tag": "v0.1.1",
+      "published": "2026-12-12",
+      "notes": "## 0.1.1\n\n- Fixed: Quivermark sent Horde hunters to Burkrum in Ashenvale, who sells no ammo. The vendor lists it reads from QuestieDB are old and wrong for some Forever merchants.\n- Quivermark now learns from the game: open any merchant and it records what ammo they really sell. A vendor seen selling no ammo is removed from your list.\n- Vendors seen selling ammo in game get a check mark. Bowyers, gunsmiths, fletchers and general goods vendors nobody has checked yet are marked \"likely\". Other vendors, where the wrong listings cluster, are hidden until someone confirms them. The \"Show unconfirmed\" filter brings them back.\n\n## 0.1.0\n\n- First release: find the nearest vendor that sells your arrows or shots, and set a waypoint to it in one click.\n- A window with three tabs (Nearest, Find ammo, All vendors), search, and filters for arrows or shots, best ammo for your level, and the other faction's vendors.\n- Minimap button, and `/qm` to open the window (`/qm <text>` opens it with a search).\n- Waypoints use TomTom when it's installed, otherwise the game's own map pin."
+    },
+    {
       "tag": "v0.1.0",
       "published": "2026-12-05",
       "notes": "## 0.1.0\n\n- First release: find the nearest vendor that sells your arrows or shots, and set a waypoint to it in one click.\n- A window with three tabs (Nearest, Find ammo, All vendors), search, and filters for arrows or shots, best ammo for your level, and the other faction's vendors.\n- Minimap button, and `/qm` to open the window (`/qm <text>` opens it with a search).\n- Waypoints use TomTom when it's installed, otherwise the game's own map pin."
@@ -13,9 +18,10 @@
   "stats": {
     "stars": 0,
     "openIssues": 0,
-    "contributors": 1,
-    "lastRelease": "2026-12-05",
+    "contributors": 2,
+    "lastRelease": "2026-12-12",
     "releaseDates": [
+      "2026-12-12",
       "2026-12-05"
     ]
   },
