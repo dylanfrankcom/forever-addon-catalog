@@ -6,6 +6,12 @@
   "aboutTruncated": true,
   "releases": [
     {
+      "tag": "v1.170.0",
+      "name": "TemperedWorks 1.170.0",
+      "published": "2026-12-12",
+      "notes": "## 1.170.0 - Quest heat map on the world map\n- The glow drawn where a quest objective is found is no longer tied to a guide: Quest tracker > Zone quests > *Quest heat map* draws it for your tracked quests (or the whole log), additive so overlapping spawns glow brighter. Needs Questie.\n- A TemperedWorks button stacks with the Questie and My Journey buttons on the world map (through Krowi_WorldMapButtons when present). Left click: heat map on/off. Right click: hides only the game's blue quest areas, the markers stay (alpha 0 on `QuestBlobPinTemplate` pins; unverified in game). Both are also options (Quest tracker > Zone quests).\n- The heat map also shows on the minimap (option *Heat map on the minimap*), and hovering the glow on the world map lists the quests whose objectives are there, with each objective found there and its count (also on the minimap).\n- The *hide the game's quest areas* setting (right click on the map button) also hides the blue areas on the minimap (`Minimap:SetQuestBlob*Alpha`, absent from the API scan: unverified in game, restore values guessed).\n- New option *Outline each quest separately*: one outline per quest, each in its own colour. The hover on the map now tests the area inside the outline (the same field the outline is traced from) instead of the blobs, and lists the objectives of each quest inside that circle.\n- New option *Outline the heat map areas*: a smooth line round the whole area on the world map (a field of the spawns traced with marching squares: neighbouring spawns melt into one rounded shape, no bubbles), with a short gradient of fainter lines going inwards. Worked out once per map; not on the minimap.\n- The heat map is more visible: saturated orange, bigger, normal blending.\n- Performance: the heat map and its outline live in a layer that a pan or zoom only moves and scales (they were re-placed one by one every frame, which made the map stutter); rebuilt when the data or map changes and shortly after a zoom stops. The hover tooltip is only rebuilt when its content changes.\n- Performance, second pass: the outline is joined into loops and thinned (a fifth of the lines) and only visits the cells the spawns reach; spawns close together share one blob (same look, far less overdraw); the heat map is no longer rebuilt every time the quest log fires an event, only when the set of quests changes.\n- Performance, third pass: the heat layer is now a child of the map canvas, so the game's own pan and zoom move it and nothing is placed again while the map moves (it had to be moved and scaled by us every frame). The outline's line width is set again shortly after a zoom stops. The minimap blobs follow the minimap every frame (they stepped at 20 a second). The hover is skipped while dragging the map and leaves the tooltip of a map pin alone; its tooltip is only rebuilt when the quest log changes (it was rebuilt every second, which blinked).\n- The heat map layer now sits in the map canvas just above the terrain tiles, so the game's own pins and quest markers stay over it (it was above everything). If the tile level cannot be found it falls back to the previous layer above everything. The minimap's own blips cannot be put over it.\n- An exact place (the only spawn of an objective that asks for one: a boss, a lone object; not \"kill 8\") gets a marker on the spot (map and minimap) instead of an area; the count comes from the quest log line. Finished objectives leave the heat map.\n- The heat layer's level is set from the map's pins (under the lowest one) and the tiles; `/tw nav map` prints both.\n- Hover tooltips (map and minimap) are owned by our own frames instead of UIParent, so the Tooltip module's *hide in combat* no longer hides them, and they no longer close a tooltip that belongs to someone else.\n- New option *Quest areas from the heat map* (on by default): the quest tracker's area test (progress window, item buttons, `/tw quests probe` says \"heat\") uses the computed per-quest areas, margin included, and falls back on the game's own area when a quest has no spawn near you.\n- Minimap outlines: the circles (and per-quest circles, same options) are drawn on the minimap too, traced in world yards from the spawns within 700 yards and again after 250 yards walked, cut at the minimap rim. The minimap hover tests the circle as well.\n- The map button waits for Questie's button list before joining it (it was drawn over the game's pin button).\n- Not checked in game (needs `/reload` and a capture of the map; the button is parented to the map the same way as the overlay, watch for taint errors)."
+    },
+    {
       "tag": "v1.169.2",
       "name": "TemperedWorks 1.169.2",
       "published": "2026-12-11",
@@ -28,20 +34,15 @@
       "name": "TemperedWorks 1.167.0",
       "published": "2026-12-10",
       "notes": "## 1.167.0 - Design rework\n- Frames, buttons and fields have new textures, cut from the sheets in `assets/` (`frames`, `controls`). Buttons, fields and dropdowns are cut in three parts (left cap, centre, right cap, `Theme.Slice3`): their height is fixed, only their width stretches. Frames stay nine-sliced.\n- Solid icon set (`assets/<family>/solid`, 75 icons): module entries, the Settings pages and the profession hubs use it. Several modules share an icon where the set has no fitting one.\n- Accent colour: fields and buttons are tinted too (grey copies in `Art/mono/Control`, `Theme.CtrlPath` / `Theme.TintCtrl`).\n- `assets/` keeps every sheet split into single icons (navy, white, solid variants, grey copies in `assets/gray`) with `manifest.csv`.\n- Not checked in game: all of the above (needs `/reload` and captures)."
-    },
-    {
-      "tag": "v1.166.1",
-      "name": "TemperedWorks 1.166.1",
-      "published": "2026-12-10",
-      "notes": "## 1.166.1 - Maelstrom Weapon charges in combat\n- Fix: the Maelstrom Weapon row froze in combat (the client refuses `GetPlayerAuraBySpellID` and aura lists to addon code then; checked in game: `/tw uf combo` finds 408505 out of combat). The charges are now drawn by the game's aura display: one AuraContainer on the player, five aura slots filtered on the buff's ids (`candidateFilters.includeSpellIDs`, a map), each slot frame laid over its point and holding a bar bound with `SetApplicationBar(bar, { minApplications = i - 1, maxApplications = i })`, the way KstyleUI shows Lightning Shield charges on Forever. The addon never reads the count. Without the container, the old reading stays (out of combat only).\n- `/tw uf combo` also says whether the game's display took.\n- Checked in game: the points light in combat (one charge), `/tw uf combo` reports the display on."
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 23,
     "contributors": 2,
-    "lastRelease": "2026-12-11",
+    "lastRelease": "2026-12-12",
     "releaseDates": [
+      "2026-12-12",
       "2026-12-11",
       "2026-12-11",
       "2026-12-11",
