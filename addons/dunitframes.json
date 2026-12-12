@@ -4,6 +4,16 @@
   "repo": "d4kir92/DUnitFrames",
   "releases": [
     {
+      "tag": "v2.0.1",
+      "published": "2026-12-12",
+      "notes": "# DUnitFrames by D4KiR\n\n## [v2.0.1](https://github.com/d4kir92/DUnitFrames/tree/v2.0.1) (2026-12-12)\n[Full Changelog](https://github.com/d4kir92/DUnitFrames/compare/v2.0.0...v2.0.1) [Previous Releases](https://github.com/d4kir92/DUnitFrames/releases)\n\n- v2.0.1  \n- Fix secret boolean error in PlayerFrame hide-when-full hover check  \n    - Guarded IsMouseOver checks on PlayerFrame, health bar, and mana bar against WoW 12.0 secret booleans with an OnEnter/OnLeave/OnHide hover fallback  \n    - Guarded UnitAffectingCombat, UnitExists, and UnitInVehicle checks in PlayerFrame against secret booleans  \n    - Restored PlayerFrame alpha cleanly when leaving secret hide-when-full polling"
+    },
+    {
+      "tag": "v2.0.0",
+      "published": "2026-12-12",
+      "notes": "# DUnitFrames by D4KiR\n\n## [v2.0.0](https://github.com/d4kir92/DUnitFrames/tree/v2.0.0) (2026-12-12)\n[Full Changelog](https://github.com/d4kir92/DUnitFrames/compare/v1.4.5...v2.0.0) [Previous Releases](https://github.com/d4kir92/DUnitFrames/releases)\n\n- v2.0.0  \n- Add custom hollowed Forever/Retail unit frames with movable divider and combat lockdown fix  \n    - Added custom 2x hollowed Player, ClassResource, and Target frame BLPs plus movable horizontal Spacer BLPs for WoW Forever and Retail, removing the static internal bar dividers  \n    - Matched Classic Era Health Height behavior on Forever and Retail so shrinking the health bar grows the mana bar and slides the tinted divider cleanly between them  \n    - Fixed custom bar textures losing their power color on modern mana bars after Blizzard resets SetStatusBarColor to white  \n    - Deferred protected HealthBar, ManaBar, ComboPoint, and Party frame layout/reparenting updates during combat via PLAYER\\_REGEN\\_ENABLED, fixing [ADDON\\_ACTION\\_BLOCKED] on ClearAllPoints/SetPoint/SetSize  \n- Add WoW Forever HP sizing, secret-safe formatting, hide-when-full, sidebar, language switcher, and What's New  \n    - Fix secret-number taint errors on WoW Forever by restoring cached native mana atlases directly and guarding status bar text refreshes  \n    - Enable Health Height resizing on WoW Forever and Retail Player, Target, and Focus frames  \n    - Support Number Mode and Percent Mode with secret values via AbbreviateNumbers, BreakUpLargeNumbers, and UnitHealthPercent / UnitPowerPercent  \n    - Support Hide when full on WoW Forever and Retail via a C\\_CurveUtil step curve  \n    - Add D4Lib category navigation sidebar, top-left language switcher (LID\\_LANGUAGE across all 11 locales), and What's New window to settings  \n- Fix secret number taint error when changing bar textures or text modes on WoW Forever  \n    - Restore modern mana bar default atlases directly from cached native atlas data instead of calling Blizzard's UnitFrameManaBar\\_UpdateType from addon code  \n    - Guard status bar text refreshes against secret bar values before calling UpdateTextString  \n- Refactor unit frames and add WoW Forever / Retail support  \n    - Support modern WoW Forever and Retail unit frame layouts for Player, Target, Focus, ToT, and Party frames while preserving Classic through Mists behavior  \n    - Replace continuous polling timers with event-driven updates for fade-when-full, Druid alternate mana bar, threat text, and legacy party overlays  \n    - Eliminate global variable leaks, duplicate hooks, and mutations on Blizzard frames using private weak-table state and secret-value guards  \n    - Make combo point hiding reversible without reload and connect all settings controls to live update callbacks  \n    - Fix dotted number formatting, FocusFrame dead text anchoring, and status text handling for abbreviated values  \n- d4"
+    },
+    {
       "tag": "v1.4.5",
       "published": "2026-12-08",
       "notes": "# DUnitFrames by D4KiR\n\n## [v1.4.5](https://github.com/d4kir92/DUnitFrames/tree/v1.4.5) (2026-12-08)\n[Full Changelog](https://github.com/d4kir92/DUnitFrames/compare/v1.4.4...v1.4.5) [Previous Releases](https://github.com/d4kir92/DUnitFrames/releases)\n\n- v1.4.5"
@@ -17,24 +27,16 @@
       "tag": "v1.4.3",
       "published": "2026-10-14",
       "notes": "# DUnitFrames by D4KiR\n\n## [v1.4.3](https://github.com/d4kir92/DUnitFrames/tree/v1.4.3) (2026-10-14)\n[Full Changelog](https://github.com/d4kir92/DUnitFrames/compare/v1.4.2...v1.4.3) [Previous Releases](https://github.com/d4kir92/DUnitFrames/releases)\n\n- v1.4.3  \n- icon"
-    },
-    {
-      "tag": "v1.4.2",
-      "published": "2026-10-11",
-      "notes": "# DUnitFrames by D4KiR\n\n## [v1.4.2](https://github.com/d4kir92/DUnitFrames/tree/v1.4.2) (2026-10-11)\n[Full Changelog](https://github.com/d4kir92/DUnitFrames/compare/v1.4.1...v1.4.2) [Previous Releases](https://github.com/d4kir92/DUnitFrames/releases)\n\n- v1.4.2  \n- ref  \n- ref  \n- ref  \n- ref  \n- ref  \n- ref  \n- ref"
-    },
-    {
-      "tag": "v1.4.1",
-      "published": "2026-09-19",
-      "notes": "# DUnitFrames by D4KiR\n\n## [v1.4.1](https://github.com/d4kir92/DUnitFrames/tree/v1.4.1) (2026-09-19)\n[Full Changelog](https://github.com/d4kir92/DUnitFrames/compare/v1.4.0...v1.4.1) [Previous Releases](https://github.com/d4kir92/DUnitFrames/releases)\n\n- v1.4.1  \n- git"
     }
   ],
   "stats": {
     "stars": 1,
     "openIssues": 1,
     "contributors": 2,
-    "lastRelease": "2026-12-08",
+    "lastRelease": "2026-12-12",
     "releaseDates": [
+      "2026-12-12",
+      "2026-12-12",
       "2026-12-08",
       "2026-12-01",
       "2026-10-14",
@@ -82,9 +84,7 @@
       "2025-02-12",
       "2025-02-03",
       "2025-01-30",
-      "2025-01-22",
-      "2025-01-03",
-      "2024-12-09"
+      "2025-01-22"
     ]
   },
   "languages": [
