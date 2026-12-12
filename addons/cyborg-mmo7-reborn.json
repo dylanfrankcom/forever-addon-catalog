@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "cyborg-mmo7-reborn",
+  "repo": "fevka/mmo7",
+  "about": "# MMO 7\n\n**English** · [Türkçe](https://github.com/fevka/mmo7/blob/main/README.tr.md) · [Deutsch](https://github.com/fevka/mmo7/blob/main/README.de.md) · [Español](https://github.com/fevka/mmo7/blob/main/README.es.md) · [简体中文](https://github.com/fevka/mmo7/blob/main/README.zh.md) · [日本語](https://github.com/fevka/mmo7/blob/main/README.ja.md)\n\n> ⚠️ **Only for mice that no longer work.** This is for people whose MMO7 stopped working (mostly on Windows 11). **If the original Mad Catz software and driver still work for you, do not install this.** It replaces the mouse's driver; you use it **at your own risk**, with no warranty.\n\nKey manager, driver setup and WoW addon for the **Mad Catz M.M.O.7** mouse. No old Mad Catz software or driver is needed, and it works on Windows 11 with Memory Integrity turned on.\n\n![Main window: every button of the mouse on the drawing](https://raw.githubusercontent.com/fevka/mmo7/main/docs/main.png)\n\n![Settings: profiles and auto profile](https://raw.githubusercontent.com/fevka/mmo7/main/docs/settings.png)\n\n## Features\n\n- **Uses Windows' own WinUSB driver.** The program installs it for the mouse (one admin prompt) and can remove it again, so the mouse goes back to being a normal mouse.\n- **Every button can be remapped**, separately in each of the 3 modes: keyboard shortcuts, F13–F24, wheel up/down, and the right side button.\n- **Profiles:** switch from the tray icon, from the settings window, with a hotkey, or with the right side button (a small picker window or cycling through favorites).\n- **Auto profile:** the profile (and optionally the mode) changes by itself when a given program comes to the front.\n- **Ready-made profiles** for popular games and programs, including World of Warcraft, Final Fantasy XIV, Guild Wars 2, Diablo IV and Path of Exile 2.\n- **DPI level per profile.** The current level is read straight from the mouse.\n- **6 languages:** English, Turkish, German, Spanish, Simplified Chinese and Japanese. The installer uses the same languages.\n\n## Download\n\nGet `MMO7-Setup.exe` from the [Releases](https://github.com/fevka/mmo7/releases) page, plug in the mouse and run it. The WoW addon is attached to the same release as a zip.\n\n## Folders\n\n| Folder | Contents |\n|---|---|\n| `mmo7-rs/` | The main program (`mmo7.exe`): reads the mouse through WinUSB, turns buttons into keyboard shortcuts, settings window and tray icon. |\n| `mmo7-setup/` | The installer (`MMO7-Setup.exe`): installs to Program Files, desktop shortcut and start-with-Windows options, uninstall. |\n| `addon/Cyborg-MMO7-Reborn/` | WoW addon: spells, macros and items are assigned to mouse buttons. |\n\n## Building\n\nBuild the program first, then the installer (the program is embedded in the installer):\n\n```powershell\ncd mmo7-rs; cargo build --release\ncd ..\\mmo7-setup; cargo build --release\n```\n\nOutput: `mmo7-setup\\target\\release\\MMO7-Setup.exe`\n\nTests:\n\n```powershell\ncd mmo7-rs; cargo test --release\ncd ..\\mmo7-setup; $env:MMO7_SETUP_TEST = \"1\"; cargo test --release --target-dir target-test\n```\n\n`MMO7_SETUP_TEST` lets the test exe run without asking for admin rights.\n\n## Addon\n\nCopy the `addon/Cyborg-MMO7-Reborn` folder into `World of Warcraft\\_forever_\\Interface\\AddOns\\`.\n\nThe addon is licensed under the GNU GPL v2 or later.",
+  "releases": [
+    {
+      "tag": "v0.2.0",
+      "name": "MMO 7 v0.2.0 – Precision aim",
+      "published": "2026-12-12",
+      "notes": "> ⚠️ **Only for mice that no longer work.** This is for people whose MMO7 stopped working (mostly on Windows 11). **If the original Mad Catz software and driver still work for you, do not install this.** It replaces the mouse's driver; you use it **at your own risk**, with no warranty.\n\n## New in 0.2.0\n\n**Precision aim (sniper)**, like in the old Mad Catz software, and especially useful in FPS games:\n\n- Hold the **Precision Aim** button (13) and the pointer slows down; let go and it is back to normal.\n- Choose the rate in **Settings → Mouse → Precision aim speed**, from 5% to 95% in 5% steps (default 40%). It is saved per profile, so each game can have its own rate.\n- It works when no shortcut is assigned to button 13. New profiles leave the button free; if you assign a shortcut, the button sends that instead.\n- The slowdown is applied in Windows on top of the mouse's movement, so it is instant and does not change the mouse's DPI level or light.\n\n## Install / update\n\n1. Plug in the mouse and run **`MMO7-Setup.exe`**. It installs over the previous version; your profiles and settings are kept.\n2. First install only: leave the three options ticked (desktop shortcut, start with Windows, install the mouse driver).\n\n**WoW addon:** unchanged since 0.1.0. Unzip `Cyborg-MMO7-Reborn-addon.zip` into `World of Warcraft\\_forever_\\Interface\\AddOns\\`.\n\n## Everything else\n\nThe full feature list (WinUSB driver, remapping in 3 modes, profiles, auto profile, ready-made game profiles, DPI per profile, 6 languages) is in the [0.1.0 notes](https://github.com/fevka/mmo7/releases/tag/v0.1.0) and the [README](https://github.com/fevka/mmo7#readme).\n\n## Files\n\n| File | SHA-256 |\n|---|---|\n| `MMO7-Setup.exe` | `0eaf56cf32b0d740b88b40052574c79ff766d283851f227a17664314c7d4e4e8` |\n| `Cyborg-MMO7-Reborn-addon.zip` | `422a7ecfd62712d4b016572a814731925f7625d69310ac6a7613327bbc7ed8cf` |"
+    },
+    {
+      "tag": "v0.1.0",
+      "name": "MMO 7 v0.1.0",
+      "published": "2026-12-12",
+      "notes": "> ⚠️ **Only for mice that no longer work.** This is for people whose MMO7 stopped working (mostly on Windows 11). **If the original Mad Catz software and driver still work for you, do not install this.** It replaces the mouse's driver; you use it **at your own risk**, with no warranty.\n\nFirst release of the MMO 7 key manager for the **Mad Catz M.M.O.7** mouse. No old Mad Catz software or driver is needed, and it works on Windows 11 with Memory Integrity turned on.\n\n## Install\n\n1. Uninstall the old Mad Catz software if it is installed.\n2. Plug in the mouse and run **`MMO7-Setup.exe`**. Windows asks for administrator permission once.\n3. Leave the three options ticked: desktop shortcut, start with Windows, install the mouse driver (WinUSB).\n4. Press Install. The mouse moves again within a few seconds.\n\n**WoW addon:** unzip `Cyborg-MMO7-Reborn-addon.zip` into `World of Warcraft\\_forever_\\Interface\\AddOns\\`.\n\nTo uninstall: Windows Settings → Apps → MMO 7. The mouse is put back on the normal Windows mouse driver; your profiles are kept.\n\n## What's in it\n\n**Driver**\n- Uses Windows' own, Microsoft-signed WinUSB driver. The program installs it (one admin prompt) and can remove it from Settings → Driver; the mouse then works as a normal mouse again without unplugging.\n- Starts as administrator at logon, so mouse buttons also work in windows opened as administrator.\n\n**Buttons**\n- Every button can be remapped, separately in each of the 3 modes, including wheel up/down, the right side button and F13–F24.\n- Pick a game action from a list in ready-made profiles, and give buttons your own names.\n- \"Send on mode switch\" tells the game which mode the mouse is in.\n\n**Profiles**\n- Switch from the tray icon, the settings window, a hotkey, or the right side button (small picker window, or cycle through favorites / all profiles).\n- Auto profile: the profile, and optionally the mode, changes when a given program comes to the front.\n- Ready-made profiles for games and programs: World of Warcraft, Final Fantasy XIV, Guild Wars 2, Elder Scrolls Online, Throne and Liberty, New World, Black Desert, Albion Online, RuneScape, Old School RuneScape, Diablo IV, Path of Exile 2, Lost Ark, a web browser, Photoshop, Visual Studio Code, Blender and Office.\n- DPI level per profile; the current level is read straight from the mouse.\n- Old Mad Catz `.pr0` profiles can be opened and added as profiles.\n\n**Interface**\n- 6 languages: English, Turkish, German, Spanish, Simplified Chinese, Japanese. The installer uses the same language.\n- Built-in help in all 6 languages (the ? button).\n\n## Known limits\n\n- Translations other than Turkish and English have not been checked by native speakers.\n- Tested on Windows 11 only.\n- In exclusive full-screen games the profile picker window may not appear on top; windowed full-screen works.\n\n## Files\n\n| File | SHA-256 |\n|---|---|\n| `MMO7-Setup.exe` | `4de63a073399eff696b15ee3a71c2edd575e4dadf9921e4630d414331975b9a3` |\n| `Cyborg-MMO7-Reborn-addon.zip` | `44a7e7fc528ab5c849e80a83ac6b848e5170424b75843baa1cb693f3c9021292` |"
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/fevka/mmo7/main/docs/main.png",
+    "https://raw.githubusercontent.com/fevka/mmo7/main/docs/settings.png"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-12",
+    "releaseDates": [
+      "2026-12-12",
+      "2026-12-12"
+    ]
+  },
+  "languages": [
+    "ruRU"
+  ],
+  "technical": {
+    "folders": [
+      "Cyborg-MMO7-Reborn"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era",
+      "forever"
+    ],
+    "savedVariablesPerCharacter": [
+      "CyborgMMO7SaveData"
+    ]
+  }
+}
