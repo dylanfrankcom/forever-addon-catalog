@@ -4,6 +4,11 @@
   "repo": "Nevcairiel/GatherMate2",
   "releases": [
     {
+      "tag": "1.52.8",
+      "published": "2026-12-12",
+      "notes": "# GatherMate2\n\n## [1.52.8](https://github.com/Nevcairiel/GatherMate2/tree/1.52.8) (2026-12-12)\n[Full Changelog](https://github.com/Nevcairiel/GatherMate2/compare/1.52.7...1.52.8) [Previous Releases](https://github.com/Nevcairiel/GatherMate2/releases)\n\n- Update TOC  \n- Add Chunk of Amber for Forever  \n    Fixes #72  \n- Slightly upscale the GatherMate2 icon"
+    },
+    {
       "tag": "1.52.7",
       "published": "2026-11-13",
       "notes": "# GatherMate2\n\n## [1.52.7](https://github.com/Nevcairiel/GatherMate2/tree/1.52.7) (2026-11-13)\n[Full Changelog](https://github.com/Nevcairiel/GatherMate2/compare/1.52.6...1.52.7) [Previous Releases](https://github.com/Nevcairiel/GatherMate2/releases)\n\n- Tweak import dialog  \n- Add Forever-exclusive nodes"
@@ -22,19 +27,15 @@
       "tag": "1.52.5",
       "published": "2026-11-06",
       "notes": "# GatherMate2\n\n## [1.52.5](https://github.com/Nevcairiel/GatherMate2/tree/1.52.5) (2026-11-06)\n[Full Changelog](https://github.com/Nevcairiel/GatherMate2/compare/1.52.4...1.52.5) [Previous Releases](https://github.com/Nevcairiel/GatherMate2/releases)\n\n- Add early game variants of herbs and mining nodes for WoW Forever  \n    Fixes #68"
-    },
-    {
-      "tag": "1.52.4",
-      "published": "2026-11-03",
-      "notes": "# GatherMate2\n\n## [1.52.4](https://github.com/Nevcairiel/GatherMate2/tree/1.52.4) (2026-10-22)\n[Full Changelog](https://github.com/Nevcairiel/GatherMate2/compare/1.52.3...1.52.4) [Previous Releases](https://github.com/Nevcairiel/GatherMate2/releases)\n\n- Update TOC  \n- Add separate minimap icon alpha setting  \n    This adds independent alpha controls for world-map and minimap node icons.  \n    Previously, the existing world-map alpha setting was also applied to minimap pins. This made it difficult to reduce the opacity of GatherMate2’s minimap tracking circles without also fading icons on the world map.  \n    Changes:  \n    - Add a separately saved minimapAlpha preference.  \n    - Add distinct “World Map Icon Alpha” and “Minimap Icon Alpha” controls.  \n    - Apply minimapAlpha only to minimap pins.  \n    - Preserve the existing alpha preference for world-map icons, maintaining backward compatibility.  \n    This makes active gathering-node blips easier to distinguish from GatherMate2’s nearby spawn indicators.  \n- Updates for Coiled Isle  \n    Co-authored-by: Leon <FireAllianceNX@users.noreply.github.com>  \n    Co-authored-by: Hendrik Leppkes <h.leppkes@gmail.com>  \n- Check for secret target in Collector:SpellStarted  \n    Opening a Mislaid Curiosity treasure in a delve throws this on every cast. Even the check for spellcast secret wasn't enough - the target also needed checked. This adds `issecretvalue(target)` to the same early return.\n  \n    ```\n  \n    GatherMate2.lua:527: attempted to index a table that cannot be indexed with secret keys\n  \n    [GatherMate2.lua]:527: in function 'GetIDForNode'\n  \n    [Collector.lua]:222: in function '?'\n  \n    ```  \n- Add separate locale for the vanilla names of nodes  \n    Blizzard renamed these in some locale (deDE, maybe more) during late  \n    vanilla, but classic and forever use the old names, so add an override  \n    here to allow both names to be used.  \n    Fixes #62  \n- More secrets protection  \n- Hide options for other gather types on Forever  \n- Only load locale files on their matching client  \n    Always load english as fallback.  \n- Update TOC for future 12.1.5 support, and only loading on mainline clients  \n- Only load retail storage mods on Standard client  \n- Add WoW Forever support and skip spells missing on the client  \n    Add interface 16001 for the WoW Forever client, which shares the Mainline API.  \n    Not every client knows every spell, eg. spell 195122 does not exist on Forever,  \n    so C\\_Spell.GetSpellName returned nil and the spells table was built with a nil  \n    key, which raised \"table index is nil\" at load time. Build the table from a list  \n    and skip entries whose spell name failed to resolve."
     }
   ],
   "stats": {
     "stars": 33,
-    "openIssues": 9,
+    "openIssues": 8,
     "contributors": 21,
-    "lastRelease": "2026-11-13",
+    "lastRelease": "2026-12-12",
     "releaseDates": [
+      "2026-12-12",
       "2026-11-13",
       "2026-11-12",
       "2026-11-10",
@@ -83,8 +84,7 @@
       "2022-09-03",
       "2022-09-03",
       "2022-06-27",
-      "2022-02-25",
-      "2022-02-23"
+      "2022-02-25"
     ]
   },
   "languages": [
