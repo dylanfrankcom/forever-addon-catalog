@@ -5,6 +5,12 @@
   "about": "# Spicy Loot Rolls\n\nRaid loot for your guild on WoW Forever: BIS → MS → OS → Disenchant with rolls, synced BIS lists, a roll popup for everyone with the addon, chat rounds for those without, and a shared loot history. And murlocs.\n\n## Try it\n\nCopy `SpicyLootRolls/` into `World of Warcraft/_forever_/Interface/AddOns/` and restart the game, then:\n\n- `/slr` (or the minimap chilli) opens the window: the Home page explains how it all works. `/slr help` lists the commands.\n- `/slr test rolls` runs a fake raid so you can try everything solo (`solo`, `rolls`, `tie`, `lock`, `pug`, `regular`, `derby`; `/slr test stop` ends it). Nothing is saved in test mode. Lead a group (or assist) and your real players join the fake raid: their addons get the test rolls, their answers and `/roll`s count, and they see the Derby.\n\n## Development\n\n- `lua5.1 tests/smoke.lua SpicyLootRolls` runs the headless smoke test.\n- `node tools/preview/serve.js` shows the windows in your browser (see `tools/preview/README.md`).\n- `.\\scripts\\sync-local.ps1` copies the addon into your AddOns folder (set `WOW_ADDONS_DIR` in `.env`, from `.env.example`).\n- `.\\scripts\\release.ps1 minor` releases.\n\nBy Spicy Bubbletea. GPL-2.0.",
   "releases": [
     {
+      "tag": "v0.2.0",
+      "name": "Spicy Loot Rolls v0.2.0",
+      "published": "2026-12-12",
+      "notes": "- **Assists see what the leader sees:** the leader's loot list (items added, rolling, won, disenchanted) and the whole results of every roll, live: picks, rolls, bonuses, flags and the suggestion. Turn it off under Rolls settings.\n- **Who picked what:** everyone with the addon can open a simple list of each roll's picks and rolls (the \"Who picked what\" button on the roll popup).\n- **Chat rounds run by themselves:** when someone in the raid has no addon, starting a roll posts a raid warning \"Roll for BIS for [item]\", then MS, then OS. End a round to go to the next; start one by hand and they stop. A switch in the Rolls settings.\n- **Start raid:** a Raid card on the loot page lists the group (who has the addon, regulars), and Start raid / End raid make it clear the night is on. Assists follow.\n- **BIS mode:** a switch per raid in Tonight's rules (the default is in the Rolls settings). Off, rolls are just Main spec, Off spec and Disenchant: no BIS button, round or notes.\n- **Murloc Derby switches:** the raid leader can turn it off for the whole raid, and each player for themselves.\n\n---\n**Install:** download `SpicyLootRolls-v*.zip`, extract it into `World of Warcraft/_forever_/Interface/AddOns/`, then restart the game.\n\nBuilt by GitHub Actions from this tag's source. To check: `gh attestation verify <file> --repo zednx/spicy-loot-rolls`"
+    },
+    {
       "tag": "v0.1.0",
       "name": "Spicy Loot Rolls v0.1.0",
       "published": "2026-12-11",
@@ -15,8 +21,9 @@
     "stars": 0,
     "openIssues": 0,
     "contributors": 2,
-    "lastRelease": "2026-12-11",
+    "lastRelease": "2026-12-12",
     "releaseDates": [
+      "2026-12-12",
       "2026-12-11"
     ]
   },
