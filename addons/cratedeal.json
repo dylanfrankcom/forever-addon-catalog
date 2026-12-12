@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "cratedeal",
+  "repo": "GG-Forge-Dev/crate-deal",
+  "about": "# CrateDeal\n\n[Español](https://github.com/GG-Forge-Dev/crate-deal/blob/main/README.es.md)\n\n![CrateDeal next to the auction house](https://raw.githubusercontent.com/GG-Forge-Dev/crate-deal/main/docs/screenshot.png)\n\nAddon for WoW Forever (client 1.60, Interface 16001), made by [GG Forge](https://gg-forge.com/en/?ref=cratedeal). In English, Spanish, Portuguese, German, French, Italian and Russian.\n\nWhich Waylaid Crate gives Merchant's Favor for the least gold, and buy it in two clicks.\n\n## Usage\n- Open the auction house: a small list next to it shows the 5 crates with the cheapest gold per Favor (crate + cheapest fill) for your level.\n- **Buy** on a row: a window asks \"(1/2) Buy 1x crate for X?\" and then \"(2/2) Buy 10x fill for Y?\". What you already have (bags, bank, and what you bought that is still in the mail) is subtracted. If the price went up, it asks again.\n- Minimap icon (also picked up by MinimapButtonButton and similar): click at the auction house to show or hide the list. `/cratedeal minimap` hides it.\n- **Refresh** scans prices again; the list does nothing while it is updating, and it refreshes by itself after every purchase.\n- A side tab on the auction house (a crate with the GG Forge mark) also shows or hides the list.\n- `/cratedeal` at the auction house: show or hide the list. Also `/cajones` (Spanish), `/caixas` (Portuguese), `/kisten` (German), `/caisses` (French) and `/casse` (Italian).\n\nOnly real prices, only at the auction house: when you open it, a quick scan of 3 requests gets the lowest price of every crate and fill, and then the exact price of what the list shows is checked. Prices change a lot, so nothing is kept after you close it. No other addon needed.\n\n## Lightweight\nNothing runs outside the auction house. No background timers, and 3 requests instead of a full auction house scan.\n\n## Credits\nCrate fill lists from [WaylaidFavorTooltip](https://github.com/liamcooper/WaylaidFavorTooltip) (MIT), see `THIRD_PARTY_NOTICES.md`.\n\n## Development\n```\ncd tools && npm ci && cd ..\nnode tools/check.js\nnode tools/test.js\n```\nReleases are published by pushing a `vX.Y.Z` tag (see `docs/publicar.md`).",
+  "releases": [
+    {
+      "tag": "v0.1.0",
+      "published": "2026-12-10",
+      "notes": "# Changelog\n\n## 0.1.0\n- First version: the 5 cheapest crates per Favor next to the auction house, buy crate and fill in two confirmed steps (1/2, 2/2).\n- Every click buys one more crate with its fill; a crate you hold without fill gets only what it is missing. Spare material counts toward the next fill.\n- Commodity prices are worked out the way the server charges them (the whole amount at the dearest tier needed), and it checks your gold before asking.\n- Only real auction house prices: a quick 3-request scan when you open it, nothing kept after closing it.\n- Refresh button; prices are searched again after every purchase.\n- Minimap icon (LibDBIcon, works with minimap button collectors).\n- English, Spanish, Portuguese, German, French, Italian and Russian."
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/GG-Forge-Dev/crate-deal/main/docs/screenshot.png"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-10",
+    "releaseDates": [
+      "2026-12-10"
+    ]
+  },
+  "languages": [
+    "deDE",
+    "esES",
+    "esMX",
+    "frFR",
+    "itIT",
+    "ptBR",
+    "ruRU"
+  ],
+  "technical": {
+    "folders": [
+      "CrateDeal"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariablesPerCharacter": [
+      "CrateDealDB"
+    ]
+  }
+}

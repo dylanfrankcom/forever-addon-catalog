@@ -5,6 +5,12 @@
   "about": "# PeaversConsumablesData\n\n[![AddonSentry](https://addonsentry.io/api/public/repos/peavers-warcraft/PeaversConsumablesData/badge.svg)](https://addonsentry.io/dashboard/peavers-warcraft/PeaversConsumablesData)\n\nA data library addon for World of Warcraft that provides best consumable, enchant and gem data per class and spec, sourced from Wowhead.\n\n## Features\n\n- Per class/spec best enchants, gems and consumables provided by Wowhead\n- Clean public API consumed by [PeaversConsumables](https://github.com/peavers-warcraft/PeaversConsumables) and available to any addon\n- No configuration, no saved variables — pure data provider\n\n## API\n\nThe addon exposes a global `PeaversConsumablesData.API`:\n\n```lua\nlocal API = PeaversConsumablesData.API\n\n-- All categories for a spec (Priest = 5, Discipline = 256)\nlocal consumables = API.GetAllConsumables(5, 256)\n\n-- One category\nlocal enchants = API.GetConsumables(5, 256, \"enchants\")\n\n-- Metadata\nAPI.HasData(5, 256)          -- boolean\nAPI.GetCategories()          -- ordered category keys\nAPI.GetCategoryName(\"gems\")  -- \"Gems\"\nAPI.GetLastUpdate()          -- \"2026-08-20 06:01:15\"\n```\n\nEach item row contains `slot`, `itemID`, `itemName`, `quality`, `priority`, `category` and `updated`.\n\nThere is no source parameter. The data has one source at a time and the name of\nit is not part of this API - see `src/Data/Consumables.lua`, whose name is\ndeliberately source-agnostic.\n\n## Installation\n\nThis is a data library used by other Peavers addons and doesn't require direct user interaction. [PeaversUpdater](https://github.com/peavers-warcraft/PeaversUpdater/releases/latest) installs and updates it automatically alongside its parent addon, or download it directly from [CurseForge](https://www.curseforge.com/wow/addons/peaversconsumablesdata).\n\n---\n\n*Part of the [Peavers](https://peavers.io/) addon collection · [Report an issue](https://github.com/peavers-warcraft/PeaversConsumablesData/issues) · [Support development on Patreon](https://www.patreon.com/Peavers)*",
   "releases": [
     {
+      "tag": "PeaversConsumablesData-0.0.544",
+      "name": "PeaversConsumablesData v0.0.544",
+      "published": "2026-12-12",
+      "notes": "Maintenance update — internal improvements"
+    },
+    {
       "tag": "PeaversConsumablesData-0.0.543",
       "name": "PeaversConsumablesData v0.0.543",
       "published": "2026-12-11",
@@ -15,8 +21,9 @@
     "stars": 2,
     "openIssues": 0,
     "contributors": 3,
-    "lastRelease": "2026-12-11",
+    "lastRelease": "2026-12-12",
     "releaseDates": [
+      "2026-12-12",
       "2026-12-11"
     ]
   },
