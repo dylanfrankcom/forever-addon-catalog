@@ -5,6 +5,11 @@
   "about": "# GravityUI\n\nModern, modular complete UI for World of Warcraft (Retail, Season 3).\nDevelopment build — installed in-game as `GravityUI` (folder `Interface\\AddOns\\GravityUI`, replaces GravityUI v1), slash command `/gui` (also `/gravityui`).\n\n## Structure\n\n| Folder | Purpose |\n|---|---|\n| `Core/` | Init, DB/profiles, theme, events, combat queue, media, pixel styling, modules, import/export, movers, slash, boot |\n| `Widgets/` | Themed controls (button, toggle, slider, dropdown, color swatch, edit boxes), window & scroll area, layout builder |\n| `Options/` | Options window + one page per area |\n| `Modules/` | Feature modules (one folder each), listed in `Modules/Modules.xml` |\n| `Media/` | Logo, own statusbar/shadow/glow textures, fonts, sounds |\n| `Profiles/` | Predefined installable profiles |\n\n## Rules\n\n- Never write fields or methods onto Blizzard frames (taint). Per-frame state lives in weak tables (`GUI.Utils.FrameData`).\n- Use `hooksecurefunc` / `HookScript` for Blizzard frames, never replace their functions.\n- Protected changes go through `GUI:RunOOC(fn, key)`.\n- Every design color comes from `GUI.Theme` and is bound via `GUI.Theme:Bind(obj, fn, tag)`.\n- Disabled modules create no frames and register no events.\n\n## Dev workflow\n\n`G:\\World of Warcraft\\_retail_\\Interface\\AddOns\\GravityUI` is a junction to this repository — edit, then `/reload`.",
   "releases": [
     {
+      "tag": "v5.24",
+      "published": "2026-12-12",
+      "notes": "# GravityUI\n\n## [v5.24](https://github.com/helmuth99/GravityUI/tree/v5.24) (2026-12-12)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.23...v5.24) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- WoW Forever: GravityUI Standard (foreverString) + community profile Cronix - Forever updated to the current setup; changelog 5.24  \n- Forever: Threat feature removed (no reliable threat data in-game); Loot Rolls style label 'Compact bar'; changelog 5.24  \n- Swing Timer: mover / root size from the switched-on rows that are equipped (off-hand / ranged only with such a weapon), updated on gear changes; changelog 5.24  \n- Forever Threat: options page sample drawn above the options window (DIALOG while the page is open, previous strata restored)  \n- Forever Threat: sample while the Forever options page is open (page onEnter/onLeave + window OnHide); secret-safe status nil checks; changelog 5.24  \n- Loot Rolls: compact bar layout (GravityUI v1 look: icon outside left + item level, name + BoE, full-width quality timer with dark background, 22 px roll buttons in a row; saved anchors restored for box / off; compact strips stacked without own position); changelog 5.24  \n- Changelog: Edit Mode search note only in 5.24 (was added to older Fixes entries by mistake)  \n- Dropdowns: search field (Edit Mode element picker always, other lists > 20 items): filters rows, Enter picks first match, Escape clears / closes; changelog 5.24  \n- Forever Surnames: party / raid surname appended after the name format + Max letters limit (was cut off); changelog 5.24"
+    },
+    {
       "tag": "v5.23",
       "published": "2026-12-12",
       "notes": "# GravityUI\n\n## [v5.23](https://github.com/helmuth99/GravityUI/tree/v5.23) (2026-12-12)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.22...v5.23) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Changelog 5.23 title  \n- World Marks: Set Marks button placed at the ready check window (side / distance / offset, below the UI Styling countdown bar; computed from the window rect on UIParent, no anchor to Blizzard's frame, OOC only; Edit Mode position as fallback); PopupTimer.ShownFrame; changelog 5.23  \n- UI Styling: Bonus Roll skin (BonusRollFrame art faded, flat box on BlackBackgroundHoist below timer + buttons, flat timer, theme fonts; no own frames / levels / anchors, re-apply next frame after OnShow); changelog 5.23  \n- Forever Surnames: party and raid frames switch separately (raid off by default)  \n- WoW Forever: Surnames as Forever feature (nameplates / unit frames / party & raid, each switchable, off by default) via GUI.Compat.Surname; nameplate-only switch removed; changelog 5.23  \n- Nameplates (WoW Forever): optional surname on friendly / enemy player plates (Name > Show surname, off by default; UnitName surname only with regional unique names); changelog 5.23  \n- WoW Forever: new module Utilities > Forever (Forever-only files, not loaded on Retail): Threat bar + group list, Mana Cost preview on the player power bar, Pet Happiness (oUF element on the pet frame or standalone); Edit Mode group Forever; changelog 5.23  \n- WoW Forever: community profile Cronix - Forever + GravityUI Standard (foreverString) updated to the current setup; changelog 5.23"
@@ -23,11 +28,6 @@
       "tag": "v5.20",
       "published": "2026-12-11",
       "notes": "# GravityUI\n\n## [v5.20](https://github.com/helmuth99/GravityUI/tree/v5.20) (2026-12-11)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.19...v5.20) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Changelog 5.20: fresh login blank texts (moved from 5.19, which was tagged before the fix)  \n- Changelog 5.19: fresh login blank texts  \n- Fresh login: texts set while font files were still loading stayed blank (data panels, world marks buttons ...) - texts noted until the world shows are set again 1.5 s / 5 s after the first login; data panels re-set slot texts on every layout and re-lay out after login"
-    },
-    {
-      "tag": "v5.19",
-      "published": "2026-12-11",
-      "notes": "# GravityUI\n\n## [v5.19](https://github.com/helmuth99/GravityUI/tree/v5.19) (2026-12-11)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.18...v5.19) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Changelog: extra frame auras, offline and favorites moved to 5.19 (5.18 already tagged)  \n- Extra Frames: favorites (star per chosen player) and 'Remove players who leave the group' for players without star (session-seen only, 3 s grace, out of combat)  \n- Extra Frames: Hide offline players (chosen players filtered, automatic roles as an online name list out of combat; UNIT\\_CONNECTION re-reads)  \n- Extra Frames auras: chosen indicators show there even while switched off (off = not on party / raid frames)  \n- Extra Frames: own aura settings (buff indicators all / chosen / off, debuffs, big debuffs, private, buff icons); indicator Show in 'Only where chosen'; changelog 5.18"
     }
   ],
   "stats": {
@@ -38,6 +38,7 @@
     "releaseDates": [
       "2026-12-12",
       "2026-12-12",
+      "2026-12-12",
       "2026-12-11",
       "2026-12-11",
       "2026-12-11",
@@ -59,8 +60,7 @@
       "2026-12-07",
       "2026-12-07",
       "2026-12-07",
-      "2026-12-06",
-      "2026-12-04"
+      "2026-12-06"
     ]
   },
   "technical": {

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "guildping",
+  "repo": "FelipeFaura/GuildPings",
+  "about": "# GuildPing\n\nAddon para **WoW Forever** que permite configurar sonidos y alertas visuales para los mensajes de chat. La interfaz está disponible en español e inglés.\n\n## Instalación\n\n1. Copia la carpeta `GuildPing` a `Interface\\AddOns\\GuildPing` dentro de la instalación de WoW Forever. El archivo `GuildPing.toc` debe quedar directamente dentro de esa carpeta.\n2. Activa el addon en la pantalla de selección de personajes y entra en el juego.\n3. Abre sus ajustes con `/guildping` o desde **Opciones > AddOns > GuildPing**.\n\nEl valor `Interface` del TOC es provisional. Si el cliente marca el addon como desactualizado, comprueba la versión con `/dump (select(4, GetBuildInfo()))` y actualiza el TOC si es necesario.\n\n## Configuración\n\nPara cada tipo de chat puedes activar **Sonido** y **Parpadeo** por separado, elegir un sonido y escucharlo con **Probar**. También puedes seleccionar el canal de audio, ignorar tus propios mensajes para el sonido y establecer un intervalo mínimo entre sonidos de 0 a 60 segundos.\n\nPor defecto, Hermandad y Oficiales tienen sonido y parpadeo activados; los demás tipos están desactivados. Se admiten Grupo, Banda, chat de instancia, Decir, Gritar, emotes, Susurro y los canales numerados del 1 al 20.\n\nLos ajustes de los canales numerados se asocian al nombre del canal cuando está disponible, en vez de depender únicamente de su número. Cada jugador debe configurar sus propias alertas. Al actualizar desde una versión anterior, se copian inicialmente los ajustes del número correspondiente.\n\nLas preferencias se guardan en `GuildPingDB`.\n\n## Limitaciones\n\n- El parpadeo requiere que el mensaje llegue a una pestaña no seleccionada; una ventana de chat visible no parpadea.\n- **Ignorar mis mensajes** solo afecta al sonido. Si el juego restringe o no proporciona la identidad del emisor, el sonido puede reproducirse también para mensajes propios.\n- Los efectos de Blizzard y de otros addons, así como la configuración de audio del juego, pueden afectar a las alertas.\n- La integración con el chat depende de funciones internas de Blizzard y debe verificarse en el cliente de Forever.\n\n## Empaquetado y publicación\n\nPara crear un ZIP manual, comprime la carpeta `GuildPing` desde su directorio padre y comprueba que el archivo contiene `GuildPing\\GuildPing.toc`.\n\nEl workflow de GitHub Actions utiliza `BigWigsMods/packager@v2` al publicar un tag que comienza por `v`. Para subir también a CurseForge, añade el ID del proyecto como `## X-Curse-Project-ID: ...` en el TOC y configura `CF_API_KEY` como secreto del repositorio.\n\n```powershell\ngit tag -a v1.0.1 -m \"GuildPing 1.0.1\"\ngit push origin v1.0.1\n```\n\nConsulta la ejecución en la pestaña **Actions** y comprueba la release en GitHub y el archivo en CurseForge.",
+  "releases": [
+    {
+      "tag": "v1.0.2",
+      "published": "2026-12-12",
+      "notes": "# GuildPing\n\n## [v1.0.2](https://github.com/FelipeFaura/GuildPings/tree/v1.0.2) (2026-12-12)\n[Full Changelog](https://github.com/FelipeFaura/GuildPings/compare/v1.0.1...v1.0.2) [Previous Releases](https://github.com/FelipeFaura/GuildPings/releases)\n\n- Fix community chat alerts  \n    Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+    },
+    {
+      "tag": "v1.0.1",
+      "published": "2026-12-12",
+      "notes": "# GuildPing\n\n## [v1.0.1](https://github.com/FelipeFaura/GuildPings/tree/v1.0.1) (2026-12-12)\n[Full Changelog](https://github.com/FelipeFaura/GuildPings/commits/v1.0.1) [Previous Releases](https://github.com/FelipeFaura/GuildPings/releases)\n\n- Configure CurseForge release 1.0.1  \n    Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>  \n- Document GuildPing usage  \n    Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>  \n- Add stable community channel mapping and release workflow  \n    Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-12",
+    "releaseDates": [
+      "2026-12-12",
+      "2026-12-12"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "GuildPing"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "GuildPingDB"
+    ]
+  }
+}
