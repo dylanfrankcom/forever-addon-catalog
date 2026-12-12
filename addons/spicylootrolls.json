@@ -5,6 +5,12 @@
   "about": "# Spicy Loot Rolls\n\nRaid loot for your guild on WoW Forever: BIS → MS → OS → Disenchant with rolls, synced BIS lists, a roll popup for everyone with the addon, chat rounds for those without, and a shared loot history. And murlocs.\n\n## Try it\n\nCopy `SpicyLootRolls/` into `World of Warcraft/_forever_/Interface/AddOns/` and restart the game, then:\n\n- `/slr` (or the minimap chilli) opens the window: the Home page explains how it all works. `/slr help` lists the commands.\n- `/slr test rolls` runs a fake raid so you can try everything solo (`solo`, `rolls`, `tie`, `lock`, `pug`, `regular`, `derby`; `/slr test stop` ends it). Nothing is saved in test mode. Lead a group (or assist) and your real players join the fake raid: their addons get the test rolls, their answers and `/roll`s count, and they see the Derby.\n\n## Development\n\n- `lua5.1 tests/smoke.lua SpicyLootRolls` runs the headless smoke test.\n- `node tools/preview/serve.js` shows the windows in your browser (see `tools/preview/README.md`).\n- `.\\scripts\\sync-local.ps1` copies the addon into your AddOns folder (set `WOW_ADDONS_DIR` in `.env`, from `.env.example`).\n- `.\\scripts\\release.ps1 minor` releases.\n\nBy Spicy Bubbletea. GPL-2.0.",
   "releases": [
     {
+      "tag": "v0.2.1",
+      "name": "Spicy Loot Rolls v0.2.1",
+      "published": "2026-12-12",
+      "notes": "- **Fanfare for 100s and 1s:** when someone rolls a 100 or a 1 during a roll, everyone with the addon gets a sound (a fanfare, or a sad trombone), a big splash and a chat line. The splash can be turned off on the Look page; the sounds are on the Sounds page.\n- **Fixed: no popup for other players** when the leader has a family name (in a party or a raid): messages are now checked by the GUID they carry.\n- **Raid warnings switch:** Rolls settings > \"Call the rounds as raid warnings\". Off, the chat round calls for players without the addon go to plain raid chat. Rolls work in a 5-player party too (calls go to party chat).\n- **Fixed: your own roll was missing** for players with a family name (WoW Forever's roll line says \"Name Family rolls 57\"), in a real raid and in a test. The same went for raiders without the addon who have one.\n- **Who picked what shows totals:** each roll with its bonuses, e.g. \"81 (+10)\", so everyone can see it's fair. Hover one to see the bonuses (regular, bad luck, winner tax).\n\n---\n**Install:** download `SpicyLootRolls-v*.zip`, extract it into `World of Warcraft/_forever_/Interface/AddOns/`, then restart the game.\n\nBuilt by GitHub Actions from this tag's source. To check: `gh attestation verify <file> --repo zednx/spicy-loot-rolls`"
+    },
+    {
       "tag": "v0.2.0",
       "name": "Spicy Loot Rolls v0.2.0",
       "published": "2026-12-12",
@@ -23,6 +29,7 @@
     "contributors": 2,
     "lastRelease": "2026-12-12",
     "releaseDates": [
+      "2026-12-12",
       "2026-12-12",
       "2026-12-11"
     ]
