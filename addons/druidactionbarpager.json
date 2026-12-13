@@ -5,6 +5,12 @@
   "about": "# Druid Action Bar Pager\n\nSwitch action bar pages automatically when your druid changes form in WoW: Forever.\n\n**On this page:** [Start here](#start-here) · [Guide](#help-and-reference)\n\n## Start here\n\nDownload the add-on ZIP. Check the list below if you use a replacement action bar.\n\n[Downloads](https://github.com/SeanShaffer88/DruidActionBarPager/releases)\n\n## Install\n\nExtract the `DruidActionBarPager` folder into\n`World of Warcraft\\_classic_beta_\\Interface\\AddOns\\` and restart the game\n(or `/reload` when updating an already-installed copy; a full client restart\nregisters new `Bindings.xml` entries), or install the zip from the latest\nrelease the same way.\n\n## Help and reference\n\nUsage and troubleshooting\n\n## TL;DR\n\n**Automatic action bar paging for druid forms in WoW Forever** — by Malikor.\nSwitches your main action bar to a different page for each druid form\n(Bear page 2, Cat page 3, Moonkin page 4 by default), works in combat, and\nworks with Blizzard's bars, EllesmereUI, Bartender4, ElvUI, Dominos, Neuron, and most other bar addons (including LibActionButton-based bars).\n\n![DruidActionBarPager logo](https://raw.githubusercontent.com/SeanShaffer88/DruidActionBarPager/main/DruidActionBarPager/logo.png)\n\n## Layout\n\n| Path | What it is |\n| --- | --- |\n| `DruidActionBarPager/` | The addon: Lua source, `DruidActionBarPager.toc`, icon and logo, plus its README, FEATURES, DESCRIPTION and CHANGELOG |\n\nThe player guide is in [DruidActionBarPager/README.md](https://github.com/SeanShaffer88/DruidActionBarPager/blob/main/DruidActionBarPager/README.md);\nthe full feature list is in [DruidActionBarPager/FEATURES.md](https://github.com/SeanShaffer88/DruidActionBarPager/blob/main/DruidActionBarPager/FEATURES.md);\nstore-listing copy is in [DruidActionBarPager/DESCRIPTION.md](https://github.com/SeanShaffer88/DruidActionBarPager/blob/main/DruidActionBarPager/DESCRIPTION.md);\nwhat changed is in [DruidActionBarPager/CHANGELOG.md](https://github.com/SeanShaffer88/DruidActionBarPager/blob/main/DruidActionBarPager/CHANGELOG.md).\n\n## License\n\nCopyright © 2026 Malikor. Released under the GNU General Public\nLicense v3.0 — see `LICENSE`.",
   "releases": [
     {
+      "tag": "v1.3.1",
+      "name": "DruidActionBarPager 1.3.1",
+      "published": "2026-12-13",
+      "notes": "# DruidActionBarPager 1.3.1\n\n- 2026-12-13\n\n### Fixed\n- When Druid Action Bar Pager gives control back to Dominos, the buttons return to the page that Dominos was using. They no longer jump to the base page when a modifier or a special bar is active.\n\n### Verification\n- Offline checks passed. Rapid form changes and keyboard controls still need a test in WoW: Forever. This update does not fix the separate EllesmereUI keybind report."
+    },
+    {
       "tag": "v1.3.0",
       "name": "DruidActionBarPager 1.3.0",
       "published": "2026-11-22",
@@ -25,19 +31,15 @@
       "tag": "v1.1.2-patched.4",
       "published": "2026-11-18",
       "notes": "## Changes\n- Keep saved extra-bar selections stable when discovery order changes; migrate older IDs when the match is unambiguous.\n\n## Verification\n- 91/91 offline add-on checks passed.\n- GitHub test-and-package workflow passed; the published-release workflow will attach the install-ready ZIP and SHA-256 checksum.\n- No in-game testing was performed."
-    },
-    {
-      "tag": "v1.1.2-patched.3",
-      "published": "2026-11-17",
-      "notes": "## Changes\n- Keep automatic paging on the main bar and add selectable extra bars that mirror the active form page.\n- Add individual extra-bar and toggle-all keybindings.\n- Improve form-change/reload handling and leave non-selected bars untouched.\n\n## Verification\n- 89/89 addon simulation checks passed.\n- GitHub Actions validated the release ZIP and checksum on the release candidate.\n- The reported in-game timing still needs confirmation in WoW.\n\nThe published-release workflow will attach the install-ready ZIP and SHA-256 checksum."
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
     "contributors": 2,
-    "lastRelease": "2026-11-22",
+    "lastRelease": "2026-12-13",
     "releaseDates": [
+      "2026-12-13",
       "2026-11-22",
       "2026-11-21",
       "2026-11-18",
