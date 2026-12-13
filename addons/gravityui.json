@@ -5,6 +5,11 @@
   "about": "# GravityUI\n\nModern, modular complete UI for World of Warcraft (Retail, Season 3).\nDevelopment build — installed in-game as `GravityUI` (folder `Interface\\AddOns\\GravityUI`, replaces GravityUI v1), slash command `/gui` (also `/gravityui`).\n\n## Structure\n\n| Folder | Purpose |\n|---|---|\n| `Core/` | Init, DB/profiles, theme, events, combat queue, media, pixel styling, modules, import/export, movers, slash, boot |\n| `Widgets/` | Themed controls (button, toggle, slider, dropdown, color swatch, edit boxes), window & scroll area, layout builder |\n| `Options/` | Options window + one page per area |\n| `Modules/` | Feature modules (one folder each), listed in `Modules/Modules.xml` |\n| `Media/` | Logo, own statusbar/shadow/glow textures, fonts, sounds |\n| `Profiles/` | Predefined installable profiles |\n\n## Rules\n\n- Never write fields or methods onto Blizzard frames (taint). Per-frame state lives in weak tables (`GUI.Utils.FrameData`).\n- Use `hooksecurefunc` / `HookScript` for Blizzard frames, never replace their functions.\n- Protected changes go through `GUI:RunOOC(fn, key)`.\n- Every design color comes from `GUI.Theme` and is bound via `GUI.Theme:Bind(obj, fn, tag)`.\n- Disabled modules create no frames and register no events.\n\n## Dev workflow\n\n`G:\\World of Warcraft\\_retail_\\Interface\\AddOns\\GravityUI` is a junction to this repository — edit, then `/reload`.",
   "releases": [
     {
+      "tag": "v5.26",
+      "published": "2026-12-13",
+      "notes": "# GravityUI\n\n## [v5.26](https://github.com/helmuth99/GravityUI/tree/v5.26) (2026-12-13)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.25...v5.26) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Community profile Cronix - Forever: new GravityUI string; changelog 5.26  \n- Changelog 5.26 wording  \n- Options: main tabs wrap into a second row instead of shrinking (sub-tab bar + content follow); changelog 5.26  \n- Options: main tab row fits the window (less padding, then smaller text scale, min 75%); changelog 5.26  \n- Forever: Quest Sparkles feature (CVar outlineModeShowLootEffectWhenDisabled held while on, re-set after graphics presets, previous value restored); changelog 5.26  \n- Uprank: automatic swaps again (like EllesmereUI on our bars), 'Swap automatically' option (off = chat hints); Auras: re-color durations after SetFont too (v1 behavior, yellow smaller-font durations); changelog 5.26  \n- Mythic+ Targeted Spells; Extras Waypoint Arrow + /way; UF castbar Spell > Target; QoL Bulk Buy (all off by default); changelog 5.26  \n- Forever Uprank: with GravityUI Action Bars on, no automatic PlaceAction (tainted slot change -> blocked SetShown on Blizzard's hidden bars); chat names the new rank + Bar/button instead; changelog 5.26  \n- WoW Forever: Uprank, Quest Rewards, Gathering Skill, Map Fade, Auto Companion features (Forever-only files, off by default); changelog 5.26"
+    },
+    {
       "tag": "v5.25",
       "published": "2026-12-12",
       "notes": "# GravityUI\n\n## [v5.25](https://github.com/helmuth99/GravityUI/tree/v5.25) (2026-12-12)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.24...v5.25) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Forever Surnames: damage meter (name -> surname map of the group, applied in DM:SourceName after the name format; switchable, on with the feature); changelog 5.25  \n- Auras: duration color also applied when Blizzard passes a secret color (was skipped -> yellow durations); changelog 5.25"
@@ -23,19 +28,15 @@
       "tag": "v5.22",
       "published": "2026-12-12",
       "notes": "# GravityUI\n\n## [v5.22](https://github.com/helmuth99/GravityUI/tree/v5.22) (2026-12-12)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.21...v5.22) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Changelog 5.22: background performance note  \n- Perf pass 2 (background events): CVar / combat logging notifies only when needed, travel bar bag scan early-out + signature refresh, Buff Reminder bag snapshot array, kick engine plate unit memo, bounty map cache, minimap texts pause while hidden (OnShow catch-up), release cover idle text once, widget bar constant opts; changelog 5.22  \n- Perf pass (audit combat frames + combat tools): oUF tag dispatch unit-first, health/power color skip on value ticks (UF / PR / NP, opt-in fields), nameplate highlight only on changed plates, class power token filter, click-cast check coalesced, roster pass flag, classpower empty table, FormatKey cache, slot flush identity cache, coalesced count pass, stance SetSize check, Movement onlyInCombat, GCD Stop early-out, raid warnings custom lookup, swing SetFormattedText, Pet sacrifice aura change check, Secondary Stats row memo; changelog 5.22  \n- Changelog: 5.20 entry restored (RCLootCouncil note belongs to 5.22 only); CRLF for the new skin file  \n- UI Styling: RCLootCouncil skin (RCFrame windows / title tab, RCButton, LibST tables + scroll bar; hooks UI:New / NewNamed / UpdateFrames, frame:Update and st:SetBackdrop); changelog 5.22  \n- Theme login text refresh: secret-safe (texts with secret font / colors keep their font, no comparisons on secrets), each text protected; changelog 5.22"
-    },
-    {
-      "tag": "v5.21",
-      "published": "2026-12-11",
-      "notes": "# GravityUI\n\n## [v5.21](https://github.com/helmuth99/GravityUI/tree/v5.21) (2026-12-11)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.20...v5.21) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Changelog 5.21: per-second note  \n- Damage Meter: per-second values of enemy attackers / targets use the segment duration (source tables carry none)  \n- Damage Meter: targets under a player's spells in a muted red  \n- Damage Meter: Enemy Damage Taken entries read the attacker's damage from totalAmount (details.amount is 0) - attackers no longer show 0, Targets tab / top targets / spell targets fill; secret enemy GUIDs passed to the API as is; changelog 5.21  \n- Damage Meter Targets tab: enemies with secret names are kept (merged by creature, name only via SetFormattedText); diagnostics in the empty list (what the game handed out)  \n- Damage Meter breakdown: Targets tab - damage per enemy (merged by name), boss / adds split, spells per target; changelog 5.21  \n- Fresh login text refresh keeps text / shadow colors (SetFont brought back the font object's yellow on aura durations); Buffs & Debuffs restyle once 6 s after the first login; changelog 5.21  \n- Kick Tracker bars: bar color (class / accent / custom), border color, name and countdown colors (white / class / custom); changelog 5.21"
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 1,
     "contributors": 2,
-    "lastRelease": "2026-12-12",
+    "lastRelease": "2026-12-13",
     "releaseDates": [
+      "2026-12-13",
       "2026-12-12",
       "2026-12-12",
       "2026-12-12",
@@ -51,7 +52,6 @@
       "2026-12-09",
       "2026-12-08",
       "2026-12-08",
-      "2026-12-07",
       "2026-12-07",
       "2026-12-07",
       "2026-12-07",
