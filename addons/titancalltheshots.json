@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "titancalltheshots",
+  "repo": "Rambomst/titan-call-the-shots",
+  "about": "# Titan Panel [Call the Shots]\n\nRaid markers, world markers and pings in a popout from your Titan Panel bar, for World of Warcraft: Forever. It\nopens in combat too.\n\n## Using it\n\nLeft-click the skull on your Titan bar to open the popout. It closes after you use a button, when you click the\nskull again, or a second after the mouse leaves it.\n\nThe popout looks like the game's tooltips and has two rows: the eight raid marks and Clear, then the four pings.\n\n- Left-click a mark to put it on your target, and again to take it off.\n- Right-click a mark to place the world marker with the same symbol, then click the ground. Right-click it again to\n  remove that world marker. A gold line under a mark shows its world marker is down.\n- Clear: left-click takes your target's mark off, Shift-left-click takes every mark off, right-click removes every\n  world marker.\n- Left-click a ping (Attack, Warning, Assist, On My Way) to ping your target. Pings fade while you have no target.\n- Right-click a ping to put it on the ground: the popout closes, the ping's name rides on your cursor, and your next\n  click pings that spot. Right-click or Esc cancels.\n\nRight-click always means \"on the ground\": world markers for the marks, ground pings for the pings. Hover any button\nfor what it does.\n\nRight-click the skull for Titan's menu, with **Keep open after a click** for marking a whole pack in one go.\n\nUse **Center on bar** in the same menu to put the skull in the middle of its Titan bar. Turn it off to\nreturn to the side you chose in Titan. If Titan's **Center Text** is on, the other left-side plugins line\nup on the left while the skull uses the center. With Titan Panel [Arranger], use its **Display in Centre**\noption or move the skull into the center group while arranging. The popout opens centered on the skull in both setups.\n\nA key binding opens and closes the popout too: Options, Keybindings, AddOns, Titan Panel [Call the Shots].\n\n## In combat\n\nThe game does not let addons show marking or ping buttons during combat, and Titan's own buttons are not allowed to\ndo it. So the click on the skull lands on a secure layer laid over it, which opens the popout, and every button in\nthe popout runs the game's own marking and ping actions. Ground pings work the same way: the screen-wide layer that\nwaits for your click is secure too, and pings with the game's `/ping [@cursor]`, which looks past the interface to\nthe world under the mouse.\n\nWhile a ground ping waits for your click, the mouse cannot turn the camera or click other buttons; the mouse wheel\nstill zooms.\n\nThat layer can only move out of combat. If Titan shifts the skull during a fight (a plugin beside it on the same\nside grows or shrinks, like a clock or an FPS counter), the clickable spot stays where the skull was when the fight\nbegan, until the fight ends. Centering the skull on its own or placing it at an end of its bar side avoids\nmovement caused by neighboring buttons.\n\n## Notes\n\n- In a group, marking needs leader or assistant, as it always does.\n- Your target's current mark is not highlighted: the game keeps it hidden from addons.\n- With Titan Panel [Arranger], arranging works as usual; the layer steps aside while you arrange.\n- The first time it loads, the skull goes on the right side of your first Titan bar. After that it stays where you\n  put it, and Titan's menus can hide or move it like any plugin.\n\n## Requirements\n\nWorld of Warcraft: Forever and Titan Panel (tested with 9.3.7). Titan Panel [Arranger] is optional.\n\n## Tests\n\n`tests/run.sh` runs the scenarios on forever_sim, the headless Forever client from cjber/forever-core, with the real\nTitan Panel (fetched at test time) and, if it is next to this folder, Titan Panel [Arranger]. The sim does not load\nthe game's secure snippet code, so `tests/restricted.lua` stands in for it, following the game's own source.\n\nSee [releasing](https://github.com/Rambomst/titan-call-the-shots/blob/main/docs/releasing.md) for the GitHub Actions workflow.\n\n## License\n\nMIT. See `LICENSE`.",
+  "releases": [
+    {
+      "tag": "v1.0.0",
+      "published": "2026-12-12",
+      "notes": "## v1.0.0\n\nFirst version.\n\n- A skull on the Titan bar opens a popout in the game's tooltip style, in and out of combat: the eight raid marks and\n  Clear, then four named pings.\n- Left-click a mark for your target, right-click for the world marker with the same symbol; a gold line under a\n  mark shows its world marker is down.\n- Pings fade while you have no target; marks stay bright, since world markers need none.\n- Right-click a ping to put it on the ground: the next click pings that spot (right-click or Esc cancels), in\n  combat too.\n- Clear takes your target's mark off, every mark with Shift, every world marker with a right-click.\n- Attack, Warning, Assist and On My Way pings on your target.\n- Closes after a click, unless Keep open after a click is ticked in the skull's menu, or when the mouse leaves it.\n- A key binding to open and close it.\n- Center the skull on its bar from its menu, or place it in Titan Panel [Arranger]'s center group.\n- The key binding opens the popout even when the Titan bar is hidden.\n- The ground ping hint stays on screen, and extra mouse buttons leave the ping waiting for a spot."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-12",
+    "releaseDates": [
+      "2026-12-12"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "TitanCallTheShots"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "requires": [
+      "Titan"
+    ],
+    "optional": [
+      "TitanArranger"
+    ],
+    "savedVariables": [
+      "TitanCallTheShotsDB"
+    ]
+  }
+}

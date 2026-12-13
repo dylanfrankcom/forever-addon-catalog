@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "conjureclock",
+  "repo": "42ndDesign/ConjureClock",
+  "about": "# ConjureClock\n\nConjureClock is a WoW Forever addon. It tracks conjured water, food, mana gems and healthstones left on your other characters. While you play an alt, it shows a countdown and warns you before they vanish.\n\n- A movable indicator shows each character with conjured items and the time left. Names use class colors, and hovering shows the item list.\n- Warnings fire at 5, 2 and 1 minute by default. Each one can show an on-screen message, a chat line, a sound and a flash. All of these are adjustable.\n- Every option is in **Esc > Options > AddOns > ConjureClock**, and also available as `/cc` commands.\n\n## How the time is worked out\n\nConjureClock scans bags on the character that owns the items. It saves what it finds to account-wide saved variables, so other characters can read it. Expiry uses the best source available:\n\n1. **Item duration:** read from the item's tooltip, if it shows one.\n2. **Logout + offline limit:** the logout time plus the offline limit (default 15 minutes, adjustable).\n3. **Estimate:** used when no logout was recorded, such as after a crash or disconnect. It counts from the last 30-second heartbeat. These times show with a `~` prefix.\n\nIf more than one source applies, ConjureClock uses the earliest time. Logging back in to the owning character rescans its bags and clears the timer.\n\n## Commands\n\n| Command | Does |\n|---|---|\n| `/cc` | Open options |\n| `/cc lock` / `unlock` | Lock or move the indicator |\n| `/cc list` | Print tracked characters |\n| `/cc test` | Preview each warning |\n| `/cc demo [seconds]` | Start a fake timer (default 310 s) |\n| `/cc warn 5 2 1` | Set up to three warning times, in minutes |\n| `/cc offline <minutes>` | Set the offline limit |\n| `/cc soundfile <path>` | Use a custom sound file |\n| `/cc forget <name\\|demo\\|all>` | Remove saved characters |\n| `/cc reset` | Move the indicator back to the center |\n| `/cc on` / `off` | Enable or disable |\n\n`/conjureclock` works anywhere `/cc` does.\n\n## Notes\n\n- Install ConjureClock on every character. It can only see a character's items if that character has logged in with the addon enabled.\n- Alt data is shared through saved variables, which the game writes when you log out. Switching characters works. Some WoW Forever beta builds lose other characters' saved data when the client restarts.\n- Bags are scanned outside combat only.\n\n## License\n\nMIT, see [LICENSE](https://github.com/42ndDesign/ConjureClock/blob/main/LICENSE).",
+  "releases": [
+    {
+      "tag": "v0.1.1",
+      "published": "2026-12-12",
+      "notes": "# Changelog\n\n## 0.1.1\n- Key characters by GUID. WoW Forever has no realms and first names aren't unique, so two characters named \"Aurless\" were treated as one and the timer was lost.\n- Show the class next to the name when two tracked characters share a first name.\n- Add `/cc whoami` to show how the current character is identified.\n- Remove the \"Items vanish while logged out\" option; they always do.\n\n## 0.1.0\n- First version: movable countdown indicator, warnings at 5/2/1 min with on-screen, chat, sound and flash options, settings panel and `/cc` commands."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-12",
+    "releaseDates": [
+      "2026-12-12"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "ConjureClock"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "ConjureClockDB"
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "elvui-battlegroundhider",
+  "repo": "bonesoul/ElvUI_BattlegroundHider",
+  "about": "![ElvUI Battleground Hider logo](https://raw.githubusercontent.com/bonesoul/ElvUI_BattlegroundHider/develop/assets/logo.png)\n\n# ElvUI Battleground Hider\n\n  **Stop seeing your team twice.**\n\n  Hides ElvUI's party and raid frames in battlegrounds, so BattleGroundEnemies is the only one on screen.\n\n  Brought to you by [**wowtrack.gg**](https://wowtrack.gg/)\n\n  [![CurseForge downloads](https://img.shields.io/curseforge/dt/1868413?label=CurseForge%20downloads&color=f16436)](https://www.curseforge.com/wow/addons/elvui-battleground-hider)\n  [![Latest release](https://img.shields.io/github/v/release/bonesoul/ElvUI_BattlegroundHider?label=latest)](https://github.com/bonesoul/ElvUI_BattlegroundHider/releases/latest)\n\n---\n\n## The problem\n\nYou run **ElvUI**. You also run **BattleGroundEnemies** or **BattleGroundEnemiesFixed**, because its\nbattleground frames are better. The gates open and every teammate is on your screen twice: once in\nBattleGroundEnemies, once in ElvUI's raid frames.\n\n## The fix\n\nInstall this addon. That's it.\n\n- **In a battleground:** ElvUI's party and raid frames are hidden. Your battleground addon has the screen.\n- **Everywhere else:** ElvUI's frames are back, exactly as your profile has them.\n- **No setup:** no profile switching, no macros, nothing to toggle when the queue pops.\n\n## Made for\n\n| You use | In | What to do |\n| --- | --- | --- |\n| **BattleGroundEnemies**, **BattleGroundEnemiesFixed** or a similar battleground frame addon | Battlegrounds | Nothing. It works out of the box. |\n| **sArena**, **Gladius**, **GladiusEx** or a similar arena frame addon that also shows your team | Arenas | Type `/bghider arena` once. |\n\nArenas are opt-in because many arena addons only show enemies, and then you still need ElvUI's party frames.\n\n## Why this one is safe\n\nOther addons solve this by writing `\"hide\"` into your ElvUI profile and changing it back later. If you\nreload, disconnect or log out at the wrong moment, the change-back never happens and your raid frames are\ngone everywhere.\n\n**This addon never writes to your ElvUI profile.** It hides the frames at runtime only, so:\n\n- a `/reload`, disconnect, crash or logout inside a battleground cannot leave your frames stuck hidden,\n- switching ElvUI profiles keeps working,\n- uninstalling it leaves no trace.\n\nIt is also light: it reacts to zone changes only, with no polling and no per-frame updates, and it waits\nfor combat to end before touching protected frames.\n\n## Install\n\n- **CurseForge:** [ElvUI Battleground Hider](https://www.curseforge.com/wow/addons/elvui-battleground-hider)\n- **Manual:** download the zip from the [latest release](https://github.com/bonesoul/ElvUI_BattlegroundHider/releases/latest)\n  and extract it into `Interface\\AddOns`.\n\nRequires ElvUI. Works on **retail** World of Warcraft (interface 120107) and **WoW Forever** (interface 16001), built against ElvUI 16.04. One download covers both.\n\n## Commands\n\nYou don't need any of these for normal use.\n\n| Command | Effect |\n| --- | --- |\n| `/bghider` | Short status plus this list |\n| `/bghider on` / `off` | Turn automatic hiding on or off |\n| `/bghider arena` | Also hide the frames in arenas (off by default) |\n| `/bghider status` | Diagnostics: versions, instance type, combat, state of each group |\n| `/bghider refresh` | Re-evaluate and apply now |\n| `/bghider debug` | Toggle detailed logging |\n| `/bghider restore` | Remove all overrides and disable |\n| `/bghider repair` | Find and fix `\"hide\"` values another addon left in your ElvUI profile |\n\n## Screenshots\n\n`/bghider` – the command list:\n\n![Output of /bghider: command list](https://raw.githubusercontent.com/bonesoul/ElvUI_BattlegroundHider/develop/assets/screenshots/help.png)\n\n`/bghider status` – what the addon sees and what it is doing to each group:\n\n![Output of /bghider status](https://raw.githubusercontent.com/bonesoul/ElvUI_BattlegroundHider/develop/assets/screenshots/status.png)\n\n`/bghider repair` – checks your ElvUI profile for stuck `\"hide\"` values:\n\n![Output of /bghider repair](https://raw.githubusercontent.com/bonesoul/ElvUI_BattlegroundHider/develop/assets/screenshots/repair.png)\n\n## Raid frames already missing everywhere?\n\nThat is usually a `\"hide\"` value another addon (for example Eltruism's battleground option) left in your\nElvUI profile. This addon warns you once at login when it sees one and changes nothing by itself.\n\n1. `/bghider repair` shows exactly which values would be reset.\n2. `/bghider repair confirm` resets only those to the ElvUI defaults.\n\n## FAQ\n\n**Does it hide my player, target or focus frame?**\nNo. Only the party, raid1, raid2 and raid3 group frames. Player, target, focus, pet, boss, arena enemy,\ntank and assist frames are left alone.\n\n**Does it change anything in dungeons, raids or the open world?**\nNo.\n\n**I entered a battleground in combat. Will it still work?**\nYes. Protected frames cannot be changed in combat, so the addon applies the change the moment combat ends.\n\n**Can I turn it off for a while?**\n`/bghider off`, and `/bghider on` to bring it back.\n\n## For developers\n\nHow it works\n\nElvUI controls each group header with a secure state driver:\n`RegisterStateDriver(Header, 'visibility', db.visibility)` in `UF:CreateAndUpdateHeaderGroup`.\n\nIn a battleground (`IsInInstance()` type `\"pvp\"`, plus `\"arena\"` when the arena option is on) the addon\nregisters its own `'hide'` driver on the four headers, and post-hooks `UF:CreateAndUpdateHeaderGroup` and\n`UF:HeaderConfig` so the override is put back whenever ElvUI re-registers its own (profile change, option\nchange, `Update_AllFrames`, leaving config mode). On leaving, it re-registers the driver with whatever\nvisibility string the active profile holds.\n\nProtected changes are never made in combat; they are deferred to `PLAYER_REGEN_ENABLED` and the instance\ntype is evaluated again at that point.\n\nSaved variables: `ElvUI_BattlegroundHiderDB` (account-wide) holds `enabled`, `arena` and `debug`. No ElvUI\ndata is stored.\n\nReleasing\n\nReleases are built by GitHub Actions (`.github/workflows/release.yml`) on every push to `master`:\n\n1. Bump `## Version:` in the `.toc` on `develop` and add a `## <version> - <date>` section to `CHANGELOG.md`.\n2. Merge `develop` into `master` and push.\n3. CI builds the zip, creates the `v<version>` GitHub release with the zip attached, and uploads the same\n   file to CurseForge (needs the `CF_API_TOKEN` repository secret). The version's section of `CHANGELOG.md`\n   becomes the release notes and the CurseForge changelog.\n\nIf the version tag already exists, the run is skipped. No zip is committed to the repository.\n\nSee [CHANGELOG.md](https://github.com/bonesoul/ElvUI_BattlegroundHider/blob/develop/CHANGELOG.md) for what changed in each version.\n\n---\n\n  ElvUI Battleground Hider is brought to you by [**wowtrack.gg**](https://wowtrack.gg/).",
+  "releases": [
+    {
+      "tag": "v1.0.4",
+      "published": "2026-12-12",
+      "notes": "### New\n\n- Retail support: the addon now also loads on retail World of Warcraft (interface 120107) next to\n  WoW Forever. The same file works on both clients, and it is published for both on CurseForge."
+    },
+    {
+      "tag": "v1.0.3",
+      "published": "2026-12-12",
+      "notes": "### New\n\n- Arenas: `/bghider arena` makes the addon hide ElvUI's party and raid frames inside arenas too, for\n  players whose arena frame addon already shows their team. It is off by default, so nothing changes in\n  arenas until you turn it on. `/bghider status` shows the setting and whether you are in an arena."
+    },
+    {
+      "tag": "v1.0.2",
+      "published": "2026-12-12",
+      "notes": "### New\n\n- The addon has its own icon in the game's AddOn list."
+    },
+    {
+      "tag": "v1.0.1",
+      "published": "2026-12-11",
+      "notes": "- No changes to the addon. First version uploaded to CurseForge by the release workflow."
+    },
+    {
+      "tag": "v1.0.0",
+      "published": "2026-12-11",
+      "notes": "First release.\n\n- Hides ElvUI's party, raid1, raid2 and raid3 frames inside battlegrounds and gives them back on leaving,\n  so they do not duplicate BattleGroundEnemies / BattleGroundEnemiesFixed.\n- Runtime only: nothing is written to the ElvUI profile, so a reload, disconnect or uninstall cannot leave\n  the frames stuck hidden.\n- Changes that are blocked by combat are applied when combat ends.\n- `/bghider` commands: `on`, `off`, `status`, `refresh`, `debug`, `restore`, `help`.\n- `/bghider repair` finds `\"hide\"` values another addon left in the ElvUI profile and, with\n  `/bghider repair confirm`, resets them to the ElvUI defaults."
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/bonesoul/ElvUI_BattlegroundHider/develop/assets/screenshots/help.png",
+    "https://raw.githubusercontent.com/bonesoul/ElvUI_BattlegroundHider/develop/assets/screenshots/status.png",
+    "https://raw.githubusercontent.com/bonesoul/ElvUI_BattlegroundHider/develop/assets/screenshots/repair.png"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-12",
+    "releaseDates": [
+      "2026-12-12",
+      "2026-12-12",
+      "2026-12-12",
+      "2026-12-11",
+      "2026-12-11"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "ElvUI_BattlegroundHider"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "requires": [
+      "ElvUI"
+    ],
+    "savedVariables": [
+      "ElvUI_BattlegroundHiderDB"
+    ]
+  }
+}

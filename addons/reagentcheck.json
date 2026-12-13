@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "reagentcheck",
+  "repo": "JoeSwindell/ReagentCheck",
+  "about": "# ReagentCheck\n\nA World of Warcraft: Forever addon (client 1.60.1, Interface 16001) that marks item tooltips\nwhen an item is a reagent in your profession recipes:\n\n- ✓ **Tailoring: used in Bolt of Linen Cloth (skill up)** — a recipe this character knows (green);\n  recipe names colored by difficulty like the profession window, with a tag when one still gives skill points.\n- ✗ **Tailoring (not learned): Brown Linen Robe** — only in recipes you haven't learned (red).\n- Optional: ✓ **Leatherworking (Thorilium): Light Armor Kit** — your other characters' recipes (blue).\n\nWorks for every profession with recipes (Cooking, First Aid, Tailoring, Blacksmithing,\nLeatherworking, Alchemy, Engineering, Enchanting, Mining) and everywhere item tooltips show:\nbags, bank, auction house, loot and chat links.\n\n## Install\nCopy the `ReagentCheck` folder into `World of Warcraft/_forever_/Interface/AddOns/`, or use the\nrelease zip. Then open each of your profession windows once; recipes are saved per character\nand refresh whenever you open a window or learn a recipe.\n\n## Use\nMinimap button (drag to move) or `/rcheck` opens the settings: tooltip on/off, unlearned recipes,\nother characters, minimap button, names per profession, and a per-profession show/hide and\nForget button. `/rcheck scan`, `/rcheck forget <profession>`.\n\n## How it works\n`C_TradeSkillUI.GetAllRecipeIDs` lists learned and unlearned recipes, but only once a profession\nwindow has been opened, so ReagentCheck reads `GetRecipeInfo` and `GetRecipeSchematic` reagents\nthen and caches them in `ReagentCheckDB`. Tooltip lines are added with\n`TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, ...)`, after other addons' lines.\n\nSee [CHANGELOG.md](https://github.com/JoeSwindell/ReagentCheck/blob/main/CHANGELOG.md).",
+  "releases": [
+    {
+      "tag": "v0.3.1",
+      "name": "ReagentCheck 0.3.1",
+      "published": "2026-12-11",
+      "notes": "## Fixed\n- The **(skill up)** tag now has the color of the best skill-up recipe on that line (yellow\n  when the best is yellow, green when green) instead of always orange."
+    },
+    {
+      "tag": "v0.3.0",
+      "name": "ReagentCheck 0.3.0",
+      "published": "2026-12-11",
+      "notes": "## New\n- **Skill-up marker.** Recipe names on the tooltip are colored like the profession window:\n  orange, yellow and green still give skill points, gray no longer does. Lines with at least one\n  skill-up recipe end in an orange **(skill up)** tag, and those recipes are listed first, so\n  they aren't hidden behind \"and N more\".\n- Setting: \"Color recipes by difficulty and mark skill-ups\" (on).\n\nColors are as of the last time you opened that profession window. ReagentCheck re-reads the\nwindow whenever it opens and while you craft, so they stay current as you level."
+    },
+    {
+      "tag": "v0.2.0",
+      "name": "ReagentCheck 0.2.0",
+      "published": "2026-12-11",
+      "notes": "**Renamed from CookingCheck**, because it now covers every profession.\n\n## New\n- **All professions.** Any profession window you open is read: Cooking, First Aid, Tailoring,\n  Blacksmithing, Leatherworking, Alchemy, Engineering, Enchanting, Mining (smelting) and so on.\n  Tooltips get one line per profession, for example\n  \"✓ Tailoring: used in Bolt of Linen Cloth\" and \"✓ First Aid: used in Linen Bandage\".\n- **Other characters (optional, off by default).** \"Also list recipes your other characters know\"\n  adds blue lines such as \"✓ Tailoring (Thorilium): Linen Bag\". Only learned recipes are shown\n  for other characters.\n- **Settings: professions list.** Each recorded profession shows \"N of M known\", a checkbox to\n  leave it off tooltips, and a **Forget** button for after you drop a profession.\n- Minimap button tooltip lists your recorded professions.\n- Commands are now `/rcheck` (settings), `/rcheck scan`, `/rcheck forget <profession>`.\n\n## Changed\n- Settings and recipes start fresh (the game keeps saved data per addon name): open your\n  Cooking window again. Delete the old CookingCheck folder from your AddOns if you have one.\n- Gathering skills with no reagents (Fishing, Herbalism, Skinning) are skipped."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-11",
+    "releaseDates": [
+      "2026-12-11",
+      "2026-12-11",
+      "2026-12-11"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "ReagentCheck"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "ReagentCheckDB"
+    ]
+  }
+}
