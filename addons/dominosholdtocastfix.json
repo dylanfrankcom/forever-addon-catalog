@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "dominosholdtocastfix",
+  "repo": "danielbehrens/Dominos-HoldToCastFix",
+  "about": "# Dominos HoldToCastFix\n\nFixes **Press and Hold Casting** for Dominos action bar buttons by routing keybinds to Blizzard's native ActionButton frames.\n\n## The Problem\n\nDominos replaces Blizzard's action bars with its own button frames. This breaks WoW's Press and Hold Casting feature (Settings > Accessibility) because the engine's `TryUseActionButton()` press-and-hold re-trigger loop only works with native ActionButton frames.\n\n## The Fix\n\nDominosHoldToCastFix uses `SetOverrideBinding()` with high priority to route keybinds back to Blizzard's native binding commands (e.g. `ACTIONBUTTON1`). This restores the engine's native press-and-hold re-trigger loop while keeping Dominos' visual action bars intact.\n\n### Bar Paging & Combat Awareness\n\nWhen your action bar pages away from its default state — such as entering a vehicle, dragonriding/skyriding, shapeshift forms, or forced mount encounters (e.g. Dimensius in Manaforge Omega) — the addon automatically detects this and clears its override bindings so your abilities work correctly. When you return to your normal bar, bindings are seamlessly restored.\n\nThis works even during combat using Blizzard's secure state driver system, so you'll never lose keybinds mid-encounter.\n\n## Supported Bars\n\n| Dominos Bar | Blizzard Equivalent |\n|-------------|-------------------|\n| Bar 1 | ActionButton 1-12 |\n| Bar 3 | MultiBarBottomRight 1-12 |\n| Bar 4 | MultiBarRight 1-12 |\n| Bar 5 | MultiBarBottomLeft 1-12 |\n| Bar 6 | MultiBarLeft 1-12 |\n| Bar 12 | MultiBar5 1-12 |\n| Bar 13 | MultiBar6 1-12 |\n| Bar 14 | MultiBar7 1-12 |\n\nBars 2, 7, 8, 9, 10, 11 are Dominos-only and have no Blizzard counterpart, so they cannot be fixed with this approach.\n\n## Installation\n\n1. Download from [CurseForge](https://www.curseforge.com/wow/addons/dominos-holdtocastfix) or install via the CurseForge app.\n2. Ensure Dominos is installed.\n3. Reload your UI (`/reload`).\n\n## Usage\n\n- `/dominoshold` or `/dhtcf` — Open the configuration panel.\n- Select which Dominos bar to fix, toggle enabled/disabled, and click Apply.\n- Optional minimap button can be enabled from the config panel for quick access.\n\n## Requirements\n\n- World of Warcraft: Midnight (12.0.x)\n- Dominos (optional dependency — the addon is designed for use with Dominos)\n\n## License\n\nMIT License — see [LICENSE](https://github.com/danielbehrens/Dominos-HoldToCastFix/blob/main/LICENSE) for details.",
+  "releases": [
+    {
+      "tag": "v3.1.2",
+      "published": "2026-12-12",
+      "notes": "# Dominos HoldToCastFix\n\n## [v3.1.2](https://github.com/danielbehrens/Dominos-HoldToCastFix/tree/v3.1.2) (2026-12-12)\n[Full Changelog](https://github.com/danielbehrens/Dominos-HoldToCastFix/commits/v3.1.2) [Previous Releases](https://github.com/danielbehrens/Dominos-HoldToCastFix/releases)\n\n- fix: minimap icon now sits on the edge of the minimap whatever its size or shape (it was landing on top of square minimaps such as ElvUI's)"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-12",
+    "releaseDates": [
+      "2026-12-12"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "DominosHoldToCastFix"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "optional": [
+      "Dominos"
+    ],
+    "savedVariables": [
+      "DominosHoldToCastFixDB"
+    ]
+  }
+}
