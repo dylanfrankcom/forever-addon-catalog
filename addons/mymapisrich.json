@@ -6,6 +6,12 @@
   "aboutTruncated": true,
   "releases": [
     {
+      "tag": "v3.3.1",
+      "name": "My Map Is Rich 3.3.1",
+      "published": "2026-12-13",
+      "notes": "**My Map Is Rich 3.3.1**: guided leveling believes the quest giver.\n\nA `/reload` is enough after 3.1.0 or later: no file is added.\n\n**Guided leveling believes the quest giver**\n(The Guide sent a player to pick up \"Poisoned Water\" from Duke Hydraxis, who did not offer it, and kept sending them back.)\n- **A quest the NPC does not offer leaves your circuit.** The Guide picks your quests from the quest database: your level, race and class, what you have already done, your reputation… The Forever server sometimes decides otherwise. Now, when you talk to the quest giver and they do not offer the quest, the step is skipped and a line in the chat says so: \"Guide: Duke Hydraxis doesn't offer Poisoned Water for now, step skipped. It comes back at your next level.\"\n- The map already removed the \"!\" of a quest the NPC did not offer. This check now looks at every quest the database gives that NPC, even with the map's \"!\" turned off.\n- **No more \"[0]\" before a quest the game does not know yet**, in the quest tracker: its level comes from the database.\n\n**Data**\n- Quest data updated to QuestieDB 1.1.14, and the beasts to skin to forever-db v2026.12.13.214 (534 beasts)."
+    },
+    {
       "tag": "v3.3.0",
       "name": "My Map Is Rich 3.3.0",
       "published": "2026-12-12",
@@ -28,20 +34,15 @@
       "name": "My Map Is Rich 3.0.5",
       "published": "2026-12-12",
       "notes": "**My Map Is Rich 3.0.5**: professions, fewer green crafts, and the chance of each line.\n\n- **The plan counts your materials at their price.** In Your objectives › Professions, the plan picks, point by point, the recipe that costs the least per point. What you already had in your bags used to cost nothing: a green recipe made with them beat everything, even at a 10% chance, and burned ten sets of materials for one point. Your materials are now worth their price (seen at the auction house, at a vendor, or estimated). (Thanks to the player who found it made too many green crafts.)\n- **Time counts too.** Each craft counts as a little time, more at Artisan rank than at Apprentice. A yellow recipe a bit dearer now beats a green one you would have to make four times. The plan also leaves a recipe sooner as it turns green.\n- **Each line of the plan shows its chance and its cost per point.** Under the recipe's name: \"100% › 45% · 12s per point\", the chance to gain a point at the start and at the end of the range, and what one point costs in materials (\"≈\" when a price is only estimated).\n- **More prices seen.** When you browse the auction house, My Map Is Rich also notes the prices of the materials of the recipes the plan compared, not only the one it kept, so it compares them on real prices next time.\n- **Skinnable beasts up to date** (forever-db v2026.12.12.193): 512 beasts instead of 485, on the Gathering map and minimap.\n\nComing from 3.0.x, a `/reload` is enough. Coming from an older version, **restart the game**: 3.0.0 adds five addons to the AddOns list."
-    },
-    {
-      "tag": "v3.0.4",
-      "name": "My Map Is Rich 3.0.4",
-      "published": "2026-12-10",
-      "notes": "**My Map Is Rich 3.0.4**: quest icons over monsters stay, even with the Quests layer off.\n\n- **The sword and the bag over monsters no longer depend on the map.** The sword over monsters to kill, the bag over those that drop (or sell) what you need, the \"?\" and \"!\" over NPCs, and your quests in the tooltips of monsters and objects used to go away when you turned off the Quests layer on the map. They now stay, like the minimap icons since 2.8.1. To hide them, use their own box in the layer's details (right-click the Quests layer, or Y with a controller): \"In the world (tooltips, nameplates)\". The level chosen at the top of those details (\"My quests\", \"Also those to pick up\", \"Everything\") still applies to them, and they still go away with the Professions, Gear and Raid objectives. The game's enemy nameplates must be shown (V by default): the icon sits on top of the nameplate. (Thanks to the player who couldn't find them after the update.)\n\nComing from 3.0.x, a `/reload` is enough. Coming from an older version, **restart the game**: 3.0.0 adds five addons to the AddOns list."
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 2,
     "contributors": 1,
-    "lastRelease": "2026-12-12",
+    "lastRelease": "2026-12-13",
     "releaseDates": [
+      "2026-12-13",
       "2026-12-12",
       "2026-12-12",
       "2026-12-12",
