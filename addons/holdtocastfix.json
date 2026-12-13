@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "holdtocastfix",
+  "repo": "danielbehrens/ElvUI-HoldToCastFix",
+  "about": "# ElvUI HoldToCastFix\n\nFixes **Press and Hold Casting** for ElvUI action bar buttons by routing keybinds to Blizzard's native ActionButton frames.\n\n## The Problem\n\nElvUI uses `SetOverrideBindingClick()` to redirect keybinds to its LibActionButton frames. This creates synthetic clicks which bypass Blizzard's `TryUseActionButton()` engine function — meaning the Press and Hold Casting feature doesn't work on ElvUI action bars.\n\n## The Fix\n\nHoldToCastFix uses `SetOverrideBinding()` with high priority to route keybinds back to Blizzard's native binding commands (e.g. `ACTIONBUTTON1`). This restores the engine's native press-and-hold re-trigger loop while keeping ElvUI's visual action bars intact.\n\n## Supported Bars\n\n| ElvUI Bar | Blizzard Equivalent |\n|-----------|-------------------|\n| Bar 1 | ActionButton 1-12 |\n| Bar 3 | MultiBarBottomRight 1-12 |\n| Bar 4 | MultiBarRight 1-12 |\n| Bar 5 | MultiBarBottomLeft 1-12 |\n| Bar 6 | MultiBarLeft 1-12 |\n| Bar 13 | MultiBar5 1-12 |\n| Bar 14 | MultiBar6 1-12 |\n| Bar 15 | MultiBar7 1-12 |\n\n## Installation\n\n1. Download from [CurseForge](https://www.curseforge.com/wow/addons/elvui-holdtocastfix) or install via the CurseForge app.\n2. Ensure ElvUI is installed.\n3. Reload your UI (`/reload`).\n\n## Usage\n\n- `/holdtocast` or `/htcf` — Open the configuration panel.\n- Select which ElvUI bar to fix, toggle enabled/disabled, and click Apply.\n\n## Requirements\n\n- World of Warcraft: The War Within (12.0.x)\n- ElvUI (optional dependency — the addon is designed for use with ElvUI)\n\n## License\n\nMIT License — see [LICENSE](https://github.com/danielbehrens/ElvUI-HoldToCastFix/blob/main/LICENSE) for details.",
+  "releases": [
+    {
+      "tag": "v1.9.3",
+      "published": "2026-12-12",
+      "notes": "# ElvUI HoldToCastFix\n\n## [v1.9.3](https://github.com/danielbehrens/ElvUI-HoldToCastFix/tree/v1.9.3) (2026-12-12)\n[Full Changelog](https://github.com/danielbehrens/ElvUI-HoldToCastFix/commits/v1.9.3) [Previous Releases](https://github.com/danielbehrens/ElvUI-HoldToCastFix/releases)\n\n- fix: bar 1 keybinds now cast the spell on the page ElvUI is showing in forms and stances (issue #1)  \n    Blizzard's ActionButton1-12 are put on ElvUI's bar 1 page from the secure state handler, so the slot that fires no longer depends on Blizzard's own bar update landing. This also works when the form changes in combat.  \n    Bar 1 keybinds are no longer re-applied while in a vehicle when the bindings are rebuilt, and the paging conditions follow ElvUI's order.  \n    Version 1.9.3."
+    },
+    {
+      "tag": "v1.9.2",
+      "published": "2026-12-12",
+      "notes": "# ElvUI HoldToCastFix\n\n## [v1.9.2](https://github.com/danielbehrens/ElvUI-HoldToCastFix/tree/v1.9.2) (2026-12-12)\n[Full Changelog](https://github.com/danielbehrens/ElvUI-HoldToCastFix/commits/v1.9.2) [Previous Releases](https://github.com/danielbehrens/ElvUI-HoldToCastFix/releases)\n\n- fix: minimap icon now sits on the edge of the minimap whatever its size or shape (it was landing on top of square minimaps such as ElvUI's)"
+    },
+    {
+      "tag": "v1.1.0",
+      "published": "2026-02-08",
+      "notes": "**Full Changelog**: https://github.com/danielbehrens/ElvUI-HoldToCastFix/compare/v1.0.0...v1.1.0"
+    },
+    {
+      "tag": "v1.0.0",
+      "name": "Initial Release",
+      "published": "2026-02-08",
+      "notes": "**Full Changelog**: https://github.com/danielbehrens/ElvUI-HoldToCastFix/commits/v1.0.0"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 1,
+    "contributors": 1,
+    "lastRelease": "2026-12-12",
+    "releaseDates": [
+      "2026-12-12",
+      "2026-12-12",
+      "2026-02-08",
+      "2026-02-08"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "HoldToCastFix"
+    ],
+    "editions": [
+      "retail"
+    ],
+    "requires": [
+      "ElvUI"
+    ],
+    "savedVariables": [
+      "HoldToCastFixDB"
+    ]
+  }
+}
