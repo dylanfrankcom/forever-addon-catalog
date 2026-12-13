@@ -6,6 +6,12 @@
   "aboutTruncated": true,
   "releases": [
     {
+      "tag": "v0.46.0",
+      "name": "0.46.0",
+      "published": "2026-12-13",
+      "notes": "- **Loot Browser: the enchants.** Crafting's Enchanting lists its 170 enchants, by the slot they\n  go on (weapon, two-hand weapon, off-hand, shield, chest, cloak, bracer, gloves, boots,\n  necklace), each with what it does beside its name and the skill it is learned at. Hover one for\n  how its recipe is learned and what it uses: Enchant 2H Weapon - Spellblasting adds 65 Spell\n  Power, its Formula costs 240 Merchant's Favor, and it uses 6 Purple Lotus, 1 Blood of Heroes, 24\n  Illusion Dust and 3 Nexus Crystal. Shift-click links one in chat. Search finds them by name.\n- **Loot Browser: Forever's class sets in Crafting.** 70 recipes were missing because Forever's\n  client files lack the items they make (the server sends them): the Justice, Glory, Grovekeeper,\n  Wildstalker's, Manaflare, Conviction, Grimstitch, Spiritcaller and Demonheart pieces, Demon\n  Forged Breastplate and Smoking Heart of the Mountain. They are listed under their armor type and\n  slot like the rest.\n- **Loot Browser: Upgrades counts only real stats.** It read an item's \"Equip:\" lines by keyword,\n  so a proc, a bonus to one spell, a pet's stat or an enemy's debuff counted as a stat of yours:\n  Blade of Eternal Darkness scored +112 Spell Damage, Libram of Infusion +84 Critical Strike and\n  Howling Hide +60 Attack Power. Now only the game's own stat wordings count. \"Healing by up to 11\n  and damage by up to 4\" counts 4 Spell Damage, not 11; several schools' spell damage lines count\n  once; ranged hit and ranged attack power count for hunters only; expertise, block damage and\n  \"in Haunted areas\" lines count nothing; Bonus Armor counts as armor."
+    },
+    {
       "tag": "v0.45.4",
       "name": "0.45.4",
       "published": "2026-12-13",
@@ -28,12 +34,6 @@
       "name": "0.45.1",
       "published": "2026-12-10",
       "notes": "- **Map Icons: townsfolk titles in your language.** On a client in another language, a townsfolk\n  tooltip could show its title in English, when Questie set QuestieDB's language after Map Icons\n  had read it. Map Icons now reads the townsfolk again when that language changes.\n- **Map Icons: QuestieDB's corrections count.** In English, NPC titles and object names come\n  through QuestieDB's normal reads, its corrections included. Its raw data is read only in other\n  languages, to recognize an English title, and is never shown."
-    },
-    {
-      "tag": "v0.45.0",
-      "name": "0.45.0",
-      "published": "2026-12-10",
-      "notes": "- **Map Icons: new.** Icons on your world map and minimap for every dungeon and raid door, boat\n  dock, zeppelin tower and portal, and with the QuestieDB addon the townsfolk and vendors: flight\n  masters, innkeepers, bankers, auctioneers, mailboxes, transmogrifiers, repair, your class's\n  trainers, profession and riding trainers, weapon masters, battlemasters, barbers, spirit healers,\n  forges and anvils, meeting stones, stable masters (hunters) and portal trainers (mages), and\n  vendors of food and drink, your class's reagents, poisons, arrows and shot, trade supplies, bags\n  and potions. Without QuestieDB the dungeon, raid and travel icons still work.\n- **Map Icons: one grid sets every kind.** `/kwmap`, or the button in the world map's corner,\n  opens it: a row per kind with switches for zone maps, continent maps and the minimap, a size and\n  an opacity. Flight masters, innkeepers, bankers, auctioneers, mailboxes and transmogrifiers start\n  on for zone maps; the other townsfolk and the vendors start off. Only your faction's townsfolk\n  and your class's trainers show.\n- **Map Icons: find the nearest.** Hover a townsfolk icon for its name, title, zone and how far it\n  is; click it for the game's map pin. `/kwmap bank` names the nearest banker and `/kwmap go\n  mailbox` marks the nearest mailbox. On continent maps a town's townsfolk share one icon that\n  lists who is there. The hub's search finds a kind or a name. Questie draws townsfolk too: where\n  you see one twice, turn that kind off in either.\n- **Map Icons: Dungeon Entrances and Boats And Zeppelins are part of it now.** They lose their own\n  hub cards: their switches and settings are on Map Icons' page and in its grid, and they run while\n  Map Icons is on. Your settings for them carry over. Their icons now show on the minimap too when\n  a door or dock is near; the grid's Minimap column turns that off.\n- **Dungeon Entrances: Forever's nine new dungeons have doors,** such as the City of Dalaran and\n  Blackmaw Hold. The game's data has none, so they are placed from the OpenMap addon's map data\n  (MIT License).\n- **Dungeon Entrances: steps aside for KW Map Icons.** The single addon KW Dungeon Entrances\n  switches itself off next to KW Map Icons, which holds it, and says so in chat.\n- **Boats And Zeppelins: new settings.** Show On Zone Maps, Show Portals And The Tram (the portals\n  and the Deeprun Tram's stops) and Pin Opacity.\n- **Boats And Zeppelins: steps aside for KW Map Icons.** The single addon KW Boats And Zeppelins\n  switches itself off next to KW Map Icons, which holds it, and says so in chat."
     }
   ],
   "screenshots": [
@@ -56,6 +56,7 @@
     "contributors": 1,
     "lastRelease": "2026-12-13",
     "releaseDates": [
+      "2026-12-13",
       "2026-12-13",
       "2026-12-13",
       "2026-12-12",
@@ -104,8 +105,7 @@
       "2026-12-02",
       "2026-12-02",
       "2026-12-02",
-      "2026-12-02",
-      "2026-12-01"
+      "2026-12-02"
     ]
   },
   "technical": {
