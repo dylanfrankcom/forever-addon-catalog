@@ -5,6 +5,11 @@
   "about": "[![inari](kitsune.png)](https://inari.ink/)\n\nAn EllesmereUI-based World of Warcraft user interface.\n\n  [inari.ink](https://inari.ink/)\n  ·\n  [Download](https://github.com/yunodu/inari/releases/latest)\n  ·\n  [CurseForge](https://inari.ink/)\n  ·\n  [Changelog](https://github.com/yunodu/inari/blob/main/inari/CHANGELOG.md)\n\n![Idle](https://raw.githubusercontent.com/yunodu/inari/main/screenshots/dark_idle.jpg)\n\n![Dungeon](https://raw.githubusercontent.com/yunodu/inari/main/screenshots/dark_dps_dungeon.jpg)\n\n![Raid](https://raw.githubusercontent.com/yunodu/inari/main/screenshots/color_heal_raid.jpg)\n\ninari is the installer, profiles, and extras on top of [EllesmereUI](https://www.curseforge.com/wow/addons/ellesmereui). It imports 16:9 and 21:9 layouts, player and target portraits, frame shadows, and the supporting profiles for BigWigs, EXBoss, sArena, Baganator, and DynamicCam.\n\nSetup and downloads live on **[inari.ink](https://inari.ink/)**. This repo is the addon.\n\n## Install\n\n**Coming from a version before 1.0.5?** That update is a full reinstall. Delete the previous copy of this addon from `Interface\\AddOns` and reimport the WowUp string. Settings do not carry over.\n\n1. In [WowUp](https://wowup.io/), open **My Addons → Import** and paste the string from [inari.ink/install](https://inari.ink/install).\n2. Restart World of Warcraft and log in. The installer opens, picks 16:9 or 21:9 from your monitor, and imports both layouts.\n\nIf it does not open:\n\n```\n/inari install\n```\n\nNo WowUp? Grab [inari.zip](https://github.com/yunodu/inari/releases/latest/download/inari.zip) or install from [CurseForge](https://inari.ink/). Those are inari only — EllesmereUI and the rest still have to be installed separately. A [video guide](https://www.youtube.com/watch?v=W4Ub_4-39Xk) covers the full setup.\n\n## What it does\n\n- **Layouts** — Bundled EllesmereUI profiles for 16:9 and 21:9. The installer imports both; switch later with `/inari layout 16` or `/inari layout 21`.\n- **Portraits** — Player and target portraits are built in. Blinkii's Portraits is not required.\n- **Appearance** — Dark or class coloring, health opacity, class-background tint, chat button side, and drop shadows on unit frames, resource bars, and the cooldown manager.\n- **Profiles** — Imports for BigWigs (including boss options and an inari countdown voice), EXBoss, sArena Reloaded, Baganator, DynamicCam, and Cooldown Manager.\n- **Healing** — A healing profile that activates on healer specs.\n\nRequired: **EllesmereUI** and **inari**. Optional, but what the installer styles: BigWigs / LittleWigs, EXBoss, sArena Reloaded, Baganator, DynamicCam.\n\n## Commands\n\n| Command | |\n| --- | --- |\n| `/inari` / `/iui` / `/inariui` | Settings |\n| `/inari install` | Run the installer |\n| `/inari layout 16` / `21` | Switch the active EllesmereUI layout |\n| `/inari appearance dark` / `class` | Frame coloring |\n| `/inari shadows on` / `off` | Frame shadows |\n| `/inari doctor` | Check that this EllesmereUI version has everything inari hooks into |\n| `/inari reset confirm` | Reset inari's own settings to defaults |\n| `/inari help` | Full command list |",
   "releases": [
     {
+      "tag": "v1.13",
+      "published": "2026-12-13",
+      "notes": "### Changes\n\n- **Henge.** If you install Henge, inari's standalone graphics preset addon, it takes over graphics presets: the Graphic Settings section in Extras becomes an \"Open Henge\" button, `/inari graphics` and `/inari fps` are passed on to Henge, and inari's on-screen swap button stays hidden. Henge imports the presets you saved in inari. Without Henge nothing changes.\n- **Party frame positions.** inari now keeps track of where your party frames are. Nothing to set up, and nothing about the frames changes."
+    },
+    {
       "tag": "v1.12",
       "published": "2026-11-14",
       "notes": "### New\n\n- **Graphic Settings** in Extras. Swap between graphics presets with one click, save your current graphics settings as your own preset, and delete the ones you no longer need. The Extras tile shows the active preset.\n- **Swap from a macro:** `/inari graphics next` cycles through the presets, `/inari graphics <name>` picks one. `/inari graphics save <name>` and `/inari graphics delete <name>` manage your own.\n- **On-screen swap button** (off by default). Turn it on in Extras or with `/inari graphics button on`, drag it wherever you like, click it to switch to the next preset.\n\n### Changes\n\n- The graphics presets moved from Setup to Extras. `/inari graphics` on its own now lists the presets instead of applying the FPS one; `/inari fps` still does that."
@@ -23,11 +28,6 @@
       "tag": "v1.0.6",
       "published": "2026-08-31",
       "notes": "**Full Changelog**: https://github.com/inariink/inari/compare/v1.0.5...v1.0.6"
-    },
-    {
-      "tag": "v1.0.5",
-      "published": "2026-08-17",
-      "notes": "## inari 1.0.5\n\n- First public release, slash commands are `/inari`, `/iui`, and `/inariui`.\n- Addon list now has a icon.\n- EllesmereUI layouts are `inari16:9` and `inari21:9`. The installer imports both and uses the one that matches your monitor.\n- Player and target portraits are built in. Blinkii's Portraits is not required anymore.\n- Appearance covers Dark Mode and Class Colored.\n- Bundled imports for BigWigs (including countdown voice and bar style), EXBoss, sArena Reloaded, Baganator, Cooldown Manager, and Edit Mode.\n- Healing profile activates on healer specs.\n- Damage Meters changed to a three-window layout.\n- Site and downloads: [inari.ink](https://inari.ink/)."
     }
   ],
   "screenshots": [
@@ -39,8 +39,9 @@
     "stars": 3,
     "openIssues": 0,
     "contributors": 2,
-    "lastRelease": "2026-11-14",
+    "lastRelease": "2026-12-13",
     "releaseDates": [
+      "2026-12-13",
       "2026-11-14",
       "2026-11-04",
       "2026-10-21",
