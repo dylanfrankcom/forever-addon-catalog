@@ -1,7 +1,7 @@
 {
   "$schema": "./schema/catalog.schema.json",
   "schemaVersion": 4,
-  "version": "2026.12.13.15",
+  "version": "2026.12.13.16",
   "editions": {
     "retail": {
       "name": "World of Warcraft (Retail)",
@@ -1376,8 +1376,8 @@
         "superb",
         "bears-mailbox",
         "forever",
-        "wowengine",
         "zeratooltip",
+        "wowengine",
         "foreverquestmarker",
         "dynamicimmersiveui",
         "raidgroupwrap",
@@ -1891,8 +1891,8 @@
         "foreverguide",
         "speakstone-pack-classic-part1",
         "baruisaspfarrival",
-        "whatitdrops",
         "hydre",
+        "whatitdrops",
         "azerothunrolled",
         "rematch-switcher",
         "cowfeeraidtools",
@@ -2194,13 +2194,13 @@
         "fastinstancelockouts",
         "buffeteria",
         "warbandbanklock",
-        "craftpilotpro",
         "questlogrouter",
         "tabard",
         "waynotes",
         "winautocorrectlink",
         "betterbagshousing",
         "blacklistwarden",
+        "craftpilotpro",
         "fishywashy",
         "glass-whisperinfo",
         "mythicrankhud",
@@ -2393,13 +2393,13 @@
         "rpvox",
         "shaaenfct",
         "spellflashforever",
-        "thelordnelson",
         "colorcraft",
         "elvui-maui",
         "guildkeeper-chat",
         "krowi-brokers-currency",
         "maerica-sync",
         "theinn",
+        "thelordnelson",
         "glyphlist",
         "goldplanner",
         "guildtabardvote",
@@ -2731,6 +2731,7 @@
         "petatlas",
         "bgqueuetimer",
         "chamberlain",
+        "nearbymapnotes",
         "auctiondesk",
         "azerothroute",
         "keepquestsuntracked",
@@ -12277,6 +12278,13 @@
         "https://github.com/ygiraud"
       ],
       "githubId": 18120579
+    },
+    "yj2cs": {
+      "name": "YJ2CS",
+      "profiles": [
+        "https://github.com/YJ2CS"
+      ],
+      "githubId": 45024266
     },
     "ylaana": {
       "name": "Ylaana",
@@ -27455,19 +27463,19 @@
       "similar": [
         {
           "id": "fadeui",
-          "why": "Also fades UI elements out of combat, element by element, and brings them back."
+          "why": "Also fades UI out of combat, element by element, with more frames covered."
         },
         {
           "id": "mouseoveractionsettings",
-          "why": "Also hides and shows UI frames based on game events and mouseover."
+          "why": "Also hides and unhides UI frames based on events, like mouseover."
         },
         {
           "id": "conceal",
-          "why": "Hides the player frame and action bars until you need them."
+          "why": "Hides the player frame and action bars when they are not in use."
         },
         {
           "id": "lootsui",
-          "why": "Hides and shows interface frames using macro conditions you set."
+          "why": "Hides and shows interface frames using macro conditions you write."
         }
       ],
       "from": {
@@ -61991,15 +61999,19 @@
       "similar": [
         {
           "id": "dynamicimmersiveui",
-          "why": "Hides the UI outside combat, so the screen stays clear when fighting."
+          "why": "Hides the UI out of combat, so the screen stays clear when you fight."
         },
         {
           "id": "fadeui",
-          "why": "Fades action bars and frames out of combat, bringing them back when needed."
+          "why": "Fades UI elements out of combat and brings them back when you need them."
+        },
+        {
+          "id": "immersivehud",
+          "why": "Fades the HUD while traveling and brings it back for combat and targets."
         },
         {
           "id": "kong",
-          "why": "Fades interface frames on combat and other conditions you configure."
+          "why": "Fades frames in and out on combat, mouseover and other conditions you pick."
         }
       ],
       "from": {
@@ -83924,7 +83936,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-09"
+          "released": "2026-12-13"
         }
       },
       "similar": [
@@ -83939,7 +83951,7 @@
         "author": "repo-owner",
         "curseforge": "toc",
         "tags": "inferred",
-        "icon": "repo-logo"
+        "icon": "toc-icon"
       },
       "downloads": {
         "total": 398,
@@ -93129,16 +93141,8 @@
       },
       "similar": [
         {
-          "id": "kong",
-          "why": "Also fades interface frames on conditions like combat, mouseover and health."
-        },
-        {
           "id": "mouseoveractionsettings",
-          "why": "Hides and unhides UI frames based on game events, per frame."
-        },
-        {
-          "id": "dynamicimmersiveui",
-          "why": "Hides the UI like Alt+Z, but shows windows like map and bags on their own."
+          "why": "Also hides and unhides UI frames based on game events."
         },
         {
           "id": "conceal",
@@ -101258,19 +101262,15 @@
       "similar": [
         {
           "id": "bbquest",
-          "why": "Also lists every quest you can still do, routed by level and shared work."
-        },
-        {
-          "id": "questie",
-          "why": "The base quest helper this one requires, showing quests and their map spots."
+          "why": "Also a completionist guide: lists every quest you can still do, in order."
         },
         {
           "id": "dungeonquestatlas",
-          "why": "Adds dungeon quest chains, bosses, loot, raids and reputation guides."
+          "why": "Adds dungeon quests, bosses, loot, raids and reputation guides to track."
         },
         {
-          "id": "foreverquestfilters",
-          "why": "Filters the world map to completed-quest markers and sorts the quest list."
+          "id": "foreverquestpins",
+          "why": "Adds start markers on the Forever map for quests you haven't accepted yet."
         }
       ],
       "from": {
@@ -129898,19 +129898,15 @@
       "similar": [
         {
           "id": "interfaceautofade",
-          "why": "Also fades interface elements based on where you are, like this one."
-        },
-        {
-          "id": "kong",
-          "why": "Fades frames on your own conditions: mouseover, combat, chat, health, mana."
-        },
-        {
-          "id": "fadeui",
-          "why": "Hides the UI out of combat, element by element, bars and frames included."
+          "why": "Also fades interface elements based on where you are, for Forever too."
         },
         {
           "id": "dynamicimmersiveui",
-          "why": "Hides the whole UI like Alt+Z, showing it again for combat or a target."
+          "why": "Also hides the UI unless you're in combat or have a target or window open."
+        },
+        {
+          "id": "fadeui",
+          "why": "Also auto-hides the UI out of combat, element by element, like bars and frames."
         }
       ],
       "from": {
@@ -133785,20 +133781,6 @@
         "ellesmereui",
         "foreverdungeonjournal-lemillermicrosoft",
         "openmap"
-      ],
-      "similar": [
-        {
-          "id": "professionsforever",
-          "why": "Also a one-window professions view that knows your bags, bank and alts."
-        },
-        {
-          "id": "tradebook",
-          "why": "Shows auction profit and every character's recipes, covering the alt plans."
-        },
-        {
-          "id": "auctionx",
-          "why": "Ranks crafting recipes by profit from an auction scan, for finding flips."
-        }
       ],
       "from": {
         "name": "toc-title",
@@ -175563,6 +175545,82 @@
       }
     },
     {
+      "id": "nearbymapnotes",
+      "name": "OpenMaps: NearbyMapNotes",
+      "summary": "HandyNotes' icons (MapNotes and every other plugin) in the zones touching the one you look at. Works with or without Region Icons: it draws the neighbouring zones itself when Region Icons is not installed. /nearbymapnotes",
+      "author": "yj2cs",
+      "tags": [
+        "map-travel"
+      ],
+      "added": "2026-12-13",
+      "sources": [
+        {
+          "type": "github",
+          "repo": "YJ2CS/NearbyMapNotes",
+          "assetPattern": "(?i)\\.zip$"
+        },
+        {
+          "type": "curseforge",
+          "projectId": 1855151
+        }
+      ],
+      "links": {
+        "repository": "https://github.com/YJ2CS/NearbyMapNotes",
+        "issues": "https://github.com/YJ2CS/NearbyMapNotes/issues",
+        "curseforge": "https://www.curseforge.com/projects/1855151"
+      },
+      "folders": [
+        "NearbyMapNotes"
+      ],
+      "editions": {
+        "retail": {
+          "interface": "120105",
+          "upToDate": true,
+          "released": "2026-12-13"
+        },
+        "forever": {
+          "interface": "16001",
+          "upToDate": true,
+          "released": "2026-12-13"
+        },
+        "retail_ptr": {
+          "interface": "120107",
+          "upToDate": true,
+          "released": "2026-12-13"
+        },
+        "retail_ptr2": {
+          "interface": "120105",
+          "upToDate": true,
+          "released": "2026-12-13"
+        }
+      },
+      "requires": [
+        "handynotes"
+      ],
+      "from": {
+        "name": "toc-title",
+        "summary": "toc-notes",
+        "author": "repo-owner",
+        "tags": "toc-category",
+        "curseforge": "toc"
+      },
+      "downloads": {
+        "total": 21,
+        "latest": 10,
+        "read": "2026-12-13"
+      },
+      "trust": {
+        "repoSince": "2026-12-06",
+        "ownerSince": "2018-11-14",
+        "releases": 4,
+        "stars": 0,
+        "badges": [
+          "new"
+        ],
+        "careful": false
+      }
+    },
+    {
       "id": "nearestflight",
       "name": "NearestFlight",
       "summary": "Shows the nearest flight masters, with distance and direction, on the world map.",
@@ -176826,11 +176884,11 @@
       "similar": [
         {
           "id": "blizzmove",
-          "why": "Lets you drag Blizzard windows apart so several stay open side by side."
+          "why": "Lets you drag Blizzard windows apart so kept-open frames don't overlap."
         },
         {
           "id": "moveany",
-          "why": "Unlocks and moves other UI elements, so open windows can sit where you want."
+          "why": "Moves any UI element, so you can place open windows where you want them."
         }
       ],
       "from": {
@@ -179047,24 +179105,6 @@
           "released": "2026-11-13"
         }
       },
-      "similar": [
-        {
-          "id": "mailmate",
-          "why": "Also a mail window, with take-all, per-mail contents and controller support."
-        },
-        {
-          "id": "kroolworldforever",
-          "why": "Small quality-of-life features, each with its own on/off switch."
-        },
-        {
-          "id": "patchtools",
-          "why": "Modular quality-of-life tools with gold and trade helpers, similar in spirit."
-        },
-        {
-          "id": "plumber",
-          "why": "A bundle of varied quality-of-life features with its own settings."
-        }
-      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -179655,19 +179695,15 @@
       "similar": [
         {
           "id": "fasterloot",
-          "why": "Same instant loot frame as this suite's Faster Loot module, on its own."
+          "why": "Standalone instant loot frame, the same job as the suite's Faster Loot module."
         },
         {
-          "id": "abstracttweaks",
-          "why": "Also fast loot, one-key fishing and map reveal, in one package."
+          "id": "superrsk",
+          "why": "Toolbox-style bundle with fast loot and XP bar, an alternative to this suite."
         },
         {
           "id": "addoncompartmentbuttons",
-          "why": "Puts compartment addon buttons on a movable icon bar, like the Toolbox."
-        },
-        {
-          "id": "qfxsystembar",
-          "why": "Lightweight top bar for system menus, an alternative to the Stats Bar."
+          "why": "Moves addon compartment buttons into a movable icon bar, like the Toolbox bar."
         }
       ],
       "from": {
@@ -218246,11 +218282,15 @@
       "similar": [
         {
           "id": "dynamiccam",
-          "why": "Also a dynamic camera, tuning view and pitch as you move and fight."
+          "why": "Also a dynamic camera, adjusting view to what you are doing."
         },
         {
           "id": "auto-camera",
-          "why": "Adjusts camera zoom to your surroundings, complementing the shoulder view."
+          "why": "Also adjusts the camera automatically, zooming by surroundings."
+        },
+        {
+          "id": "everysetting",
+          "why": "Exposes camera distance and other game settings in one window."
         }
       ],
       "from": {
@@ -254800,32 +254840,32 @@
         "retail": {
           "interface": "120100",
           "upToDate": false,
-          "released": "2026-12-09"
+          "released": "2026-12-13"
         },
         "anniversary": {
           "interface": "20505",
           "upToDate": false,
-          "released": "2026-12-09"
+          "released": "2026-12-13"
         },
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-09"
+          "released": "2026-12-13"
         },
         "retail_ptr": {
           "interface": "120100",
           "upToDate": false,
-          "released": "2026-12-09"
+          "released": "2026-12-13"
         },
         "retail_ptr2": {
           "interface": "120100",
           "upToDate": false,
-          "released": "2026-12-09"
+          "released": "2026-12-13"
         },
         "classic_era_ptr": {
           "interface": "20505",
           "upToDate": false,
-          "released": "2026-12-09"
+          "released": "2026-12-13"
         }
       },
       "similar": [
@@ -258548,6 +258588,8 @@
         "bags",
         "class"
       ],
+      "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/wowengine.png",
+      "iconSize": 128,
       "added": "2026-11-28",
       "sources": [
         {
@@ -258566,7 +258608,9 @@
         "curseforge": "https://www.curseforge.com/projects/1834847"
       },
       "folders": [
-        "WOWEngine"
+        "WOWEngine",
+        "WOWEngine_Snuggies",
+        "WOWEngine_Waves"
       ],
       "editions": {
         "retail": {
@@ -258632,8 +258676,9 @@
         "name": "toc-title",
         "summary": "toc-notes",
         "author": "repo-owner",
+        "tags": "inferred",
         "curseforge": "toc",
-        "tags": "inferred"
+        "icon": "toc-icon"
       },
       "downloads": {
         "total": 1139,
