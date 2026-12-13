@@ -5,6 +5,12 @@
   "about": "# Fogbreaker\n\nFogbreaker is a WoW Forever addon (interface 16001) to finish the exploration Legacy challenge as fast as possible: optimized routes, flight paths, learned and shared terrain. See [art/curseforge-description.md](https://github.com/Derlys16/fogbreaker/blob/main/art/curseforge-description.md) for the full feature list.\n\n## Development\n\n```\npython3 build.py              # checks (compile, duplicates, translations en/de/es, notes), smoke test, zip in dist/\npython3 build.py bump 2.14.0  # bump the version in both .toc files (then add the Changelog entries)\n```\n\nRequires Python 3 and liblua 5.4 (`apt install liblua5.4-0`).\n\n## Release\n\nBump the version (`python3 build.py bump X.Y.Z`, add the Changelog entries) and push to `main`. When the `.toc` version has no release yet, the *Release* workflow builds, tests, uploads the zip to CurseForge (`tools/curseforge_upload.py`, secret `CF_API_KEY`, project id in `## X-Curse-Project-ID`), then creates the `vX.Y.Z` tag and GitHub release.\n\nSlash command: `/fog` (English or French subcommands).\n\nLicense: MIT.",
   "releases": [
     {
+      "tag": "v1.0.51",
+      "name": "Fogbreaker v1.0.51",
+      "published": "2026-12-13",
+      "notes": "## A player's contribution\n\n- Contribution integrated (issue #4): 226 record(s) added to the base (Arathi Highlands, Burning Steppes, Durotar, Hillsbrad Foothills…). Thank you Gros Pépère!\n\n### Français — Contribution d'un joueur\n\n- Contribution intégrée (issue #4) : 226 relevé(s) ajouté(s) à la base (Arathi Highlands, Burning Steppes, Durotar, Hillsbrad Foothills…). Merci Gros Pépère !"
+    },
+    {
       "tag": "v1.0.50",
       "name": "Fogbreaker v1.0.50",
       "published": "2026-12-07",
@@ -27,20 +33,15 @@
       "name": "Fogbreaker v1.0.47",
       "published": "2026-12-07",
       "notes": "## Contribution fingerprint\n\n- The text in the \"Contribute\" window now ends with a fingerprint (CHECK line). A text cut off while copying or edited by hand is refused by the automatic integration, with an answer explaining how to resend it. The text stays readable: you still see exactly what you send.\n\n### Français — Empreinte des contributions\n\n- Le texte de la fenêtre « Contribuer » finit maintenant par une empreinte (ligne CHECK). Un texte coupé au copier-coller ou modifié à la main est refusé par l'intégration automatique, avec une réponse qui explique comment le renvoyer. Le texte reste lisible : tu vois toujours exactement ce que tu envoies."
-    },
-    {
-      "tag": "v1.0.46",
-      "name": "Fogbreaker v1.0.46",
-      "published": "2026-12-07",
-      "notes": "## Contributions integrated automatically\n\n- Records sent through the GitHub form are now checked and integrated automatically: if everything is plausible, a new version goes out right away and the player gets an answer on their submission. Otherwise, it waits for a manual review.\n- Checks: format, values within limits, entry points close to their subzone, passes between neighbouring zones, proper credit name, size, and at most 5 automatic releases per day.\n\n### Français — Contributions intégrées automatiquement\n\n- Les relevés envoyés par le formulaire GitHub sont maintenant contrôlés et intégrés automatiquement : si tout est plausible, une nouvelle version part dans la foulée et le joueur reçoit une réponse sur son envoi. Sinon, l'envoi attend une vérification à la main.\n- Contrôles : format, valeurs dans les limites, points d'entrée proches de leur sous-zone, passages entre zones voisines, nom de remerciement correct, volume, et au plus 5 publications automatiques par jour."
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
-    "contributors": 3,
-    "lastRelease": "2026-12-07",
+    "contributors": 4,
+    "lastRelease": "2026-12-13",
     "releaseDates": [
+      "2026-12-13",
       "2026-12-07",
       "2026-12-07",
       "2026-12-07",
@@ -60,7 +61,6 @@
       "2026-12-07",
       "2026-12-07",
       "2026-12-07",
-      "2026-12-02",
       "2026-12-02",
       "2026-12-02",
       "2026-12-02",
