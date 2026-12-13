@@ -1,7 +1,7 @@
 {
   "$schema": "./schema/catalog.schema.json",
   "schemaVersion": 4,
-  "version": "2026.12.13.7",
+  "version": "2026.12.13.8",
   "editions": {
     "retail": {
       "name": "World of Warcraft (Retail)",
@@ -2359,7 +2359,6 @@
         "loca",
         "onusegear",
         "runemend",
-        "daylightitemtreekva",
         "dicesim",
         "forevermacros",
         "foreverpetmodes",
@@ -2369,6 +2368,7 @@
         "backhand",
         "betterprofessions",
         "cubby",
+        "daylightitemtreekva",
         "forevershowcase",
         "livingportraits",
         "rpvox",
@@ -2557,13 +2557,13 @@
         "pugzraidtools",
         "rxpdock",
         "spotthetotem",
-        "altsteward",
         "bagsortautodeletejunk",
         "campcheck",
         "readychecksound",
         "vimdialogue",
         "zonelens",
         "absorbwatch",
+        "altsteward",
         "avrep",
         "bastionloot",
         "ddmactionbarmanager",
@@ -16094,7 +16094,7 @@
         "map-travel"
       ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/adventureguideforever.png",
-      "iconSize": 64,
+      "iconSize": 256,
       "added": "2026-11-28",
       "sources": [
         {
@@ -16154,7 +16154,7 @@
         "author": "repo-owner",
         "tags": "inferred",
         "curseforge": "toc",
-        "icon": "toc-icon"
+        "icon": "repo-logo"
       },
       "downloads": {
         "total": 4597,
@@ -17727,7 +17727,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-12"
+          "released": "2026-12-13"
         }
       },
       "optional": [
@@ -37263,7 +37263,7 @@
         "tooltips"
       ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/beastscout.png",
-      "iconSize": 256,
+      "iconSize": 64,
       "added": "2026-11-26",
       "sources": [
         {
@@ -37288,7 +37288,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-12"
+          "released": "2026-12-13"
         }
       },
       "optional": [
@@ -37320,7 +37320,7 @@
         "author": "repo-owner",
         "curseforge": "toc",
         "tags": "inferred",
-        "icon": "repo-logo"
+        "icon": "toc-icon"
       },
       "downloads": {
         "total": 1244,
@@ -53152,22 +53152,22 @@
         "retail": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-11-27"
+          "released": "2026-12-13"
         },
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-11-27"
+          "released": "2026-12-13"
         },
         "retail_ptr": {
           "interface": "120107",
           "upToDate": true,
-          "released": "2026-11-27"
+          "released": "2026-12-13"
         },
         "retail_ptr2": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-11-27"
+          "released": "2026-12-13"
         }
       },
       "optional": [
@@ -70043,7 +70043,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-07"
+          "released": "2026-12-13"
         }
       },
       "requires": [
@@ -77129,6 +77129,20 @@
       },
       "optional": [
         "dominos"
+      ],
+      "similar": [
+        {
+          "id": "dominos",
+          "why": "The bar replacement this fix is for, so it is needed alongside it."
+        },
+        {
+          "id": "holdtocastfix",
+          "why": "Same press-and-hold fix, but for ElvUI action bars instead of Dominos."
+        },
+        {
+          "id": "wise",
+          "why": "Also replaces action bars, with smart features and account-wide settings."
+        }
       ],
       "from": {
         "name": "toc-title",
@@ -100585,7 +100599,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-12"
+          "released": "2026-12-13"
         }
       },
       "optional": [
@@ -113542,7 +113556,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-12"
+          "released": "2026-12-13"
         }
       },
       "similar": [
@@ -126871,6 +126885,24 @@
       },
       "requires": [
         "elvui"
+      ],
+      "similar": [
+        {
+          "id": "elvui",
+          "why": "The ElvUI bars this fix repairs; it needs ElvUI installed to work."
+        },
+        {
+          "id": "bartender4",
+          "why": "Replaces ElvUI's bars with Blizzard buttons, so the casting bug does not apply."
+        },
+        {
+          "id": "dominos",
+          "why": "Another main action bar replacement that avoids the ElvUI override bindings."
+        },
+        {
+          "id": "elvui-actionbarbuddy",
+          "why": "Adds a mouseover-only fade option to ElvUI's action bars."
+        }
       ],
       "from": {
         "name": "toc-title",
@@ -183292,12 +183324,6 @@
           "released": "2026-12-10"
         }
       },
-      "similar": [
-        {
-          "id": "rangeshade",
-          "why": "Shades action buttons red when out of range, on the paddle bar too."
-        }
-      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -217351,7 +217377,7 @@
         "quests"
       ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/shortestpathforever.png",
-      "iconSize": 64,
+      "iconSize": 256,
       "added": "2026-11-28",
       "sources": [
         {
@@ -217411,7 +217437,7 @@
         "author": "repo-owner",
         "tags": "inferred",
         "curseforge": "toc",
-        "icon": "toc-icon"
+        "icon": "repo-logo"
       },
       "downloads": {
         "total": 14977,
@@ -218377,20 +218403,20 @@
       },
       "similar": [
         {
-          "id": "beeline",
-          "why": "Also a leveling route with a step card, waypoint arrow and map pins."
-        },
-        {
-          "id": "lvls",
-          "why": "Computes a leveling route for your character, with an arrow on map and minimap."
-        },
-        {
           "id": "lodestar",
-          "why": "Free leveling guides with a waypoint arrow and quest automation."
+          "why": "Also leveling guides with a waypoint arrow and quest automation."
         },
         {
           "id": "questwalker",
-          "why": "Step-by-step 1-60 guide with arrows to each quest giver."
+          "why": "Step-by-step leveling guide with arrows, quest giver to quest giver."
+        },
+        {
+          "id": "beeline",
+          "why": "Leveling route with a step card, waypoint arrow and map pins."
+        },
+        {
+          "id": "lvls",
+          "why": "Leveling route computed for your character, with arrow and map pins."
         }
       ],
       "from": {
@@ -220999,7 +221025,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-11"
+          "released": "2026-12-13"
         }
       },
       "optional": [
