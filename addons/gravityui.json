@@ -5,6 +5,11 @@
   "about": "# GravityUI\n\nModern, modular complete UI for World of Warcraft (Retail, Season 3).\nDevelopment build — installed in-game as `GravityUI` (folder `Interface\\AddOns\\GravityUI`, replaces GravityUI v1), slash command `/gui` (also `/gravityui`).\n\n## Structure\n\n| Folder | Purpose |\n|---|---|\n| `Core/` | Init, DB/profiles, theme, events, combat queue, media, pixel styling, modules, import/export, movers, slash, boot |\n| `Widgets/` | Themed controls (button, toggle, slider, dropdown, color swatch, edit boxes), window & scroll area, layout builder |\n| `Options/` | Options window + one page per area |\n| `Modules/` | Feature modules (one folder each), listed in `Modules/Modules.xml` |\n| `Media/` | Logo, own statusbar/shadow/glow textures, fonts, sounds |\n| `Profiles/` | Predefined installable profiles |\n\n## Rules\n\n- Never write fields or methods onto Blizzard frames (taint). Per-frame state lives in weak tables (`GUI.Utils.FrameData`).\n- Use `hooksecurefunc` / `HookScript` for Blizzard frames, never replace their functions.\n- Protected changes go through `GUI:RunOOC(fn, key)`.\n- Every design color comes from `GUI.Theme` and is bound via `GUI.Theme:Bind(obj, fn, tag)`.\n- Disabled modules create no frames and register no events.\n\n## Dev workflow\n\n`G:\\World of Warcraft\\_retail_\\Interface\\AddOns\\GravityUI` is a junction to this repository — edit, then `/reload`.",
   "releases": [
     {
+      "tag": "v5.32",
+      "published": "2026-12-14",
+      "notes": "# GravityUI\n\n## [v5.32](https://github.com/helmuth99/GravityUI/tree/v5.32) (2026-12-14)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.31...v5.32) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- 12.2: engine aura container timers for CDM buff twins, aura phase and tracked bars  \n- 12.2: markers, damage meter, Mythic+, castbars, resources, boss frames, action bars, Skyriding, tooltips, guild bank (all behind GUI.is122)  \n- 12.2: Cooldown Manager item twins (Blizzard items are access restricted in secret combat)  \n- 12.2: GUI.is122 switch and Compat.CanAccess (access restricted Blizzard frames)"
+    },
+    {
       "tag": "v5.31",
       "published": "2026-12-14",
       "notes": "# GravityUI\n\n## [v5.31](https://github.com/helmuth99/GravityUI/tree/v5.31) (2026-12-14)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.30...v5.31) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Buff indicators: Show on per frame group (party, raid, extra, healable NPCs, pets) with migration  \n- Buff indicators: drop Show in 'only where chosen' (= switched off); layout switches set on/off too  \n- Party/Raid buffs tabs: buff indicators on these frames (sets Show in)  \n- Extra frames: buff indicators like the party frames; Show in in the indicator summary  \n- Teleports: hide toys this character cannot use  \n- Edit Mode right-click: exact tab and sub-tab per element  \n- Designed bars: Match anchor width  \n- Edit Mode: right-click an element opens its module options (5.31)"
@@ -23,11 +28,6 @@
       "tag": "v5.28",
       "published": "2026-12-13",
       "notes": "# GravityUI\n\n## [v5.28](https://github.com/helmuth99/GravityUI/tree/v5.28) (2026-12-13)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.27...v5.28) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Localization: French, Spanish, Italian and Brazilian Portuguese  \n- German: dropdowns, tooltips and composed option texts translated  \n- Community profile Cronix - DK: current Retail setup  \n- Localization framework: language setting, German translation (5.28)"
-    },
-    {
-      "tag": "v5.27",
-      "published": "2026-12-13",
-      "notes": "# GravityUI\n\n## [v5.27](https://github.com/helmuth99/GravityUI/tree/v5.27) (2026-12-13)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.26...v5.27) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- DM surnames: toggle off cuts Blizzard's 'Name Surname' of players to the name (feature on); tooltip; changelog 5.27  \n- Forever Surnames: own surname in the damage meter (local player via the unit, UnitNameUnmodified fallback for the player); changelog 5.27"
     }
   ],
   "stats": {
@@ -36,6 +36,7 @@
     "contributors": 2,
     "lastRelease": "2026-12-14",
     "releaseDates": [
+      "2026-12-14",
       "2026-12-14",
       "2026-12-13",
       "2026-12-13",
@@ -57,7 +58,6 @@
       "2026-12-09",
       "2026-12-08",
       "2026-12-08",
-      "2026-12-07",
       "2026-12-07",
       "2026-12-07",
       "2026-12-07"

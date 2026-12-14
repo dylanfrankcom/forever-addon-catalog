@@ -2,8 +2,13 @@
   "schemaVersion": 1,
   "id": "altcrafter",
   "repo": "JoeSwindell/AltCrafter",
-  "about": "# AltCrafter\n\nA World of Warcraft (WoW Forever) addon that tracks your alts and shows what gear your\ncharacters can craft for each other, and which crafted sets fit each level range.\n\nThe addon itself is in [`AltCrafter/`](https://github.com/JoeSwindell/AltCrafter/blob/main/AltCrafter). See [CHANGELOG.md](https://github.com/JoeSwindell/AltCrafter/blob/main/CHANGELOG.md) for\nwhat's in each version and [UPLOAD.md](https://github.com/JoeSwindell/AltCrafter/blob/main/UPLOAD.md) for packaging and uploading.\n\nPackage locally: `python tools/package.py` (checks Lua with LuaJIT, then writes\n`dist/AltCrafter-<version>.zip`).",
+  "about": "# AltCrafter\n\nA World of Warcraft (WoW Forever) addon that tracks your alts and shows what gear your\ncharacters can craft for each other, and which crafted sets fit each level range. Guildmates\nwho run it share their crafters and can ask each other for pieces.\n\nThe addon itself is in [`AltCrafter/`](https://github.com/JoeSwindell/AltCrafter/blob/main/AltCrafter). See [CHANGELOG.md](https://github.com/JoeSwindell/AltCrafter/blob/main/CHANGELOG.md) for\nwhat's in each version and [UPLOAD.md](https://github.com/JoeSwindell/AltCrafter/blob/main/UPLOAD.md) for packaging and uploading.\n\nPackage locally: `python tools/package.py` (checks Lua with LuaJIT, then writes\n`dist/AltCrafter-<version>.zip`).",
   "releases": [
+    {
+      "tag": "v0.3.0",
+      "published": "2026-12-14",
+      "notes": "# AltCrafter 0.3.0\n\n## New: guild sharing\n- **Guildmates who run AltCrafter share what their characters can craft.** When you log in, your\n  guild gets the gear recipes of your characters in that guild, and you get theirs. Only what\n  changed is sent again.\n- **Guild crafters** checkbox: guildmates' pieces show in Gear and Sets by level, marked with a\n  blue *. Item tooltips name them too.\n- New **Guild** tab: your characters in the guild, each with a Shared / Hidden button, and your\n  guildmates' crafters by profession. The search box finds a crafter, a profession or an item.\n- **Ask a guildmate** to craft a piece. The request reaches them right away if they're online,\n  otherwise the next time they log in. You can say you'll send the reagents. They get the same\n  reminder, profession-window list and Send to mail button as for your own alts, and you're told\n  when they accept (with the reagent list), decline or mail it. Either side can cancel.\n- Everything goes over the guild addon channel and names characters by their unique ID, so\n  guildmates with the same first name are never mixed up.\n- New commands: `/altc guild` opens the Guild tab, `/altc sync` sends your crafters to the guild now."
+    },
     {
       "tag": "v0.2.2",
       "published": "2026-12-14",
@@ -26,6 +31,7 @@
     "contributors": 1,
     "lastRelease": "2026-12-14",
     "releaseDates": [
+      "2026-12-14",
       "2026-12-14",
       "2026-12-11",
       "2026-12-09"
