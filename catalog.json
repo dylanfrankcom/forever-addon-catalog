@@ -1,7 +1,7 @@
 {
   "$schema": "./schema/catalog.schema.json",
   "schemaVersion": 4,
-  "version": "2026.12.14.2",
+  "version": "2026.12.14.3",
   "editions": {
     "retail": {
       "name": "World of Warcraft (Retail)",
@@ -1651,8 +1651,8 @@
         "compasshud",
         "gathertimes",
         "libs-remixpowerlevel",
-        "questtogether",
         "bagquests",
+        "questtogether",
         "btwqueststhewarwithin",
         "retailsort",
         "silkroad",
@@ -2201,7 +2201,6 @@
         "blacklistwarden",
         "fishywashy",
         "glass-whisperinfo",
-        "mythicrankhud",
         "onemorequest",
         "phyzleveling",
         "shardsource",
@@ -2209,6 +2208,7 @@
         "winautocorrectlink",
         "craftpilotpro",
         "emoteradialmenu",
+        "mythicrankhud",
         "fishingmode",
         "inthebinkos",
         "lootsui",
@@ -2267,10 +2267,10 @@
         "prepbar",
         "smartfriendlynameplates",
         "snag",
-        "temperedworks",
         "forevercraft",
         "smoothbrain",
         "soapstone",
+        "temperedworks",
         "bestedxp",
         "bindpanel",
         "currencytracker",
@@ -27370,12 +27370,20 @@
       },
       "similar": [
         {
-          "id": "groupfinderoverhaul",
-          "why": "Shows which tanks and roles are open in the Group Finder as a sortable table."
+          "id": "easygroupbuilder",
+          "why": "Lists players who whisper you while listed, with an invite button."
         },
         {
-          "id": "automaticrolecheck",
-          "why": "Accepts role check pop-ups automatically once your group is formed."
+          "id": "bettergroupfinder",
+          "why": "Role and composition filters plus message templates for the Group Finder."
+        },
+        {
+          "id": "arclfgfilter",
+          "why": "Filters the group list by role and class, and can whisper invitees."
+        },
+        {
+          "id": "groupfinderoverhaul",
+          "why": "Shows each leader's zone and who fills each tank spot, as a table."
         }
       ],
       "from": {
@@ -46349,19 +46357,19 @@
       "similar": [
         {
           "id": "buffyourallies",
-          "why": "Also buffs allies outside your group, with one button, only when in range."
-        },
-        {
-          "id": "elvui-clicktohelp",
-          "why": "Buffs and heals group members by clicking their frames instead of a bar."
-        },
-        {
-          "id": "gulli-toolkit",
-          "why": "Casts the group buffs you are missing, on a key press, even in combat."
+          "why": "Also buffs allies outside your group in one click, only in range."
         },
         {
           "id": "manners",
-          "why": "Buffs back whoever buffed you, then returns your target to where it was."
+          "why": "Buffs back whoever buffed you, then restores your target."
+        },
+        {
+          "id": "elvui-clicktohelp",
+          "why": "Buffs and heals group members by clicking their party or raid frames."
+        },
+        {
+          "id": "webbyframes",
+          "why": "Target and friendly unit frames with buffs and debuffs shown on them."
         }
       ],
       "from": {
@@ -60629,7 +60637,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-11"
+          "released": "2026-12-14"
         },
         "classic_ptr": {
           "interface": "50504",
@@ -66081,6 +66089,16 @@
       },
       "optional": [
         "wagoanalytics"
+      ],
+      "similar": [
+        {
+          "id": "dwow",
+          "why": "Also shows your character status on Discord Rich Presence, via a companion app."
+        },
+        {
+          "id": "guildgreet",
+          "why": "Unrelated to Discord, but a chat-side social add-on players might pair with it."
+        }
       ],
       "from": {
         "name": "toc-title",
@@ -75131,19 +75149,15 @@
       "similar": [
         {
           "id": "everythingquests",
-          "why": "Auto-accept and auto-turn-in quests, plus a quest browser and chain guide."
+          "why": "Also auto-accepts and turns in quests, plus quest markers on the map."
         },
         {
           "id": "tagger",
-          "why": "Targets and pings quest NPCs with the mouse wheel, a different quest helper."
+          "why": "Pairs with it: a mouse wheel key to target and ping quest NPCs."
         },
         {
           "id": "dungeonquestatlas",
-          "why": "Dungeon quest chains, bosses and loot in one guide, alongside quest turn-ins."
-        },
-        {
-          "id": "gulli-toolkit",
-          "why": "Dungeon journal listing each dungeon's quests and how to take them."
+          "why": "Quest chains and loot guide for dungeons, shown in its own window."
         }
       ],
       "from": {
@@ -75338,20 +75352,20 @@
       },
       "similar": [
         {
+          "id": "metails",
+          "why": "Also a personal damage meter, using the same Blizzard meter data."
+        },
+        {
           "id": "enhanceddamagemeter",
-          "why": "Also a lightweight damage meter, with heavy customization options."
-        },
-        {
-          "id": "dmg",
-          "why": "A small standalone damage meter using the client's own meter data."
-        },
-        {
-          "id": "meter",
-          "why": "A compact damage meter layout on Blizzard's built-in meter."
+          "why": "Alternative lightweight damage meter, highly customizable."
         },
         {
           "id": "skada",
-          "why": "A modular damage meter with a different, more flexible design."
+          "why": "Alternative modular damage meter with a different layout."
+        },
+        {
+          "id": "meter",
+          "why": "Compact alternative layout for Blizzard's damage meter."
         }
       ],
       "standing": "provisional",
@@ -88847,19 +88861,19 @@
       "similar": [
         {
           "id": "skada",
-          "why": "Also a modular damage meter, with many modules and display options."
+          "why": "Also a modular damage meter, with many display modes to choose from."
         },
         {
           "id": "details",
-          "why": "Another full damage meter with detailed breakdowns and many display options."
+          "why": "Also a full damage meter with detailed breakdowns for each player."
         },
         {
           "id": "forevermeter",
-          "why": "Full meter with per-fight sessions and per-spell breakdowns, up to 4 windows."
+          "why": "Also tracks healing and deaths, with per-fight sessions and several windows."
         },
         {
-          "id": "dmg",
-          "why": "Small standalone damage meter, closer to this one's lightweight approach."
+          "id": "minimeterforever",
+          "why": "Also a very light DPS meter, for a minimal footprint."
         }
       ],
       "from": {
@@ -115623,15 +115637,11 @@
       "similar": [
         {
           "id": "esattendance",
-          "why": "Also compares your roster with the raid group, and records attendance."
-        },
-        {
-          "id": "cowfeeraidtools",
-          "why": "Saves and applies raid group layouts, so the groups you check stay set."
+          "why": "Also compares your roster against the raid group, plus invites and attendance."
         },
         {
           "id": "warlegendraidtool",
-          "why": "Manages raid groups and attendance, with a roster view beside them."
+          "why": "Also manages raid groups and tracks attendance, with a wider set of guild tools."
         }
       ],
       "from": {
@@ -116988,20 +116998,12 @@
       },
       "similar": [
         {
-          "id": "niceguild",
-          "why": "Also congratulates guildmates automatically, with its own message templates."
+          "id": "automatic-guild-interactions",
+          "why": "Automates other guild chat courtesies, like welcoming back members and dinging."
         },
         {
           "id": "theinn",
-          "why": "Shares achievements with guildmates in a guild tavern, adding a visible board."
-        },
-        {
-          "id": "automatic-guild-interactions",
-          "why": "Automatically handles other guild chatter like welcomes and level-up messages."
-        },
-        {
-          "id": "guildgreet",
-          "why": "Runs automated welcome messages alongside it, handling new arrivals instead."
+          "why": "Shares guild achievements in a tavern hub with a scoreboard and gossip."
         }
       ],
       "from": {
@@ -161883,15 +161885,19 @@
       "similar": [
         {
           "id": "enhanceddamagemeter",
-          "why": "Another lightweight, customizable damage meter with its own look."
+          "why": "Another lightweight, customizable damage meter with many layout options."
         },
         {
-          "id": "skada",
-          "why": "Modular damage meter with many views, a different way to see the same data."
+          "id": "minimeterforever",
+          "why": "A very light DPS meter that is a simpler alternative to this one."
+        },
+        {
+          "id": "meter",
+          "why": "Compact layout for Blizzard's built-in damage meter, with right-click settings."
         },
         {
           "id": "dmgmetercontrol",
-          "why": "Hotkeys to show, hide and reset Blizzard's meters, to pair with its resets."
+          "why": "Hotkeys to show, hide and reset the damage meters, to pair with it."
         }
       ],
       "standing": "provisional",
@@ -167842,6 +167848,24 @@
           "released": "2026-12-13"
         }
       },
+      "similar": [
+        {
+          "id": "dmg",
+          "why": "Also a small standalone meter, built on the same client damage data."
+        },
+        {
+          "id": "meter",
+          "why": "Compact layout for Blizzard's own damage meter, like this one."
+        },
+        {
+          "id": "diameter",
+          "why": "Another lightweight meter for the Midnight API, with click navigation."
+        },
+        {
+          "id": "enhanceddamagemeter",
+          "why": "Lightweight meter with heavy customization, for Retail and Forever."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -174549,6 +174573,15 @@
       "id": "mythicrankhud",
       "name": "MythicRankHUD",
       "summary": "Shows regional Mythic+ rank data and integrates season/weekly information with group finder UIs.",
+      "summaries": {
+        "zhCN": "显示大秘境区域排名，并在组队查找器显示赛季与周常信息。",
+        "zhTW": "顯示傳奇鑰石區域排名，並在隊伍搜尋器顯示賽季與每週資訊。"
+      },
+      "languages": [
+        "enUS",
+        "zhCN",
+        "zhTW"
+      ],
       "author": "zhufei1000",
       "tags": [
         "dungeons-raids",
@@ -174578,17 +174611,17 @@
         "retail": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-14"
         },
         "retail_ptr": {
           "interface": "120107",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-14"
         },
         "retail_ptr2": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-05"
+          "released": "2026-12-14"
         }
       },
       "optional": [
@@ -175401,7 +175434,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-13"
+          "released": "2026-12-14"
         }
       },
       "similar": [
@@ -184799,32 +184832,32 @@
         "classic": {
           "interface": "50504",
           "upToDate": true,
-          "released": "2026-12-13"
+          "released": "2026-12-14"
         },
         "anniversary": {
           "interface": "20506",
           "upToDate": true,
-          "released": "2026-12-13"
+          "released": "2026-12-14"
         },
         "classic_era": {
           "interface": "11509",
           "upToDate": true,
-          "released": "2026-12-13"
+          "released": "2026-12-14"
         },
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-13"
+          "released": "2026-12-14"
         },
         "classic_ptr": {
           "interface": "50504",
           "upToDate": true,
-          "released": "2026-12-13"
+          "released": "2026-12-14"
         },
         "classic_era_ptr": {
           "interface": "20506",
           "upToDate": true,
-          "released": "2026-12-13"
+          "released": "2026-12-14"
         }
       },
       "similar": [
@@ -201002,8 +201035,6 @@
         "social-guild",
         "chat"
       ],
-      "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/questtogether.png",
-      "iconSize": 256,
       "added": "2026-12-02",
       "sources": [
         {
@@ -201039,7 +201070,7 @@
             "QuestTogether/scripts/build_panel_corners.py",
             "QuestTogether/scripts/build_party_icons.py"
           ],
-          "released": "2026-12-13"
+          "released": "2026-12-14"
         },
         "classic": {
           "interface": "50504",
@@ -201059,7 +201090,7 @@
             "QuestTogether/scripts/build_panel_corners.py",
             "QuestTogether/scripts/build_party_icons.py"
           ],
-          "released": "2026-12-13"
+          "released": "2026-12-14"
         },
         "anniversary": {
           "interface": "20506",
@@ -201079,7 +201110,7 @@
             "QuestTogether/scripts/build_panel_corners.py",
             "QuestTogether/scripts/build_party_icons.py"
           ],
-          "released": "2026-12-13"
+          "released": "2026-12-14"
         },
         "classic_era": {
           "interface": "11509",
@@ -201099,7 +201130,7 @@
             "QuestTogether/scripts/build_panel_corners.py",
             "QuestTogether/scripts/build_party_icons.py"
           ],
-          "released": "2026-12-13"
+          "released": "2026-12-14"
         },
         "forever": {
           "interface": "16001",
@@ -201119,7 +201150,7 @@
             "QuestTogether/scripts/build_panel_corners.py",
             "QuestTogether/scripts/build_party_icons.py"
           ],
-          "released": "2026-12-13"
+          "released": "2026-12-14"
         },
         "retail_ptr": {
           "interface": "120001",
@@ -201139,7 +201170,7 @@
             "QuestTogether/scripts/build_panel_corners.py",
             "QuestTogether/scripts/build_party_icons.py"
           ],
-          "released": "2026-12-13"
+          "released": "2026-12-14"
         },
         "retail_ptr2": {
           "interface": "120001",
@@ -201159,7 +201190,7 @@
             "QuestTogether/scripts/build_panel_corners.py",
             "QuestTogether/scripts/build_party_icons.py"
           ],
-          "released": "2026-12-13"
+          "released": "2026-12-14"
         },
         "classic_ptr": {
           "interface": "50504",
@@ -201179,7 +201210,7 @@
             "QuestTogether/scripts/build_panel_corners.py",
             "QuestTogether/scripts/build_party_icons.py"
           ],
-          "released": "2026-12-13"
+          "released": "2026-12-14"
         },
         "classic_era_ptr": {
           "interface": "20506",
@@ -201199,7 +201230,7 @@
             "QuestTogether/scripts/build_panel_corners.py",
             "QuestTogether/scripts/build_party_icons.py"
           ],
-          "released": "2026-12-13"
+          "released": "2026-12-14"
         }
       },
       "optional": [
@@ -201229,8 +201260,7 @@
         "name": "toc-title",
         "summary": "toc-notes",
         "author": "repo-owner",
-        "tags": "inferred",
-        "icon": "repo-logo"
+        "tags": "inferred"
       },
       "downloads": {
         "total": 791,
@@ -221372,19 +221402,19 @@
       "similar": [
         {
           "id": "forevermeter",
-          "why": "Also a damage meter with several windows and per-fight sessions, for Forever."
-        },
-        {
-          "id": "details",
-          "why": "Another full damage meter, with its own windows and per-spell breakdowns."
+          "why": "Also a full damage meter with up to 4 windows and per-fight sessions."
         },
         {
           "id": "enhanceddamagemeter",
-          "why": "Lightweight alternative damage meter with many layout options."
+          "why": "Another lightweight, customizable damage meter for the same job."
+        },
+        {
+          "id": "details",
+          "why": "Popular full damage meter with many modes, an alternative to Skada."
         },
         {
           "id": "trueparse",
-          "why": "Group contribution parse that shows how well each player did their job."
+          "why": "Adds a group contribution parse that rates how well each player did."
         }
       ],
       "from": {
@@ -236254,7 +236284,7 @@
           "scripts": [
             "TemperedWorks/Tools/migrate_wtf.sh"
           ],
-          "released": "2026-12-13"
+          "released": "2026-12-14"
         }
       },
       "optional": [
@@ -237498,20 +237528,16 @@
       ],
       "similar": [
         {
-          "id": "pandyguildmanagement",
-          "why": "Also a guild roster with group finder, raid teams, loot and attendance."
-        },
-        {
-          "id": "dotaraid",
-          "why": "Guild dashboard with group finder, raid rosters, attendance and a loot log."
-        },
-        {
           "id": "levelmates",
-          "why": "Shows who is online, runs dungeon groups and tracks raid loot points."
+          "why": "Guild book with dungeon groups, raid loot points and guild chat history."
         },
         {
           "id": "guildos",
-          "why": "Guild roster, raid attendance, recruitment and professions in one manager."
+          "why": "Guild manager with roster, raid attendance, recruitment and professions."
+        },
+        {
+          "id": "epuguild",
+          "why": "Guild bank wish list, item requests and a crafter directory."
         }
       ],
       "from": {
@@ -238109,19 +238135,19 @@
       "similar": [
         {
           "id": "simplethreat",
-          "why": "Shows threat on enemy nameplates, so you see it without opening a list."
+          "why": "Also shows threat, on enemy nameplates as a colored number or shape."
         },
         {
-          "id": "tinythreatplus",
-          "why": "Also threat on Blizzard nameplates, with extra features."
+          "id": "threatmeter",
+          "why": "Another threat readout, showing the highest threat percentage of nearby mobs."
         },
         {
           "id": "dyrescombattools",
           "why": "Adds threat warnings for every player plus tank tools like pull countdowns."
         },
         {
-          "id": "threatmeter",
-          "why": "Shows highest threat percentage of mobs in view, a different take on threat."
+          "id": "tinythreatplus",
+          "why": "Threat display on Blizzard nameplates, as an alternative to a list."
         }
       ],
       "from": {
@@ -240019,6 +240045,24 @@
           "released": "2026-12-11"
         }
       },
+      "similar": [
+        {
+          "id": "forevermeter",
+          "why": "Full damage meter with per-fight sessions and per-spell breakdown to analyze."
+        },
+        {
+          "id": "minimeterforever",
+          "why": "Another lightweight DPS meter for the same fights."
+        },
+        {
+          "id": "mattminimaldps",
+          "why": "Minimal DPS meter skin with tabs and auto-reset modes."
+        },
+        {
+          "id": "vulcangrindwatch",
+          "why": "Shows per-hour stats in a display bar, like a Titan info bar."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -241934,19 +241978,19 @@
       "similar": [
         {
           "id": "skada",
-          "why": "Also a full damage meter, with modules for many kinds of combat data."
+          "why": "Also a damage meter, modular and with many views and modes."
+        },
+        {
+          "id": "forevermeter",
+          "why": "Also a full meter with per-fight sessions and per-spell breakdowns."
         },
         {
           "id": "dmg",
           "why": "Also a small standalone damage meter, built on the client's own data."
         },
         {
-          "id": "enhanceddamagemeter",
-          "why": "Also a lightweight damage meter, with much room for customizing its look."
-        },
-        {
-          "id": "forevermeter",
-          "why": "Also a damage meter with per-fight sessions and per-spell breakdowns."
+          "id": "minimeterforever",
+          "why": "Also a damage meter, aiming for the lightest footprint."
         }
       ],
       "standing": "provisional",
