@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "rolltally",
+  "repo": "marc-peter/RollTally",
+  "about": "# RollTally\n\nSee at a glance who picked **Need**, **Greed** or **Pass** on every loot roll in your group or raid.\n\nWhen an item is rolled on, RollTally opens a small, clean window that tracks the roll live:\n\n- **Who chose what:** Need, Greed, Pass (and Transmog / Disenchant where the game has them), color-coded\n- **Roll numbers** next to each name, sorted from highest to lowest\n- **Who is still deciding:** players who haven't picked yet, plus a \"7 / 10\" counter\n- **The winner**, highlighted once the roll is done\n- **One card per item**, with the item's quality color, tooltip on hover and Shift-click to link it in chat\n\n## Built for WoW Forever\n\nRollTally is made and tested for **World of Warcraft: Forever**. It reads the game's own loot messages, so it works with any client language, and it handles Forever's first-and-last-name characters correctly.\n\n## Clean and out of the way\n\n- Long lists collapse automatically: if nobody in a group rolled (e.g. everyone greeded but someone won on Need), you just see \"9 players\", with the full list in a tooltip\n- Finished rolls fade out after a while, and the window closes itself when nothing is left\n- Right-click an item to remove it from the list yourself\n\n## Settings\n\nClick the gear icon in the window, type `/rt config`, or open **Options → AddOns → RollTally**.\n\n- Open the window automatically on rolls\n- Close it when no rolls are left\n- Show roll numbers / players who haven't chosen\n- Lock the window in place\n- Max items shown, how long finished rolls stay, window scale and background opacity\n\n## Slash commands\n\n| Command | What it does |\n| --- | --- |\n| `/rt` | Show or hide the window |\n| `/rt config` | Open the settings |\n| `/rt test` | Show a test entry |\n| `/rt clear` | Clear the list |\n| `/rt reset` | Reset the window position |\n\n## Feedback\n\nFound a bug or a loot message RollTally doesn't pick up? Please open an issue on GitHub and, if you can, paste the loot lines from your chat.",
+  "releases": [
+    {
+      "tag": "v1.0.1",
+      "published": "2026-12-14",
+      "notes": "# RollTally\n\n## [v1.0.1](https://github.com/marc-peter/RollTally/tree/v1.0.1) (2026-12-14)\n[Full Changelog](https://github.com/marc-peter/RollTally/compare/v1.0.0...v1.0.1) [Previous Releases](https://github.com/marc-peter/RollTally/releases)\n\n- Use English addon description in TOC (#3)  \n    Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>  \n- Move packaging into its own workflow (#2)  \n    The packager exits on branch pushes when HEAD already has a tag  \n    (\"Found future tag\"), so the v1.0.0 run created the tag but published  \n    nothing. release.yml now only tags and then dispatches package.yml,  \n    which checks out the tag and runs the packager. package.yml can also  \n    be started by hand for an existing tag.  \n    Also bump actions/checkout to v5 (Node 20 deprecation warning).  \n    Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>"
+    },
+    {
+      "tag": "v1.0.0",
+      "published": "2026-12-14",
+      "notes": "# RollTally\n\n## [v1.0.0](https://github.com/marc-peter/RollTally/tree/v1.0.0) (2026-12-14)\n[Full Changelog](https://github.com/marc-peter/RollTally/commits/v1.0.0) [Previous Releases](https://github.com/marc-peter/RollTally/releases)\n\n- Automate releases on merge to main (#1)  \n    - GitHub workflow: on every push to main, compute the next version  \n      from PR labels (release:major / release:minor / default patch,  \n      skip-release for none), push an annotated tag vX.Y.Z and run the  \n      BigWigs packager (pinned to v2.7.0) for the Forever flavor  \n    - .pkgmeta: package only the addon files and license  \n    - TOCs: version comes from @project-version@, CurseForge project ID  \n      1874322 added  \n- Rename addon to RollTally  \n    The name LootWatch is already taken on CurseForge. Renamed files,  \n    frame globals, SavedVariables (RollTallyDB), slash commands (/rt,  \n    /rolltally), README, CLAUDE.md and the deploy target.  \n    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  \n- Add README, MIT license and logo  \n    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  \n- New theme, right-click to remove, author Byto  \n    - Custom theme: slate grey with violet accent, Arial Narrow font,  \n      header with accent underline and minimal buttons  \n    - Item cards with divider, uppercase labels and highlighted winner  \n    - Rebuilt settings window: \"Display\" and \"Behavior\" sections,  \n      toggle switches instead of checkboxes, custom sliders with value  \n      box, footer button bar  \n    - Right-click an item card to remove it from the list (hint shown  \n      in the item tooltip)  \n    - Changed author in the .toc files to \"Byto\"  \n- LootWatch: Loot-Roll-Tracker für WoW Forever  \n    Zeigt in einem kleinen Fenster, wer bei Loot-Würfen Bedarf / Gier /  \n    Passen gewählt hat, inklusive Wurfzahlen, Gewinner und Spielern ohne  \n    Auswahl. Mit Einstellungsfenster und deploy.ps1 für den AddOns-Ordner.  \n    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-14",
+    "releaseDates": [
+      "2026-12-14",
+      "2026-12-14"
+    ]
+  },
+  "languages": [
+    "deDE"
+  ],
+  "technical": {
+    "folders": [
+      "RollTally"
+    ],
+    "editions": [
+      "classic",
+      "classic_era",
+      "forever"
+    ],
+    "savedVariables": [
+      "RollTallyDB"
+    ]
+  }
+}

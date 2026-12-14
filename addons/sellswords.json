@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "sellswords",
+  "repo": "blairham/Sellswords",
+  "about": "# Sellswords\n\nA WoW Forever addon (client 1.60.1, interface 16001) that shows where to hire bots on a ForeverCore realm.\n\nForeverCore's hired bots (`Playerbot.Hire.*`) come from brokers who stand beside the innkeepers: **Sellsword\nCaptains** in 31 towns (any level), **Veteran Recruiters** in the six capitals (raid-geared Veterans at the level\ncap), and **Black Market Brokers** in Gadgetzan, Booty Bay and Ratchet (best-in-slot Legends at the level cap).\nTalk to one, pick a role and a class, pay, and the bot joins your group.\n\n- **World map pins** for every broker your faction can hire from (plus the goblins), on zone, capital and continent\n  maps. Hover for who they are and what they sell; click for a waypoint.\n- **`/sellswords`** (or `/brokers`): the nearest broker on your continent, with a waypoint (TomTom's arrow when it is\n  installed, otherwise the game's own waypoint where the client has one, otherwise the coordinates in chat).\n- `/sellswords list`, `/sellswords <town>`, `/sellswords all` (every faction), `/sellswords pins` (on/off), `/sellswords help`.\n\nFree bots (`.bot add <class> <role>`) and the ForeverBots addon still work on realms that don't require hiring.\n\n## Developing\n\n| Target | Does |\n|---|---|\n| `make test` | headless tests (`lua tests/run.lua .`, Lua 5.1+ with a stubbed client) |\n| `make package` | `dist/Sellswords-<version>.zip` |\n| `make install WOW_ADDONS=...` | link this checkout into the game's AddOns folder |\n| `make data` | regenerate `Data.lua` from `tools/brokers.tsv` and the client's UiMap DB2 files |\n\n`tools/brokers.tsv` is the brokers' spawns from the world database (the query is in `tools/gendata.py`); refresh it\nwhen the server moves or adds a broker, then `make data`. A `vX.Y.Z` tag publishes a release the launcher installs.\n\nMIT licensed. `tools/db2.py` is from [blairham/Overseer](https://github.com/blairham/Overseer) (MIT).",
+  "releases": [
+    {
+      "tag": "v0.0.0",
+      "published": "2026-12-13",
+      "notes": "**Full Changelog**: https://github.com/blairham/Sellswords/commits/v0.0.0"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-13",
+    "releaseDates": [
+      "2026-12-13"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Sellswords"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "SellswordsDB"
+    ]
+  }
+}
