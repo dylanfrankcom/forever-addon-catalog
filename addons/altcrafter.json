@@ -5,6 +5,11 @@
   "about": "# AltCrafter\n\nA World of Warcraft (WoW Forever) addon that tracks your alts and shows what gear your\ncharacters can craft for each other, and which crafted sets fit each level range.\n\nThe addon itself is in [`AltCrafter/`](https://github.com/JoeSwindell/AltCrafter/blob/main/AltCrafter). See [CHANGELOG.md](https://github.com/JoeSwindell/AltCrafter/blob/main/CHANGELOG.md) for\nwhat's in each version and [UPLOAD.md](https://github.com/JoeSwindell/AltCrafter/blob/main/UPLOAD.md) for packaging and uploading.\n\nPackage locally: `python tools/package.py` (checks Lua with LuaJIT, then writes\n`dist/AltCrafter-<version>.zip`).",
   "releases": [
     {
+      "tag": "v0.2.2",
+      "published": "2026-12-14",
+      "notes": "# AltCrafter 0.2.2\n\n## Fixed\n- **Characters with the same first name no longer overwrite each other.** Characters were saved\n  by first name only, so two characters named \"Easy\" (with different surnames) shared one entry.\n  Each character is now saved under its own unique character ID, and shown and mailed by its full\n  name, surname included.\n- Your existing saved data moves over by itself: the first time each character logs in, the data\n  saved under its first name moves to it, if it was saved for the same class. If two of your\n  characters share a first name, log in on each one once and open its profession windows again.\n- Forgetting a character also removes its crafting requests."
+    },
+    {
       "tag": "v0.2.1",
       "published": "2026-12-11",
       "notes": "# AltCrafter 0.2.1\n\n## Changed\n- Releases now upload to CurseForge automatically. No changes in the game."
@@ -19,8 +24,9 @@
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-12-11",
+    "lastRelease": "2026-12-14",
     "releaseDates": [
+      "2026-12-14",
       "2026-12-11",
       "2026-12-09"
     ]
