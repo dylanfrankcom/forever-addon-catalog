@@ -5,6 +5,11 @@
   "about": "# GravityUI\n\nModern, modular complete UI for World of Warcraft (Retail, Season 3).\nDevelopment build — installed in-game as `GravityUI` (folder `Interface\\AddOns\\GravityUI`, replaces GravityUI v1), slash command `/gui` (also `/gravityui`).\n\n## Structure\n\n| Folder | Purpose |\n|---|---|\n| `Core/` | Init, DB/profiles, theme, events, combat queue, media, pixel styling, modules, import/export, movers, slash, boot |\n| `Widgets/` | Themed controls (button, toggle, slider, dropdown, color swatch, edit boxes), window & scroll area, layout builder |\n| `Options/` | Options window + one page per area |\n| `Modules/` | Feature modules (one folder each), listed in `Modules/Modules.xml` |\n| `Media/` | Logo, own statusbar/shadow/glow textures, fonts, sounds |\n| `Profiles/` | Predefined installable profiles |\n\n## Rules\n\n- Never write fields or methods onto Blizzard frames (taint). Per-frame state lives in weak tables (`GUI.Utils.FrameData`).\n- Use `hooksecurefunc` / `HookScript` for Blizzard frames, never replace their functions.\n- Protected changes go through `GUI:RunOOC(fn, key)`.\n- Every design color comes from `GUI.Theme` and is bound via `GUI.Theme:Bind(obj, fn, tag)`.\n- Disabled modules create no frames and register no events.\n\n## Dev workflow\n\n`G:\\World of Warcraft\\_retail_\\Interface\\AddOns\\GravityUI` is a junction to this repository — edit, then `/reload`.",
   "releases": [
     {
+      "tag": "v5.31",
+      "published": "2026-12-14",
+      "notes": "# GravityUI\n\n## [v5.31](https://github.com/helmuth99/GravityUI/tree/v5.31) (2026-12-14)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.30...v5.31) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Buff indicators: Show on per frame group (party, raid, extra, healable NPCs, pets) with migration  \n- Buff indicators: drop Show in 'only where chosen' (= switched off); layout switches set on/off too  \n- Party/Raid buffs tabs: buff indicators on these frames (sets Show in)  \n- Extra frames: buff indicators like the party frames; Show in in the indicator summary  \n- Teleports: hide toys this character cannot use  \n- Edit Mode right-click: exact tab and sub-tab per element  \n- Designed bars: Match anchor width  \n- Edit Mode: right-click an element opens its module options (5.31)"
+    },
+    {
       "tag": "v5.30",
       "published": "2026-12-13",
       "notes": "# GravityUI\n\n## [v5.30](https://github.com/helmuth99/GravityUI/tree/v5.30) (2026-12-13)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.29...v5.30) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Changelog 5.30  \n- Gold data text: characters per client, no WoW Token in Forever, Forever key leftovers cleaned  \n- Surnames castbar off: secret target names via the target unit's name  \n- Surnames castbar off: own name for casts on you (secret-safe)  \n- World map: quest rewards follow the text inside the scroll (5.30)  \n- World map full rewards: hold the height in the scroll scripts (no jump)  \n- World map full rewards: resize on the next frame  \n- World map skin: rewards box always shows every reward (5.30)  \n- World map skin: opaque quest rewards box (5.30)"
@@ -23,19 +28,15 @@
       "tag": "v5.27",
       "published": "2026-12-13",
       "notes": "# GravityUI\n\n## [v5.27](https://github.com/helmuth99/GravityUI/tree/v5.27) (2026-12-13)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.26...v5.27) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- DM surnames: toggle off cuts Blizzard's 'Name Surname' of players to the name (feature on); tooltip; changelog 5.27  \n- Forever Surnames: own surname in the damage meter (local player via the unit, UnitNameUnmodified fallback for the player); changelog 5.27"
-    },
-    {
-      "tag": "v5.26",
-      "published": "2026-12-13",
-      "notes": "# GravityUI\n\n## [v5.26](https://github.com/helmuth99/GravityUI/tree/v5.26) (2026-12-13)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.25...v5.26) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Community profile Cronix - Forever: new GravityUI string; changelog 5.26  \n- Changelog 5.26 wording  \n- Options: main tabs wrap into a second row instead of shrinking (sub-tab bar + content follow); changelog 5.26  \n- Options: main tab row fits the window (less padding, then smaller text scale, min 75%); changelog 5.26  \n- Forever: Quest Sparkles feature (CVar outlineModeShowLootEffectWhenDisabled held while on, re-set after graphics presets, previous value restored); changelog 5.26  \n- Uprank: automatic swaps again (like EllesmereUI on our bars), 'Swap automatically' option (off = chat hints); Auras: re-color durations after SetFont too (v1 behavior, yellow smaller-font durations); changelog 5.26  \n- Mythic+ Targeted Spells; Extras Waypoint Arrow + /way; UF castbar Spell > Target; QoL Bulk Buy (all off by default); changelog 5.26  \n- Forever Uprank: with GravityUI Action Bars on, no automatic PlaceAction (tainted slot change -> blocked SetShown on Blizzard's hidden bars); chat names the new rank + Bar/button instead; changelog 5.26  \n- WoW Forever: Uprank, Quest Rewards, Gathering Skill, Map Fade, Auto Companion features (Forever-only files, off by default); changelog 5.26"
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 1,
     "contributors": 2,
-    "lastRelease": "2026-12-13",
+    "lastRelease": "2026-12-14",
     "releaseDates": [
+      "2026-12-14",
       "2026-12-13",
       "2026-12-13",
       "2026-12-13",
@@ -56,7 +57,6 @@
       "2026-12-09",
       "2026-12-08",
       "2026-12-08",
-      "2026-12-07",
       "2026-12-07",
       "2026-12-07",
       "2026-12-07",
