@@ -6,6 +6,11 @@
   "aboutTruncated": true,
   "releases": [
     {
+      "tag": "v2.2.2",
+      "published": "2026-12-14",
+      "notes": "## 2.2.2 (2026-12-14) — Test Mode keeps your cooldowns current\n\n### Bug Fixes\n\n- **Custom cooldowns keep working during Test Mode.** A custom triggered by a spell you cast or a buff you gain now starts on time while a test is running. Before, one triggered by a cast was lost, and one triggered by a buff started late, as a fresh full timer, once the test ended.\n\n- **Retail and WoW Forever: a real cooldown you use during Test Mode now shows where it really is when you stop the test.** On retail it used to start at the far end of its lane, as if you had just cast it, and on WoW Forever it appeared late, or not at all if it was about to come ready.\n\n### Improvements\n\n- **A smaller download.** The packaged addon no longer includes its libraries' documentation, examples and tests, which the game never loads."
+    },
+    {
       "tag": "v2.2.1",
       "published": "2026-12-13",
       "notes": "## 2.2.1 (2026-12-13) — A switch for right-click to settings\n\n### Improvements\n\n- **Right-click Opens Settings, a new switch in Global > General.** Untick it and a right-click on an unlocked lane, ready box or bar frame, or its name tag, no longer opens the settings window. It is on by default, so nothing changes until you untick it. A right-click in combat now never opens the window, whatever the switch says. Thanks to mmfw13 on CurseForge for asking."
@@ -24,19 +29,15 @@
       "tag": "v2.1.3",
       "published": "2026-11-24",
       "notes": "## 2.1.3 (2026-11-23) — Slice and Dice mid-fight on WoW Forever\n\n### Improvements\n\n- **WoW Forever: Slice and Dice now shows on your lanes mid-fight.** Forever hides your buffs from addons in combat, so Cooldown Master starts a buff's icon from your cast. Slice and Dice lasts longer for each combo point you spend, so Cooldown Master never knew how long a new one would last, and it showed only in its last seconds after the fight ended. It now reads how many combo points you spend on it, and whenever it is still up on you when a fight ends, it learns its length for that many. From then on, casting it with that many starts its icon at the right length, even mid-fight. At a count it has not learned yet, it still waits for the fight to end, as before. It remembers these lengths on that character through a `/reload` and into your next session.\n\n### Bug Fixes\n\n- **WoW Forever: casting a buff mid-fight no longer clears the icon of a buff whose length varies.** When you cast a buff, Cooldown Master clears the icon of any other buff of the same length that has never been up beside it, which is how one seal replaces another. A buff that has been up on you at more than one length, such as Slice and Dice, could match that by chance and lose its icon while it was still up."
-    },
-    {
-      "tag": "v2.1.2",
-      "published": "2026-11-15",
-      "notes": "## 2.1.2 (2026-11-15) — Buffs remembered after a reload\n\n### Bug Fixes\n\n- **WoW Forever: a cooldown no longer turns into a buff icon after you log in or reload with its buff up.** If a spell with a cooldown and a buff of its own, such as Evasion or Fear Ward, had that buff up on you at a login or `/reload`, every cast of it in combat for the rest of that session showed its cooldown as a buff, and no ready box popped when the cooldown ended.\n\n### Improvements\n\n- **Filters > Buffs keeps listing your buffs after a `/reload`.** On Classic and WoW Forever the Buffs list showed only the buffs it had seen on you since the last reload, plus any you track through a spell's Buff column, so after a reload most of it was gone until you cast each buff again. It now remembers every buff it has seen on the character, so you can hide a buff or change where it goes while it is down. Each buff joins the list the first time it is up after this update (on WoW Forever, the first time it is up out of combat). After a reload, a buff you know at several ranks comes back as one row, the rank last up on you. Set All on the Buffs page clears that setting on every buff the list remembers, including ranks it does not show.\n\n- **WoW Forever: a buff you cast in the first fight after a `/reload` shows at once.** Forever hides your buffs from addons in combat, so Cooldown Master learns each buff's length out of combat and starts its icon from your cast mid-fight. It forgot all of that on every reload or login, so a seal cast in the first fight after one showed only once the fight ended. It now remembers it per character, along with which buffs have been up together, so casting one seal over another also clears the old seal's icon in that fight, once the new seal has been up on you beside another buff. Each buff is remembered once it has been up on you out of combat after this update. After a `/reload` mid-fight, a buff you track through a spell's Buff column still waits for that fight to end."
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-12-13",
+    "lastRelease": "2026-12-14",
     "releaseDates": [
+      "2026-12-14",
       "2026-12-13",
       "2026-12-08",
       "2026-12-08",
@@ -84,7 +85,6 @@
       "2026-07-05",
       "2026-07-04",
       "2026-07-04",
-      "2026-07-03",
       "2026-07-03",
       "2026-07-03"
     ]
