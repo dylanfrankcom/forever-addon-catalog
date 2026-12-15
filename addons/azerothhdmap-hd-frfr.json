@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "azerothhdmap-hd-frfr",
+  "repo": "M3nace/AzerothHDMap_HD_frFR",
+  "about": "# Azeroth HD Map – HD style (Français)\n\nFrench HD world maps for **[Azeroth HD Map](https://www.curseforge.com/wow/addons/azeroth-hd-map-core)** on World of Warcraft: Forever.\n\nThe game's own French map art (zone names such as *Hurlevent*, *Comté-de-l'Or*, *Les Tarides*), every explorable sub-zone included, upscaled 4x with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (`realesrgan-x4plus`), the same way the English *HD style* pack is made.\n\n55 maps: every zone and capital of Kalimdor and the Eastern Kingdoms, the three battlegrounds, and WoW: Forever's Mount Hyjal, Zephras Isle, Riverglades, Shen'dralas and Darkspear Islands.\n\n## Install\n\n1. Install **Azeroth HD Map** (core). The English **HD style** pack is recommended too: other styles fall back to it.\n2. Copy the `AzerothHDMap_HD_frFR` folder into `World of Warcraft\\_forever_\\Interface\\AddOns\\`.\n3. In game:\n   - with a core that has the *Map language* option: `/ahd` → *Map language* → *Auto* (follows your client) or *Français*, or type `/ahd lang frFR`;\n   - with the current core: the map's *Style* button now has **HD FR**, or type `/ahd style HD_FR`. On a French client it is selected for you the first time.\n\n## Rebuild it yourself\n\n1. Extract the French maps from your client with [WoW Forever Map Extractor](https://github.com/M3nace/WoWForeverMapExtractor):\n   `WoWMapExtract -g \"C:\\...\\World of Warcraft\" -l frFR -o maps`\n2. Copy each `maps\\<uiMapID>\\layer1_full.png` to `upscale_in\\<uiMapID>.png` and upscale:\n   `realesrgan-ncnn-vulkan -i upscale_in -o upscale_out -n realesrgan-x4plus -f png`\n3. Build the pack (Python 3 + Pillow ≥ 11.2): `python tools/build_pack.py upscale_out`\n\nThe same steps work for any client language: change `-l` and the `STYLE`/`locale` in `tools/build_pack.py`.\n\n## Credits\n\n- **Azeroth HD Map** and its HD/Fantasy styles are by **k3nch4n**. This pack only adds French art in the format their add-on reads; it contains none of their code or images.\n- Map art © Blizzard Entertainment, from the World of Warcraft client. Not affiliated with or endorsed by Blizzard.\n- Upscaling: [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) by Xintao Wang et al. (BSD-3-Clause).\n- Scripts in `tools/` and `Language.lua`: MIT, see `LICENSE`.",
+  "releases": [
+    {
+      "tag": "v0.1.0",
+      "name": "0.1.0",
+      "published": "2026-12-13",
+      "notes": "First release: 55 French HD maps. Unzip into World of Warcraft\\_forever_\\Interface\\AddOns. Requires Azeroth HD Map by k3nch4n."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-13",
+    "releaseDates": [
+      "2026-12-13"
+    ]
+  },
+  "languages": [
+    "frFR"
+  ],
+  "technical": {
+    "folders": [
+      "AzerothHDMap_HD_frFR"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "requires": [
+      "AzerothHDMap"
+    ],
+    "savedVariables": [
+      "AzerothHDMapFRDB"
+    ]
+  }
+}
