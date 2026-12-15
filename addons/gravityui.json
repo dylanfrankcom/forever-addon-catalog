@@ -5,6 +5,11 @@
   "about": "# GravityUI\n\nModern, modular complete UI for World of Warcraft (Retail, Season 3).\nDevelopment build — installed in-game as `GravityUI` (folder `Interface\\AddOns\\GravityUI`, replaces GravityUI v1), slash command `/gui` (also `/gravityui`).\n\n## Structure\n\n| Folder | Purpose |\n|---|---|\n| `Core/` | Init, DB/profiles, theme, events, combat queue, media, pixel styling, modules, import/export, movers, slash, boot |\n| `Widgets/` | Themed controls (button, toggle, slider, dropdown, color swatch, edit boxes), window & scroll area, layout builder |\n| `Options/` | Options window + one page per area |\n| `Modules/` | Feature modules (one folder each), listed in `Modules/Modules.xml` |\n| `Media/` | Logo, own statusbar/shadow/glow textures, fonts, sounds |\n| `Profiles/` | Predefined installable profiles |\n\n## Rules\n\n- Never write fields or methods onto Blizzard frames (taint). Per-frame state lives in weak tables (`GUI.Utils.FrameData`).\n- Use `hooksecurefunc` / `HookScript` for Blizzard frames, never replace their functions.\n- Protected changes go through `GUI:RunOOC(fn, key)`.\n- Every design color comes from `GUI.Theme` and is bound via `GUI.Theme:Bind(obj, fn, tag)`.\n- Disabled modules create no frames and register no events.\n\n## Dev workflow\n\n`G:\\World of Warcraft\\_retail_\\Interface\\AddOns\\GravityUI` is a junction to this repository — edit, then `/reload`.",
   "releases": [
     {
+      "tag": "v5.33",
+      "published": "2026-12-15",
+      "notes": "# GravityUI\n\n## [v5.33](https://github.com/helmuth99/GravityUI/tree/v5.33) (2026-12-15)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.32...v5.33) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- 5.33: changelog (languages, font, role colors), Frame Style texts in all languages  \n- Frame Style: one global look for unit frames and every party/raid frame group (health, absorbs, bars & font, range & dispel, role icons) with 'Use own style' per group; migration keeps every profile unchanged  \n- Locales: Korean and Traditional Chinese  \n- Locales: Russian and Simplified Chinese, new Co-Tank / Frame Auras texts in all languages  \n- Party & Raid: one Frame Auras page for every frame group, Buff Indicators as own tab, right-click targets fixed  \n- Global Settings > Colors: show the role colors (tank, healer, damage)  \n- Party & Raid: Co-Tank frames (own group, tanks without you, debuffs, own mover; Show on > Co-Tank frames) (5.33)  \n- Fonts: register Gravity Vixar (no Cyrillic: Gravity on Russian)  \n- Fonts: Korean / Chinese fall back to Blizzard's locale font, Gotham -> Gravity on Russian; Cyrillic upper/lower"
+    },
+    {
       "tag": "v5.32",
       "published": "2026-12-14",
       "notes": "# GravityUI\n\n## [v5.32](https://github.com/helmuth99/GravityUI/tree/v5.32) (2026-12-14)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.31...v5.32) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- 12.2: engine aura container timers for CDM buff twins, aura phase and tracked bars  \n- 12.2: markers, damage meter, Mythic+, castbars, resources, boss frames, action bars, Skyriding, tooltips, guild bank (all behind GUI.is122)  \n- 12.2: Cooldown Manager item twins (Blizzard items are access restricted in secret combat)  \n- 12.2: GUI.is122 switch and Compat.CanAccess (access restricted Blizzard frames)"
@@ -23,19 +28,15 @@
       "tag": "v5.29",
       "published": "2026-12-13",
       "notes": "# GravityUI\n\n## [v5.29](https://github.com/helmuth99/GravityUI/tree/v5.29) (2026-12-13)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.28...v5.29) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Surnames castbar tooltip: no Targeted Spells mention  \n- Forever Surnames: castbar target switch (5.29)"
-    },
-    {
-      "tag": "v5.28",
-      "published": "2026-12-13",
-      "notes": "# GravityUI\n\n## [v5.28](https://github.com/helmuth99/GravityUI/tree/v5.28) (2026-12-13)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.27...v5.28) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Localization: French, Spanish, Italian and Brazilian Portuguese  \n- German: dropdowns, tooltips and composed option texts translated  \n- Community profile Cronix - DK: current Retail setup  \n- Localization framework: language setting, German translation (5.28)"
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 1,
     "contributors": 2,
-    "lastRelease": "2026-12-14",
+    "lastRelease": "2026-12-15",
     "releaseDates": [
+      "2026-12-15",
       "2026-12-14",
       "2026-12-14",
       "2026-12-13",
@@ -58,7 +59,6 @@
       "2026-12-09",
       "2026-12-08",
       "2026-12-08",
-      "2026-12-07",
       "2026-12-07",
       "2026-12-07"
     ]
