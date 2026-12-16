@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "notmyaggro",
+  "repo": "Blaeste/NotMyAggro",
+  "about": "![Not My Aggro logo](https://raw.githubusercontent.com/Blaeste/NotMyAggro/main/logo-512.png)\n\n# Not My Aggro\n\nYour aggro on every enemy nameplate, for **Retail (Midnight, 12.1.7)** and **WoW Forever** (1.60.1).\n\n---\n\nNot My Aggro shows how close you are to taking each monster, right on its nameplate: a thin bar, a glow, a percentage, or a bar with its percentage. 100% is the point where the monster turns on you.\n\nThe in-game interface is in English and French. This is a beta: dungeons are the main target, **raids are not tested yet**.\n\n## Features\n\n- **DPS / healer mode** (default): green is safe, yellow is a warning, red means it is on you.\n- **Tank mode**, chosen by hand for each character: green means you hold it, yellow that your lead is shrinking, red and \"LOST\" that it is not on you, blue that another tank has it.\n- **Warning threshold** from 60% to 95%.\n- **\"Not on tank\" color** when a monster attacks another group member (needs group roles).\n- **Position, size, opacity, colors and text size** are adjustable, with a live preview and a test mode.\n- **Game nameplates and Plater** are both supported.\n- **Private**: no network, no chat, settings saved locally only.\n\n## Limits set by the game\n\nThe game (Retail Midnight and WoW Forever) hides exact threat percentages from addons on nameplates. They are readable for your current target only.\n\n| | Current target | Other monsters |\n| --- | --- | --- |\n| Percentage displayed | yes | yes |\n| Bar turns yellow at your threshold | yes | yes |\n| Text and glow turn yellow at your threshold | yes | no, only when you pass the tank's threat |\n| Closest chaser's percentage (tank mode) | yes | no, the warning follows the game's own signal |\n\nOn bosses, the game may hide the percentage even on your target.\n\n## Installation\n\n1. Download the latest release zip from the Releases page.\n2. Extract it so that you get `Interface/AddOns/NotMyAggro/` inside your `World of Warcraft/_retail_/` (Retail) or `World of Warcraft/_forever_/` (WoW Forever) folder.\n3. Restart the game and type `/nma`.\n\n## Commands\n\n| Command | Description |\n| --- | --- |\n| `/nma` or `/notmyaggro` | Open / close the options |\n| `/nma visual\\|numeric\\|both` | Choose the display |\n| `/nma dps\\|tank` | Play mode of this character |\n| `/nma group\\|always` | Show in a group only, or always |\n| `/nma target` | Target only, on or off |\n| `/nma test` | Fake values on visible nameplates, out of combat |\n| `/nma on\\|off` | Enable or disable the addon |\n| `/nma diag` | Threat log for bug reports, off by default |\n| `/nma reset` | Reset the settings |\n\n## License\n\nMIT © Blaeste",
+  "releases": [
+    {
+      "tag": "v0.1.4",
+      "name": "Not My Aggro 0.1.4",
+      "published": "2026-12-15",
+      "notes": "**First public version.**\n\n### Features\n- Your aggro on every enemy nameplate: a thin bar, a glow, a percentage, or a bar with its percentage.\n- 100% means you take the monster, in melee or at range.\n- DPS / healer mode: green is safe, yellow is a warning, red means the monster is on you.\n- Tank mode, chosen by hand for each character: yellow when your lead shrinks, red and \"LOST\" when a monster is not on you.\n- Warning threshold from 60% to 95%.\n- \"Not on tank\" color when a monster attacks another group member (needs group roles).\n- Options window with a live preview, plus a test mode on real nameplates.\n- Works with the game's nameplates and with Plater. English and French.\n\n### Known limits\n- The game hides threat percentages from addons on nameplates, except for your current target. On other monsters, the whole bar turns yellow at your threshold, but the text and the glow only warn once your threat passes the tank's.\n- Not tested in raids yet."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-15",
+    "releaseDates": [
+      "2026-12-15"
+    ]
+  },
+  "languages": [
+    "frFR"
+  ],
+  "technical": {
+    "folders": [
+      "NotMyAggro"
+    ],
+    "editions": [
+      "forever",
+      "retail"
+    ],
+    "optional": [
+      "Plater"
+    ],
+    "savedVariables": [
+      "NotMyAggroDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "NotMyAggroCharDB"
+    ]
+  }
+}
