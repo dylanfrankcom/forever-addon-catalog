@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "craftersjournal",
   "repo": "brunobasas/CraftersJournal",
-  "about": "# Crafter's Journal\n\nA World of Warcraft: Forever addon to **level every profession the cheapest way** and keep track of your **recipe collection**.\n\n- Cheapest route from your current skill to the cap, step by step, with real Auction House prices.\n- Trainers by rank, with a waypoint to the nearest one.\n- Every recipe of each profession: which you know, which you can learn now, and where to get the rest.\n- English and Spanish.\n- AH prices come from a full scan of the Auction House: the Scan button requests it. Auctionator is optional: with it, the Scan button starts Auctionator's full scan (one scan for both addons) and the Investments tab uses its price history. The \"Scan mode\" option (General) picks Auctionator or Crafter's Journal: with Crafter's Journal, the addon scans and uses only its own data even with Auctionator installed.\n\nDownload it from CurseForge (link coming soon).\n\n## Development\n\n- The addon code is this folder. In WoW, `Interface\\AddOns\\CraftersJournal` can be a directory junction to it.\n- Data is generated from the WoW Forever client tables (wago.tools), CMaNGOS and QuestieDB: `python tools/build_data.py` regenerates `Data/` and runs the tests.\n- `python tools/run_tests.py` runs every test and exits non-zero if any fails (Python 3 + `lupa`, no WoW needed). See `docs/TESTS.md` (in Spanish).\n- `python tools/package.py` builds the release zip in `dist/` (the same as the CurseForge packager: no `tools/` or `docs/`).\n- Releases are published by `.github/workflows/release.yml` when a `v*` tag is pushed.\n- Roadmap: `docs/PLAN.md` (in Spanish).",
+  "about": "# Crafter's Journal\n\nA World of Warcraft: Forever addon to **level every profession the cheapest way** and keep track of your **recipe collection**.\n\n- Cheapest route from your current skill to the cap, step by step, with real Auction House prices.\n- Trainers by rank, with a waypoint to the nearest one.\n- Every recipe of each profession: which you know, which you can learn now, and where to get the rest.\n- In English, Spanish, German, French and Russian (texts, recipes and items, with the game's own names). It follows the game's language; the language selector in the header changes it.\n- AH prices come from a full scan of the Auction House: the Scan button requests it. Auctionator is optional: with it, the Scan button starts Auctionator's full scan (one scan for both addons) and the Investments tab uses its price history. The \"Scan mode\" option (General) picks Auctionator or Crafter's Journal: with Crafter's Journal, the addon scans and uses only its own data even with Auctionator installed.\n\nDownload it from CurseForge (link coming soon).\n\n## Development\n\n- The addon code is this folder. In WoW, `Interface\\AddOns\\CraftersJournal` can be a directory junction to it.\n- Data is generated from the WoW Forever client tables (wago.tools), CMaNGOS and QuestieDB: `python tools/build_data.py` regenerates `Data/` and runs the tests.\n- `python tools/run_tests.py` runs every test and exits non-zero if any fails (Python 3 + `lupa`, no WoW needed). See `docs/TESTS.md` (in Spanish).\n- `python tools/package.py` builds the release zip in `dist/` (the same as the CurseForge packager: no `tools/` or `docs/`).\n- Releases are published by `.github/workflows/release.yml` when a `v*` tag is pushed.\n- Roadmap: `docs/PLAN.md` (in Spanish).",
   "releases": [
     {
       "tag": "v0.78.0",
@@ -34,8 +34,8 @@
   ],
   "stats": {
     "stars": 3,
-    "openIssues": 4,
-    "contributors": 6,
+    "openIssues": 3,
+    "contributors": 8,
     "lastRelease": "2026-12-12",
     "releaseDates": [
       "2026-12-12",
@@ -91,7 +91,9 @@
     ]
   },
   "languages": [
+    "deDE",
     "esES",
+    "frFR",
     "ruRU"
   ],
   "technical": {
