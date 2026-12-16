@@ -5,6 +5,11 @@
   "about": "# GravityUI\n\nModern, modular complete UI for World of Warcraft (Retail, Season 3).\nDevelopment build — installed in-game as `GravityUI` (folder `Interface\\AddOns\\GravityUI`, replaces GravityUI v1), slash command `/gui` (also `/gravityui`).\n\n## Structure\n\n| Folder | Purpose |\n|---|---|\n| `Core/` | Init, DB/profiles, theme, events, combat queue, media, pixel styling, modules, import/export, movers, slash, boot |\n| `Widgets/` | Themed controls (button, toggle, slider, dropdown, color swatch, edit boxes), window & scroll area, layout builder |\n| `Options/` | Options window + one page per area |\n| `Modules/` | Feature modules (one folder each), listed in `Modules/Modules.xml` |\n| `Media/` | Logo, own statusbar/shadow/glow textures, fonts, sounds |\n| `Profiles/` | Predefined installable profiles |\n\n## Rules\n\n- Never write fields or methods onto Blizzard frames (taint). Per-frame state lives in weak tables (`GUI.Utils.FrameData`).\n- Use `hooksecurefunc` / `HookScript` for Blizzard frames, never replace their functions.\n- Protected changes go through `GUI:RunOOC(fn, key)`.\n- Every design color comes from `GUI.Theme` and is bound via `GUI.Theme:Bind(obj, fn, tag)`.\n- Disabled modules create no frames and register no events.\n\n## Dev workflow\n\n`G:\\World of Warcraft\\_retail_\\Interface\\AddOns\\GravityUI` is a junction to this repository — edit, then `/reload`.",
   "releases": [
     {
+      "tag": "v5.42",
+      "published": "2026-12-16",
+      "notes": "# GravityUI\n\n## [v5.42](https://github.com/helmuth99/GravityUI/tree/v5.42) (2026-12-16)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.41...v5.42) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Changelog 5.42  \n- Mail skin: theme color for the opened letter text on every letter (5.42)  \n- Extra Frames: place blocks separately (own movers for tanks and each block) (5.42)"
+    },
+    {
       "tag": "v5.41",
       "published": "2026-12-16",
       "notes": "# GravityUI\n\n## [v5.41](https://github.com/helmuth99/GravityUI/tree/v5.41) (2026-12-16)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.40...v5.41) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Changelog 5.41  \n- Bags: Tradeable Loot category (bound loot with trade timer) (5.41)  \n- Party & Raid: wrap / column direction along the growth = one line (Extra, Co-Tank, Pets, merged raid) (5.41)  \n- Ready check consumables: close once you answered (listener visibility, own confirm) (5.41)  \n- Bonus roll skin: own loot spec icon on the prompt (5.41)  \n- Changelog 5.41  \n- Offline / dead colors and dimming global for unit and group frames (5.40)"
@@ -23,11 +28,6 @@
       "tag": "v5.38",
       "published": "2026-12-16",
       "notes": "# GravityUI\n\n## [v5.38](https://github.com/helmuth99/GravityUI/tree/v5.38) (2026-12-16)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.37...v5.38) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Party & Raid: live preview strip on the options page (clickable, follows the open tab) (5.38)"
-    },
-    {
-      "tag": "v5.37",
-      "published": "2026-12-16",
-      "notes": "# GravityUI\n\n## [v5.37](https://github.com/helmuth99/GravityUI/tree/v5.37) (2026-12-16)\n[Full Changelog](https://github.com/helmuth99/GravityUI/compare/v5.35...v5.37) [Previous Releases](https://github.com/helmuth99/GravityUI/releases)\n\n- Changelog 5.37  \n- Nameplates: fix raid marker size lookup in the icon layout  \n- Changelog 5.36  \n- Nameplates: raid marker size per plate type; preview jumps to the type's Raid Marker section"
     }
   ],
   "stats": {
@@ -42,6 +42,7 @@
       "2026-12-16",
       "2026-12-16",
       "2026-12-16",
+      "2026-12-16",
       "2026-12-15",
       "2026-12-15",
       "2026-12-14",
@@ -59,8 +60,7 @@
       "2026-12-11",
       "2026-12-11",
       "2026-12-11",
-      "2026-12-11",
-      "2026-12-09"
+      "2026-12-11"
     ]
   },
   "technical": {
