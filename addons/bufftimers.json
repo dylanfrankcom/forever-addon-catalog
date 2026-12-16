@@ -4,6 +4,11 @@
   "repo": "sandervspl/BuffTimers",
   "releases": [
     {
+      "tag": "v2.5.4",
+      "published": "2026-12-16",
+      "notes": "# BuffTimers\n\n## [v2.5.4](https://github.com/sandervspl/BuffTimers/tree/v2.5.4) (2026-12-16)\n[Full Changelog](https://github.com/sandervspl/BuffTimers/compare/v2.5.3...v2.5.4) [Previous Releases](https://github.com/sandervspl/BuffTimers/releases)\n\n- Show every temporary enchant on a weapon in the replacement renderer (#45)  \n    The native aura container has one item-enchantment cell per weapon slot,  \n    filled from GetTemporaryEnchantmentInfo, which prefers imbues. A weapon with  \n    an imbue and an oil (Frostbrand Weapon plus Wizard Oil on Forever) only showed  \n    the imbue.  \n    - Drop the fixed item-enchantment element size so the flow layout uses each  \n      native enchant button's own size, and widen a slot's buttons by one cell per  \n      extra enchant (out of combat only, like other configuration)  \n    - Draw each extra enchant in an addon-owned cell anchored one cell further  \n      along the flow: icon, border, charges, timer, warning flash, detailed hover  \n      time and weapon tooltip, using the native formatter and color curve  \n    - Extend the native replay and record the source evidence  \n    Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>  \n- Refresh native warning/hover visuals ~30 times a second instead of every frame (#44)"
+    },
+    {
       "tag": "v2.5.3",
       "published": "2026-12-03",
       "notes": "# BuffTimers\n\n## [v2.5.3](https://github.com/sandervspl/BuffTimers/tree/v2.5.3) (2026-12-03)\n[Full Changelog](https://github.com/sandervspl/BuffTimers/compare/v2.5.2...v2.5.3) [Previous Releases](https://github.com/sandervspl/BuffTimers/releases)\n\n- Keep permanent buffs opaque and start native mode after a reload in a PvP match (#42)  \n    * Keep permanent buffs opaque and start native mode after a reload in a PvP match  \n    - Start the warning color curve with an opaque point at zero remaining time.\n  \n      Recasting a permanent buff (for example Battle Shout) refreshes it in place:\n  \n      ApplyDurationCooldown runs in Update mode with clearIfZero=false, so the\n  \n      warning clock stays shown and the icon copied the curve's zero sample (0.475)\n  \n    - Reset warning artwork to full opacity when an addon restriction is\n  \n      activating, so an icon mid-pulse does not stay faded through combat or a\n  \n      whole PvP match\n  \n    - Create the standalone containers in OnInitialize, before PLAYER\\_LOGIN, so\n  \n      their buttons are only restricted from the first PLAYER\\_ENTERING\\_WORLD, and\n  \n      allow configuring them while auras are secret when every object still\n  \n      reports access. A /reload during a PvP match kept Blizzard's buttons until\n  \n      the match ended\n  \n    - Extend the native and BBF lifecycle replays and record source evidence\n  \n    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n  \n    Claude-Session: https://claude.ai/code/session\\_019rCd1zVkMLxFhmoRNxWb4C  \n    * Share the duplicated native container, alpha and saved-variable logic  \n    - ContainersMissing/EnsureContainers keep the container rule in one place  \n      for Refresh and OnInitialize  \n    - ResetAlpha replaces three copies of the accessible-region alpha loop  \n    - AddOnLoaded and InitializeSavedVariables replace repeated guards  \n    - The replay's two reload scenarios share a reload helper  \n    ---------  \n    Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>  \n    Co-authored-by: Sander Vispoel <sandervispoel@hotmail.com>"
@@ -22,19 +27,15 @@
       "tag": "v2.5.0",
       "published": "2026-11-16",
       "notes": "# BuffTimers\n\n## [v2.5.0](https://github.com/sandervspl/BuffTimers/tree/v2.5.0) (2026-11-16)\n[Full Changelog](https://github.com/sandervspl/BuffTimers/compare/v2.4.0...v2.5.0) [Previous Releases](https://github.com/sandervspl/BuffTimers/releases)\n\n- Add BetterBlizzFrames support  \n- Restore expiration warning fades in replacement buff renderer"
-    },
-    {
-      "tag": "v2.4.0",
-      "published": "2026-11-15",
-      "notes": "# BuffTimers\n\n## [v2.4.0](https://github.com/sandervspl/BuffTimers/tree/v2.4.0) (2026-11-14)\n[Full Changelog](https://github.com/sandervspl/BuffTimers/compare/v2.3.1...v2.4.0) [Previous Releases](https://github.com/sandervspl/BuffTimers/releases)\n\n- Handle forbidden enchant frames and defer native renderer recovery safely  \n- Remove detailed hover timer background without overlapping text  \n- Preserve temporary weapon enchant spell icons in replacement renderer  \n- Remove redundant native renderer active and disabled status text  \n- Add replacement buff renderer  \n- Preserve always-yellow timers for secret combat durations"
     }
   ],
   "stats": {
     "stars": 2,
     "openIssues": 0,
     "contributors": 9,
-    "lastRelease": "2026-12-03",
+    "lastRelease": "2026-12-16",
     "releaseDates": [
+      "2026-12-16",
       "2026-12-03",
       "2026-12-02",
       "2026-12-02",
@@ -82,8 +83,7 @@
       "2024-01-17",
       "2023-12-07",
       "2023-11-12",
-      "2023-11-09",
-      "2023-10-15"
+      "2023-11-09"
     ]
   },
   "languages": [

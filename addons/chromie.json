@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "chromie",
+  "repo": "tmcinerney/Chromie",
+  "about": "![Chromie — World of Warcraft answers in character](https://raw.githubusercontent.com/tmcinerney/Chromie/main/docs/hero.png)\n\n  [![Latest release](https://img.shields.io/github/v/release/tmcinerney/Chromie?style=flat-square)](https://github.com/tmcinerney/Chromie/releases/latest)\n  [![License: MIT](https://img.shields.io/badge/license-MIT-66ccff?style=flat-square)](https://github.com/tmcinerney/Chromie/blob/main/LICENSE)\n  ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?style=flat-square&logo=apple)\n  ![Signed & notarized](https://img.shields.io/badge/signed-%26%20notarized-2ea44f?style=flat-square)\n\nChromie is a floating macOS companion for World of Warcraft. Ask a question in the **Chromie** chat tab (or `/ask`), and the overlay answers in character with your real level, zone, active quests, target, and coordinates attached. Every `(X, Y)` in an answer becomes a clickable waypoint pill that copies `/way` for you.\n\nBuilt for **World of Warcraft: Forever (1.60.1, `_forever_`)**, and works with other clients once the addon is installed there.\n\n  ![Chromie answering a leveling question with inline waypoint pills](https://raw.githubusercontent.com/tmcinerney/Chromie/main/docs/screenshot.png)\n  &nbsp;&nbsp;\n  ![Chromie settings](https://raw.githubusercontent.com/tmcinerney/Chromie/main/docs/settings.png)\n\n## What it does\n\n- **Ask from the game** — type in the Chromie tab, `/ask <question>`, `/next`, `/dun`, or use your voice hotkey (`⌘⇧M` dictation or `⌘⇧G` two-way Live Conversation).\n- **Answers with context** — character, class, race, faction, zone/subzone, coordinates, target rarity, and a trimmed quest log.\n- **Clickable waypoints** — coordinates render as inline pills; clicking copies `/way X Y`.\n- **Voice in, out, & live** — dictate with macOS (`SpeechAnalyzer`), cached local Parakeet, downloaded Whisper models, or cloud endpoints; read replies aloud (conversational rewrite or verbatim); or start a real-time two-way **Live Conversation**.\n- **Any model** — OpenAI, Gemini, Anthropic, Ollama, LM Studio, or any OpenAI-compatible gateway (`Fetch` pulls available models from `/models`—no hardcoded stale defaults).\n- **Local tools** — `wow_lookup_quest`, `wow_lookup_npc`, `wow_lookup_item`, `wow_get_quest_log`, `memory_search`, backed by your installed QuestieDB, SavedVariables, and Markdown memory.\n- **Custom slash commands** — trigger built-in commands (`/next`, `/dun`, `/new`, `/rename`, `/compact`, `/snap`, `/style`, `/clear`, `/help`) or define your own in **Persona → Slash Commands**.\n- **Overlay ergonomics** — collapse to a title bar, click-through lock, borderless minimal in-game HUD, font scaling, opacity, hide-when-WoW-isn't-focused, customizable shortcuts, and Toggle or Push-to-Talk dictation.\n- **In-app Add-ons tab** — detects WoW installs, installs/updates the bundled Chromie addon, enables it per character, and removes it (optionally with SavedVariables).\n## Install\n\n```bash\nbrew install --cask tmcinerney/tap/chromie\n```\n\nOr download the DMG from [Releases](https://github.com/tmcinerney/Chromie/releases/latest) and drag Chromie into Applications. Builds are Developer ID signed, hardened-runtime, notarized and stapled.\n\nOpen **Settings → Access**:\n\n- **Screen Recording** lets Chromie receive live in-game questions and take snapshots. If Chromie is missing from System Settings, drag in the app icon from the permission row.\n- **Microphone** is needed for dictation. **Speech Recognition** is needed only with the macOS dictation option.\n\nRestart Chromie after changing Screen Recording.\n\n## Addon\n\nSettings → **WoW → Add-ons** detects WoW Forever, Classic Era, Classic, Retail, and Anniversary installs, copies the bundled add-on, and enables it per character.\n\nManual install: unzip `Chromie-addon-<version>.zip` into `World of Warcraft/<client>/Interface/AddOns/Chromie`, enable it at Character Select, and log in. The addon creates the **Chromie** chat tab and stores `ChromieDB` in `SavedVariables/Chromie.lua`.\n\n## Use\n\n| Where | Do |\n|---|---|\n| Chromie chat tab | type a question, press Enter |\n| In game | `/ask why is my DPS low at level 20?`, `/next`, `/dun` |\n| Waypoints | `/way [Zone] <x> <y> [note]`, `/way clear` |\n| Diagnostics | `/chromie` (tab/SavedVariables/last ask), `/chromie test` |\n| Overlay shortcuts | `⌘⇧B` show/hide, `⌘⇧M` dictate (Toggle or Push-to-Talk), `⌘⇧G` Live Call, `⌘⇧L` click-through (all customizable in Settings) |\n\n### Overlay Slash Commands\n\n| Command | Action |\n|---|---|\n| `/next` | Ask where to quest or grind next based on your character, zone, and quests |\n| `/dun` | List level-appropriate dungeons and where to pick up their quests |\n| `/snap` | Capture a WoW window or region screenshot |\n| `/new` | Start a new chat session |\n| `/rename <title>` | Rename the current chat |\n| `/compact` | Condense older chat history into the session summary |\n| `/style <mode>` | Switch response length (`brief`, `normal`, `detailed`) |\n| `/clear` | Clear the current chat |\n| `/help` | Show all built-in and custom commands |\n\nDefine your own slash commands (with optional `{{args}}` substitution) in **Settings → Persona → Slash Commands**.\n\n## Providers\n\n| Layer | Options |\n|---|---|\n| Chat | OpenAI, Gemini, Anthropic, Ollama, LM Studio, Custom (OpenAI-compatible) |\n| Read Aloud | macOS, OpenAI-Compatible, Gemini Speech, Realtime WebSocket |\n| Live Conversation | Two-way voice call over Bifrost/OpenAI Realtime or direct Gemini Live (all-in-one while active) |\n| Dictation | macOS (`SpeechAnalyzer`), Local (Parakeet — detect-only + optional download), Local (Whisper — auto-discovered or downloaded), OpenAI-Compatible, Gemini |\n\nEach section keeps its own explicit URL, API key (stored in the macOS login keychain), and model list (`Fetch` queries `/models` or `/api/tags`). There is no Chromie server.\n\nSet **Spoken delivery** in **Persona**, switch Read Aloud **Delivery** between **Conversational** and **Verbatim**, and inspect read-aloud logs from **About Chromie → Speech Diagnostics**.\n\n## Memory\n\nChromie keeps a plain-Markdown memory next to its JSON session log (`~/Library/Application Support/Chromie/memory`):\n\n```\nUSER.md        preferences and tone (capped ~1.4k chars, injected every session)\nMEMORY.md      legacy shared memory, kept in place\ncharacters/    character-specific memory and reminders, keyed by name and realm\nnotes/         shared notes\n```\n\nOpen **Settings → Memory** to search chats locally or open the memory folder. Chat history lives in the local JSON store, not in duplicate Markdown transcripts. Clearing or deleting a chat removes it from search; approved memories are separate.\n\nChat search uses an in-memory, on-device index by default. For a custom OpenAI-compatible endpoint, setting an embedding model opts in to sending chat and memory excerpts to that endpoint. Older versions may have left a separate `history_embeddings.json` in the Chromie application-support folder; it is no longer used and can be deleted manually.\n\n**Review Memory** sends only the chosen recent text excerpts and curated memory to your configured chat provider after confirmation. It proposes additions, merges, and retirements. Review output is neither a chat nor a new memory until you approve a proposal.\n\n## Development\n\n```bash\nswift build --package-path app\n./scripts/build-app.sh release <version>\n./scripts/package-release.sh <version>     # universal DMG, signs/notarizes when configured\n./scripts/install-addon.sh                 # dev symlink into WoW\n```\n\nSee [AGENTS.md](https://github.com/tmcinerney/Chromie/blob/main/AGENTS.md) for architecture, release/signing flow, and conventions.\n\n## License\n\nMIT.",
+  "releases": [
+    {
+      "tag": "v0.1.36",
+      "name": "Chromie v0.1.36",
+      "published": "2026-12-06",
+      "notes": "**Full Changelog**: https://github.com/tmcinerney/Chromie/compare/v0.1.34...v0.1.36"
+    },
+    {
+      "tag": "v0.1.33",
+      "name": "Chromie v0.1.33",
+      "published": "2026-12-05",
+      "notes": "**Full Changelog**: https://github.com/tmcinerney/Chromie/compare/v0.1.32...v0.1.33"
+    },
+    {
+      "tag": "v0.1.29",
+      "name": "Chromie v0.1.29",
+      "published": "2026-12-05",
+      "notes": "**Full Changelog**: https://github.com/tmcinerney/Chromie/compare/v0.1.28...v0.1.29"
+    },
+    {
+      "tag": "v0.1.28",
+      "name": "Chromie v0.1.28",
+      "published": "2026-12-05",
+      "notes": "**Full Changelog**: https://github.com/tmcinerney/Chromie/compare/v0.1.27...v0.1.28"
+    },
+    {
+      "tag": "v0.1.27",
+      "name": "Chromie v0.1.27",
+      "published": "2026-12-05",
+      "notes": "**Full Changelog**: https://github.com/tmcinerney/Chromie/compare/v0.1.26...v0.1.27"
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/tmcinerney/Chromie/main/docs/hero.png",
+    "https://raw.githubusercontent.com/tmcinerney/Chromie/main/docs/screenshot.png",
+    "https://raw.githubusercontent.com/tmcinerney/Chromie/main/docs/settings.png"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 4,
+    "contributors": 2,
+    "lastRelease": "2026-12-06",
+    "releaseDates": [
+      "2026-12-06",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05",
+      "2026-12-05"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Chromie"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "ChromieDB"
+    ]
+  }
+}
