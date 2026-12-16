@@ -4,6 +4,11 @@
   "repo": "d4kir92/DUnitFrames",
   "releases": [
     {
+      "tag": "v2.0.4",
+      "published": "2026-12-16",
+      "notes": "# DUnitFrames by D4KiR\n\n## [v2.0.4](https://github.com/d4kir92/DUnitFrames/tree/v2.0.4) (2026-12-16)\n[Full Changelog](https://github.com/d4kir92/DUnitFrames/compare/v2.0.3...v2.0.4) [Previous Releases](https://github.com/d4kir92/DUnitFrames/releases)\n\n- v2.0.4  \n    - Replaced WoW Forever's transparently padded -c60 bar atlases and missing Target health status atlas with 6 edge-to-edge 2x BLP2 bar textures when bar texture is set to 0  \n    - Applied the cropped Forever bar textures across Player, Target, Focus, and combat fallback health/power bars with direct SetAtlas interception and double-tint protection  \n    - Fixed the Forever minus-mob health status fallback and PartyFrame mana defaultAtlas fallback  \n    - Replaced the bar texture slider with a visual dropdown showing live previews of Default and all 18 custom bar textures directly in the menu and button  \n    - Added opt-in choice texture/atlas preview support to D4Lib's D4UIDropdown across Retail/Forever, Classic fallback, and Gamepad menus"
+    },
+    {
       "tag": "v2.0.3",
       "published": "2026-12-14",
       "notes": "# DUnitFrames by D4KiR\n\n## [v2.0.3](https://github.com/d4kir92/DUnitFrames/tree/v2.0.3) (2026-12-14)\n[Full Changelog](https://github.com/d4kir92/DUnitFrames/compare/v2.0.2...v2.0.3) [Previous Releases](https://github.com/d4kir92/DUnitFrames/releases)\n\n- v2.0.3  \n- Clean pulsing frame highlights and keep Target/Focus HP bar sized in combat  \n    - Removed the horizontal bar glow across resized HP bars from modern Player, Target, and Focus pulsing highlight textures on WoW Forever and Retail  \n    - Added a taint-free, secret-safe combat fallback health bar for modern Target and Focus frames so switching targets in combat no longer snaps the HP bar back to Blizzard's default size and position"
@@ -22,19 +27,15 @@
       "tag": "v2.0.0",
       "published": "2026-12-12",
       "notes": "# DUnitFrames by D4KiR\n\n## [v2.0.0](https://github.com/d4kir92/DUnitFrames/tree/v2.0.0) (2026-12-12)\n[Full Changelog](https://github.com/d4kir92/DUnitFrames/compare/v1.4.5...v2.0.0) [Previous Releases](https://github.com/d4kir92/DUnitFrames/releases)\n\n- v2.0.0  \n- Add custom hollowed Forever/Retail unit frames with movable divider and combat lockdown fix  \n    - Added custom 2x hollowed Player, ClassResource, and Target frame BLPs plus movable horizontal Spacer BLPs for WoW Forever and Retail, removing the static internal bar dividers  \n    - Matched Classic Era Health Height behavior on Forever and Retail so shrinking the health bar grows the mana bar and slides the tinted divider cleanly between them  \n    - Fixed custom bar textures losing their power color on modern mana bars after Blizzard resets SetStatusBarColor to white  \n    - Deferred protected HealthBar, ManaBar, ComboPoint, and Party frame layout/reparenting updates during combat via PLAYER\\_REGEN\\_ENABLED, fixing [ADDON\\_ACTION\\_BLOCKED] on ClearAllPoints/SetPoint/SetSize  \n- Add WoW Forever HP sizing, secret-safe formatting, hide-when-full, sidebar, language switcher, and What's New  \n    - Fix secret-number taint errors on WoW Forever by restoring cached native mana atlases directly and guarding status bar text refreshes  \n    - Enable Health Height resizing on WoW Forever and Retail Player, Target, and Focus frames  \n    - Support Number Mode and Percent Mode with secret values via AbbreviateNumbers, BreakUpLargeNumbers, and UnitHealthPercent / UnitPowerPercent  \n    - Support Hide when full on WoW Forever and Retail via a C\\_CurveUtil step curve  \n    - Add D4Lib category navigation sidebar, top-left language switcher (LID\\_LANGUAGE across all 11 locales), and What's New window to settings  \n- Fix secret number taint error when changing bar textures or text modes on WoW Forever  \n    - Restore modern mana bar default atlases directly from cached native atlas data instead of calling Blizzard's UnitFrameManaBar\\_UpdateType from addon code  \n    - Guard status bar text refreshes against secret bar values before calling UpdateTextString  \n- Refactor unit frames and add WoW Forever / Retail support  \n    - Support modern WoW Forever and Retail unit frame layouts for Player, Target, Focus, ToT, and Party frames while preserving Classic through Mists behavior  \n    - Replace continuous polling timers with event-driven updates for fade-when-full, Druid alternate mana bar, threat text, and legacy party overlays  \n    - Eliminate global variable leaks, duplicate hooks, and mutations on Blizzard frames using private weak-table state and secret-value guards  \n    - Make combo point hiding reversible without reload and connect all settings controls to live update callbacks  \n    - Fix dotted number formatting, FocusFrame dead text anchoring, and status text handling for abbreviated values  \n- d4"
-    },
-    {
-      "tag": "v1.4.5",
-      "published": "2026-12-08",
-      "notes": "# DUnitFrames by D4KiR\n\n## [v1.4.5](https://github.com/d4kir92/DUnitFrames/tree/v1.4.5) (2026-12-08)\n[Full Changelog](https://github.com/d4kir92/DUnitFrames/compare/v1.4.4...v1.4.5) [Previous Releases](https://github.com/d4kir92/DUnitFrames/releases)\n\n- v1.4.5"
     }
   ],
   "stats": {
     "stars": 1,
     "openIssues": 1,
     "contributors": 2,
-    "lastRelease": "2026-12-14",
+    "lastRelease": "2026-12-16",
     "releaseDates": [
+      "2026-12-16",
       "2026-12-14",
       "2026-12-12",
       "2026-12-12",
@@ -83,8 +84,7 @@
       "2025-03-17",
       "2025-03-04",
       "2025-02-25",
-      "2025-02-12",
-      "2025-02-03"
+      "2025-02-12"
     ]
   },
   "languages": [
