@@ -5,6 +5,12 @@
   "about": "Small addon that shows a native action icon over herbs, ore veins, skinnable corpses, treasure chests and your fishing bobber instead of glow or sparks. I just like the look. Also shows the expected value of gathered nodes based on auction house prices and the required gathering skill.\n\n- No minimap changes\n- No map changes\n\nThis way it is compatible with any gathering addon you like.\n\n*   **Herbs** — herbalism gather cursor icon\n*   **Ore veins** — mining pickaxe cursor icon\n*   **Skinnable corpses** — skinning knife cursor icon\n*   **Treasure chests** — loot / lockpick cursor icon\n*   **Fishing bobber** — fishing hook cursor icon\n\n![alt text](https://i.imgur.com/UNzE0nV.png)\n\n# Features\n\n*   auction house values\n*   required skill level\n*   gamepad mode support\n\n![alt text](https://i.imgur.com/Eq50JEc.png)\n\n![alt text](https://i.imgur.com/RSMkJfK.png)\n\n# WARNING: THIS ADDON DOES NOT SHOW NODES FROM FAR AWAY. ITS COMPLETELY VANILLA REPLACEMENT OF ICONS. I USE IT MAINLY BECAUSE I HAVE BAD SIGHT AND DEFAULT SPARKLES or OTHER ADDONS WERE NOT HELPFUL FOR ME.\n\n# Simple settings\n\n## Type /ni or /nodeicons\n\n![alt text](https://i.imgur.com/PWZurEi.png)\n\n## Slash Commands\n\n- `/ni` or `/nodeicons` — toggle the settings window\n- `/ni on` / `/ni off` — enable or disable NodeIcons\n- `/ni preview [herb|ore|skin|treasure|fish|bobber]` — preview the real overlay in the center of your screen\n- `/ni status` — print target classification, nameplate anchoring, and CVar diagnostics\n- `/ni reset` — reset all settings to defaults\n\n## Install\n\nExtract the release ZIP into `Interface/AddOns` (the folder must be named `NodeIcons`), then launch or restart WoW.\n\n## Development\n\n- `python tools/make_ui_textures.py` — generates `Media/Rounded.tga`\n- `python tools/test_addon.py` — runs the addon on the Lua 5.1 mock client (`pip install lupa`)\n- `python tools/package.py --check | --zip dist | --install <AddOns\\NodeIcons>`\n- `tools/mock/settings-mock.html` — interactive browser mockup of the `/ni` settings window and in-world icon states\n\nLicense: GPL-3.0 (see `LICENSE`).",
   "releases": [
     {
+      "tag": "v0.1.5",
+      "name": "NodeIcons 0.1.5",
+      "published": "2026-12-16",
+      "notes": "- Added Auction House value display for **Skinning** corpses (`ns.SkinningItemForLevel` maps creature level — or tooltip Skinning requirement for boss/unknown levels — to the expected leather tier from Ruined Leather Scraps through Exotic Leather), plus preview sample pricing in `/ni` and `/ni preview skin`.\n- Added public `GoldwrightAPI.GetPrice` support and `READY` / `PRICES_CHANGED` callbacks (alongside existing `Goldwright.ItemData` fallback with pre-login guard), and filled in item IDs for WoW Forever ore/herb nodes."
+    },
+    {
       "tag": "v0.1.4",
       "name": "NodeIcons 0.1.4",
       "published": "2026-12-14",
@@ -27,20 +33,15 @@
       "name": "NodeIcons 0.1.1",
       "published": "2026-11-28",
       "notes": "- Added automatic Auction House price support for **Goldwright** (\\Goldwright.ItemData\\ + \\Goldwright.House().side\\).\n- Added detected Auction House providers (\\AH: ...\\) to \\/ni status\\."
-    },
-    {
-      "tag": "v0.1.0",
-      "name": "NodeIcons 0.1.0",
-      "published": "2026-11-28",
-      "notes": "# Changelog\n\n## 0.1.0\n\n- Initial standalone release of **NodeIcons**.\n- Displays native WoW action icons over nearby herbs, ore veins, treasure chests and your fishing bobber using 3-tier resolution (cursor atlases, legacy cursor files, and cropped profession/chest fallbacks).\n- Displays color-coded required profession skill (Herbalism/Mining by node ID or name across Classic, Forever, TBC, Wrath, Cataclysm and MoP, plus Fishing dynamically resolved from your current zone/subzone).\n- Displays Auction House value with inline gold/silver/copper coin icons automatically from AuctionMaster (with live scan updates), Auctionator, TradeSkillMaster (TSM), RECrystallize, Oribos Exchange, Auctioneer, or `GetAuctionBuyout`.\n- Smooth, strictly bounded idle breathing and in-reach scale-pop animations with sub-pixel crispness (`SetSnapToPixelGrid(false)`).\n- Full Keyboard+Mouse and Gamepad SoftTarget CVar management with automatic backup and clean restore on disable or logout.\n- Nameplate addon compatibility (`activeUnits` fallback + visible `SoftTargetFrame.Icon` check) and `NodeIconsHost` isolation against restricted-region frame scanners.\n- `/ni` settings window styled after UsefulPlatesAndTooltips (`/upt`) with a dusky Live Preview world scene, interactive mock nodes, `TRY IT` state toggles, and scripted `SIMULATE` walk-up sequence."
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-12-14",
+    "lastRelease": "2026-12-16",
     "releaseDates": [
+      "2026-12-16",
       "2026-12-14",
       "2026-12-02",
       "2026-11-28",
