@@ -27,12 +27,6 @@
       "name": "Gold Advisor Midnight 2.3.8",
       "published": "2026-12-01",
       "notes": "### Fixed\n\n- **Ready for patch 12.1.7.** GAM now loads in 12.1.7 without being flagged as out of date, so you no longer need to tick \"Load out of date AddOns\" to use it. Nothing GAM uses changed in the patch, so your strategies, prices and settings carry on as before."
-    },
-    {
-      "tag": "v2.3.7",
-      "name": "Gold Advisor Midnight 2.3.7",
-      "published": "2026-11-29",
-      "notes": "### Added\n\n- **13 new strategies from patch 12.1.** Someone on Discord noticed Loa's Gathering was missing, and when I went looking, a dozen more 12.1 recipes had slipped through too. They're all in now, which brings GAM to 298 strategies:\n  - **Cooking:** Loa's Gathering, Amani Cornucopia, Venom-Spiced Cutlets, Puffer Plate and Sweet-And-Sour Skewers\n  - **Blacksmithing:** Hunter's Ritual Stone\n  - **Engineering:** Coiled Snake-Eye\n  - **Jewelcrafting:** Determined, Cognitive and Enduring Heliotrope, plus Polished Ammolite\n  - **Leatherworking:** Adorned Fang\n  - **Tailoring:** Snakeskin Lining\n- **For addon tinkerers:** `/gam dev api` saves a list of the game's own functions to your SavedVariables, which helps check GAM against the current game client. `/gam dev clear` removes it again.\n\n### Fixed\n\n- **Posts that went through no longer show as failed.** If GAM's History tripped over something while recording a post, Posting could tell you the post had failed even though it was on the Auction House. History problems now stay out of the way and land in the Debug log instead.\n- **\"Open all\" mail no longer stops halfway.** Whether you use Blizzard's button or a mail addon, collecting your inbox could stop if the Craft Queue had trouble reading an attachment. That's fixed the same way.\n- **Fewer silent failures.** A handful of things GAM does in the background (tracking Craft Queue materials, archiving finished plans, tidying History, saving gear-set stats, sending prices to CraftSim) could fail without leaving a trace. If one of them fails now, you'll see a note in the Debug log, once per session, which makes it much easier to report.\n- The \"unreliable sale price\" note is back on the Debug log's scan lines.\n\n### Under the hood\n\n- A big tidy-up of the code: unused functions are gone, rules that had been copied into several places now live in one, and pricing does less repeated work. Your prices and profits are the same as before."
     }
   ],
   "stats": {
