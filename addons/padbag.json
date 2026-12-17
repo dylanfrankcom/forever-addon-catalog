@@ -5,6 +5,12 @@
   "about": "# PadBag\n\nGamepad-first World of Warcraft unified bag replacement addon built on the [PadMail](https://github.com/Ironship/PadMail) architecture, with full mouse & keyboard support (WoW Forever `16001`, Classic Era `1.15.9`, TBC Anniversary `2.5.6`, WotLK Classic `3.4.5`/`3.80.2`, Cataclysm `4.4.2`, MoP `5.5.x`, and Retail `12.1`–`12.2`).\n\nPart of the **Pad Suite**: **[PadMail](https://github.com/Ironship/PadMail)** · **[PadBag](https://github.com/Ironship/PadBag)** · **[PadBank](https://github.com/Ironship/PadBank)**.\n\n## Features\n\n- **Unified Bag Replacement & Left Side Tabs** — Replaces Blizzard's default bags with a native WoW-styled window featuring Baganator-style protruding Left Side Icon Tabs (`Bags | Alts & Currencies | Settings`, cycled with `LB`/`RB`), zero-jump fixed window sizing across tabs and filters, and a one-click **Blizzard UI** switch.\n- **Combat-Safe Opening & Zero-Taint Item Use** — Permanent per-`(bag, slot)` native container buttons preallocated out of combat + secure gamepad override-binding bridge so you can open bags, filter, and right-click or press `[X]` (`PAD3`) to drink potions, eat food, use Hearthstone, equip gear, sell at merchants, deposit to bank, or attach to mail cleanly without taint.\n- **Dynamic All-Slots Grid + Category Grouping** — Displays all bag slots at once (no slot pagination) with configurable columns (`8–16`), slot size (`32–48px`), panel scale (`75–135%`), four live **Themes** (Classic parchment, Modern flat slate, Transparent glass, Midnight navy) with a `15–100%` panel opacity slider, plus one-click **Group by Category** sections (`Quest`, `Gear`, `Consumables`, `Trade`, `Other`, `Junk`, `Empty`).\n- **Icon-First Toolbar & Instant Search** — Filter by `All`, `Gear`, `Consumables`, `Trade`, `Quest`, or `Junk` (stepped with `R-Stick Left/Right`), search by name/subtype/keywords (`boe`, `junk`, `quest`, `reagent`), or click equipped bag icons in the footer to focus a single bag (supports Reagent Bag & Keyring).\n- **Selected Item Inspector & `[Y]` Item Menu** — Compact 2-line inspector strip showing item quality, type, item level, binding, vendor value, and bag slot; hovering/selecting an item keeps its real icon in the inspector while appending an inline action icon and gold verb label to the meta line (with a native cursor token or 22×22 cursor-following badge in mouse & keyboard mode, and a slot badge in gamepad mode — **Sell** at a merchant, **Deposit** at a bank, **Attach** on the mail Send tab, **Apply to Weapon** for poisons/oils/lures, **Eat / Drink**, **Use** for potions/scrolls/hearthstones, **Equip**, **Read**, **Learn**, or **Open** for lockboxes), so you always see what Right-Click/`[X]` will do; `[Y]` opens quick actions (Pickup, Context Transfer, Bind to Action Bar, Split Stack, Link to Chat, Dress Up, and 2-step safe Delete).\n- **Sort & Restack, Combine Stacks & Sell Junk** — Merge partial stacks, sort using either Blizzard's native sorter or PadBag's deterministic bag-family-safe throttled sorter, and sell grey junk at merchants in one press (or enable auto-sell on vendor open), with configurable safeguards: a per-item max-value cap plus \"never sell profession items / equippable items\" exclusions (profession tools like the Skinning Knife are hard-excluded).\n- **PadBank, PadMail & Vendor Synergy** — Opens automatically at Vendors, Banks, Mailboxes, Auction House, and Trade (configurable per interaction), docks cleanly side-by-side inside the viewport with zero overlap, and lets you jump focus between windows with `LT`/`RT`.\n- **Alts & Currencies Tab** — Tracks bags, gold, and realm totals across all alts (including WoW Forever `First Surname` two-word names), lets you search and inspect any alt's cached bags offline, and displays tracked currencies.\n- **All 12 WoW Locales** — Full translations for English (`enUS`/`enGB`), Polish (`plPL`), German (`deDE`), French (`frFR`), Spanish (`esES`/`esMX`), Portuguese (`ptBR`/`ptPT`), Italian (`itIT`), Russian (`ruRU`), Korean (`koKR`), Simplified Chinese (`zhCN`), and Traditional Chinese (`zhTW`) with live language switching.\n\n## Commands\n\n- `/pbag` or `/padbag` — Toggle PadBag window\n- `/pbag settings` — Open Settings\n- `/pbag sort` — Sort & restack bags\n- `/pbag junk` — Sell all junk at a merchant (or print junk value)\n- `/pbag blizzard` — Switch to Blizzard's default bags\n- `/pbag pad` — Print live gamepad binding diagnostics",
   "releases": [
     {
+      "tag": "v0.1.26",
+      "name": "PadBag v0.1.26",
+      "published": "2026-12-17",
+      "notes": "## What's Changed\n\n- **DoesItDiePlus (StatsInfo) Upgrade Protection & Safer Sell Junk**:\n  - Added `PadBagAPI.RegisterJunkGuard` / `UnregisterJunkGuard` and direct `DoesItDiePlusAPI` (`UsefulPlatesAndTooltips` StatsInfo) compatibility: any item StatsInfo evaluates as an upgrade — or is still awaiting item/worn-gear data for (`\"wait\"`) — is never marked as junk, never gets the junk coin badge, and is never sold by manual or auto Sell Junk (even when *Never sell equippable items* is turned off).\n  - Hardened `Engine:IsJunkSellable` against aggressive false sells: never sells uncached items (`classID < 0` / missing link), readable books, openable containers (`hasLoot`), or items with a `Use:` spell (`GetItemSpell`)."
+    },
+    {
       "tag": "v0.1.25",
       "name": "PadBag v0.1.25",
       "published": "2026-12-16",
@@ -27,20 +33,15 @@
       "name": "PadBag v0.1.9",
       "published": "2026-12-11",
       "notes": "## What's Changed\n\n- **Item Slot Mouse Hover Highlight**:\n  - Added a crisp 2px golden hover border and soft additive icon sheen across all live inventory bag slots (layered cleanly above `pbSkin` and below `pbOverlayHost` upgrade arrows), Alts tab item slots, and bottom bag selector buttons.\n- **Item Menu Popup Layering Fix**:\n  - Raised `PadBagItemMenu` to `DIALOG` strata (`SetFixedFrameStrata(true)` + `Raise()`) above its `HIGH` click-outside catcher so `SetToplevel(true)` can never push the menu underneath its catcher."
-    },
-    {
-      "tag": "v0.1.8",
-      "name": "PadBag v0.1.8",
-      "published": "2026-12-10",
-      "notes": "### PadBag v0.1.8\n\n- **Already Known? (`AlreadyKnown`) Compatibility**: Already-known recipes, plans, patterns, schematics, formulas, books, pets (including caged battle pets), mounts, toys, cosmetics, and decor in PadBag are now tinted with your configured color and monochrome setting from `AlreadyKnownSettings` (updates live on `/ak` / `/alreadyknown` and `ColorPickerFrame`, and invalidates automatically when learning new recipes/spells/collections).\n- **Unusable Item Red Tinting**: Recipes and gear with unmet requirements (missing profession skill, level, class, or armor/weapon proficiency) now get a red icon tint while preserving their quality border, matching Blizzard default bags and Baganator, with automatic refresh on level-up, skill change, and spec change.\n- **Diagnostics**: Added `/pbag ak` to inspect detected known/unusable states for bag items."
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-12-16",
+    "lastRelease": "2026-12-17",
     "releaseDates": [
+      "2026-12-17",
       "2026-12-16",
       "2026-12-16",
       "2026-12-16",
@@ -70,7 +71,8 @@
     "optional": [
       "PadBank",
       "PadMail",
-      "ConsolePort"
+      "ConsolePort",
+      "UsefulPlatesAndTooltips"
     ],
     "savedVariables": [
       "PadBagDB"

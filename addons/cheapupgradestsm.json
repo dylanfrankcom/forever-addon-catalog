@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "cheapupgradestsm",
+  "repo": "ParogDev/CheapUpgradesTSM",
+  "about": "# Cheap Upgrades TSM\n\nAn unofficial bridge for WoW: Forever. It hands [TradeSkillMaster](https://tradeskillmaster.com/)'s AuctionDB prices to\nCheap Upgrades as if they came from a fresh auction house scan, so Cheap Upgrades' upgrade list works from TSM data\nwithout scanning. Neither addon is part of this one, and neither author is involved.\n\n## Requirements\n\n- WoW: Forever (Interface 16001).\n- TradeSkillMaster with its AuctionDB data synced through the TSM desktop app.\n- Cheap Upgrades.\n\nWithout either one the addon loads, does nothing, and `/cutsm` names the one that is missing.\n\n## Install\n\n**WowUp.** Open Get Addons, pick Install from URL, paste `https://github.com/ParogDev/CheapUpgradesTSM` and press\nImport. WowUp takes the latest GitHub release and offers updates when a new one comes out.\n\n**By hand.** Download `CheapUpgradesTSM-vX.Y.Z-forever.zip` from\n[Releases](https://github.com/ParogDev/CheapUpgradesTSM/releases) and unzip it into\n`World of Warcraft\\_forever_\\Interface\\AddOns\\`, so the folder is `AddOns\\CheapUpgradesTSM`. Don't download the green\nCode button's zip: its folder name has `-main` on the end and the game won't load it.\n\nRestart the game after a first install. A `/reload` doesn't pick up a new addon folder.\n\n## How it works\n\nA few seconds after login it goes through the client's item IDs (`C_Item.GetItemInfoInstant`, no server queries), keeps\ngear, and asks TSM for each item's price through its public API\n(`TSM_API.GetCustomPriceValue(\"DBMinBuyout\", \"i:<id>\")`). Items TSM has no price for are not on the auction house\nand are left out. The list then goes to Cheap Upgrades the same way its own scans do, and Cheap Upgrades scores it\nfor your spec as usual.\n\n## Limits\n\n- **Random-suffix gear is left out.** TSM's Forever data has one price per item ID, so \"of the Bear\" and \"of the\n  Monkey\" share a number and their stats are unknown. Cheap Upgrades still prices a variant you search at the\n  auction house.\n- **Prices are as old as TSM's last sync.** Search an item at the auction house before you buy it.\n- **Cheap Upgrades' own scans replace the list.** For TSM only: `/cu others off`, and don't press its Scan button.\n- It calls one function inside Cheap Upgrades (`IngestScan`). If a Cheap Upgrades update changes it, `/cutsm`\n  says so and hands nothing over.\n\n## Commands\n\n| Command | Does |\n|---|---|\n| `/cutsm` | Status and the last sweep's numbers |\n| `/cutsm run` | Sweep and hand over now |\n| `/cutsm source <price>` | Any TSM price string, e.g. `DBMarket` or `min(DBMinBuyout, DBMarket)` |\n| `/cutsm source` | Back to `DBMinBuyout` |\n| `/cutsm on` / `off` | Sweep at login or not |\n\n## Licence\n\nMIT. TradeSkillMaster and Cheap Upgrades are their authors' work under their own licences; this addon contains\nnone of their code.",
+  "releases": [
+    {
+      "tag": "v0.1.1",
+      "published": "2026-12-16",
+      "notes": "# Changelog\n\n## 0.1.1\n\n- An item TSM answers \"no value\" for counts as having no price. Before, it was reported as a TSM error.\n- First packaged release, installable with WowUp from the GitHub URL. The README covers install and requirements.\n\n## 0.1.0\n\n- First version: TSM AuctionDB prices (`DBMinBuyout` by default) go to Cheap Upgrades as a scan at login and on\n  `/cutsm run`. Random-suffix gear is left out."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-16",
+    "releaseDates": [
+      "2026-12-16"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "CheapUpgradesTSM"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "TradeSkillMaster",
+      "CheapUpgrades"
+    ],
+    "savedVariables": [
+      "CheapUpgradesTSMDB"
+    ]
+  }
+}
