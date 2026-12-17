@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "grindmatrix",
+  "repo": "BCKGeo/grind-matrix",
+  "about": "# Grind Matrix\n\nA session tracker for **WoW: Forever**, with a green Matrix-style window and falling code in the header.\n\nGrind Matrix watches one play session at a time and shows what it got you: XP per hour, how long until your next level, how many more kills that is, and everything you picked up, crafted and learned along the way. It keeps your last 20 sessions and your personal records across them.\n\n## What it tracks\n\n- **XP**: total, per hour, the rate over the last 10 minutes, quest XP compared with kill XP, rested XP\n- **Levelling**: time to level at your current rate, kills to level, how long each level took (logged in time, kept per character)\n- **Quests**: turned in (with XP and money), objectives completed, quests accepted\n- **Kills**: every kill that gave XP, grouped by mob\n- **Ammo**: shots fired, per kill and per hour (hunters and anyone with a ranged weapon)\n- **Money**: earned, spent and net, with quest money shown separately\n- **Loot**: item count, vendor value, grey junk value, materials by type (Leather, Herb, Cloth, Metal & Stone and so on), top items by value\n- **Crafting**: items you made\n- **Skills**: skill ups in every profession and weapon skill, with progress bars\n- **Class quirks**: fun counters for each class (pockets picked, sheep made, totems dropped, blessings handed out and more), forms and stances, your most cast spells\n- **Good samaritan**: helpful spells you cast on strangers in the wild, and on your group inside and outside dungeons\n- **Travel and deaths**: flight paths learned, deaths\n- **Personal records**: best XP per hour, most kills, most loot value, longest session and more, flagged NEW when you beat one\n\n## Commands\n\n| Command | What it does |\n|---|---|\n| `/grind` | Open or close the window |\n| `/grind now`, `quests`, `kills`, `loot`, `skills`, `class`, `bests`, `history` | Open the window on that tab |\n| `/grind new` | Start a fresh session (the current one goes to History) |\n| `/grind report` | Print a summary to your chat window (only you see it) |\n| `/grind bar` | Show or hide the summary bar |\n| `/grind lock`, `/grind unlock` | Lock or unlock the summary bar (Shift drag always moves it) |\n| `/grind resume N` | A login within N minutes of your last logout carries the session on (default 15, 0 to always start fresh) |\n| `/grind clear yes` | Delete every past session |\n\n`/grindmatrix` works the same as `/grind`.\n\nLeft click the summary bar to open the window, right click it for past sessions.\n\n## Sessions\n\nA session starts when you log in. A `/reload` keeps it running, and so does logging back in within 15 minutes (time spent logged out is not counted as play time). Logging in later starts a new session and files the old one under History, unless it was empty.\n\n## Privacy\n\nEverything stays on your computer. Grind Matrix sends nothing to anyone. It saves its data per character in your `WTF` folder (`SavedVariables\\GrindMatrix.lua`), and `/grind report` prints only to your own chat window.\n\n## Install\n\nInstall it with the CurseForge app or the Wago app, or download the zip from a site or from [GitHub releases](https://github.com/BCKGeo/grind-matrix/releases) and extract the `GrindMatrix` folder into `World of Warcraft\\_forever_\\Interface\\AddOns`.\n\n## Development\n\nThe offline tests run `Core.lua` in Lua 5.1 against stubs of the Forever API:\n\n```\npip install \"lupa>=2.8\"\npython tests/test_grind_matrix.py\n```\n\nReleases are built by the [BigWigs packager](https://github.com/BigWigsMods/packager) when an annotated tag is pushed.\n\n## License\n\nMIT, see [LICENSE](https://github.com/BCKGeo/grind-matrix/blob/main/LICENSE).",
+  "releases": [
+    {
+      "tag": "1.0.0",
+      "published": "2026-12-13",
+      "notes": "# Grind Matrix\n\n## 1.0.0\n\nFirst public release. Grind Matrix was a private addon until now; this is its first version on CurseForge, Wago and WoWInterface.\n\n- XP per hour, plus the rate over the last 10 minutes\n- Time to level and kills to level\n- Time each level took, kept per character\n- Rested XP\n- A session carries on through a `/reload` or a relog within 15 minutes (`/grind resume N` to change that)\n- Quests, kills, ammo, money, loot value, materials, crafting and skill ups\n- Class quirks, forms and stances, and strangers you helped\n- Personal records and the last 20 sessions"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-13",
+    "releaseDates": [
+      "2026-12-13"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "GrindMatrix"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariablesPerCharacter": [
+      "GrindMatrixDB"
+    ]
+  }
+}

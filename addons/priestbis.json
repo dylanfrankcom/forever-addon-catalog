@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "priestbis",
+  "repo": "TrueOsiris/wowf-priestbis",
+  "about": "# PriestBiS\n\n![PriestBiS logo featuring the Priest Tier 2 Halo of Transcendence](https://raw.githubusercontent.com/TrueOsiris/wowf-priestbis/main/img/priestbis-logo.png)\n\n**Addon v1.2.21 · WoW Forever 1.60.1 and 1.60.2 · Holy and Shadow Priest**\n\nPriestBiS brings the [Timmer.ninja WoW Forever builds](https://www.timmer.ninja/wow-forever-1.60.1/) into the game. It shows the top 20 items per slot for Holy and Shadow in Raid and Dungeon view, filters out profession-locked gear you can't use, and compares each candidate with the best item you already own for that slot.\n\n[Download the latest release](https://github.com/TrueOsiris/wowf-priestbis/releases/latest) · [Browse the source rankings](https://www.timmer.ninja/wow-forever-1.60.1/) · [Patch notes](https://github.com/TrueOsiris/wowf-priestbis/blob/main/PATCHNOTES.md)\n\n## Table of contents\n\n- [Screenshots](#screenshots)\n- [Builds](#builds)\n- [Installation](#installation)\n- [In-game controls](#in-game-controls)\n- [How rankings work](#how-rankings-work)\n- [Development setup](#development-setup)\n- [Regenerating ranking data](#regenerating-ranking-data)\n- [Testing and releases](#testing-and-releases)\n\n## Screenshots\n\n**Rankings and item tooltips**\n\n![PriestBiS rankings window showing Holy Raid headgear, comparisons against owned gear, and an item tooltip with a Holy rank](https://raw.githubusercontent.com/TrueOsiris/wowf-priestbis/main/img/priestbis.png)\n\n**Addon options**\n\n![PriestBiS options for choosing visible specs, stat-weight presets, and Titan Panel alignment](https://raw.githubusercontent.com/TrueOsiris/wowf-priestbis/main/img/priestbis-options.png)\n\n## Builds\n\n| Specialization | Raid rankings | Dungeon rankings |\n| --- | --- | --- |\n| **Holy** | [Holy Raid](https://www.timmer.ninja/wow-forever-1.60.1/bis-holypriest-raid.php) | [Holy Dungeons](https://www.timmer.ninja/wow-forever-1.60.1/bis-holypriest-dungeon.php) |\n| **Shadow** | [Shadow Raid](https://www.timmer.ninja/wow-forever-1.60.1/bis-shadowpriest-raid.php) | [Shadow Dungeons](https://www.timmer.ninja/wow-forever-1.60.1/bis-shadowpriest-dungeon.php) |\n\n## Installation\n\n- **Manual install:** Download `PriestBiS-x.y.z-curse.zip` from [GitHub Releases](https://github.com/TrueOsiris/wowf-priestbis/releases) and extract it into `_forever_\\Interface\\AddOns`. The result should be `PriestBiS\\PriestBiS.toc`, without an extra enclosing folder.\n- **WowUp:** The release provides `PriestBiS-vx.y.z-wowup-forever.zip` and `release.json` for the WowUp feed.\n\n## In-game controls\n\n| Action | Where to find it |\n| --- | --- |\n| Open the rankings | Left-click the minimap shield or the Titan Panel entry, or type `/priestbis`. |\n| Show Holy, Shadow, or both | Right-click either launcher or open **Options → AddOns → PriestBiS**. This setting also filters tooltip ranks. |\n| Change stat weights | Use the same options page to select **Osiris** (default), **Wowhead**, **Pawn**, **WowTBC**, or **Icy Veins**. |\n| Switch content mode | Select **Raid** (default) or **Dungeon** in the ranking window. Tooltip ranks and owned-item comparisons follow the saved mode. |\n| Move the Titan launcher | Add **PriestBiS** under Titan Panel's **General** category, then set **Align right in Titan Panel** in the addon's options. |\n| Manage the minimap shield with SexyMap | Use SexyMap's **Buttons** settings. |\n\nPick a specialization and equipment slot, then scroll through the top 20. Hover a row to see the item tooltip. Ranked items also show their ranks for the selected mode in regular item tooltips, including equipped gear on the character sheet.\n\n## How rankings work\n\n**Stat weights and professions**\n\nThe selected preset drives the ranking window, tooltip ranks, and owned-item comparisons for both specs. Choose the same preset and profession filters on the website to compare results. The presets use different sources and methods:\n\n| Preset | Source and method |\n| --- | --- |\n| **Osiris** | Custom weights published on the [Timmer.ninja Holy and Shadow Raid and Dungeon builds](https://www.timmer.ninja/wow-forever-1.60.1/). |\n| **Pawn** | [Pawn's WoW Forever weights](https://www.curseforge.com/wow/addons/pawn). Dungeon weights are adjusted from the Raid scale for dungeon content. |\n| **Wowhead** | Approximation of the [Holy](https://www.wowhead.com/forever/guide/classes/priest/holy/stat-priority-pve-healer) and [Shadow](https://www.wowhead.com/forever/guide/classes/priest/shadow/stat-priority-pve-dps) Forever stat priorities. Wowhead gives priority order, not numeric weights. |\n| **WowTBC** | Estimates based on same-slot item comparisons in [Holy](https://wowtbc.gg/warcraftforever/bis-list/holy-priest/) and [Shadow](https://wowtbc.gg/warcraftforever/bis-list/shadow-priest/) Forever BiS lists. The site does not publish numeric weights. |\n| **Icy Veins** | Estimates based on the [Holy](https://www.icy-veins.com/wow-forever/holy-priest-healer-pve-stat-priority) and [Shadow](https://www.icy-veins.com/wow-forever/shadow-priest-ranged-dps-pve-stat-priority) Forever stat priorities. Icy Veins gives priority order, not numeric weights. |\n\nFor the **Osiris** preset, Spell Pierce contributes **0.2 score points per 1% for Shadow** and **0 for Holy** in both Raid and Dungeon. Other presets retain their source-specific Shadow weights: Pawn **0.08**, Wowhead **0.6**, WowTBC **0**, and Icy Veins **0.55** per 1%. Holy Spell Pierce remains **0** for every preset. Custom weights remain editable.\n\nThe addon detects learned professions automatically. It checks profession membership, not skill level or specialization. Shadow rankings omit pure healer gear.\n\n**What the comparison percentage means**\n\nThe right column compares each item with the highest-scoring item you already own for that specialization and slot. Equipped gear and carried bags count; the bank does not. The baseline is named above the list and may be outside the top 20.\n\n| Result | Meaning |\n| --- | --- |\n| Green `+%` | Higher weighted score than your best owned item |\n| Red `-%` | Lower weighted score than your best owned item |\n| `0.0%` | A tie at the displayed precision |\n| `N/A` | No positively scored owned item to compare against |\n\nRings and trinkets use the best owned item of their type, not the weaker equipped one. Weapon categories are compared separately. These percentages describe weighted gear scores, not predicted DPS or healing gains.\n\n**Five-piece set assumptions**\n\nThe rankings assume five pieces of **Vestments of Conviction** for Holy or **Raiments of Conviction** for Shadow. Each matching piece gets one fifth of the scorable set stats active at five pieces. Cooldown reductions are not scored. The addon ranks individual slots; it does not optimize a full outfit or import browser preferences, custom weights, or enchants.\n\n## Development setup\n\nClone this repository into `_forever_\\Interface\\AddOns\\PriestBiS-dev`. From that checkout, generate the ignored development TOC with PowerShell:\n\n```powershell\n.\\.github\\new-dev-toc.ps1\n```\n\nRe-run this command after changing [PriestBiS.toc](https://github.com/TrueOsiris/wowf-priestbis/blob/main/PriestBiS.toc). You can enable the development and release copies together: the dev copy has separate settings, icons, an AddOns category, and `/priestbisdev`. If both are enabled, only the release copy adds ranks to item tooltips.\n\n| File | Role |\n| --- | --- |\n| [PriestBiS.lua](https://github.com/TrueOsiris/wowf-priestbis/blob/main/PriestBiS.lua) | In-game window, launchers, settings, inventory scanning, and tooltip integration |\n| [Rankings.lua](https://github.com/TrueOsiris/wowf-priestbis/blob/main/Rankings.lua) | Profession-filtered rankings, item rank lookup, and best-owned comparison selection |\n| [Data.lua](https://github.com/TrueOsiris/wowf-priestbis/blob/main/Data.lua) | Generated Raid and Dungeon ranking candidates and owned-item score data |\n| [PriestBiS.toc](https://github.com/TrueOsiris/wowf-priestbis/blob/main/PriestBiS.toc) | Canonical install manifest and release version |\n| [tests/PriestBiS.spec.lua](https://github.com/TrueOsiris/wowf-priestbis/blob/main/tests/PriestBiS.spec.lua) | Lua 5.1 regression tests with mocked WoW APIs |\n\n## Regenerating ranking data\n\nThe addon ships with its data and does not contact the website in game. Do not edit [Data.lua](https://github.com/TrueOsiris/wowf-priestbis/blob/main/Data.lua) by hand. The exporter lives in the separate `timmer-bis-builder` workspace, not in this checkout. After refreshing the website catalog, run these Node.js commands from the WoW workspace root:\n\n```powershell\nnode timmer-bis-builder\\export-priest-addon.cjs\nnode timmer-bis-builder\\export-priest-addon.cjs --check\n```\n\nThe exporter uses the website's scoring logic and verifies the Raid and Dungeon top 20 for both specs, every bundled preset, and every relevant profession combination.\n\n## Testing and releases\n\nRun the regression suite with Lua 5.1 from the addon checkout:\n\n```powershell\nlua tests\\PriestBiS.spec.lua\n```\n\nTo build the release archives locally, use PowerShell with a fresh output directory:\n\n```powershell\n.\\.github\\package.ps1 -OutputDirectory (Join-Path $env:TEMP \"priestbis-release\")\n```\n\nIncrement only the patch number on every addon change unless a different version is requested (`1.2.20` → `1.2.21`). Update [PriestBiS.toc](https://github.com/TrueOsiris/wowf-priestbis/blob/main/PriestBiS.toc) and the version at the top of this README, then regenerate the development TOC. Add the change at the top of [PATCHNOTES.md](https://github.com/TrueOsiris/wowf-priestbis/blob/main/PATCHNOTES.md), under a heading for the new version.\n\nThe [GitHub Actions workflow](https://github.com/TrueOsiris/wowf-priestbis/blob/main/.github/workflows/release.yml) builds both ZIPs on `main`, tests the unpacked addon, and publishes the assets if that version does not already have a release. The canonical TOC version supplies both ZIP filenames, `release.json`, and the release tag. Both ZIPs install the `PriestBiS` folder. Upload the CurseForge ZIP to CurseForge manually.",
+  "releases": [
+    {
+      "tag": "v1.2.21",
+      "name": "PriestBiS 1.2.21",
+      "published": "2026-12-17",
+      "notes": "**Full Changelog**: https://github.com/TrueOsiris/wowf-priestbis/compare/v1.2.20...v1.2.21"
+    },
+    {
+      "tag": "v1.2.20",
+      "name": "PriestBiS 1.2.20",
+      "published": "2026-12-17",
+      "notes": "**Full Changelog**: https://github.com/TrueOsiris/wowf-priestbis/compare/v1.2.19...v1.2.20"
+    },
+    {
+      "tag": "v1.2.19",
+      "name": "PriestBiS 1.2.19",
+      "published": "2026-12-17",
+      "notes": "**Full Changelog**: https://github.com/TrueOsiris/wowf-priestbis/compare/v1.2.18...v1.2.19"
+    },
+    {
+      "tag": "v1.2.18",
+      "name": "PriestBiS 1.2.18",
+      "published": "2026-12-17",
+      "notes": "**Full Changelog**: https://github.com/TrueOsiris/wowf-priestbis/compare/v1.3.0...v1.2.18"
+    },
+    {
+      "tag": "v1.2.1",
+      "name": "PriestBiS 1.2.1",
+      "published": "2026-12-17",
+      "notes": "**Full Changelog**: https://github.com/TrueOsiris/wowf-priestbis/compare/v1.2.0...v1.2.1"
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/TrueOsiris/wowf-priestbis/main/img/priestbis-logo.png",
+    "https://raw.githubusercontent.com/TrueOsiris/wowf-priestbis/main/img/priestbis.png",
+    "https://raw.githubusercontent.com/TrueOsiris/wowf-priestbis/main/img/priestbis-options.png"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-17",
+    "releaseDates": [
+      "2026-12-17",
+      "2026-12-17",
+      "2026-12-17",
+      "2026-12-17",
+      "2026-12-17",
+      "2026-12-17"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "PriestBiS"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "SexyMap",
+      "Titan",
+      "TitanClassic",
+      "LibDataBroker-1.1",
+      "LibDBIcon-1.0"
+    ],
+    "savedVariables": [
+      "PriestBiSDB"
+    ]
+  }
+}

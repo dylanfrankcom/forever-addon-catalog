@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "ph4ntomicbags",
+  "repo": "Ph4ntomic/OneBag",
+  "about": "![Ph4ntomic OneBag logo](https://raw.githubusercontent.com/Ph4ntomic/OneBag/main/assets/Ph4ntomicQoL.png)\n\n# OneBag by Ph4ntomic\n\n  ![Discord: ph4ntomic_](https://img.shields.io/badge/Discord-ph4ntomic__-5865F2?logo=discord&amp;logoColor=white)\n  [![Website: ph4ntomic.de](https://img.shields.io/badge/Website-ph4ntomic.de-24292F)](https://ph4ntomic.de/)\n  [![OneBag on CurseForge](https://img.shields.io/badge/CurseForge-OneBag-B84425?logo=curseforge&amp;logoColor=white)](https://www.curseforge.com/wow/addons/onebag-)\n\n  ![Version 0.2.36](https://img.shields.io/badge/version-0.2.36-316548)\n  ![World of Warcraft Forever](https://img.shields.io/badge/WoW-Forever-785523)\n  [![MIT license](https://img.shields.io/badge/license-MIT-3E5F6A)](https://github.com/Ph4ntomic/OneBag/blob/main/addons/Ph4ntomicBags/LICENSE)\n  [![Download ZIP from GitHub](https://img.shields.io/badge/GitHub-Download%20ZIP-316548?logo=github&amp;logoColor=white)](https://github.com/Ph4ntomic/OneBag-Fresh/releases/latest/download/Ph4ntomicBags.zip)\n\n  **English** · [Deutsch](https://github.com/Ph4ntomic/OneBag/blob/main/README.de.md)\n\n  ![](https://raw.githubusercontent.com/Ph4ntomic/OneBag/main/assets/brand-accent.svg)\n\nOneBag from the **Ph4ntomicQoL** pack reduces the bag bar in **World of Warcraft Forever** to one backpack button, leaving more room for the game. Its color-coded border shows free bag space at a glance. With Auto-hide enabled, the backpack appears on hover or when you open your bags with your usual keybind.\n\n[Install OneBag](#installation) · [Features](#features) · [Settings](#settings) · [Development](#development)\n\n## Installation\n\nInstall OneBag through the CurseForge app or visit the [OneBag project page](https://www.curseforge.com/wow/addons/onebag-).\n\n**Manual installation**\n\n1. Download [`Ph4ntomicBags.zip`](https://github.com/Ph4ntomic/OneBag-Fresh/releases/latest/download/Ph4ntomicBags.zip) from GitHub.\n2. Extract the ZIP into your WoW installation's `_forever_/Interface/AddOns/` folder. The `Ph4ntomicBags` folder should sit directly inside `AddOns`.\n3. Enable **Ph4ntomic OneBag Button for Forever** in the game's AddOns list.\n\n## Features\n\n- Enable **Show Free Bag Space** for the exact number of free slots next to the backpack.\n- Adjust the green, yellow, and red thresholds and try them in the preview.\n- Move the count using the bag bar's orientation and direction in **Edit Mode → Bags**. The backpack stays visible in Edit Mode.\n\nWoW's bag updates refresh the status colors. Auto-hide responds to hover and inventory window changes, with a **5-second fallback** for changes without an event.\n\n### Before and after\n\n  ![The seven-button Blizzard bag bar with 27 free slots becomes a single OneBag backpack. Its count cycles through 32 free slots in green, 19 in yellow, and 13 in red.](https://raw.githubusercontent.com/Ph4ntomic/OneBag/main/assets/onebag-comparison.png)\n\n### Settings\n\nType `/onebag` in chat, or open **Options → AddOns → Ph4ntomic QoL → OneBag Button**.\n\nThe default colors follow the percentage of free bag slots.\n\n- **Green** at 50% or above\n- **Yellow** above 25% and below 50%\n- **Red** at 25% or below\n\nYou can change both thresholds or turn off status colors. **Auto-hide backpack display** is off by default.\n\n### Compatibility\n\n- With **Blizzard's built-in inventory**, OneBag enables **Combine Bags** at login or after `/reload`.\n- When **Bagnon** or **Baganator** manages your inventory, the backpack opens that add-on's configured view.\n\nOneBag styles the backpack on Blizzard's bag bar. If another add-on moves the backpack to its own bar, that add-on controls the layout.\n\n## Development\n\n[Architecture](https://github.com/Ph4ntomic/OneBag/blob/main/docs/architecture.md) · [Lua source code](https://github.com/Ph4ntomic/OneBag/blob/main/addons/Ph4ntomicBags/src)\n\n### VS Code\n\n- For syntax highlighting in `.toc` files, use [WoW TOC](https://marketplace.visualstudio.com/items?itemName=stanzilla.vscode-wow-toc).\n- To view `.tga` textures in the editor, use [Xarmina TGA Viewer](https://marketplace.visualstudio.com/items?itemName=Xarmina.tga-preview).\n\n### Author\n\n  [![](assets/author-portrait.png)\n**Ph4ntomic**](https://github.com/Ph4ntomic)\n\n### License\n\nOneBag is released under the [MIT License](https://github.com/Ph4ntomic/OneBag/blob/main/addons/Ph4ntomicBags/LICENSE).",
+  "releases": [
+    {
+      "tag": "v0.2.36",
+      "name": "OneBag 0.2.36",
+      "published": "2026-12-16",
+      "notes": "OneBag reduces the bag bar in World of Warcraft Forever to a single backpack button with a free-slot count, configurable status colors, and optional auto-hide.\n\n## Changes\n\n- Fixed the status colors counting the reagent bag toward the bag capacity while the free-slot count did not, which could turn the backpack yellow or red too early.\n- Made auto-hide treat restricted mouse, Edit Mode, and tooltip values as \"not shown\" instead of raising an error.\n- Removed a duplicate bag bar layout pass after each layout change.\n- Updated the bag counter checkbox to show the actual WoW setting after a blocked change.\n- Applied the color threshold reset with one update to the backpack and preview.\n\n## Installation\n\nDownload `Ph4ntomicBags.zip` and extract it into `_forever_/Interface/AddOns/`. Enable **Ph4ntomic OneBag Button for Forever** in the game's AddOns list."
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/Ph4ntomic/OneBag/main/assets/Ph4ntomicQoL.png",
+    "https://raw.githubusercontent.com/Ph4ntomic/OneBag/main/assets/onebag-comparison.png"
+  ],
+  "stats": {
+    "stars": 11,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-16",
+    "releaseDates": [
+      "2026-12-16"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Ph4ntomicBags"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "Ph4ntomicBagsDB"
+    ]
+  }
+}
