@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "hordeiconly",
+  "repo": "apathyward/Horde-IC-Only",
+  "about": "# Horde IC Only\n\nA WoW **Forever** (Interface 16001) addon. Type normally in chat and it comes out in your Horde race's accent. Modern words become Azeroth words (\"in game\" → \"in Azeroth\", \"server\" → \"realm\", \"logging off\" → \"retiring to the inn\", \"glhf\" → \"good fortune and good fighting\"). Typing shortcuts are repaired first (\"im\" → \"I'm\", \"dont\", \"cuz\", \"hellooo\"), so each race or form says them its own way.\n\n## Install\n\n1. From the [latest release](https://github.com/apathyward/Horde-IC-Only/releases/latest), download **`HordeICOnly.zip`** (not the \"Source code\" zip).\n2. Extract it into WoW Forever's `_forever_/Interface/AddOns/` folder. The zip already contains a single `HordeICOnly/` folder, so no renaming is needed.\n3. Check that the manifest is at `_forever_/Interface/AddOns/HordeICOnly/HordeICOnly.toc`, then restart the game.\n\nIf you instead grab GitHub's auto-generated \"Source code (zip)\", you'll need to rename the extracted folder (e.g. `Horde-IC-Only-1.6.2`) to exactly `HordeICOnly` yourself — the folder name must match the `.toc` file's name for WoW to recognize it.\n\n## Voices\n\n- **Orc, Troll, Tauren, Skyborne Elf:** normal and thick. Each swaps words for its own (orc \"okay\" → \"dabu\", troll \"luck\" → \"juju\", tauren \"tomorrow\" → \"when the sun rises again\", skyborne \"annoying\" → \"tiresome\") and has its own grammar (orc \"me\" speech, troll \"be\", tauren \"shall\" and long pauses, skyborne no contractions).\n- **Undead:** normal (locked jaw), thick (Gutterspeak, with clicks and clacks) and apothecary (Royal Apothecary Society).\n- **Druid forms:** bear, cat, walrus (aquatic), and travel form (cat, or chicken for Skyborne Elves). Bear talks in third person using your character's name: \"Barry need heal\".\n\nYour race is detected automatically. Gutterspeak is invented. The Thalassian phrases are from memory and unchecked.\n\n## Settings\n\nClick the bear on the minimap, or type `/hic`. Right-click the bear to turn the addon on or off.\n\nFor each channel you can turn the accent on or off and pick a voice: **Auto** (druid form, else race), **Always my race**, or a fixed voice. Guild chat is off by default. Numbered channels `/1`–`/3` are on and `/4`–`/10` (such as an OOC channel on `/6`) are off; toggle them in the settings window.\n\nStart a message with `(` or `//` to send it as is.\n\n## Commands\n\n- `/hic on|off`, `/hic status`, `/hic help`\n- `/hic race <auto|orc|troll|tauren|undead|skyborne|bear|cat|walrus|chicken>`\n- `/hic level <normal|thick|apothecary>`\n- `/hic channel <say|yell|party|raid|guild|officer|whisper|instance|emote|1-10> [on|off]`\n- `/hic voice <channel> <auto|race|voice>` (channel `1`–`10` works too)\n- `/hic forms [on|off]`, `/hic guild [on|off]`, `/hic ic [on|off]`\n- `/hic test <text>`\n- `/hic feedback [on|off]`, `/hic flag [note]`, `/hic export`, `/hic clear`\n\n## Help improve the addon (optional, off by default)\n\nTurn on \"Help improve the addon\" in settings. While on, the addon saves **word counts only** to your own saved variables: words you type, plus words in public say, yell and channel chat. It never saves sentences, player names, whispers, party, raid or guild chat.\n\n- `/hic flag` marks your last line as a bad translation.\n- `/hic export` shows a block to copy. Paste it into a \"Slang submission\" issue on GitHub. Nothing is sent automatically; WoW addons cannot use the network.\n- `/hic clear` deletes everything saved.\n\nMaintainers run `tools/propose.sh <issue numbers>`. It builds a report, runs the tests and opens a PR for review. Nothing merges on its own.\n\nCheck your game's addon rules before turning this on. The beta client may not load saved variables (bug 34 on ClassicWoWCommunity/forever-bugs), so settings and saved feedback can reset on relog.\n\n## Changelog\n\n- **1.6.1:** Deeper form voices. Bear drops \"to\" in infinitives (\"need to eat\" -> \"need eat\") and drops \"will\"/\"shall\". Cat, Walrus and Chicken get haughty/laid-back/jumpy hedging phrases. Fixed a long-standing bug: \"sure\" was always rewritten to \"indeed\", breaking \"I'm not sure\" into \"I'm not indeed\" in every voice; \"not sure\"/\"I'm sure\" are now handled correctly.\n- **1.6.0:** Deeper race voices. Orc thick occasionally drops a leading subject for clipped commands (\"Me need help\" -> \"Need help\"). Troll gets patois double negatives (\"don't know nuttin'\"). Tauren gets more formal/subjunctive phrasing (\"were I in your place\"). Skyborne gets a few dramatic-fronted phrases (\"scarcely can I credit\"). Fixed a bug where Skyborne's \"wait\" swap broke sentences like \"I would wait\".\n- **1.5.5:** Small fixes: Bear greetings and \"how are you\", Troll \"going to the\", Chicken \"weary bones\".\n- **1.5.4:** Better flow: commas after back-soon phrases, \"Barry sorry,\" and names or friends before \"that was\".\n- **1.5.3:** Fewer clucks and stutters for Chicken, fewer pauses for Walrus. Fixed \"no problem\" (Chicken, apothecary) and \"good luck\" (Orc thick). Cat thick keeps the comma after \"grooming\".\n- **1.5.2:** Fixes the repeat collapse so it catches every repeat (1.5.1 missed some). Use 1.5.2, not 1.5.1.\n- **1.5.1:** Speech flow: repeated words (\"pod-mate pod-mate\", \"orrk orrk\") are collapsed; intro phrases get a comma.\n- **1.5.0:** Cat, Walrus and Chicken rewritten with word swaps instead of tacked-on sounds; Walrus and Chicken gain a thick level. Bear keeps its caveman voice for thanks and sorry, and has world words (honey, cave, cubs). More swaps for all four races. Sounds are rarer, and openers like \"my apologies\" now get a comma.\n- **1.4.0:** about 350 more race-specific word swaps (family, feelings, time, danger, food and more) for Orc, Troll, Tauren and Skyborne; \"a idle\" now becomes \"an idle\".\n- **1.3.0:** Orc, Troll, Tauren and Skyborne voices rebuilt: words are swapped for race words instead of adding \"dabu\" or \"lok'tar\" to the end.\n- **1.2.0:** opt-in feedback and export, `tools/` for community reports, Undead thick easier to read on long words, many translation fixes, expanded dictionaries, numbered channels.\n- **1.1.0:** druid forms, per-channel voices, settings window.\n\n## Layout\n\n`Loom/` engine, `Lexicon/` word lists, `Voices/` one file per voice, `Data/` settings and feedback, `Chat/` chat hook and commands, `Interface/` window and minimap button, `tools/` community report scripts.\n\nTests: `lua5.1 tests/run.lua`\n\nAll code is original. EzAccent, TrollChat and SpeakDaTroll inspired the idea only.",
+  "releases": [
+    {
+      "tag": "v1.6.5",
+      "published": "2026-12-17"
+    },
+    {
+      "tag": "v1.6.4",
+      "published": "2026-12-17"
+    },
+    {
+      "tag": "v1.6.3",
+      "published": "2026-12-17"
+    },
+    {
+      "tag": "v1.6.2",
+      "published": "2026-12-17",
+      "notes": "## What's Changed\n* Clarify installation from the release source ZIP by @apathyward in https://github.com/apathyward/Horde-IC-Only/pull/1\n\n## New Contributors\n* @apathyward made their first contribution in https://github.com/apathyward/Horde-IC-Only/pull/1\n\n**Full Changelog**: https://github.com/apathyward/Horde-IC-Only/compare/v1.6.1...v1.6.2"
+    },
+    {
+      "tag": "Release_v1.6.1",
+      "published": "2026-12-16",
+      "notes": "Release_v1.6.1\n\nFirst test release"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-17",
+    "releaseDates": [
+      "2026-12-17",
+      "2026-12-17",
+      "2026-12-17",
+      "2026-12-17",
+      "2026-12-16"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "HordeICOnly"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "HordeICOnlyDB"
+    ]
+  }
+}
