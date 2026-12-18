@@ -1,7 +1,7 @@
 {
   "$schema": "./schema/catalog.schema.json",
   "schemaVersion": 4,
-  "version": "2026.12.18.18",
+  "version": "2026.12.18.19",
   "editions": {
     "retail": {
       "name": "World of Warcraft (Retail)",
@@ -1564,8 +1564,8 @@
         "betterbags-campingfixtures",
         "sightline",
         "arctrack",
-        "iteminfo",
         "markdownnotepad",
+        "iteminfo",
         "claude-in-wow",
         "gorloccraftscan",
         "pleebpotreminder",
@@ -1779,8 +1779,8 @@
         "buffbarter",
         "easymaillists",
         "goonbergterminal",
-        "bufftap",
         "azerothcardbinder",
+        "bufftap",
         "everythingdelves",
         "soft-targeting",
         "classicquestlog",
@@ -2373,13 +2373,13 @@
         "ultracursorfx",
         "bears-check-pets",
         "foreverauctionatorledger",
-        "itell",
         "masque-rectangle",
         "mummer",
         "myepoch",
         "taverngames",
         "arcaneconcierge",
         "holdthepull",
+        "itell",
         "livetowin",
         "lootherald",
         "luzennaforever",
@@ -16605,20 +16605,20 @@
       ],
       "similar": [
         {
-          "id": "foreverquestpath",
-          "why": "Also routes quests optimally 1-60, with terrain-aware pathfinding."
-        },
-        {
-          "id": "lorepath",
-          "why": "Shows each zone's questlines as a story map, with what you've missed."
-        },
-        {
-          "id": "tales",
-          "why": "Presents quest chains as tales to browse, with step counts in the log."
+          "id": "shortestpathforever",
+          "why": "The travel engine it hands its walking route to, so they work together."
         },
         {
           "id": "questlogrouter",
-          "why": "Orders doable quests to save travel, and guides only when you click."
+          "why": "Also plans the next quests and routes travel, but only when you click."
+        },
+        {
+          "id": "foreverquestpath",
+          "why": "Also routes the 1-60 quests with terrain-aware pathing and dungeon tracking."
+        },
+        {
+          "id": "lorepath",
+          "why": "Shows each zone's questlines as a storyline map, the same chapter view."
         }
       ],
       "from": {
@@ -21304,19 +21304,15 @@
       "similar": [
         {
           "id": "rxp-wowforeverguide",
-          "why": "The RestedXP guides whose remaining steps this plugin reads for rule matches."
+          "why": "The RestedXP guides whose remaining steps this plugin reads for item matching."
         },
         {
           "id": "arkinventoryrules-auctionator",
-          "why": "Another ArkInventory rule plugin, adding auction house prices to rule formulas."
+          "why": "Another ArkInventory rule plugin, adding Auctionator price rules to your bags."
         },
         {
           "id": "bagbloat",
-          "why": "Also flags quest items in your bags as done, still needed, or safe to delete."
-        },
-        {
-          "id": "auctionatorrestedxp",
-          "why": "Fills an auction shopping list from the same RestedXP guide steps."
+          "why": "Shows which quest items in your bags are done, still needed, or safe to delete."
         }
       ],
       "from": {
@@ -28696,12 +28692,8 @@
       },
       "similar": [
         {
-          "id": "everythingquests",
-          "why": "Includes auto-accept and auto-turn-in, plus a quest browser and map markers."
-        },
-        {
-          "id": "chattylittlenpc",
-          "why": "Plays voice lines during quest dialogue, so it pairs well with auto-accepting."
+          "id": "swiftquest",
+          "why": "Also accepts and turns in quests as you talk to the giver, with a slash command."
         }
       ],
       "from": {
@@ -38120,20 +38112,20 @@
       ],
       "similar": [
         {
-          "id": "questwalker",
-          "why": "Step-by-step 1-60 guide with arrows, quest giver to quest giver."
+          "id": "lodestar",
+          "why": "Also in-game leveling guides with a waypoint arrow and quest automation."
         },
         {
-          "id": "lodestar",
-          "why": "Leveling guides with a waypoint arrow and quest automation."
+          "id": "questwalker",
+          "why": "Step-by-step 1-60 guide with arrows, giver to giver, for every race."
         },
         {
           "id": "guidelime",
-          "why": "Leveling guides that update progress automatically as you play."
+          "why": "Leveling guides with automatic progress tracking, an alternative route system."
         },
         {
-          "id": "justlevel",
-          "why": "Leveling path with class quests and XP-per-hour guidance."
+          "id": "foreverguide",
+          "why": "Leveling guides with travel to the next zone, for either faction."
         }
       ],
       "from": {
@@ -59738,19 +59730,19 @@
       "similar": [
         {
           "id": "flightdatarecorder",
-          "why": "Times flights and remembers each route, like the flight timers here."
+          "why": "Also times flight-master flights and remembers each route, with a countdown."
         },
         {
           "id": "flytraveltimes",
-          "why": "Shows remaining flight time as a progress bar on every flight path."
+          "why": "Shows remaining flight time as a progress bar for all flight paths."
         },
         {
           "id": "farmrouteplanner",
-          "why": "Draws and optimizes farming routes, covering the farm routing side."
+          "why": "Builds optimized farming routes on the zone map and shares them as strings."
         },
         {
           "id": "beeline",
-          "why": "Follows your own leveling route with step cards and a waypoint arrow."
+          "why": "Follows your own leveling route with step cards, arrow and map pins."
         }
       ],
       "from": {
@@ -63476,15 +63468,19 @@
       "similar": [
         {
           "id": "wandererquests",
-          "why": "Also browses quest chains by class, dungeon and zone, showing where each starts."
+          "why": "Also lists quests by class, dungeon and zone in chains, with where each starts."
+        },
+        {
+          "id": "lorepath",
+          "why": "Shows each zone's questlines as a story map, with done and missed quests marked."
         },
         {
           "id": "foreverquestchain",
-          "why": "Also explores quest chains with their objectives and rewards."
+          "why": "Also browses quest chains, with objectives and rewards for each step."
         },
         {
           "id": "tales",
-          "why": "Also lists quest chains to browse, with progress shown on each step."
+          "why": "Browses quest chains as tales and tags each step's progress in the quest log."
         }
       ],
       "from": {
@@ -80750,12 +80746,16 @@
       ],
       "similar": [
         {
-          "id": "gulli-toolkit",
-          "why": "Dungeon Journal with bosses, loot chances and quest routes for each dungeon."
+          "id": "foreverdungeonroutes",
+          "why": "Dungeon maps with routes and boss order, for planning runs beyond times."
         },
         {
-          "id": "midnighthelper",
-          "why": "Boss guide for every dungeon, alongside your class quests and what to do now."
+          "id": "dungeoncrawlerforever",
+          "why": "Clickable dungeon maps with bosses and loot, opened from the world map."
+        },
+        {
+          "id": "foreverdungeonjournal-lemillermicrosoft",
+          "why": "Spoiler-light dungeon atlas and a personal journal of what you've found."
         }
       ],
       "from": {
@@ -81113,20 +81113,20 @@
       ],
       "similar": [
         {
-          "id": "gulli-toolkit",
-          "why": "Also a dungeon journal with bosses, loot drop chances and each dungeon's quests."
+          "id": "dungeonbuddy",
+          "why": "Also tracks instance quest chains, grouped by dungeon."
+        },
+        {
+          "id": "guidelime-dungeonquests",
+          "why": "Lists the dungeon quests that give rewards, XP and keys."
         },
         {
           "id": "everlookdb",
-          "why": "Covers WoW Forever dungeons, their loot and quests in game, like this one."
+          "why": "Shows dungeon loot and quests in game, with no guide window."
         },
         {
           "id": "dungeonquesthelper",
-          "why": "Horde dungeon quest prep: what to pick up, where, and whether you're ready."
-        },
-        {
-          "id": "dungeonbuddy",
-          "why": "Tracks quest chains that lead into instance quests, sorted by instance."
+          "why": "Horde-focused dungeon quest prep: what to pick up and where."
         }
       ],
       "from": {
@@ -81186,19 +81186,15 @@
       "similar": [
         {
           "id": "dungeonquestatlas",
-          "why": "Also a dungeon guide: quest chains, bosses, loot and maps for each instance."
-        },
-        {
-          "id": "dungeonbuddy",
-          "why": "Tracks quest chains that lead into instances, grouped by instance."
+          "why": "Also covers dungeon quest chains, bosses, loot and maps in one guide."
         },
         {
           "id": "guidelime-dungeonquests",
-          "why": "Lists the dungeon quests for rewards, XP and keys, as a guide."
+          "why": "Also lists the dungeon quests worth doing for rewards, XP and keys."
         },
         {
           "id": "midnighthelper",
-          "why": "Boss guide for every dungeon plus a what-to-do-now overview."
+          "why": "Also gives a boss guide for each dungeon alongside your quest overview."
         }
       ],
       "from": {
@@ -83514,20 +83510,12 @@
       },
       "similar": [
         {
-          "id": "autogroupfinder",
-          "why": "Fills your group's open roles automatically, instead of waiting for whispers."
-        },
-        {
-          "id": "betterlfg",
-          "why": "Shows groups and players at a glance, with more info to pick from."
-        },
-        {
-          "id": "terriblegroupfinder",
-          "why": "Orders groups and players, with quick messages to send them."
+          "id": "bettergroupfinder",
+          "why": "Rates group composition and adds message templates for your group listing."
         },
         {
           "id": "timbersraidsummoner",
-          "why": "Also reads incoming whispers by keyword, for summon requests."
+          "why": "Sorts incoming whispers by keyword, handling requests the same way."
         }
       ],
       "from": {
@@ -84892,15 +84880,15 @@
       "similar": [
         {
           "id": "swiftquest",
-          "why": "Also hands quests in automatically as soon as you talk to the giver."
+          "why": "Also hands quests in automatically as soon as you talk to the quest giver."
         },
         {
           "id": "autoquests",
-          "why": "Also takes and returns quests automatically, with no settings to set up."
+          "why": "Also takes and returns quests automatically, with no extra clicks."
         },
         {
           "id": "justquest",
-          "why": "Also automates turn-in and gossip choices, plus reward picking."
+          "why": "Also automates turn-ins, gossip choices and reward picking."
         }
       ],
       "from": {
@@ -94080,20 +94068,16 @@
       ],
       "similar": [
         {
-          "id": "foreverquestpath",
-          "why": "Routes your own 1-60 leveling with profession and dungeon choices built in."
+          "id": "beeline",
+          "why": "Also a route built for your character, with step card and quest tracking."
         },
         {
           "id": "justlevel",
-          "why": "Personal leveling path with dungeon guides and XP-per-hour pacing."
+          "why": "Dynamic leveling path with dungeon guides and quest automation."
         },
         {
           "id": "lodestar",
-          "why": "Route guides with quest automation and an XP pace tracker."
-        },
-        {
-          "id": "pathwise",
-          "why": "Tracks your progression and tells you the next step to take."
+          "why": "Leveling guide route with quest automation and a waypoint arrow."
         }
       ],
       "from": {
@@ -103489,19 +103473,19 @@
       "similar": [
         {
           "id": "dungeoncrawlerforever",
-          "why": "Also dungeon and raid maps, with clickable bosses, loot and abilities."
+          "why": "Also dungeon and raid maps with clickable bosses, loot and abilities."
         },
         {
           "id": "openmapdungeonroutes",
-          "why": "Same routes and boss portraits, shown inside the OpenMap world map."
-        },
-        {
-          "id": "foreverdungeonscout",
-          "why": "Adds quest prep and live quest checks for the dungeons you run."
+          "why": "Same routes and boss portraits, but inside the OpenMap world map."
         },
         {
           "id": "vulcanrunbook",
-          "why": "Logs clear times and boss splits for each run you make."
+          "why": "Logs clear times and boss splits for each run you do with these routes."
+        },
+        {
+          "id": "foreverdungeonscout",
+          "why": "Prepares the dungeon's quests and marks them on the map before you go."
         }
       ],
       "from": {
@@ -106516,11 +106500,11 @@
       "similar": [
         {
           "id": "foreverquesttint",
-          "why": "Also marks Forever-only quests, by tinting the quest window and quest names."
+          "why": "Also marks Forever-only quest names and tints the quest window to show them."
         },
         {
           "id": "foreverquestpins",
-          "why": "Adds Forever quest start markers on the map and quest icons on nameplates."
+          "why": "Adds Forever map start markers and nameplate icons, to pair with this marker."
         }
       ],
       "from": {
@@ -107958,6 +107942,16 @@
           "released": "2026-11-05"
         }
       },
+      "similar": [
+        {
+          "id": "speakstone-forever-chatter",
+          "why": "Forever NPC greeting audio that installs alongside voice packs like this one."
+        },
+        {
+          "id": "questcompletesound",
+          "why": "Adds worker voice lines on quest objective and completion progress."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -111772,12 +111766,8 @@
       ],
       "similar": [
         {
-          "id": "awa",
-          "why": "Also a gathering session tracker with an ore and herb counter and AH price scan."
-        },
-        {
-          "id": "gatherlite",
-          "why": "Keeps a history of what you gathered, across your characters."
+          "id": "fishkeeper",
+          "why": "Tracks fishing catches and prices them with TradeSkillMaster."
         }
       ],
       "from": {
@@ -111934,15 +111924,15 @@
       "similar": [
         {
           "id": "gatheringtracker",
-          "why": "Also tracks gathered items, for solo play or groups."
+          "why": "Also logs gathered items, and works for solo players and groups."
         },
         {
           "id": "awa",
-          "why": "Session tracker for mining and herbalism, with a timer and ore/herb counter."
+          "why": "Session tracker for mining and herbalism with a counter and notes."
         },
         {
           "id": "farmgod",
-          "why": "Values gathered gold and loot per session, including fishing."
+          "why": "Values gathering and loot sessions in gold, using auction prices."
         },
         {
           "id": "fishingmastery",
@@ -117959,19 +117949,19 @@
       "similar": [
         {
           "id": "arclfgfilter",
-          "why": "Also filters the group list by role, class and level, and can whisper invites."
+          "why": "Filters the same group list by role, class and level, and can whisper leaders."
         },
         {
           "id": "betterlfgfilters",
-          "why": "Same role, class and level filters on the native Looking For Group window."
-        },
-        {
-          "id": "wandereradventures",
-          "why": "Finds dungeon groups by level with a ready-to-send private message."
+          "why": "Adds role, class and level filters to the native Looking For Group window."
         },
         {
           "id": "bettergroupfinder",
-          "why": "Smart filters and message templates for the group finder, plus favourites."
+          "why": "Smart filters plus message templates for contacting group leaders."
+        },
+        {
+          "id": "rogueparty",
+          "why": "Finds dungeon groups with room for your role and whispers the leader."
         }
       ],
       "from": {
@@ -118575,20 +118565,16 @@
       ],
       "similar": [
         {
-          "id": "dungeonquestatlas",
-          "why": "Also covers dungeon quest chains, with maps and loot, as a guide."
+          "id": "guidelime-catchup",
+          "why": "Adds missing prerequisite chains and carried-over quests to Guidelime guides."
         },
         {
-          "id": "dungeonquesthelper",
-          "why": "Also tracks dungeon quest prep, showing what to pick up and where."
+          "id": "dungeonquestatlas",
+          "why": "Alternative dungeon quest guide with chains, bosses, loot and dungeon maps."
         },
         {
           "id": "dungeonbuddy",
-          "why": "Also follows quest chains leading into instances, grouped by instance."
-        },
-        {
-          "id": "guidelime-catchup",
-          "why": "Adds missing prerequisite chains to Guidelime guides it works with."
+          "why": "Shows quest chains leading into instances, tracked per instance."
         }
       ],
       "from": {
@@ -122058,24 +122044,6 @@
       },
       "optional": [
         "naowhforever"
-      ],
-      "similar": [
-        {
-          "id": "everlookdb",
-          "why": "Also shows dungeons, their loot and quests in game, as an alternative guide."
-        },
-        {
-          "id": "dungeonquestatlas",
-          "why": "Covers dungeon quests, bosses and loot in one adventure guide, like this one."
-        },
-        {
-          "id": "dungeoncrawlerforever",
-          "why": "Clickable dungeon maps with bosses and loot, shown on the map instead of a list."
-        },
-        {
-          "id": "foreverdungeonjournal-lemillermicrosoft",
-          "why": "Dungeon atlas with a discovery journal, spoiler-light, for the same dungeons."
-        }
       ],
       "from": {
         "name": "toc-title",
@@ -129792,7 +129760,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-16"
+          "released": "2026-12-18"
         },
         "classic_era_ptr": {
           "interface": "20505",
@@ -132706,16 +132674,20 @@
       },
       "similar": [
         {
-          "id": "zonebound",
-          "why": "Also a zone-aware quest tracker, showing the quests that matter where you are."
+          "id": "questking",
+          "why": "Replaces the default tracker with a lighter one that also sorts quests."
         },
         {
-          "id": "questking",
-          "why": "Lightweight replacement for the objective tracker, an alternative to sorting it."
+          "id": "trackerplus",
+          "why": "Replaces the tracker and groups quests into categories you customize."
+        },
+        {
+          "id": "bleakfibersquesttracker-forever",
+          "why": "Standalone modular tracker, an alternative to the default tracker."
         },
         {
           "id": "qfont",
-          "why": "Changes the font and backgrounds of the quest tracker this one sorts."
+          "why": "Changes the tracker's font, sizes and backgrounds to suit your taste."
         }
       ],
       "from": {
@@ -136483,15 +136455,15 @@
       "similar": [
         {
           "id": "goldperhour",
-          "why": "Also tracks gold per hour, plus auction house prices and account wealth."
-        },
-        {
-          "id": "subassembly",
-          "why": "Prices crafting trees from your auction scans and builds a shopping list."
+          "why": "Also tracks gold per hour and auction house values, shown as an info bar."
         },
         {
           "id": "perhour",
-          "why": "Gold and experience per hour, each with its own pause and reset."
+          "why": "Also tracks gold and experience per hour, each with its own pause and reset."
+        },
+        {
+          "id": "subassembly",
+          "why": "Prices crafting components from auction scans and builds a shopping list."
         }
       ],
       "from": {
@@ -161992,7 +161964,11 @@
       "similar": [
         {
           "id": "bignotebox",
-          "why": "Also a notepad: send notes to chat or capture chat into notes."
+          "why": "Also a notepad, and it can send notes to chat or capture chat as notes."
+        },
+        {
+          "id": "characternotes",
+          "why": "Also keeps notes, but attaches them to characters in tooltips and /who."
         }
       ],
       "from": {
@@ -174851,12 +174827,12 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-03"
+          "released": "2026-12-18"
         },
         "retail_ptr": {
           "interface": "120107",
           "upToDate": true,
-          "released": "2026-12-03"
+          "released": "2026-12-18"
         },
         "retail_ptr2": {
           "interface": "120105",
@@ -186032,12 +186008,16 @@
       },
       "similar": [
         {
-          "id": "wandererquests",
-          "why": "Lists quests by zone and chain, showing what each asks and who gives it."
+          "id": "questlogrouter",
+          "why": "Plans which quests to do next to save travel, a different way to pick quests."
         },
         {
-          "id": "dropoff",
-          "why": "Once quests are done, guides you to turn them in on the quickest trip."
+          "id": "foreverquestpath",
+          "why": "Routes quests and balances rewards, so it also weighs which quests pay best."
+        },
+        {
+          "id": "adventureguideforever",
+          "why": "Suggests the next quests in each zone, a different way to choose quests."
         }
       ],
       "from": {
@@ -189479,16 +189459,20 @@
       },
       "similar": [
         {
-          "id": "wowtoolsforever",
-          "why": "Also exports character, bags, bank, quests and recipes, plus auction prices."
-        },
-        {
-          "id": "kutzinventory",
-          "why": "Records bags, bank, gear, quest log and reputation for every character."
+          "id": "forevercharacterexport",
+          "why": "Exports your character's gear, bags, quests and talents as readable text."
         },
         {
           "id": "forevercharacterdataexporter",
-          "why": "Exports character, gear, spells, recipes and inventory via slash commands."
+          "why": "Exports character, talents, gear, spells, recipes and bags with slash commands."
+        },
+        {
+          "id": "wowtoolsforever",
+          "why": "Exports character, inventory, quests, skills and recipes for outside use."
+        },
+        {
+          "id": "kutzinventory",
+          "why": "Records bags, bank, gear, talents, recipes and quest log for every character."
         }
       ],
       "from": {
@@ -203861,16 +203845,8 @@
       ],
       "similar": [
         {
-          "id": "wandererquests",
-          "why": "Lists quests by chain with what each asks for, so it pairs with item quest info."
-        },
-        {
-          "id": "dungeonquestatlas",
-          "why": "Covers dungeon quests and the loot and bosses tied to them."
-        },
-        {
           "id": "everythingquests",
-          "why": "Quest Browser and Quest History, for checking quests beyond the item tooltip."
+          "why": "Quest Browser and Quest History show quests you can pick up or have finished."
         }
       ],
       "from": {
@@ -203947,19 +203923,15 @@
       "similar": [
         {
           "id": "auraquestor",
-          "why": "Also a standalone objective tracker replacing the default one."
+          "why": "Also a standalone objective tracker, built on the public quest APIs."
         },
         {
           "id": "trackerplus",
-          "why": "Another tracker replacement, with categories and nameplate target highlights."
+          "why": "Replaces the tracker too, with categories and quest target nameplate highlights."
         },
         {
           "id": "bleakfibersquesttracker-forever",
-          "why": "Lightweight standalone quest tracker, a modular alternative."
-        },
-        {
-          "id": "improvedquesttracker",
-          "why": "Adds sort options to the quest tracker, working alongside it."
+          "why": "A lightweight, modular tracker replacement for WoW Forever."
         }
       ],
       "standing": "provisional",
@@ -204916,20 +204888,20 @@
       ],
       "similar": [
         {
+          "id": "wowish",
+          "why": "Also tells you what to do next, from out-of-combat advice for your character."
+        },
+        {
           "id": "unbored",
-          "why": "Also tells you what to do next, with a cat guide and map travel."
+          "why": "Also says what to do next, through a cat guide covering events and chains."
+        },
+        {
+          "id": "adventureguideforever",
+          "why": "Suggests the next quests per zone and can walk you to each step."
         },
         {
           "id": "questloom",
-          "why": "Also points you to the next quest stop, cutting down on backtracking."
-        },
-        {
-          "id": "lorepath",
-          "why": "Shows where the next quest in each questline starts, on a storyline map."
-        },
-        {
-          "id": "wowish",
-          "why": "Also suggests what is worth doing next for your character, out of combat."
+          "why": "Points to the next stop among your active quests, cutting backtracking."
         }
       ],
       "from": {
@@ -205377,16 +205349,20 @@
       ],
       "similar": [
         {
-          "id": "beeline",
-          "why": "Also a step-by-step route with a waypoint arrow and live quest tracking."
+          "id": "lodestar",
+          "why": "Also a full 1-60 guide with a waypoint arrow and quest automation."
         },
         {
-          "id": "rxp-wowforeverguide",
-          "why": "Same kind of 1-60 guide, covering every race and class."
+          "id": "beeline",
+          "why": "Same step-by-step route with a waypoint arrow and live quest tracking."
+        },
+        {
+          "id": "macquest",
+          "why": "Another 1-60 guide with a guide arrow and auto accept and turn-in."
         },
         {
           "id": "guidelime",
-          "why": "Leveling guides that update progress automatically as you quest."
+          "why": "Leveling guides with automatic progress updates, a different guide engine."
         }
       ],
       "from": {
@@ -205743,8 +205719,16 @@
       },
       "similar": [
         {
+          "id": "quickquest",
+          "why": "Quick Abandon was merged into this quest automation add-on."
+        },
+        {
           "id": "recklessabandon",
-          "why": "Also quickly abandons quests, a standalone tool for the same job."
+          "why": "Also a fast tool for abandoning quests, with a reckless approach."
+        },
+        {
+          "id": "gulli-questcleaner",
+          "why": "Abandons low-level quests in bulk, after showing a list first."
         }
       ],
       "from": {
@@ -210597,16 +210581,8 @@
       ],
       "similar": [
         {
-          "id": "gulli-questcleaner",
-          "why": "Also abandons quests in bulk, low-level ones, with a list shown before removal."
-        },
-        {
-          "id": "quickabandon",
-          "why": "Also abandons quests quickly, by Alt-clicking each one in the log."
-        },
-        {
           "id": "classicquestlog",
-          "why": "Full quest log with an Abandon button on each quest's details."
+          "why": "Quest log with its own Abandon button, alongside zone list and details."
         }
       ],
       "from": {
@@ -216562,19 +216538,19 @@
       "similar": [
         {
           "id": "questie",
-          "why": "The quest tracker these tabs sit on top of; works together with it."
+          "why": "The quest tracker these tabs dock onto; Questie provides the map and tracking."
         },
         {
           "id": "rxpguides-quests",
-          "why": "The RestedXP tab's custom quest guides, shown in-game."
+          "why": "Adds the RestedXP quest guides that its RestedXP tab shows."
+        },
+        {
+          "id": "rxpdialoguebadges",
+          "why": "Marks quest offers that match the current RestedXP step in Dialogue UI."
         },
         {
           "id": "restedxpwaypoint",
-          "why": "Shows RestedXP navigation on the Waypoint UI, matching the RestedXP tab."
-        },
-        {
-          "id": "bleakfibersquesttracker-forever",
-          "why": "Alternative lightweight quest tracker, if you'd rather not use Questie's."
+          "why": "Shows RestedXP navigation on the Waypoint UI arrow."
         }
       ],
       "from": {
@@ -222554,20 +222530,20 @@
       ],
       "similar": [
         {
-          "id": "navegao",
-          "why": "Also a fastest-route planner from A to B, with flights and hearthstone included."
-        },
-        {
-          "id": "fogbreaker",
-          "why": "Also an optimized route planner using flight paths and shared paths."
-        },
-        {
           "id": "shortestpathforever-ldb",
-          "why": "Shows the active journey destination and its controls in a DataBroker display."
+          "why": "Shows the active journey destination and its controls in a data bar."
         },
         {
-          "id": "flytraveltimes",
-          "why": "Adds a progress bar showing remaining time on flights you take."
+          "id": "adventureguideforever",
+          "why": "Suggests next quests and walks you to them using this planner."
+        },
+        {
+          "id": "navegao",
+          "why": "Also plans the fastest route, with flights and hearthstone included."
+        },
+        {
+          "id": "zugzuggo",
+          "why": "Walks a route to your map pin along real paths, with its own arrow."
         }
       ],
       "from": {
@@ -238704,20 +238680,20 @@
       ],
       "similar": [
         {
-          "id": "adventureguideforever",
-          "why": "Also browses zone stories as chapters, with journeys you pick on the map."
-        },
-        {
-          "id": "lorepath",
-          "why": "Shows each zone's questlines as a storyline map, with what you've missed."
+          "id": "foreverquestchain",
+          "why": "Also explores quest chains, with their objectives and rewards listed."
         },
         {
           "id": "completao",
-          "why": "Quest chain trees with where each quest starts and map markers."
+          "why": "Shows quest chain trees with requirements and where each quest starts."
         },
         {
-          "id": "foreverquestpins",
-          "why": "Adds start markers on the map and nameplates for quests you haven't accepted."
+          "id": "lorepath",
+          "why": "Maps each zone's questlines as a storyline, showing what you've missed."
+        },
+        {
+          "id": "questinggate",
+          "why": "Quest maps and a tracker that also uses QuestieDB, so they pair well."
         }
       ],
       "from": {
@@ -247644,20 +247620,20 @@
       },
       "similar": [
         {
-          "id": "subassembly",
-          "why": "Also plans crafts from AH prices, with shopping list and craft queue."
+          "id": "vendorprofit",
+          "why": "Ranks profitable crafts by auction or vendor sale, then shops and crafts them."
         },
         {
-          "id": "craftingandfarmingforever",
-          "why": "Also ranks recipe profit, shares a craft queue and builds a live shopping list."
+          "id": "subassembly",
+          "why": "Prices the whole component tree and builds a shopping list and craft queue."
+        },
+        {
+          "id": "profiteer",
+          "why": "Ranks what your characters can craft by profit, with price history and charts."
         },
         {
           "id": "craftpath",
-          "why": "Also finds the cheapest leveling route using live Auction House prices."
-        },
-        {
-          "id": "vendorprofit",
-          "why": "Also ranks crafts by profit, sold at auction or to a vendor, with shopping."
+          "why": "Finds the cheapest or fastest way to level a profession from live AH prices."
         }
       ],
       "from": {
@@ -251339,19 +251315,19 @@
       "similar": [
         {
           "id": "shyauction",
-          "why": "Also gives your next quest step and the way there, with leveling guides."
+          "why": "Also gives your next quest step and the way there, as a command."
         },
         {
-          "id": "tales",
-          "why": "Browses quest chains as tales you can do, another way to pick what's next."
-        },
-        {
-          "id": "questlogrouter",
-          "why": "Suggests quests you can do now and plans them to save travel."
+          "id": "adventureguideforever",
+          "why": "Suggests the next quests in each zone and can walk you to each one."
         },
         {
           "id": "bagquests",
-          "why": "Follows bag-reward quest chains with a next step and map pins."
+          "why": "Follows the quest chains that reward bags, with a next step and map pins."
+        },
+        {
+          "id": "questlogrouter",
+          "why": "Suggests quests you can do now and orders them to save travel."
         }
       ],
       "from": {
@@ -253175,16 +253151,12 @@
       },
       "similar": [
         {
-          "id": "narcissus",
-          "why": "Its in-game studio pairs with vertical framing for staged character shots."
-        },
-        {
           "id": "conceal",
-          "why": "Hides frames and action bars, leaving a cleaner screen to crop for video."
+          "why": "Hides the player frame and action bars, for a cleaner layout on camera."
         },
         {
-          "id": "basicbuffs",
-          "why": "Moves the buff frame, helping you place UI for a vertical layout."
+          "id": "minimapbuttonframeredux",
+          "why": "Gathers minimap buttons into one frame, tidying the screen for recording."
         }
       ],
       "from": {
@@ -254242,16 +254214,6 @@
           "released": "2026-10-25"
         }
       },
-      "similar": [
-        {
-          "id": "questwithfriends",
-          "why": "Also lists quest differences with party members, as an alternative to this one."
-        },
-        {
-          "id": "partypace",
-          "why": "Shows party quest progress while leveling together, with a leveling focus."
-        }
-      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -255047,15 +255009,19 @@
       "similar": [
         {
           "id": "grupofacil",
-          "why": "Also finds dungeon groups by level, class and role, with a ready-made message."
-        },
-        {
-          "id": "betterlfg",
-          "why": "Cleaner view of all groups and players, with more info and better filters."
+          "why": "Finds dungeon groups by level, class and role, with a ready message to send."
         },
         {
           "id": "arclfgfilter",
-          "why": "Filters the group list by role, class and level, and whispers invited players."
+          "why": "Alternative: filters the Looking For Group list by role and level."
+        },
+        {
+          "id": "betterlfg",
+          "why": "Alternative: a cleaner Group Finder with more info on each group."
+        },
+        {
+          "id": "easygroupbuilder",
+          "why": "Works alongside it: lists players who whisper you, with an invite button."
         }
       ],
       "from": {
@@ -268426,19 +268392,15 @@
       "similar": [
         {
           "id": "wayfarerstale",
-          "why": "Also tells quest stories, short and spoiler-free, for the chains you run."
+          "why": "Short spoiler-free stories for your quests, in the same storytelling spirit."
         },
         {
           "id": "lorescribe",
-          "why": "Saves quest text and NPC dialogue so you can reread the letter's backstory."
+          "why": "Saves quest text and NPC dialogue so you can reread the people you helped."
         },
         {
           "id": "chattylittlenpc",
-          "why": "Plays recorded voice lines for quest NPCs, adding to the roleplay feel."
-        },
-        {
-          "id": "immersion",
-          "why": "Replaces the quest and gossip windows with a roleplay-style presentation."
+          "why": "Plays recorded voice lines for quests and gossip, so NPCs speak to you."
         }
       ],
       "from": {
@@ -269648,19 +269610,19 @@
       "similar": [
         {
           "id": "levelpath",
-          "why": "Also ranks XP-per-hour routes from your character and says when to switch zones."
+          "why": "Also plans the best XP-per-hour route and says when to switch zones."
         },
         {
           "id": "justlevel",
-          "why": "Also tracks XP per hour to pick where to level, with a guide per dungeon."
+          "why": "Also tracks XP per hour and gives dynamic leveling paths by zone."
+        },
+        {
+          "id": "foreverquestpath",
+          "why": "Also plans quest routes and tracks dungeon unlocks, for leveling choices."
         },
         {
           "id": "questlogrouter",
-          "why": "Suggests quests you can do now and orders them to save travel time."
-        },
-        {
-          "id": "questie",
-          "why": "Shows quest data on the map, the same database this add-on reads."
+          "why": "Also plans quests you can do now, ordered to cut travel between them."
         }
       ],
       "from": {
