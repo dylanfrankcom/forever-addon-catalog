@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "azerothmercantileexchange",
+  "repo": "Evanion/wow-addons",
+  "about": "# WoW Forever addons\n\nAddons for World of Warcraft: Forever, one folder each under `addons/`.\n\n| Addon | What it does |\n|---|---|\n| [Azeroth Mercantile Exchange](https://github.com/Evanion/wow-addons/blob/main/addons/AzerothMercantileExchange) (AME) | Auction house prices over time, with charts, signals, crafting and a ledger |\n| [Azeroth Department of Armaments](https://github.com/Evanion/wow-addons/blob/main/addons/AzerothDepartmentOfArmaments) (ADA) | Gear scores, best-in-slot lists and loot for raids |\n| [Reagent Ordering and Supply Exchange](https://github.com/Evanion/wow-addons/blob/main/addons/ReagentOrderingAndSupplyExchange) (ROSE) | Keeps reagents and consumables stocked from vendors and the bank |\n| [Nuisance and Offender Registry of Azeroth](https://github.com/Evanion/wow-addons/blob/main/addons/NuisanceAndOffenderRegistryOfAzeroth) (NORA) | An ignore list the whole guild shares, with notes |\n| [League of Loot Allocation](https://github.com/Evanion/wow-addons/blob/main/addons/LeagueOfLootAllocation) (LOLA) | A clearer frame for group loot rolls |\n\n## Development\n\nEach addon is worked on from its own folder, with its own tests and settings (Lua 5.1, luacheck, busted, StyLua):\n\n```bash\ncd addons/ReagentOrderingAndSupplyExchange\nbash scripts/fetch-libs.sh\nluacheck . && busted && stylua --check .\n```\n\n- **In the game:** link the addon's folder into `World of Warcraft\\_forever_\\Interface\\AddOns\\` with a directory\n  junction, then `/reload`.\n- **A zip to share:** `bash tools/package.sh ReagentOrderingAndSupplyExchange 0.1.0` builds it in that\n  addon's `dist/` folder.\n- **CI** checks and packages the addons a pull request touches, and all of them when shared files change.\n- **Releases:** see [RELEASING.md](https://github.com/Evanion/wow-addons/blob/main/RELEASING.md).\n\n## Licence\n\nEach addon carries its own licence files. Data folders and standalone libraries carry their own `LICENSE`.",
+  "releases": [
+    {
+      "tag": "v0.7.1",
+      "published": "2026-12-17",
+      "notes": "## [0.7.1](https://github.com/Evanion/ame/compare/v0.7.0...v0.7.1) (2026-12-16)\n\n### Fixes\n\n* the release zip includes LibEditMode, which the toast's Edit Mode support loads ([4565e29](https://github.com/Evanion/ame/commit/4565e290c07449ff4a4013341b078835dc5a314d))"
+    },
+    {
+      "tag": "v0.7.0",
+      "published": "2026-12-16",
+      "notes": "## [0.7.0](https://github.com/Evanion/ame/compare/v0.5.0-beta.1...v0.7.0) (2026-12-16)\n\n### New\n\n* /amedev sync says what recipes you share and whether they went out ([37aa1a9](https://github.com/Evanion/ame/commit/37aa1a9bac182a3d30f3066217ce3daac7a02702))\n* a guild's banker can keep the guild bank's trades apart from their own ([4892ee5](https://github.com/Evanion/ame/commit/4892ee5ebeebed8ef15d3a9628eab989488ae4ab))\n* a kind of armour opens to its slots in the Market category list ([802f8e9](https://github.com/Evanion/ame/commit/802f8e9a348dc60d9804ceb9ca00bf2267d70bd7))\n* a sharing request can be declined or blocked; Sharing says what last came in or was rejected ([27e2be6](https://github.com/Evanion/ame/commit/27e2be67aa05686e27f4e25cc033cb7ea9414283))\n* a shopping list at the auction house searches itself and buys from a bar you can't miss ([adc50d5](https://github.com/Evanion/ame/commit/adc50d5fde94f0ba3a4e92064d953d1b016863c6))\n* a toast says what a click added to a shopping list or the craft queue ([5387c78](https://github.com/Evanion/ame/commit/5387c78ba5081e291db656a681c2427809016bd4))\n* AME learns which consumables each character uses up ([7156d9c](https://github.com/Evanion/ame/commit/7156d9cfee13b517ceefc881268bde772bc9dbee))\n* AME's background work waits in dungeons, raids, battlegrounds and arenas ([d44fd82](https://github.com/Evanion/ame/commit/d44fd8244020a1e5203968870b93a947e60d535c))\n* an item's alert takes a typed price below and above at once, beside the suggestions ([8e31d3e](https://github.com/Evanion/ame/commit/8e31d3ec40ef5b6f6310b525388ece4fa8843943))\n* at the auction house, Leveling buys the path's recipes and reagents from a bar over the steps ([271b3a0](https://github.com/Evanion/ame/commit/271b3a01d8b71d765b4419999909788c832a477b))\n* Auctions (was Screener) filters by required level, item level and usable by you ([205a094](https://github.com/Evanion/ame/commit/205a094a5e8ee56fb947d01c809f972291b68610))\n* Baganator's AME: worth sort sorts the bank too ([8aa791a](https://github.com/Evanion/ame/commit/8aa791aea0f6af4a26b052f386d76509f955a2e9))\n* beside the game's auction house window, AME sits against it and its Item page follows it ([f421dc9](https://github.com/Evanion/ame/commit/f421dc98ce849d3886ac5a46dc290d9ddee0fa42))\n* Crafting gets Sell or refine back, and To learn its character, gap and usable filters ([a80cbb6](https://github.com/Evanion/ame/commit/a80cbb6921fed6371eb6ec10c65ce0b43d57277b))\n* crafting profits and Leveling count your Professions Legacy Tree perks ([ebf0f29](https://github.com/Evanion/ame/commit/ebf0f29c8c2d1163ce155ebe1c23782be0ba4541))\n* Guild Crafters opens by profession, and Guildmates asks players for their recipes ([f8bc8d7](https://github.com/Evanion/ame/commit/f8bc8d74cdda071fb622f5d237f5fb8b9d30a0be))\n* Guild Crafters shows each crafter's cooldown on recipes that have one ([676defd](https://github.com/Evanion/ame/commit/676defda481bc4c71bf162c93a43d4f6220d5e29))\n* Home suggests stocking up on the consumables you use while they're cheap ([e255dc7](https://github.com/Evanion/ame/commit/e255dc7af061ad15c66048a8cbbdc6d2b9036cd2))\n* Home's gold line adapts to the history: hourly 1D and 2D, then 7D and 30D ([550c47f](https://github.com/Evanion/ame/commit/550c47ffbd3240ff42e82bf5dad58b779ea28e63))\n* items you already hold can be marked as the guild's from Portfolio's Positions ([b408691](https://github.com/Evanion/ame/commit/b408691b44c1dd912a760840fc005e4cdf91a951))\n* Market gets its statistics switch, watchlist delete, Age and Phase columns and row hovers ([08b3e56](https://github.com/Evanion/ame/commit/08b3e56a4a5c87a0847e622dc190a13abb995061))\n* Portfolio's Listed card says what it adds up on hover, and the Guide names who made AME ([8d589ba](https://github.com/Evanion/ame/commit/8d589babf41f61d6e81eb141810de798260b0ad6))\n* Record reads the professions AME hasn't, one a click, from Your professions and Home ([4062fdf](https://github.com/Evanion/ame/commit/4062fdfd9fc204e1e82f3903cf912b8ac13bf9a8))\n* searches through Auctionator's classic auction house window are recorded too ([a9c1823](https://github.com/Evanion/ame/commit/a9c18231cf3945fe43b7d7e3ac071fa73734944a)), closes [#7](https://github.com/Evanion/ame/issues/7)\n* the Guide describes the current window, in short paragraphs and lists ([9ab058f](https://github.com/Evanion/ame/commit/9ab058f3eade05aab6d86b6dcbeb472590b6260a))\n* the Guide has bullet lists, and Crates and writs is explained with them ([7e50cab](https://github.com/Evanion/ame/commit/7e50cabaa681beb2bc1fa26ad8442988ad334b70))\n* the item page's Crafting card lists what the item goes into, the most profitable first ([254da81](https://github.com/Evanion/ame/commit/254da8115375d787d4f78c5331a173341971f5bb))\n* the Market's signal filter is one dropdown beside quality ([7674405](https://github.com/Evanion/ame/commit/7674405ab98704d7983468f3760bae461812b850))\n* the new window is the default; /ame old swaps to the previous one ([a7beead](https://github.com/Evanion/ame/commit/a7beead467f0e80ce78e894ffad35ac1939c6cf6))\n* the title bar's scan button stands out, and after a scan says \"Rescan in\" ([15acda4](https://github.com/Evanion/ame/commit/15acda4e0a2e2b4de935c3e90e021058a4162806))\n* toasts move in Edit Mode, slide in, and say when an auction sells or expires ([82c17fe](https://github.com/Evanion/ame/commit/82c17fea00668ce4f7cc479d36bd9367226e32f3))\n* watchlists ignore the filters; double-click the search box to clear everything ([e7c6a08](https://github.com/Evanion/ame/commit/e7c6a088135c98cead2b6f2c9746f69b451cb35d))\n* Waylaid Crates and Craftsman's Writs show what a favor or a point of reputation costs ([715f513](https://github.com/Evanion/ame/commit/715f51348e455b8b3c880af224272e8f069237bb))\n\n### Fixes",
+      "truncated": true
+    },
+    {
+      "tag": "v0.6.0",
+      "published": "2026-12-06",
+      "notes": "## [0.6.0](https://github.com/Evanion/ame/compare/v0.6.0-beta.3...v0.6.0) (2026-12-06)\n\n### Fixes\n\n* a profession link clicked with AME open shows the game's window in front of AME ([b235359](https://github.com/Evanion/ame/commit/b23535986a979c2026c250449e1def982c2a932d))\n* a search at the auction house looks in the category picked on the left ([c75d1e7](https://github.com/Evanion/ame/commit/c75d1e720f140ba6c9bf39190032344ca0ea7688))\n* Craft next says what to fetch first when nothing in the queue can be crafted yet ([c9a99a9](https://github.com/Evanion/ame/commit/c9a99a9b44a471325ac1f3d49d9b9c952771d9d2))\n* Filters at the auction house has no category list of its own, the sidebar is the category ([3c66cfc](https://github.com/Evanion/ame/commit/3c66cfc61bafd78f68f6332f14f0c6a312ac1fc3))\n* what you open in AME's window loads in combat and in instances again ([2d4baff](https://github.com/Evanion/ame/commit/2d4baffc68f07df97b0f8b5a1c6d20c07b8bf186))"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 12,
+    "contributors": 2,
+    "lastRelease": "2026-12-17",
+    "releaseDates": [
+      "2026-12-17",
+      "2026-12-16",
+      "2026-12-06"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "AzerothMercantileExchange",
+      "AzerothMercantileExchange_History"
+    ],
+    "editions": [
+      "forever",
+      "retail"
+    ],
+    "optional": [
+      "Auctionator",
+      "Baganator",
+      "Ace3",
+      "LibDeflate",
+      "LibEditMode",
+      "LibDataBroker-1.1",
+      "LibDBIcon-1.0",
+      "LibSharedMedia-3.0"
+    ],
+    "savedVariables": [
+      "AME_DB"
+    ]
+  }
+}

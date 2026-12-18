@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "executerange",
+  "repo": "stavroskasidis/ExecuteRange-WowAddon",
+  "about": "# Execute Range\n\nRepository for the *Execute Range* World of Warcraft addon (retail and WoW\nForever):\nhttps://www.curseforge.com/wow/addons/execute-range\n\n```\nsrc/             the addon folder (ExecuteRange.toc, Core, Settings, Libs, README, ...)\naddon.json       addon name, version, CurseForge project id and flavors (with the game folder each deploys to)\nbuild.ps1        copies src\\ into build\\ExecuteRange\\ and zips it for CurseForge\ndeploy.ps1       builds and copies the addon into the installed game\npublish.ps1      builds, writes the changelog and uploads the zip to CurseForge (run by CI)\nCHANGELOG.md     release notes, one \"## <version>\" section per release\n.github/         CI (master only): checks and builds every push, releases version bumps\nbuild/           build output (git-ignored)\ncurseforge/      logo, screenshots and project-page text for CurseForge (make_images.ps1 renders the images)\n```\n\nSee [src/README.md](https://github.com/stavroskasidis/ExecuteRange-WowAddon/blob/master/src/README.md) for what the addon does.\n\n## Building\n\n```powershell\n.\\build.ps1\n```\n\nThis produces\n\n```\nbuild\\ExecuteRange\\                    the addon folder\nbuild\\ExecuteRange-<version>.zip       the CurseForge upload\n```\n\nThe zip has the addon folder as its root entry\n(`ExecuteRange/ExecuteRange.toc`, ...), which is the layout CurseForge\nrequires. Editor files in `src/` (`.vscode`, `*.wowproj`, `*.wowsln`,\n`*.user`) are left out.\n\n## Versioning\n\nThe version is defined once, in [addon.json](https://github.com/stavroskasidis/ExecuteRange-WowAddon/blob/master/addon.json). The `.toc` says\n`## Version: @project-version@`, and the build replaces that placeholder\n(in any `.toc`, `.lua` or `.md` file) with the version from `addon.json`,\nwhich also names the zip.\n\n`addon.json` also holds the addon folder name (`\"name\"`), the CurseForge\nproject id (the \"Project ID\" on the project's CurseForge page) and the\nflavors (Retail and Forever), i.e. the game folders `deploy.ps1` copies the\nbuild into. Every flavor gets the same build: one `.toc`, whose\n`## Interface:` line lists each flavor's Interface version, and one zip.\n`\"gameDir\"` is one folder name or a list of them; with a list, the addon is\ndeployed into each one that is installed.\n\n## Releasing\n\nBump `\"version\"` in `addon.json`, add a `## <version>` section with the\nrelease notes to [CHANGELOG.md](https://github.com/stavroskasidis/ExecuteRange-WowAddon/blob/master/CHANGELOG.md) in the same commit, and push to\n`master`. The CI workflow ([.github/workflows/build.yml](https://github.com/stavroskasidis/ExecuteRange-WowAddon/blob/master/.github/workflows/build.yml))\nthen:\n\n1. checks the Lua syntax (Lua 5.1) and that every file the `.toc` lists\n   exists, and builds (this part runs on every push to `master`; the\n   built addon folder is kept as the run's artifact);\n2. because the push changed the version and `v<version>` is not tagged yet,\n   runs `publish.ps1`, which builds the zip, writes the changelog and uploads\n   the zip to CurseForge;\n3. creates the GitHub release `v<version>` (which creates the tag) with the\n   zip and the same notes.\n\nDetails:\n\n- **Setup:** `curseforge.projectId` in `addon.json` and the repository secret\n  `CURSEFORGE_API_TOKEN` (a CurseForge API token from\n  https://authors.curseforge.com/#/settings/api-tokens). Without either,\n  `publish.ps1` stops before uploading anything.\n- **Changelog:** the `## <version>` section of `CHANGELOG.md`; without one,\n  the commit subjects since the previous release (merges and bare \"version\n  bump\" commits left out).\n- **Game versions:** each `## Interface:` entry of the `.toc` is tagged with\n  its own patch (120107 -> 12.1.7, 16001 -> 1.60.1) and with CurseForge's\n  newest patch of that major.minor (CurseForge may list a patch before it is\n  live). To pick them by hand, list CurseForge's version names in `addon.json`:\n  `\"curseforge\": { \"projectId\": ..., \"gameVersions\": [\"12.1.7\", \"1.60.1\"] }`.\n- **Release type:** a version whose suffix contains `alpha` or `beta`\n  (`4.1.0-beta1`) goes to CurseForge as that type and is a pre-release on\n  GitHub; any other version is a release.\n- **Retrying:** a version is released once (its `v<version>` tag marks it).\n  If a release job fails, fix the cause and use *Run workflow* on the Build\n  workflow in the Actions tab: a manual run releases the current version if\n  it is not tagged yet. If the CurseForge upload went through but the GitHub\n  release failed, create the release by hand instead (a re-run would upload\n  the file to CurseForge twice).\n\nLocally, `.\\publish.ps1 -DryRun` builds and prints the changelog (and, with\n`$env:CURSEFORGE_API_TOKEN` set, the game versions it would tag) without\nuploading.\n\n## Deploying to the game\n\n```powershell\n.\\deploy.ps1                 # build + deploy to every installed flavor\n.\\deploy.ps1 -Flavor Forever # just one\n.\\deploy.ps1 -Reset          # forget the stored WoW location and ask again\n```\n\nThe first run asks for the WoW install folder (the one that contains\n`_retail_` and `_forever_`) and stores it in `deploy.config.json`, which is\ngit-ignored. The script mirrors `build\\ExecuteRange\\` into the AddOns folder\nof each installed flavor declared in `addon.json` (files\nremoved here are removed there too); it never touches anything outside the\naddon folder. Type `/reload` in game afterwards.",
+  "releases": [
+    {
+      "tag": "v5.0.0",
+      "published": "2026-12-17",
+      "notes": "## Execute Range 5.0.0\n\n- World of Warcraft: Forever is supported, in the same download as Retail.\n- Forever spells, at every rank: Warrior Execute, Paladin Hammer of Wrath,\n  Priest Shadow Word: Death (with Early Demise) and Warlock Shadow Bolt and\n  Searing Pain (with Decimation).\n- Updated for Retail 12.1.7."
+    }
+  ],
+  "stats": {
+    "stars": 2,
+    "openIssues": 1,
+    "contributors": 1,
+    "lastRelease": "2026-12-17",
+    "releaseDates": [
+      "2026-12-17"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "ExecuteRange"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "ExecuteRangeDB"
+    ]
+  }
+}

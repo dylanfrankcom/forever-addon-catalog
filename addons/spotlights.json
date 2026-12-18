@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "spotlights",
+  "repo": "ljosberinn/spotlights",
+  "about": "- [Curseforge](https://www.curseforge.com/wow/addons/spotlights)\n- [Wago](https://addons.wago.io/addons/spotlights)\n\nSpotlights allows you to pick multiple raid members and create separate frames for them in order to single them out without having to keep track their position in your other frames. The name is coined by Cells (RIP) eponymous feature.\n\nUse `/spotlights options` to configure.\n\nThis addon is also an experiment/exploration of AI-based addon development with heavy steering. I've authored multiple addons in the past - the goal of this one to not write a single line of code was achieved. The addon is not perfect, but it's performance is decent and the featureset would've taken me at least 4-6 times as long to write.",
+  "releases": [
+    {
+      "tag": "1.3",
+      "published": "2026-12-18",
+      "notes": "v1.3\n\n## General\n\n- 12.2 Compatibility\n- spotlights can glow around their frame while an aura is up, set per category under Auras > Appearance > Frame Glow\n- hovering a spotlight that has just appeared no longer throws a Lua error about `C_TooltipInfo.GetUnit`\n- spotlights now do far less work on every health update and roster change\n- spotlights no longer keep the previous player's name after the group changed while the grid was hidden\n- spotlights growing from the center no longer sit off-center after a resize until the next roster change\n- a name or health text font provided by another addon is now applied as soon as that addon loads it\n- dropdowns with many entries, such as bar textures, borders and fonts, now scroll"
+    },
+    {
+      "tag": "1.2.2",
+      "published": "2026-12-14",
+      "notes": "v1.2.2\n\n## General\n\n- 12.1.7 Compatibility\n- aura categories are now icon tabs on the right edge of the settings window, and each is switched on and off in a new Enabled section at the top of its Appearance sub-tab\n- every checkbox in the settings window now uses the same box as the game's own settings\n- spotlights keep showing their units' real auras while Edit Mode is open\n- spotlights, their aura displays and the grid previews now stay on whole pixels when the frame scale or the UI scale changes"
+    },
+    {
+      "tag": "1.2.1",
+      "published": "2026-10-15",
+      "notes": "v1.2.1\n\n## General\n\n12.1.5 Compatibility\n\n## Bug Fixes\n\n- roster changes no longer occasionally throw a Lua error about `UnitGroupRolesAssigned`"
+    },
+    {
+      "tag": "1.2.0",
+      "published": "2026-10-05",
+      "notes": "v1.2.0\n\n## Features\n\n- players added automatically in a party are now ordered tank first and healer last when Tank or Healer is ticked, and are taken back out of the grid when you leave the party\n- Grow Horizontally and Grow Vertically can now be Centered, growing the grid evenly around its position\n- spotlights can now have a border, set under Appearance > Frame > Border\n- in a raid, spotlights of members who are not in your instance are now hidden until they arrive, toggled under Roster > Hide Members Outside The Instance (on by default)"
+    },
+    {
+      "tag": "1.1.2",
+      "published": "2026-08-29",
+      "notes": "v1.1.2\n\n## Features\n\n- click casting can now be bound to keyboard keys and the mouse wheel, not only mouse buttons\n- the settings window is now available in combat\n  - changes apply upon leaving combat where needed\n  - click-casting cannot be changed in combat\n- added Load Conditions\n  - you can now disable Spotlights on a per-spec basis\n  - the minimap icon will turn red when its currently disabled\n- \"Add all DPS automatically while in a Party\" is now a role picker like Auto-Remove\n  - aimed at Augmentation Evokers wanting to focus Tank + DPS in dungeons\n- added a new option to automatically remove Offline players from the grid after a configurable time\n- added NSRT Nicknames support\n  - this still depends on https://github.com/Reloe/NorthernSkyRaidTools/pull/272\n  - once its released, you'll also need to `Enable Nicknames` in NSRT Options, then `Enable Spotlights Nicknames`\n\n## Bugfixes\n\n- binding a key that you already have a keybind on now asks for confirmation first\n- role icons should now reliably work\n- Sense Power icons should no longer change mid-window\n- the grid no longer changes position based on the former center anchor when a new row or column is added"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 1,
+    "contributors": 1,
+    "lastRelease": "2026-12-18",
+    "releaseDates": [
+      "2026-12-18",
+      "2026-12-14",
+      "2026-10-15",
+      "2026-10-05",
+      "2026-08-29",
+      "2026-08-17",
+      "2026-08-15",
+      "2026-08-08",
+      "2026-08-08"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Spotlights"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "LibSharedMedia-3.0",
+      "LibDataBroker-1.1",
+      "LibDBIcon-1.0",
+      "NorthernSkyRaidTools"
+    ],
+    "savedVariables": [
+      "SpotlightsSaved"
+    ]
+  }
+}
