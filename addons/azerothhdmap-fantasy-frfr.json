@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "azerothhdmap-fantasy-frfr",
+  "repo": "M3nace/AzerothHDMap_Fantasy_frFR",
+  "about": "![Azeroth HD Map – Fantasy FR](https://raw.githubusercontent.com/M3nace/AzerothHDMap_Fantasy_frFR/main/icon.png)\n\n# Azeroth HD Map – Fantasy style (Français)\n\nThe **Fantasy style** of [Azeroth HD Map](https://github.com/k3nch4n-wow/azeroth-hd-map) for World of Warcraft: Forever, with French place names: *Hurlevent*, *Forêt d'Elwynn*, *Marais des Chagrins*, *Les Carmines*…\n\nThe 57 maps of the English Fantasy pack (every zone and capital, Kalimdor, the Eastern Kingdoms, the world map, the battlegrounds and WoW: Forever's new zones). Each English label was erased and the French name was painted in its place, in a similar engraved style. The names are the ones your French game client uses.\n\nThe Fantasy art is by k3nch4n, author of Azeroth HD Map, and is published here with their permission.\n\n## Install\n\n1. Install **Azeroth HD Map** (0.8.0 or later) and its **Fantasy style** pack.\n2. Install this pack from CurseForge, or copy the `AzerothHDMap_Fantasy_frFR` folder of a release zip into `World of Warcraft\\_forever_\\Interface\\AddOns\\`.\n3. In game, pick the Fantasy style, then `/ahd` → *Map language* → *Auto* (follows your client) or *Français*. You can also type `/ahd lang frFR`. With the fog of war on and the *Hidden* fog style (`/ahd fog hidden`), undiscovered areas show blank parchment.\n\n## Releases\n\nPush a tag (`0.2.0`, `0.2.0-beta1`, `0.2.0-alpha1`) and the *Release* GitHub Action builds `AzerothHDMap_Fantasy_frFR-<tag>.zip`. It then publishes it to GitHub Releases and CurseForge, with [CHANGELOG.md](https://github.com/M3nace/AzerothHDMap_Fantasy_frFR/blob/main/CHANGELOG.md) as the changelog. Add the new version to CHANGELOG.md before tagging. The action needs a `CF_API_KEY` secret (a CurseForge API token) and a `CF_PROJECT_ID` variable in the repository settings. `.pkgmeta` leaves out `tools`, `screenshots`, `icon.png` and this README, and the `.toc` version comes from the tag.\n\n## Rebuild it yourself\n\nYou need Python 3.12 with `rapidocr-onnxruntime onnxruntime opencv-python pillow numpy`, the [LaMa](https://github.com/advimman/lama) inpainting model exported to ONNX (`lama_fp32.onnx`, 512×512), and the [IM Fell English SC](https://fonts.google.com/specimen/IM+Fell+English+SC) font. Put the model and `fonts/IMFeENsc28P.ttf` in one folder and point `AHD_MODELS` to it.\n\n1. Get the place names from both clients with [WoW Forever Map Extractor](https://github.com/M3nace/WoWForeverMapExtractor): `--names` with `-l frFR`, then with `-l enUS`. Put them in `<work>/frFR/names_frFR.json` and `<work>/enUS/names_enUS.json`.\n2. Read the English labels on every Fantasy map (set `AHD_FANTASY` to the English pack's `Packs/fantasy/` folder): `python tools/ocr_all.py <work>`. This stitches each map to `<work>/fantasy/src/<key>.png` and writes `labels.json`.\n3. Erase and reletter: `python tools/run_all.py <work>` (or `<work> key1,key2` for some maps only). The output goes to `<work>/fantasy/fr/`, with small previews in `<work>/fantasy/preview/`. Some names need fixing by hand:\n   - `tools/overrides.json` holds English → French names the game data lacks, such as city districts;\n   - `tools/manual.json` holds labels the OCR missed or cut, with their box and French text, plus small \"THE\" lines to erase.\n4. Make the unexplored maps: `python tools/unexplored.py <work>`. This needs the game's `layer1_full.png` and `layer1_base.png` of each zone (from the extractor) in `<work>/frFR/<uiMapID>/`, and the core's `Packs/MapKeys.lua` (set `AHD_MAPKEYS`).\n5. Build the pack: `python tools/build_pack.py <work>/fantasy/fr <work>/fantasy/fr_u`. This writes `Packs/FANTASY_FR/*.blp` (unexplored tiles at half size) and `Manifest.lua`.",
+  "releases": [
+    {
+      "tag": "0.1.0",
+      "published": "2026-12-18",
+      "notes": "# Azeroth HD Map – Fantasy style (Français)\n\n## 0.1.0\n\n- First release: the 57 maps of the Fantasy style with French place names, taken from the French game client.\n- Unexplored art for the *Hidden* fog style: undiscovered areas are blank parchment instead of the game's own map."
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_Fantasy_frFR/main/screenshots/0_banniere.jpg",
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_Fantasy_frFR/main/screenshots/10_les-tarides.jpg",
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_Fantasy_frFR/main/screenshots/11_rives-claires.jpg",
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_Fantasy_frFR/main/screenshots/12_ile-de-zephras.jpg",
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_Fantasy_frFR/main/screenshots/13_kalimdor.jpg",
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_Fantasy_frFR/main/screenshots/14_azeroth.jpg",
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_Fantasy_frFR/main/screenshots/1_anglais_vs_francais_foret-d-elwynn.jpg",
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_Fantasy_frFR/main/screenshots/2_anglais_vs_francais_hurlevent.jpg",
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_Fantasy_frFR/main/screenshots/3_brouillard_de_guerre.jpg",
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_Fantasy_frFR/main/screenshots/4_foret-d-elwynn.jpg",
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_Fantasy_frFR/main/screenshots/5_hurlevent.jpg",
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_Fantasy_frFR/main/screenshots/6_orgrimmar.jpg"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-18",
+    "releaseDates": [
+      "2026-12-18"
+    ]
+  },
+  "languages": [
+    "frFR"
+  ],
+  "technical": {
+    "folders": [
+      "AzerothHDMap_Fantasy_frFR"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "requires": [
+      "AzerothHDMap"
+    ],
+    "optional": [
+      "AzerothHDMap_Fantasy"
+    ]
+  }
+}
