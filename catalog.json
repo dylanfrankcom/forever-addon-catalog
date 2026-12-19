@@ -1,7 +1,7 @@
 {
   "$schema": "./schema/catalog.schema.json",
   "schemaVersion": 4,
-  "version": "2026.12.19.5",
+  "version": "2026.12.19.6",
   "editions": {
     "retail": {
       "name": "World of Warcraft (Retail)",
@@ -2736,12 +2736,12 @@
         "buffminder",
         "conjureclock",
         "editmodeplus",
-        "foreverguildworkshop",
         "menubarbutton",
         "moonkingoboom",
         "tenminutegoblin",
         "warkit",
         "easycc",
+        "foreverguildworkshop",
         "heallane",
         "helloforever",
         "wardrobetimecapsule",
@@ -21365,15 +21365,19 @@
       "similar": [
         {
           "id": "rxp-wowforeverguide",
-          "why": "The RestedXP guides whose remaining steps this plugin reads for item matching."
+          "why": "The RestedXP guides this plugin reads item needs from."
         },
         {
           "id": "arkinventoryrules-auctionator",
-          "why": "Another ArkInventory rule plugin, adding Auctionator price rules to your bags."
+          "why": "Another ArkInventory rule plugin, adding Auctionator price rules."
+        },
+        {
+          "id": "arkinventoryautorefresh",
+          "why": "Refreshes ArkInventory after bag changes so rule-based categories update."
         },
         {
           "id": "bagbloat",
-          "why": "Shows which quest items in your bags are done, still needed, or safe to delete."
+          "why": "Also flags quest items as done, still needed, or safe to delete."
         }
       ],
       "from": {
@@ -32519,19 +32523,19 @@
       "similar": [
         {
           "id": "bagnon-iteminfo",
-          "why": "Also shows bind status on gear, plus item levels and uncollected appearances."
+          "why": "Another Bagnon overlay; also shows bind status on gear, so it overlaps this one."
         },
         {
           "id": "bagnon-itemlevel",
-          "why": "Adds item levels to gear and relics in the same Bagnon bags."
+          "why": "Adds item level labels to gear in the same Bagnon bags."
         },
         {
           "id": "bagnon-garbage",
-          "why": "Dims junk items so BoE gear stands out in the same Bagnon bags."
+          "why": "Dims junk items in Bagnon, so BoE labels stand out more."
         },
         {
           "id": "bagnon-requiredlevel",
-          "why": "Marks items you are too low level to use, alongside this Bagnon label."
+          "why": "Marks items you are too low level to use, in the same Bagnon bags."
         }
       ],
       "from": {
@@ -33063,15 +33067,15 @@
       "similar": [
         {
           "id": "bagnon-iteminfo",
-          "why": "Also a Bagnon corner overlay, adding item level and bind status."
-        },
-        {
-          "id": "bagnon-boe",
-          "why": "Adds a Bind on Equip label to items, layering onto the same Bagnon display."
+          "why": "Adds item level and bind status to Bagnon, alongside the required-level display."
         },
         {
           "id": "bagnon-garbage",
-          "why": "Another Bagnon plugin that dims junk, so it complements the level marking."
+          "why": "Another Bagnon plugin that dims junk items, so the two can run together."
+        },
+        {
+          "id": "bagnon-boe",
+          "why": "Another Bagnon plugin that labels bind-on-equip items in the bag window."
         }
       ],
       "standing": "provisional",
@@ -33446,15 +33450,19 @@
       "similar": [
         {
           "id": "bankstack",
-          "why": "Also stacks items, moving them between bags and bank in one go."
+          "why": "Also stacks items between bags and bank, a similar job."
         },
         {
           "id": "bagrat",
-          "why": "Alternative: sorts bags and bank into categories, with safe sorting."
+          "why": "Full bag and bank replacement with categories and safe sorting."
         },
         {
           "id": "betterbags",
-          "why": "Alternative: replaces the bag window with a categorized, sortable one."
+          "why": "Replaces your bags with a sorted, categorized window."
+        },
+        {
+          "id": "moveemall",
+          "why": "Moves every copy of an item to the bank in one click."
         }
       ],
       "from": {
@@ -33529,19 +33537,19 @@
       "similar": [
         {
           "id": "makeroomclassic",
-          "why": "Also deletes the cheapest items in your inventory to free bag space."
+          "why": "Also deletes the cheapest items in your bags to free space."
         },
         {
-          "id": "junkdrop",
-          "why": "Drops the lowest-priced junk item, a similar way to free a slot."
+          "id": "magiceraser",
+          "why": "Deletes and auto-sells junk to free bag space, with more item rules."
         },
         {
-          "id": "dropthecheapestthing",
-          "why": "Drops the cheapest item you carry, for quick room when a slot is needed."
+          "id": "wowclearance",
+          "why": "Sells and deletes unwanted items, with protection rules to keep what you need."
         },
         {
           "id": "bagsort",
-          "why": "Sorts and stacks bags or bank, which pairs with clearing space."
+          "why": "Sorts and stacks bag contents, the part this add-on leaves out."
         }
       ],
       "from": {
@@ -33748,11 +33756,11 @@
       "similar": [
         {
           "id": "kutzinventory",
-          "why": "Also records every character's bags and bank, shown in its own window."
+          "why": "Also records alt bags, bank and gear, so you can check them away from home."
         },
         {
           "id": "warbandnexus",
-          "why": "Tracks items across all your characters and the warband bank."
+          "why": "Tracks inventory across characters and manages the warband bank."
         }
       ],
       "from": {
@@ -39816,15 +39824,15 @@
       "similar": [
         {
           "id": "betterbags",
-          "why": "The host bag addon this category plugs into; adds the category to it."
+          "why": "The base bag addon this extends, with its own category system."
         },
         {
           "id": "betterbags-bears-ultimate",
-          "why": "Also sorts extra items into their own BetterBags categories."
+          "why": "Also sorts items into extra BetterBags categories, covering many more groups."
         },
         {
-          "id": "betterbags-hearthstones",
-          "why": "Another BetterBags category add-on, grouping hearthstone items."
+          "id": "betterbags-teleports",
+          "why": "Adds another themed BetterBags category for travel items in the same way."
         }
       ],
       "from": {
@@ -40380,11 +40388,11 @@
       "similar": [
         {
           "id": "betterbags-teleports",
-          "why": "Also groups your hearthstones with other teleport items in one category."
+          "why": "Also groups hearthstones with teleport items, in one category."
         },
         {
           "id": "betterbags",
-          "why": "The core bag addon this plugin needs to sort items into its groups."
+          "why": "The base bag window this plugin needs to show its groups."
         }
       ],
       "from": {
@@ -40691,12 +40699,8 @@
       ],
       "similar": [
         {
-          "id": "betterbags-hearthstones",
-          "why": "Same job for hearthstones: puts hearthing items in a BetterBags group."
-        },
-        {
           "id": "betterbags",
-          "why": "The base bag window this category filter plugs into."
+          "why": "The base BetterBags bag window this category filter plugs into."
         }
       ],
       "from": {
@@ -64049,6 +64053,12 @@
           "released": "2026-12-16"
         }
       },
+      "similar": [
+        {
+          "id": "kutzinventory",
+          "why": "Also records each alt's bags and bank, but without any timer or expiry warning."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -71843,7 +71853,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-17"
+          "released": "2026-12-19"
         }
       },
       "similar": [
@@ -74804,19 +74814,15 @@
       "similar": [
         {
           "id": "eyecandy",
-          "why": "Also graphics presets, with backups and hidden settings you can reach."
-        },
-        {
-          "id": "pleebperformancepanels",
-          "why": "Shows live FPS and 1% lows, so you can check a preset's results in play."
-        },
-        {
-          "id": "addonpresets",
-          "why": "Loads and unloads add-on sets, so you can trim the load along with the graphics."
+          "why": "Also graphics presets, with backups, so you can tune visuals a different way."
         },
         {
           "id": "zoompad",
-          "why": "On-screen zoom buttons for handheld touchscreens like the Steam Deck."
+          "why": "Made for Steam Deck-style handhelds: on-screen zoom buttons for the camera."
+        },
+        {
+          "id": "gamepadmacros",
+          "why": "Ready-made controller macros for handheld play: heal, bandage, eat and drink."
         }
       ],
       "from": {
@@ -76393,15 +76399,7 @@
       "similar": [
         {
           "id": "everythingquests",
-          "why": "Also auto-accepts and turns in quests, plus a quest browser and chain guide."
-        },
-        {
-          "id": "tagger",
-          "why": "Pairs with quest handling: target and ping quest NPCs with the mouse wheel."
-        },
-        {
-          "id": "dungeonquestatlas",
-          "why": "Shows dungeon quests, loot and bosses, useful alongside quest turn-ins."
+          "why": "Auto-accepts and turns in quests, so you skip the quest dialogs entirely."
         }
       ],
       "from": {
@@ -83845,12 +83843,20 @@
       },
       "similar": [
         {
-          "id": "bettergroupfinder",
-          "why": "Rates group composition and adds message templates for your group listing."
+          "id": "autogroupfinder",
+          "why": "Also fills group roles automatically, so you need fewer manual invites."
         },
         {
-          "id": "timbersraidsummoner",
-          "why": "Sorts incoming whispers by keyword, handling requests the same way."
+          "id": "bettergroupfinder",
+          "why": "Adds group composition rating and message templates for your listing."
+        },
+        {
+          "id": "betterlfg",
+          "why": "Shows groups and players at a glance, with more info for picking members."
+        },
+        {
+          "id": "arclfgfilter",
+          "why": "Filters the group list and can whisper the players you invite."
         }
       ],
       "from": {
@@ -89632,20 +89638,12 @@
       },
       "similar": [
         {
-          "id": "improvedforever",
-          "why": "Also radial wheels for spells, items, and emotes, bound to R3 combos."
-        },
-        {
           "id": "wowenhancedcontroller",
-          "why": "Also spell wheels for party and raid, plus contextual quick phrases."
-        },
-        {
-          "id": "gamepadmacros",
-          "why": "Ready-made macros for heals, bandages, and food to put in wheel slots."
+          "why": "Also gives controller spell wheels and quick phrases, so it overlaps this wheel."
         },
         {
           "id": "messagebarker",
-          "why": "Stores chat messages and sends them to several channels at once."
+          "why": "Sends stored chat messages to several channels at once, like quick chat."
         }
       ],
       "from": {
@@ -102974,20 +102972,20 @@
       },
       "similar": [
         {
-          "id": "tbcbistracker",
-          "why": "Also tracks Best-in-Slot gear progression, by phase and picked from your client."
+          "id": "gearpath",
+          "why": "Also a pre-raid gear list for your spec, easiest pieces first."
         },
         {
-          "id": "bispath",
-          "why": "Picks best gear for your target level and play style, as a route."
+          "id": "tbcbistracker",
+          "why": "Tracks Best-in-Slot gear progression by phase, picked from your client."
         },
         {
           "id": "elixira",
-          "why": "Recommends the best consumables for your level, class and spec."
+          "why": "Recommends consumables for your level, class and spec."
         },
         {
-          "id": "inlineprofessionguides",
-          "why": "Shows profession leveling guides right in the profession window."
+          "id": "foreverprofessionplanner",
+          "why": "Profession leveling guides with recipe and auction shopping lists."
         }
       ],
       "from": {
@@ -105285,7 +105283,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-17"
+          "released": "2026-12-19"
         },
         "retail_ptr": {
           "interface": "120105",
@@ -105323,7 +105321,7 @@
         "author": "repo-owner",
         "curseforge": "toc",
         "tags": "inferred",
-        "icon": "repo-logo"
+        "icon": "toc-icon"
       },
       "downloads": {
         "total": 38,
@@ -109731,8 +109729,20 @@
       },
       "similar": [
         {
+          "id": "gamepadxiv",
+          "why": "Also gives controller cross hotbars, with targeting and camera in one package."
+        },
+        {
+          "id": "consoleport",
+          "why": "Another full gamepad suite that covers the same controller play differently."
+        },
+        {
           "id": "wowenhancedcontroller",
-          "why": "Adds controller keyboard and spell wheels to use alongside the hotbars."
+          "why": "Spell wheels for party and raid, a different way to reach abilities by pad."
+        },
+        {
+          "id": "paddlebar",
+          "why": "Adds an action bar for the back paddle buttons, extending the controller bars."
         }
       ],
       "from": {
@@ -111763,19 +111773,19 @@
       "similar": [
         {
           "id": "provisions",
-          "why": "Also one-button food, drink, potion and bandage macros, with an item bar."
+          "why": "Also one-button food, drink, potion and bandage macros, plus an item bar."
         },
         {
           "id": "rummage",
-          "why": "Food, drink, potion and bandage macros that pick the best item in your bags."
-        },
-        {
-          "id": "equipmentmanagerforgamepad",
-          "why": "Adds gamepad equipment set saving, binding and wearing in the Gamepad UI."
+          "why": "Macros that always use your best food, drink, potion or bandage in the bags."
         },
         {
           "id": "emotepanel",
-          "why": "A controller wheel for emotes, so you can skip the emote macros."
+          "why": "Controller wheel for emotes, so you don't need a macro for each one."
+        },
+        {
+          "id": "equipmentmanagerforgamepad",
+          "why": "Equip, save and bind gear sets from the gamepad's Equipment Manager tab."
         }
       ],
       "from": {
@@ -111916,19 +111926,19 @@
       "similar": [
         {
           "id": "freecontrol",
-          "why": "Also a controller cross hotbar, for the normal interface instead of Gamepad UI."
+          "why": "Also a cross hotbar on LT/RT, but for the normal interface."
         },
         {
           "id": "backhand",
-          "why": "Adds extra action slots on back paddles to the same gamepad crossbar."
-        },
-        {
-          "id": "consoleport",
-          "why": "Full gamepad addon suite, an alternative all-in-one controller setup."
+          "why": "Adds slots for back paddles on the same gamepad crossbar."
         },
         {
           "id": "paddlebar",
-          "why": "Adds an action bar for the DualSense Edge paddle buttons under the gamepad bars."
+          "why": "Puts back and Fn paddle buttons on their own bar under the gamepad bars."
+        },
+        {
+          "id": "consoleport",
+          "why": "A full gamepad suite, an alternative controller setup."
         }
       ],
       "from": {
@@ -114098,15 +114108,19 @@
       "similar": [
         {
           "id": "lockinventory",
-          "why": "Also guards gear sets from selling, plus mouse-lock and auto-sell rules."
+          "why": "Also guards against accidental selling, and can protect whole equipment sets."
         },
         {
           "id": "selllock",
-          "why": "Also stops accidental selling, by locking items one at a time."
+          "why": "Locks items so they can't be sold by accident, a simpler alternative."
         },
         {
-          "id": "wowclearance",
-          "why": "Sell and delete rules with protection, so kept gear stays out of vendor runs."
+          "id": "equipmentmanagerplus",
+          "why": "Works with your equipment sets, showing missing items and ordering sets."
+        },
+        {
+          "id": "gearglance",
+          "why": "Adds item levels and upgrade arrows to bag items, alongside set colours."
         }
       ],
       "standing": "provisional",
@@ -118162,19 +118176,19 @@
       "similar": [
         {
           "id": "betterlfg",
-          "why": "Also a cleaner Group Finder showing all groups and players, with better filters."
-        },
-        {
-          "id": "lfgforever",
-          "why": "Visual enhancements to the same Looking For Group browser, shown in place."
+          "why": "Also a cleaner Group Finder showing all groups and players at a glance."
         },
         {
           "id": "bettergroupfinder",
-          "why": "Smart filters and group composition rating for the same Group Finder."
+          "why": "Another group finder with smart filters and role-based group info."
         },
         {
           "id": "arclfgfilter",
           "why": "Filters the Looking For Group list by role, class and level."
+        },
+        {
+          "id": "gpstracker",
+          "why": "Shows the current area of each LFG listing on the browse entry."
         }
       ],
       "from": {
@@ -118710,20 +118724,20 @@
       },
       "similar": [
         {
-          "id": "arclfgfilter",
-          "why": "Filters the same group list by role, class and level, and can whisper leaders."
+          "id": "betterlfgfilters",
+          "why": "Also filters the group list by role, class and level, native-first."
         },
         {
-          "id": "betterlfgfilters",
-          "why": "Adds role, class and level filters to the native Looking For Group window."
+          "id": "arclfgfilter",
+          "why": "Filters by role and class, and can whisper the players you invite."
         },
         {
           "id": "bettergroupfinder",
-          "why": "Smart filters plus message templates for contacting group leaders."
+          "why": "Smart filters and message templates for the same Group Finder window."
         },
         {
           "id": "rogueparty",
-          "why": "Finds dungeon groups with room for your role and whispers the leader."
+          "why": "Finds dungeon groups with room for your role and whispers leaders."
         }
       ],
       "from": {
@@ -133291,19 +133305,19 @@
       "similar": [
         {
           "id": "padbag",
-          "why": "Gamepad-first bag replacement, so it fits the same controller setup."
+          "why": "Also a gamepad-first bag replacement, with search and sort for controller use."
         },
         {
           "id": "padbank",
-          "why": "Gamepad-first bank window that pairs with a controller-driven bag setup."
+          "why": "Gamepad-first bank replacement, so bank and bags both work from the controller."
         },
         {
           "id": "bagmate",
-          "why": "Bank and bag windows built for controller and keyboard use."
+          "why": "Clean bank and bag windows that work with keyboard, controller and touch."
         },
         {
           "id": "tally",
-          "why": "Shows free bag slots and ammo on the gamepad HUD."
+          "why": "Shows free bag slots and ammo on the gamepad HUD, which the default one lacks."
         }
       ],
       "from": {
@@ -136054,12 +136068,6 @@
         "masque",
         "pawn",
         "rclootcouncil"
-      ],
-      "similar": [
-        {
-          "id": "canopener",
-          "why": "Opens containers from your bags, which pairs with the Pick Lock action."
-        }
       ],
       "standing": "provisional",
       "places": [
@@ -140181,19 +140189,19 @@
       "similar": [
         {
           "id": "bagsteward",
-          "why": "Stack-value discard advice and AH/vendor review, like KeepOrSell's sorting."
+          "why": "Same job: stack-value discard advice and AH/vendor sorting for bags."
         },
         {
           "id": "smoothbrain",
-          "why": "Marks every item keep, vendor, auction or delete, with Auctionator prices."
+          "why": "Marks each item keep, vendor, auction or delete, like KeepOrSell's groups."
         },
         {
-          "id": "improvedforever",
-          "why": "Marks junk using auction prices and sells or destroys it from the controller."
+          "id": "daylightitemtreekva",
+          "why": "Shared Bag Steward badges for keep, vendor, auction and bank sorting."
         },
         {
-          "id": "bagvaluetracker",
-          "why": "Shows the vendor sell value of items in each bag."
+          "id": "bagbloat",
+          "why": "Shows which quest items are done or still needed, a quest-aware sort."
         }
       ],
       "from": {
@@ -144888,15 +144896,15 @@
       "similar": [
         {
           "id": "warbandnexus",
-          "why": "Also tracks items across all your characters, plus Warband bank management."
+          "why": "Also tracks inventory across characters, with Warband bank management."
         },
         {
           "id": "bagsync",
-          "why": "Tracks items on your alts and shows them in item tooltips."
+          "why": "Also tracks each character's items across alts, shown in tooltips."
         },
         {
           "id": "postandstow",
-          "why": "Searches saved bags and banks across characters, alongside mail tools."
+          "why": "Searches saved bags and banks across characters, so you can find items fast."
         }
       ],
       "from": {
@@ -158879,19 +158887,19 @@
       "similar": [
         {
           "id": "gaarprofessionsforever",
-          "why": "Also a movable combined bag with sort and reverse, plus a cleanup button."
-        },
-        {
-          "id": "baggie",
-          "why": "Another one-bag window, where you pin items to chosen spots."
+          "why": "Also a movable combined bag with reverse and a clean-up sort button."
         },
         {
           "id": "bagsync",
-          "why": "Shows other characters' items in tooltips, like the alt tracking here."
+          "why": "Also tracks your characters' items and shows them in item tooltips."
         },
         {
           "id": "warpee",
-          "why": "Alternative one-bag inventory with categories and snapshots."
+          "why": "Also one-bag inventory with categories and snapshots, not a reverse-order bag."
+        },
+        {
+          "id": "baggie",
+          "why": "Also one bag window, where you choose the spot for each item."
         }
       ],
       "from": {
@@ -168873,16 +168881,16 @@
       ],
       "similar": [
         {
-          "id": "shotta",
-          "why": "Also takes screenshots on in-game events, so it does the same job."
-        },
-        {
           "id": "memoria",
-          "why": "Also takes automatic screenshots, focused on character milestones."
+          "why": "Also takes automatic screenshots, of milestones across your characters."
         },
         {
           "id": "forevermoments",
           "why": "Also captures automatic screenshots of small and big adventure moments."
+        },
+        {
+          "id": "shotta",
+          "why": "Also takes screenshots automatically on events during your adventures."
         }
       ],
       "from": {
@@ -175278,19 +175286,19 @@
       "similar": [
         {
           "id": "dumpster",
-          "why": "Also moves items into the bank, mail, trade or vendors in one action."
+          "why": "Also dumps items in bulk into bank, guild bank, mail, trade or vendors."
         },
         {
           "id": "bankstack",
-          "why": "Also moves bag items into the bank, stacking them with what is already there."
+          "why": "Also moves bag items into the bank in one step."
         },
         {
           "id": "bagmate",
-          "why": "Clean bank and bag windows where one press moves items between them."
+          "why": "Clean bank and bags window where one press moves items between them."
         },
         {
-          "id": "bagsort",
-          "why": "Sorts and stacks bags or bank, so it pairs well with mass moves."
+          "id": "easymaillists",
+          "why": "Mails listed items to your other characters, moving them in bulk."
         }
       ],
       "from": {
@@ -183692,12 +183700,8 @@
       },
       "similar": [
         {
-          "id": "mailmate",
-          "why": "Also replaces the mail window, with take-all and controller support."
-        },
-        {
           "id": "patchtools",
-          "why": "Also a modular set of quality-of-life tweaks, with German as well as English."
+          "why": "Another modular bundle of quality-of-life tools, with English and German text."
         }
       ],
       "from": {
@@ -183823,7 +183827,7 @@
       "similar": [
         {
           "id": "routinedata",
-          "why": "Also a to-do list, with custom tasks and tracking across your alts."
+          "why": "Also a to-do list with custom tasks and alt tracking, styled like a quest log."
         }
       ],
       "from": {
@@ -201997,19 +202001,15 @@
       "similar": [
         {
           "id": "raidlootcontroller",
-          "why": "Alternative fair raid loot without points, with soft reserves and full history."
+          "why": "Alternative to points systems: fair raid loot without DKP, with full history."
         },
         {
           "id": "cleo",
-          "why": "Another points-free loot system for raids, using a suicide-kings style rotation."
-        },
-        {
-          "id": "toadslc",
-          "why": "Loot priorities on tooltips, with sessions decided by priority before rolls."
+          "why": "Another point-free loot distribution system, based on Suicide Kings."
         },
         {
           "id": "rclootcouncil",
-          "why": "Loot council interface, a different way to decide who gets each item."
+          "why": "Loot council interface for running award decisions in place of a points formula."
         }
       ],
       "standing": "provisional",
@@ -208962,19 +208962,19 @@
       "similar": [
         {
           "id": "levelmates",
-          "why": "Also organizes guild dungeon groups and meetups, inside a guild book."
-        },
-        {
-          "id": "lataverne",
-          "why": "Also shares dungeon groups and availability across guild chat."
+          "why": "Also plans dungeon groups and meetups for your guild, inside a guild book."
         },
         {
           "id": "pandyguildmanagement",
-          "why": "Also manages raid teams and attendance for the guild roster."
+          "why": "Adds raid teams and attendance tracking to your guild's runs."
+        },
+        {
+          "id": "warlegendraidtool",
+          "why": "Handles raid groups and attendance, so sign-ups can feed straight into raids."
         },
         {
           "id": "vulcanrunbook",
-          "why": "Logs each dungeon run after it happens, with clear times and drops."
+          "why": "Logs each run's clear times, deaths and drops after it happens."
         }
       ],
       "from": {
@@ -210037,32 +210037,32 @@
         "classic": {
           "interface": "50504",
           "upToDate": true,
-          "released": "2026-12-04"
+          "released": "2026-12-19"
         },
         "anniversary": {
           "interface": "20506",
           "upToDate": true,
-          "released": "2026-12-04"
+          "released": "2026-12-19"
         },
         "classic_era": {
           "interface": "11509",
           "upToDate": true,
-          "released": "2026-12-04"
+          "released": "2026-12-19"
         },
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-04"
+          "released": "2026-12-19"
         },
         "classic_ptr": {
           "interface": "50504",
           "upToDate": true,
-          "released": "2026-12-04"
+          "released": "2026-12-19"
         },
         "classic_era_ptr": {
           "interface": "20506",
           "upToDate": true,
-          "released": "2026-12-04"
+          "released": "2026-12-19"
         }
       },
       "optional": [
@@ -239108,20 +239108,20 @@
       },
       "similar": [
         {
-          "id": "bagsort",
-          "why": "Also sorts and stacks bag and bank items, a simpler sorting tool."
+          "id": "lockinventory",
+          "why": "Groups items into categories and protects them from selling or deleting."
         },
         {
-          "id": "wandererbags",
-          "why": "Another full bag replacement, sorted by kind with item level hints."
+          "id": "betterbags",
+          "why": "Sorts bag items into categories you can define, in a single bag window."
+        },
+        {
+          "id": "selllock",
+          "why": "Locks items so they can't be sold by accident."
         },
         {
           "id": "baggie",
-          "why": "One bag window where items keep fixed spots you choose."
-        },
-        {
-          "id": "betterbags-bears-ultimate",
-          "why": "Extra BetterBags category sorting for reagents and profession items."
+          "why": "Lets you pin items to chosen spots that they keep across the bag window."
         }
       ],
       "from": {
@@ -242292,16 +242292,16 @@
       ],
       "similar": [
         {
-          "id": "forevergearingkit",
-          "why": "Searches items by stats, another way to find gear from your bags."
+          "id": "foreveritemfinder",
+          "why": "Also searches items, with a database of what drops where."
         },
         {
-          "id": "foreveritemfinder",
-          "why": "Keeps a searchable database of which items drop where."
+          "id": "forevergearingkit",
+          "why": "Also searches items by stats, to plan gear sets."
         },
         {
           "id": "titanaddonmenu",
-          "why": "Gathers addon config entries and slash commands into one button."
+          "why": "Gathers addon config and slash commands in one menu, to pair with search."
         }
       ],
       "from": {
@@ -244938,7 +244938,7 @@
       "similar": [
         {
           "id": "shotta",
-          "why": "Also takes screenshots, automatically, at events during play."
+          "why": "Also takes screenshots, but triggers them automatically on in-game events."
         }
       ],
       "standing": "provisional",
@@ -247142,12 +247142,16 @@
       },
       "similar": [
         {
-          "id": "fastinstancelockouts",
-          "why": "Shows your current instance lockouts, so you know which bosses are still open."
+          "id": "savedclassic",
+          "why": "Lists your instances and lockouts, which pairs with a checklist of runs to do."
         },
         {
-          "id": "challengemodetimer",
-          "why": "Times Challenge Mode runs with splits and keeps a run history."
+          "id": "mythicdungeontools",
+          "why": "Plans Mythic+ routes, which you could note down as a checklist."
+        },
+        {
+          "id": "fastinstancelockouts",
+          "why": "Shows your current instance lockouts, so you know which runs are still open."
         }
       ],
       "from": {
@@ -254582,12 +254586,16 @@
       },
       "similar": [
         {
+          "id": "narcissus",
+          "why": "In-game studio for posing and framing shots, pairs with the vertical crop."
+        },
+        {
           "id": "conceal",
-          "why": "Hides the player frame and action bars, for a cleaner layout on camera."
+          "why": "Hides the player frame and action bars, for a cleaner vertical frame."
         },
         {
           "id": "minimapbuttonframeredux",
-          "why": "Gathers minimap buttons into one frame, tidying the screen for recording."
+          "why": "Gathers minimap buttons into one frame, clearing clutter from the recording."
         }
       ],
       "from": {
@@ -265158,16 +265166,8 @@
       },
       "similar": [
         {
-          "id": "improvedforever",
-          "why": "Also a radial spell and party wheel on R3, with items and emotes added."
-        },
-        {
           "id": "emotepanel",
-          "why": "Controller wheel for emotes and quick chat, covering the chat phrases part."
-        },
-        {
-          "id": "gamepadmacros",
-          "why": "Ready-made controller macros for healing, bandaging, eating and drinking."
+          "why": "Also a controller wheel for quick chat, with emotes and panels added."
         }
       ],
       "from": {
