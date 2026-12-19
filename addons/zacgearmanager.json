@@ -5,6 +5,11 @@
   "about": "# Zac's Gear Manager\n\nReadycheck's gear manager as an addon of its own, for Classic Era, TBC Anniversary and WoW Forever.\n\nType `/zgm` to open it.\n\n## What it does\n\n- **Gear sets** with buttons you can put anywhere and dock together, and menus on the character sheet's slots.\n- **Automatic sets** by stance, form or spec.\n- **Lazy mode**: a boss set and a trash set. Targeting a boss in any raid puts the boss set on; the trash set goes\n  back on after the fight.\n- **Trinket auto-swap** by priority.\n- **Speed swaps and hotswap macros**: `/zgm equip(Item,slot)` and `/zgm gearset <name>` work in macros and queue in combat.\n- **Repair reminder.**\n- **Import and export** of your sets and settings. A string made in Readycheck reads here and the other way round.\n\n## With Readycheck\n\nReadycheck has all of this built in. While Readycheck is switched on, this addon sleeps and does nothing. Leave it\nticked beside Readycheck and your gear sets carry over, both ways: whichever of the two you used last hands its sets\nto the other at the next login. `/rc` works here and `/zgm` works in Readycheck, so macros keep working.\n\nIt is built from Readycheck's own files, so a fix in Readycheck reaches this addon with its next version.\n\n## Install\n\nDownload the newest zip from [Releases](https://github.com/Zac175/ZacGearManager/releases/latest) and unpack it into your\n`Interface\\AddOns` folder. The folder must be named `ZacGearManager`.\n\n## Help\n\nBug reports and suggestions: https://zacaddons.com/#/report?addon=gearmanager",
   "releases": [
     {
+      "tag": "1.0.7",
+      "published": "2026-12-19",
+      "notes": "# ZacGearManager 1.0.7\n\n- Trinket auto-swap: a trinket you put on yourself is no longer swapped back. An on-use one stays until you've used it.\n- Boss gear: a boss's after-kill trinket now stays on for the next boss.\n- After a kill: gear you change yourself is no longer swapped back.\n- After a kill: a trinket or item you don't carry is skipped, with no warning or retries."
+    },
+    {
       "tag": "1.0.6",
       "published": "2026-12-16",
       "notes": "# ZacGearManager 1.0.6\n\n- Opening the game's Edit Mode no longer opens the gear manager's move mode with it. Use /zgm move.\n- On-use gear swaps: Gnomish Battle Chicken and Arcanite Dragonling. Tick one and its slot goes back to the\n  trinket worn before as soon as it is used (after the fight, if used in one).\n- Trinket auto-swap next to TrinketMenu: if TrinketMenu's Auto queue is on for a trinket slot, the gear manager\n  leaves that slot to it and says so, instead of quietly stopping.\n- Weapon skill warning: a fist weapon was said to be never learned. Fist weapons use your Unarmed skill, and that\n  is what is checked now.\n- WoW Forever: a Lua error that could keep repeating in fights."
@@ -23,19 +28,15 @@
       "tag": "1.0.3",
       "published": "2026-12-01",
       "notes": "# ZacGearManager 1.0.3\n\n- The gear buttons can wear the game's own button look instead of the flat one: Appearance > On-screen buttons."
-    },
-    {
-      "tag": "1.0.2",
-      "published": "2026-12-01",
-      "notes": "# ZacGearManager 1.0.2\n\n- Lazy mode: pick a boss set and a trash set. In any raid, targeting a boss puts the boss set on, and the trash\n  set goes back on after the fight."
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-12-16",
+    "lastRelease": "2026-12-19",
     "releaseDates": [
+      "2026-12-19",
       "2026-12-16",
       "2026-12-03",
       "2026-12-02",
