@@ -5,6 +5,11 @@
   "about": "TaxiTimer\n==================\nA simple addon that adds flight time to the taxi map. Note that the timer can be a bit off as the addon is in its early stages of development.\n\nYou can customize the addon in the Edit Mode or in the Options AddOns tab.\n\nIf you use the bar mode you can hold Shift and drag it around.",
   "releases": [
     {
+      "tag": "v12.1.7.261219",
+      "published": "2026-12-19",
+      "notes": "# TaxiTimer\n\n## [v12.1.7.261219](https://github.com/Vladinator/wow-addon-taxitimer/tree/v12.1.7.261219) (2026-12-19)\n[Full Changelog](https://github.com/Vladinator/wow-addon-taxitimer/compare/v12.1.7.261214...v12.1.7.261219) [Previous Releases](https://github.com/Vladinator/wow-addon-taxitimer/releases)\n\n- TOC bump.  \n    Created csv update routine and updated the game db files.  \n    Adjusted known spell detection to use C\\_SpellBook.IsSpellKnown if available, as it correctly detects the Forever passive Frequent Flier.  \n    Added flights from p3lim to fix issues related to unflown flight paths and the Frequent Flier passive.  \n    Fixed the analyzer comparing flights with a speed bonus at the wrong speed, and leaving out older flights as flown another way because of it.  \n    Adjusted several simulations based on the new findings.  \n- Added plain-copy for the db files for the packager."
+    },
+    {
       "tag": "v12.1.7.261214",
       "published": "2026-12-14",
       "notes": "# TaxiTimer\n\n## [v12.1.7.261214](https://github.com/Vladinator/wow-addon-taxitimer/tree/v12.1.7.261214) (2026-12-14)\n[Full Changelog](https://github.com/Vladinator/wow-addon-taxitimer/compare/v12.1.7.261212...v12.1.7.261214) [Previous Releases](https://github.com/Vladinator/wow-addon-taxitimer/releases)\n\n- TOC bump.  \n- Added map speed support for dynamic flight speeds as the taxi crosses into a new map.  \n- New flight data.  \n- Recorded additional flights to further improve the simulation.  \n    Fixed an issue with audit that grew exponentially, fix was to cache the expensive and repetitive part of the comparison.  \n- Pruning the comments was too extreme in some specific cases.  \n- Heavily trimmed down comments and documentation length as much of it was outdated with all the iterations.  \n- Added isolated network support so they can inherit certain shared characteristics among themselves.  \n    Bumped the library minor by one version. Not that it is that important, but was still time to do given the changes.  \n- Adjusted analyzer audit routine and created a map changes command.  \n- Added additional recordings and simulation data.  \n    The analyzer uses library code instead of re-implementing its own.  \n    The analyzer also has a new routine and it can provide a todo-list of flights to perform to fill in missing gaps in the simulation.  \n    Revamped how the analyzer audits and simulations are handled.  \n- Added audit file to help narrow and fix some manual exceptions so we ideally don't need manual exceptions in the future once key flights are recorded to clarify some ambiguity.  \n- Fixed issue with the simulation and how it handles speed for take off and landing.  \n    Several improvements to how analysis is done for path joins.  \n- If the timer and destination labels are opposite of each other we avoid overlapping the font strings.  \n    Recorded additional flights which improved the simulation.  \n- Minor simulation fixes. There are more queued, but requires manual flight to harvest data for the analyzer to update the simulations."
@@ -23,19 +28,15 @@
       "tag": "v12.1.7.261202",
       "published": "2026-12-02",
       "notes": "# TaxiTimer\n\n## [v12.1.7.261202](https://github.com/Vladinator/wow-addon-taxitimer/tree/v12.1.7.261202) (2026-12-02)\n[Full Changelog](https://github.com/Vladinator/wow-addon-taxitimer/compare/v12.1.5.261130...v12.1.7.261202) [Previous Releases](https://github.com/Vladinator/wow-addon-taxitimer/releases)\n\n- TOC bump.  \n    Added the new gossip flight from Dornogal to Gundargaz.  \n    Improved gossip flight detection."
-    },
-    {
-      "tag": "v12.1.5.261130",
-      "published": "2026-11-30",
-      "notes": "# TaxiTimer\n\n## [v12.1.5.261130](https://github.com/Vladinator/wow-addon-taxitimer/tree/v12.1.5.261130) (2026-11-30)\n[Full Changelog](https://github.com/Vladinator/wow-addon-taxitimer/compare/v12.1.5.261125...v12.1.5.261130) [Previous Releases](https://github.com/Vladinator/wow-addon-taxitimer/releases)\n\n- Further sim improvements and added the option to record flights that deviate. Added a wipe button to easily be able to remove the stored flights.  \n- Sim improvements."
     }
   ],
   "stats": {
     "stars": 4,
     "openIssues": 3,
     "contributors": 2,
-    "lastRelease": "2026-12-14",
+    "lastRelease": "2026-12-19",
     "releaseDates": [
+      "2026-12-19",
       "2026-12-14",
       "2026-12-12",
       "2026-12-11",
