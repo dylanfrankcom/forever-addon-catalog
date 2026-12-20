@@ -1,7 +1,7 @@
 {
   "$schema": "./schema/catalog.schema.json",
   "schemaVersion": 4,
-  "version": "2026.12.20.8",
+  "version": "2026.12.20.9",
   "editions": {
     "retail": {
       "name": "World of Warcraft (Retail)",
@@ -1347,8 +1347,8 @@
         "dockeddamagemeter",
         "umbraunitframes",
         "weaponsetsforever",
-        "priestly",
         "libchromacro",
+        "priestly",
         "gildensteuer",
         "bears-mailbox",
         "trailblazer",
@@ -1416,8 +1416,8 @@
         "zeratooltip",
         "ksui",
         "tinyinspect-remake",
-        "wildly",
         "comfyrain",
+        "wildly",
         "lookout",
         "wandererprofessions",
         "foreverdiceandale",
@@ -2689,7 +2689,6 @@
         "krowi-popupdialog",
         "rxptargetping",
         "sagalog",
-        "sloweddowninvitetool",
         "craftswithbenefits",
         "dmfticketbroker",
         "fastvigorbar",
@@ -2698,6 +2697,7 @@
         "phyzpersonalguides",
         "rallypoint",
         "skilletcraftcost",
+        "sloweddowninvitetool",
         "tsmrestedxp",
         "agentboard",
         "mcppal",
@@ -2936,7 +2936,6 @@
         "partymacro",
         "questinggate",
         "ratedstats-rbgalerts",
-        "auroalts",
         "decormappins",
         "easymakro",
         "easypug",
@@ -2944,6 +2943,7 @@
         "ffalootwheel",
         "hyjalwaves",
         "kickscope",
+        "auroalts",
         "easypartymarker",
         "mageprep",
         "oathbound",
@@ -18862,15 +18862,19 @@
       "similar": [
         {
           "id": "badboy-ignore",
-          "why": "Also an account-wide ignore list that blocks chat from chosen players."
+          "why": "Also an account-wide ignore list for blocking players' chat."
         },
         {
           "id": "crossignore",
-          "why": "Also filters spam and blocks people in LFG, beyond a manual ignore list."
+          "why": "Blocks spam and also filters people who ignore you in LFG."
         },
         {
           "id": "badboy-ccleaner",
-          "why": "Filters unwanted lines out of chat, without blocking whole players."
+          "why": "Filters out unwanted lines from chat, without a guild-wide ignore."
+        },
+        {
+          "id": "guildloginhush",
+          "why": "Hides guild online and offline lines, so guild chat stays quieter."
         }
       ],
       "from": {
@@ -22146,11 +22150,11 @@
       "similar": [
         {
           "id": "alts",
-          "why": "Also tracks main-alt links for people, focused on those associations."
+          "why": "Also tracks main-alt links for guildmates, focused on who plays what."
         },
         {
           "id": "guild-roster-manager",
-          "why": "Tags guildies as alts or mains and tracks roster changes."
+          "why": "Tags alts and mains across the guild roster and logs roster changes."
         },
         {
           "id": "tabard",
@@ -22158,7 +22162,7 @@
         },
         {
           "id": "nootropicguildmanager",
-          "why": "Full guild roster with mains and alts, plus audit history and notes."
+          "why": "Full guild roster with mains and alts, plus notes and audit history."
         }
       ],
       "from": {
@@ -27464,6 +27468,24 @@
           "released": "2026-12-20"
         }
       },
+      "similar": [
+        {
+          "id": "altglance",
+          "why": "All characters in one view: gold, bags, professions and lockouts."
+        },
+        {
+          "id": "foreveralts",
+          "why": "Same per-character overview of gold, bags, mail, professions and lockouts."
+        },
+        {
+          "id": "kutzinventory",
+          "why": "Records bags, bank, recipes and reputation for every character."
+        },
+        {
+          "id": "altsteward",
+          "why": "Searches alts' items, recipes, reputations and lockouts."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -29326,20 +29348,20 @@
       },
       "similar": [
         {
-          "id": "quickquest",
-          "why": "Auto-accepts quests, which pairs with AutoShare to share them as they're taken."
-        },
-        {
           "id": "questwithfriends",
-          "why": "Also a party quest-sharing addon, showing which quests differ between members."
+          "why": "Shows party members' quest differences, so you see who is missing a quest."
         },
         {
           "id": "dailysync",
-          "why": "Shares today's daily quests with others running the same addon."
+          "why": "Also shares quests between players, limited to today's dailies."
         },
         {
-          "id": "partypace",
-          "why": "Tracks party quest progress while leveling together."
+          "id": "questtogether",
+          "why": "Shows party quest progress in chat bubbles and logs."
+        },
+        {
+          "id": "vulcanduoquest",
+          "why": "Shows your duo partner's quest log beside yours, with missing quests flagged."
         }
       ],
       "from": {
@@ -30395,6 +30417,10 @@
         "frFR"
       ],
       "author": "m3nace",
+      "tags": [
+        "map-travel",
+        "skins-fonts"
+      ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/azerothhdmap-fantasy-frfr.png",
       "iconSize": 256,
       "added": "2026-12-18",
@@ -30444,6 +30470,7 @@
         "name": "toc-title",
         "summary": "toc-notes",
         "author": "repo-owner",
+        "tags": "inferred",
         "icon": "repo-logo"
       },
       "downloads": {
@@ -32235,20 +32262,20 @@
       ],
       "similar": [
         {
-          "id": "badboy",
-          "why": "Same BadBoy family; blocks spam and reports it, alongside your level filter."
-        },
-        {
           "id": "leavemebe",
-          "why": "Also filters unwanted player whispers, using its own rules instead of levels."
+          "why": "Also filters unwanted player whispers, by other criteria instead of level."
         },
         {
-          "id": "crossignore",
-          "why": "Filters spam and blocks people who ignore you, a different take on the same job."
+          "id": "badboy",
+          "why": "Simple spam blocker that works alongside whisper filters like this one."
         },
         {
           "id": "badboy-ignore",
-          "why": "Adds a permanent ignore list to block specific players' chat."
+          "why": "Adds a permanent ignore list to block whispers from specific players."
+        },
+        {
+          "id": "crossignore",
+          "why": "Spam filter that also blocks people who ignore you in LFG."
         }
       ],
       "from": {
@@ -33443,7 +33470,7 @@
       "author": "blaeste",
       "tags": [
         "bags",
-        "social-guild"
+        "gold-trade"
       ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/bagrat.png",
       "iconSize": 256,
@@ -33487,7 +33514,7 @@
         "name": "toc-title",
         "summary": "toc-notes",
         "author": "repo-owner",
-        "tags": "toc-category",
+        "tags": "inferred",
         "icon": "repo-logo"
       },
       "downloads": {
@@ -39510,6 +39537,24 @@
       },
       "requiresFolders": [
         "BetterAHDB"
+      ],
+      "similar": [
+        {
+          "id": "tradebook",
+          "why": "Also shows auction prices and profit inside a better Professions window."
+        },
+        {
+          "id": "silkroad",
+          "why": "Also prices recipe costs and sale value from auction house data."
+        },
+        {
+          "id": "easycrafting",
+          "why": "Adds profit figures to the profession window, using vendor and auction prices."
+        },
+        {
+          "id": "skilletcraftcost",
+          "why": "Adds a craft cost and profit column to Skillet's recipe list."
+        }
       ],
       "standing": "provisional",
       "places": [
@@ -55881,15 +55926,19 @@
       "similar": [
         {
           "id": "pocketmessenger",
-          "why": "Also one small window per player, with history, online status and quick reply."
+          "why": "Also a messenger for whispers, one window per player, lightweight."
         },
         {
           "id": "whispermessenger",
           "why": "Also one messenger window for all whispers, with history and unread badges."
         },
         {
+          "id": "sotto",
+          "why": "Also a calm messenger-style window for whispers, with a different look."
+        },
+        {
           "id": "itell",
-          "why": "Also manages whispers in a searchable sidebar or tabs, with alerts and history."
+          "why": "Also manages whispers in a sidebar or tabs, with local history."
         }
       ],
       "standing": "provisional",
@@ -60906,16 +60955,20 @@
       ],
       "similar": [
         {
-          "id": "questkompass",
-          "why": "Alternative quest list with compass arrow and focus, instead of a parchment log."
+          "id": "widequestlogplus",
+          "why": "Also replaces the quest log window, wider and Blizzard-style."
+        },
+        {
+          "id": "onemorequest",
+          "why": "Also a quest log, placed beside the map with map marks."
         },
         {
           "id": "zonebound",
-          "why": "Quest log and tracker that show the quests relevant to your current zone."
+          "why": "Also a quest log, showing quests for the zone you are in."
         },
         {
           "id": "improvedquesttracker",
-          "why": "Works alongside the log: adds sort options to the tracker."
+          "why": "Works alongside it: adds sorting to the quest tracker."
         }
       ],
       "from": {
@@ -62441,6 +62494,7 @@
       "summary": "Where did my gold come from? Tracks gold earned and spent by activity across your characters.",
       "author": "chris221",
       "tags": [
+        "gold-trade",
         "auction-house"
       ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/coffer.png",
@@ -62495,7 +62549,7 @@
         "name": "toc-title",
         "summary": "toc-notes",
         "author": "repo-owner",
-        "tags": "toc-category",
+        "tags": "inferred",
         "curseforge": "toc",
         "wago": "toc",
         "wowinterface": "toc",
@@ -64157,22 +64211,22 @@
         "retail": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-09-26"
+          "released": "2026-12-20"
         },
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-09-26"
+          "released": "2026-12-20"
         },
         "retail_ptr": {
           "interface": "120107",
           "upToDate": true,
-          "released": "2026-09-26"
+          "released": "2026-12-20"
         },
         "retail_ptr2": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-09-26"
+          "released": "2026-12-20"
         }
       },
       "similar": [
@@ -68497,7 +68551,7 @@
       "similar": [
         {
           "id": "badboy-ignore",
-          "why": "Also an ignore list with no cap, blocking chat from chosen players."
+          "why": "Also an ignore list with no size limit, blocking chat from unwanted players."
         },
         {
           "id": "badboy",
@@ -68505,7 +68559,7 @@
         },
         {
           "id": "leavemebe",
-          "why": "Also filters unwanted player whispers, a narrower take on the same job."
+          "why": "Also filters unwanted player whispers, so you see less of them."
         }
       ],
       "from": {
@@ -68668,20 +68722,20 @@
       },
       "similar": [
         {
-          "id": "baggie",
-          "why": "Also one bag and bank window, but you pin items to set spots."
-        },
-        {
           "id": "wandererbags",
-          "why": "Also one searchable window, sorted by kind or bag by bag, with item levels."
+          "why": "Also one bag window, sorted by kind or bag by bag, with item levels."
         },
         {
           "id": "bagrat",
-          "why": "Also all-in-one bags and bank with categories, search and safe sorting."
+          "why": "Also one bag window with categories, search and safe sorting."
         },
         {
           "id": "patchtoolsbags",
           "why": "Also a compact shared bag with search, sorting and item rules."
+        },
+        {
+          "id": "baggie",
+          "why": "Also one bag window with search, where items stay in chosen spots."
         }
       ],
       "from": {
@@ -77803,6 +77857,9 @@
       "name": "Divine Dailies",
       "summary": "A daily and weekly habit checklist from XP Church.",
       "author": "desertdwarf",
+      "tags": [
+        "other"
+      ],
       "added": "2026-12-19",
       "sources": [
         {
@@ -77865,7 +77922,8 @@
         "name": "toc-title",
         "summary": "toc-notes",
         "author": "repo-owner",
-        "curseforge": "toc"
+        "curseforge": "toc",
+        "tags": "inferred"
       },
       "downloads": {
         "total": 38,
@@ -85925,7 +85983,7 @@
         "unit-frames"
       ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/ellesmereui.png",
-      "iconSize": 256,
+      "iconSize": 64,
       "added": "2026-11-26",
       "sources": [
         {
@@ -85973,7 +86031,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-19"
+          "released": "2026-12-20"
         }
       },
       "similar": [
@@ -86001,7 +86059,7 @@
         "curseforge": "toc",
         "wago": "toc",
         "tags": "inferred",
-        "icon": "repo-logo"
+        "icon": "toc-icon"
       },
       "downloads": {
         "total": 112542,
@@ -91056,16 +91114,20 @@
       },
       "similar": [
         {
-          "id": "activegearhighlight",
-          "why": "Also works on your set list, with one button per set and a mark on the worn set."
+          "id": "outfitterforever",
+          "why": "Another way to manage equipment sets and automate gear changes."
+        },
+        {
+          "id": "weaponsetsforever",
+          "why": "Saves weapon-only native sets, which work alongside your full sets."
         },
         {
           "id": "gearsetcolors",
-          "why": "Colours bag items by their set, so you don't sell pieces you still need."
+          "why": "Colours bag items by their set, so you don't sell set gear by mistake."
         },
         {
-          "id": "eqmanager",
-          "why": "Quick-switches your gear sets, an alternative way to change between them."
+          "id": "setcompare",
+          "why": "Compares an item against your equipment sets, not just what you wear."
         }
       ],
       "from": {
@@ -93746,7 +93808,8 @@
       "summary": "Displays a button glow and an optional spell alert when the target is within \"Execute\" range. Class-Spells Supported (Retail): Warrior - Execute Hunter - Kill Shot / Black Arrow Monk - Touch of Death Death Knight - Soul Reaper Warlock - Shadowburn / Drain Soul Priest - Shadow Word: Death Mage - Scorch Class-Spells Supported (Forever): Warrior - Execute Paladin - Hammer of Wrath Priest - Shadow Word: Death (Early Demise) Warlock - Shadow Bolt / Searing Pain (Decimation)",
       "author": "stavroskasidis",
       "tags": [
-        "combat"
+        "combat",
+        "class"
       ],
       "added": "2026-12-18",
       "sources": [
@@ -93793,7 +93856,7 @@
         "name": "toc-title",
         "summary": "toc-notes",
         "author": "repo-owner",
-        "tags": "toc-category"
+        "tags": "inferred"
       },
       "downloads": {
         "total": 7,
@@ -94353,6 +94416,10 @@
       "name": "EZSim",
       "summary": "On-demand level 60 DPS gear estimates (alpha)",
       "author": "yenst",
+      "tags": [
+        "gear",
+        "combat"
+      ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/ezsim.png",
       "iconSize": 128,
       "added": "2026-12-18",
@@ -94408,6 +94475,7 @@
         "summary": "toc-notes",
         "author": "repo-owner",
         "curseforge": "toc",
+        "tags": "inferred",
         "icon": "toc-icon"
       },
       "downloads": {
@@ -99232,7 +99300,9 @@
       "summary": "Warlock upkeep at a glance: missing armor, demons, stones and Soul Shards, curses and DoTs on your target, and proc alerts. Movable, themeable, built for the combat addon restrictions.",
       "author": "sayex",
       "tags": [
-        "class"
+        "class",
+        "combat",
+        "skins-fonts"
       ],
       "added": "2026-12-18",
       "sources": [
@@ -99275,7 +99345,7 @@
         "name": "toc-title",
         "summary": "toc-notes",
         "author": "repo-owner",
-        "tags": "toc-category",
+        "tags": "inferred",
         "curseforge": "toc"
       },
       "downloads": {
@@ -101397,6 +101467,24 @@
           "released": "2026-12-19"
         }
       },
+      "similar": [
+        {
+          "id": "nearestflight",
+          "why": "Shows nearby flight masters with distance and direction on the world map."
+        },
+        {
+          "id": "onflight",
+          "why": "Adds a taxi flight timer and a list of destinations."
+        },
+        {
+          "id": "flightdatarecorder",
+          "why": "Times flight-master routes and counts down your current flight."
+        },
+        {
+          "id": "odysseusutilitysuite",
+          "why": "Includes flight master timing among other quality-of-life tools."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -102280,6 +102368,24 @@
           "released": "2026-12-19"
         }
       },
+      "similar": [
+        {
+          "id": "questkompass",
+          "why": "Also a calm quest list with a focus arrow, plus routes and a planner."
+        },
+        {
+          "id": "zonebound",
+          "why": "Also a zone-aware tracker that shows the quests that matter where you are."
+        },
+        {
+          "id": "phyzquestbar",
+          "why": "Alternative: the whole quest log down the side, grouped by zone."
+        },
+        {
+          "id": "improvedquesttracker",
+          "why": "Adds sort options to the tracker, so it works alongside a focused view."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -102314,7 +102420,8 @@
       ],
       "author": "gg-forge-dev",
       "tags": [
-        "pvp"
+        "pvp",
+        "social-guild"
       ],
       "added": "2026-12-18",
       "sources": [
@@ -102375,7 +102482,7 @@
         "name": "toc-title",
         "summary": "toc-notes",
         "author": "repo-owner",
-        "tags": "toc-category",
+        "tags": "inferred",
         "curseforge": "toc",
         "wago": "toc",
         "entry": "declared",
@@ -103440,6 +103547,11 @@
       ],
       "summary": "Pre-raid Best-in-Slot gear, enchants, consumables and raid check for WoW Forever, plus step-by-step profession leveling guides.",
       "author": "tylermccuen",
+      "tags": [
+        "gear",
+        "dungeons-raids",
+        "professions"
+      ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/foreverbestinslot.png",
       "iconSize": 256,
       "added": "2026-12-18",
@@ -103478,6 +103590,7 @@
         "name": "toc-title",
         "summary": "toc-notes",
         "author": "repo-owner",
+        "tags": "inferred",
         "icon": "repo-logo"
       },
       "downloads": {
@@ -105441,6 +105554,10 @@
       "name": "Forever Gearing Kit",
       "summary": "Plan gear sets, search items by stats, track what you already own. /fgk to open.",
       "author": "strech",
+      "tags": [
+        "gear",
+        "bags"
+      ],
       "added": "2026-12-18",
       "sources": [
         {
@@ -105474,26 +105591,27 @@
       "similar": [
         {
           "id": "itemrack",
-          "why": "Also saves named gear sets and swaps them quickly, with events and AutoQueue."
+          "why": "Also manages named gear sets, with quick swaps and set events."
+        },
+        {
+          "id": "twidsgear",
+          "why": "Switches gear sets automatically with your talents, instead of by hand."
         },
         {
           "id": "gearhawk",
-          "why": "Compares bag items to what you wear and suggests better gear for your level."
+          "why": "Shows which bag items beat your worn gear and where to find upgrades."
         },
         {
           "id": "evergear",
-          "why": "Suggests gear upgrades while you level, so you know what to look for."
-        },
-        {
-          "id": "foreveritemfinder",
-          "why": "Keeps a searchable database of where items drop, to complement item search."
+          "why": "Suggests gear upgrades as you level, to fill in your planned set."
         }
       ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
         "author": "repo-owner",
-        "curseforge": "toc"
+        "curseforge": "toc",
+        "tags": "inferred"
       },
       "downloads": {
         "total": 25,
@@ -108004,15 +108122,11 @@
       "similar": [
         {
           "id": "foreverquestmarker",
-          "why": "Also marks quests new to Forever, as a separate marker on the quest name."
+          "why": "Also marks the quests new to Forever, so you can tell them apart from Classic."
         },
         {
           "id": "foreverquestpins",
-          "why": "Adds Forever quest start markers on the map, pairing well with the quest tint."
-        },
-        {
-          "id": "storyquest",
-          "why": "Restyles the quest window too, as an alternative look for quest dialogs."
+          "why": "Adds Forever-only quest start markers on the map and quest icons on nameplates."
         }
       ],
       "from": {
@@ -108273,6 +108387,20 @@
           "released": "2026-12-18"
         }
       },
+      "similar": [
+        {
+          "id": "huntmaster",
+          "why": "Tracks farming goals and drop-rate ETA, so you see how long a drop should take."
+        },
+        {
+          "id": "rarity",
+          "why": "Tracks rare drops, including mounts and companions, as a collection checklist."
+        },
+        {
+          "id": "samlar",
+          "why": "Counts farmed items per session, with items per hour and gold values."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -109346,19 +109474,19 @@
       "similar": [
         {
           "id": "pocketmessenger",
-          "why": "Also a lightweight messenger-style whisper window with per-player conversations."
+          "why": "Also a lightweight messenger: one small window with per-player conversations."
         },
         {
           "id": "whispermessenger",
           "why": "Also one messenger window for all whispers, with history and unread badges."
         },
         {
-          "id": "cellular",
-          "why": "Also an instant messenger for whispers, doing the same job."
+          "id": "itell",
+          "why": "Also handles whispers in a searchable sidebar or tabs, with local history."
         },
         {
-          "id": "ichat",
-          "why": "Also an iMessage-style whisper client with conversation bubbles."
+          "id": "savewhispers",
+          "why": "Also keeps a persistent whisper inbox, so messages survive logging out."
         }
       ],
       "standing": "provisional",
@@ -114001,20 +114129,12 @@
       },
       "similar": [
         {
-          "id": "polesimgear",
-          "why": "Also item scores on tooltips, using its own weights and upgrade arrows."
+          "id": "realscore",
+          "why": "Rates character power from class and spec stat weights instead of item level."
         },
         {
           "id": "pawn",
-          "why": "Also compares items by weighted stats and finds upgrades for your gear."
-        },
-        {
-          "id": "ratingbuster",
-          "why": "Also shows item stat comparisons directly on tooltips."
-        },
-        {
-          "id": "realscore",
-          "why": "Also weighs stats by class and spec, but rates your whole character."
+          "why": "Compares items against your gear by stat value and finds upgrades."
         }
       ],
       "from": {
@@ -114076,16 +114196,20 @@
       },
       "similar": [
         {
+          "id": "simpleitemlevel",
+          "why": "Also shows item levels, in more places than bags and bank."
+        },
+        {
           "id": "caerdonwardrobe",
-          "why": "Also marks BOE/BOA items and openables in bags, plus unlearned collectibles."
+          "why": "Also marks BOE and BOA items on bags and bank, plus openable items."
         },
         {
           "id": "gearhawk",
-          "why": "Finds bag items that beat your gear, with a list rather than corner marks."
+          "why": "Finds bag items that beat what you wear, and where to get better gear."
         },
         {
-          "id": "gearsetcolors",
-          "why": "Colors bag items by equipment set so you don't sell them by mistake."
+          "id": "bettergearing",
+          "why": "Spec-aware upgrade advice that adds to the bag arrows."
         }
       ],
       "from": {
@@ -114158,15 +114282,11 @@
         },
         {
           "id": "upgradescout",
-          "why": "Also lists Auction House gear upgrades you can use and afford."
+          "why": "Finds auction house upgrades you can use and afford, without the spec rating."
         },
         {
-          "id": "bettergearing",
-          "why": "Spec-aware upgrade advice with arrows on your bag items."
-        },
-        {
-          "id": "autoarmor",
-          "why": "Rates upgrades for your class and role, with one-click equipping."
+          "id": "bbswishlist",
+          "why": "Lists cheap auction house upgrades for a character from Auctionator scans."
         }
       ],
       "from": {
@@ -114410,19 +114530,19 @@
       "similar": [
         {
           "id": "eqmanager",
-          "why": "Also switches gear sets quickly, with a simpler setup."
+          "why": "Also quick-switches gear sets, with a similar keybind-driven approach."
         },
         {
           "id": "itemrack",
-          "why": "Also gear sets and quick swaps, plus events and AutoQueue."
+          "why": "Also swaps gear sets quickly, plus events and AutoQueue, in one suite."
         },
         {
           "id": "activegearhighlight",
-          "why": "One button per gear set, and marks the set you're wearing."
+          "why": "One button per gear set, and marks the worn set on your action bars."
         },
         {
-          "id": "equipmentmanagerplus",
-          "why": "Shows what a set is missing and lets you order your sets."
+          "id": "zacgearmanager",
+          "why": "Gear set buttons and automatic sets by stance, form or spec."
         }
       ],
       "from": {
@@ -117343,7 +117463,7 @@
         },
         {
           "id": "threecrownsguild",
-          "why": "Also shares chat across several guilds on one realm, plus LFM."
+          "why": "Also shares chat across several guilds on one realm, with an LFM channel."
         }
       ],
       "standing": "provisional",
@@ -120748,20 +120868,12 @@
       },
       "similar": [
         {
-          "id": "schedulewow",
-          "why": "Shares availability and sign-ups for guild dungeon and raid events."
-        },
-        {
           "id": "guildwaystation",
-          "why": "Plans guild runs and finds help, so you can gather a group from guildies."
+          "why": "Plans guild runs and finds help, much like posting group intent to guildies."
         },
         {
           "id": "levelmates",
-          "why": "Shows who is online and arranges dungeon groups and meetups in guild chat."
-        },
-        {
-          "id": "partylens",
-          "why": "Finds groups through the LookingForGroup channel and a group network."
+          "why": "Lists dungeon groups and meetups in guild chat, a similar way to gather a group."
         }
       ],
       "standing": "provisional",
@@ -121315,12 +121427,16 @@
       },
       "similar": [
         {
-          "id": "everlookdbchat",
-          "why": "Also keeps chat history, as a module you can switch on or off."
+          "id": "guildkeeper",
+          "why": "Now the home of guild chat recording, which this stub hands your history to."
         },
         {
-          "id": "chat",
-          "why": "Alternative chat replacement that keeps a longer history."
+          "id": "everlookdbchat",
+          "why": "Keeps chat history as one module among timestamps and copy tools."
+        },
+        {
+          "id": "levelmates",
+          "why": "Guild chat with history, plus roster, dungeon groups and meetups."
         }
       ],
       "from": {
@@ -131231,7 +131347,8 @@
       "summary": "Keeps your chat in character: Horde and Alliance racial accents, class, druid-form and personality voices, and modern words turned into Azeroth terms. /rpmaxxer",
       "author": "apathyward",
       "tags": [
-        "roleplay"
+        "roleplay",
+        "chat"
       ],
       "added": "2026-12-18",
       "sources": [
@@ -131269,7 +131386,7 @@
         "name": "toc-title",
         "summary": "toc-notes",
         "author": "repo-owner",
-        "tags": "toc-category"
+        "tags": "inferred"
       },
       "downloads": {
         "total": 44,
@@ -132849,15 +132966,19 @@
       "similar": [
         {
           "id": "whispermessenger",
-          "why": "Also one messenger window for all whispers, with history and unread badges."
+          "why": "Also a messenger-style whisper window with history and unread badges."
         },
         {
           "id": "itell",
-          "why": "Also whispers in a searchable sidebar or tabs, with local history."
+          "why": "Also handles whispers in a searchable sidebar with local history."
         },
         {
           "id": "foreverwhisper",
-          "why": "Also messenger-style whispers, a lighter take on the same look."
+          "why": "Also a lightweight messenger-style whisper client."
+        },
+        {
+          "id": "savewhispers",
+          "why": "Adds a private persistent whisper inbox that keeps your history."
         }
       ],
       "from": {
@@ -133869,9 +133990,8 @@
       "summary": "Quality-of-life for playing WoW Forever with a controller: the core every Improved Forever module needs.",
       "author": "markgravity",
       "tags": [
-        "bags",
-        "gold-trade",
-        "controller"
+        "controller",
+        "settings-performance"
       ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/improvedforever.png",
       "iconSize": 128,
@@ -134617,20 +134737,20 @@
       },
       "similar": [
         {
+          "id": "pograid",
+          "why": "Also a guild dashboard with raid rosters, group finder and crafting directory."
+        },
+        {
           "id": "pandyguildmanagement",
-          "why": "Also a guild roster with alts, professions, raid teams and attendance."
+          "why": "Covers roster, group finder, professions, raid teams and alts in one window."
         },
         {
           "id": "unbrokenguildmanager",
-          "why": "Guild window with members, professions, raid groups and DKP loot tracking."
-        },
-        {
-          "id": "nootropicguildmanager",
-          "why": "Roster with mains and alts, professions, polls and an officer log."
+          "why": "Guild window with members, professions, recipes and raid groups."
         },
         {
           "id": "tabard",
-          "why": "Dated guild record of joins, promotions, alts and mains, plus officer notes."
+          "why": "Keeps a dated guild record of alts and mains, plus a finder for active players."
         }
       ],
       "from": {
@@ -136163,6 +136283,24 @@
           "released": "2026-12-19"
         }
       },
+      "similar": [
+        {
+          "id": "bagsmith",
+          "why": "Also shows your bags as a spreadsheet-style table you can scan and sort."
+        },
+        {
+          "id": "cubby",
+          "why": "Also one searchable bag window with groups and item level labels."
+        },
+        {
+          "id": "wandererbags",
+          "why": "Also one searchable bag window, sortable by kind or bag by bag."
+        },
+        {
+          "id": "embolsao",
+          "why": "Sorts bag items into custom tabs by category or item ID."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -136312,6 +136450,10 @@
         "deDE"
       ],
       "author": "kimhogeling",
+      "tags": [
+        "social-guild",
+        "dungeons-raids"
+      ],
       "added": "2026-12-18",
       "sources": [
         {
@@ -136351,7 +136493,8 @@
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
-        "author": "repo-owner"
+        "author": "repo-owner",
+        "tags": "inferred"
       },
       "downloads": {
         "total": 10,
@@ -136637,15 +136780,15 @@
       "similar": [
         {
           "id": "whispermessenger",
-          "why": "Also puts every whisper in one messenger window with history and unread badges."
-        },
-        {
-          "id": "ichat",
-          "why": "Also an iMessage-style whisper client, so it looks much the same."
+          "why": "Also a whisper messenger window, with history, online status and unread badges."
         },
         {
           "id": "yapper",
-          "why": "Two-pane chat replacement that also handles whispers and Battle.net messages."
+          "why": "Two-pane chat replacement that also handles DMs and Battle.net whispers."
+        },
+        {
+          "id": "whispercharacter",
+          "why": "Adds a Battle.net friend menu option to whisper your logged-in character."
         }
       ],
       "from": {
@@ -137059,7 +137202,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-19"
+          "released": "2026-12-20"
         }
       },
       "similar": [
@@ -137254,20 +137397,20 @@
       ],
       "similar": [
         {
-          "id": "easyswapforever",
-          "why": "Queues equipment swaps during combat, like ItemRack's AutoQueue."
-        },
-        {
           "id": "zacgearmanager",
-          "why": "Gear sets with buttons and automatic swaps by stance, form or spec."
+          "why": "Also swaps gear sets via buttons and automatic rules by stance, form or spec."
         },
         {
           "id": "eqmanager",
-          "why": "Quick switching between saved gear sets, with keybinds."
+          "why": "Quick-switch gear sets, an alternative way to manage the same sets."
         },
         {
-          "id": "gears",
-          "why": "Save and switch gear sets for different roles and situations."
+          "id": "gearquipper-forever",
+          "why": "Quick-switches gear sets, a Forever-era alternative to ItemRack's set swapping."
+        },
+        {
+          "id": "easyswapforever",
+          "why": "Queues equipment swaps during combat, which ItemRack's AutoQueue also handles."
         }
       ],
       "from": {
@@ -138850,7 +138993,7 @@
         },
         {
           "id": "trailblazer",
-          "why": "Counts your footsteps and distance travelled, a similar tally of movement."
+          "why": "Also counts your movement, footsteps and distance traveled."
         }
       ],
       "from": {
@@ -138969,6 +139112,16 @@
           "released": "2026-11-25"
         }
       },
+      "similar": [
+        {
+          "id": "sessionrecap",
+          "why": "Also tallies play session time and flying, in a running total you can check."
+        },
+        {
+          "id": "grindmatrix",
+          "why": "Broader session tracker that adds XP, loot and money to the time totals."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -139909,6 +140062,11 @@
         "deDE"
       ],
       "author": "dennishilk",
+      "tags": [
+        "gold-trade",
+        "loot",
+        "combat"
+      ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/justonefarm.png",
       "iconSize": 256,
       "added": "2026-12-18",
@@ -139958,6 +140116,7 @@
         "name": "toc-title",
         "summary": "toc-notes",
         "author": "repo-owner",
+        "tags": "inferred",
         "icon": "toc-icon"
       },
       "downloads": {
@@ -146478,20 +146637,16 @@
       ],
       "similar": [
         {
+          "id": "guildgroupintent",
+          "why": "Shows which dungeons guildies want to run and posts groups to guild chat."
+        },
+        {
           "id": "levelmates",
           "why": "Also shows who is online and where, plus dungeon groups and guild chat."
         },
         {
           "id": "theguild",
-          "why": "Live guild map and roster, covering where everyone is."
-        },
-        {
-          "id": "schedulewow",
-          "why": "Shared availability and event sign-ups for dungeons and raids."
-        },
-        {
-          "id": "pandyguildmanagement",
-          "why": "Guild roster with a group finder for dungeons and activities."
+          "why": "Adds a live guild map and roster, covering where everyone is."
         }
       ],
       "from": {
@@ -161308,7 +161463,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-10"
+          "released": "2026-12-20"
         }
       },
       "similar": [
@@ -162333,22 +162488,22 @@
         "retail": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-10"
+          "released": "2026-12-20"
         },
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-10"
+          "released": "2026-12-20"
         },
         "retail_ptr": {
           "interface": "120105",
           "upToDate": false,
-          "released": "2026-12-10"
+          "released": "2026-12-20"
         },
         "retail_ptr2": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-10"
+          "released": "2026-12-20"
         }
       },
       "from": {
@@ -162402,6 +162557,20 @@
           "released": "2026-12-20"
         }
       },
+      "similar": [
+        {
+          "id": "manaregentimer",
+          "why": "Same mana regen info, shown as a draining bar after mana-costing casts."
+        },
+        {
+          "id": "mp5",
+          "why": "Adds a spark on mana bars for the five-second rule and mana ticks."
+        },
+        {
+          "id": "forevermanatick",
+          "why": "Adds mana tick timing indicators on the power bar and personal resource display."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -176108,6 +176277,12 @@
           "released": "2026-12-20"
         }
       },
+      "similar": [
+        {
+          "id": "forevermanatick",
+          "why": "Adds timing indicators on the same power bar, so the two can be read together."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -182086,6 +182261,20 @@
           "released": "2026-12-19"
         }
       },
+      "similar": [
+        {
+          "id": "felwatch",
+          "why": "Also flags proc alerts, plus missing buffs and demons, in a movable panel."
+        },
+        {
+          "id": "maxdps-warlock",
+          "why": "Highlights spells on action bars, so it works alongside your proc alerts."
+        },
+        {
+          "id": "felbound",
+          "why": "Adds a demon, stone and Soul Shard helper to pair with proc alerts."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -185785,6 +185974,10 @@
       "name": "Omny Forever [Core]",
       "summary": "Home of the Omny Forever AddOns: the Hub (/omny), the Minimap Button and the shared look of its Modules.",
       "author": "omnyseus",
+      "tags": [
+        "skins-fonts",
+        "games"
+      ],
       "added": "2026-12-18",
       "sources": [
         {
@@ -185846,7 +186039,8 @@
         "author": "repo-owner",
         "curseforge": "toc",
         "entry": "declared",
-        "repository": "Omnyseus/OmnyForever"
+        "repository": "Omnyseus/OmnyForever",
+        "tags": "inferred"
       },
       "authorUnconfirmed": true,
       "trust": {
@@ -191142,6 +191336,16 @@
           "released": "2026-12-19"
         }
       },
+      "similar": [
+        {
+          "id": "macrotoolkit",
+          "why": "Adds extra tools to the macro frame where you write the party and solo lines."
+        },
+        {
+          "id": "clicked",
+          "why": "Manages macros and keybinds in one place, to pair with party-based macro lines."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -192271,19 +192475,19 @@
       "similar": [
         {
           "id": "pawn-forever",
-          "why": "Pawn add-on for Forever that reads tooltip lines Pawn misses."
+          "why": "Pawn variant for WoW Forever that reads tooltip stats Pawn misses."
         },
         {
           "id": "pawnbroker",
-          "why": "Plans gear to buy from Auctionator scans, scored by Pawn."
+          "why": "Plans what to buy from auction scans, scored by Pawn."
         },
         {
           "id": "gearduck",
-          "why": "Also weighted item scores on tooltips, as an alternative to Pawn."
+          "why": "Also weighted item scores, shown directly on item tooltips."
         },
         {
-          "id": "gearhawk",
-          "why": "Also finds bag upgrades and auction gear, with a class and spec advisor."
+          "id": "setcompare",
+          "why": "Compares items with your equipment sets, not just what's equipped."
         }
       ],
       "from": {
@@ -197388,6 +197592,10 @@
         "zhTW"
       ],
       "author": "tercioo",
+      "tags": [
+        "nameplates",
+        "combat"
+      ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/plater.png",
       "iconSize": 256,
       "added": "2026-12-18",
@@ -197474,6 +197682,7 @@
         "author": "repo-owner",
         "curseforge": "toc",
         "wago": "toc",
+        "tags": "inferred",
         "icon": "repo-logo"
       },
       "downloads": {
@@ -198437,7 +198646,8 @@
       ],
       "author": "gg-forge-dev",
       "tags": [
-        "chat"
+        "chat",
+        "social-guild"
       ],
       "added": "2026-12-18",
       "sources": [
@@ -198466,11 +198676,15 @@
       "similar": [
         {
           "id": "itell",
-          "why": "Also gathers whispers in one searchable sidebar or tabs, with local history."
+          "why": "Whispers in a searchable sidebar or tabs, with alerts and local history."
         },
         {
           "id": "whispr",
-          "why": "Also groups whispers into conversations, across several game versions."
+          "why": "Whisper conversations in a similar layout, across several game versions."
+        },
+        {
+          "id": "cellular",
+          "why": "Simple instant messenger for whispers, a lighter alternative."
         }
       ],
       "standing": "provisional",
@@ -198490,7 +198704,7 @@
         "name": "toc-title",
         "summary": "toc-notes",
         "author": "repo-owner",
-        "tags": "toc-category",
+        "tags": "inferred",
         "curseforge": "toc",
         "wago": "toc",
         "entry": "declared",
@@ -198881,15 +199095,15 @@
         },
         {
           "id": "bettergearing",
-          "why": "Also weighs stats per spec and marks upgrades with arrows."
+          "why": "Also gives upgrade advice with tunable stat weights and upgrade arrows."
         },
         {
           "id": "gearhawk",
-          "why": "Also finds better gear for your level, including from bags and auction house."
+          "why": "Also finds upgrades in your bags and where to get better gear for your level."
         },
         {
-          "id": "t05calc",
-          "why": "Adds the gold cost of the quests and items for one gear upgrade."
+          "id": "bispath",
+          "why": "Also plans best-in-slot gear as a route to the sources, like a gear planner."
         }
       ],
       "from": {
@@ -200542,16 +200756,20 @@
       },
       "similar": [
         {
-          "id": "crossignore",
-          "why": "Also a spam blocker and filter, plus it hides players who ignore you in LFG."
+          "id": "badboy-ignore",
+          "why": "Also an unlimited ignore list, but simpler, with no spam filter."
         },
         {
-          "id": "badboy-ignore",
-          "why": "Another unlimited ignore list for blocking chat from specific players."
+          "id": "crossignore",
+          "why": "Also a spam blocker, and it hides people who ignore you in LFG."
         },
         {
           "id": "leavemebe",
-          "why": "Filters unwanted player whispers, covering the whisper side of spam blocking."
+          "why": "Also filters unwanted player whispers, a narrower version of the filter."
+        },
+        {
+          "id": "antifaaktionazeroth",
+          "why": "Auto-ignores members of chosen guilds, a different way to hide unwanted chat."
         }
       ],
       "from": {
@@ -201707,7 +201925,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-10"
+          "released": "2026-12-20"
         }
       },
       "similar": [
@@ -203667,6 +203885,11 @@
         "ptBR"
       ],
       "author": "acappa221b",
+      "tags": [
+        "pvp",
+        "gear",
+        "collections"
+      ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/pvpdetonator.png",
       "iconSize": 64,
       "added": "2026-12-18",
@@ -203723,6 +203946,7 @@
         "summary": "toc-notes",
         "author": "repo-owner",
         "curseforge": "toc",
+        "tags": "inferred",
         "icon": "toc-icon"
       },
       "downloads": {
@@ -203829,6 +204053,7 @@
       "summary": "Addon that adds profile links to multiple PvP websites through player dropdown menus in LFG and other contexts.",
       "author": "kirom",
       "tags": [
+        "social-guild",
         "pvp"
       ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/pvpprofile.png",
@@ -203881,7 +204106,7 @@
         "name": "toc-title",
         "summary": "toc-notes",
         "author": "repo-owner",
-        "tags": "toc-category",
+        "tags": "inferred",
         "curseforge": "toc",
         "wago": "toc",
         "icon": "toc-icon"
@@ -212133,11 +212358,19 @@
       "similar": [
         {
           "id": "messagebarker",
-          "why": "Also sends prepared chat messages fast, via key bindings instead of a wheel."
+          "why": "Stores canned messages and sends them to several channels at once."
         },
         {
-          "id": "chatbar",
-          "why": "Adds a button bar for quick chat channel switching, alongside your reactions."
+          "id": "pocketmessenger",
+          "why": "Quick reply to whispers from a small floating window with unread count."
+        },
+        {
+          "id": "everlookdbchat",
+          "why": "Adds chat tweaks like timestamps and class-coloured names, each toggleable."
+        },
+        {
+          "id": "wandererchat",
+          "why": "Calmer chat look with tabs and a card when you are named or greeted."
         }
       ],
       "from": {
@@ -217389,9 +217622,8 @@
       ],
       "author": "loyalftw",
       "tags": [
-        "tooltips",
-        "bags",
-        "gold-trade"
+        "quests",
+        "alts-records"
       ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/routinedata.png",
       "iconSize": 64,
@@ -219626,6 +219858,9 @@
         "deDE"
       ],
       "author": "rerlache",
+      "tags": [
+        "other"
+      ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/sagalog.png",
       "iconSize": 128,
       "added": "2026-12-18",
@@ -219672,6 +219907,7 @@
         "name": "toc-title",
         "summary": "toc-notes",
         "author": "repo-owner",
+        "tags": "inferred",
         "icon": "toc-icon"
       },
       "downloads": {
@@ -222750,20 +222986,20 @@
       },
       "similar": [
         {
-          "id": "ratingbuster",
-          "why": "Also compares items on tooltips, with a full stat breakdown of each one."
-        },
-        {
           "id": "gearduck",
-          "why": "Scores items on tooltips with weights, instead of showing stat differences."
+          "why": "Also compares items on tooltips, using weighted scores instead of stat tables."
         },
         {
           "id": "pawn",
-          "why": "Compares items against your gear and flags upgrades."
+          "why": "Also compares items against your gear to find upgrades, using its own scoring."
         },
         {
           "id": "equipmentmanagerplus",
-          "why": "Improves the game's equipment sets, showing what each set is missing."
+          "why": "Works with your sets: shows which items a set is missing and orders them."
+        },
+        {
+          "id": "twidsgear",
+          "why": "Manages sets and reviews new gear on tooltips, alongside set comparison."
         }
       ],
       "from": {
@@ -224612,16 +224848,8 @@
       },
       "similar": [
         {
-          "id": "molinari",
-          "why": "Also one-click disenchanting, plus milling, prospecting and lockpicking."
-        },
-        {
-          "id": "gearhawk",
-          "why": "Shows which bag items beat what you wear, so you know what to keep."
-        },
-        {
           "id": "gearglance",
-          "why": "Shows item levels and upgrade arrows on bag items, and marks items to sell."
+          "why": "Shows item levels on bag items, so you can see what is safe to disenchant."
         }
       ],
       "from": {
@@ -228719,7 +228947,9 @@
       ],
       "author": "cjber",
       "tags": [
-        "professions"
+        "professions",
+        "leveling",
+        "gold-trade"
       ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/skillupforever.png",
       "iconSize": 256,
@@ -229593,7 +229823,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-01"
+          "released": "2026-12-20"
         }
       },
       "similar": [
@@ -231908,8 +232138,16 @@
       ],
       "similar": [
         {
+          "id": "whispermessenger",
+          "why": "Also one messenger window for every whisper, with history and unread badges."
+        },
+        {
           "id": "ellesmereui",
-          "why": "Companion: the shared EllesmereUI framework that gives this look its style."
+          "why": "The EllesmereUI framework this messenger's look is drawn in; it works alongside."
+        },
+        {
+          "id": "itell",
+          "why": "Also manages whispers in a searchable sidebar or tabs, with local history."
         }
       ],
       "from": {
@@ -235224,19 +235462,7 @@
       "similar": [
         {
           "id": "zacgearmanager",
-          "why": "Also auto-switches gear sets by stance, form or spec, with buttons."
-        },
-        {
-          "id": "itemrack",
-          "why": "Gear sets with event-based automatic swapping and quick swap buttons."
-        },
-        {
-          "id": "outfitterforever",
-          "why": "Automated equipment changes for sets, an alternative way to swap gear."
-        },
-        {
-          "id": "easyswapforever",
-          "why": "Queues equipment swaps made during combat, so they still happen after the fight."
+          "why": "Automatic sets by spec, stance or form, with buttons and a trinket auto-swap."
         }
       ],
       "from": {
@@ -236945,7 +237171,8 @@
       ],
       "author": "ljosberinn",
       "tags": [
-        "unit-frames"
+        "unit-frames",
+        "dungeons-raids"
       ],
       "added": "2026-12-18",
       "sources": [
@@ -236998,7 +237225,7 @@
         "name": "toc-title",
         "summary": "toc-notes",
         "author": "repo-owner",
-        "tags": "toc-category",
+        "tags": "inferred",
         "curseforge": "toc",
         "wago": "toc"
       },
@@ -239492,19 +239719,15 @@
       "similar": [
         {
           "id": "bagsync",
-          "why": "Shows counts of your other characters' items in tooltips, beyond bags and bank."
+          "why": "Tracks your characters' items and shows counts in tooltips, like your alt stock."
         },
         {
           "id": "kutzinventory",
-          "why": "Records every character's bags and bank, so material counts span all alts."
+          "why": "Records bags and bank on every character, so you can see materials across alts."
         },
         {
           "id": "autolooter",
-          "why": "Auto-loots the specific items you list, so watched materials don't need a click."
-        },
-        {
-          "id": "togbankclassic",
-          "why": "Pools guild bank alts' items so you can see who has what you need."
+          "why": "Auto-loots chosen items, so wanted materials get picked up without a click."
         }
       ],
       "from": {
@@ -239907,15 +240130,15 @@
       "similar": [
         {
           "id": "quickquest",
-          "why": "Also automates quest accepting and turn-ins with gossip handling."
+          "why": "Also automates quest accepting and turn-in, so it does the same job."
         },
         {
-          "id": "everythingquests",
-          "why": "Also auto-accepts and auto-turns-in quests, plus map markers and a quest log."
+          "id": "immersion",
+          "why": "Replaces the quest and gossip windows, so it pairs with auto accept and turn-in."
         },
         {
-          "id": "palaver",
-          "why": "Handles quest and NPC dialogue in a side panel, read and answered by keyboard."
+          "id": "dialogueui",
+          "why": "Restyles the quest dialogue window, which can sit alongside this add-on."
         }
       ],
       "from": {
@@ -241888,6 +242111,24 @@
           "released": "2026-12-19"
         }
       },
+      "similar": [
+        {
+          "id": "bettergroupfinder",
+          "why": "Adds message templates and favourites to the same Group Finder listing."
+        },
+        {
+          "id": "terriblegroupfinder",
+          "why": "Another Group Finder with quick messages, for ordering groups and players."
+        },
+        {
+          "id": "betterlfg",
+          "why": "Cleaner Group Finder with more info and filters for the same listings."
+        },
+        {
+          "id": "groupfinderoverhaul",
+          "why": "Shows each leader's zone and who fills each tank in the Group Finder."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -244498,20 +244739,16 @@
       },
       "similar": [
         {
-          "id": "olympus",
-          "why": "Also a live census of guild members on the map, showing where everyone is."
-        },
-        {
-          "id": "levelmates",
-          "why": "Shows who is online and where, plus guild chat and dungeon groups in one window."
-        },
-        {
           "id": "guildgreet",
-          "why": "Automated welcome messages and player tracking, pairs with a greeter module."
+          "why": "Also greets members with automated welcome messages and tracks who was greeted."
         },
         {
-          "id": "guild",
-          "why": "Full guild window with roster, events and chat, as an alternative to modules."
+          "id": "bears-greeter",
+          "why": "Simpler greeter: welcomes guildies the first time they chat in guild each day."
+        },
+        {
+          "id": "olympus",
+          "why": "Live guild census with members shown on the map, like TheGuild's live map."
         }
       ],
       "from": {
@@ -245575,19 +245812,11 @@
       "similar": [
         {
           "id": "corelink",
-          "why": "Also bridges guild chat between guilds, so it does the same job another way."
+          "why": "Also bridges guild chat between guilds, so the same kind of cross-guild chat."
         },
         {
           "id": "goonwall",
-          "why": "Bridges guild chat between linked guilds, an alternative for WoW Forever."
-        },
-        {
-          "id": "guildping",
-          "why": "Adds chat sounds and tab alerts to the guild chat you already share."
-        },
-        {
-          "id": "guildloginhush",
-          "why": "Hides guild login and logout lines, cutting noise from shared guild chat."
+          "why": "Another cross-guild chat bridge, built for Goon Squad and its alt guilds."
         }
       ],
       "from": {
@@ -249253,6 +249482,12 @@
           "released": "2026-11-13"
         }
       },
+      "similar": [
+        {
+          "id": "inviteonwhisper",
+          "why": "Adds people to your group or guild when they whisper; Toolkit handles leaving."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -250382,7 +250617,7 @@
       "tags": [
         "professions",
         "auction-house",
-        "gold-trade"
+        "leveling"
       ],
       "added": "2026-12-05",
       "sources": [
@@ -251642,6 +251877,10 @@
         "ptBR"
       ],
       "author": "gg-forge-dev",
+      "tags": [
+        "gear",
+        "combat"
+      ],
       "added": "2026-12-19",
       "sources": [
         {
@@ -251700,7 +251939,8 @@
         "curseforge": "toc",
         "wago": "toc",
         "entry": "declared",
-        "repository": "GG-Forge-Dev/trinket-flip"
+        "repository": "GG-Forge-Dev/trinket-flip",
+        "tags": "inferred"
       },
       "authorUnconfirmed": true,
       "tagged": {
@@ -253165,6 +253405,24 @@
           "released": "2026-12-19"
         }
       },
+      "similar": [
+        {
+          "id": "specsets",
+          "why": "Also equips a set when you switch talent spec, but does nothing else."
+        },
+        {
+          "id": "zacgearmanager",
+          "why": "Automatic gear sets by spec, plus trinket auto-swap and gear set buttons."
+        },
+        {
+          "id": "equipmentmanagerplus",
+          "why": "Works on the game's own sets: shows missing items and orders your sets."
+        },
+        {
+          "id": "itemrack",
+          "why": "Gear sets with quick swaps and keybinds, without per-spec linking."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -258168,19 +258426,19 @@
       "similar": [
         {
           "id": "cubby",
-          "why": "Also all bags in one window, with search, groups and item level labels."
-        },
-        {
-          "id": "baggie",
-          "why": "Also one bag and bank window, where you pin items to chosen spots."
+          "why": "Also all bags in one searchable window, with item level and BoE labels."
         },
         {
           "id": "bagrat",
-          "why": "Also a bags and bank window with categories, search and locked slots."
+          "why": "Also one bags and bank window with categories, search and safe sorting."
         },
         {
-          "id": "bagmate",
-          "why": "Also a clean bag and bank window, with controller and touch support."
+          "id": "baggie",
+          "why": "Also one bag and bank window with search, where items stay in spots you choose."
+        },
+        {
+          "id": "bleakfibersbags-forever",
+          "why": "Also an all-in-one inventory suite covering bags and containers."
         }
       ],
       "from": {
@@ -258529,6 +258787,7 @@
       ],
       "author": "jaecko",
       "tags": [
+        "social-guild",
         "chat"
       ],
       "added": "2026-12-18",
@@ -258578,7 +258837,7 @@
         "name": "toc-title",
         "summary": "toc-notes",
         "author": "repo-owner",
-        "tags": "toc-category",
+        "tags": "inferred",
         "curseforge": "toc"
       },
       "downloads": {
@@ -261895,20 +262154,12 @@
       },
       "similar": [
         {
-          "id": "gears",
-          "why": "Also saves and switches gear sets, with a fuller manager for them."
+          "id": "activegearhighlight",
+          "why": "One button per equipment set, marking the worn set on your action bars."
         },
         {
           "id": "outfitterforever",
-          "why": "Also manages weapons and swaps them automatically, with more rules."
-        },
-        {
-          "id": "activegearhighlight",
-          "why": "Adds one button per set to equip it, and marks the worn set on bars."
-        },
-        {
-          "id": "equipmentmanagerplus",
-          "why": "Works on your native equipment sets, showing missing items and ordering them."
+          "why": "Also manages weapon sets and switches them automatically."
         }
       ],
       "from": {
@@ -263476,11 +263727,15 @@
         },
         {
           "id": "whispermessenger",
-          "why": "Keeps every whisper in one window with history and unread badges."
+          "why": "Puts every whisper in one messenger window with history and unread badges."
         },
         {
           "id": "foreverwhisper",
-          "why": "Messenger-style whisper windows, a lighter alternative for character whispers."
+          "why": "Lightweight messenger-style whispers as an alternative window."
+        },
+        {
+          "id": "glass-whisperinfo",
+          "why": "Adds class, level and zone to whisper windows, with invite and ignore buttons."
         }
       ],
       "standing": "provisional",
@@ -263597,15 +263852,19 @@
       "similar": [
         {
           "id": "pocketmessenger",
-          "why": "Same per-player whisper windows with history and unread count, but lightweight."
-        },
-        {
-          "id": "itell",
-          "why": "Searchable sidebar or tabs for whispers, with custom alerts and local history."
+          "why": "Also one window for whispers, with history, status and unread count."
         },
         {
           "id": "ichat",
-          "why": "Another whisper client, styled like a phone messaging app."
+          "why": "Also a messenger-style whisper window with an iMessage look."
+        },
+        {
+          "id": "itell",
+          "why": "Also handles whispers in a searchable sidebar, with local history."
+        },
+        {
+          "id": "sotto",
+          "why": "Also a calm messenger window for whispers, in a different look."
         }
       ],
       "from": {
@@ -263787,19 +264046,15 @@
       "similar": [
         {
           "id": "pocketmessenger",
-          "why": "Also one whisper window with per-player conversations and history."
+          "why": "Also one window for all whispers, with history, online status and quick reply."
         },
         {
           "id": "whispermessenger",
-          "why": "Same job: one messenger window for all whispers, with history and unread badges."
+          "why": "Also one messenger window for whispers, with history and unread badges."
         },
         {
           "id": "savewhispers",
-          "why": "Keeps a persistent whisper inbox so past whispers stay saved."
-        },
-        {
-          "id": "foreverwhisper",
-          "why": "Lightweight messenger-style whispers, a simpler alternative for Forever."
+          "why": "Also keeps a persistent whisper inbox so whispers are not lost."
         }
       ],
       "standing": "provisional",
@@ -264655,7 +264910,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-10"
+          "released": "2026-12-20"
         }
       },
       "similar": [
@@ -271086,12 +271341,20 @@
       },
       "similar": [
         {
+          "id": "hangout",
+          "why": "Chat rooms as tabs in a window you can minimize, instead of custom channels."
+        },
+        {
           "id": "itell",
-          "why": "Alternative whisper manager in a searchable sidebar or tabs, with local history."
+          "why": "Character and Battle.net whispers in a searchable sidebar or tabs."
+        },
+        {
+          "id": "whispermessenger",
+          "why": "Every whisper in one messenger window with history and unread badges."
         },
         {
           "id": "wandererchat",
-          "why": "Restyles the chat window with tabs and quieter public channels, a calmer look."
+          "why": "Restyles chat with tabs, counts and a private message window."
         }
       ],
       "from": {
@@ -271517,6 +271780,10 @@
         "zhTW"
       ],
       "author": "orange-pig",
+      "tags": [
+        "settings-performance",
+        "nameplates"
+      ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/yuren-autoname.png",
       "iconSize": 64,
       "added": "2026-12-18",
@@ -271551,6 +271818,7 @@
         "name": "toc-title",
         "summary": "toc-notes",
         "author": "repo-owner",
+        "tags": "inferred",
         "icon": "toc-icon"
       },
       "downloads": {
@@ -271833,20 +272101,20 @@
       ],
       "similar": [
         {
-          "id": "itemrack",
-          "why": "Also gear sets with buttons, plus events and quick swaps."
+          "id": "readycheck",
+          "why": "The full toolkit this addon is built from, with the same gear sets built in."
         },
         {
-          "id": "gears",
-          "why": "Lightweight alternative to save and switch gear sets by role."
+          "id": "itemrack",
+          "why": "Also gear sets with quick swaps and events, plus keybinds for them."
         },
         {
           "id": "activegearhighlight",
-          "why": "One button per set, and marks the worn set on your action bars."
+          "why": "Adds one set button per set and marks the worn set on your action bars."
         },
         {
-          "id": "easyswapforever",
-          "why": "Queues equipment swaps made during combat, so they still happen."
+          "id": "gearquipper-forever",
+          "why": "Quick gear set switching, a simpler alternative for the same job."
         }
       ],
       "from": {
@@ -273218,6 +273486,11 @@
       "name": "Zygor for Daylight (DaylightUI Plugin)",
       "summary": "Embed Zygor's interactive guide in the Daylight quest tracker. Fold the guide to make more room for quests.",
       "author": "bhuddleston42",
+      "tags": [
+        "interface-suites",
+        "quests",
+        "leveling"
+      ],
       "added": "2026-12-18",
       "sources": [
         {
@@ -273270,7 +273543,8 @@
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
-        "author": "repo-owner"
+        "author": "repo-owner",
+        "tags": "inferred"
       },
       "downloads": {
         "total": 28,
