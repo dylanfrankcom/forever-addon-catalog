@@ -4,6 +4,11 @@
   "repo": "sandervspl/BuffTimers",
   "releases": [
     {
+      "tag": "v2.5.6",
+      "published": "2026-12-20",
+      "notes": "# BuffTimers\n\n## [v2.5.6](https://github.com/sandervspl/BuffTimers/tree/v2.5.6) (2026-12-20)\n[Full Changelog](https://github.com/sandervspl/BuffTimers/compare/v2.5.5...v2.5.6) [Previous Releases](https://github.com/sandervspl/BuffTimers/releases)\n\n- Add an option to show who cast a buff in its tooltip (#47)"
+    },
+    {
       "tag": "v2.5.5",
       "published": "2026-12-16",
       "notes": "# BuffTimers\n\n## [v2.5.5](https://github.com/sandervspl/BuffTimers/tree/v2.5.5) (2026-12-16)\n[Full Changelog](https://github.com/sandervspl/BuffTimers/compare/v2.5.4...v2.5.5) [Previous Releases](https://github.com/sandervspl/BuffTimers/releases)\n\n- Show the weapon tooltip when hovering an extra weapon enchant (#46)  \n    Hovering the second enchant on a weapon (Wizard Oil next to Frostbrand  \n    Weapon) showed no tooltip. The extra cell is anchored to the native layout,  \n    so its mouseover state is secret and its addon OnEnter tooltip never showed,  \n    while the cell still captured the mouse.  \n    - Disable mouse motion on the extra cell so hover reaches the widened native  \n      button underneath, which shows the weapon tooltip  \n    - Keep clicks on the cell: the native right-click cancels the imbue first,  \n      which would remove the wrong enchant  \n    - Drive the extra cell's detailed hover time through a hit region and  \n      SetAlphaFromBoolean, like the native hover overlay  \n    Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>"
@@ -22,19 +27,15 @@
       "tag": "v2.5.2",
       "published": "2026-12-02",
       "notes": "# BuffTimers\n\n## [v2.5.2](https://github.com/sandervspl/BuffTimers/tree/v2.5.2) (2026-12-02)\n[Full Changelog](https://github.com/sandervspl/BuffTimers/compare/v2.5.1...v2.5.2) [Previous Releases](https://github.com/sandervspl/BuffTimers/releases)\n\n- Enable the native renderer on Retail 12.1.7 (#41)  \n    * Enable the native renderer on Retail 12.x from 12.1.5 onward  \n    NativeAuras only loaded when the client reported exactly 120105, so  \n    Retail 12.1.7 (120107) silently fell back to the existing renderer.  \n    Accept any Retail 12.x interface from 120105; runtime API checks still  \n    decide whether native mode can start.  \n    Reported in https://www.curseforge.com/wow/addons/bufftimers (comment 100052825).  \n    * Exercise the weapon-enchant icon path on Retail 12.1.7  \n    12.1.7 added C\\_Item.GetWeaponEnchantInfo to Retail, so InitializeButton's  \n    addon-owned enchant icon branch now runs there too. The replay fixture still  \n    modelled Retail without it, leaving that branch untested on Retail."
-    },
-    {
-      "tag": "v2.5.1",
-      "published": "2026-12-02",
-      "notes": "# BuffTimers\n\n## [v2.5.1](https://github.com/sandervspl/BuffTimers/tree/v2.5.1) (2026-12-02)\n[Full Changelog](https://github.com/sandervspl/BuffTimers/compare/v2.5.0...v2.5.1) [Previous Releases](https://github.com/sandervspl/BuffTimers/releases)\n\n- Update Retail interface to 120107 (12.1.7) (#40)  \n- Silence native mode message when buffs are collapsed  \n    - Skip the \"Expand your buffs\" message when native mode falls back because buffs are collapsed  \n    - Other unsupported-state messages still appear once per state change  \n- Fall back to the existing renderer with BlizzBuffsFacade (#39)  \n    - Report BlizzBuffsFacade as unsupported for native mode so its Masque-skinned  \n      Blizzard buff buttons stay visible and clickable  \n    - Keep BetterBlizzFrames priority and resume native mode when the addon is absent  \n    - Extend the native lifecycle replay and record source evidence"
     }
   ],
   "stats": {
     "stars": 2,
     "openIssues": 0,
     "contributors": 9,
-    "lastRelease": "2026-12-16",
+    "lastRelease": "2026-12-20",
     "releaseDates": [
+      "2026-12-20",
       "2026-12-16",
       "2026-12-16",
       "2026-12-03",
@@ -82,8 +83,7 @@
       "2024-03-20",
       "2024-02-07",
       "2024-01-17",
-      "2023-12-07",
-      "2023-11-12"
+      "2023-12-07"
     ]
   },
   "languages": [
