@@ -1,7 +1,7 @@
 {
   "$schema": "./schema/catalog.schema.json",
   "schemaVersion": 4,
-  "version": "2026.12.20.4",
+  "version": "2026.12.20.5",
   "editions": {
     "retail": {
       "name": "World of Warcraft (Retail)",
@@ -1435,8 +1435,8 @@
         "everlookbar",
         "rollframes",
         "craftboard",
-        "forevertrack",
         "tinytooltip-remaster",
+        "forevertrack",
         "lataverne",
         "zacui",
         "battlenetbuddies",
@@ -2287,10 +2287,10 @@
         "phyzleveling",
         "shardsource",
         "xpbarnone",
-        "justquiet",
         "trailwarden",
         "emergencyannounce",
         "inthebinkos",
+        "justquiet",
         "temporaryweaponenchant",
         "turboface",
         "lockinventory",
@@ -2637,7 +2637,6 @@
         "chronolog-forever",
         "foreverguildworkshop",
         "gabbaproctracker",
-        "innominate",
         "mapcast",
         "nevmakro",
         "polypode-photo",
@@ -2645,6 +2644,7 @@
         "avrep",
         "bunnybar",
         "ddmactionbarmanager",
+        "innominate",
         "nobiographer",
         "raidportraits",
         "resonance",
@@ -27203,11 +27203,19 @@
       "similar": [
         {
           "id": "questking",
-          "why": "Also a lightweight replacement for the quest objective tracker."
+          "why": "Also replaces the objective tracker with a lightweight one."
         },
         {
           "id": "trackerplus",
-          "why": "Another tracker replacement, with categories and nameplate target highlights."
+          "why": "Another tracker replacement, with categories and customization options."
+        },
+        {
+          "id": "qfont",
+          "why": "Restyles the font and backgrounds of the quest and objective tracker."
+        },
+        {
+          "id": "questcompletesound",
+          "why": "Plays a voice line as tracked objectives and whole quests complete."
         }
       ],
       "from": {
@@ -30474,6 +30482,12 @@
           "released": "2026-12-17"
         }
       },
+      "similar": [
+        {
+          "id": "gorloccraftscan",
+          "why": "Syncs shopping lists for profession materials, so you know what to restock."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -59132,19 +59146,19 @@
       "similar": [
         {
           "id": "oxedhub",
-          "why": "Also reacts to in-game events with sounds and animations, in one unified panel."
+          "why": "Also plays sounds and animations on in-game events, in one unified interface."
         },
         {
           "id": "astralsharedmedia",
-          "why": "Adds extra alert sounds and images you could use for this addon's triggers."
+          "why": "Adds more alert sounds and images you could use for the fatigue alert."
         },
         {
           "id": "xansoundalerts",
-          "why": "Also plays a warning sound during combat, when health or mana runs low."
+          "why": "Plays a sound on low health or mana, another combat alert sound."
         },
         {
           "id": "highlevelalert",
-          "why": "Shows a warning and plays a sound for a combat danger, a different trigger."
+          "why": "Shows a warning and plays a sound when elite enemies are nearby."
         }
       ],
       "from": {
@@ -59685,12 +59699,12 @@
       },
       "similar": [
         {
-          "id": "rxpguides",
-          "why": "Leveling guides for old content, a different way to pick quests."
+          "id": "auraquestor",
+          "why": "Also an objective tracker, built on the public quest APIs."
         },
         {
-          "id": "wowpro",
-          "why": "Community leveling guides with map routes, for questing through old zones."
+          "id": "trackerplus",
+          "why": "Replaces the quest tracker, with categories and target highlights."
         }
       ],
       "standing": "provisional",
@@ -95800,15 +95814,11 @@
       "similar": [
         {
           "id": "gatheringtracker",
-          "why": "Tracks gathered items while you farm, solo or in a group."
+          "why": "Tracks gathered items as you farm, solo or in groups."
         },
         {
-          "id": "macrotoolkit",
-          "why": "Another way to build custom buttons for tools and seeds."
-        },
-        {
-          "id": "gse",
-          "why": "Builds sequence buttons for farming actions, as an alternative to fixed buttons."
+          "id": "lootappraiserreloaded",
+          "why": "Logs looted items with their auction house value while you farm."
         }
       ],
       "from": {
@@ -98337,16 +98347,12 @@
       },
       "similar": [
         {
+          "id": "resourceding",
+          "why": "Also plays a sound cue, but for a class resource filling up, not messages."
+        },
+        {
           "id": "volumesliders",
-          "why": "Adjust the sound channels so the alert sound is heard at the right level."
-        },
-        {
-          "id": "noiseless",
-          "why": "Mutes other annoying game sounds, so the alert tone stands out."
-        },
-        {
-          "id": "astralsharedmedia",
-          "why": "Collection of alert sounds and images you could use for other warnings."
+          "why": "Lets you set the sound channel volume so the alert sound is easier to hear."
         }
       ],
       "from": {
@@ -99206,6 +99212,20 @@
           "released": "2026-12-19"
         }
       },
+      "similar": [
+        {
+          "id": "dragonloot",
+          "why": "Replaces the loot window, so it works alongside the wheel when items drop."
+        },
+        {
+          "id": "pandyguildmanagement",
+          "why": "Keeps a loot log and history for the guild, so you can track who received what."
+        },
+        {
+          "id": "pograid",
+          "why": "Has a raid loot log, another place to record who got which item."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -103211,20 +103231,12 @@
       },
       "similar": [
         {
-          "id": "gearpath",
-          "why": "Also a pre-raid gear to-do list for your spec, easiest pieces first."
-        },
-        {
-          "id": "tbcbistracker",
-          "why": "Tracks Best-in-Slot gear progression by phase, picked from your client."
-        },
-        {
-          "id": "bispath",
-          "why": "Builds a gear route for your level and play style from gear scores."
+          "id": "priestbis",
+          "why": "Priest-only Holy and Shadow gear rankings, filtered by profession."
         },
         {
           "id": "elixira",
-          "why": "Recommends consumables for your level, class and spec, to pair with the gear."
+          "why": "Recommends consumables for your level, class and spec, like the consumables tab."
         }
       ],
       "from": {
@@ -106465,11 +106477,7 @@
       "similar": [
         {
           "id": "memento",
-          "why": "Also takes automatic screenshots of gameplay moments in the background."
-        },
-        {
-          "id": "forever",
-          "why": "Another addon for the same WoW Forever setup, tracking your characters."
+          "why": "Also takes automatic screenshots of chosen gameplay moments while you play."
         }
       ],
       "from": {
@@ -108614,7 +108622,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-19"
+          "released": "2026-12-20"
         }
       },
       "similar": [
@@ -117125,20 +117133,20 @@
       },
       "similar": [
         {
-          "id": "shoppinglister",
-          "why": "Also builds Auctionator shopping lists, from your TSM groups instead of recipes."
+          "id": "easycrafting",
+          "why": "Also builds material shopping lists for crafting, plus a profession window."
         },
         {
-          "id": "easycrafting",
-          "why": "Material shopping lists for crafting, plus a profession window."
+          "id": "shoppinglister",
+          "why": "Makes Auctionator shopping lists from TSM groups instead of recipes."
         },
         {
           "id": "craftpilotpro",
-          "why": "Plans profession materials and shows AH prices for them."
+          "why": "Plans professions with materials and AH prices, alongside the shopping list."
         },
         {
           "id": "auctionx",
-          "why": "Ranks recipes by profit, so you know what is worth crafting."
+          "why": "Ranks crafts by profit, so you know which lists are worth buying for."
         }
       ],
       "from": {
@@ -133772,20 +133780,12 @@
       },
       "similar": [
         {
-          "id": "questking",
-          "why": "Replaces the default tracker with a lighter one that also sorts quests."
+          "id": "zonebound",
+          "why": "Tracker and log that show the quests relevant to the zone you are in."
         },
         {
-          "id": "trackerplus",
-          "why": "Replaces the tracker and groups quests into categories you customize."
-        },
-        {
-          "id": "bleakfibersquesttracker-forever",
-          "why": "Standalone modular tracker, an alternative to the default tracker."
-        },
-        {
-          "id": "qfont",
-          "why": "Changes the tracker's font, sizes and backgrounds to suit your taste."
+          "id": "questcompletesound",
+          "why": "Also plays a sound on quest objective completion, with worker voice lines."
         }
       ],
       "from": {
@@ -134279,7 +134279,7 @@
     {
       "id": "innominate",
       "name": "INNOMINATE Zakon Bezimiennych",
-      "summary": "INNOMINATE 1.12.0 - Lighter guild synchronization and new test commands.",
+      "summary": "INNOMINATE 1.13.4 - Cached raid assignment warnings.",
       "summaries": {
         "plPL": "INNOMINATE. Lista czlonkow, rozbudowane Moje postacie, sprawdzanie altow w rankingach."
       },
@@ -134310,7 +134310,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-19"
+          "released": "2026-12-20"
         }
       },
       "similar": [
@@ -138677,6 +138677,12 @@
           "released": "2026-11-21"
         }
       },
+      "similar": [
+        {
+          "id": "jumpstatistics",
+          "why": "Also counts your jumps and shows jump statistics across all characters."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -139162,12 +139168,12 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-07"
+          "released": "2026-12-20"
         },
         "retail_ptr": {
           "interface": "120107",
           "upToDate": true,
-          "released": "2026-12-07"
+          "released": "2026-12-20"
         },
         "retail_ptr2": {
           "interface": "120105",
@@ -139768,7 +139774,7 @@
             "JustQuiet",
             "JustQuiet_Names_Forever"
           ],
-          "released": "2026-12-15"
+          "released": "2026-12-20"
         },
         "retail_ptr": {
           "interface": "120107",
@@ -139777,7 +139783,7 @@
             "JustQuiet",
             "JustQuiet_Names_Retail"
           ],
-          "released": "2026-12-15"
+          "released": "2026-12-20"
         }
       },
       "similar": [
@@ -139962,16 +139968,12 @@
       },
       "similar": [
         {
-          "id": "auctionhousenotifications",
-          "why": "Also plays sound alerts for the Auction House, covering sold auctions too."
-        },
-        {
           "id": "noiseonevent",
-          "why": "Plays your own sound files on gathering events, so you can swap in other sounds."
+          "why": "Also plays sounds on gathering events, using your own sound files."
         },
         {
-          "id": "zeldaloot-classic",
-          "why": "Adds a different sound for rare and better loot, alongside the gathering sounds."
+          "id": "auctionhousenotifications",
+          "why": "Also gives sound alerts for auction house activity."
         }
       ],
       "from": {
@@ -144905,19 +144907,15 @@
       "similar": [
         {
           "id": "tidyplates-threatplates",
-          "why": "Another full nameplate skin, reshaped by threat instead of a fixed look."
+          "why": "Another full nameplate framework, with threat-based colours and its own look."
         },
         {
           "id": "kiwiplates",
-          "why": "Alternative nameplate addon that replaces the default plates with its own style."
+          "why": "Another standalone nameplate addon that replaces the default plates."
         },
         {
           "id": "neatplates",
-          "why": "Alternative nameplate skin with its own layout and combat-focused display."
-        },
-        {
-          "id": "nameplatesct",
-          "why": "Adds scrolling combat text above the nameplates it sits on."
+          "why": "Another nameplate framework with its own themes and layouts."
         }
       ],
       "from": {
@@ -157572,19 +157570,19 @@
       "similar": [
         {
           "id": "zeldaloot-classic",
-          "why": "Adds Legend of Zelda item sounds for loot, so the Zelda theme carries over."
+          "why": "Adds more Zelda sounds, this time when you loot rare or epic items."
         },
         {
           "id": "warcraft3levelup",
-          "why": "Same level-up job with a Warcraft 3-inspired sound instead of Zelda."
+          "why": "Same level-up job, with a Warcraft 3-inspired sound instead of Zelda."
         },
         {
           "id": "supermariobros3levelup",
-          "why": "Same level-up job with a Super Mario Bros. 3-inspired sound."
+          "why": "Same level-up job, with a Super Mario Bros. 3-inspired sound."
         },
         {
           "id": "pokemonlevelup",
-          "why": "Same level-up job with a Pokemon-inspired sound."
+          "why": "Same level-up job, with a Pokemon-inspired sound."
         }
       ],
       "standing": "provisional",
@@ -171266,20 +171264,20 @@
       ],
       "similar": [
         {
-          "id": "blu-classic",
-          "why": "Also replaces the default level-up sound, with a movable minimap button."
-        },
-        {
           "id": "pathofexilelevelup",
-          "why": "Same job: swaps the level-up sound for a Path of Exile-inspired one."
-        },
-        {
-          "id": "pokemonlevelup",
-          "why": "Same job: swaps the level-up sound for a Pokemon-inspired one."
+          "why": "Same job: swaps the level-up sound for a Path of Exile-style chime."
         },
         {
           "id": "supermariobros3levelup",
-          "why": "Same job: swaps the level-up sound for a Super Mario Bros. 3-inspired one."
+          "why": "Same job: replaces the level-up sound with a Super Mario Bros. 3-style one."
+        },
+        {
+          "id": "warcraft3levelup",
+          "why": "Same job: replaces the level-up sound with a Warcraft 3-style one."
+        },
+        {
+          "id": "finalfantasylevelup",
+          "why": "Same job: replaces the level-up sound with the Final Fantasy jingle."
         }
       ],
       "from": {
@@ -181552,19 +181550,19 @@
       "similar": [
         {
           "id": "accountant-classic",
-          "why": "Also tracks gold earned and spent across your characters."
-        },
-        {
-          "id": "goldstocksummary",
-          "why": "Also tracks gold across characters, including the guild bank."
-        },
-        {
-          "id": "aurarium",
-          "why": "Also tracks gold and currencies across characters in overviews."
+          "why": "Also tracks gold earned and spent across your characters, as a ledger."
         },
         {
           "id": "moneyforever",
-          "why": "Shows session and daily gold gain or loss, plus other characters."
+          "why": "Also tracks gold gain and loss per session and across your other characters."
+        },
+        {
+          "id": "goldstocksummary",
+          "why": "Also tracks gold across characters, including guild bank money."
+        },
+        {
+          "id": "aurarium",
+          "why": "Also brings gold balances across characters into clear overviews over time."
         }
       ],
       "from": {
@@ -190609,6 +190607,12 @@
           "released": "2026-02-01"
         }
       },
+      "similar": [
+        {
+          "id": "soundboard",
+          "why": "Also plays social sounds, but on demand as emotes you trigger yourself."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -191099,19 +191103,19 @@
       "similar": [
         {
           "id": "moosemode",
-          "why": "Also auto-sells junk and speeds up looting, as a modular toolbox."
-        },
-        {
-          "id": "plumber",
-          "why": "Another bundle of quality-of-life features, configured with a slash command."
+          "why": "Also auto-sells junk and speeds up looting, a similar set of tools."
         },
         {
           "id": "superrsk",
-          "why": "Adds fast loot, quest item cleanup and auto-equip of gear upgrades."
+          "why": "Also fast loot and quest item cleanup, with auto equip for gear upgrades."
         },
         {
-          "id": "compactvendor",
-          "why": "Reworks the vendor window into a searchable list, pairing with auto-selling."
+          "id": "foreverplusplus",
+          "why": "Adds more small default UI changes for WoW Forever, alongside these tweaks."
+        },
+        {
+          "id": "plumber",
+          "why": "Another bundle of general quality-of-life features with its own settings."
         }
       ],
       "from": {
@@ -191405,20 +191409,20 @@
       ],
       "similar": [
         {
+          "id": "blu-classic",
+          "why": "Also replaces the default level-up sound, with options and a minimap button."
+        },
+        {
+          "id": "warcraft3levelup",
+          "why": "Same job: swaps the level-up sound for a Warcraft 3-inspired chime."
+        },
+        {
+          "id": "leagueoflegendslevelup",
+          "why": "Same job: swaps the level-up sound for a League of Legends-inspired one."
+        },
+        {
           "id": "poetink",
-          "why": "Same Path of Exile sound theme, but for loot drops and quest rewards."
-        },
-        {
-          "id": "minecraftlevelup",
-          "why": "Swaps the level-up sound for a Minecraft-style chime instead."
-        },
-        {
-          "id": "finalfantasylevelup",
-          "why": "Replaces the level-up sound with the Final Fantasy jingle."
-        },
-        {
-          "id": "lozn64",
-          "why": "Replaces the level-up sound with Zelda audio."
+          "why": "Another Path of Exile sound, for high-value loot instead of level-ups."
         }
       ],
       "from": {
@@ -197142,15 +197146,15 @@
         },
         {
           "id": "mummer",
-          "why": "Lets you speak in your character's voice for roleplay scenes and lines."
+          "why": "Speaks in your character's voice for scenes and roleplay moments you choose."
         },
         {
           "id": "fffvoicepack",
-          "why": "Adds a voice pack with emotes you trigger from beside the chat."
+          "why": "Adds a voicepack and emotes you trigger from beside the chat."
         },
         {
           "id": "upatheydospeakwithwords",
-          "why": "A shared character voice engine that other roleplay voice add-ons can use."
+          "why": "Shared character voice and personality engine that other voice addons can use."
         }
       ],
       "from": {
@@ -197867,15 +197871,11 @@
       "similar": [
         {
           "id": "zeldaloot-classic",
-          "why": "Also plays a sound on loot, varied by item rarity instead of one tink."
+          "why": "Also plays a loot sound, chosen by item rarity instead of one fixed tink."
         },
         {
           "id": "noiseonevent",
-          "why": "Plays your own sound files on loot and other events, so you can swap the tink."
-        },
-        {
-          "id": "pathofexilelevelup",
-          "why": "Adds a Path of Exile sound, but for level-ups rather than loot."
+          "why": "Plays your own sound files on loot events, so you can swap in a different tink."
         }
       ],
       "standing": "provisional",
@@ -203543,19 +203543,15 @@
       "similar": [
         {
           "id": "improvedquesttracker",
-          "why": "Adds sort options to the default quest tracker that qfont styles."
-        },
-        {
-          "id": "sharedmedia-noto",
-          "why": "Adds Noto font families, if the font list reads SharedMedia."
-        },
-        {
-          "id": "questking",
-          "why": "Replaces the objective tracker with a lightweight one of its own."
+          "why": "Works on the same tracker, adding sort options and an objective complete sound."
         },
         {
           "id": "bleakfibersquesttracker-forever",
-          "why": "Standalone modular quest tracker for WoW Forever, instead of the default one."
+          "why": "Also replaces the quest tracker with a lightweight modular one for WoW Forever."
+        },
+        {
+          "id": "auraquestor",
+          "why": "Standalone objective tracker, another way to take over the default quest list."
         }
       ],
       "from": {
@@ -205091,16 +205087,6 @@
           "released": "2026-07-22"
         }
       },
-      "similar": [
-        {
-          "id": "questframefixer",
-          "why": "Also changes quest frame icons, so quest status reads clearly in the dialog."
-        },
-        {
-          "id": "dialogueui",
-          "why": "Restyles the quest dialogue window where these quest icons appear."
-        }
-      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -217243,8 +217229,12 @@
       },
       "similar": [
         {
-          "id": "soundboard",
-          "why": "Adds sound emotes you can play, and others with the addon can hear them too."
+          "id": "mummer",
+          "why": "Also speaks in your character's voice, but with scenes and chosen lines."
+        },
+        {
+          "id": "playerspeech",
+          "why": "Adds your own error speech lines, so it works alongside RPVox's voice."
         }
       ],
       "from": {
@@ -230036,16 +230026,8 @@
       },
       "similar": [
         {
-          "id": "speakstone-forever-audio-pack1",
-          "why": "Also adds quest audio narration, for WoW Forever content."
-        },
-        {
-          "id": "chattylittlenpc-midnight-enus-voiceovers",
-          "why": "Adds voiced quest NPC dialogue alongside your quest sounds."
-        },
-        {
-          "id": "speakstone-forever-audio-pack2",
-          "why": "More quest narration for WoW Forever, complementing the first pack."
+          "id": "spoken",
+          "why": "Reads quests, gossip and books aloud, where this one only plays sound cues."
         }
       ],
       "from": {
@@ -230847,6 +230829,24 @@
           "upToDate": true
         }
       },
+      "similar": [
+        {
+          "id": "foreverquestpath",
+          "why": "Also plans an optimal 1-60 quest route, with pathfinding on the terrain."
+        },
+        {
+          "id": "lodestar",
+          "why": "Another leveling guide with a waypoint arrow and quest automation."
+        },
+        {
+          "id": "rxp-wowforeverguide",
+          "why": "Alternative 1-60 leveling guides for every race and class."
+        },
+        {
+          "id": "partypace",
+          "why": "Shows party quest progress, so a group can level together."
+        }
+      ],
       "standing": "provisional",
       "places": [
         {
@@ -231233,20 +231233,16 @@
       },
       "similar": [
         {
+          "id": "qfxskillalerts",
+          "why": "Also voice and TTS alerts for cooldowns and spell events, a close alternative."
+        },
+        {
           "id": "miniauras",
-          "why": "Shows the same CC and key PvP spells as visual frames and alerts."
+          "why": "Shows CC and key PvP spells visually, so it works alongside the sound alerts."
         },
         {
           "id": "interrupts",
-          "why": "Announces interrupts, covering part of what this add-on's chat alerts do."
-        },
-        {
-          "id": "qfxskillalerts",
-          "why": "Voice and text alerts for cooldowns and key effects, a similar sound approach."
-        },
-        {
-          "id": "dbm-pvp",
-          "why": "Adds PvP battleground and arena support to boss mods, complementing PvP alerts."
+          "why": "Announces interrupts, covering one of the same PvP alerts in a narrower way."
         }
       ],
       "standing": "provisional",
@@ -233051,15 +233047,19 @@
       "similar": [
         {
           "id": "speakstone-main",
-          "why": "Required base: the reader that voices this pack's gossip and book text."
+          "why": "Required base addon that reads quests, books and gossip aloud."
         },
         {
           "id": "speakstone-pack-chatter-part2",
-          "why": "The second half of the same NPC gossip and book voice set."
+          "why": "The next set of NPC gossip and book voiceovers, same style."
         },
         {
           "id": "speakstone-pack-chatter-part3",
-          "why": "The third part of the same NPC gossip and book voice set."
+          "why": "Third set of NPC gossip and item text voiceovers for SpeakStone."
+        },
+        {
+          "id": "speakstone-pack-lore",
+          "why": "Adds narrator voiceover of zone, dungeon and boss story."
         }
       ],
       "from": {
@@ -236457,20 +236457,12 @@
       ],
       "similar": [
         {
-          "id": "simplequestplates",
-          "why": "Same quest progress icons on enemy plates, under the original name."
+          "id": "foreverquestpins",
+          "why": "Also shows quest icons on NPC nameplates, plus quest start markers on the map."
         },
         {
           "id": "everythingquests",
-          "why": "Adds quest markers on the map and a quest browser, beyond plate icons."
-        },
-        {
-          "id": "foreverquestpins",
-          "why": "Adds quest start markers on the map and NPC quest icons on plates."
-        },
-        {
-          "id": "trackerplus",
-          "why": "Replaces the quest tracker and highlights quest targets on nameplates."
+          "why": "Also puts quest icons on nameplates, with map markers and a quest browser."
         }
       ],
       "standing": "provisional",
@@ -238337,7 +238329,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-18"
+          "released": "2026-12-20"
         }
       },
       "optional": [
@@ -253057,19 +253049,19 @@
       "similar": [
         {
           "id": "questie",
-          "why": "Its quest helper is one of the addons this Ukrainian pack translates."
+          "why": "Named in its summary as a addon it translates, so the Ukrainian text covers it."
         },
         {
           "id": "openmap",
-          "why": "Another addon this pack translates, giving a seamless world map."
+          "why": "Named in its summary as a addon it translates, so the Ukrainian text covers it."
+        },
+        {
+          "id": "foreverquestpins",
+          "why": "Named in its summary as a addon it translates, so the Ukrainian text covers it."
         },
         {
           "id": "dialogueui",
-          "why": "Quest dialogue window that this pack also translates."
-        },
-        {
-          "id": "whatstraining",
-          "why": "Shows trainable class spells; this pack translates it too."
+          "why": "Named in its summary as a addon it translates, so the Ukrainian text covers it."
         }
       ],
       "standing": "provisional",
@@ -265758,7 +265750,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-17"
+          "released": "2026-12-20"
         },
         "retail_ptr": {
           "interface": "120105",
@@ -271373,11 +271365,15 @@
       "similar": [
         {
           "id": "poetink",
-          "why": "Also plays a loot sound, but only for high-value drops and quest rewards."
+          "why": "Also plays a sound on loot, only for high-value drops and quest rewards."
         },
         {
           "id": "noiseonevent",
-          "why": "Plays your own sound files on loot events, so you can pick the sounds."
+          "why": "Lets you pick your own sound files for loot and other events."
+        },
+        {
+          "id": "volumesliders",
+          "why": "Sliders for each sound channel, so you can balance these loot sounds."
         }
       ],
       "from": {
