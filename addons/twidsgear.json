@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "twidsgear",
+  "repo": "twids/TwidsGear",
+  "about": "# Twids Gear\n\nLink an Equipment Manager set to each talent spec in **World of Warcraft Forever**. Switch specs and your gear follows. Equip an upgrade by hand and you can decide which set gets it, down to the exact ring or trinket slot.\n\n[Download the latest release](https://github.com/twids/TwidsGear/releases/latest) · [Install with WowUp](#install) · [Illustrated guide](https://github.com/twids/TwidsGear/blob/master/docs/guide.md) · [Report a problem](https://github.com/twids/TwidsGear/issues)\n\n![Twids Gear compares an off-hand sword with a shield. Fury keeps the sword and only Tank saves the new shield.](https://raw.githubusercontent.com/twids/TwidsGear/master/.previews/01-tank-shield.png)\n\n*Trying a shield while playing Fury? Leave Fury on **Keep saved**, select **New item** for Tank, then click **Save Tank only**. You keep wearing the shield. Fury keeps its sword.*\n\nThe images in this project are simulated UI previews with sample gear and icons. In game, hover over the items to compare their full WoW tooltips.\n\n## Install\n\n**Game version** — WoW Forever 1.60.1, interface `16001`. Twids Gear uses the game's built-in Equipment Manager.\n\n**WowUp** — Select **World of Warcraft: Forever**, open **Get Addons → Install from URL** and paste the repository URL below. [WowUp's installation guide](https://wowup.io/guide/get-addons/overview) explains how GitHub releases work.\n\n```text\nhttps://github.com/twids/TwidsGear\n```\n\n**Manual install** — Download the file ending in `-forever.zip` from the [latest release](https://github.com/twids/TwidsGear/releases/latest). Extract it into `_forever_/Interface/AddOns/`. Check that the file is at `AddOns/TwidsGear/TwidsGear.toc`, then launch WoW.\n\n## Link your sets\n\n1. Save your two sets in Equipment Manager. Give them names you'll recognize.\n2. Type `/tg` and pick a set for **Primary** and **Secondary**. **ACTIVE** shows the spec you are using.\n3. Choose whether to equip gear automatically and whether to review manual changes. Click **Save links**.\n\n![Primary is linked to Fury and Secondary to Tank. Automatic spec swaps and manual gear reviews are both enabled.](https://raw.githubusercontent.com/twids/TwidsGear/master/.previews/02-spec-links.png)\n\n**Save links** records your choices for this character. **Equip** puts on a set immediately without switching talents. Spec changes made in combat wait until combat ends.\n\n## When you equip an item\n\n| What you want | What to select |\n| --- | --- |\n| Wear it temporarily | **Skip** or **Esc** leaves both sets untouched. |\n| Save it to one set | Select **New item** for that set and confirm the named save button. |\n| Share one upgrade | Select **New for both**, check the slot in each set, then save. |\n| Keep the old item for the other spec | Choose **Previous item** for that spec. The other set gets the new item as a suggestion. |\n| Leave a slot alone when swapping specs | Uncheck **Include** for that set. |\n| Stop seeing prompts for this item | Check **Never ask about** and choose **Skip & remember**. |\n\nFor a single upgrade, both sets start with their current choices. Compare **Saved now** with **After saving** before you confirm. Fishing poles and the exact item already saved in your active spec's slot skip the prompt by default.\n\n## Commands\n\n| Command | Use it to |\n| --- | --- |\n| `/tg` | Link sets, equip one or change your preferences. |\n| `/tg include` | Choose which of the 19 slots each set controls. |\n| `/tg ignored` | Manage item exceptions and the fishing pole setting. |\n| `/tg restore` | Retry an interrupted gear restoration. |\n\nSome saves use one or two spare Equipment Manager set slots for a brief gear swap. Wait for it to finish before moving items. [See how saving and recovery work](https://github.com/twids/TwidsGear/blob/master/docs/guide.md#saving-and-recovery).\n\n[See ring, trinket and weapon examples](https://github.com/twids/TwidsGear/blob/master/docs/guide.md) · [Run the tests and build a ZIP](https://github.com/twids/TwidsGear/blob/master/docs/development.md)",
+  "releases": [
+    {
+      "tag": "v1.3.0",
+      "name": "Twids Gear 1.3.0 for WoW Forever",
+      "published": "2026-12-19",
+      "notes": "Twids Gear links a saved Equipment Manager set to each of your two talent specs in **WoW Forever 1.60.1** (interface `16001`). This is the first public release.\n\n## Install\n\n- **WowUp** — Choose **World of Warcraft: Forever → Get Addons → Install from URL** and paste `https://github.com/twids/TwidsGear`.\n- **Manual** — Download [TwidsGear-1.3.0-forever.zip](https://github.com/twids/TwidsGear/releases/download/v1.3.0/TwidsGear-1.3.0-forever.zip) and extract it into `_forever_/Interface/AddOns/`. The folder should contain `TwidsGear/TwidsGear.toc`.\n\nOpen `/tg`, link your sets to **Primary** and **Secondary**, then click **Save links**.\n\n## What you can do\n\n- Switch gear automatically when you change specs, with swaps deferred during combat.\n- Compare the item you took off, the item you equipped and each set's saved gear with hover tooltips.\n- Save an upgrade to one set or both, or give the old item to one spec and the new one to the other.\n- Choose ring and trinket slots separately for each set. Use `/tg include` to decide which slots a set controls.\n- Choose **Skip** for a temporary change or **Skip & remember** for recurring exceptions. Manage them in `/tg ignored`. Fishing poles are skipped by default.\n\nSome saves briefly switch gear and need one or two spare set slots. See the [illustrated guide and recovery instructions](https://github.com/twids/TwidsGear/blob/v1.3.0/docs/guide.md).\n\n**Verification** — 107 simulated Lua 5.1 scenarios passed against the extracted release. Live game behavior depends on WoW's Equipment Manager and server timing.\n\n**ZIP SHA-256** `09c89a42a0de9a202d9319140504007ac6af9b1b28e8b763cebaa185fc7eb4e3`"
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/twids/TwidsGear/master/.previews/01-tank-shield.png",
+    "https://raw.githubusercontent.com/twids/TwidsGear/master/.previews/02-spec-links.png"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-19",
+    "releaseDates": [
+      "2026-12-19"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "TwidsGear"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariablesPerCharacter": [
+      "TwidsGearDB"
+    ]
+  }
+}

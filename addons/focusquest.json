@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "focusquest",
+  "repo": "TheAlexPG/FocusQuest",
+  "about": "![FocusQuest: one quest in focus at the top center of the screen, with the other quests of the zone listed below](https://raw.githubusercontent.com/TheAlexPG/FocusQuest/main/docs/hero.png)\n\n# FocusQuest\n\n  **One quest in focus. The zone at a glance.**\n\n  A small World of Warcraft addon that replaces the wall of tracked quests with a single calm panel at the top center of your screen.\n\n  ![Interface 16001](https://img.shields.io/badge/Interface-16001-ffb840)\n  ![Lua 5.1](https://img.shields.io/badge/Lua-5.1-2c2d72)\n  ![No dependencies](https://img.shields.io/badge/dependencies-none-3fb950)\n  ![MIT license](https://img.shields.io/badge/license-MIT-8b949e)\n\n> **Status: early.** FocusQuest was written for the *WoW Forever* client (`Interface: 16001`). It passes a scripted play-through against a mock client (see [Tests](#tests)) and has had a first few hours in the real game. Bug reports with the error text are very welcome.\n\n## In game\n\n  ![In-game screenshot: the FocusQuest panel at the top center with the active quest, its objective bar and one more quest of the zone](https://raw.githubusercontent.com/TheAlexPG/FocusQuest/main/docs/ingame-forest.jpg)\n  ![In-game screenshot: the panel sits above the zone name the client shows on entering an area](https://raw.githubusercontent.com/TheAlexPG/FocusQuest/main/docs/ingame-zone-text.jpg)\n\n  ![In-game screenshot: hovering the panel shows a tooltip with the quest's objectives, summary and description](https://raw.githubusercontent.com/TheAlexPG/FocusQuest/main/docs/ingame-tooltip.png)\n\nThese three are screenshots from the game. The banner above and the three states below are renders made from the addon's own sizes and colors.\n\n## What it does\n\n- **Shows one quest.** Title, objectives, and a slim animated progress bar under every objective that has numbers.\n- **Lists the rest of the zone.** Below the active quest: the other quests of the zone you are standing in, one compact row each, with a single bar for overall progress.\n- **Follows you automatically.**\n  - Enter a zone and a quest of that zone takes focus.\n  - Make progress on another quest and it moves to the top.\n  - Finish a quest and it gets a short green send-off, then leaves the panel, so only what is left to do stays on screen.\n- **Explains on hover.** Point at the active quest or at a quest in the zone list to see its objectives, summary and description in a tooltip.\n- **Stays out of the way.** No border and no background, just text and thin bars over the game. Click-through while locked, placed above the zone name the client shows, optional fade in combat.\n- **Lets you decide.** Pin a quest, step through quests by hand, move and scale the panel, or hide the default objective tracker.\n\n  ![Three panel states: focus with zone list, pinned quest, the send-off of a finished quest](https://raw.githubusercontent.com/TheAlexPG/FocusQuest/main/docs/states.png)\n\n## Install\n\n1. Download `FocusQuest-vX.Y.Z.zip` from the [latest release](https://github.com/TheAlexPG/FocusQuest/releases/latest).\n2. Unpack it into the `Interface/AddOns` folder of your client, so that you get `Interface/AddOns/FocusQuest/FocusQuest.toc`.\n3. Restart the game and make sure **FocusQuest** is enabled in the addon list.\n\nThe panel appears at the top center as soon as you have a quest. Type `/fq unlock`, drag it where you want it, then `/fq lock`.\n\n## Commands\n\n`/fq` and `/focusquest` are the same command.\n\n| Command | What it does |\n| --- | --- |\n| `/fq` | Show the current settings and the active quest |\n| `/fq unlock` / `/fq lock` | Unlock the panel to drag it, lock it again |\n| `/fq scale 1.25` | Set the size (0.5 to 2.0); `+0.1`, `-0.1` and `reset` also work |\n| `/fq next` / `/fq prev` | Step through the quests by hand |\n| `/fq pin` | Keep the active quest in focus; use it again to unpin |\n| `/fq zone on\\|off` | Show or hide the list of other quests in the zone (default: on) |\n| `/fq done on\\|off` | Keep quests that are ready to turn in on the panel (default: off) |\n| `/fq tips on\\|off` | Show quest details when you hover the panel (default: on) |\n| `/fq backdrop on\\|off` | Dark feathered background behind the text (default: off) |\n| `/fq tracker on\\|off` | Hide or restore the default objective tracker (default: off) |\n| `/fq combatfade on\\|off` | Fade the panel to 35% in combat (default: off) |\n| `/fq reset` | Back to the default position and settings |\n| `/fq help` | List the commands in chat |\n\n## How the active quest is chosen\n\nThe first rule that applies wins:\n\n1. The quest you **pinned** with `/fq pin`.\n2. The quest you picked by hand with `/fq next` or `/fq prev`, until another quest makes progress.\n3. The quest you **super-track** (the one the game points an arrow at), where the client supports it.\n4. The quest of the **current zone** that took focus when you entered the zone.\n5. The quest that made **progress most recently**.\n6. The quest selected in the quest log, then the first watched quest, then the first quest in the log.\n\nA quest finished a moment ago holds the panel for about three seconds (a pinned quest is never interrupted). After that, quests that are ready to turn in are skipped unless `/fq done on` is set.\n\n## Good to know\n\n- **Zones come from the quest log.** A quest belongs to the zone whose header it sits under in your quest log. A quest filed under one zone but done in another will not show up in the other zone's list.\n- **Collapsed headers hide quests.** The client does not report quests under a collapsed quest-log header, so FocusQuest cannot see them.\n- **Hiding the default tracker** is off by default. It never touches the tracker during combat; changes are applied when combat ends.\n- **Hover never takes clicks.** The panel reports mouse movement for its tooltips but lets every click through. On a client without that capability the tooltips are simply off. `/fq tips off` turns hovering off completely.\n- **Settings are per account**, saved in `FocusQuestDB`.\n- **No libraries, no XML.** Five plain Lua files. Both the modern `C_QuestLog` API and the older quest-log functions are detected at run time.\n\n## Tests\n\nThe addon is checked without the game: a Lua VM loads the files in `.toc` order against a strict stub of the client API, plays through a scripted session (login, progress, zone changes, slash commands, combat, turn-in) and fails on any Lua error or wrong screen content.\n\n```sh\ncd tests\nnpm install\nnpm test        # syntax + globals check, then the play-through in modern and legacy mode\n```\n\nThis catches logic errors and API misuse. It does not judge how the panel looks or replace playing with it.\n\n## Contributing\n\nIssues and pull requests are welcome. If something breaks in game, please include the error text from chat, your client and its `Interface` number, and what you were doing. For code changes, run `npm test` and add a step to `tests/scenario.lua` for the behavior you change.\n\n## License\n\n[MIT](https://github.com/TheAlexPG/FocusQuest/blob/main/LICENSE). World of Warcraft is a trademark of Blizzard Entertainment; this project is not affiliated with or endorsed by Blizzard.",
+  "releases": [
+    {
+      "tag": "v1.1.0",
+      "name": "FocusQuest 1.1.0",
+      "published": "2026-12-19",
+      "notes": "- **Hover tooltips:** point at the active quest or a quest in the zone list to see its objectives, summary and description. Clicks still pass through. `/fq tips off` disables it.\n- **Finish send-off:** a quest you just finished glows green for a moment, then leaves the panel. `/fq done on` keeps finished quests.\n- **Transparent panel:** no background by default; `/fq backdrop on` brings the dark backdrop back.\n- **Higher default position**, clear of the zone name the client shows on entering an area. If you moved the panel yourself, your position is kept.\n- Focus stays in the current zone after a quest is finished.\n\n**Install:** unpack `FocusQuest-v1.1.0.zip` into `Interface/AddOns` and restart the game (or `/reload` when updating)."
+    },
+    {
+      "tag": "v1.0.0",
+      "name": "FocusQuest 1.0.0",
+      "published": "2026-12-19",
+      "notes": "First public release.\n\n- Active quest at the top center with a progress bar per objective\n- Compact list of the other quests in the current zone\n- Focus follows the zone and the quest you are progressing\n- A finished quest gets a short green send-off, then leaves the panel\n- Pin, manual next/prev, move, scale, optional combat fade and default-tracker hiding\n\n**Install:** unpack `FocusQuest-v1.0.0.zip` into `Interface/AddOns` and restart the game.\n\nEarly release: checked against a mock client, with very little time in the real game so far. Please report errors in Issues."
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/TheAlexPG/FocusQuest/main/docs/hero.png",
+    "https://raw.githubusercontent.com/TheAlexPG/FocusQuest/main/docs/ingame-forest.jpg",
+    "https://raw.githubusercontent.com/TheAlexPG/FocusQuest/main/docs/ingame-zone-text.jpg",
+    "https://raw.githubusercontent.com/TheAlexPG/FocusQuest/main/docs/ingame-tooltip.png",
+    "https://raw.githubusercontent.com/TheAlexPG/FocusQuest/main/docs/states.png"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-19",
+    "releaseDates": [
+      "2026-12-19",
+      "2026-12-19"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "FocusQuest"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "FocusQuestDB"
+    ]
+  }
+}
