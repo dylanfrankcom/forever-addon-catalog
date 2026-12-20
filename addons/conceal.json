@@ -2,8 +2,13 @@
   "schemaVersion": 1,
   "id": "conceal",
   "repo": "joaoc-pires/wow-addon-conceal",
-  "about": "# Conceal\n\nConceal lowers the opacity of parts of the default UI while you're out of combat and have no target. When you enter combat, select a target, or move the mouse over a faded element, it returns to full opacity.\n\nConceal only changes the opacity of Blizzard's frames, so your Edit Mode layout is left alone.\n\n## How it works\n\nYou turn each element on separately in the settings. Once it's on, it fades out when you leave combat and clear your target, and fades back in when you enter combat or pick a target again. Hovering over an element always shows it.\n\nMost elements also have a \"Hide in combat\" option. With it on, the element stays faded during combat as well, and you hover over it when you need it.\n\n## Elements\n\n### Combat Elements\n\n- Player frame\n- Pet frame\n- Target frame\n- Buff list\n- Debuff list\n- Main hand, off hand and ranged swing timers, on clients that have them\n- Cast bar. This option turns the player cast bar off entirely and ignores the fade rules.\n\n### Cooldown Manager\n\n- Essential Cooldown Viewer\n- Utility Cooldown Viewer\n- Buff Icon Cooldown Viewer\n\n### Action Bars\n\n- Action bars 1 to 8, each with its own setting\n\nWhile a spell flyout is open (a portal or teleport list, for example), the bars stay visible until it closes.\n\n### Extra Elements\n\n- Pet action bar\n- Stance bar\n- Micro menu\n- Bags bar\n- Experience and reputation bar\n- Minimap. At 0% opacity it's hidden outright, because some of its parts ignore opacity.\n- Objective tracker\n- Social (Quick Join) button\n\n## Settings\n\nThe settings are under Options > AddOns > Conceal.\n\n- Opacity sets how visible faded elements are, from 0 to 100%.\n- Fade In Time and Fade Out Time set how long each fade takes, from 0 to 2 seconds.\n- Action Target Mode stops a target from bringing elements back, so only combat and hovering do. This helps if you play with action targeting, where you almost always have a target.\n- Every element listed above has its own checkbox, plus a \"Hide in combat\" checkbox where one applies.",
+  "about": "# Conceal\n\nConceal lowers the opacity of parts of the default UI while you're out of combat and have no target. When you enter combat, select a target, or move the mouse over a faded element, it returns to full opacity.\n\nConceal only changes the opacity of Blizzard's frames, so your Edit Mode layout is left alone.\n\n## How it works\n\nYou turn each element on separately in the settings. Once it's on, it fades out when you leave combat and clear your target, and fades back in when you enter combat or pick a target again. Hovering over an element always shows it.\n\nMost elements also have a \"Hide in combat\" option. With it on, the element stays faded during combat as well, and you hover over it when you need it.\n\n## Elements\n\n### Combat Elements\n\n- Player frame\n- Pet frame\n- Target frame\n- Buff list\n- Debuff list\n- Main hand, off hand and ranged swing timers, on clients that have them\n- Cast bar. This option turns the player cast bar off entirely and ignores the fade rules.\n\n### Cooldown Manager\n\n- Essential Cooldown Viewer\n- Utility Cooldown Viewer\n- Buff Icon Cooldown Viewer\n\n### Action Bars\n\n- Action bars 1 to 8, each with its own setting\n\nWhile a spell flyout is open (a portal or teleport list, for example), the bars stay visible until it closes.\n\n### Extra Elements\n\n- Pet action bar\n- Stance bar\n- Totem bar\n- Micro menu\n- Bags bar\n- Experience and reputation bar\n- Minimap. At 0% opacity it's hidden outright, because some of its parts ignore opacity.\n- Objective tracker\n- Social (Quick Join) button\n\n## Settings\n\nThe settings are under Options > AddOns > Conceal.\n\n- Opacity sets how visible faded elements are, from 0 to 100%.\n- Fade In Time and Fade Out Time set how long each fade takes, from 0 to 2 seconds.\n- Action Target Mode stops a target from bringing elements back, so only combat and hovering do. This helps if you play with action targeting, where you almost always have a target.\n- Every element listed above has its own checkbox, plus a \"Hide in combat\" checkbox where one applies.",
   "releases": [
+    {
+      "tag": "2.8.0",
+      "published": "2026-12-20",
+      "notes": "## Conceal 2.8.0\n\n### Added\n\n- Added a Totem bar option. It fades the totem action bar when you're out of combat and have no target, like the other action bars. It returns to full opacity on combat, target activity, or mouseover. The option only appears for classes that have totems.\n\n- Added \"Hide Totem Action Bar in combat\", which keeps the totem bar hidden during combat unless you hover over it.\n\nThe totem bar option is on by default, like the stance and pet bars. The flyout opacity issue from the ticket is not fixed in this release."
+    },
     {
       "tag": "2.7.0",
       "published": "2026-09-26",
@@ -23,19 +28,15 @@
       "tag": "2.4.4",
       "published": "2026-09-19",
       "notes": "## Conceal 2.4.4\n\n### Fixed\n- Frames no longer stay hidden after reconnecting during combat. Conceal now reads combat state live and re-syncs on entering the world, so a mid-fight disconnect/reconnect no longer leaves the player frame and action bars stuck concealed.\n\n### Added\n- **Classic Beta (Camelot) support** — Conceal now ships a dedicated TOC for the Camelot client, so it loads without the \"out of date\" flag there.\n\n### Compatibility\n- Retail: added support for game patches **12.1.0**, **12.1.5**, and **12.1.7** (still supports 12.0.7)."
-    },
-    {
-      "tag": "2.4.1",
-      "published": "2026-02-11",
-      "notes": "Fixes issues related to 20.0.1"
     }
   ],
   "stats": {
     "stars": 5,
     "openIssues": 1,
     "contributors": 2,
-    "lastRelease": "2026-09-26",
+    "lastRelease": "2026-12-20",
     "releaseDates": [
+      "2026-12-20",
       "2026-09-26",
       "2026-09-25",
       "2026-09-21",
