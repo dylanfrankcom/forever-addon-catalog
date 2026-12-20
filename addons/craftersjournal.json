@@ -5,6 +5,11 @@
   "about": "# Crafter's Journal\n\nA World of Warcraft: Forever addon to **level every profession the cheapest way** and keep track of your **recipe collection**.\n\n- Cheapest route from your current skill to the cap, step by step, with real Auction House prices.\n- Trainers by rank, with a waypoint to the nearest one.\n- Every recipe of each profession: which you know, which you can learn now, and where to get the rest.\n- In English, Spanish, German, French and Russian (texts, recipes and items, with the game's own names). It follows the game's language; the language selector in the header changes it.\n- AH prices come from a full scan of the Auction House: the Scan button requests it. Auctionator is optional: with it, the Scan button starts Auctionator's full scan (one scan for both addons) and the Investments tab uses its price history. The \"Scan mode\" option (General) picks Auctionator or Crafter's Journal: with Crafter's Journal, the addon scans and uses only its own data even with Auctionator installed.\n\nDownload it from CurseForge (link coming soon).\n\n## Development\n\n- The addon code is this folder. In WoW, `Interface\\AddOns\\CraftersJournal` can be a directory junction to it.\n- Data is generated from the WoW Forever client tables (wago.tools), CMaNGOS and QuestieDB: `python tools/build_data.py` regenerates `Data/` and runs the tests.\n- `python tools/run_tests.py` runs every test and exits non-zero if any fails (Python 3 + `lupa`, no WoW needed). See `docs/TESTS.md` (in Spanish).\n- `python tools/package.py` builds the release zip in `dist/` (the same as the CurseForge packager: no `tools/` or `docs/`).\n- Releases are published by `.github/workflows/release.yml` when a `v*` tag is pushed.\n- Roadmap: `docs/PLAN.md` (in Spanish).",
   "releases": [
     {
+      "tag": "v0.80.4",
+      "published": "2026-12-20",
+      "notes": "# Crafter's Journal\n\n## 0.80.4\n\n- **Farming: filter by class.** A new Class menu shows only the spots your class farms, with what that class makes per hour. It starts on your character's class; \"All classes\" shows every spot. Each card shows the icons of the classes that farm it (hover for the names and how many farms each). While the farms you have don't say their class yet, the menu stays off and hides nothing.\n- **Farming: open world or dungeon.** The Place menu shows open-world spots, dungeon spots or both. Dungeons left the activity icons.\n- **Farming: search an item.** Type part of an item's name to keep only the spots where it drops; the item is highlighted on each card.\n- **Farming: signed runs.** Each run in a spot shows who farmed it: the character's name in its class colour, with its class icon and name (older runs show the class only).\n- **Farming: other players' dungeon farms.** Dungeon farms from other players were being dropped by the addon; they now show up.\n- **Farming: rare means the big drop.** An item is marked as rare only if it dropped a single time in the whole farm and it's worth at least a fifth of what the farm makes. Cheap one-off drops (a cloak, a potion, some rock salt) are no longer marked; a 186 g staff in a 215 g/h farm still is. Rare drops still count in gold per hour.\n- **Farming: a total under each run.** The table of each run now ends with a Total row: the run's gold per hour and everything it made. \"Looted money\" is now called \"Coins looted\" (hover it: the coins dropped by mobs and chests).\n- **Farming: dungeon creature names.** Creatures in dungeons (Maraudon, Scholomance, Blackrock Depths…) showed as a number such as \"#12201\"; they now show their name, in English or Spanish.\n- **Auction House: Auctionator scans at full speed again.** While Auctionator (or another addon) is scanning the Auction House, the \"Sell on the AH\" window no longer checks prices on its own or when you hover a row, so it doesn't keep the Auction House busy and slow the scan down. Clicking a row still checks the price."
+    },
+    {
       "tag": "v0.80.3",
       "published": "2026-12-19",
       "notes": "# Crafter's Journal\n\n## 0.80.3\n\n- **Route: getting back removed recipes.** If you removed recipes with the ✕ until none were left for your level, the route went empty and the \"Recipes removed from the route\" row (the one that brings them all back, and with them your original, cheapest route) disappeared, leaving no way back. That row now shows on an empty route too, and the message says the route is empty because of the recipes you removed, instead of blaming a specialization you don't have."
@@ -23,19 +28,15 @@
       "tag": "v0.80.0",
       "published": "2026-12-19",
       "notes": "# Crafter's Journal\n\n## 0.80.0\n\n- **Make money: batches worth your time.** Each recipe in the batch now crafts a share of what really sells per day on your Auction House (from your scans), up to 40, instead of a fixed 10, and with \"Invest at most\" the batch keeps adding recipes while there's gold left instead of stopping at 8.\n- **Make money: your professions as filters.** Your profession icons are under the page title: click one to turn it off (grey) so Make money leaves it out, click again to turn it back on.\n- **Make money: why a recipe isn't suggested.** The new \"Your recipes, most to least profitable\" section lists every recipe you know outside the batch with what one craft makes and a short reason: it loses money, it doesn't reach your minimum, it isn't profitable at usual prices, the market says avoid... and, when the item is far below its usual price today, both prices (for example a flask at 19g 95s that usually sells for 37g). It replaces \"More profitable options\" and \"Profitable but the alerts say avoid\"; recipes that can go into the batch keep their + button.\n- **Farming: rare drops count.** Items that dropped only a few times now count in your gold per hour (they're still marked as rare, with how much of the total they make up), and your sessions keep each item's vendor price, so grey and vendor items from dungeon runs are valued right.\n- **Farming: price per item.** \"What drops\" and the run table have a Price column with what each item is worth."
-    },
-    {
-      "tag": "v0.79.1",
-      "published": "2026-12-19",
-      "notes": "# Crafter's Journal\n\n## 0.79.1\n\n- **Shopping list: materials with no price.** A material with no Auction House price now says \"no price\" with an orange \"?\" instead of 0c, and the total tells you how many materials it leaves out."
     }
   ],
   "stats": {
     "stars": 3,
     "openIssues": 3,
     "contributors": 8,
-    "lastRelease": "2026-12-19",
+    "lastRelease": "2026-12-20",
     "releaseDates": [
+      "2026-12-20",
       "2026-12-19",
       "2026-12-19",
       "2026-12-19",
@@ -84,7 +85,6 @@
       "2026-11-13",
       "2026-11-12",
       "2026-11-11",
-      "2026-11-09",
       "2026-11-09"
     ]
   },
