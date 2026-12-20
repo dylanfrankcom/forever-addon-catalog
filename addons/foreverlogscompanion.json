@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "foreverlogscompanion",
+  "repo": "FangYuanWoW/forever-logs-companion",
+  "about": "![Forever Logs Companion](https://raw.githubusercontent.com/FangYuanWoW/forever-logs-companion/main/docs/logo.png)\n\n# Forever Logs Companion\n\n**Automatic `/combatlog` for WoW Forever**\n\nStarts combat logging when you enter a dungeon or raid, so every run is ready to upload to **[foreverlogs.gg](https://foreverlogs.gg/)**.\n\n[![Latest release](https://img.shields.io/github/v/release/FangYuanWoW/forever-logs-companion?color=1ea3c4)](https://github.com/FangYuanWoW/forever-logs-companion/releases/latest)\n[![License](https://img.shields.io/badge/license-MIT-e8e8e8)](https://github.com/FangYuanWoW/forever-logs-companion/blob/main/LICENSE)\n\n---\n\n## What it does\n\n- **Asks before it starts.** Entering a monitored dungeon or raid pops up\n  *Start /combatlog?*. Say no and nothing is written.\n- **Asks before it stops.** Leaving a zone where it started logging asks\n  whether to stop or keep going (handy between pulls and dungeons).\n- **Silent mode.** Skip both prompts: logging starts on zone entry and stays\n  on until you turn it off yourself.\n- **Keeps trying until it sticks.** Right after you load into a dungeon, WoW\n  Forever ignores logging requests for a few seconds (about 10 in Ragefire\n  Chasm). The addon retries for up to 30 seconds and tells you if logging\n  still did not start.\n- **Turns on Advanced Combat Logging.** Without it the combat log has no gear,\n  talents or stats, and your reports show no specs or item levels.\n- **Leaves your own logging alone.** If you already typed `/combatlog`, it\n  never switches it off.\n\nIt does not read the combat log or send anything anywhere. It only switches\nthe client's log writer on and off, the same as typing `/combatlog`.\n\n## Install\n\n1. Download the latest zip from\n   [Releases](https://github.com/FangYuanWoW/forever-logs-companion/releases/latest).\n2. Extract it into `World of Warcraft\\<your client folder>\\Interface\\AddOns\\`,\n   so you end up with `Interface\\AddOns\\ForeverLogsCompanion\\ForeverLogsCompanion.toc`.\n3. Restart the game (or `/reload`).\n\nLogs are written to the client's `Logs` folder as `WoWCombatLog-<date>.txt`.\nUpload them at [foreverlogs.gg](https://foreverlogs.gg/), or let the Forever Logs\nUploader do it for you.\n\n## Settings\n\nType **`/flc`** or click the minimap icon.\n\n| Tab | What's there |\n|---|---|\n| **Monitored Zones** | Your current zone, *Add Current*, add a zone by name, remove zones, *Restore Default Zones* |\n| **Settings** | Auto `/combatlog` on zone entry, silent mode, log 5-man dungeons, log raids and world bosses, minimap icon |\n\nEvery dungeon and raid tracked on foreverlogs.gg is monitored out of the box.\nIf a zone doesn't prompt, stand inside it and click **Add Current**.\n\n### Commands\n\n| Command | |\n|---|---|\n| `/flc` | open the settings window |\n| `/flc zones` / `/flc settings` | open on a specific tab |\n| `/flc status` | current zone, logging state and settings |\n| `/flc zone add [name]` | monitor a zone (current zone if no name) |\n| `/flc zone remove <name>` | stop monitoring a zone |\n| `/flc zone list` / `/flc zone reset` | list zones / restore the defaults |\n| `/flc trace [n]` | the last n decisions it made (why it did or didn't start logging) |\n\n## License\n\nMIT - see [LICENSE](https://github.com/FangYuanWoW/forever-logs-companion/blob/main/LICENSE). Bundles LibStub, CallbackHandler-1.0,\nLibDataBroker-1.1 and LibDBIcon-1.0 under their own licenses.",
+  "releases": [
+    {
+      "tag": "v0.2.3",
+      "name": "v0.2.3 - No more surprise logs in Azshara",
+      "published": "2026-11-10",
+      "notes": "Forever Logs Companion no longer starts a combat log when you enter **Azshara**.\n\n- Azshara (the Azuregos world boss zone) has been removed from the default zone list, so passing through it no longer starts logging.\n- If you already had it saved from an older version, it is removed once when you update. You can still add it back by hand on the zones page if you want to log Azuregos."
+    },
+    {
+      "tag": "v0.2.2",
+      "name": "v0.2.2 - Auto-logging works again after the client update",
+      "published": "2026-10-03",
+      "notes": "A recent WoW Forever client update stopped the companion from starting combat logging inside dungeons. This release fixes it.\n\n**What changed**\n\n- **Start logging works again inside dungeons.** The button used to run `/combatlog` for you, which the new client now ignores inside instances. It now starts logging directly.\n- **It keeps trying until logging sticks.** Right after a loading screen the client ignores logging requests for a few seconds (about 10 in Ragefire Chasm). The addon retries for up to 30 seconds and tells you if logging still did not start.\n- **Correct on/off state.** The addon no longer thinks logging is on after you turned it off with `/combatlog`.\n- **Asks again when you walk back in.** Leaving a dungeon and re-entering shows the start prompt again, and the stop prompt only shows once.\n- **New `/flc trace`** shows why it did or didn't start logging, handy if a future client patch changes things again.\n\n**Install:** extract the zip into `Interface\\AddOns\\` and `/reload`."
+    },
+    {
+      "tag": "v0.2.1",
+      "name": "v0.2.1 - Combat logging now starts in every dungeon",
+      "published": "2026-09-23",
+      "notes": "**Fixes combat logging not starting inside some dungeons.**\n\nIn some WoW Forever dungeons the game switches off combat logging that an addon starts, but not logging you start yourself. The start and stop prompts now use a button that runs `/combatlog` as your own click, so logging stays on.\n\n**Changes**\n- Clicking **Start logging** on the prompt now works everywhere, including dungeons where it previously said \"Combat logging did not start\".\n- Silent mode still starts logging on its own where the game allows it. In dungeons that need a click, the prompt appears instead.\n- If you enter a dungeon in the middle of a fight, the prompt waits until combat ends.\n- `/reload` inside a dungeon no longer offers to start logging that is already running.\n- `/flc status` shows whether logging is on straight away.\n\n**Update**\nDownload `ForeverLogsCompanion-v0.2.1.zip` below and replace your `Interface\\AddOns\\ForeverLogsCompanion` folder, then `/reload`."
+    },
+    {
+      "tag": "v0.2.0",
+      "name": "v0.2.0 - Automatic /combatlog for WoW Forever",
+      "published": "2026-09-23",
+      "notes": "First release of **Forever Logs Companion** for WoW Forever.\n\nStarts `/combatlog` for you when you enter a dungeon or raid, so every run is ready to upload to [foreverlogs.gg](https://foreverlogs.gg/).\n\n**What it does**\n- Asks before it starts logging when you enter a monitored dungeon or raid, and asks before it stops when you leave.\n- Silent mode: skip both prompts, logging starts on zone entry and stays on.\n- Turns on Advanced Combat Logging automatically. Without it your reports have no gear, talents, specs or item levels.\n- Never switches off a `/combatlog` you started yourself.\n- Every dungeon and raid tracked on foreverlogs.gg is monitored out of the box. Add or remove zones in the settings window.\n\n**Install**\nDownload `ForeverLogsCompanion-v0.2.0.zip` below and extract it into your client's `Interface\\AddOns\\` folder, then restart the game. Type `/flc` or click the minimap icon for settings."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-10",
+    "releaseDates": [
+      "2026-11-10",
+      "2026-10-03",
+      "2026-09-23",
+      "2026-09-23"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "ForeverLogsCompanion"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "ForeverLogsCompanionDB"
+    ]
+  }
+}
