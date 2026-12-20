@@ -5,6 +5,12 @@
   "about": "# WoW Forever addons\n\nAddons for World of Warcraft: Forever, one folder each under `addons/`.\n\n| Addon | What it does |\n|---|---|\n| [Azeroth Mercantile Exchange](https://github.com/Evanion/wow-addons/blob/main/addons/AzerothMercantileExchange) (AME) | Auction house prices over time, with charts, signals, crafting and a ledger |\n| [Reagent Ordering and Supply Exchange](https://github.com/Evanion/wow-addons/blob/main/addons/ReagentOrderingAndSupplyExchange) (ROSE) | Keeps reagents and consumables stocked from vendors and the bank |\n| [Nuisance and Offender Registry of Azeroth](https://github.com/Evanion/wow-addons/blob/main/addons/NuisanceAndOffenderRegistryOfAzeroth) (NORA) | An ignore list the whole guild shares, with notes |\n| [League of Loot Allocation](https://github.com/Evanion/wow-addons/blob/main/addons/LeagueOfLootAllocation) (LOLA) | Roll cards for group loot, gear scores, best-in-slot lists and loot for raids |\n\n## Development\n\nEach addon is worked on from its own folder, with its own tests and settings (Lua 5.1, luacheck, busted, StyLua):\n\n```bash\ncd addons/ReagentOrderingAndSupplyExchange\nbash scripts/fetch-libs.sh\nluacheck . && busted && stylua --check .\n```\n\n- **In the game:** link the addon's folder into `World of Warcraft\\_forever_\\Interface\\AddOns\\` with a directory\n  junction, then `/reload`.\n- **A zip to share:** `bash tools/package.sh ReagentOrderingAndSupplyExchange 0.1.0` builds it in that\n  addon's `dist/` folder.\n- **CI** checks and packages the addons a pull request touches, and all of them when shared files change.\n- **Releases:** see [RELEASING.md](https://github.com/Evanion/wow-addons/blob/main/RELEASING.md).\n\n## Licence\n\nEach addon carries its own licence files. Data folders and standalone libraries carry their own `LICENSE`.",
   "releases": [
     {
+      "tag": "rose-v0.1.0",
+      "name": "rose: v0.1.0",
+      "published": "2026-12-20",
+      "notes": "## 0.1.0 (2026-12-20)\n\n### New\n\n* first public release, restocking from vendors and the bank, with low-stock warnings ([a3bee78](https://github.com/Evanion/wow-addons/commit/a3bee78e30d2f74915d4165f59442b816a9163b1))"
+    },
+    {
       "tag": "lola-v0.1.1",
       "name": "lola: v0.1.1",
       "published": "2026-12-20",
@@ -27,11 +33,6 @@
       "name": "lola-data: v0.1.0",
       "published": "2026-12-19",
       "notes": "## 0.1.0 (2026-12-19)\n\n### New\n\n* items, drop sources, gear sets and stat weights for LOLA ([a5d6a20](https://github.com/Evanion/wow-addons/commit/a5d6a202365c9750b937d6f831b74d3f2aa3c472))"
-    },
-    {
-      "tag": "v0.7.1",
-      "published": "2026-12-17",
-      "notes": "## [0.7.1](https://github.com/Evanion/ame/compare/v0.7.0...v0.7.1) (2026-12-16)\n\n### Fixes\n\n* the release zip includes LibEditMode, which the toast's Edit Mode support loads ([4565e29](https://github.com/Evanion/ame/commit/4565e290c07449ff4a4013341b078835dc5a314d))"
     }
   ],
   "stats": {
@@ -40,6 +41,7 @@
     "contributors": 2,
     "lastRelease": "2026-12-20",
     "releaseDates": [
+      "2026-12-20",
       "2026-12-20",
       "2026-12-20",
       "2026-12-19",
@@ -51,22 +53,23 @@
   },
   "technical": {
     "folders": [
-      "LeagueOfLootAllocation"
+      "ReagentOrderingAndSupplyExchange"
     ],
     "editions": [
       "forever",
       "retail"
     ],
     "optional": [
-      "AzerothMercantileExchange",
       "LibStub",
+      "CallbackHandler-1.0",
       "LibDataBroker-1.1",
-      "LibDBIcon-1.0",
-      "LibDeflate",
-      "LibSerialize"
+      "LibDBIcon-1.0"
     ],
     "savedVariables": [
-      "LOLA_DB"
+      "ROSE_DB"
+    ],
+    "savedVariablesPerCharacter": [
+      "ROSE_CharDB"
     ]
   }
 }
