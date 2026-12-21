@@ -5,6 +5,12 @@
   "about": "# Fogbreaker\n\nFogbreaker is a WoW Forever addon (interface 16001) to finish the exploration Legacy challenge as fast as possible: optimized routes, flight paths, learned and shared terrain. See [art/curseforge-description.md](https://github.com/Derlys16/fogbreaker/blob/main/art/curseforge-description.md) for the full feature list.\n\n## Development\n\n```\npython3 build.py              # checks (compile, duplicates, translations en/de/es, notes), smoke test, zip in dist/\npython3 build.py bump 2.14.0  # bump the version in both .toc files (then add the Changelog entries)\n```\n\nRequires Python 3 and liblua 5.4 (`apt install liblua5.4-0`).\n\n## Release\n\nBump the version (`python3 build.py bump X.Y.Z`, add the Changelog entries) and push to `main`. When the `.toc` version has no release yet, the *Release* workflow builds, tests, uploads the zip to CurseForge (`tools/curseforge_upload.py`, secret `CF_API_KEY`, project id in `## X-Curse-Project-ID`), then creates the `vX.Y.Z` tag and GitHub release.\n\nSlash command: `/fog` (English or French subcommands).\n\nLicense: MIT.",
   "releases": [
     {
+      "tag": "v1.0.53",
+      "name": "Fogbreaker v1.0.53",
+      "published": "2026-12-21",
+      "notes": "## Smoother in game\n\n- Sharing restarted every heavy calculation (route, \"What next?\", map) on each piece of data received: with many players, the game froze for an instant and your character could snap back. These calculations now follow at most every 15 seconds.\n- Paths to send and relay are prepared map by map: a step or a received record no longer recomputes everything.\n- A zone's path graph is no longer rebuilt at every step: at most every 10 seconds, right away after a big change.\n- Paths received from other players are capped at 8,000 passages per zone, dropping first those sent by a single player: smaller saved data and less memory.\n- In a zone without an exploration achievement (capital city…), every achievement progress restarted a full update twice a second: fixed.\n- The list of confirmed data relayed to other players, costly to prepare, is rebuilt at most every 10 minutes (instead of every minute).\n- Shared data (your paths, what others confirmed) is now prepared in the background, a few milliseconds per frame: it created over 30 MB at once and froze the game, especially shortly after login.\n- When the arrow is hidden, its check every 5 s no longer recomputes \"What next?\"; and \"What next?\" is recomputed at most every 30 s (instead of 10).\n- New /fog mem command: measures for 30 s the memory each part of the addon creates, to copy to the developer.\n\n### Français — Moins d'à-coups en jeu\n\n- Le partage relançait tous les calculs (itinéraire, « Et ensuite ? », carte) à chaque donnée reçue : avec beaucoup de joueurs, le jeu se figeait par instants et le personnage pouvait revenir en arrière. Ces calculs suivent désormais au plus toutes les 15 secondes.\n- Les chemins à envoyer et à relayer sont préparés carte par carte : un pas ou une donnée reçue ne fait plus tout recalculer.\n- Le graphe des chemins d'une zone n'est plus refait à chaque pas : au plus toutes les 10 secondes, tout de suite après un gros changement.\n- Les chemins reçus des autres joueurs sont plafonnés à 8 000 passages par zone, en oubliant d'abord ceux qu'un seul joueur a envoyés : la sauvegarde et la mémoire maigrissent.\n- Dans une zone sans haut fait d'exploration (capitale…), chaque progression de haut fait relançait une mise à jour complète deux fois par seconde : c'est fini.\n- La liste des données confirmées à relayer aux autres joueurs, coûteuse à préparer, est refaite au plus toutes les 10 minutes (au lieu de chaque minute).\n- La préparation des données partagées (tes chemins, ce que les autres ont confirmé) se fait en tâche de fond, quelques millisecondes par image : elle créait plus de 30 Mo d'un coup et figeait le jeu, surtout peu après la connexion.\n- Quand la flèche est masquée, sa vérification toutes les 5 s ne recalcule plus « Et ensuite ? » ; et « Et ensuite ? » est recalculé au plus toutes les 30 s (au lieu de 10).\n- Nouvelle commande /fog mem : mesure pendant 30 s la mémoire créée par chaque partie de l'addon, à copier au développeur."
+    },
+    {
       "tag": "v1.0.52",
       "name": "Fogbreaker v1.0.52",
       "published": "2026-12-14",
@@ -27,20 +33,15 @@
       "name": "Fogbreaker v1.0.49",
       "published": "2026-12-07",
       "notes": "## Window in front\n\n- The main window and the compact frame now show above action bars, unit frames and other addons. Clicking one brings it in front of the other windows.\n\n### Français — Fenêtre au premier plan\n\n- La fenêtre principale et le cadre réduit passent devant les barres d'action, les cadres de personnage et les autres addons. Un clic sur l'une d'elles la remet devant les autres fenêtres."
-    },
-    {
-      "tag": "v1.0.48",
-      "name": "Fogbreaker v1.0.48",
-      "published": "2026-12-07",
-      "notes": "## Contributions: trust by default\n\n- Records you send are integrated and released right away as long as they are plausible. An odd record (out of limits, far from its subzone, pass between non-neighbouring zones…) is simply left out and costs its author some trust. A contributor who piles up too many has their submissions reviewed by hand.\n- Shortcuts and position fixes are kept aside for a manual check; the rest of the submission is released as usual.\n\n### Français — Contributions : confiance par défaut\n\n- Les relevés envoyés sont intégrés et publiés tout de suite dès qu'ils sont plausibles. Une donnée étrange (hors limites, loin de sa sous-zone, passage entre zones non voisines…) est simplement écartée, et coûte du crédit à son auteur. Un contributeur qui en accumule trop voit ses envois vérifiés à la main.\n- Les raccourcis et corrections de position sont mis de côté pour une vérification à la main, le reste de l'envoi est publié normalement."
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 1,
     "contributors": 4,
-    "lastRelease": "2026-12-14",
+    "lastRelease": "2026-12-21",
     "releaseDates": [
+      "2026-12-21",
       "2026-12-14",
       "2026-12-13",
       "2026-12-07",
@@ -62,7 +63,6 @@
       "2026-12-07",
       "2026-12-07",
       "2026-12-07",
-      "2026-12-02",
       "2026-12-02",
       "2026-12-02",
       "2026-12-02",
