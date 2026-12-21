@@ -5,6 +5,12 @@
   "about": "# Fogbreaker\n\nFogbreaker is a WoW Forever addon (interface 16001) to finish the exploration Legacy challenge as fast as possible: optimized routes, flight paths, learned and shared terrain. See [art/curseforge-description.md](https://github.com/Derlys16/fogbreaker/blob/main/art/curseforge-description.md) for the full feature list.\n\n## Development\n\n```\npython3 build.py              # checks (compile, duplicates, translations en/de/es, notes), smoke test, zip in dist/\npython3 build.py bump 2.14.0  # bump the version in both .toc files (then add the Changelog entries)\n```\n\nRequires Python 3 and liblua 5.4 (`apt install liblua5.4-0`).\n\n## Release\n\nBump the version (`python3 build.py bump X.Y.Z`, add the Changelog entries) and push to `main`. When the `.toc` version has no release yet, the *Release* workflow builds, tests, uploads the zip to CurseForge (`tools/curseforge_upload.py`, secret `CF_API_KEY`, project id in `## X-Curse-Project-ID`), then creates the `vX.Y.Z` tag and GitHub release.\n\nSlash command: `/fog` (English or French subcommands).\n\nLicense: MIT.",
   "releases": [
     {
+      "tag": "v1.0.54",
+      "name": "Fogbreaker v1.0.54",
+      "published": "2026-12-21",
+      "notes": "## Even fewer calculations\n\n- Data received from other players: heavy calculations only restart when the result really changes. Before, already known data was enough.\n- Zone progress is kept as long as nothing changes (discovery, record, level, continent), instead of being recomputed every 3 seconds.\n- Weighing the trust of received data creates much less memory, with identical results.\n- Positions, crossings and shortcuts that nobody has sent again for 60 days are forgotten at login.\n\n### Français — Encore moins de calculs\n\n- Données reçues des autres joueurs : les calculs lourds ne sont relancés que si le résultat change vraiment. Avant, une donnée déjà connue suffisait.\n- La progression des zones est gardée tant que rien ne change (découverte, relevé, niveau, continent), au lieu d'être refaite toutes les 3 secondes.\n- Le calcul de confiance des données reçues crée beaucoup moins de mémoire, pour un résultat identique.\n- Les positions, passages et raccourcis que plus personne n'a renvoyés depuis 60 jours sont oubliés à la connexion."
+    },
+    {
       "tag": "v1.0.53",
       "name": "Fogbreaker v1.0.53",
       "published": "2026-12-21",
@@ -27,12 +33,6 @@
       "name": "Fogbreaker v1.0.50",
       "published": "2026-12-07",
       "notes": "## Characters: who finishes fastest\n\n- An explored zone counts for the whole account, so counting zones per character made no sense. The Characters view now ranks your characters by the estimated time to finish the challenge, with each one's flights, level, speed and last position. It also flags zones too high for them and when they last logged in.\n- Once the Legacy point is earned, the view simply says so: it counts for the whole account.\n\n### Français — Persos : avec qui finir le plus vite\n\n- Une zone explorée l'est pour tout le compte : compter les zones par personnage n'avait pas de sens. La vue Persos classe maintenant tes personnages selon le temps estimé pour finir le défi, avec les vols, le niveau, la vitesse et la dernière position de chacun. Elle signale aussi les zones trop hautes pour lui et la date de sa dernière connexion.\n- Une fois le point d'Héritage obtenu, la vue l'indique simplement : il compte pour tout le compte."
-    },
-    {
-      "tag": "v1.0.49",
-      "name": "Fogbreaker v1.0.49",
-      "published": "2026-12-07",
-      "notes": "## Window in front\n\n- The main window and the compact frame now show above action bars, unit frames and other addons. Clicking one brings it in front of the other windows.\n\n### Français — Fenêtre au premier plan\n\n- La fenêtre principale et le cadre réduit passent devant les barres d'action, les cadres de personnage et les autres addons. Un clic sur l'une d'elles la remet devant les autres fenêtres."
     }
   ],
   "stats": {
@@ -41,6 +41,7 @@
     "contributors": 4,
     "lastRelease": "2026-12-21",
     "releaseDates": [
+      "2026-12-21",
       "2026-12-21",
       "2026-12-14",
       "2026-12-13",
@@ -63,7 +64,6 @@
       "2026-12-07",
       "2026-12-07",
       "2026-12-07",
-      "2026-12-02",
       "2026-12-02",
       "2026-12-02",
       "2026-12-02",
