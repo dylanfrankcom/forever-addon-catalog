@@ -6,6 +6,24 @@
   "aboutTruncated": true,
   "releases": [
     {
+      "tag": "v0.65.3",
+      "name": "0.65.3",
+      "published": "2026-12-21",
+      "notes": "- **Kill Value: Skeletal Mages are immune to bleeds.** Forever changed them from Classic: Rend does not work\n  on them. The immunity data now takes Forever's changes as they are seen in game, on top of Classic's."
+    },
+    {
+      "tag": "v0.65.2",
+      "name": "0.65.2",
+      "published": "2026-12-21",
+      "notes": "- **Supplies Check: the card's small icons are centered on their words.** Raising them in 0.60.0 was not\n  enough: they still sat below the text. They are now the text's own height."
+    },
+    {
+      "tag": "v0.65.1",
+      "name": "0.65.1",
+      "published": "2026-12-21",
+      "notes": "- **Kill Value: poison immunity.** The immunity line now shows Poison for a rogue or a hunter on the creatures\n  Classic's data makes immune to it: some elementals and golems, Toxic Horror, the Plaguelands' Blighted and\n  Plague creatures, Dust Stormer and Desert Rumbler. That part of the data had not been read before."
+    },
+    {
       "tag": "v0.65.0",
       "name": "0.65.0",
       "published": "2026-12-21",
@@ -16,24 +34,6 @@
       "name": "0.64.0",
       "published": "2026-12-21",
       "notes": "- **Market Movers: price history for weapons and armor.** The graph beside the auction house now draws weapons\n  and armor too, crafted gear included, so you can tell when someone has pushed a piece's price up for a day.\n  Pieces that roll random stats (\"of the Bear\" and the like) are still left out: one name sells at many prices.\n  Gear stays off the four tabs, where one listing would move it. Its record starts with your next full scan."
-    },
-    {
-      "tag": "v0.63.1",
-      "name": "0.63.1",
-      "published": "2026-12-21",
-      "notes": "- **Skill-Up Odds: the Next Skill Point panel no longer fades auction prices.** 0.63.0 averaged each result's\n  price over the next 10 points' crafts, which turned a 15s profit into an 8s cost a point. The panel prices\n  each result at its auction price again. Only Plan Route fades the price, over the crafts it plans, and more\n  gently: gear halves its gain over the vendor every 20 sold, stacks every 100.\n- **Kill Value: Forever's added drops everywhere they belong.** The \"Forever adds\" tooltip line now shows on\n  Forever's own creatures (Zephras Isle's rares and the like), on creatures still being learned and under\n  Minimum Value, and names items the game had not loaded yet instead of \"item:284086\". Those creatures are\n  in the search now, their pages list their Forever drops, and an item page's creature rows open. Without\n  QuestieDB, an item known only from Forever's additions opens its page.\n- **Loot Browser: the hub search finds the item you typed.** Each tab showed its first 8 matches before\n  leaving Kill Value's items out, so a 9th match such as Malignant Root could go missing. An item Kill Value\n  cannot name yet stays in Loot Browser's results.\n- **Loot Browser: removed rewards gone.** World Drops no longer lists the Diablo Stone, Panda Collar and\n  Zergling Leash as rewards of Zephras Isle's \"Welcome!\" quest, and Upgrades no longer lists Essene's Hope:\n  AllTheThings marks them removed or never added. A quest given to one faction keeps its faction."
-    },
-    {
-      "tag": "v0.63.0",
-      "name": "0.63.0",
-      "published": "2026-12-21",
-      "notes": "- **Skill-Up Odds: selling many fades the price.** A result that sells at auction is no longer counted at\n  the first sale's price for every craft. Each one more you sell brings a little less, sliding toward the\n  vendor's price: the gain halves every 10 gear pieces sold, or every 40 of a stacking item, and more slowly\n  when the house usually lists more of it. So a profitable recipe with poor odds no longer looks like a\n  bargain because you would make 80 of it. The panel's tooltip gives the average over the crafts and what\n  one craft alone makes.\n- Skill-Up Odds now keeps a week of what each full auction scan shows of the items recipes make (gear\n  included, which Market Movers leaves out): how many are listed and their price. That sets how fast the price\n  fades, and gives gear its usual price.\n- **Skill-Up Odds: Plan Route's money is clearer.** Two columns: Spend (the shopping list and recipe fees,\n  the money that leaves your bags) and Net (each craft green \"+\" when what it makes sells for more than its\n  materials, red \"-\" when it costs you). A part's heading sums both, and the top line reads Spend, Back\n  (vendor and auction) and Net.\n- **Skill-Up Odds: Plan Route buys along the listings.** 100 iron is priced as the cheapest 100 listed, not\n  100 at the lowest price, once Check Prices has searched it. The route window has its own Check Prices at\n  the auction house, which searches the shopping list and plans again. A price not yet searched shows \"~\".\n- **Skill-Up Odds: click an item on the route to search for it.** At the auction house, the item's name goes\n  into the search box and is searched. Away from it, the name shows selected for Ctrl+C: the game lets no\n  addon write to the clipboard.\n- Skill-Up Odds: an item the game has not loaded yet showed as \"item 2459\" on the route and in tooltips. It\n  now asks for the item and shows its name when it arrives."
-    },
-    {
-      "tag": "v0.62.0",
-      "name": "0.62.0",
-      "published": "2026-12-21",
-      "notes": "- **Skill-Up Odds: Plan Route.** A new button under the Next Skill Point panel (or `/kwu route`) plans the\n  cheapest expected way from your skill to 300 at your saved prices. It says what to craft and about how\n  many, in parts of 75 points from where you are. Each part has a shopping list and its trainer visits: the\n  next rank, the recipes to learn there and their fees, and who trains nearby. Materials the route crafts on\n  the way, such as bolts for a later pattern, are used instead of bought. It is a checklist: crafts tick\n  themselves as your skill passes them, ranks and recipes once you have them, and the shopping list once\n  your bags hold it. Re-plan after an auction scan. For Mining it prices the smelts and says where only\n  mining gives points. Crafting professions, Cooking and First Aid; it only plans and buys nothing.\n- The route ends where you pick: drag End At (the next 75 points until you do). The banner says what it takes\n  up front (materials and recipe fees), and the line under it what comes back from vendors at once and at\n  auction if it sells.\n- Vendor recipes are on the route up to a price you set (10 gold to start); recipes bought at auction are an\n  option, never one that binds when picked up.\n- **Skill-Up Odds: where a recipe drops.** A recipe you don't know now says who drops it and where (Plans:\n  Sterling Silver Breastplate: Grimtotem Bandit, Thousand Needles), summed up when many creatures do, and\n  whether it binds when picked up. Click it in the panel for a map pin on the dropper.\n- **Skill-Up Odds: more of the panel.** Turn the Next Skill Point panel's pages with the < and > buttons\n  by its title or the mouse wheel, to see the recipes past the first 8."
     }
   ],
   "screenshots": [
@@ -56,6 +56,9 @@
     "contributors": 1,
     "lastRelease": "2026-12-21",
     "releaseDates": [
+      "2026-12-21",
+      "2026-12-21",
+      "2026-12-21",
       "2026-12-21",
       "2026-12-21",
       "2026-12-21",
@@ -102,10 +105,7 @@
       "2026-12-10",
       "2026-12-10",
       "2026-12-09",
-      "2026-12-09",
-      "2026-12-08",
-      "2026-12-08",
-      "2026-12-08"
+      "2026-12-09"
     ]
   },
   "technical": {
