@@ -5,6 +5,12 @@
   "about": "# Waynotes\n\nWaynotes is a World of Warcraft addon for **WoW Forever**. It provides a WoW-style quest tracker and a standalone leveling guide with curated Forever routes.\n\n## Install\n\n1. Download the latest release zip (`Waynotes-<version>-forever.zip`).\n2. Extract it into your Forever `Interface\\AddOns` folder so you have:\n\n   `World of Warcraft\\_forever_\\Interface\\AddOns\\Waynotes\\`\n\n3. Restart the client (or `/reload`) and enable **Waynotes** in the AddOns list.\n\n### WowUp\n\nInstall from the GitHub repo URL with the Forever client selected. Release assets must end in `-forever.zip` so WowUp can verify Forever compatibility.\n\n## Optional addons\n\n- **QuestieDB** - quest names, givers, and map pins\n- **WhatsTraining** - trainer reminder support\n\n## Usage\n\n- Open options from the minimap button or with `/waynotes`\n- Pick a guide from the tracker menu (right-click the tracker)\n- Common commands: `/waynotes guides`, `/waynotes next`, `/waynotes back`\n\n## License / credits\n\nCurated guides are written for Waynotes. Third-party reference material is not shipped with releases.",
   "releases": [
     {
+      "tag": "v1.4.20",
+      "name": "Waynotes 1.4.20",
+      "published": "2026-12-21",
+      "notes": "## What's new\n\n- **Boat and zeppelin recommendations**: when a ship or zeppelin would save ground travel, or is required to reach another continent, a closable tip at the bottom of the guide points you to the boarding dock. Click it to navigate, or right-click to dismiss. Uses Forever dock data, including Stormwind Harbor to Auberdine, Menethil / Southshore / Auberdine, Powderfuse Port to Steamwheedle Port, and the Valanaar zeppelin and skycutter routes.\n- **Quest objective pins**: in-progress kill, collect, and loot steps aim at the objective spawn instead of the quest giver, which is often the turn-in. Follow tracked quest uses the same pin logic, plus the game's own waypoint when QuestieDB has no spawn.\n\n## Improvements\n\n- Flight path recommendations stay on the current continent. Cross-continent hops use a boat or zeppelin tip instead of an invented flight.\n- Quest completion tracking treats live `n/m` text, fulfilled counts, and finished flags independently, so Forever's stale fields no longer stall auto-advance. A live `n/m` that is still short wins over a premature ReadyForTurnIn.\n- Loot-only boss kills, such as Broken Armor of Ana'thek, no longer stall when a headline-restating Kill line sits beside the loot count on a split quest.\n- Follow tracked quest lists every unfinished objective even when the matching guide step owns only one board. After objectives finish, the follow row stays until a listed turn-in appears, and the pin switches to the turn-in.\n- Curated guides: shorter tribe-farm headlines with the mob types moved into notes, class trainer steps rewritten as train steps with the actual train level, and objective and routing updates across Alliance and Horde zone guides."
+    },
+    {
       "tag": "v1.4.19",
       "name": "Waynotes 1.4.19",
       "published": "2026-12-12",
@@ -27,20 +33,15 @@
       "name": "Waynotes 1.4.16",
       "published": "2026-12-01",
       "notes": "## What's new\n\n- **Train steps**: class guides can now finish a step once you have learned every class ability up to a level, such as \"Train your level 6 abilities\". Uses What's Training when installed, otherwise the open trainer window.\n- **Damage meter visibility**: new options under Guide visibility for the damage meter, separate from the guide's fade. Fade the meter when the cursor is elsewhere, and dim it in combat, each with its own slider.\n- **No guide**: the top of the right-click guide list clears the active guide. The tracker shrinks to its title bar and the damage meter stays. It stays empty through relogs and zone changes until you pick a guide.\n\n## Improvements\n\n- Damage meter text uses the same outline and shadow as the tracker. Bars are darkened so white text reads on bright class colors, and per-second values are rounded to whole numbers.\n- Nearby library book alerts trigger within 300 yards (was 500) and no longer show while you are dead.\n- Side notices (flight, navigation, train, corpse, and book) stay hidden while the tracker has no guide.\n- Tooltips on side notices stay open while you hover them.\n- Navigation notice icons have a dark outline so they read on light and dark backgrounds.\n- \"Finish any remaining\" steps list only the objectives you still need, without repeats.\n- Edit Mode opens a collapsed guide window so you can move it.\n- The \"Fade\" options section is now named \"Guide visibility\".\n- Skyborne Zephras guide reworked with train and grind steps, clearer wording, and fewer loot-only steps.\n- Horde Barrens: the Forgotten Pools loot step stays visible while you continue on.\n\n## Fixes\n\n- Fixed a possible error while sizing tooltip text."
-    },
-    {
-      "tag": "v1.4.15",
-      "name": "Waynotes 1.4.15",
-      "published": "2026-11-28",
-      "notes": "## What's new\n\n- **Edit Mode for the guide window**: the guide tracker now appears in Blizzard's Edit Mode. Select it to drag it, and each Edit Mode layout keeps its own position. The step list and damage meter follow it.\n- **Edit Mode size controls**: selecting the guide window opens a panel with Scale, Width, and Height sliders. Height applies when \"Fit height to steps\" is off.\n- **Damage meter**: a separate window attached under the guide with class icons and class colors. Click the title to switch between current and overall, hover a row for a spell breakdown.\n- Fixed the Edit Mode size panel flickering while dragging its sliders."
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-12-12",
+    "lastRelease": "2026-12-21",
     "releaseDates": [
+      "2026-12-21",
       "2026-12-12",
       "2026-12-09",
       "2026-12-08",
