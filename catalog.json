@@ -1,7 +1,7 @@
 {
   "$schema": "./schema/catalog.schema.json",
   "schemaVersion": 4,
-  "version": "2026.12.23.7",
+  "version": "2026.12.23.8",
   "editions": {
     "retail": {
       "name": "World of Warcraft (Retail)",
@@ -1031,8 +1031,8 @@
         "shortroyalty",
         "basicbuffhide",
         "hastessupertweaks",
-        "battletextforever",
         "raidstratsgg",
+        "battletextforever",
         "keeporsell",
         "chattylittlenpc-the-burning-crusade-enus-voiceovers",
         "guildgreet",
@@ -17375,20 +17375,16 @@
       },
       "similar": [
         {
-          "id": "aggreao",
-          "why": "Shows who holds aggro on your target, with a sound alert before you pull."
-        },
-        {
-          "id": "dynamicdisplaynameplate",
-          "why": "Controls which nameplates show in combat, so it pairs with the pull bar."
+          "id": "azeroththreatwarden",
+          "why": "Adds threat monitoring and alerts for the mobs you're pulling."
         },
         {
           "id": "dyrescombattools",
-          "why": "Threat warnings for the whole group, plus pull countdowns for tanks."
+          "why": "Warns on threat for every player and adds pull countdowns for groups."
         },
         {
-          "id": "healthtrail",
-          "why": "Adds a health-lost trail to the nameplate bars you already watch."
+          "id": "estidmg",
+          "why": "Shows estimated cast damage on enemy nameplates, alongside the pull bar."
         }
       ],
       "from": {
@@ -30953,7 +30949,7 @@
         "nameplates"
       ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/azeroththreatwarden.png",
-      "iconSize": 64,
+      "iconSize": 256,
       "added": "2026-12-23",
       "sources": [
         {
@@ -30979,12 +30975,30 @@
           "released": "2026-12-22"
         }
       },
+      "similar": [
+        {
+          "id": "threatclassic2",
+          "why": "Also a threat meter, a simpler list of threat on current mobs."
+        },
+        {
+          "id": "threatmeter",
+          "why": "Also a threat meter, showing the highest threat percentage in view."
+        },
+        {
+          "id": "secondwind",
+          "why": "Reviews close calls and deaths after combat, like the analysis side."
+        },
+        {
+          "id": "dyrescombattools",
+          "why": "Adds per-player threat warnings and tank tools such as markers and pull timers."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
         "author": "repo-owner",
         "tags": "topics",
-        "icon": "toc-icon"
+        "icon": "repo-logo"
       },
       "trust": {
         "repoSince": "2026-11-25",
@@ -63121,15 +63135,11 @@
       "similar": [
         {
           "id": "apogeeessentials",
-          "why": "Also fades combat in and out, plus group sounds, so it overlaps directly."
+          "why": "Also fades combat text on entering and leaving combat, plus group sounds."
         },
         {
-          "id": "xansoundalerts",
-          "why": "Plays a sound when health or mana runs low, adding audio to the mana warnings."
-        },
-        {
-          "id": "whack",
-          "why": "Scrolling combat text for your hits, an alternative to fading combat text."
+          "id": "drink",
+          "why": "Tracks mana for drink alerts after combat and announces it to your group."
         }
       ],
       "from": {
@@ -82625,17 +82635,17 @@
         "classic_era": {
           "interface": "11509",
           "upToDate": true,
-          "released": "2026-12-19"
+          "released": "2026-12-23"
         },
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-19"
+          "released": "2026-12-23"
         },
         "classic_era_ptr": {
           "interface": "11509",
           "upToDate": false,
-          "released": "2026-12-19"
+          "released": "2026-12-23"
         }
       },
       "requires": [
@@ -82736,15 +82746,19 @@
       "similar": [
         {
           "id": "threatmeter",
-          "why": "Shows threat percentages of mobs in view, a different take on threat tracking."
+          "why": "Shows threat percentages of mobs in view, the same threat info."
+        },
+        {
+          "id": "threatclassic2",
+          "why": "Simple threat meter, an alternative for seeing threat numbers."
+        },
+        {
+          "id": "azeroththreatwarden",
+          "why": "Threat monitor with alerts and coaching, adds analysis on top of threat."
         },
         {
           "id": "laryisland-swingtimer",
-          "why": "Swing timer alternative, for players who only want a swing bar."
-        },
-        {
-          "id": "whotaunted",
-          "why": "Tracks taunts and whether they failed, pairing with the tank tools."
+          "why": "Another swing timer, an alternative to the built-in range box."
         }
       ],
       "from": {
@@ -91515,11 +91529,15 @@
       "similar": [
         {
           "id": "doesitdie",
-          "why": "Also marks expected damage on your target's health bar, from your DoTs."
+          "why": "Also marks damage on your target's health bar, from your own DoTs."
         },
         {
           "id": "dynamicdisplaynameplate",
-          "why": "Controls which nameplates show in combat, so enemy damage marks stay readable."
+          "why": "Controls which nameplates show, so enemy health bars are easier to read."
+        },
+        {
+          "id": "aggrometer",
+          "why": "Adds a nameplate bar for proximity and pulls, alongside enemy health bars."
         }
       ],
       "from": {
@@ -104641,19 +104659,19 @@
       "similar": [
         {
           "id": "dungeoncrawlerforever",
-          "why": "Also dungeon and raid maps with clickable bosses, loot and abilities."
+          "why": "Also a dungeon and raid map, with clickable bosses, loot and abilities."
         },
         {
           "id": "openmapdungeonroutes",
           "why": "Same routes and boss portraits, but shown inside the OpenMap world map."
         },
         {
-          "id": "vulcanrunbook",
-          "why": "Logs clear times, boss splits and deaths for each run you do."
+          "id": "azerothunrolled",
+          "why": "Zooms from the whole world map down to dungeon and raid maps with bosses."
         },
         {
-          "id": "dungeonmap",
-          "why": "Shows the minimap large inside dungeons, to follow a route more easily."
+          "id": "vulcanrunbook",
+          "why": "Logs clear times, boss splits and drops for each run you make."
         }
       ],
       "from": {
@@ -134026,8 +134044,8 @@
     },
     {
       "id": "improvedforever",
-      "name": "Improved Forever: Junk",
-      "summary": "Marks what the bags no longer need as junk (quests, recipes, auction prices, class), sells it with the vendor's Sell All Junk, destroys it from the controller.",
+      "name": "Improved Forever: Quest Tracker",
+      "summary": "The objective tracker, rebuilt as the game's own: sorted quests (zone, level, title, distance, completed), an objective complete sound, full controller support.",
       "author": "markgravity",
       "tags": [
         "controller",
@@ -134039,25 +134057,20 @@
           "type": "github",
           "repo": "markgravity/ImprovedForever",
           "assetPattern": "(?i)\\.zip$"
-        },
-        {
-          "type": "curseforge",
-          "projectId": 1736877
         }
       ],
       "links": {
         "repository": "https://github.com/markgravity/ImprovedForever",
-        "issues": "https://github.com/markgravity/ImprovedForever/issues",
-        "curseforge": "https://www.curseforge.com/projects/1736877"
+        "issues": "https://github.com/markgravity/ImprovedForever/issues"
       },
       "folders": [
-        "ImprovedForever_Junk"
+        "ImprovedForever_QuestTracker"
       ],
       "editions": {
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-22"
+          "released": "2026-12-23"
         }
       },
       "requiresFolders": [
@@ -134065,24 +134078,23 @@
       ],
       "similar": [
         {
-          "id": "keeporsell",
-          "why": "Also sorts bags into keep, auction and junk, and destroys the junk."
-        },
-        {
           "id": "bagmate",
-          "why": "Cleans up bags and bank for controller use, so junk is easier to see."
+          "why": "Also cleans up the bags for controller play, with a clean bank window too."
         },
         {
-          "id": "auctionmate",
-          "why": "Shows usual auction prices, which helps decide what counts as junk."
+          "id": "foreverplusplus",
+          "why": "Adds small bag tweaks to the default UI, so it pairs with junk handling."
+        },
+        {
+          "id": "deckforever",
+          "why": "Controller-friendly performance presets, for tuning the same kind of setup."
         }
       ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
         "author": "repo-owner",
-        "tags": "inferred",
-        "curseforge": "toc"
+        "tags": "inferred"
       },
       "downloads": {
         "total": 2513,
@@ -172245,19 +172257,19 @@
       "similar": [
         {
           "id": "betterblizzcc",
-          "why": "Loss of Control display for PvP, like Retail but with extra improvements."
-        },
-        {
-          "id": "loca",
-          "why": "Also shows alerts for loss of control debuffs, a simpler take."
-        },
-        {
-          "id": "targetedspells",
-          "why": "Highlights incoming spells aimed at you or your party, on the frames."
+          "why": "Loss of Control display like Retail's, with extra improvements."
         },
         {
           "id": "soundalerter",
           "why": "Voice and chat alerts for critical PvP spells like CC and interrupts."
+        },
+        {
+          "id": "targetedspells",
+          "why": "Highlights enemy spells targeting you or your party."
+        },
+        {
+          "id": "loca",
+          "why": "Also shows alerts for loss of control debuffs."
         }
       ],
       "from": {
@@ -191817,19 +191829,15 @@
       "similar": [
         {
           "id": "forevercharacterexport",
-          "why": "Also exports your character as text, from a one-click window instead of a code."
+          "why": "Exports your character's gear, bags, quests and talents as readable text."
         },
         {
           "id": "forevercharacterdataexporter",
-          "why": "Also dumps character, gear, spells and recipes via slash commands."
+          "why": "Dumps character, talents, spells, recipes and bags through slash commands."
         },
         {
-          "id": "wowtoolsforever",
-          "why": "Also exports character, bank, quests and recipes for outside tools."
-        },
-        {
-          "id": "charcontext",
-          "why": "Also copies your character sheet, gear and quest log as Markdown."
+          "id": "kutzinventory",
+          "why": "Records bags, bank, gear, recipes and quest log for every character."
         }
       ],
       "from": {
@@ -218574,6 +218582,20 @@
       },
       "optional": [
         "foresight"
+      ],
+      "similar": [
+        {
+          "id": "wandererbestiary",
+          "why": "Also tracks creatures you hunt, with their strength, spells and locations."
+        },
+        {
+          "id": "estidmg",
+          "why": "Shows estimated cast damage on enemy health bars, so you can judge the fight."
+        },
+        {
+          "id": "dottrackerminmax",
+          "why": "Shows what enemy health remains after all damage over time effects."
+        }
       ],
       "from": {
         "name": "toc-title",
@@ -246043,20 +246065,20 @@
       },
       "similar": [
         {
-          "id": "simplethreat",
-          "why": "Shows threat numbers on enemy nameplates, so you see it where you look."
+          "id": "azeroththreatwarden",
+          "why": "Also a threat monitor with alerts, for WoW Forever, with combat analysis."
         },
         {
           "id": "tinythreatplus",
-          "why": "Threat display on nameplates, an alternative way to watch threat."
+          "why": "Shows threat on enemy nameplates instead of a list, a different way to read it."
+        },
+        {
+          "id": "simplethreat",
+          "why": "Adds threat numbers on nameplates, so you can see it on each mob."
         },
         {
           "id": "threatmeter",
-          "why": "Also a threat readout, showing the highest threat among nearby mobs."
-        },
-        {
-          "id": "dyrescombattools",
-          "why": "Adds threat warnings for every player, plus tank tools and pull countdowns."
+          "why": "Shows the highest threat percentage among mobs in view, without a party list."
         }
       ],
       "from": {
@@ -246186,19 +246208,19 @@
       "similar": [
         {
           "id": "threatclassic2",
-          "why": "Also a simple threat meter, a plainer alternative that works on Classic too."
+          "why": "Also a simple threat meter, with a plain list instead of the field-of-view view."
         },
         {
           "id": "tinythreatplus",
-          "why": "Shows threat on enemy nameplates instead of a separate meter."
+          "why": "Shows threat directly on nameplates, so you see it on each mob."
         },
         {
           "id": "dyrescombattools",
-          "why": "Warns every player about their threat, adding alerts this one lacks."
+          "why": "Warns when any player pulls threat, plus tank tools for pulls and markers."
         },
         {
-          "id": "rpgthreat",
-          "why": "Tracks threat too, with sound and visual cues instead of a percentage."
+          "id": "azeroththreatwarden",
+          "why": "Threat monitor with alerts and combat analysis for recorded fights."
         }
       ],
       "from": {
@@ -258054,16 +258076,16 @@
       },
       "similar": [
         {
-          "id": "perhour",
-          "why": "Also gold and experience per hour, with its own pause and reset."
+          "id": "per-hour",
+          "why": "Also tracks XP per hour and estimated net gold, with honor and reputation too."
         },
         {
-          "id": "per-hour",
-          "why": "Also experience and gold per hour, plus reputation and honor."
+          "id": "perhour",
+          "why": "Gold and XP per hour, each with its own pause and reset buttons."
         },
         {
           "id": "goldperhour",
-          "why": "Also gold per hour, with a loot history and wealth tracker."
+          "why": "Gold per hour plus a loot history, if you mainly want the gold side."
         }
       ],
       "from": {
