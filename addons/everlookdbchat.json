@@ -5,6 +5,11 @@
   "about": "# EverlookDB Chat\n\nChat improvements for WoW Forever, from the makers of [EverlookDB.com](https://everlookdb.com/).\n\nIt is made of about 40 small modules. Each one adds one thing to your chat, and you can turn each one on or off.\n\n- **Timestamps** on every line, in the format and colour you like.\n- **Player names** coloured by class, with their level, and an alt's main name.\n- **Short channel names**, such as `[G]` for guild and `[1]` for General.\n- **Copy chat:** copy a whole chat window, or one line, as plain text.\n- **URL copy:** links in chat can be clicked and copied.\n- **Chat history:** more lines kept, and the lines you typed are remembered between sessions.\n- **Edit box:** move it and restyle it.\n- **Tabs, buttons, fading, fonts and scrolling** for the chat windows.\n- **Sounds** for incoming whispers and channels.\n- **Commands first:** a line that starts with `/` is a command in every chat mode, also while you whisper a Battle.net friend.\n- **Search** (`/find`), **highlight words**, **filters**, **aliases**, **tell target** (`/tt`) and more.\n\nSettings: type `/echat`, or open the game's Settings under AddOns.\n\n## Commands\n\n`/echat` (also `/edbchat`) follows the same pattern as every EverlookDB addon:\n\n- `/echat` opens the settings window; it's also under Settings > AddOns.\n- Every module switches from chat: `/echat timestamps off`, `/echat off timestamps`, `/echat calm on`. `/echat get` lists the modules and whether each is on.\n- `/echat find <words>` searches the current chat window; `/echat clear` (or `clear all`) clears it; `/echat copy` copies it; `/echat focus` hides the numbered channels (Calm). These work even when another chat addon owns `/find` or `/clear`.\n- `/echat blacklist <word>` and `/echat unblacklist <word>` stop or start treating a word as a player name (after a reload).\n- `/echat aliases` lists your `/alias` commands.\n- `/echat move` (or `unlock`, then `lock`) is placement mode: drag and resize the chat and see exactly where the chat box will open. Lock or right-click keeps the new place; Escape cancels and puts it back.\n- `/echat reset` puts every setting in this profile back (type it twice within 10 seconds).\n- `/echat status`, `/echat version`; `/echat help` (or `?`) lists every command, and a mistyped one suggests the nearest.\n\nThe standalone commands stay as they were: `/find <text>`, `/copychat`, `/chatfocus` (or `/chat focus`), `/tt <message>` (whisper your target), `/edbchatblacklist` and `/edbchatunblacklist`, and, while their modules are on, `/clear`, `/cls`, `/clearall`, `/alias`, `/unalias`, `/listaliases` and `/smart`.\n\n## Install\n\nNot released yet.\n\nBy hand: copy the `EverlookDBChat` folder into `World of Warcraft\\_forever_\\Interface\\AddOns`.\n\nIf Prat-3.0 is also turned on, both change your chat, and the addon says so in chat when you log in. Turn one of them off.\n\n## Credits and licence\n\nBased on [Prat-3.0](https://github.com/Legacy-of-Sylvanaar/prat-3-0) by QartemisT, Sylvanaar and the Prat contributors. Licensed GPL-3.0 (see `LICENSE.txt`); credits, changes and bundled libraries are listed in `NOTICE.md`. Not affiliated with Blizzard Entertainment or the Prat project.",
   "releases": [
     {
+      "tag": "v0.5.1",
+      "published": "2026-12-23",
+      "notes": "- Edit Mode: a chat placed with Move the chat no longer passes the addon on to Edit Mode, which led to errors on the party and target frames while Edit Mode was open.\n- Commands typed in chat: opening and closing the chat box no longer marks it as changed by an addon, which could get /target or the Cancel button of /logout blocked. Not for players with the gamepad interface on; there it stays as it was.\n- Hovering a battle pet link no longer causes an error.\n- Substitutions (off by default): %tl (level of your target), %rnd and %ail caused an error; they work now. The game hides health, and usually mana, from addons: those codes stay as you typed them and the rest of the line is still sent.\n- Substitutions: %tg shows your target's guild also when you are in no guild yourself.\n- Alias: an alias for a chat command (gg for \"g gratz\") sends through the game's current chat box function; the old one it called is gone from the game's chat code.\n- A Battle.net friend's broadcast in chat no longer causes an error."
+    },
+    {
       "tag": "v0.5.0",
       "published": "2026-12-21",
       "notes": "- Search button: a magnifier at the top right of each chat window, seen while the mouse is over it. A click opens the chat search (the same as Ctrl+F).\n- Scroll bar: a thin bar on the right of each chat window, without arrows. Drag it to move through the whole chat history at once, or click it to jump there. It can be turned off under Buttons.\n- Jump to newest: while the chat is scrolled up, a blue button under the scroll bar takes it back to the newest message in one click."
@@ -23,19 +28,15 @@
       "tag": "v0.4.4",
       "published": "2026-12-08",
       "notes": "- Move the chat: Esc now cancels and puts the chat (and a free chat box) back exactly where they were. Lock, or a right-click on the chat, keeps the new place.\n- Lock sits on a small \"Move the chat\" panel that looks the same as in the other EverlookDB addons; you can drag it out of the way."
-    },
-    {
-      "tag": "v0.4.3",
-      "published": "2026-12-08",
-      "notes": "- Move the chat has a Cancel button: it leaves the chat (and a free chat box) exactly where they were. Lock, Esc and right-click still keep the new place.\n- Esc in the chat search (Ctrl+F) takes you back to where the chat was scrolled before you searched.\n- \"Give the chat back to Edit Mode\" asks before it forgets your placement."
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-12-21",
+    "lastRelease": "2026-12-23",
     "releaseDates": [
+      "2026-12-23",
       "2026-12-21",
       "2026-12-12",
       "2026-12-08",
