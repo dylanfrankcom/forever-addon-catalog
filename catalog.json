@@ -1,7 +1,7 @@
 {
   "$schema": "./schema/catalog.schema.json",
   "schemaVersion": 4,
-  "version": "2026.12.23.14",
+  "version": "2026.12.23.15",
   "editions": {
     "retail": {
       "name": "World of Warcraft (Retail)",
@@ -1381,10 +1381,10 @@
         "wanderermaps",
         "guild",
         "factionizer",
-        "foreverdungeonroutes",
         "goldwise",
         "ceelo",
         "dynamicimmersiveui",
+        "foreverdungeonroutes",
         "guildachieves",
         "partylens",
         "foreverquestmarker",
@@ -1511,10 +1511,10 @@
         "myprayertimes",
         "wowreminders",
         "iteminfo",
-        "kkthnxui",
         "tinytooltip-remake",
         "whoolist",
         "aritlokui",
+        "kkthnxui",
         "talentshare",
         "boarbequiet",
         "trackerplus",
@@ -2026,10 +2026,10 @@
         "honorlog",
         "padpower",
         "forevermoreclassicui",
-        "kinshiprp",
         "loottriage",
         "bol-whispers",
         "hidebattlenetfriends",
+        "kinshiprp",
         "slackhacks",
         "speakstone-pack-thewarwithin",
         "goldfinder",
@@ -2937,6 +2937,7 @@
         "ffalootwheel",
         "casualminmaxer",
         "eldercoin",
+        "500miles",
         "abstractbar",
         "automod",
         "groupfiller",
@@ -5020,6 +5021,13 @@
         "https://github.com/dbspringer"
       ],
       "githubId": 273708
+    },
+    "dcbexter": {
+      "name": "DcBexter",
+      "profiles": [
+        "https://github.com/DcBexter"
+      ],
+      "githubId": 2346602
     },
     "deadlybossmods": {
       "name": "DeadlyBossMods",
@@ -13067,6 +13075,79 @@
     }
   },
   "addons": [
+    {
+      "id": "500miles",
+      "name": "500miles",
+      "summary": "Random music while auto-running. Uses the Ambience sound channel.",
+      "author": "dcbexter",
+      "added": "2026-12-23",
+      "sources": [
+        {
+          "type": "github",
+          "repo": "DcBexter/500miles",
+          "assetPattern": "(?i)\\.zip$"
+        }
+      ],
+      "links": {
+        "repository": "https://github.com/DcBexter/500miles",
+        "issues": "https://github.com/DcBexter/500miles/issues"
+      },
+      "folders": [
+        "500miles"
+      ],
+      "editions": {
+        "classic": {
+          "interface": "50504",
+          "upToDate": true,
+          "released": "2026-12-23"
+        },
+        "anniversary": {
+          "interface": "20506",
+          "upToDate": true,
+          "released": "2026-12-23"
+        },
+        "classic_era": {
+          "interface": "11509",
+          "upToDate": true,
+          "released": "2026-12-23"
+        },
+        "retail_ptr": {
+          "interface": "120107",
+          "upToDate": true,
+          "released": "2026-12-23"
+        },
+        "classic_ptr": {
+          "interface": "50504",
+          "upToDate": true,
+          "released": "2026-12-23"
+        },
+        "classic_era_ptr": {
+          "interface": "20506",
+          "upToDate": true,
+          "released": "2026-12-23"
+        }
+      },
+      "from": {
+        "name": "toc-title",
+        "summary": "toc-notes",
+        "author": "repo-owner"
+      },
+      "downloads": {
+        "total": 8,
+        "latest": 8,
+        "read": "2026-12-23"
+      },
+      "trust": {
+        "repoSince": "2019-09-04",
+        "ownerSince": "2012-09-14",
+        "releases": 1,
+        "stars": 0,
+        "warnings": [
+          "single-release"
+        ],
+        "careful": true
+      }
+    },
     {
       "id": "abilitytimeline",
       "name": "AbilityTimeline",
@@ -61879,15 +61960,19 @@
       "similar": [
         {
           "id": "vulcanrunbook",
-          "why": "Logs clear times and boss splits per run, the record Cleared! doesn't keep."
+          "why": "Logs clear times and boss splits per run, the record side of kill tracking."
         },
         {
           "id": "meeyraslockouttracker",
-          "why": "Shows your raid and dungeon lockouts in a compact bar display."
+          "why": "Shows your raid and dungeon lockout progress in a compact display."
         },
         {
-          "id": "foreverlogscompanion",
-          "why": "Starts combat logging on dungeon entry, to pair with your kill records."
+          "id": "dungeoncrawlerforever",
+          "why": "Maps every boss of the dungeon or raid, clickable, with loot and abilities."
+        },
+        {
+          "id": "dungeonchromie",
+          "why": "Ranks dungeon runs by time and races the fastest known group."
         }
       ],
       "from": {
@@ -76745,6 +76830,16 @@
           "released": "2026-12-02"
         }
       },
+      "similar": [
+        {
+          "id": "everythingquests",
+          "why": "Also auto-accepts and turns in quests, with quest markers on the map."
+        },
+        {
+          "id": "dungeonquestatlas",
+          "why": "Dungeon quest chains and loot guide, so you know which rewards to pick."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -81648,15 +81743,15 @@
       "similar": [
         {
           "id": "warlegendraidtool",
-          "why": "Also manages raid groups and attendance, with a loot council and loot log."
+          "why": "Also manages raid groups and attendance, plus loot council and a loot log."
         },
         {
           "id": "shadowforged",
-          "why": "Also does one-paste raid invites and automatic attendance tracking."
+          "why": "Also does one-paste raid invites and attendance tracking for a guild roster."
         },
         {
-          "id": "groupguard",
-          "why": "Checks that your raid group holds exactly the expected five players."
+          "id": "pandyguildmanagement",
+          "why": "Guild roster with raid teams and attendance, plus loot and history."
         },
         {
           "id": "ticketchecker",
@@ -81936,19 +82031,19 @@
       "similar": [
         {
           "id": "dungeonquestatlas",
-          "why": "Also covers dungeon quest chains, with bosses, loot and dungeon maps."
-        },
-        {
-          "id": "dungeonbuddy",
-          "why": "Also tracks quest chains that lead into instance quests, grouped by instance."
+          "why": "Also covers dungeon quests and chains, with bosses, loot and maps."
         },
         {
           "id": "guidelime-dungeonquests",
-          "why": "Also lists the dungeon quests worth doing for rewards, XP and keys."
+          "why": "Lists the quests worth doing in dungeons for rewards, XP and keys."
         },
         {
-          "id": "completao",
-          "why": "Adds quest chain trees showing where each quest starts, with map markers."
+          "id": "dungeonbuddy",
+          "why": "Tracks instance quest chains by dungeon, as a reminder list."
+        },
+        {
+          "id": "gulli-toolkit",
+          "why": "Pairs well: checks your gear slot by slot before you enter a dungeon."
         }
       ],
       "from": {
@@ -104740,7 +104835,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-18"
+          "released": "2026-12-23"
         }
       },
       "similar": [
@@ -106342,11 +106437,7 @@
       "similar": [
         {
           "id": "vulcanrunbook",
-          "why": "Logs each run's clear times and splits, to pair with the combat log upload."
-        },
-        {
-          "id": "cleared",
-          "why": "Shows boss kill toasts and a run complete banner while the log records."
+          "why": "Keeps a per-run record of clear times and splits to go with your logs."
         }
       ],
       "from": {
@@ -119015,19 +119106,19 @@
       "similar": [
         {
           "id": "betterlfg",
-          "why": "Also a cleaner group browser with more info per listing and better filters."
+          "why": "Also a cleaner Group Finder showing all groups and players at a glance."
         },
         {
           "id": "lfgforever",
-          "why": "Visual enhancements to the same Looking For Group browser."
+          "why": "Visual enhancements to the same Looking For Group finder window."
+        },
+        {
+          "id": "terriblegroupfinder",
+          "why": "Orders groups and players in the group finder, with quick messages."
         },
         {
           "id": "arclfgfilter",
-          "why": "Adds role, class and level filters to the same LFG list."
-        },
-        {
-          "id": "bettergroupfinder",
-          "why": "Smart filters and group composition rating for the same Group Finder."
+          "why": "Filters the Looking For Group list by role, class and level."
         }
       ],
       "from": {
@@ -119186,15 +119277,15 @@
       "similar": [
         {
           "id": "esattendance",
-          "why": "Also compares your roster with the raid groups, plus invites and attendance."
+          "why": "Also compares your roster with the raid group, and can send invites."
         },
         {
-          "id": "dungeonloot",
-          "why": "Imports a raid roster and sorts groups, so you can see who sits where."
+          "id": "cowfeeraidtools",
+          "why": "Saves and applies raid group layouts, so it pairs with a subgroup check."
         },
         {
           "id": "warlegendraidtool",
-          "why": "Also manages raid groups and attendance, alongside loot and consumables."
+          "why": "Manages raid groups and roster, a broader tool that covers the same group setup."
         }
       ],
       "from": {
@@ -121486,7 +121577,7 @@
         "author": "repo-owner",
         "curseforge": "toc",
         "tags": "inferred",
-        "icon": "toc-icon"
+        "icon": "repo-logo"
       },
       "downloads": {
         "total": 452,
@@ -123628,6 +123719,20 @@
       },
       "optional": [
         "naowhforever"
+      ],
+      "similar": [
+        {
+          "id": "azerothmercantileexchange",
+          "why": "Also has best-in-slot lists and gear upgrade arrows, plus loot rolls for groups."
+        },
+        {
+          "id": "everlookdb",
+          "why": "Shows dungeon loot and quests in game, with no gear comparison."
+        },
+        {
+          "id": "dungeonquestatlas",
+          "why": "Guide to dungeon quests, bosses and loot, with maps and reputations."
+        }
       ],
       "from": {
         "name": "toc-title",
@@ -134135,8 +134240,8 @@
     },
     {
       "id": "improvedforever",
-      "name": "Improved Forever: Fishing",
-      "summary": "Fishing from the controller: a pole in hand, R2 twice (or a double right-click) starts fishing, Circle or Esc stops; R2 casts Fishing, R2 twice puts your best lure on the pole; each cast as a scene of its own, the HUD stepping back and the camera coming in.",
+      "name": "Improved Forever: Immersion",
+      "summary": "The game's HUD made immersive: level ups, quest progress, the target, the way to your focused quest and zone names taking turns in one header under the top, your frame bottom left in a ring of your experience, your health and power as lines along the bottom edge, your pet and party as cards, the gamepad bar as Hogwarts Legacy's spell diamonds, NPCs talking as subtitles, the chat as just its lines until used, and a cinematic fishing view.",
       "author": "markgravity",
       "tags": [
         "controller",
@@ -134151,16 +134256,16 @@
         },
         {
           "type": "curseforge",
-          "projectId": 1755542
+          "projectId": 1755571
         }
       ],
       "links": {
         "repository": "https://github.com/markgravity/ImprovedForever",
         "issues": "https://github.com/markgravity/ImprovedForever/issues",
-        "curseforge": "https://www.curseforge.com/projects/1755542"
+        "curseforge": "https://www.curseforge.com/projects/1755571"
       },
       "folders": [
-        "ImprovedForever_Fishing"
+        "ImprovedForever_Immersion"
       ],
       "editions": {
         "forever": {
@@ -134169,9 +134274,12 @@
           "released": "2026-12-23"
         }
       },
+      "requires": [
+        "spoken"
+      ],
       "requiresFolders": [
         "ImprovedForever",
-        "ImprovedForever_Wiki"
+        "ImprovedForever_Journal"
       ],
       "similar": [
         {
@@ -139038,12 +139146,8 @@
       ],
       "similar": [
         {
-          "id": "foreverbestinslot",
-          "why": "Covers the same gear and dungeon ground, with BiS lists and a raid check."
-        },
-        {
-          "id": "planto60",
-          "why": "Sets a level target and deadline, with a daily XP goal that updates itself."
+          "id": "gulli-toolkit",
+          "why": "Gives best-in-slot gear for each slot, from level 20 to pre-raid."
         }
       ],
       "from": {
@@ -142745,20 +142849,16 @@
       },
       "similar": [
         {
-          "id": "wrath",
-          "why": "Also tracks kills and deaths, with detailed PvP stats and a hit list."
+          "id": "svartboken",
+          "why": "Also shows who gave you the killing blow in open world, and tracks deaths."
         },
         {
-          "id": "svartboken",
-          "why": "Shows who got the killing blow on you in open world, and tracks deaths."
+          "id": "wrath",
+          "why": "Keeps kill and death totals plus a hit list of enemy-faction players."
         },
         {
           "id": "kehets-soundclues",
-          "why": "Plays a sound when someone dies, a similar sound cue for kill events."
-        },
-        {
-          "id": "noiseonevent",
-          "why": "Plays your own sound files on combat events, so you can swap the kill sound."
+          "why": "Plays a sound when someone dies, a similar audio cue for kills."
         }
       ],
       "from": {
@@ -143225,22 +143325,22 @@
         "retail": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-21"
+          "released": "2026-12-23"
         },
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-21"
+          "released": "2026-12-23"
         },
         "retail_ptr": {
           "interface": "120107",
           "upToDate": true,
-          "released": "2026-12-21"
+          "released": "2026-12-23"
         },
         "retail_ptr2": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-21"
+          "released": "2026-12-23"
         }
       },
       "similar": [
@@ -143857,7 +143957,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-22"
+          "released": "2026-12-23"
         }
       },
       "optional": [
@@ -169886,11 +169986,11 @@
       "similar": [
         {
           "id": "advancedmythictracker",
-          "why": "Also a dungeon dashboard shown in info bars, focused on Mythic+ runs."
+          "why": "Dashboard for your Mythic+ runs and timers, shown in an info bar like this one."
         },
         {
-          "id": "mythicrankhud",
-          "why": "Puts Mythic+ rank and season info in an info bar, next to your lockout display."
+          "id": "instanceachievementtracker",
+          "why": "Tracks instance achievements, so it adds progress info to your lockouts."
         }
       ],
       "from": {
@@ -172360,22 +172460,22 @@
         "retail": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-22"
+          "released": "2026-12-23"
         },
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-22"
+          "released": "2026-12-23"
         },
         "retail_ptr": {
           "interface": "120107",
           "upToDate": true,
-          "released": "2026-12-22"
+          "released": "2026-12-23"
         },
         "retail_ptr2": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-22"
+          "released": "2026-12-23"
         }
       },
       "optional": [
@@ -178870,20 +178970,16 @@
       ],
       "similar": [
         {
-          "id": "timbersfieldguide",
-          "why": "Lists every spell, talent and recipe with where it comes from and its cost."
-        },
-        {
           "id": "talentwarden",
-          "why": "Tells you where to spend each talent point, with level-by-level builds."
+          "why": "Also suggests where to spend talent points, from level-by-level builds."
         },
         {
-          "id": "foreverbestinslot",
-          "why": "Pre-raid best-in-slot gear, enchants and consumables for WoW Forever."
+          "id": "gulli-toolkit",
+          "why": "Also lists best gear per class and spec up to pre-raid, slot by slot."
         },
         {
           "id": "profs",
-          "why": "Profession leveling routes, shopping lists and guided crafting."
+          "why": "Also profession leveling routes with shopping lists and guided crafting."
         }
       ],
       "standing": "provisional",
@@ -208977,7 +209073,7 @@
         "tags": "inferred",
         "curseforge": "toc",
         "wago": "toc",
-        "icon": "toc-icon"
+        "icon": "repo-logo"
       },
       "downloads": {
         "total": 508,
@@ -231124,6 +231220,16 @@
         "libresinfo-2-0",
         "masque"
       ],
+      "similar": [
+        {
+          "id": "cowfeeraidtools",
+          "why": "Shows raid debuffs in combat, useful while the group is recovering from a wipe."
+        },
+        {
+          "id": "advanceraidtools",
+          "why": "Adds combat-time raid helpers that complement resurrection coordination."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -242606,11 +242712,11 @@
       "similar": [
         {
           "id": "rcpt",
-          "why": "Also has pull timers, plus ready checks and talent checks for the group."
+          "why": "Also has pull timers and ready checks, plus raid-chaining after wipes."
         },
         {
           "id": "ora3",
-          "why": "Raid and party assist tools that go along with raid leading and marking."
+          "why": "Raid assist tools that complement raid icons and group management."
         }
       ],
       "from": {
@@ -247155,15 +247261,15 @@
       "similar": [
         {
           "id": "pugzraidtools",
-          "why": "Also manages raid groups and swaps, so it pairs with summoning."
+          "why": "Manages raid groups and auto-swaps members, handy alongside raid summons."
+        },
+        {
+          "id": "dungeonloot",
+          "why": "Invites and sorts the raid roster, so it pairs with summoning your group."
         },
         {
           "id": "warlegendraidtool",
-          "why": "Raid groups and attendance tools that complement summoning a raid."
-        },
-        {
-          "id": "groupguard",
-          "why": "Checks that your expected players are actually in the raid group."
+          "why": "Full raid group management with attendance, for organizing who gets summoned."
         }
       ],
       "from": {
@@ -247324,11 +247430,7 @@
       "similar": [
         {
           "id": "shotta",
-          "why": "Also takes screenshots, automatically on in-game events rather than by hand."
-        },
-        {
-          "id": "leveltimetracker",
-          "why": "Records how long each level took, a log of milestones to look back on."
+          "why": "Also takes screenshots, triggered automatically by in-game events."
         }
       ],
       "standing": "provisional",
@@ -259068,20 +259170,20 @@
       ],
       "similar": [
         {
-          "id": "partylens",
-          "why": "Also a group radar window, combining the LFG channel and a network in one list."
-        },
-        {
           "id": "grupofacil",
-          "why": "Finds dungeon and quest groups in the LFG list, with a ready message to leaders."
+          "why": "Also finds dungeon groups by level and role, with a ready-made message."
         },
         {
-          "id": "groupfinderoverhaul",
-          "why": "Shows each leader's zone and open tank, healer and damage spots in a table."
+          "id": "rogueparty",
+          "why": "Finds dungeon groups with room for your role and whispers the leaders."
+        },
+        {
+          "id": "bettergroupfinder",
+          "why": "Smart filters, group rating and message templates for the Group Finder."
         },
         {
           "id": "arclfgfilter",
-          "why": "Filters the LFG list by role, class and level, and can whisper invited players."
+          "why": "Filters the Group Finder by role and level, and whispers players you invite."
         }
       ],
       "from": {
@@ -274117,7 +274219,7 @@
       "similar": [
         {
           "id": "meeyraslockouttracker",
-          "why": "Also shows raid and dungeon lockouts, in a fancy LDB display."
+          "why": "Also shows your raid and dungeon lockouts, in a fancy info bar display."
         }
       ],
       "standing": "provisional",
