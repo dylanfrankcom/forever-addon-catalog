@@ -5,6 +5,12 @@
   "about": "# WoW Addons by Lurx\n\n| Addon | What it does |\n|---|---|\n| [One-Click Mount](https://github.com/lurx/wow-addons/blob/main/one-click-mount) | One action bar button that picks the right mount or movement spell for where you are. |\n| [Lueur (retail port)](https://github.com/lurx/wow-addons/blob/main/lueur) | Unofficial Midnight port of [Lueur](https://www.curseforge.com/wow/addons/lueur) by Armytille: makes ore, herbs, lumber, quest objects and chests glow as you approach. |\n\n## License\n\nMIT, see [LICENSE](https://github.com/lurx/wow-addons/blob/main/LICENSE). Lueur is MIT by Armytille, see [lueur/Lueur/LICENSE](https://github.com/lurx/wow-addons/blob/main/lueur/Lueur/LICENSE).",
   "releases": [
     {
+      "tag": "one-click-mount-v1.0.2",
+      "name": "One-Click Mount 1.0.2",
+      "published": "2026-12-23",
+      "notes": "One-Click Mount 1.0.2 for WoW Retail (Midnight) and WoW Forever.\n\n**Fixed in 1.0.2**\n- Riding accessories (Forever): Carrot on a Stick could still show as \"Wrong\" right after logging in or `/reload`. Right after login the game can give back an item's tooltip before its \"Equip:\" line is there, and the addon kept that early \"not riding gear\" answer for the whole session. It now checks again instead of remembering a \"no\", and Carrot on a Stick, the Riding Crop and The Desert Rose are always recognised.\n- `/ocm gear` now prints the tooltip text the addon sees for any riding gear it doesn't recognise, to help with bug reports.\n\n**Fixed in 1.0.1**\n- Riding accessories (Forever): a piece of riding gear, such as Carrot on a Stick, could show as \"Wrong\" when the game hadn't loaded the item's details yet. The addon now waits for the item to load before checking it, and the row updates on its own.\n\n**About One-Click Mount**\nOne action bar button that picks the right mount or movement spell for where you are.\n\n**Install:** download `OneClickMount-1.0.2.zip`, unzip it, and put the `OneClickMount` folder in your AddOns folder: `World of Warcraft/_retail_/Interface/AddOns/` or `World of Warcraft/_forever_/Interface/AddOns/`. The same files work in both games. Then type `/ocm`, drag your mounts into the rows, and drag the icon at the top right onto your action bar. You need one free character macro slot.\n\n**Everywhere**\n- In combat or indoors, the button casts your class speed spell (Ghost Wolf, Aspect of the Cheetah, Travel Form, Divine Steed...), picked for your class and spec.\n- Shift, Ctrl and Alt rows hold any mount, spell or item.\n- Mount rows: drag mounts from the Mount Journal. Several mounts in one row are picked at random, and \"Summon Random Favorite Mount\" works too.\n- One click ends what's active: it dismounts you, cancels Ghost Wolf or Travel Form, or leaves a vehicle.\n- Your own zone rules: \"Add zone\" offers your current zone, any zone by continent, or zones by type (desert, snowy, haunted...), with no travelling needed. Up to 5 zone rules.\n- Settings are shared across characters, or kept per character. Each character sees only the spells, items and mounts it can use.\n- Characters that can't ride yet get their speed spell until they learn to ride.\n- Drag slots to move them, hold Ctrl to copy, right-click to clear. Every rule has an on/off switch.\n\n**Retail**\n- Flying mounts where you can fly, Ground mounts elsewhere. Dismounting in mid-air is optional and off by default.\n- Special zones: Qiraji tanks in Ahn'Qiraj, the G-99 Breakneck in Undermine, underwater mounts in Vashj'ir.\n- Where mounting isn't allowed outdoors (Trading Post, Lorewalking areas), the button switches to your speed spell.\n- Zone types include every expansion's zones.\n\n**Forever**\n- One Mount row, which also takes mount items from your bags.\n- Riding accessories: drag gear that raises mount speed (Carrot on a Stick, spurred boots, Riding Skill gloves, The Desert Rose...). The addon puts it on once you're mounted and puts your own gear back when you dismount. Pieces in empty slots go back to the bag slot they came from.\n- Riding gear per zone, for example The Desert Rose in desert zones only. Zone types follow Wowhead's Forever biome guide.\n\n**EllesmereUI Support**\n- One-Click Mount gets its own section in EllesmereUI's options (`/ocm eui`), with matching switches in your accent colour and your EllesmereUI font.\n\n---\n\n## Support & Feature requests\nFound a bug or have a suggestion? Open an issue at https://github.com/lurx/wow-addons/issues with what happened, the output of `/ocm debug`, and any Lua error."
+    },
+    {
       "tag": "one-click-mount-v1.0.1",
       "name": "One-Click Mount 1.0.1",
       "published": "2026-12-19",
@@ -27,20 +33,15 @@
       "name": "One-Click Mount 1.2.2",
       "published": "2026-11-05",
       "notes": "Test build of One-Click Mount for WoW Retail (Midnight).\n\n**Install:** download `OneClickMount-<version>.zip` below, unzip, and put the `OneClickMount` folder in `World of Warcraft/_retail_/Interface/AddOns/`. Then type `/ocm`, drag your mounts into the rows, and drag the icon at the top right onto your action bar.\n\n**New in 1.2.x**\n- Optional EllesmereUI skin: matches your EllesmereUI theme, accent and font (toggle it in EllesmereUI's Third-Party Addons list).\n- Outdoors but mounting not allowed (Trading Post, Lorewalking areas): the button switches to your class speed spell, and back when you leave.\n- Mounted on the ground, the button shows your mount and dismounts you; no more question mark.\n- \"Summon Random Favorite Mount\" works in the Flying and Ground rows.\n\n**Highlights**\n- One button: class speed spell in combat/indoors, Shift/Ctrl/Alt mounts, Flying where you can fly, Ground elsewhere.\n- Special zones: Qiraji tanks in Ahn'Qiraj, the G-99 in Undermine, underwater mounts in Vashj'ir.\n- Your own zone rules, random pools, drag-and-drop between slots.\n\nFound a bug? Open an issue with what happened, the output of `/ocm debug`, and any Lua error."
-    },
-    {
-      "tag": "one-click-mount-v1.1.2",
-      "name": "One-Click Mount 1.1.2",
-      "published": "2026-11-04",
-      "notes": "First public test build of One-Click Mount for WoW Retail (Midnight).\n\n**Install:** download `OneClickMount-1.1.2.zip`, unzip, and put the `OneClickMount` folder in `World of Warcraft/_retail_/Interface/AddOns/`. Then type `/ocm`, drag your mounts into the rows, and drag the icon at the top right onto your action bar.\n\n**Highlights**\n- One button: class speed spell in combat/indoors, Shift/Ctrl/Alt mounts, Flying where you can fly, Ground elsewhere.\n- Special zones: Qiraji tanks in Ahn'Qiraj, the G-99 in Undermine, underwater mounts in Vashj'ir.\n- Your own zone rules, random pools, Summon Random Favorite Mount support, drag-and-drop between slots.\n\nFound a bug? Open an issue with what happened, the output of `/ocm debug`, and any Lua error."
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 0,
     "contributors": 2,
-    "lastRelease": "2026-12-19",
+    "lastRelease": "2026-12-23",
     "releaseDates": [
+      "2026-12-23",
       "2026-12-19",
       "2026-12-19",
       "2026-11-05",
