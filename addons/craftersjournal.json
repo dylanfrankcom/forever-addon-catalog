@@ -5,6 +5,11 @@
   "about": "# Crafter's Journal\n\nA World of Warcraft: Forever addon to **level every profession the cheapest way** and keep track of your **recipe collection**.\n\n- Cheapest route from your current skill to the cap, step by step, with real Auction House prices.\n- Trainers by rank, with a waypoint to the nearest one.\n- Every recipe of each profession: which you know, which you can learn now, and where to get the rest.\n- In English, Spanish, German, French and Russian (texts, recipes and items, with the game's own names). It follows the game's language; the language selector in the header changes it.\n- AH prices come from a full scan of the Auction House: the Scan button requests it. Auctionator is optional: with it, the Scan button starts Auctionator's full scan (one scan for both addons) and the Investments tab uses its price history. The \"Scan mode\" option (General) picks Auctionator or Crafter's Journal: with Crafter's Journal, the addon scans and uses only its own data even with Auctionator installed.\n\nDownload it from CurseForge (link coming soon).\n\n## Development\n\n- The addon code is this folder. In WoW, `Interface\\AddOns\\CraftersJournal` can be a directory junction to it.\n- Data is generated from the WoW Forever client tables (wago.tools), CMaNGOS and QuestieDB: `python tools/build_data.py` regenerates `Data/` and runs the tests.\n- `python tools/run_tests.py` runs every test and exits non-zero if any fails (Python 3 + `lupa`, no WoW needed). See `docs/TESTS.md` (in Spanish).\n- `python tools/package.py` builds the release zip in `dist/` (the same as the CurseForge packager: no `tools/` or `docs/`).\n- Releases are published by `.github/workflows/release.yml` when a `v*` tag is pushed.\n- Roadmap: `docs/PLAN.md` (in Spanish).",
   "releases": [
     {
+      "tag": "v0.80.8",
+      "published": "2026-12-23",
+      "notes": "# Crafter's Journal\n\n## 0.80.8\n\n- **Make money: the batch tells you to buy the station.** If a recipe needs a camp station (Tanning Rack, Fermenter, Loom...), it was on the shopping list before you started the batch and disappeared once you started it. The started batch's list and the assistant now ask for one until you've placed it. A batch you've already started doesn't have it: start a new one. (CurseForge)\n- **Farming: one entry per dungeon.** Zul'Farrak could show up as several spots (one per kind of mob, or one for chests or pickpocketing). Every dungeon is now a single spot with all its runs inside. Killing and skinning the same mobs in a zone are also one spot now. The activity filters still find them.\n- **Farming: smoother scrolling.** Scrolling down the spots could make the game stutter, because every spot was drawn even when it was off screen. Now only the ones you can see are drawn, in both List and Cards, and the mouse wheel does less work inside a spot too.\n- **Farming: cleaner list rows.** Each row shows its activities as icons only, all of them, instead of repeating them as text. Hover the row for their names.\n- **Farming is now a separate module that only loads when you use it.** The Farming tab, its session panel and its data (about a quarter of the addon's memory) now live in \"Crafter's Journal - Farming\", which comes in the same download. It only loads when you open the Farming tab or type /cj farm, or when you log in with a farming session running. If you don't farm, untick it in the AddOns list and the tab goes away; the rest of the addon works the same. Your saved sessions stay where they were and keep uploading as before. (Reddit)"
+    },
+    {
       "tag": "v0.80.7",
       "published": "2026-12-22",
       "notes": "# Crafter's Journal\n\n## 0.80.7\n\n- **Calculator: the sale price is the Auction House price.** When an item was selling for well above its usual price, the Calculator used a lower estimate (its usual price plus 15%) but still labelled it \"AH\", so the sale and the profit looked wrong while the materials were right. It now uses the cheapest auction from your last scan, like the materials. Hover the sale price to see what the item cost over the last few days. (Discord)\n- **Make money: cooldowns show the profit they're chosen by.** With two recipes that share a cooldown (Arcanite Bar and Legionite Bar), the one left out could show more profit than the one picked. The pick used the 24 h price and the row showed the current one; both now use the 24 h price.\n- **Route Assistant: the Stormwind boat.** For a trainer or vendor in or near Darnassus, the assistant only said \"Boat in Wetlands\". It now names Stormwind City first, where WoW Forever has a boat to Auberdine. Theramore still says Wetlands, which is where its boat leaves from. (Discord)\n- **Recipes: 24 that vendors no longer sell in WoW Forever.** The addon still sent you to their Classic vendor. In Forever they drop from one kind of creature instead, and the addon now shows which one and where: Pattern: Herbalist's Gloves drops from Shadethicket Raincaller in Ashenvale, not from Harlown Darkweave. Also Runecloth Bag, Dragonbreath Chili, Raptor Hide Harness and Belt, Devilsaur Gauntlets, Mechanical Dragonling and Enchant Chest - Major Stamina, among others. Routes only count on them if they're on the Auction House. (Discord)"
@@ -23,19 +28,15 @@
       "tag": "v0.80.4",
       "published": "2026-12-20",
       "notes": "# Crafter's Journal\n\n## 0.80.4\n\n- **Farming: filter by class.** A new Class menu shows only the spots your class farms, with what that class makes per hour. It starts on your character's class; \"All classes\" shows every spot. Each card shows the icons of the classes that farm it (hover for the names and how many farms each). While the farms you have don't say their class yet, the menu stays off and hides nothing.\n- **Farming: open world or dungeon.** The Place menu shows open-world spots, dungeon spots or both. Dungeons left the activity icons.\n- **Farming: search an item.** Type part of an item's name to keep only the spots where it drops; the item is highlighted on each card.\n- **Farming: signed runs.** Each run in a spot shows who farmed it: the character's name in its class colour, with its class icon and name (older runs show the class only).\n- **Farming: other players' dungeon farms.** Dungeon farms from other players were being dropped by the addon; they now show up.\n- **Farming: rare means the big drop.** An item is marked as rare only if it dropped a single time in the whole farm and it's worth at least a fifth of what the farm makes. Cheap one-off drops (a cloak, a potion, some rock salt) are no longer marked; a 186 g staff in a 215 g/h farm still is. Rare drops still count in gold per hour.\n- **Farming: a total under each run.** The table of each run now ends with a Total row: the run's gold per hour and everything it made. \"Looted money\" is now called \"Coins looted\" (hover it: the coins dropped by mobs and chests).\n- **Farming: dungeon creature names.** Creatures in dungeons (Maraudon, Scholomance, Blackrock Depths…) showed as a number such as \"#12201\"; they now show their name, in English or Spanish.\n- **Auction House: Auctionator scans at full speed again.** While Auctionator (or another addon) is scanning the Auction House, the \"Sell on the AH\" window no longer checks prices on its own or when you hover a row, so it doesn't keep the Auction House busy and slow the scan down. Clicking a row still checks the price."
-    },
-    {
-      "tag": "v0.80.3",
-      "published": "2026-12-19",
-      "notes": "# Crafter's Journal\n\n## 0.80.3\n\n- **Route: getting back removed recipes.** If you removed recipes with the ✕ until none were left for your level, the route went empty and the \"Recipes removed from the route\" row (the one that brings them all back, and with them your original, cheapest route) disappeared, leaving no way back. That row now shows on an empty route too, and the message says the route is empty because of the recipes you removed, instead of blaming a specialization you don't have."
     }
   ],
   "stats": {
     "stars": 3,
     "openIssues": 4,
     "contributors": 8,
-    "lastRelease": "2026-12-22",
+    "lastRelease": "2026-12-23",
     "releaseDates": [
+      "2026-12-23",
       "2026-12-22",
       "2026-12-21",
       "2026-12-20",
@@ -84,7 +85,6 @@
       "2026-11-13",
       "2026-11-13",
       "2026-11-13",
-      "2026-11-13",
       "2026-11-13"
     ]
   },
@@ -96,7 +96,8 @@
   ],
   "technical": {
     "folders": [
-      "CraftersJournal"
+      "CraftersJournal",
+      "CraftersJournal_Farming"
     ],
     "editions": [
       "forever"
