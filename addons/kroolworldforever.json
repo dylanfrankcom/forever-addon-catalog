@@ -6,6 +6,12 @@
   "aboutTruncated": true,
   "releases": [
     {
+      "tag": "v0.68.2",
+      "name": "0.68.2",
+      "published": "2026-12-23",
+      "notes": "Fixes from a review of the whole addon.\n\n- **Skill-Up Odds, Plan Route: better plans.** If you have a saved route, click Re-plan once to get these.\n  - A crafted item the game had not loaded yet counted as worth nothing, and the plan was kept that way. The route now\n    says when items are still loading, and plans again when they have. It never replaces a plan you have ticked.\n  - With several recipes that sell for a profit, it could end on the last one it tried instead of the best one.\n  - It no longer sends you to learn a recipe only the other faction's vendors sell (QuestieDB needed), even when\n    the recipe can also be learned another way.\n  - A material a vendor sells is never counted at dearer auction listings. When the cheap listings run out, the rest\n    comes from the vendor, and the row's tooltip says how many.\n- **Skill-Up Odds, Plan Route: the window.**\n  - Shift-click on an item to buy links it, as its tooltip said.\n  - An item to buy stays ticked once you have had enough of it, while your crafts use it up. Two parts that need the same\n    item no longer both tick from one part's worth.\n  - Clicking a Learn row always shows its message, and clicks no longer get lost while the list updates.\n  - Opening one profession's route cannot change the End At you picked for another.\n  - The message for a recipe that drops names the zone as well as the creature.\n- **Loot Browser: searching in another language** no longer asks the game for every item's name at once. The names\n  load a few at a time, and the search runs again when they are in. English names match as well.\n- **Loot Browser: the upgrade line on item tooltips** no longer suggests your off hand before you can dual wield. For a\n  two-hander against two weapons, Shift now shows each weapon's damage a second, and the parts add up to the total.\n- **Loot Browser: \"Click to open\"** picks a boss whose list shows the item with your options. When they hide it\n  everywhere, the tooltip says which option does.\n- **Search (`/kw`):** hover a line that is cut off, like a boss's long list of immunities, to read all of it.\n- **Kill Value:** a chest in a dungeon cannot show the value of an outdoor chest with the same name, and \"Forever\n  adds ...\" leaves out drops you have already looted.\n- **Supplies Check:** when everything you have is broken, the Spirit Healer line says so and what the repairs cost.\n- **Market Movers:** it no longer looks up vendor prices for weapons and armor, which it never used.\n- **Map Icons:** two identical icons in one place cannot pile up unused minimap pins."
+    },
+    {
       "tag": "v0.68.1",
       "name": "0.68.1",
       "published": "2026-12-22",
@@ -28,12 +34,6 @@
       "name": "0.66.1",
       "published": "2026-12-22",
       "notes": "- **Loot Browser: Onyxia is no longer listed as immune to Fire or Taunt.** Forever's developers said no boss in its\n  three launch raids (The Barrow Deeps, Hyjal Summit, Onyxia's Lair) has a damage immunity, so those raids' bosses\n  show no school, bleed or poison immunity, and Forever's Onyxia can be taunted. Her crowd-control immunities stay.\n  Raids Forever has not opened keep Classic's list."
-    },
-    {
-      "tag": "v0.66.0",
-      "name": "0.66.0",
-      "published": "2026-12-21",
-      "notes": "- **Loot Browser: what each boss and rare is immune to.** Hover a boss or rare in the window: its tooltip lists\n  every immunity, each with the icon of a spell it stops (stun, fear, taunt, bleed, poison, a school ...). Its\n  search page shows them too. Every one is listed, not only your class's: a group fights it. A new setting, Show\n  Boss Immunities, turns them off. 248 bosses and rares have some.\n- **Kill Value: immunities from a better source.** Creature immunities now come from VMaNGOS, a Classic server\n  database whose immunity fixes cite what landed on Blizzard's Classic servers, in place of cmangos'. It agrees with what\n  Forever shows where cmangos did not: every kind of skeleton is immune to bleeds (Rend does not work on a Skeletal\n  Mage), and Shadowfang Keep's ghosts bleed. The hand-kept list from 0.65.3 is gone.\n- **Kill Value: more kinds of immunity.** Taunt (a warrior or druid sees it), cast slow (Curse of Tongues,\n  Mind-numbing Poison), disease and curse, and the immunities some creatures always carry as an aura: a Lost\n  Whelp is immune to Shadow, a Frostmaul Giant to Frost."
     }
   ],
   "screenshots": [
@@ -54,8 +54,9 @@
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-12-22",
+    "lastRelease": "2026-12-23",
     "releaseDates": [
+      "2026-12-23",
       "2026-12-22",
       "2026-12-22",
       "2026-12-22",
@@ -102,7 +103,6 @@
       "2026-12-13",
       "2026-12-13",
       "2026-12-12",
-      "2026-12-10",
       "2026-12-10",
       "2026-12-10",
       "2026-12-10"
