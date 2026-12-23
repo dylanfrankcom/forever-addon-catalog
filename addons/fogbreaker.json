@@ -5,6 +5,18 @@
   "about": "# Fogbreaker\n\nFogbreaker is a WoW Forever addon (interface 16001) to finish the exploration Legacy challenge as fast as possible: optimized routes, flight paths, learned and shared terrain. See [art/curseforge-description.md](https://github.com/Derlys16/fogbreaker/blob/main/art/curseforge-description.md) for the full feature list.\n\n## Development\n\n```\npython3 build.py              # checks (compile, duplicates, translations en/de/es, notes), smoke test, zip in dist/\npython3 build.py bump 2.14.0  # bump the version in both .toc files (then add the Changelog entries)\n```\n\nRequires Python 3 and liblua 5.4 (`apt install liblua5.4-0`).\n\n## Release\n\nBump the version (`python3 build.py bump X.Y.Z`, add the Changelog entries) and push to `main`. When the `.toc` version has no release yet, the *Release* workflow builds, tests, uploads the zip to CurseForge (`tools/curseforge_upload.py`, secret `CF_API_KEY`, project id in `## X-Curse-Project-ID`), then creates the `vX.Y.Z` tag and GitHub release.\n\nSlash command: `/fog` (English or French subcommands).\n\nLicense: MIT.",
   "releases": [
     {
+      "tag": "v1.0.56",
+      "name": "Fogbreaker v1.0.56",
+      "published": "2026-12-23",
+      "notes": "## A player's contribution\n\n- Contribution integrated (issue #7): 581 record(s) added to the base (Alterac Mountains, Ashenvale, Badlands, Hillsbrad Foothills…). Thank you Gros Pépère!\n\n### Français — Contribution d'un joueur\n\n- Contribution intégrée (issue #7) : 581 relevé(s) ajouté(s) à la base (Alterac Mountains, Ashenvale, Badlands, Hillsbrad Foothills…). Merci Gros Pépère !"
+    },
+    {
+      "tag": "v1.0.55",
+      "name": "Fogbreaker v1.0.55",
+      "published": "2026-12-23",
+      "notes": "## Fix: unknown zone\n\n- A discovery in a zone missing from the base (a Forever-only zone…) caused the error \"Core.lua:1540: table index is nil\" on every update, and the addon stayed stuck in that zone. Fixed (thanks for the report, issue #6).\n\n### Français — Correctif : zone inconnue\n\n- Une découverte dans une zone absente de la base (zone propre à Forever…) provoquait l'erreur « Core.lua:1540: table index is nil » à chaque mise à jour, et l'addon restait bloqué dans cette zone. Corrigé (merci pour le signalement, issue #6)."
+    },
+    {
       "tag": "v1.0.54",
       "name": "Fogbreaker v1.0.54",
       "published": "2026-12-21",
@@ -21,26 +33,16 @@
       "name": "Fogbreaker v1.0.52",
       "published": "2026-12-14",
       "notes": "## A player's contribution\n\n- Contribution integrated (issue #5): 20 record(s) added to the base (Darkshore, Mount Hyjal, Mulgore, Teldrassil…). Thank you Basir Perry!\n\n### Français — Contribution d'un joueur\n\n- Contribution intégrée (issue #5) : 20 relevé(s) ajouté(s) à la base (Darkshore, Mount Hyjal, Mulgore, Teldrassil…). Merci Basir Perry !"
-    },
-    {
-      "tag": "v1.0.51",
-      "name": "Fogbreaker v1.0.51",
-      "published": "2026-12-13",
-      "notes": "## A player's contribution\n\n- Contribution integrated (issue #4): 226 record(s) added to the base (Arathi Highlands, Burning Steppes, Durotar, Hillsbrad Foothills…). Thank you Gros Pépère!\n\n### Français — Contribution d'un joueur\n\n- Contribution intégrée (issue #4) : 226 relevé(s) ajouté(s) à la base (Arathi Highlands, Burning Steppes, Durotar, Hillsbrad Foothills…). Merci Gros Pépère !"
-    },
-    {
-      "tag": "v1.0.50",
-      "name": "Fogbreaker v1.0.50",
-      "published": "2026-12-07",
-      "notes": "## Characters: who finishes fastest\n\n- An explored zone counts for the whole account, so counting zones per character made no sense. The Characters view now ranks your characters by the estimated time to finish the challenge, with each one's flights, level, speed and last position. It also flags zones too high for them and when they last logged in.\n- Once the Legacy point is earned, the view simply says so: it counts for the whole account.\n\n### Français — Persos : avec qui finir le plus vite\n\n- Une zone explorée l'est pour tout le compte : compter les zones par personnage n'avait pas de sens. La vue Persos classe maintenant tes personnages selon le temps estimé pour finir le défi, avec les vols, le niveau, la vitesse et la dernière position de chacun. Elle signale aussi les zones trop hautes pour lui et la date de sa dernière connexion.\n- Une fois le point d'Héritage obtenu, la vue l'indique simplement : il compte pour tout le compte."
     }
   ],
   "stats": {
     "stars": 0,
-    "openIssues": 2,
+    "openIssues": 1,
     "contributors": 4,
-    "lastRelease": "2026-12-21",
+    "lastRelease": "2026-12-23",
     "releaseDates": [
+      "2026-12-23",
+      "2026-12-23",
       "2026-12-21",
       "2026-12-21",
       "2026-12-14",
@@ -64,8 +66,6 @@
       "2026-12-07",
       "2026-12-07",
       "2026-12-07",
-      "2026-12-02",
-      "2026-12-02",
       "2026-12-02",
       "2026-12-02",
       "2026-12-02",
