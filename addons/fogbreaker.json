@@ -5,6 +5,12 @@
   "about": "# Fogbreaker\n\nFogbreaker is a WoW Forever addon (interface 16001) to finish the exploration Legacy challenge as fast as possible: optimized routes, flight paths, learned and shared terrain. See [art/curseforge-description.md](https://github.com/Derlys16/fogbreaker/blob/main/art/curseforge-description.md) for the full feature list.\n\n## Development\n\n```\npython3 build.py              # checks (compile, duplicates, translations en/de/es, notes), smoke test, zip in dist/\npython3 build.py bump 2.14.0  # bump the version in both .toc files (then add the Changelog entries)\n```\n\nRequires Python 3 and liblua 5.4 (`apt install liblua5.4-0`).\n\n## Release\n\nBump the version (`python3 build.py bump X.Y.Z`, add the Changelog entries) and push to `main`. When the `.toc` version has no release yet, the *Release* workflow builds, tests, uploads the zip to CurseForge (`tools/curseforge_upload.py`, secret `CF_API_KEY`, project id in `## X-Curse-Project-ID`), then creates the `vX.Y.Z` tag and GitHub release.\n\nSlash command: `/fog` (English or French subcommands).\n\nLicense: MIT.",
   "releases": [
     {
+      "tag": "v1.0.57",
+      "name": "Fogbreaker v1.0.57",
+      "published": "2026-12-24",
+      "notes": "## A player's contribution, sorted by hand\n\n- Contribution integrated (issue #6): 29 record(s) added to the base (Badlands, Dun Morogh, Duskwood, Elwynn Forest, Loch Modan, Redridge Mountains, Riverglades, Westfall). Thank you Basir Perry!\n- 14 terrain measurements distorted by the bug fixed in 1.0.55 (already released in 1.0.56 through sharing between players) are removed from the base.\n\n### Français — Contribution d'un joueur, triée à la main\n\n- Contribution intégrée (issue #6) : 29 relevé(s) ajouté(s) à la base (Badlands, Dun Morogh, Duskwood, Elwynn Forest, Loch Modan, Redridge Mountains, Riverglades, Westfall). Merci Basir Perry !\n- 14 mesures de relief faussées par le bug corrigé en 1.0.55 (déjà publiées en 1.0.56 via le partage entre joueurs) sont retirées de la base."
+    },
+    {
       "tag": "v1.0.56",
       "name": "Fogbreaker v1.0.56",
       "published": "2026-12-23",
@@ -27,20 +33,15 @@
       "name": "Fogbreaker v1.0.53",
       "published": "2026-12-21",
       "notes": "## Smoother in game\n\n- Sharing restarted every heavy calculation (route, \"What next?\", map) on each piece of data received: with many players, the game froze for an instant and your character could snap back. These calculations now follow at most every 15 seconds.\n- Paths to send and relay are prepared map by map: a step or a received record no longer recomputes everything.\n- A zone's path graph is no longer rebuilt at every step: at most every 10 seconds, right away after a big change.\n- Paths received from other players are capped at 8,000 passages per zone, dropping first those sent by a single player: smaller saved data and less memory.\n- In a zone without an exploration achievement (capital city…), every achievement progress restarted a full update twice a second: fixed.\n- The list of confirmed data relayed to other players, costly to prepare, is rebuilt at most every 10 minutes (instead of every minute).\n- Shared data (your paths, what others confirmed) is now prepared in the background, a few milliseconds per frame: it created over 30 MB at once and froze the game, especially shortly after login.\n- When the arrow is hidden, its check every 5 s no longer recomputes \"What next?\"; and \"What next?\" is recomputed at most every 30 s (instead of 10).\n- New /fog mem command: measures for 30 s the memory each part of the addon creates, to copy to the developer.\n\n### Français — Moins d'à-coups en jeu\n\n- Le partage relançait tous les calculs (itinéraire, « Et ensuite ? », carte) à chaque donnée reçue : avec beaucoup de joueurs, le jeu se figeait par instants et le personnage pouvait revenir en arrière. Ces calculs suivent désormais au plus toutes les 15 secondes.\n- Les chemins à envoyer et à relayer sont préparés carte par carte : un pas ou une donnée reçue ne fait plus tout recalculer.\n- Le graphe des chemins d'une zone n'est plus refait à chaque pas : au plus toutes les 10 secondes, tout de suite après un gros changement.\n- Les chemins reçus des autres joueurs sont plafonnés à 8 000 passages par zone, en oubliant d'abord ceux qu'un seul joueur a envoyés : la sauvegarde et la mémoire maigrissent.\n- Dans une zone sans haut fait d'exploration (capitale…), chaque progression de haut fait relançait une mise à jour complète deux fois par seconde : c'est fini.\n- La liste des données confirmées à relayer aux autres joueurs, coûteuse à préparer, est refaite au plus toutes les 10 minutes (au lieu de chaque minute).\n- La préparation des données partagées (tes chemins, ce que les autres ont confirmé) se fait en tâche de fond, quelques millisecondes par image : elle créait plus de 30 Mo d'un coup et figeait le jeu, surtout peu après la connexion.\n- Quand la flèche est masquée, sa vérification toutes les 5 s ne recalcule plus « Et ensuite ? » ; et « Et ensuite ? » est recalculé au plus toutes les 30 s (au lieu de 10).\n- Nouvelle commande /fog mem : mesure pendant 30 s la mémoire créée par chaque partie de l'addon, à copier au développeur."
-    },
-    {
-      "tag": "v1.0.52",
-      "name": "Fogbreaker v1.0.52",
-      "published": "2026-12-14",
-      "notes": "## A player's contribution\n\n- Contribution integrated (issue #5): 20 record(s) added to the base (Darkshore, Mount Hyjal, Mulgore, Teldrassil…). Thank you Basir Perry!\n\n### Français — Contribution d'un joueur\n\n- Contribution intégrée (issue #5) : 20 relevé(s) ajouté(s) à la base (Darkshore, Mount Hyjal, Mulgore, Teldrassil…). Merci Basir Perry !"
     }
   ],
   "stats": {
     "stars": 0,
-    "openIssues": 2,
+    "openIssues": 1,
     "contributors": 4,
-    "lastRelease": "2026-12-23",
+    "lastRelease": "2026-12-24",
     "releaseDates": [
+      "2026-12-24",
       "2026-12-23",
       "2026-12-23",
       "2026-12-21",
@@ -66,7 +67,6 @@
       "2026-12-07",
       "2026-12-07",
       "2026-12-07",
-      "2026-12-02",
       "2026-12-02",
       "2026-12-02",
       "2026-12-02",
