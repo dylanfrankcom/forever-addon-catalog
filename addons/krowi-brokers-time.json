@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "krowi-brokers-time",
+  "repo": "TheKrowi/Krowi_Brokers_Time",
+  "about": "![Retail](https://img.shields.io/badge/Retail-12.1.7-008833?style=for-the-badge) ![Mists](https://img.shields.io/badge/Mists-5.5.4-28ae7e?style=for-the-badge) ![TBC](https://img.shields.io/badge/TBC-2.5.6-62c907?style=for-the-badge) ![Classic](https://img.shields.io/badge/Classic-1.15.9-c39361?style=for-the-badge)\n\n[![CurseForge](https://img.shields.io/badge/curseforge-download-F16436?style=for-the-badge&logo=curseforge&logoColor=white)](https://www.curseforge.com/wow/addons/krowi-brokers-time) [![Wago](https://img.shields.io/badge/Wago-Download-c1272d?style=for-the-badge)](https://addons.wago.io/addons/krowi-brokers-time)\n\n[![Discord](https://img.shields.io/badge/discord-join-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/mdBFQJYeQZ) [![PayPal](https://img.shields.io/badge/paypal-donate-002991.svg?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/donate/?hosted_button_id=9QEDV37APQ6YJ)\n\nKrowi's Brokers [Time] is a clean, simple DataBroker addon that displays the current time on your broker bar. Choose between 12-hour and 24-hour formats, show local or server time, and access the calendar with a single click.\n\n### Display Modes\nChoose what appears on your data broker bar:\n- **Local Time**  Your computer's local time.\n- **Server Time**  The realm/server time.\n- **Both**  Display both local and server time side by side.\n\n### Time Format\nCustomize how time is displayed:\n- **12-Hour Format**  Standard AM/PM display (e.g., 3:45 pm).\n- **24-Hour Format**  Military time display (e.g., 15:45).\n- **Show Seconds**  Toggle seconds display on or off.\n\n### Tooltip\nSimple and informative:\n- Shows both local and server time.\n- Clear usage hints for keyboard shortcuts.\n- Clean, uncluttered design.\n\n### Quick Actions\nOne-click access to time-related features:\n- **Left-Click**  Opens the in-game calendar.\n- **Shift + Left-Click**  Opens the Time Manager.\n- **Right-Click**  Opens the settings menu.\n\n### Configuration\n- **Time Format**  Switch between 12-hour and 24-hour formats.\n- **Display Mode**  Choose Local, Server, or Both.\n- **Show Seconds**  Enable to update every second (default: every 30 seconds).\n- Right-click the broker button to access all settings quickly.\n\n### Compatibility\nWorks with any DataBroker display addon:\n- Bazooka\n- ChocolateBar\n- Titan Panel\n- Fortress\n- And more!\n\nMore features can be requested via the issues system or discord.\n\nFeel free to join discord and say hi: [https://discord.gg/mdBFQJYeQZ](https://discord.gg/mdBFQJYeQZ).\n\nCreating and maintaining addons takes a lot of time. If you can miss something, feel free to drop a donation!",
+  "releases": [
+    {
+      "tag": "4.1",
+      "published": "2026-12-24",
+      "notes": "### Added\n- Support for WoW 12.0.0 (Midnight)\n- Library rework changes integrated (dev note: this change affects all addons and is a preparation for a better unified system for long term support)\n\n### Changed\n- When no calendar is available, left clicking will open the time manager instead of shift + left click\n\n### Mists Classic\n- Fixed opening the time manager\n\n### TBC Classic\n- Support added\n- Fixed opening the time manager\n\n### WoW Classic\n- Fixed opening the time manager\n\n### Fixed (4.1)\n- Clicking the clock in combat says that the calendar cannot be opened then, instead of an \"Interface action failed because of an AddOn\" message\n- With ElvUI Options disabled, the right-click menu on an ElvUI bar opens again instead of giving an error\n- The right-click menu opens without an error when the addon is shown somewhere other than on a Titan Panel bar\n\n### Changed (4.1)\n- Updated supported game versions: Retail 12.1.7, Mists of Pandaria Classic 5.5.4, Burning Crusade Anniversary 2.5.6 and Classic Era 1.15.9\n- Krowi_Brokers library updated to 2.1\n- Krowi_Menu library updated to 2.3\n- Krowi_Util library updated to 2.8"
+    },
+    {
+      "tag": "4.0",
+      "published": "2026-01-15",
+      "notes": "### Added\n- Support for WoW 12.0.0 (Midnight)\n- Library rework changes integrated (dev note: this change affects all addons and is a preparation for a better unified system for long term support)\n\n### Changed\n- When no calendar is available, left clicking will open the time manager instead of shift + left click\n\n### Mists Classic\n- Fixed opening the time manager\n\n### TBC Classic\n- Support added\n- Fixed opening the time manager\n\n### WoW Classic\n- Fixed opening the time manager"
+    },
+    {
+      "tag": "3.3",
+      "published": "2026-01-07",
+      "notes": "### Changed\n- Extracted broker initialization logic into new Krowi_Brokers-1.0 library for reuse across addons\n- Refactored event registration and initialization flow to use centralized broker library\n- Improved code organization by consolidating broker setup into standardized library calls\n\n### Changed (3.1)\n- Removed unused Krowi_PopupDialog submodule references\n- Code cleanup: removed blank line in main addon file\n- Updated localization file formatting\n\n### Changed (3.2)\n- Updated Krowi_Brokers library to latest version\n- Simplified broker initialization by removing redundant parameters (icon, display function, menu, and tooltip now handled internally)\n- Refactored menu callback handling to use dedicated RefreshBroker function\n- Fixed menu popup to correctly pass caller reference for ElvUI and Titan Panel integration\n\n### Fixed (3.2)\n- Tooltip now uses localized strings for \"Local Time:\" and \"Server Time:\" labels\n- Added missing \"Weekly Reset\" translation key\n- Removed unused translation keys and outdated feature references\n\n### Changed (3.3)\n- Updated Krowi_Brokers and Krowi_Menu libraries to latest versions\n- Code style consistency: removed semicolons throughout all files\n- Simplified menu structure by removing redundant dividers and title sections\n\n### Added (3.3)\n- LoadSavedVariablesFirst flag in TOC for proper variable initialization\n- Default values handling for saved variables to prevent nil errors"
+    },
+    {
+      "tag": "3.2",
+      "published": "2026-01-06",
+      "notes": "### Changed\n- Extracted broker initialization logic into new Krowi_Brokers-1.0 library for reuse across addons\n- Refactored event registration and initialization flow to use centralized broker library\n- Improved code organization by consolidating broker setup into standardized library calls\n\n### Changed (3.1)\n- Removed unused Krowi_PopupDialog submodule references\n- Code cleanup: removed blank line in main addon file\n- Updated localization file formatting\n\n### Changed (3.2)\n- Updated Krowi_Brokers library to latest version\n- Simplified broker initialization by removing redundant parameters (icon, display function, menu, and tooltip now handled internally)\n- Refactored menu callback handling to use dedicated RefreshBroker function\n- Fixed menu popup to correctly pass caller reference for ElvUI and Titan Panel integration\n\n### Fixed (3.2)\n- Tooltip now uses localized strings for \"Local Time:\" and \"Server Time:\" labels\n- Added missing \"Weekly Reset\" translation key\n- Removed unused translation keys and outdated feature references"
+    },
+    {
+      "tag": "3.1",
+      "published": "2026-01-04",
+      "notes": "### Changed\n- Extracted broker initialization logic into new Krowi_Brokers-1.0 library for reuse across addons\n- Refactored event registration and initialization flow to use centralized broker library\n- Improved code organization by consolidating broker setup into standardized library calls\n\n### Changed (3.1)\n- Removed unused Krowi_PopupDialog submodule references\n- Code cleanup: removed blank line in main addon file\n- Updated localization file formatting"
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 3,
+    "lastRelease": "2026-12-24",
+    "releaseDates": [
+      "2026-12-24",
+      "2026-01-15",
+      "2026-01-07",
+      "2026-01-06",
+      "2026-01-04",
+      "2026-01-03",
+      "2025-12-29",
+      "2025-12-29",
+      "2025-12-27",
+      "2025-12-22"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "Krowi_Brokers_Time"
+    ],
+    "editions": [
+      "anniversary",
+      "classic",
+      "classic_era"
+    ],
+    "savedVariables": [
+      "KrowiBTI_Options",
+      "KrowiBTI_SavedData"
+    ]
+  }
+}
