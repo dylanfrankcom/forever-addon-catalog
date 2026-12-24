@@ -1,7 +1,7 @@
 {
   "$schema": "./schema/catalog.schema.json",
   "schemaVersion": 4,
-  "version": "2026.12.24.1",
+  "version": "2026.12.24.2",
   "editions": {
     "retail": {
       "name": "World of Warcraft (Retail)",
@@ -1987,8 +1987,8 @@
         "ruilhenn",
         "sessiontime",
         "speakstone-pack-mistsofpandaria",
-        "advancedmythictracker",
         "everbuffjournal",
+        "advancedmythictracker",
         "azeroththreatwarden",
         "renownrewardtracker",
         "zacconsumablebars",
@@ -2006,7 +2006,6 @@
         "wow-lazy",
         "h3z0ui",
         "btex",
-        "dungeonloot",
         "woidzui",
         "freedoomarcade",
         "libadvflight",
@@ -2024,6 +2023,7 @@
         "foreverfieldbook",
         "honorlog",
         "padpower",
+        "dungeonloot",
         "loottriage",
         "forevermoreclassicui",
         "hidebattlenetfriends",
@@ -2098,8 +2098,8 @@
         "trans-lator",
         "bestedxp",
         "enchantcheck",
-        "tainted",
         "forevertouch",
+        "tainted",
         "everfrost",
         "altsteward",
         "maelstromweapon",
@@ -2934,12 +2934,12 @@
         "ffalootwheel",
         "casualminmaxer",
         "eldercoin",
-        "500miles",
         "abstractbar",
         "automod",
         "groupfiller",
         "oathbound",
         "timelessquestion",
+        "500miles",
         "arenalogviewer",
         "guildwaystation",
         "kickscope",
@@ -13086,6 +13086,8 @@
       "tags": [
         "sound-music"
       ],
+      "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/500miles.png",
+      "iconSize": 64,
       "added": "2026-12-23",
       "sources": [
         {
@@ -13147,7 +13149,8 @@
         "name": "toc-title",
         "summary": "toc-notes",
         "author": "repo-owner",
-        "tags": "topics"
+        "tags": "topics",
+        "icon": "toc-icon"
       },
       "downloads": {
         "total": 8,
@@ -13485,20 +13488,20 @@
       },
       "similar": [
         {
-          "id": "xiv-databar-continued",
-          "why": "Another data bar that displays broker info, as an alternative to this one."
-        },
-        {
           "id": "broker-everything",
-          "why": "Adds many broker modules that show extra info on a broker bar like this."
+          "why": "Collection of broker modules that show extra info on this bar."
         },
         {
           "id": "djinnisdatatexts",
-          "why": "Extra data text brokers with rich tooltips, for any LDB display bar."
+          "why": "Unified set of broker datatexts with rich tooltips, works on this bar."
         },
         {
           "id": "buttonbin",
-          "why": "Gathers broker buttons into one bin instead of a bar."
+          "why": "Alternative: gathers your broker buttons into one bin instead of a bar."
+        },
+        {
+          "id": "brokeranything",
+          "why": "Makes a broker for any ID, to add custom info to this bar."
         }
       ],
       "from": {
@@ -13970,11 +13973,15 @@
       "similar": [
         {
           "id": "libs-timeplayed",
-          "why": "Also shows /played time across characters, grouped by class, in a display."
+          "why": "Also tracks /played across all characters, grouped by class."
         },
         {
           "id": "globalplayed",
-          "why": "Lists played time for all your characters with simple slash commands."
+          "why": "Shows played time for all your characters with a simple slash command."
+        },
+        {
+          "id": "hourstone",
+          "why": "Account-wide character playtime tracker, an alternative take on the same data."
         }
       ],
       "from": {
@@ -16633,17 +16640,17 @@
         "retail": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-22"
+          "released": "2026-12-24"
         },
         "retail_ptr": {
           "interface": "120107",
           "upToDate": true,
-          "released": "2026-12-22"
+          "released": "2026-12-24"
         },
         "retail_ptr2": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-22"
+          "released": "2026-12-24"
         }
       },
       "optional": [
@@ -16654,15 +16661,19 @@
       "similar": [
         {
           "id": "warpdeplete",
-          "why": "Also a Mythic+ timer, replacing Blizzard's tracker in a key."
+          "why": "Also a Mythic+ timer, so it can stand in for the built-in one."
         },
         {
           "id": "mythicrankhud",
-          "why": "Adds regional rank data and season info to the Group Finder."
+          "why": "Shows regional M+ rank and season data in group finder, like the Tracker tab."
         },
         {
-          "id": "mythicpluspullreestimated",
-          "why": "Shows pull progress percentages to pair with your key timer."
+          "id": "mythic-plus-key-announcer",
+          "why": "Shares group keystones in the LFG tool, adding to the party keys view."
+        },
+        {
+          "id": "mythicdungeontools",
+          "why": "Plans dungeon routes, so it complements the keystone and dungeon tracking."
         }
       ],
       "from": {
@@ -18244,16 +18255,12 @@
       },
       "similar": [
         {
-          "id": "polypode-histoire",
-          "why": "Shared journal of each character's keys, raid bosses and other activity."
+          "id": "polypode-suivi",
+          "why": "Team tracker of Great Vault and progress for each member, similar to this grid."
         },
         {
           "id": "warbandratings",
-          "why": "Adds PvP ratings and currencies for all characters, alongside Mythic+ ratings."
-        },
-        {
-          "id": "astralkeys",
-          "why": "Shows keystones of guild and friends, to pair with your own alts' keys."
+          "why": "Adds PvP ratings and currencies for all characters, alongside M+ ratings."
         }
       ],
       "from": {
@@ -22680,12 +22687,6 @@
           "released": "2026-12-05"
         }
       },
-      "similar": [
-        {
-          "id": "mythic-plus-key-announcer",
-          "why": "Also tracks keystones for group finder, announcing them in the LFG list."
-        }
-      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -22847,11 +22848,15 @@
       "similar": [
         {
           "id": "ora3",
-          "why": "Also handles raid promotions, giving assists and tools to the people you pick."
+          "why": "Also handles raid assist and promotions, so it pairs with leader duties."
         },
         {
           "id": "cowfeeraidtools",
-          "why": "Also manages raid roster and layouts, pairing well with who leads."
+          "why": "Raid group layouts, ready checks and late tracking for whoever leads."
+        },
+        {
+          "id": "rcpt",
+          "why": "Ready checks and pull timers that a raid leader can run alongside."
         }
       ],
       "from": {
@@ -63896,12 +63901,12 @@
       },
       "similar": [
         {
-          "id": "polypode-data",
-          "why": "Tracks each character's equipment, bags and banks across alts, with item search."
+          "id": "keybindprofiles",
+          "why": "Switches keybind sets automatically by specialization, with named profiles."
         },
         {
-          "id": "talenttreeviewer-loader",
-          "why": "Views any spec's talent trees from any character, to compare builds."
+          "id": "btwloadouts",
+          "why": "Swaps spec, talents, gear and action bars together in one go."
         }
       ],
       "from": {
@@ -69106,11 +69111,19 @@
       "similar": [
         {
           "id": "krowi-brokers-currency",
-          "why": "Shows currencies on the info bar with multi-character totals and session stats."
+          "why": "Also tracks currencies across characters, with tooltips and totals."
+        },
+        {
+          "id": "aurarium",
+          "why": "Also tracks gold and currencies across characters, with change history."
         },
         {
           "id": "warbandratings",
-          "why": "Tracks currencies for all characters too, along with PvP and M+ ratings."
+          "why": "Also tracks currencies for all characters, focused on PvP and M+ ratings."
+        },
+        {
+          "id": "polypode-suivi",
+          "why": "Team tracker that also covers crests and resources for each character."
         }
       ],
       "from": {
@@ -79723,6 +79736,12 @@
           "released": "2026-12-01"
         }
       },
+      "similar": [
+        {
+          "id": "fastvigorbar",
+          "why": "Also a skyriding vigor bar, with themes and options."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -81410,16 +81429,8 @@
       },
       "similar": [
         {
-          "id": "currencytracker",
-          "why": "Customizable currency display, useful alongside shard and crest caps."
-        },
-        {
           "id": "expansionutils",
-          "why": "Adds weekly progress and Great Vault checks for each character."
-        },
-        {
-          "id": "family",
-          "why": "Records what each character owns and knows, viewable from any of them."
+          "why": "Shows weekly progress and Great Vault status across characters."
         }
       ],
       "standing": "provisional",
@@ -81926,7 +81937,7 @@
         "loot"
       ],
       "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/dungeonquestatlas.png",
-      "iconSize": 512,
+      "iconSize": 256,
       "added": "2026-11-26",
       "sources": [
         {
@@ -81983,7 +81994,7 @@
         "tags": "inferred",
         "curseforge": "toc",
         "wago": "toc",
-        "icon": "toc-icon"
+        "icon": "repo-logo"
       },
       "downloads": {
         "total": 5551,
@@ -83655,20 +83666,20 @@
       },
       "similar": [
         {
-          "id": "justloot",
-          "why": "Also turns on auto-loot, at maximum speed with no extra setup."
+          "id": "gogoloot",
+          "why": "Speedy auto loot that empties corpses and handles roll choices for you."
         },
         {
-          "id": "gogoloot",
-          "why": "Auto-loot that empties corpses without a loot window, plus auto roll on drops."
+          "id": "justloot",
+          "why": "Maximum-speed auto loot, an alternative that also works without the loot window."
         },
         {
           "id": "fastloothide",
-          "why": "Hides the loot window quickly once auto-loot has taken the items."
+          "why": "Hides the loot window quickly, so it pairs well with auto loot."
         },
         {
           "id": "abstracttweaks",
-          "why": "Adds fast loot among many other interface tweaks."
+          "why": "Also includes Fast Loot among several other quality-of-life tweaks."
         }
       ],
       "from": {
@@ -84001,7 +84012,7 @@
       "similar": [
         {
           "id": "fastitemdelete",
-          "why": "Also skips typing delete, for special items when you throw them away."
+          "why": "Same job: skips typing delete when destroying special items."
         }
       ],
       "from": {
@@ -92066,20 +92077,20 @@
       },
       "similar": [
         {
-          "id": "foreverjourney",
-          "why": "Also tracks your character's journey and quests, shown as a story to review."
+          "id": "secondwind",
+          "why": "Also reviews deaths and close calls after fights, showing what hit you."
         },
         {
-          "id": "secondwind",
-          "why": "Reviews deaths and close calls after combat, covering the same danger data."
+          "id": "azerothcreaturecompendium",
+          "why": "Logs mob loot and abilities as you play, showing where drops come from."
         },
         {
           "id": "lifetimestats",
-          "why": "Lifetime totals for kills, deaths, gold and quests, as running counters."
+          "why": "Keeps lifetime totals of kills, deaths, gold and quests across your play."
         },
         {
-          "id": "forever",
-          "why": "Tracks your characters across the account, a similar record-keeping job."
+          "id": "foreverjourney",
+          "why": "Tracks where you've been and what you've done, as a story of your character."
         }
       ],
       "from": {
@@ -93982,24 +93993,6 @@
           "released": "2026-12-18"
         }
       },
-      "similar": [
-        {
-          "id": "altglance",
-          "why": "Also an all-characters overview: gold, bags, professions and lockouts."
-        },
-        {
-          "id": "polypode-suivi",
-          "why": "Tracks each member's Great Vault progress and currencies in one team view."
-        },
-        {
-          "id": "alterego",
-          "why": "Covers Mythic+ progress across all your characters in one place."
-        },
-        {
-          "id": "globalplayed",
-          "why": "Shows played time for every character, the same job another way."
-        }
-      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -95445,12 +95438,16 @@
       },
       "similar": [
         {
-          "id": "bagsync",
-          "why": "Tracks your characters' items and shows them in tooltips across alts."
+          "id": "armory",
+          "why": "Also overviews every character's gear, inventory and professions in-game."
         },
         {
-          "id": "armory",
-          "why": "Shows equipment, stats, inventory and professions for all your characters."
+          "id": "polypode-data",
+          "why": "Also shows each character's bags, banks and gear, with item search."
+        },
+        {
+          "id": "bagsync",
+          "why": "Shows items stored on your other characters in tooltips."
         }
       ],
       "from": {
@@ -110617,11 +110614,11 @@
       "similar": [
         {
           "id": "freeinstancefetcher",
-          "why": "The companion client that finds and requests shared instances from this addon."
+          "why": "The companion client that lets others pick up your shared lockouts."
         },
         {
           "id": "fastinstancelockouts",
-          "why": "Shows your current instance lockouts, the saved instances this addon shares."
+          "why": "Shows your current instance lockouts, the same saved instances you share."
         }
       ],
       "from": {
@@ -127399,17 +127396,17 @@
         "classic_era": {
           "interface": "11509",
           "upToDate": true,
-          "released": "2026-12-23"
+          "released": "2026-12-24"
         },
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-23"
+          "released": "2026-12-24"
         },
         "classic_era_ptr": {
           "interface": "11509",
           "upToDate": false,
-          "released": "2026-12-23"
+          "released": "2026-12-24"
         }
       },
       "optional": [
@@ -131094,19 +131091,19 @@
       "similar": [
         {
           "id": "expansionutils",
-          "why": "Also shows weekly progress and Great Vault status per character."
+          "why": "Also tracks weekly progress and Great Vault across characters, with shortcuts."
         },
         {
           "id": "polypode-suivi",
-          "why": "Tracks Great Vault, crests and renown for each team member."
-        },
-        {
-          "id": "currencytracker",
-          "why": "Tracks your currencies across characters, with a customizable display."
+          "why": "Team tracker for Great Vault, crests, resources and renown, per character."
         },
         {
           "id": "warbandratings",
-          "why": "Shows each character's PvP and M+ ratings and currencies."
+          "why": "Shows currencies for all your characters, alongside PvP and M+ ratings."
+        },
+        {
+          "id": "currencytracker",
+          "why": "Customizable currency tracker that works alongside a weekly task list."
         }
       ],
       "from": {
@@ -136701,15 +136698,19 @@
       "similar": [
         {
           "id": "astralkeys",
-          "why": "Also shares group keystones across guild and friends, with a roster view."
-        },
-        {
-          "id": "premadegroupsfilter",
-          "why": "Filters premade group listings, helping the same LFG decisions."
+          "why": "Also shares keystones across guild and friends, with a keystone manager."
         },
         {
           "id": "fastmythport",
-          "why": "Quick buttons for your unlocked dungeon and raid teleports."
+          "why": "Quick buttons for unlocked dungeon and raid teleports, like isiLive's portals."
+        },
+        {
+          "id": "premadegroupsfilter",
+          "why": "Filters premade groups in the finder, helping with LFG choices."
+        },
+        {
+          "id": "mythic-plus-key-announcer",
+          "why": "Tracks LFG keystones, pairing with key sharing for Mythic+ groups."
         }
       ],
       "from": {
@@ -139192,8 +139193,12 @@
       },
       "similar": [
         {
+          "id": "scoopify",
+          "why": "Also a per-character counter of a fun in-game stat, with sounds."
+        },
+        {
           "id": "windrunner",
-          "why": "Another playful movement counter that logs per-character activity over time."
+          "why": "Also a playful movement tracker that logs distance and time walked."
         }
       ],
       "from": {
@@ -142091,11 +142096,11 @@
       "similar": [
         {
           "id": "astralkeys",
-          "why": "Tracks keystones across guild and friends, so you see who has what."
+          "why": "Shows keystones of guildmates and friends, so you can see who has what."
         },
         {
           "id": "mythic-plus-key-announcer",
-          "why": "Tracks group keystones in the LFG tool, so you know what to look for."
+          "why": "Tracks keystones in LFG listings, a related keystone helper for finding groups."
         }
       ],
       "from": {
@@ -146268,11 +146273,7 @@
       "similar": [
         {
           "id": "fastfpsandping",
-          "why": "Also shows server ping, in a movable frame, plus FPS."
-        },
-        {
-          "id": "everlookbar",
-          "why": "Adds a performance info bar alongside many other data bars."
+          "why": "Also shows server ping, in a movable frame that adds FPS."
         }
       ],
       "from": {
@@ -152094,15 +152095,19 @@
       "similar": [
         {
           "id": "astralkeys",
-          "why": "Lists keystones of guildmates and friends, the pool the wheel spins over."
+          "why": "Shows guild and friends' keystones, so the wheel can draw from a wider pool."
         },
         {
           "id": "mythic-plus-key-announcer",
-          "why": "Tracks keystones in the LFG tool, useful for finding a group for the chosen key."
+          "why": "Tracks group keystones in LFG, handy for seeing which keys are on the table."
         },
         {
           "id": "mythicdungeontools",
-          "why": "Plans routes for the dungeon the wheel picks, before you run it."
+          "why": "Plan the route for whichever dungeon the wheel lands on."
+        },
+        {
+          "id": "warpdeplete",
+          "why": "Adds a Mythic+ timer for the key you spin into."
         }
       ],
       "from": {
@@ -155589,20 +155594,12 @@
       ],
       "similar": [
         {
-          "id": "raidstratsgg",
-          "why": "Hands out raid assignments in game, which suits a planned raid night."
-        },
-        {
           "id": "mizusraidtracker",
-          "why": "Records raid attendance and loot, a useful follow-up after signed-up events."
+          "why": "Tracks who attended your raids, which pairs with planned calendar events."
         },
         {
-          "id": "qraidassignments",
-          "why": "Another way to manage raid assignments, with alerts when they matter."
-        },
-        {
-          "id": "ora3",
-          "why": "Adds raid leading tools like marks and ready checks once the group forms."
+          "id": "cowfeeraidtools",
+          "why": "Saves raid group layouts and tracks who is late, once the roster is set."
         }
       ],
       "from": {
@@ -173615,16 +173612,20 @@
       },
       "similar": [
         {
+          "id": "pandyguildmanagement",
+          "why": "Also tracks raid loot and attendance, plus guild roster and history."
+        },
+        {
           "id": "esattendance",
-          "why": "Focused on roster versus raid group and keeps an attendance record."
+          "why": "Compares roster to raid group and keeps an attendance record."
         },
         {
           "id": "cowfeeraidtools",
-          "why": "Adds raid group layouts and late-tracking alongside raid management."
+          "why": "Adds raid layouts and late-player tracking alongside raid records."
         },
         {
-          "id": "ora3",
-          "why": "Raid assist tools that work alongside a raid tracker during runs."
+          "id": "rcpt",
+          "why": "Adds ready checks and pull timers to use during raid runs."
         }
       ],
       "from": {
@@ -177390,15 +177391,7 @@
       "similar": [
         {
           "id": "mythicrankhud",
-          "why": "Also shows regional Mythic+ rank data, placed on screen and in group finder."
-        },
-        {
-          "id": "capping",
-          "why": "Adds battleground timers and PvP features, so it pairs with PvP ratings."
-        },
-        {
-          "id": "premadegroupsfilter",
-          "why": "Filters premade groups by rating and other criteria, which suits rated data."
+          "why": "Also shows regional Mythic+ rank data, shown in group finder and on a HUD."
         }
       ],
       "standing": "provisional",
@@ -179254,7 +179247,7 @@
       "similar": [
         {
           "id": "astralkeys",
-          "why": "Tracks guild and friends' keystones, so you see who has which key."
+          "why": "Also shares group keystones with guild and friends, but as a keystone manager."
         }
       ],
       "from": {
@@ -179356,19 +179349,19 @@
       "similar": [
         {
           "id": "mdthelper",
-          "why": "Runs your MDT routes live in-dungeon as a step-by-step guide."
+          "why": "Live route guide that follows the MDT routes you planned."
         },
         {
           "id": "mdt-legacy",
-          "why": "Adds MDT maps for dungeons from previous expansions."
+          "why": "Plugin adding dungeons from earlier expansions to MDT's planner."
         },
         {
           "id": "mdtminiroute",
-          "why": "Overlays your MDT route on screen with clickable pulls and progress."
+          "why": "Shows MDT routes as a clickable overlay with progress tracking."
         },
         {
           "id": "fastmythport",
-          "why": "One-click teleports to the dungeons you plan to run."
+          "why": "Quick buttons to teleport to your unlocked dungeons."
         }
       ],
       "from": {
@@ -179590,15 +179583,19 @@
       "similar": [
         {
           "id": "whatadrop",
-          "why": "Also shows keystone and weekly chest loot item levels, without a timer."
+          "why": "Also shows Mythic loot item levels for keystones and weekly chests."
         },
         {
           "id": "warpdeplete",
-          "why": "Also a Mythic+ timer, with its own run tracking."
+          "why": "Also a Mythic+ timer, with a different layout and feature set."
         },
         {
           "id": "advancedmythictracker",
-          "why": "Also a Mythic+ timer, plus a dashboard of your runs."
+          "why": "Also a Mythic+ timer, plus a dashboard of your runs and progress."
+        },
+        {
+          "id": "mythicpluspullreestimated",
+          "why": "Adds pull-by-pull percentage progress tracking during the dungeon."
         }
       ],
       "from": {
@@ -179780,19 +179777,19 @@
       "similar": [
         {
           "id": "fastrolecheck",
-          "why": "Skips the role selection step when queuing for dungeons."
+          "why": "Also skips the role selection step when queuing for dungeons."
         },
         {
           "id": "automaticrolecheck",
-          "why": "Automatically accepts role check pop-ups instead of skipping the choice."
+          "why": "Also accepts role check pop-ups automatically, with a lighter footprint."
         },
         {
-          "id": "mythicpluspullreestimated",
-          "why": "Shows the percent progress each pull or mob adds in a Mythic+ run."
+          "id": "fastmarks",
+          "why": "Adds quick raid target marking, which pairs with dungeon tweaks."
         },
         {
-          "id": "advancedmythictracker",
-          "why": "A Mythic+ dashboard and timer, as an alternative to the tweaks' display."
+          "id": "warpdeplete",
+          "why": "Adds a Mythic+ run timer, which works alongside these tweaks."
         }
       ],
       "from": {
@@ -179889,20 +179886,20 @@
       ],
       "similar": [
         {
-          "id": "luckys-loadouts",
-          "why": "Also assigns loadouts and gives content reminders for dungeons."
-        },
-        {
           "id": "mythicdungeontools",
-          "why": "Plan routes and pulls, showing where each dungeon step happens."
+          "why": "Plans dungeon routes, so you can place utility use within the pull order."
         },
         {
-          "id": "smartres2",
-          "why": "Coordinates battle res use after wipes, pairing with utility timing."
+          "id": "luckys-loadouts",
+          "why": "Assigns loadouts per group and gives content reminders for each dungeon."
+        },
+        {
+          "id": "mythichandholding",
+          "why": "Sends one-click party callouts for interrupts and boss tips in dungeons."
         },
         {
           "id": "bosshelper",
-          "why": "Minimal boss tips for each Mythic+ dungeon's key mechanics."
+          "why": "Shows minimal boss-specific guidance for each Mythic+ dungeon."
         }
       ],
       "from": {
@@ -179989,16 +179986,20 @@
       ],
       "similar": [
         {
-          "id": "advancedmythictracker",
-          "why": "Also a Mythic+ dashboard, with run timers and season progress."
-        },
-        {
           "id": "murlokexport",
-          "why": "Shows rated Mythic+ score data from Murlok.io, another ranking source."
+          "why": "Also shows rated Mythic+ data, from Murlok.io instead of regional percentiles."
         },
         {
-          "id": "isilive",
-          "why": "Mythic+ group and keystone management, alongside the group finder view."
+          "id": "advancedmythictracker",
+          "why": "Adds a Mythic+ dashboard with season info and run timers."
+        },
+        {
+          "id": "meeyraslockouttracker",
+          "why": "Another info bar display, for raid and dungeon lockouts."
+        },
+        {
+          "id": "premadegroupsfilter",
+          "why": "Extends the Group Finder UI with filtering of premade groups."
         }
       ],
       "from": {
@@ -180800,7 +180801,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-23"
+          "released": "2026-12-24"
         }
       },
       "similar": [
@@ -182466,22 +182467,22 @@
         "retail": {
           "interface": "120100",
           "upToDate": false,
-          "released": "2026-12-22"
+          "released": "2026-12-24"
         },
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-22"
+          "released": "2026-12-24"
         },
         "retail_ptr": {
           "interface": "120107",
           "upToDate": true,
-          "released": "2026-12-22"
+          "released": "2026-12-24"
         },
         "retail_ptr2": {
           "interface": "120100",
           "upToDate": false,
-          "released": "2026-12-22"
+          "released": "2026-12-24"
         }
       },
       "optional": [
@@ -183459,20 +183460,16 @@
       },
       "similar": [
         {
-          "id": "raiderio",
-          "why": "Shows Mythic+ score and raid progress in-game, to compare with other players."
-        },
-        {
           "id": "alterego",
-          "why": "Tracks Mythic+ keys across all your characters, like the alt progress view."
+          "why": "Tracks Mythic+ progress across all your characters, matching the alt tracking."
         },
         {
           "id": "expansionutils",
-          "why": "Character overview and weekly progress across your characters, in-game."
+          "why": "Character overview and weekly progress across your alts, in game."
         },
         {
-          "id": "homeworktracker",
-          "why": "Tracks activity and progress for each of your characters."
+          "id": "warbandratings",
+          "why": "Tracks Mythic+ ratings for all your characters, alongside PvP."
         }
       ],
       "from": {
@@ -185134,8 +185131,12 @@
       },
       "similar": [
         {
-          "id": "mythic-plus-key-announcer",
-          "why": "Tracks LFG keystones, the same Mythic+ key data used when reviewing applicants."
+          "id": "isilive",
+          "why": "Also manages M+ groups and members, with its own view of the group."
+        },
+        {
+          "id": "premadegroupsfilter",
+          "why": "Also works in Group Finder listings, filtering premade groups for players."
         }
       ],
       "from": {
@@ -187890,19 +187891,19 @@
       "similar": [
         {
           "id": "cowfeeraidtools",
-          "why": "Also manages raid groups and ready checks, with consumable and buff checks."
+          "why": "Also manages raid groups and ready checks, plus raid notes and buff checks."
         },
         {
           "id": "rcpt",
-          "why": "Adds ready checks and pull timers, plus rapid pulls after wipes."
+          "why": "Adds ready checks and pull timers to go with raid management."
         },
         {
           "id": "astralraidleader",
           "why": "Hands Raid Leader to preferred characters automatically, with reminders."
         },
         {
-          "id": "tankhelper",
-          "why": "Raid icons and a pull timer, for marking and pulling alongside raid tools."
+          "id": "peaversalwayssquare",
+          "why": "Marks the party tank in one press, for quick raid marking alongside assist."
         }
       ],
       "from": {
@@ -190566,32 +190567,32 @@
         "classic": {
           "interface": "50504",
           "upToDate": true,
-          "released": "2026-12-23"
+          "released": "2026-12-24"
         },
         "anniversary": {
           "interface": "20506",
           "upToDate": true,
-          "released": "2026-12-23"
+          "released": "2026-12-24"
         },
         "classic_era": {
           "interface": "11509",
           "upToDate": true,
-          "released": "2026-12-23"
+          "released": "2026-12-24"
         },
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-23"
+          "released": "2026-12-24"
         },
         "classic_ptr": {
           "interface": "50504",
           "upToDate": true,
-          "released": "2026-12-23"
+          "released": "2026-12-24"
         },
         "classic_era_ptr": {
           "interface": "20506",
           "upToDate": true,
-          "released": "2026-12-23"
+          "released": "2026-12-24"
         }
       },
       "similar": [
@@ -192915,16 +192916,6 @@
       ],
       "requiresFolders": [
         "PeaversConfig"
-      ],
-      "similar": [
-        {
-          "id": "ora3",
-          "why": "Also helps the party assist and mark roles, with a wider raid and party toolset."
-        },
-        {
-          "id": "littlewigs",
-          "why": "Boss warnings for 5-man dungeons, to pair with your tank and party play."
-        }
       ],
       "from": {
         "name": "toc-title",
@@ -196637,6 +196628,24 @@
       "optional": [
         "masque"
       ],
+      "similar": [
+        {
+          "id": "wise",
+          "why": "Also an action bar rework with extra smart features and keybind options."
+        },
+        {
+          "id": "bleakfibersactionbars-forever",
+          "why": "Standalone modular action bars, an alternative to Photon's bar setup."
+        },
+        {
+          "id": "actionbarsaverreloaded",
+          "why": "Saves and restores action bar profiles, so your Photon layouts can be kept."
+        },
+        {
+          "id": "spelldrawer",
+          "why": "Adds a drawer of extra spells, items and macros that can sit on a bar."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -199609,20 +199618,20 @@
       ],
       "similar": [
         {
-          "id": "altglance",
-          "why": "Also an overview of all characters: level, gold, bags, professions, lockouts."
+          "id": "altsteward",
+          "why": "Also searches characters' bags, inventories, gear and recipes across alts."
         },
         {
-          "id": "altsteward",
-          "why": "Also searches characters' bags, gear, recipes and lockouts across your alts."
+          "id": "altglance",
+          "why": "Shows level, gold, professions and bag space for all alts on one screen."
         },
         {
           "id": "kutzinventory",
-          "why": "Also records every character's bags, bank, gear and profession recipes."
+          "why": "Also records every alt's bags and bank, plus gear and professions."
         },
         {
           "id": "family",
-          "why": "Also records what each character owns and knows, viewable from any of them."
+          "why": "Also records what each alt owns and knows, viewable from any character."
         }
       ],
       "from": {
@@ -199986,19 +199995,19 @@
       "similar": [
         {
           "id": "polypode-histoire",
-          "why": "Same Polypode team family, a shared journal of the characters' activity."
+          "why": "Same team as Polypode, adds a shared journal of logins, runs and achievements."
         },
         {
           "id": "polypode-data",
-          "why": "Feeds the Polypode character data: levels, gold, professions, gear and bags."
+          "why": "Feeds Polypode with character level, gear, professions and bank contents."
         },
         {
           "id": "expansionutils",
-          "why": "Also a per-character overview with weekly progress and Great Vault shortcuts."
+          "why": "Also an overview of characters, weekly progress and Great Vault shortcuts."
         },
         {
           "id": "forever",
-          "why": "Another way to track all your characters in one place."
+          "why": "Another way to track all your characters account-wide."
         }
       ],
       "from": {
@@ -201101,11 +201110,7 @@
       "similar": [
         {
           "id": "oaklfgsorter",
-          "why": "Also reorders the LFG premade group list, with its own sorting options."
-        },
-        {
-          "id": "smartlfg",
-          "why": "Works in the same Group Finder, auto-accepting role checks and speeding sign-up."
+          "why": "Also sorts Group Finder results, by its own ordering rules rather than filters."
         }
       ],
       "from": {
@@ -209799,12 +209804,16 @@
       },
       "similar": [
         {
-          "id": "mouseovertooltip",
-          "why": "Alternative: shows a player's M+ rating in a lightweight mouseover tooltip."
+          "id": "trp3-rdotio",
+          "why": "Adds the same Raider.IO info to Total RP 3's player tooltips."
         },
         {
-          "id": "mythic-plus-key-announcer",
-          "why": "Tracks keystones for LFG so you can see your group's key options."
+          "id": "mouseovertooltip",
+          "why": "Also shows a player's M+ rating on hover, in a lighter, minimal tooltip."
+        },
+        {
+          "id": "fastitemlevel",
+          "why": "Shows a player's item level on the tooltip, alongside their Raider.IO score."
         }
       ],
       "from": {
@@ -210344,11 +210353,15 @@
       "similar": [
         {
           "id": "ora3",
-          "why": "Raid assist tools for managing the raid group alongside assignments."
+          "why": "Also a raid assist tool for organizing raid roles and group duties."
         },
         {
           "id": "cowfeeraidtools",
-          "why": "Raid notes and group layouts, useful for sharing the plan during a raid."
+          "why": "Also saves raid group layouts and keeps raid notes for the group."
+        },
+        {
+          "id": "rcpt",
+          "why": "Adds ready checks and pull timers to run alongside raid assignments."
         }
       ],
       "from": {
@@ -212276,15 +212289,19 @@
       "similar": [
         {
           "id": "tankhelper",
-          "why": "Also offers a pull timer, plus raid icons."
+          "why": "Also has a pull timer, plus raid icons for marking targets."
         },
         {
           "id": "cowfeeraidtools",
-          "why": "Checks raid consumables and buffs on a ready check."
+          "why": "Checks raid consumables and buffs on a ready check, plus raid group layouts."
         },
         {
           "id": "ora3",
-          "why": "Raid and party assist tools that work alongside ready checks."
+          "why": "Raid and party assist tools, including ready check handling."
+        },
+        {
+          "id": "bigwigs",
+          "why": "Boss encounter warnings that run alongside your pulls."
         }
       ],
       "from": {
@@ -215352,20 +215369,20 @@
       },
       "similar": [
         {
-          "id": "minimapbuttonframeredux",
-          "why": "Gathers minimap buttons like this one into a single movable frame."
+          "id": "minidock",
+          "why": "Gathers minimap buttons into one panel, so this button can live inside it."
         },
         {
-          "id": "minidock",
-          "why": "Puts minimap buttons into one panel, you choose which stay outside."
+          "id": "minimapbuttonframeredux",
+          "why": "Collects minimap buttons into one movable frame, including this one."
         },
         {
           "id": "buttonstone",
-          "why": "Groups minimap buttons into one button and panel."
+          "why": "Puts minimap buttons into one button and panel, alongside this one."
         },
         {
           "id": "oneforall",
-          "why": "Merges all minimap buttons into one single button."
+          "why": "Merges all minimap buttons under a single button."
         }
       ],
       "from": {
@@ -220239,19 +220256,19 @@
       "similar": [
         {
           "id": "fellowshipledger",
-          "why": "Also a shared ledger of group progress, with friends who run it too."
+          "why": "Also a shared progress ledger with friends, plus group event planning."
         },
         {
           "id": "famulus",
-          "why": "Keeps a chronicle of adventures together, plus finding groups with guildmates."
+          "why": "Also a shared chronicle of adventures with guildmates, plus group finding."
         },
         {
           "id": "peaversremembersyou",
-          "why": "Records the players you group with, so you can spot them again later."
+          "why": "Remembers players you group with and alerts you when you meet them again."
         },
         {
           "id": "guild-roster-manager-group-info",
-          "why": "Flags grouped players who are guildies or former guildies, for your group log."
+          "why": "Flags grouped players who are guildies or former guildies, adding guild context."
         }
       ],
       "from": {
@@ -226008,11 +226025,15 @@
       "similar": [
         {
           "id": "dynamiccam",
-          "why": "Also a camera tweaker, adjusting view angle and zoom dynamically."
+          "why": "Also a dynamic camera, adjusting view and zoom to your situation."
         },
         {
           "id": "auto-camera",
-          "why": "Also changes camera zoom automatically based on your surroundings."
+          "why": "Also a camera that zooms in and out based on surroundings."
+        },
+        {
+          "id": "everysetting",
+          "why": "Lets you tune camera distance and other camera CVars in one window."
         }
       ],
       "from": {
@@ -230677,12 +230698,16 @@
           "why": "Also auto-accepts role check pop-ups, with a lighter approach."
         },
         {
-          "id": "fastrolecheck",
-          "why": "Skips role selection, so it pairs with the auto-accept role check."
+          "id": "premadegroupsfilter",
+          "why": "Filters premade listings first, so you pick which ones to double-click."
         },
         {
-          "id": "premadegroupsfilter",
-          "why": "Filters the premade listings you then sign up to with a double-click."
+          "id": "fastrolecheck",
+          "why": "Skips the role selection step during role checks."
+        },
+        {
+          "id": "oaklfgsorter",
+          "why": "Sorts the group finder listings you sign up to."
         }
       ],
       "from": {
@@ -237224,12 +237249,8 @@
       ],
       "similar": [
         {
-          "id": "spoken-playlist",
-          "why": "Works with Spoken: keeps every line it reads in a replayable, editable playlist."
-        },
-        {
           "id": "speakstone-main",
-          "why": "Also reads quests and books aloud, with voices resembling the in-game NPCs."
+          "why": "Another quest, book and gossip reader, using voices similar to the in-game NPCs."
         }
       ],
       "ownApp": {
@@ -237556,8 +237577,12 @@
       },
       "similar": [
         {
+          "id": "movespeed",
+          "why": "Shows your movement speed, so you can see the effect of running."
+        },
+        {
           "id": "dragonrider",
-          "why": "Adds a speedometer for flying, a speed readout that pairs with running stamina."
+          "why": "Adds a speedometer and vigor bar for dragonriding."
         }
       ],
       "from": {
@@ -241211,27 +241236,27 @@
         "classic": {
           "interface": "50504",
           "upToDate": true,
-          "released": "2026-12-04"
+          "released": "2026-12-24"
         },
         "anniversary": {
           "interface": "20506",
           "upToDate": true,
-          "released": "2026-12-04"
+          "released": "2026-12-24"
         },
         "classic_era": {
           "interface": "11509",
           "upToDate": true,
-          "released": "2026-12-04"
+          "released": "2026-12-24"
         },
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-04"
+          "released": "2026-12-24"
         },
         "retail_ptr": {
           "interface": "120107",
           "upToDate": true,
-          "released": "2026-12-04"
+          "released": "2026-12-24"
         },
         "retail_ptr2": {
           "interface": "120105",
@@ -241241,12 +241266,12 @@
         "classic_ptr": {
           "interface": "50504",
           "upToDate": true,
-          "released": "2026-12-04"
+          "released": "2026-12-24"
         },
         "classic_era_ptr": {
           "interface": "20506",
           "upToDate": true,
-          "released": "2026-12-04"
+          "released": "2026-12-24"
         }
       },
       "similar": [
@@ -260476,19 +260501,19 @@
       "similar": [
         {
           "id": "alterego",
-          "why": "Also tracks Mythic+ across all your characters, with keys and scores."
+          "why": "Also tracks Mythic+ progress across all your characters."
         },
         {
           "id": "expansionutils",
-          "why": "Also shows each character's weekly progress and Great Vault status."
+          "why": "Shows each character's weekly progress and Great Vault status."
+        },
+        {
+          "id": "polypode-suivi",
+          "why": "Tracks Great Vault, crests and renown for each character in a team."
         },
         {
           "id": "nooviopulse",
-          "why": "Compares your Mythic+ rating with top players, including your alts."
-        },
-        {
-          "id": "capping",
-          "why": "Adds battleground timers, a useful companion while you play PvP."
+          "why": "Compares your character's Mythic+ performance with top players."
         }
       ],
       "from": {
@@ -268782,7 +268807,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-22"
+          "released": "2026-12-23"
         }
       },
       "optional": [
@@ -269543,7 +269568,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-22"
+          "released": "2026-12-24"
         }
       },
       "similar": [
@@ -271352,19 +271377,19 @@
       "similar": [
         {
           "id": "xpbarnone",
-          "why": "Another XP bar that replaces the default one, built on Ace3."
+          "why": "Also an XP bar, built on Ace3 with its own color and text options."
         },
         {
           "id": "betterforeverxp",
-          "why": "Also a bar replacing the default XP bar, with detailed hover information."
+          "why": "Another XP bar, slim, with detailed hover information on progress."
         },
         {
           "id": "broker-leveltime",
-          "why": "Records time spent on each level, adding to the leveling history."
+          "why": "Adds time spent per level, a history this bar does not record."
         },
         {
-          "id": "easyexperiencebar",
-          "why": "Simpler experience tracking bar as an alternative."
+          "id": "xanexp",
+          "why": "Small window showing current XP and related numbers, instead of a bar."
         }
       ],
       "from": {
