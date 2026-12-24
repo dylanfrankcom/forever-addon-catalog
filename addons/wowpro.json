@@ -5,6 +5,11 @@
   "about": "# WoW-Pro-Guides\nA World of Warcraft addon bringing WoW-Pro's paper guides into the game as an addon..\n\nThis repository is for the code for the addon.\n\nAny bugs with the guides themselves should go to https://github.com/Ludovicus-Maior/WoW-Pro-Guides/issues or to our discord https://discord.gg/aarduK7 in \uD83D\uDCE8get-support",
   "releases": [
     {
+      "tag": "20261224",
+      "published": "2026-12-24",
+      "notes": "# Release 2026.12.24.A\n## Bug Fixes\n* Extract Grail integration from broker into its own file\n* Fix skipped prerequisite propagation\n* Avoid false quest difference reports\n* Filter related steps for restricted quests\n* Update Ace Alpha to r1429-alpha\n* Removed `LegacyRowUpdate()` and `IncrementActiveStickyCount()`\n* Fix auto-turn-in for quests with duplicate titles\n* Fix misspelled professionID field in tradeskill scanner.\n* fix(guidelist): close after valid selection\n* defer anchor sync during combat\n* Replace continuous taxi polling with shared landing validation\n* Prevent multi-ID PRE tags from passing extra values to tonumber, fixing crashes when skipping dependent quest steps.\n* Extract QID evaluation from Broker\n* Fix guide window position after combat\n* Fix taxi auto-completion without in-flight polling\n## Guide Updates\n* Forever Leveling\n\t* Alliance: Dun Morogh, Elwynn, Teldrassil, Zephras Isle, Darkshore, EK 12-20, Alliance (19-44), Riverglades\n\t* Horde: Durotar, Tirisfal Glades, Silverpine Forest, Barrens 2, Horde Chaperts 2+3"
+    },
+    {
       "tag": "20261210",
       "published": "2026-12-10",
       "notes": "# Release 2026.12.10.A\n## Bug Fixes\n* **Forever** Support: The Ace3 r1428-alpha is now activated for Forever only until they release a final candidate\n* Update TOC files to 120107\n* Fix protected item use through secure overlay\n* Make GossipText comparison case insensitive\n* Clean up compatibility utilities, as the client API's are getting more similar\n* fix  trash step button and cancellation\n* Add opt-in quest discrepancy reporting (for en locale)\n* Fix group objective progress attribution\n* Prevent loot icons overlapping guide text\n* Add independent guide section backgrounds and borders\n* Add character-specific and account-wide reset options\n* Hide guide steps in Current Guide that don’t apply to the player’s race or class.\n* Defer quest objective mismatch checks until completion\n* Validate that fonts exist and reset to a safe default if not\n* Update LibSharedMedia-3.0 to 12.1.4\n## Guide Updates\n* Forever Leveling\n\t* Alliance: Dun Morogh, Elwynn, Zephras Isle, Darkshore, Deadmines, Alliance (19-25, 25-30)\n\t* Horde: Durotar, Zephras Isle, Barrens 1, Horde Chapter 3, Winterspring\n* Mists Leveling\n\t* Searing Gorge\n* Retail Leveling\n\t* Belf Intro,\n* Forever Professions!"
@@ -23,19 +28,15 @@
       "tag": "20261112",
       "published": "2026-11-12",
       "notes": "# Release 2026.11.12.A\n* Quick Patch Release\n## Bug Fixes\n* **Forever** Support\n\t* Note: Installing the Ace3 [r1424-alpha](https://www.curseforge.com/wow/addons/ace3/files/9350543) addon is **necessary** till Ace3 does a formal release.\n\t* The Ace3 addon is *not* necessary for the other WoW clients.\n\t* We will update the addon as frequently as necessary as the ecosystem catches up and we all collectively learn what tweaks Blizzard may have made.\n* Fix premature S!US visibility\n* Fix use buttons not appearing when items become available\n* Fix stale use-button visibility after bag changes\n* Add 'Intro' and 'Forever' content labels for leveling guides\n* Add autocomplete on train steps using TRAINER_SHOW\n* Fixed stale party progress\n## Guide Updates\n* Note: We have implemented stricter guide checks for all clients, so don't enable Debug Logging or you will be SPAMMED in chat!\n* Forever Leveling\n\t* Alliance: Dun Morogh, Elwynn, Teldrassil, Zephras Isle, WestfallPt1, Darkshore, Eastern Kingdom, Deadmines, Alliance (19-25, 25-30, 30-41, 42-50, 50-55, 55-60), Stockades, Maraudon, Blackrock Depths\n\t* Horde: Durotar, Tirisfal Glades, Zephras Isle, Silverpine Forest, The Barrens2, HordeChapter2\n* Retail Leveling: The Curse of Ula'tek"
-    },
-    {
-      "tag": "20261108",
-      "published": "2026-11-08",
-      "notes": "# Release 2026.11.08.A\n* Quick Patch Release\n## Bug Fixes\n* **Forever** Support\n\t* Note: Installing the Ace3 [r1424-alpha](https://www.curseforge.com/wow/addons/ace3/files/9350543) addon is **necessary** till Ace3 does a formal release.\n\t* The Ace3 addon is *not* necessary for the other WoW clients.\n\t* We will update the addon as frequently as necessary as the ecosystem catches up and we all collectively learn what tweaks Blizzard may have made.\n* Add guide-load warnings for unmatched sticky steps\n* Fix Recorder startup and save errors\n* Fix target markers on Retail and Forever\n* Fix window appearance controls and checkbox/icon alignment.\n## Guide Updates\n* Forever\n\t* Alliance: Elwynn\n\t* Horde: Durotar"
     }
   ],
   "stats": {
     "stars": 146,
     "openIssues": 18,
     "contributors": 68,
-    "lastRelease": "2026-12-10",
+    "lastRelease": "2026-12-24",
     "releaseDates": [
+      "2026-12-24",
       "2026-12-10",
       "2026-12-09",
       "2026-11-21",
@@ -84,8 +85,7 @@
       "2024-08-19",
       "2024-08-15",
       "2024-07-25",
-      "2024-07-24",
-      "2024-07-12"
+      "2024-07-24"
     ]
   },
   "technical": {
