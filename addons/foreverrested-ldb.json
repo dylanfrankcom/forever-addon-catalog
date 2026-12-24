@@ -5,6 +5,11 @@
   "about": "# Rested Ledger\n\nSee rested XP across your WoW Forever characters from one compact LibDataBroker roster. Keep track of who is ready to adventure and who still needs a rest.\n\n![Each character has a row showing rested XP, logout location, and time until fully rested](https://raw.githubusercontent.com/bhuddleston42/RestedLedger/main/assets/rested-xp-by-character.png)\n\n- Records actual rested XP snapshots when you play each character.\n- Shows inn/world resting status and estimates offline progress and time until full.\n- Accounts for the Well Rested talent rank and each character’s resting rate.\n- Clearly distinguishes observed values from estimates; characters need a login to be recorded.\n\n## Named settings profiles\n\nOpen **Profiles** to save display preferences. Each character starts with a separate profile. Choose a profile under **Current profile** to share future edits. **Copy from** replaces the active settings once. Use **Save as** first if you want a separate copy. Switching profiles takes effect in game.\n\nDisplay preferences only. Rested XP, ranks and character history stay separate.\n\n## Setup\n\nNo parent addon is required. Open the roster without a bar using `/rledger`. Each character must log in with this addon enabled before it can contribute a snapshot.\n\n## What's a broker?\n\nA broker is a small icon or live readout from an addon. Choose **Rested Ledger** to check rested XP across your characters.\n\n- **Ellesmere UI** — In Data Bars, add a **Broker Plugin** block and choose the source.\n- **Daylight** — Pick the broker for a **Data Texts** slot in the Info Panel.\n- **Standalone bars** — Try [Broker Steward](https://github.com/bhuddleston42/BrokerWarden), Titan Panel or Bazooka. One display is enough.\n\n## UI support\n\nThe **Profiles** window automatically matches **Daylight**, **Ellesmere UI** or **ForeverForge UI**. With the standard **Blizzard UI**, it uses Blizzard controls. Your broker bar controls how the rested XP readout looks.\n\n[Source code](https://github.com/bhuddleston42/RestedLedger) · [Report an issue](https://github.com/bhuddleston42/RestedLedger/issues)\n\n## Publishing\n\nPush a stable annotated version tag matching the TOC, such as `v1.0.4`, to publish. GitHub Actions validates the source and packages a GitHub release; the connected CurseForge native packager handles the CurseForge Release file through its push webhook. No CurseForge publishing token belongs in this repository or its Actions secrets.\n\n## Feedback\n\n[Report an issue](https://github.com/bhuddleston42/RestedLedger/issues) with the addon version, expected behavior and Lua error if available.\n\n## Testing\n\nRelease packaging and Lua syntax are checked automatically. Included regression tests use simulated game APIs. Real gameplay and combinations of third-party addons can expose additional issues; please report them.",
   "releases": [
     {
+      "tag": "v1.1.1",
+      "published": "2026-12-24",
+      "notes": "## 1.1.1\n\n### New\n\n- Open **What's New** in settings to read recent changes in game."
+    },
+    {
       "tag": "v1.1.0",
       "published": "2026-12-16",
       "notes": "## 1.1.0\n\n- Save named profiles for display preferences. Share future changes or copy settings once.\n\n## 1.0.6\n\n- Fix a packaging error that prevented the embedded tooltip library from loading in the GitHub and Wago downloads.\n\n## 1.0.5\n\n- Share read-only rested estimates with Alt Steward. Add /rr and /rrl when available.\n\n## 1.0.4\n\n- Published the standalone Rested Ledger companion for WoW Forever.\n- Actual login snapshots plus clearly marked offline estimates.\n- Resting location, Well Rested talent rank and per-character resting rate.\n- Compact LibDataBroker roster with detailed tooltips.\n- Added stable GitHub-tag releases and automated package validation."
@@ -32,8 +37,9 @@
     "stars": 0,
     "openIssues": 0,
     "contributors": 1,
-    "lastRelease": "2026-12-16",
+    "lastRelease": "2026-12-24",
     "releaseDates": [
+      "2026-12-24",
       "2026-12-16",
       "2026-12-07",
       "2026-12-07",
