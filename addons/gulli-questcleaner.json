@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "id": "gulli-questcleaner",
+  "repo": "Gulliby-development/gulli-questCleaner",
+  "about": "![Gulli-QuestCleaner](https://raw.githubusercontent.com/Gulliby-development/gulli-questCleaner/main/docs/images/wordmark-light.png)\n  \n\n**A small WoW Forever addon that cleans your quest log and your bags in one click. You see everything before it goes.**\n\n  ![Download the latest release](https://img.shields.io/github/v/release/Gulliby-development/gulli-questCleaner?label=download&color=d9a441&style=for-the-badge)\n  ![For WoW Forever](https://img.shields.io/badge/WoW-Forever-17302d?style=for-the-badge)\n  ![8 languages](https://img.shields.io/badge/languages-8-17302d?style=for-the-badge)\n\n![Gulli-QuestCleaner: quests on the left, their items on the right](https://raw.githubusercontent.com/Gulliby-development/gulli-questCleaner/main/docs/images/hero.jpg)\n\n---\n\nAfter a few zones, your quest log is full of grey quests, and your bags are full of pelts, letters and notes for quests you will never finish. Gulli-QuestCleaner cleans both. Enter a level, press **Clear**, look at the list, press **OK**.\n\n## Features\n\n- **Old quests out.** Enter a level, and every quest of that level and lower is abandoned. Or press **Gray** to clean every quest that gives you almost no experience now.\n- **Leftover quest items out.** Pelts for a quest you abandon, notes nobody asks for any more, items that start a quest you already did: they go too.\n- **See it before it goes.** Nothing is removed until you press **OK**. The list shows your quests on the left and their items on the right, with a line from each quest to its items. Items no quest needs hang under **No quest**.\n- **Sorted by zone.** Quests are grouped by zone, as in your quest log. Tick or untick a whole zone with one click.\n- **Keep what you want.** Untick a quest, and its items stay too. Untick an item, and the addon remembers it and does not offer it again.\n- **Safe by design.** An item a quest in your log still needs is never offered. Dungeon keys, Drakefire Amulet, Juju, arcanums, summoning braziers and other items that stay useful after their quest are never offered either.\n- **Knows the quests ahead.** The addon carries a quest database. An item for a quest you have not taken yet, above your cleaning level, stays in your bags.\n- **Important quests stay.** Class quests, dungeon and raid quests and elite quests are not touched. Each has its own switch.\n- **Warns you.** A quest that started from an item is unticked, because it is hard to get again. A quest from a chain gets a mark.\n- **Sells when it can.** With a merchant open, items that have a price are sold instead of deleted.\n- **Shows what you get.** The list says how many places the quest log and the bags will have after **OK**.\n- **Reminds you.** When your quest log is almost full, one line in the chat says how many old quests `/gqc` can clean. `/gqc last` shows what the last cleaning removed.\n- **Small and quick.** One window, three buttons. Open it with `/gqc` or from the addon button on the minimap.\n- **Made for handhelds.** Big buttons and check boxes, so it works with a mouse and with touch on WoW Forever for Android.\n- **Clean, modern look.** A flat dark window in your class colour, in the style of ElvUI. It fits a modern interface.\n- **Your language.** English, German, Spanish, French, Polish, Portuguese, Russian and Chinese. It follows the language of your game.\n\n![The preview: quests linked to their items](https://raw.githubusercontent.com/Gulliby-development/gulli-questCleaner/main/docs/images/preview.png)\n\n**More pictures**\n\n![The first view: the level and what to clean](https://raw.githubusercontent.com/Gulliby-development/gulli-questCleaner/main/docs/images/setup.png)\n\n## Install\n\n**With [Runeloader](https://github.com/Gulliby-development/runeloader)** (Android): open **Browse**, search for **Gulli-QuestCleaner** and tap **Install**.\n\n**By hand:**\n\n1. **Download** `Gulli-QuestCleaner-<version>-forever.zip` from the latest release.\n2. **Unpack** it into the game's `Interface/AddOns` folder. You get the folder `Interface/AddOns/Gulli-QuestCleaner`.\n3. **Restart** the game, or type `/reload`.\n\n## How to use it\n\n1. Type `/gqc`, or click the addon button on the minimap.\n2. Enter a level, or press **Gray**. Quests of this level and lower are cleaned. Each character keeps its own level.\n3. Press **Clear**. The list shows what will go, zone by zone.\n4. Untick anything you want to keep: a quest, an item or a whole zone.\n5. Press **OK**.\n\n> [!TIP]\n> The first time, try it on a character whose quests you do not mind losing. An abandoned quest can be taken again from its quest giver, but a deleted item is gone.\n\n## FAQ\n\n**It says \"Press OK again\"**\n\nThe game refused to remove something, for example because the item was busy. The list shows what is left; press **OK** again.\n\n**An item I need is in the list**\n\nUntick it. The addon remembers it and does not offer it again. To forget all items you kept, type `/gqc reset`.\n\n**Why is my quest item not in the list?**\n\nA quest in your log still needs it, a quest you can still take needs it, or it is one of the items that stay useful after their quest, such as a dungeon key. The addon keeps an item whenever it is not sure. Below the list it says how many items it kept for quests you can still take.\n\n**The window is in the wrong language**\n\nThe addon uses the language of your game client. If your game's language is not one of the eight, it speaks English.\n\n**What did the last cleaning remove?**\n\nType `/gqc last`. An abandoned quest can be taken again from its quest giver.\n\n**Does it work in combat?**\n\nNo. Leave combat first. The addon never removes anything during a fight.\n\n## For developers\n\n**What counts as a leftover quest item**\n\n- A bag item is a quest item when its class is Quest, the game marks it as a quest item, or it starts a quest.\n- It is offered when no quest that stays in your log needs it: its name is not in that quest's objectives, summary or description, it is not the quest's usable item, and the quest database does not list it for that quest.\n- It stays when the database lists it for a quest above the cleaning level that the character can still take: not done, not closed by a quest already done, and open to the character's race, class and level.\n- An item that starts a quest is offered only when that quest is already done.\n- Items in the built-in list of lasting items (keys, attunements, raid summoning items), quest-class rewards no quest asks for, and items you unticked before are never offered.\n\n**The quest database**\n\n`Gulli-QuestCleaner/Data.lua` is made from the [QuestieDB](https://github.com/Questie/QuestieDB) Forever data by `tools/build_data.py` (Python 3, standard library). It reads the data files as plain tables and runs no QuestieDB code:\n\n```sh\ngit clone --depth 1 https://github.com/Questie/QuestieDB /tmp/questiedb\npython3 tools/build_data.py /tmp/questiedb\n```\n\n**Releases and Runeloader**\n\nEach release has `Gulli-QuestCleaner-<version>-forever.zip` and a `release.json` with the `forever` flavor. The [Runeloader index](https://github.com/Gulliby-development/runeloader-index) reads them every night, and Runeloader installs and updates the addon from them.\n\nTo make a release, bump `## Version` in the TOC and run the **Release** workflow from the Actions tab.\n\n**Tests**\n\nThe tests run the addon on a small fake WoW client:\n\n```sh\nlua5.1 tests/test.lua\n```\n\n[AGENTS.md](https://github.com/Gulliby-development/gulli-questCleaner/blob/main/AGENTS.md) has the code map, the development workflow and the checks to run.\n\n---\n\n  ![](https://raw.githubusercontent.com/Gulliby-development/gulli-questCleaner/main/docs/images/icon.png)\n\n  Gulli-QuestCleaner is a fan project. It is not affiliated with Blizzard Entertainment.\n\n  It is free software under the [GPLv3](https://github.com/Gulliby-development/gulli-questCleaner/blob/main/LICENSE). The quest data comes from [QuestieDB](https://github.com/Questie/QuestieDB) by the Questie team and contributors.",
+  "releases": [
+    {
+      "tag": "v1.2.0",
+      "name": "Gulli-QuestCleaner 1.2.0",
+      "published": "2026-11-09",
+      "notes": "## What's Changed\n* Keep items for quests not taken yet, and a batch of cleaning options by @Gulliby in https://github.com/Gulliby-development/gulli-questCleaner/pull/6\n\n**Full Changelog**: https://github.com/Gulliby-development/gulli-questCleaner/compare/v1.1.1...v1.2.0"
+    },
+    {
+      "tag": "v1.1.1",
+      "name": "Gulli-QuestCleaner 1.1.1",
+      "published": "2026-11-09",
+      "notes": "## What's Changed\n* Delete every ticked item in one OK by @Gulliby in https://github.com/Gulliby-development/gulli-questCleaner/pull/4\n\n**Full Changelog**: https://github.com/Gulliby-development/gulli-questCleaner/compare/v1.1.0...v1.1.1"
+    },
+    {
+      "tag": "v1.1.0",
+      "name": "Gulli-QuestCleaner 1.1.0",
+      "published": "2026-11-09",
+      "notes": "## What's Changed\n* Flat ElvUI-style window, quests grouped by zone, no language picker by @Gulliby in https://github.com/Gulliby-development/gulli-questCleaner/pull/2\n\n**Full Changelog**: https://github.com/Gulliby-development/gulli-questCleaner/compare/v1.0.1...v1.1.0"
+    },
+    {
+      "tag": "v1.0.1",
+      "name": "Gulli-QuestCleaner 1.0.1",
+      "published": "2026-11-09",
+      "notes": "## What's Changed\n* Set up the repository like Runeloader: AGENTS.md, CI, tests, README with images by @Gulliby in https://github.com/Gulliby-development/gulli-questCleaner/pull/1\n\n## New Contributors\n* @Gulliby made their first contribution in https://github.com/Gulliby-development/gulli-questCleaner/pull/1\n\n**Full Changelog**: https://github.com/Gulliby-development/gulli-questCleaner/compare/v1.0.0...v1.0.1"
+    },
+    {
+      "tag": "v1.0.0",
+      "name": "Gulli-QuestCleaner 1.0.0",
+      "published": "2026-11-09",
+      "notes": "**Full Changelog**: https://github.com/Gulliby-development/gulli-questCleaner/commits/v1.0.0"
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/Gulliby-development/gulli-questCleaner/main/docs/images/wordmark-light.png",
+    "https://raw.githubusercontent.com/Gulliby-development/gulli-questCleaner/main/docs/images/hero.jpg",
+    "https://raw.githubusercontent.com/Gulliby-development/gulli-questCleaner/main/docs/images/preview.png",
+    "https://raw.githubusercontent.com/Gulliby-development/gulli-questCleaner/main/docs/images/setup.png"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-11-09",
+    "releaseDates": [
+      "2026-11-09",
+      "2026-11-09",
+      "2026-11-09",
+      "2026-11-09",
+      "2026-11-09"
+    ]
+  },
+  "languages": [
+    "deDE",
+    "esES",
+    "esMX",
+    "frFR",
+    "ptBR",
+    "ruRU",
+    "zhCN",
+    "zhTW"
+  ],
+  "technical": {
+    "folders": [
+      "Gulli-QuestCleaner"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariables": [
+      "GulliQuestCleanerDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "GulliQuestCleanerCharDB"
+    ]
+  }
+}
