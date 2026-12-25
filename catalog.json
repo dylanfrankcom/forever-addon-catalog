@@ -1,7 +1,7 @@
 {
   "$schema": "./schema/catalog.schema.json",
   "schemaVersion": 4,
-  "version": "2026.12.25.10",
+  "version": "2026.12.25.11",
   "editions": {
     "retail": {
       "name": "World of Warcraft (Retail)",
@@ -1466,10 +1466,10 @@
         "transmogsituations",
         "arcweave",
         "allquest",
-        "housingcodex",
         "artpad",
         "atlas-dungeonlocs",
         "goingonce",
+        "housingcodex",
         "questannounce",
         "cooldownmanagerextras",
         "dragontoast",
@@ -1555,8 +1555,8 @@
         "sightline",
         "wowish",
         "kindredforever",
-        "pawnbroker",
         "colortoolsclasscolors",
+        "pawnbroker",
         "pelt",
         "sanctummini",
         "ledger",
@@ -1922,9 +1922,9 @@
         "itemautocomplete",
         "bizzalsforevertoolkit",
         "numdelicious-qol-tweaks",
-        "inari",
         "niceguild",
         "farmmodeforever",
+        "inari",
         "ua-forever",
         "housingdecorguide",
         "flyplatebuffsfixed",
@@ -20922,20 +20922,16 @@
       },
       "similar": [
         {
-          "id": "betterlfgfilters",
-          "why": "Also filters the group list by role, class and level, with a more native feel."
-        },
-        {
           "id": "bettergroupfinder",
-          "why": "Smart filters and favourites for the same group list, plus message templates."
-        },
-        {
-          "id": "betterlfg",
-          "why": "Redesigns the group finder with more info per listing and better filters."
+          "why": "Smart filters and group composition rating for the same Group Finder list."
         },
         {
           "id": "grupofacil",
-          "why": "Filters groups by level, class and role, and messages leaders in one click."
+          "why": "Filters groups by level, class and role inside Looking For Group."
+        },
+        {
+          "id": "betterlfg",
+          "why": "Cleaner group finder that shows groups and players with better filters."
         }
       ],
       "from": {
@@ -76796,6 +76792,12 @@
           "released": "2026-12-02"
         }
       },
+      "similar": [
+        {
+          "id": "everythingquests",
+          "why": "Also auto-accepts and auto-turns-in quests, plus quest markers on the map."
+        }
+      ],
       "from": {
         "name": "toc-title",
         "summary": "toc-notes",
@@ -81894,20 +81896,20 @@
       ],
       "similar": [
         {
-          "id": "dungeonbuddy",
-          "why": "Also tracks dungeon quest chains, sorted by instance."
+          "id": "everlookdb",
+          "why": "Also covers dungeons, their loot and quests, with in-game facts."
         },
         {
-          "id": "everlookdb",
-          "why": "Also lists dungeons, their loot and quests in game."
+          "id": "dungeonbuddy",
+          "why": "Tracks quest chains that lead into instance quests, grouped by instance."
         },
         {
           "id": "guidelime-dungeonquests",
-          "why": "Lists the dungeon quests worth doing for rewards, XP and keys."
+          "why": "Lists the dungeon quests that give rewards, XP and keys."
         },
         {
-          "id": "dungeonquesthelper",
-          "why": "Shows which dungeon quests to pick up and where, Horde only."
+          "id": "midnighthelper",
+          "why": "Boss guide for each dungeon plus class and quest pointers."
         }
       ],
       "from": {
@@ -84308,16 +84310,16 @@
       },
       "similar": [
         {
-          "id": "autogroupfinder",
-          "why": "Also fills your group with tanks, healers and damage, without a request list."
+          "id": "terriblegroupfinder",
+          "why": "Orders groups and players in the finder and adds quick messages to reply with."
+        },
+        {
+          "id": "arclfgfilter",
+          "why": "Filters the finder by role and class, and can whisper the players you invite."
         },
         {
           "id": "timbersraidsummoner",
-          "why": "Also sorts incoming whispers by keyword, so requests are easier to handle."
-        },
-        {
-          "id": "groupguard",
-          "why": "Checks that your expected players are actually in the group once they join."
+          "why": "Also sorts incoming whispers by keyword, though for raid summon requests."
         }
       ],
       "from": {
@@ -104588,19 +104590,19 @@
       "similar": [
         {
           "id": "dungeoncrawlerforever",
-          "why": "Also dungeon and raid maps with clickable bosses, loot and abilities."
+          "why": "Also a dungeon and raid map with clickable bosses, loot and abilities."
         },
         {
           "id": "openmapdungeonroutes",
-          "why": "Same routes and boss portraits, but inside the OpenMap addon instead."
+          "why": "Same routes and boss portraits, but inside the OpenMap world map addon."
         },
         {
           "id": "foreverdungeonscout",
-          "why": "Adds quest preparation and live quest checks for the dungeon you plan."
+          "why": "Adds dungeon quest prep and map markers to your runs."
         },
         {
           "id": "vulcanrunbook",
-          "why": "Logs clear times, boss splits and drops per run, alongside your routes."
+          "why": "Logs clear times, boss splits and drops for each run you make."
         }
       ],
       "from": {
@@ -105009,22 +105011,22 @@
         "retail": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-23"
+          "released": "2026-12-25"
         },
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-23"
+          "released": "2026-12-25"
         },
         "retail_ptr": {
-          "interface": "120105",
-          "upToDate": false,
-          "released": "2026-12-23"
+          "interface": "120107",
+          "upToDate": true,
+          "released": "2026-12-25"
         },
         "retail_ptr2": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-23"
+          "released": "2026-12-25"
         }
       },
       "optional": [
@@ -105065,10 +105067,14 @@
         "read": "2026-12-25"
       },
       "trust": {
+        "built": ".github/workflows/release.yml",
         "repoSince": "2026-11-11",
         "ownerSince": "2018-06-29",
         "releases": 15,
         "stars": 4,
+        "badges": [
+          "built"
+        ],
         "careful": false
       }
     },
@@ -106832,12 +106838,12 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-23"
+          "released": "2026-12-25"
         },
         "retail_ptr": {
           "interface": "120107",
           "upToDate": true,
-          "released": "2026-12-23"
+          "released": "2026-12-25"
         },
         "retail_ptr2": {
           "interface": "120100",
@@ -119492,19 +119498,19 @@
       "similar": [
         {
           "id": "betterlfgfilters",
-          "why": "Also filters the native group list by role, class and level."
+          "why": "Also adds role, class and level filters, kept close to the native window."
         },
         {
           "id": "arclfgfilter",
-          "why": "Filters the group list by role, class and level, and can whisper invites."
+          "why": "Filters the same list by role, class and level, and can whisper invites."
         },
         {
           "id": "bettergroupfinder",
-          "why": "Adds smart filters and message templates for the group finder."
+          "why": "Smart filters plus message templates for asking a leader to join."
         },
         {
-          "id": "wandereradventures",
-          "why": "Its own group window, with dungeons first and a ready private message."
+          "id": "betterlfg",
+          "why": "Cleaner group finder with more info per group and better filters."
         }
       ],
       "from": {
@@ -131767,17 +131773,17 @@
         "retail": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-23"
+          "released": "2026-12-25"
         },
         "retail_ptr": {
           "interface": "120107",
           "upToDate": true,
-          "released": "2026-12-23"
+          "released": "2026-12-25"
         },
         "retail_ptr2": {
           "interface": "120105",
           "upToDate": true,
-          "released": "2026-12-23"
+          "released": "2026-12-25"
         }
       },
       "similar": [
@@ -134044,19 +134050,11 @@
       "similar": [
         {
           "id": "walkmap",
-          "why": "Also a controller quest map, showing quest locations on the zone map."
+          "why": "Controller-friendly zone map showing where your quest objectives are."
         },
         {
-          "id": "mymapisrich",
-          "why": "Full-screen world map with controller support, showing quest objectives."
-        },
-        {
-          "id": "gulli-toolkit",
-          "why": "Cleans out low-level quests and leftover quest items to tidy your log."
-        },
-        {
-          "id": "deckforever",
-          "why": "Controller-friendly performance presets to pair with the controller setup."
+          "id": "foreverplusplus",
+          "why": "More default UI tweaks, so it can sit alongside the rebuilt objective tracker."
         }
       ],
       "from": {
@@ -134284,22 +134282,22 @@
         "retail": {
           "interface": "120000",
           "upToDate": false,
-          "released": "2026-12-13"
+          "released": "2026-12-25"
         },
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-13"
+          "released": "2026-12-25"
         },
         "retail_ptr": {
           "interface": "120000",
           "upToDate": false,
-          "released": "2026-12-13"
+          "released": "2026-12-25"
         },
         "retail_ptr2": {
           "interface": "120000",
           "upToDate": false,
-          "released": "2026-12-13"
+          "released": "2026-12-25"
         }
       },
       "requires": [
@@ -138918,11 +138916,11 @@
       "similar": [
         {
           "id": "jumpstatistics",
-          "why": "Also counts your jumps, with milestones and stats across all characters."
+          "why": "Also counts jumps, with milestones and stats across all your characters."
         },
         {
           "id": "trailblazer",
-          "why": "Counts your footsteps and travel instead, a similar movement tally."
+          "why": "Adds a count of footsteps and the distance you travel by other means."
         },
         {
           "id": "jumpcoins",
@@ -160151,7 +160149,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-12-24"
+          "released": "2026-12-25"
         }
       },
       "optional": [
@@ -160183,7 +160181,7 @@
         "curseforge": "toc",
         "wago": "toc",
         "wowinterface": "toc",
-        "icon": "repo-logo"
+        "icon": "toc-icon"
       },
       "downloads": {
         "total": 1944,
@@ -164036,14 +164034,6 @@
         {
           "id": "bignotebox",
           "why": "Also a notepad, and it sends notes to chat or captures chat as notes."
-        },
-        {
-          "id": "characternotes",
-          "why": "Keeps written notes on characters, shown in tooltips and /who results."
-        },
-        {
-          "id": "guildnotes",
-          "why": "Shared written notes on the map, NPCs, players and items for your guild."
         }
       ],
       "from": {
@@ -185121,15 +185111,7 @@
       "similar": [
         {
           "id": "professionshoppinglist",
-          "why": "Tracks recipes, cooldowns and patron orders, so it also keeps a list of tasks."
-        },
-        {
-          "id": "wowpro",
-          "why": "Step-by-step leveling guide with quest steps, a checklist of things to do."
-        },
-        {
-          "id": "tsmrestedxp",
-          "why": "Keeps a list of auction house items you still need to buy."
+          "why": "Tracks profession cooldowns and patron orders, so you can see what's due."
         }
       ],
       "from": {
@@ -191868,7 +191850,15 @@
       "similar": [
         {
           "id": "forevercharacterdataexporter",
-          "why": "Exports character, talents, gear, spells, recipes and bags with slash commands."
+          "why": "Exports character, gear, talents, recipes and bags in a similar way."
+        },
+        {
+          "id": "kutzinventory",
+          "why": "Records bags, bank, reputation, quest log and recipes for every character."
+        },
+        {
+          "id": "forevercharacterexport",
+          "why": "One-click export of gear, bags, quests and talents as readable text."
         }
       ],
       "from": {
@@ -192853,8 +192843,6 @@
         "gear",
         "auction-house"
       ],
-      "icon": "https://raw.githubusercontent.com/dylanfrankcom/forever-addon-catalog/main/icons/pawnbroker.png",
-      "iconSize": 256,
       "added": "2026-11-26",
       "sources": [
         {
@@ -192879,7 +192867,7 @@
         "forever": {
           "interface": "16001",
           "upToDate": true,
-          "released": "2026-11-21"
+          "released": "2026-12-25"
         }
       },
       "requires": [
@@ -192911,8 +192899,7 @@
         "summary": "toc-notes",
         "author": "repo-owner",
         "tags": "inferred",
-        "curseforge": "toc",
-        "icon": "repo-logo"
+        "curseforge": "toc"
       },
       "downloads": {
         "total": 987,
@@ -220406,7 +220393,7 @@
       "similar": [
         {
           "id": "markdownnotepad",
-          "why": "Another way to keep your own written list, with notes you can read on screen."
+          "why": "Also a place to write your own notes, kept on screen while you play."
         }
       ],
       "from": {
@@ -259278,19 +259265,11 @@
       "similar": [
         {
           "id": "rogueparty",
-          "why": "Also finds dungeon groups with room for your role and whispers the leader."
+          "why": "Finds dungeon groups with room for your role and whispers the leaders."
         },
         {
-          "id": "grupofacil",
-          "why": "Also finds dungeon groups by level and role, with a ready-made message."
-        },
-        {
-          "id": "bettergroupfinder",
-          "why": "Also filters groups by role and level, with saved message templates."
-        },
-        {
-          "id": "easygroupbuilder",
-          "why": "Lists players who whisper your listed group, with an invite button."
+          "id": "groupfinderoverhaul",
+          "why": "Shows each leader's zone in a table, nearest the dungeon first."
         }
       ],
       "from": {
