@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "shareddebuffscdm",
+  "repo": "neonash67/SharedDebuffsCDM",
+  "about": "# Shared Debuffs for EllesmereUI CDM\n\nTrack debuff timers and stacks on your target even when another player applies or refreshes the spell. You can also track buffs other players cast on you.\n\nShared Debuffs adds **Track Aura From** to [EllesmereUI](https://www.curseforge.com/wow/addons/ellesmereui)’s Cooldown Manager in WoW Forever. Choose **Any Caster** for each spell you want to track this way on your CDM buff bars or Tracking Bars.\n\n![Two active Tracking Bars above CDM icons showing a debuff timer and four stacks](https://github.com/user-attachments/assets/6d1e45cf-dbc1-4a91-965d-713b852e39b1)\n\n## Installation\n\nInstall [Shared Debuffs on CurseForge](https://www.curseforge.com/wow/addons/shared-debuffs-for-ellesmereui-cdm) and enable EllesmereUI and its Cooldown Manager. For a manual install from this repository, copy the inner `SharedDebuffsCDM` folder containing the `.toc` file into your game's `Interface/AddOns` folder.\n\n## Setup\n\n- **CDM Bars** — Select **Buffs** or your custom buff bar. Right-click the icon in the preview and choose **Track Aura From**.\n- **Tracking Bars** — Select your bar and open **Display**. Enable **Hide When Inactive**, set **Visibility** to **Always** or **In Combat**, then choose **Track Aura From**.\n\nSee the [player guide](https://github.com/neonash67/SharedDebuffsCDM/blob/main/SharedDebuffsCDM/README.txt) for grouped bars, commands and troubleshooting.\n\n## Equivalent debuffs\n\nChoose **Any Caster + Equivalents** under **Track Aura From** to show whichever debuff from a supported, mutually exclusive pair is active on your target. Works with CDM icons and Tracking Bars.\n\n- **Sunder Armor / Expose Armor** — If a rogue’s Expose Armor replaces Sunder on your target, the same slot switches to Expose Armor’s icon and remaining time.\n- **Thunder Clap / Hurricane** — If a druid’s Hurricane replaces Thunder Clap’s attack speed slow, the slot follows Hurricane’s debuff on that enemy. If Thunder Clap replaces it, the slot switches back.\n\nAlso supported: **Frostbolt / Cone of Cold** and **Hamstring (rank 3 only) / Piercing Howl**.\n\nKnow two debuffs that replace each other or are exclusive? Suggest them in the [CurseForge comments](https://www.curseforge.com/wow/addons/shared-debuffs-for-ellesmereui-cdm/comments) or [on GitHub](https://github.com/neonash67/SharedDebuffsCDM/issues).\n\n![CDM row with Expose Armor in the second slot, showing 17 seconds and no stack count](https://raw.githubusercontent.com/neonash67/SharedDebuffsCDM/main/images/expose-armor-preview.png)\n\n*Example of equivalent tracking when Expose Armor replaces Sunder Armor. The same slot shows Expose Armor’s icon and remaining time.*\n\n## Reporting a problem\n\nOpen a GitHub issue with your Shared Debuffs and EllesmereUI versions, the spell, whether you used an icon or a Tracking Bar, and what happened. Include the first Lua error if you saw one.\n\n[Changelog](https://github.com/neonash67/SharedDebuffsCDM/blob/main/CHANGELOG.md) · [Credits](https://github.com/neonash67/SharedDebuffsCDM/blob/main/CREDITS.md) · [MIT License](https://github.com/neonash67/SharedDebuffsCDM/blob/main/LICENSE)",
+  "releases": [
+    {
+      "tag": "v1.1.0",
+      "name": "1.1.0 - Shared Debuffs",
+      "published": "2026-12-25",
+      "notes": "- **Experimental** — Choose **Track Aura From → Any Caster + Equivalents** to follow either debuff in one buff bar icon or Tracking Bar. Supported pairs are Sunder Armor / Expose Armor, Thunder Clap / Hurricane’s enemy slow, Frostbolt / Cone of Cold, and Hamstring (rank 3 only) / Piercing Howl.\n- The timer, stacks, automatic name and icon follow the active debuff. Custom names and icon overrides stay as configured.\n- Fixed an unwanted stack count on the centred Death Wish timer.\n\nExisting choices stay unchanged. Equivalent tracking is opt-in and has been tested offline only. Before rolling back to 1.0.1, switch paired Tracking Bars to **Any Caster (Target)** in each affected profile and spec."
+    },
+    {
+      "tag": "v1.0.1",
+      "name": "1.0.1 - Shared Debuffs",
+      "published": "2026-12-24",
+      "notes": "- Fixed gaps in CDM buff bars when a shared debuff expires or you switch targets.\n- Fixed a brief flicker and a sideways shift on centred bars when timers such as Reckless Swings appear or expire.\n- Improved tracking for Battle Shout, Prayer of Fortitude and Gift of the Wild, plus linked spell variants on Tracking Bars.\n- Fixed glow cleanup and made Tracking Bar commands respect the lock while editing spec overrides.\n\nIf you already use Any Caster for one of those three group buffs and /cdmdebuffs lists it as a target effect, select Any Caster again for that spell.\n\n[Download the addon on CurseForge](https://www.curseforge.com/wow/addons/shared-debuffs-for-ellesmereui-cdm). For a manual install from source, copy the inner `SharedDebuffsCDM` folder into `Interface/AddOns`."
+    },
+    {
+      "tag": "v1.0.0",
+      "name": "1.0.0 - Shared Debuffs",
+      "published": "2026-12-23",
+      "notes": "First public source release for World of Warcraft Forever. Track buffs and debuffs from any caster on CDM buff bars and individual or grouped Tracking Bars.\n\n[Download the addon on CurseForge](https://www.curseforge.com/wow/addons/shared-debuffs-for-ellesmereui-cdm) once moderation is complete. For a manual install from source, copy the inner `SharedDebuffsCDM` folder into `Interface/AddOns`."
+    }
+  ],
+  "screenshots": [
+    "https://github.com/user-attachments/assets/6d1e45cf-dbc1-4a91-965d-713b852e39b1",
+    "https://raw.githubusercontent.com/neonash67/SharedDebuffsCDM/main/images/expose-armor-preview.png"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-25",
+    "releaseDates": [
+      "2026-12-25",
+      "2026-12-24",
+      "2026-12-23"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "SharedDebuffsCDM"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "requires": [
+      "EllesmereUI",
+      "EllesmereUICooldownManager"
+    ],
+    "optional": [
+      "EllesmereUI_SharedDebuffs"
+    ],
+    "savedVariablesPerCharacter": [
+      "SharedDebuffsCDMDB"
+    ]
+  }
+}

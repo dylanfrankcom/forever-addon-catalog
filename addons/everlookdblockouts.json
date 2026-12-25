@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "everlookdblockouts",
+  "repo": "quikmn/EverlookDBLockouts",
+  "about": "# EverlookDB Lockouts\n\nCounts your dungeon runs against WoW Forever's hourly limit, keeps a history of them, and lists your raid lockouts.\n`/elock` opens the window.\n\nThe game has no function that says how many instances you entered, so the addon counts them:\n\n- Going into a dungeon starts a run. \"Dire Maul has been reset.\" ends it, and the next visit is a new run.\n- Dying, a repair, `/reload`, a disconnect or a failed reset goes on with the same run.\n- When a group leader resets and you don't see the message, a boss that dies a second time shows it was reset.\n- Coming back after more than an hour counts as a new run with a question mark. Any run can be removed or added by hand.\n\nThe limit is per dungeon (5 an hour since Blizzard's hotfix of 20 November 2026, a setting here), so each dungeon has\nits own count.\n\n## Where it shows\n\nA small box you can drag. Its minus sign folds it into a minimap button; a click on the button brings it back. With\nEverlookDB Bar loaded it is a plugin on the bar instead. Any LibDataBroker bar can show it. EverlookDB's Dungeons page\n(`/edb`) shows a dungeon's count too.\n\n## Data\n\nEverything stays in this addon's saved file on your computer. Nothing is uploaded or sent to other players.\n\n## Development\n\n    python -P tests/run.py             the offline tests (needs lupa)\n    python -P tools/render.py     pictures of the window and the box\n    python tools/make_dungeons.py      Dungeons.lua from EverlookDB's zones.json",
+  "releases": [
+    {
+      "tag": "v0.1.1",
+      "published": "2026-12-23",
+      "notes": "- EverlookDB's Dungeons page shows how many runs of a dungeon you've had this hour, when both addons are installed."
+    },
+    {
+      "tag": "v0.1.0",
+      "published": "2026-12-22",
+      "notes": "- First version: counts how many times you entered each dungeon this hour, against the limit of 5, and says when the next run opens.\n- A new run counts when you go in after a reset. Dying, a repair, a disconnect or a failed reset goes on with the same run. Any run can be removed or added by hand.\n- A small box you can drag. Its minus sign folds it into a minimap button. With EverlookDB Bar it is a plugin on the bar instead.\n- History: runs, time inside and gold per day and per dungeon, for one character or all of them.\n- Lockouts: the raids and daily dungeons each character is saved to, and when they open again.\n- Everything stays on your computer."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-23",
+    "releaseDates": [
+      "2026-12-23",
+      "2026-12-22"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "EverlookDBLockouts"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "EverlookBar"
+    ],
+    "savedVariables": [
+      "EverlookDBLockoutsDB"
+    ]
+  }
+}

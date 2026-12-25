@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "chaseboss",
+  "repo": "anombyte93/chaseboss",
+  "about": "# ChaseBoss\n\nRaid jobs for the whole night from one code, and a small boss panel, for **World of Warcraft: Forever**.\n\n1. Make a sheet at [foreverdiff.gg/assignments](https://foreverdiff.gg/assignments): paste your raid, and every boss gets its tanks, healers, interrupts and dispels. Free, no login.\n2. In the game: `/cboss import`, paste the code, **Save**, then **Send to raid** (raid leader or assistant).\n3. Everyone with ChaseBoss sees their own job: on the boss they target, on the panel in the fight, and as a call just before it is due. For the rest, **Post to raid** puts one boss's jobs in raid chat.\n\n**Not yet raid tested.** Version 2 has only been checked outside the game so far. Please [open an issue](https://github.com/anombyte93/chaseboss/issues) if something looks wrong.\n\n## What it never does\n\n- It never presses a key, targets or casts.\n- It never posts to chat without a press.\n- It never takes a sheet from anyone but your raid leader or an assistant, and never in the middle of a fight.\n\nAddons in Forever cannot read what a boss is doing, so calls run on a clock from the pull. The times come from kills after the raid changes of 17 December 2026, and only times that agreed from kill to kill are used.\n\n## The codes\n\n- `!CB2!` is a raid night: base64 of a zlib-packed JSON sheet `{v:2, raid, made, names, fights:[{e, n, jobs:[{l, t, w, at, lead}]}]}`. `w` holds positions in `names`.\n- `!CB1!` is a plan for one boss, as in version 1. Old plans still work.\n\nEvery field is checked before anything is kept, and nothing in a code is ever run. See `Night.lua` and `Plan.lua`.\n\n## Tests\n\n`bash tests/run.sh` needs `luajit`.\n\n## Licence\n\nMIT. Uses LibHiddenValues (MIT, by zmsl and contributors; bundled in `Libs`) and [LibDeflate](https://github.com/SafeteeWoW/LibDeflate) (zlib).",
+  "releases": [
+    {
+      "tag": "v2.0.0",
+      "name": "ChaseBoss 2.0.0",
+      "published": "2026-12-22",
+      "notes": "Raid jobs for the whole night from one code, and timers for all 23 raid bosses. Make a sheet free at https://foreverdiff.gg/assignments. Not yet raid tested."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-22",
+    "releaseDates": [
+      "2026-12-22"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "ChaseBoss"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "DBM-Core"
+    ],
+    "savedVariables": [
+      "ChaseBossDB"
+    ]
+  }
+}

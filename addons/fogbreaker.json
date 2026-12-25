@@ -5,6 +5,12 @@
   "about": "# Fogbreaker\n\nFogbreaker is a WoW Forever addon (interface 16001) to finish the exploration Legacy challenge as fast as possible: optimized routes, flight paths, learned and shared terrain. See [art/curseforge-description.md](https://github.com/Derlys16/fogbreaker/blob/main/art/curseforge-description.md) for the full feature list.\n\n## Development\n\n```\npython3 build.py              # checks (compile, duplicates, translations en/de/es, notes), smoke test, zip in dist/\npython3 build.py bump 2.14.0  # bump the version in both .toc files (then add the Changelog entries)\n```\n\nRequires Python 3 and liblua 5.4 (`apt install liblua5.4-0`).\n\n## Release\n\nBump the version (`python3 build.py bump X.Y.Z`, add the Changelog entries) and push to `main`. When the `.toc` version has no release yet, the *Release* workflow builds, tests, uploads the zip to CurseForge (`tools/curseforge_upload.py`, secret `CF_API_KEY`, project id in `## X-Curse-Project-ID`), then creates the `vX.Y.Z` tag and GitHub release.\n\nSlash command: `/fog` (English or French subcommands).\n\nLicense: MIT.",
   "releases": [
     {
+      "tag": "v1.0.58",
+      "name": "Fogbreaker v1.0.58",
+      "published": "2026-12-25",
+      "notes": "## A player's contribution\n\n- Contribution integrated (issue #9): 329 record(s) added to the base (Alterac Mountains, Arathi Highlands, Ashenvale, Azshara…). Thank you Marnak Ashenhide!\n\n### Français — Contribution d'un joueur\n\n- Contribution intégrée (issue #9) : 329 relevé(s) ajouté(s) à la base (Alterac Mountains, Arathi Highlands, Ashenvale, Azshara…). Merci Marnak Ashenhide !"
+    },
+    {
       "tag": "v1.0.57",
       "name": "Fogbreaker v1.0.57",
       "published": "2026-12-24",
@@ -27,20 +33,15 @@
       "name": "Fogbreaker v1.0.54",
       "published": "2026-12-21",
       "notes": "## Even fewer calculations\n\n- Data received from other players: heavy calculations only restart when the result really changes. Before, already known data was enough.\n- Zone progress is kept as long as nothing changes (discovery, record, level, continent), instead of being recomputed every 3 seconds.\n- Weighing the trust of received data creates much less memory, with identical results.\n- Positions, crossings and shortcuts that nobody has sent again for 60 days are forgotten at login.\n\n### Français — Encore moins de calculs\n\n- Données reçues des autres joueurs : les calculs lourds ne sont relancés que si le résultat change vraiment. Avant, une donnée déjà connue suffisait.\n- La progression des zones est gardée tant que rien ne change (découverte, relevé, niveau, continent), au lieu d'être refaite toutes les 3 secondes.\n- Le calcul de confiance des données reçues crée beaucoup moins de mémoire, pour un résultat identique.\n- Les positions, passages et raccourcis que plus personne n'a renvoyés depuis 60 jours sont oubliés à la connexion."
-    },
-    {
-      "tag": "v1.0.53",
-      "name": "Fogbreaker v1.0.53",
-      "published": "2026-12-21",
-      "notes": "## Smoother in game\n\n- Sharing restarted every heavy calculation (route, \"What next?\", map) on each piece of data received: with many players, the game froze for an instant and your character could snap back. These calculations now follow at most every 15 seconds.\n- Paths to send and relay are prepared map by map: a step or a received record no longer recomputes everything.\n- A zone's path graph is no longer rebuilt at every step: at most every 10 seconds, right away after a big change.\n- Paths received from other players are capped at 8,000 passages per zone, dropping first those sent by a single player: smaller saved data and less memory.\n- In a zone without an exploration achievement (capital city…), every achievement progress restarted a full update twice a second: fixed.\n- The list of confirmed data relayed to other players, costly to prepare, is rebuilt at most every 10 minutes (instead of every minute).\n- Shared data (your paths, what others confirmed) is now prepared in the background, a few milliseconds per frame: it created over 30 MB at once and froze the game, especially shortly after login.\n- When the arrow is hidden, its check every 5 s no longer recomputes \"What next?\"; and \"What next?\" is recomputed at most every 30 s (instead of 10).\n- New /fog mem command: measures for 30 s the memory each part of the addon creates, to copy to the developer.\n\n### Français — Moins d'à-coups en jeu\n\n- Le partage relançait tous les calculs (itinéraire, « Et ensuite ? », carte) à chaque donnée reçue : avec beaucoup de joueurs, le jeu se figeait par instants et le personnage pouvait revenir en arrière. Ces calculs suivent désormais au plus toutes les 15 secondes.\n- Les chemins à envoyer et à relayer sont préparés carte par carte : un pas ou une donnée reçue ne fait plus tout recalculer.\n- Le graphe des chemins d'une zone n'est plus refait à chaque pas : au plus toutes les 10 secondes, tout de suite après un gros changement.\n- Les chemins reçus des autres joueurs sont plafonnés à 8 000 passages par zone, en oubliant d'abord ceux qu'un seul joueur a envoyés : la sauvegarde et la mémoire maigrissent.\n- Dans une zone sans haut fait d'exploration (capitale…), chaque progression de haut fait relançait une mise à jour complète deux fois par seconde : c'est fini.\n- La liste des données confirmées à relayer aux autres joueurs, coûteuse à préparer, est refaite au plus toutes les 10 minutes (au lieu de chaque minute).\n- La préparation des données partagées (tes chemins, ce que les autres ont confirmé) se fait en tâche de fond, quelques millisecondes par image : elle créait plus de 30 Mo d'un coup et figeait le jeu, surtout peu après la connexion.\n- Quand la flèche est masquée, sa vérification toutes les 5 s ne recalcule plus « Et ensuite ? » ; et « Et ensuite ? » est recalculé au plus toutes les 30 s (au lieu de 10).\n- Nouvelle commande /fog mem : mesure pendant 30 s la mémoire créée par chaque partie de l'addon, à copier au développeur."
     }
   ],
   "stats": {
     "stars": 0,
     "openIssues": 1,
     "contributors": 4,
-    "lastRelease": "2026-12-24",
+    "lastRelease": "2026-12-25",
     "releaseDates": [
+      "2026-12-25",
       "2026-12-24",
       "2026-12-23",
       "2026-12-23",
@@ -67,7 +68,6 @@
       "2026-12-07",
       "2026-12-07",
       "2026-12-07",
-      "2026-12-02",
       "2026-12-02",
       "2026-12-02",
       "2026-12-02",

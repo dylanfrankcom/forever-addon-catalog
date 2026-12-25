@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "paperplates",
+  "repo": "Blaeste/PaperPlates",
+  "about": "![Paper Plates logo](https://raw.githubusercontent.com/Blaeste/PaperPlates/main/logo-512.png)\n\n# Paper Plates\n\n**Light enemy nameplates with your aggro built in, for WoW Forever**\n\nBuilt for **WoW Forever** (1.60.1). English and French · v0.4.3\n\n---\n\n**Paper Plates** replaces the nameplates of your enemies. Allies keep the game's own nameplates.\n\n## Pick a style\n\n| Style | Idea |\n|---|---|\n| **Classic** (default) | Simple bars, name below. Bigger in combat, a blue glow on your target, the other mobs darker. The bar is your aggro. |\n| **Square** | A tile that empties from top to bottom, with a small cast bar under it. |\n| **Vertical** | Two standing columns: the cast rises next to the health. |\n| **Block** | One big bar: name, level and health are written inside. |\n| **Clean** | A very thin line with the text above. It hides the least of the fight. |\n| **Forge** | A metal frame with a box for the level. |\n\nAll six share the same look: colors, target corners, wide debuffs with time left, attached cast bar. In the Style tab, show the health as a number, a percent, or both.\n\nEvery style can show the name, level, health, casts (with a shield when you can't interrupt), enemy mana, your debuffs, quest mobs, combo points, raid markers and elite icons. Your target is always bigger.\n\n## Aggro, from Not My Aggro\n\n- DPS / healer mode and tank mode, chosen by you for each character: `/pp dps`, `/pp tank`.\n- Warning threshold, \"not on tank\" for DPS, runner-up for tanks.\n- If Not My Aggro is installed and on, it keeps showing the aggro and Paper Plates turns its own off. `/nma off` hands it over.\n\n## Mob colors\n\n`/pp zone` lists the mobs of the place you are in.\n\n- **In dungeons**, mobs are sorted into four groups: bosses, elites with mana, elites without mana, small mobs. Each group has a color, shared by all dungeons or set for one dungeon.\n- **Outdoors**, each mob can have its own color.\n- `/pp mob` (or a key you set in the game's key bindings) colors the hovered or targeted mob. In a dungeon, that color lasts as long as its nameplate stays on screen.\n\nNames come from Questie if you have it, from the mobs you met outdoors, and from a short list of dungeon mobs. When the group of a mob is not known, the list says so.\n\nThe game hides from addons who a dungeon mob is, and shows many bosses as plain elites before the pull. The boss color may only appear once the fight starts.\n\n## Edit a nameplate directly\n\n`/pp edit`, out of combat: click a part of a real nameplate, its main settings open next to it, drag it to move it. No enemy around? A sample is shown. The mode closes by itself when combat starts.\n\nEverything else is in the **Advanced** tab: all elements, effects, profiles, export and import as text.\n\n## Commands\n\n| Command | What it does |\n|---|---|\n| `/pp` | open the window |\n| `/pp edit` | edit a nameplate directly |\n| `/pp zone` | colors of the mobs here |\n| `/pp mob` | color the hovered or targeted mob |\n| `/pp tank`, `/pp dps` | aggro mode of this character |\n| `/pp on`, `/pp off` | turn on or off |\n| `/pp status` | what the addon is doing right now |\n| `/pp diag` | record which game reads are hidden, without any name |\n\n`/paperplates` works too.\n\n## Good to know\n\n- The minimap button opens the window; right click opens the Zone tab. Hide it in Advanced or with `/pp minimap`.\n- With Plater, Platynator or another nameplate addon, Paper Plates says so once and stays asleep.\n- The clickable area and the stacking follow the style, nameplate by nameplate. No game setting is changed behind your back: if enemy nameplate stacking is off, the Style tab says so and offers a button.\n- Square and Vertical show names on the target only, so that many nameplates fit. The checkbox is in the Style tab.\n- Nothing is sent over the network.\n\n## License\n\nMIT",
+  "releases": [
+    {
+      "tag": "v0.4.3",
+      "name": "Paper Plates 0.4.3",
+      "published": "2026-12-25",
+      "notes": "- Fixed: in the Zone tab, the sample nameplate now shows the color you pick for the mob, not an aggro warning.\n- No new file: a `/reload` is enough to update."
+    },
+    {
+      "tag": "v0.4.2",
+      "name": "Paper Plates 0.4.2",
+      "published": "2026-12-25",
+      "notes": "First public version of Paper Plates: light enemy nameplates for WoW Forever, with threat colors built in.\n\n- **Six styles**: Classic, Square, Vertical, Block, Clean and Forge. Health as a number, a percent or both.\n- **Threat colors**: DPS / healer mode and tank mode, set for each character, with a warning before you pull.\n- **Dungeon mob colors**: bosses, elites with mana, elites without mana and small mobs.\n- **Edit mode**: click a part of the nameplate to adjust it, drag it to move it.\n- Cast bars, your debuffs, elite and rare icons, raid markers, quest mob colors.\n\nThis is a first version: big dungeon pulls and raids still need testing. Please report any issue in the comments."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-25",
+    "releaseDates": [
+      "2026-12-25",
+      "2026-12-25"
+    ]
+  },
+  "languages": [
+    "frFR"
+  ],
+  "technical": {
+    "folders": [
+      "PaperPlates",
+      "PaperPlates_Options"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "NotMyAggro"
+    ],
+    "savedVariables": [
+      "PaperPlatesDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "PaperPlatesCharDB"
+    ]
+  }
+}

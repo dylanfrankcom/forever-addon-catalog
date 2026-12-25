@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "azerothhdmap-hd-eses",
+  "repo": "M3nace/AzerothHDMap_HD_esES",
+  "about": "![Azeroth HD Map – HD Español](https://raw.githubusercontent.com/M3nace/AzerothHDMap_HD_esES/main/icon.png)\n\n# Azeroth HD Map – HD style (Español)\n\nSpanish HD world maps for **[Azeroth HD Map](https://www.curseforge.com/wow/addons/azeroth-hd-map-core)** on World of Warcraft: Forever.\n\nThe game's own Spanish map art (zone names such as *Bosque de Elwynn*, *Bosque del Ocaso*, *Los Baldíos*), every explorable sub-zone included, upscaled 4x with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (`realesrgan-x4plus`), the same way the English *HD style* pack is made.\n\n58 maps, each in two versions: fully explored (4x), and unexplored for the fog of war (2x, to keep the download under CurseForge's upload limit): the Azeroth world map, Kalimdor and the Eastern Kingdoms, every zone and capital, the three battlegrounds, and WoW: Forever's Mount Hyjal, Zephras Isle, Riverglades, Shen'dralas and Darkspear Islands.\n\n## Install\n\n1. Install **Azeroth HD Map** (core). The English **HD style** pack is recommended too: other styles fall back to it.\n2. Install this pack from CurseForge, or copy the `AzerothHDMap_HD_esES` folder of a release zip into `World of Warcraft\\_forever_\\Interface\\AddOns\\`.\n3. In game:\n   - with Azeroth HD Map 0.8.0 or newer: `/ahd` → *Map language* → *Auto* (follows your client) or *Español*, or `/ahd lang esES`. With the fog of war on and the *Hidden* fog style (`/ahd fog hidden`), unexplored areas use this pack's HD unexplored art;\n   - with Azeroth HD Map 0.7.1 or older: the map's *Style* button has **HD ES**, or type `/ahd style HD_ES`. On a Spanish client it is selected for you the first time.\n\nThe CurseForge page text is in [English](https://github.com/M3nace/AzerothHDMap_HD_esES/blob/main/curseforge/description_en.md) and [Spanish](https://github.com/M3nace/AzerothHDMap_HD_esES/blob/main/curseforge/description_es.md).\n\n## Releases\n\nPush a tag (`0.4.0`, `0.4.0-beta1`, `0.4.0-alpha1`) and the *Release* GitHub Action builds `AzerothHDMap_HD_esES-<tag>.zip`, then publishes it to GitHub Releases and CurseForge (release, beta or alpha), with [CHANGELOG.md](https://github.com/M3nace/AzerothHDMap_HD_esES/blob/main/CHANGELOG.md) as the changelog. Add the new version to CHANGELOG.md before tagging. The action needs a `CF_API_KEY` secret (a CurseForge API token) and a `CF_PROJECT_ID` variable in the repository settings. `.pkgmeta` leaves out `tools`, `screenshots`, `curseforge`, `icon.png` and this README, and the `.toc` version comes from the tag.\n\n## Rebuild it yourself\n\n1. Extract the Spanish maps with [WoW Forever Map Extractor](https://github.com/M3nace/WoWForeverMapExtractor). A Spanish client is not needed, the files come from Blizzard's CDN:\n   `WoWMapExtract --online -p wowf -r eu -l esES --all-maps -o maps`\n2. For each map listed in `Manifest.lua`, copy `maps\\<uiMapID>\\layer1_full.png` to `upscale_in\\<uiMapID>.png` and upscale:\n   `realesrgan-ncnn-vulkan -i upscale_in -o upscale_out -n realesrgan-x4plus -f png`\n3. Do the same with each `layer1_base.png` (the unexplored map) into `unexplored_out`.\n4. Build the pack (Python 3 + Pillow ≥ 11.2): `python tools/build_pack.py upscale_out --unexplored unexplored_out`\n\nThe same steps work for any client language: change `-l`, and `STYLE`, `LOCALE`, `LABEL` and `LANGUAGE` at the top of `tools/build_pack.py`.\n\n## Credits\n\n- **Azeroth HD Map** and its HD/Fantasy styles are by **k3nch4n**. This pack only adds Spanish art in the format their add-on reads; it contains none of their code or images. The core add-on is open source (MIT): [https://github.com/k3nch4n-wow/azeroth-hd-map](https://github.com/k3nch4n-wow/azeroth-hd-map).\n- Map art © Blizzard Entertainment, from the World of Warcraft client. Not affiliated with or endorsed by Blizzard.\n- Upscaling: [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) by Xintao Wang et al. (BSD-3-Clause).\n- Scripts in `tools/` and `Language.lua`: MIT, see `LICENSE`.",
+  "releases": [
+    {
+      "tag": "0.1.0",
+      "published": "2026-12-21",
+      "notes": "# Azeroth HD Map – HD style (Español)\n\n## 0.1.0\n\n- First release: 58 Spanish maps, upscaled 4x with Real-ESRGAN: Azeroth, Kalimdor and Reinos del Este, every zone and capital, and the three battlegrounds.\n- Unexplored map art (2x) for the *Hidden* fog style."
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_HD_esES/main/screenshots/0_banner.jpg",
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_HD_esES/main/screenshots/10_loch-modan.jpg",
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_HD_esES/main/screenshots/11_bosque-del-ocaso.jpg",
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_HD_esES/main/screenshots/12_clarofluvial.jpg",
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_HD_esES/main/screenshots/13_isla-de-zephras.jpg",
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_HD_esES/main/screenshots/14_kalimdor.jpg",
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_HD_esES/main/screenshots/15_azeroth.jpg",
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_HD_esES/main/screenshots/1_original_vs_hd_villadorada.jpg",
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_HD_esES/main/screenshots/2_original_vs_hd_ventormenta.jpg",
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_HD_esES/main/screenshots/3_ingles_vs_espanol_bosque-de-elwynn.jpg",
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_HD_esES/main/screenshots/4_ingles_vs_espanol_ventormenta.jpg",
+    "https://raw.githubusercontent.com/M3nace/AzerothHDMap_HD_esES/main/screenshots/5_niebla_de_guerra.jpg"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-21",
+    "releaseDates": [
+      "2026-12-21"
+    ]
+  },
+  "languages": [
+    "esES"
+  ],
+  "technical": {
+    "folders": [
+      "AzerothHDMap_HD_esES"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "requires": [
+      "AzerothHDMap"
+    ],
+    "savedVariables": [
+      "AzerothHDMapESDB"
+    ]
+  }
+}
