@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "realstracker",
+  "repo": "niklasschaeffer/RealsTracker",
+  "about": "# Reals Tracker\n\nA WoW Forever addon for Tarnished Undermine Reals. It needs EllesmereUI and uses its official Plugin API.\n\n- **Small window**: Reals held and cap, Reals still lootable today, time to the daily reset. Move it in EUI's Unlock Mode.\n  Left-click opens the boss list, right-click the settings. Hover for your other characters.\n- **Boss list** (`/rtr`): every boss that drops Reals, by dungeon. Click a boss to mark it as looted today.\n- **Automatic tracking**: picking up a Real ticks the boss it came from. All ticks expire at the daily reset.\n- **Loot reminder**: shows after a boss dies that can still pay you today, until you loot it.\n\n`+` and `?` mean bosses whose drop is unconfirmed. The addon learns their payout, and any boss missing from the list,\nthe first time one drops a Real for you. Payouts come from community guides (Method.gg, by way of Keep It Real).\n\n## Development\n\n    ./build.sh    # runs the tests, then writes dist/RealsTracker-.zip\n\n### Releasing\n\n1. Set `## Version` in `RealsTracker.toc` and add a matching `## <version>` entry to `CHANGELOG.md`.\n2. Push a tag with exactly that version, for example `1.0.1`, or publish a GitHub release with that tag.\n\nGitHub Actions then runs the tests, attaches `RealsTracker-<version>.zip` to the GitHub release and uploads it to\nCurseForge. The upload needs a CurseForge API token in the repository secret `CF_API_TOKEN`.\n\n`curseforge/` holds the project page's text and logo. MIT licensed, see `LICENSE`.",
+  "releases": [
+    {
+      "tag": "1.0.1",
+      "published": "2026-12-24",
+      "notes": "# Changelog\n\n## 1.0.1\n\nReleases are now built and uploaded automatically. No gameplay changes.\n\n## 1.0.0\n\nFirst release: small window, boss list, automatic tracking, loot reminder, daily reset."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-24",
+    "releaseDates": [
+      "2026-12-24"
+    ]
+  },
+  "languages": [
+    "deDE"
+  ],
+  "technical": {
+    "folders": [
+      "RealsTracker"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "requires": [
+      "EllesmereUI"
+    ],
+    "savedVariables": [
+      "RealsTrackerDB"
+    ]
+  }
+}

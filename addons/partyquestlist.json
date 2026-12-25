@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "partyquestlist",
+  "repo": "moilbaker/wow-forever-party-quest-list",
+  "about": "# Party Quest List\n\nAn addon for World of Warcraft: Forever that makes the on-screen quest list shorter and shows which quests your party is also on.\n\n- **Shared quests:** groups quests into \"Shared with …\", \"Just you\" and \"Ready to hand in\", and marks shared quests in the quest log. Nobody else has to install anything.\n- **Current zone only:** tracks the quests you can progress or hand in where you are, and untracks the rest.\n- **Finished quests:** shrink to one line with a green tick.\n- **Collapsible groups:** click a heading to close or open it.\n- **Controller support:** works with the game's gamepad interface.\n\n> **Status:** the automated tests pass, but the addon hasn't been confirmed in the live game yet.\n\n## Download\n\n**[Download PartyQuestList.zip](https://github.com/moilbaker/wow-forever-party-quest-list/raw/main/download/PartyQuestList.zip)** (version 0.4.0)\n\n## Install\n\n1. Unzip the download and copy the `PartyQuestList` folder into `World of Warcraft\\_forever_\\Interface\\AddOns`.\n2. Restart the game.\n3. On the character screen, click **AddOns** and check that Party Quest List is ticked.\n\n## Commands\n\n| Command | What it does |\n| --- | --- |\n| `/pql` | Lists shared quests and says why each quest is or isn't tracked here |\n| `/pql zone` | Turns tracking by zone on or off |\n\nBehaviour and limits are described in [PartyQuestList/README.txt](https://github.com/moilbaker/wow-forever-party-quest-list/blob/main/PartyQuestList/README.txt).\n\n## Code\n\n| File | Purpose |\n| --- | --- |\n| `Core.lua` | Party lookups, shared artwork, events and the slash command |\n| `Zone.lua` | Decides which quests belong to the current zone, and tracks them |\n| `Tracker.lua` | Arranges the on-screen quest list |\n| `Gamepad.lua` | Controller navigation and tooltips |\n| `QuestLog.lua` | Ticks, badges and counts in the quest log |\n\nThe addon never writes to the game's own tables or calls its update functions, because that can make the game block clicks on quest items. Keep to that when changing it.\n\n## Making the download\n\nAfter changing the addon, commit it, rebuild the zip and update the version number under Download:\n\n```sh\ngit archive --format=zip -o download/PartyQuestList.zip HEAD PartyQuestList\n```\n\n## Tests\n\nThe tests load the game's own quest list code on top of simulated frames. They need Lua 5.1.\n\n```sh\ngit clone --depth 1 -b forever https://github.com/Gethe/wow-ui-source\ntests/run.sh\n```",
+  "releases": [
+    {
+      "tag": "v0.4.0",
+      "name": "Party Quest List 0.4.0",
+      "published": "2026-12-23",
+      "notes": "Download **PartyQuestList.zip** below, unzip it, and copy the `PartyQuestList` folder into `World of Warcraft\\_forever_\\Interface\\AddOns`. Then restart the game.\n\nThis version hasn't been confirmed in the live game yet."
+    }
+  ],
+  "stats": {
+    "stars": 1,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-23",
+    "releaseDates": [
+      "2026-12-23"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "PartyQuestList"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "Spoken_Quests"
+    ],
+    "savedVariables": [
+      "PartyQuestListDB"
+    ],
+    "savedVariablesPerCharacter": [
+      "PartyQuestListCharDB"
+    ]
+  }
+}

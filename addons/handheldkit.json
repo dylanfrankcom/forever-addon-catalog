@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "handheldkit",
+  "repo": "grutamu/wow-handheld-ui",
+  "about": "# Handheld Kit\n\nA World of Warcraft: Forever addon for Android handhelds: touch buttons, a folding chat window and fixes for the Gamepad interface.\n\n## Install with WoW Foreverywhere\n\nYou need [WoW Foreverywhere](https://github.com/YoruDev-Ryland/WoWForeverywhere) with the game already installed.\n\n1. Copy this link on your device:\n\n   ```text\n   https://github.com/grutamu/wow-handheld-ui\n   ```\n\n2. Close the game if it's running, then open WoW Foreverywhere and go to **Addons**.\n3. Choose **Add addon**, paste the link into **Link**, and choose **Install**.\n4. Start the game. Type `/hk` in chat to check that the addon loaded.\n\n### Install from a file instead\n\n1. In your device's browser, download the `HandheldKit` zip from the [latest release](https://github.com/grutamu/wow-handheld-ui/releases/latest).\n2. In WoW Foreverywhere, go to **Addons** > **Add addon** > **Choose a .zip file** and pick it.\n\nInstall from the link if you want update checks. The app can't check for updates to a copy installed from a file.\n\n## Update\n\nWhen there's a new release, WoW Foreverywhere shows an update for Handheld Kit. Close the game, then use **Update all** in **Addons**. Your settings are kept.\n\nVersions are release dates, such as `2026.12.23`. More releases on the same day add `.1`, `.2` and so on.\n\n## What it does\n\n- **Touch bar:** large Chat, Map, Bags and Reload buttons on the left edge.\n- **Chat fold:** shrinks chat to a slim bar that still shows missed whispers.\n- **Wand on X:** for casters with a wand equipped, X casts Shoot in combat with a live enemy targeted. X with LT or RT held still uses your action bars, and X works normally out of combat.\n- **Gamepad fixes:** colors buttons that are out of range or mana, keeps the bag bar visible, shows map pin tooltips under the cursor, hides the button legend and moves tracked buff icons and bars above your player frame.\n- **Helpers:** quieter blocked-action popups, profession skill-up messages, a crafting calculator and RestedXP guide styling.\n\n## Commands\n\n| Command | What it does |\n| --- | --- |\n| `/hk` | Opens the settings, or lists commands if EllesmereUI isn't installed |\n| `/hk unlock` | Lets you drag the touch bar and folded chat bar |\n| `/hk lock` | Locks them in place |\n| `/hk fold` | Folds or opens chat |\n| `/hk reset` | Resets positions |\n| `/hk dock` | Docks the RestedXP guide under the minimap |\n\nEllesmereUI is optional, but the settings screen needs it.",
+  "releases": [
+    {
+      "tag": "2026.12.23.1",
+      "published": "2026-12-23",
+      "notes": "Clears up overlapping pieces of the Gamepad interface.\n\n- **Tracked buffs:** the Cooldown Manager's buff icons and timer bars now sit above your player frame, and active icons are packed together with no gaps. Anything you've placed yourself in Edit Mode stays put.\n- **Spirit:** Divine Spirit and Prayer of Spirit no longer show in the tracked buffs. Turn this off with **Hide Spirit in Tracked Buffs** on the Gamepad page in `/hk`.\n- **Flights:** EllesmereUI's flight timer sits below the waypoint text, RestedXP's timers sit above the guide header, and the exit button no longer covers the XP bar.\n- **RestedXP:** the target button lines up under the step card instead of covering its edge.\n- **Friend popups:** no longer cover the touch buttons."
+    },
+    {
+      "tag": "2026.12.23",
+      "published": "2026-12-23",
+      "notes": "First release. X only casts Shoot in combat with a live enemy targeted, and X with LT or RT held uses your action bars again."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-23",
+    "releaseDates": [
+      "2026-12-23",
+      "2026-12-23"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "HandheldKit"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "EllesmereUI",
+      "EllesmereUIChat",
+      "EllesmereUIActionBars",
+      "EllesmereUIQuestTracker"
+    ],
+    "savedVariables": [
+      "HandheldKitDB"
+    ]
+  }
+}

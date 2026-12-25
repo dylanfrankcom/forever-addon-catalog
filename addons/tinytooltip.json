@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "tinytooltip",
+  "repo": "notBrian2/TinyTooltip-Forever",
+  "about": "# TinyTooltip Forever\n\nA port of **TinyTooltip** to **World of Warcraft Forever** (client 1.60, interface 16001).\n\nDownload: [CurseForge](https://www.curseforge.com/wow/addons/tinytooltip-forever) ·\n[GitHub releases](https://github.com/notBrian2/TinyTooltip-Forever/releases) ·\nwhat's new in [CHANGELOG.md](https://github.com/notBrian2/TinyTooltip-Forever/blob/main/CHANGELOG.md)\n\nTinyTooltip restyles the game tooltip. It adds class-colored names, class/faction/role icons, guild and realm,\nlevel and race coloring, target and \"targeted by\" lines, a movable anchor, a health bar and an optional 3D model.\nYou can rearrange the player tooltip layout by dragging elements in the options.\n\n## Installation\n\nDownload the latest release and extract it so that you have\n`World of Warcraft\\_forever_\\Interface\\AddOns\\TinyTooltip\\TinyTooltip.toc`.\n\nThe folder must be named `TinyTooltip`. This port replaces the original addon, so don't install both.\n\n## Usage\n\n- `/tt`, `/tip` or `/tinytooltip`: open the options (Settings → AddOns → TinyTooltip)\n- `/tt player`, `/tt npc`, `/tt spell`, `/tt statusbar`: open a specific options page\n- `/tt reset`: reset all settings (then `/reload`)\n- `/tt debug`: print the next player or NPC tooltip's lines to chat (useful for bug reports)\n\n### Settings worth knowing\n\n- **Position**: follow the cursor, a **Static** spot you place with the Anchor button, or Blizzard's default\n  tooltip spot (which you can move in Edit Mode), pinned by any corner.\n- **Hide in Combat**, **Fixed Spot in Combat**, **Fixed Spot on Unit Frames**: hide the tooltip in combat,\n  or move it off the cursor in combat or over unit frames (handy for mouseover healing). The fixed spot is\n  your Static spot if you placed one, otherwise Blizzard's tooltip spot.\n- The **General**, **Player** and **NPC** pages each have their own copy of these checkboxes. Player and NPC\n  set to *inherit* follow General.\n- **Fade Out Tooltips**: off by default, so tooltips hide as soon as you mouse off. Turn it on for\n  Blizzard's 2-second fade.\n- **Hold ALT/CTRL to Show All Lines** and **Hold ALT/CTRL to Spin the 3D Model**: both off by default.\n- Item and spell IDs show on their tooltips (always, or only while you hold SHIFT/ALT).\n\nLanguages: English, Simplified Chinese, Traditional Chinese and Russian.\n\n## Reporting bugs\n\nOpen an issue here or comment on CurseForge. Please say what you did, what you saw and what you expected.\nFor a unit tooltip problem, also include the output of `/tt debug` and your Position setting.\n\n## What changed for Forever\n\nForever runs on the modern (12.x) game engine with vanilla content, so many APIs that classic addons use\ndon't exist. This port:\n\n- replaces the removed `OnTooltipSetUnit/Item/Spell` hooks with `TooltipDataProcessor` post-calls\n- moves the options into the modern Settings panel and uses the new color picker\n- swaps removed functions for their current equivalents (`GetMouseFoci`, `C_Item`, `C_AddOns`, `C_Spell`, `C_QuestLog`)\n- uses vanilla level colors (gray and yellow ranges), since the client ships the retail ones\n- fixes load-time errors in the bundled LibGearScore (removed item-quality and level constants)\n- handles **secret values**. When the game hides unit data from addons (for example in instances or PvP),\n  TinyTooltip leaves the default Blizzard tooltip untouched instead of erroring.\n\nAll compatibility code lives in `Compat.lua`.\n\n### Known limitations\n\n- Raid target icons are never shown on tooltips (the client always hides them from addons).\n- The \"smooth\" health bar coloring doesn't work because health values are hidden; \"auto\" (class/reaction) coloring does.\n- Gear score shows `(0)` for players you haven't inspected (same as upstream; you can turn it off in the options).\n- The drag-and-drop layout editor (DIY) covers player tooltips only.\n- Buffs and debuffs aren't shown on the tooltip.\n\n## Credits\n\n- **M**: original author of [TinyTooltip](https://www.curseforge.com/wow/addons/tinytooltip)\n- **Road-block**: classic fork, [Road-block/TinyTooltip](https://github.com/Road-block/TinyTooltip), which this port is based on\n- **notBrian2**: WoW Forever port\n- Contributors: **msromike** (fixes in 1.0.4), **lich-wang** (Simplified Chinese translation)\n\n## Bundled libraries\n\nLibStub (public domain), CallbackHandler-1.0, LibSharedMedia-3.0 (LGPL 2.1), LibJSON (CC-BY 3.0, Jeffrey Friedl),\nLibGearScore (Road-block, modified for Forever), and LibEvent / LibSchedule / LibDropdown (M).\n\n## License\n\nMIT. See [LICENSE](https://github.com/notBrian2/TinyTooltip-Forever/blob/main/LICENSE).",
+  "releases": [
+    {
+      "tag": "1.1.3",
+      "published": "2026-12-17",
+      "notes": "- New setting: General → \"3D Model Position\". Put the model above the tooltip on the right (as before) or left, or beside it on either side.\n- Fixed the settings pages sometimes showing up blank while the addon still worked. An error from another addon could stop them from being built; they now build when you open them.\n\nInstall: unzip into `World of Warcraft\\_forever_\\Interface\\AddOns\\`."
+    },
+    {
+      "tag": "1.1.2",
+      "published": "2026-11-18",
+      "notes": "- Holding ALT or CTRL no longer shows every hidden tooltip line or spins the 3D model. To turn either back on, use General → \"Hold ALT/CTRL to Show All Lines\" or \"Hold ALT/CTRL to Spin the 3D Model\".\n- The 3D model on your own unit frame now spins smoothly instead of jerking back to the start.\n- \"Fixed Spot in Combat\" and \"Fixed Spot on Unit Frames\" now put the tooltip where Edit Mode puts the default tooltip, or on your Static spot if you've set one, instead of the bottom-right corner.\n- Clearer names for the position checkboxes: Hide in Combat, Fixed Spot in Combat, Fixed Spot on Unit Frames.\n- Complete Simplified Chinese translation (thanks lich-wang).\n- The War Party Kodo's 3D model is zoomed out so it fits.\n\nInstall: unzip into `World of Warcraft\\_forever_\\Interface\\AddOns\\`."
+    },
+    {
+      "tag": "1.1.1",
+      "published": "2026-11-05",
+      "notes": "- Fixed mob and quest level colours to follow the vanilla rules (reported by damaz). At level 22 a level 16 mob showed gray when it still gives XP; gray now starts at the vanilla gray level, and yellow covers only ±2 levels.\n\nInstall: unzip into `World of Warcraft\\_forever_\\Interface\\AddOns\\` (the folder is `TinyTooltip`)."
+    },
+    {
+      "tag": "1.1.0",
+      "published": "2026-10-05",
+      "notes": "- Tooltips now disappear as soon as you mouse off a unit, object or unit frame. To keep Blizzard's ~2 second fade, turn on **General → Fade Out Tooltips**.\n- This should also fix tooltips that stayed up until you hovered something else.\n- Fixed item and spell IDs never showing on items and action buttons (Forever's \"Press F6 to submit an issue\" line was mistaken for the ID line).\n- Party members' zone and \"Offline\" should no longer show twice.\n- Smaller fixes: no \"Target:\" line on item/spell tooltips while mousing over a unit; the **Cursor** position keeps following the mouse past 5 minutes; the \"same connected realm\" filter works on Forever.\n\nInstall: extract the zip into `World of Warcraft\\_classic_beta_\\Interface\\AddOns\\` (replace the old `TinyTooltip` folder)."
+    },
+    {
+      "tag": "1.0.6",
+      "published": "2026-10-03",
+      "notes": "- Fixed tooltips flickering when the position is set to **Cursor**. The game and TinyTooltip were both moving the tooltip and kept undoing each other. Cursor Right was not affected.\n- Tooltips set to **Cursor** now fade out when you mouse off a unit, instead of staying on screen.\n\nInstall: extract the zip into `World of Warcraft\\_classic_beta_\\Interface\\AddOns\\`."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 3,
+    "lastRelease": "2026-12-17",
+    "releaseDates": [
+      "2026-12-17",
+      "2026-11-18",
+      "2026-11-05",
+      "2026-10-05",
+      "2026-10-03",
+      "2026-10-03",
+      "2026-09-19"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "TinyTooltip"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "requires": [
+      "TinyTooltip"
+    ],
+    "savedVariables": [
+      "TinyTooltipRecordDB"
+    ]
+  }
+}

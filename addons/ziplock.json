@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "ziplock",
+  "repo": "ianmarmour/ziplock",
+  "about": "![Ziplock](https://raw.githubusercontent.com/ianmarmour/ziplock/main/docs/images/header.png)\n\n  [![CI status](https://github.com/ianmarmour/ziplock/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ianmarmour/ziplock/actions/workflows/ci.yml)\n  [![Test coverage](https://github.com/ianmarmour/ziplock/raw/badges/coverage.svg)](https://github.com/ianmarmour/ziplock/actions/workflows/ci.yml)\n  [![Lua 5.1](https://img.shields.io/badge/Lua-5.1-2C2D72?logo=lua)](https://www.lua.org/manual/5.1/)\n  ![WoW Forever 1.60.1](https://img.shields.io/badge/WoW%20Forever-1.60.1-c79c2e)\n  [![Latest version on CurseForge](https://img.shields.io/curseforge/v/1899281?logo=curseforge&label=CurseForge&color=f16436)](https://www.curseforge.com/wow/addons/ziplock)\n\n## Introduction\n\nZiplock is a lightweight addon for bag management in WoW Forever. It keeps the game's own bags and adds one feature:\nlocking items to exact bag slots.\n\n![The middle click menu in the backpack, with one option to lock or unlock an item](https://raw.githubusercontent.com/ianmarmour/ziplock/main/docs/images/menu.png)\n\n- Middle click an item and pick **Lock** to keep it in that slot. Locked slots show a padlock.\n- To unlock it, middle click it again and pick **Unlock**. Do this before moving it to a new slot.\n- Clean Up Bags sorts everything else around your locked items.\n- If a locked item ends up in another slot, it goes back on its own. In combat, it waits until the fight is over.\n- When a locked item isn't in your bags, other items can use its slot.\n\nLocks are saved per character. If you use up a locked potion and get more, the new stack goes in the same slot.\n\nSee the [design document](https://github.com/ianmarmour/ziplock/blob/main/docs/design.md) for how it works.\n\n## Prerequisites\n\n- WoW Forever 1.60.1 (interface 16001). The game runs addons on Lua 5.1, so all code targets Lua 5.1.\n\nTo work on the addon, you also need:\n\n- Lua 5.1 with its headers, and LuaRocks\n- [StyLua](https://github.com/JohnnyMorganz/StyLua) 2.7.0\n- Make and zip\n\n## Installation Guide\n\n1. Install [Ziplock from CurseForge](https://www.curseforge.com/wow/addons/ziplock), or download the zip file of the\n   [latest release](https://github.com/ianmarmour/ziplock/releases/latest) and extract it into\n   `World of Warcraft/_forever_/Interface/AddOns`.\n2. Restart the game, or type `/reload` if it is running.\n\nTo build the zip file yourself, run `make deps` and then `make release`. Targets for development:\n\n| Target          | What it does                                          |\n| --------------- | ----------------------------------------------------- |\n| `make lint`     | Checks the code with luacheck and StyLua              |\n| `make test`     | Runs the unit tests                                   |\n| `make integ`    | Runs the addon against a stand-in for the game client |\n| `make coverage` | Measures how much of the code all the tests run       |\n| `make release`  | Runs lint and unit tests, then builds the zip file    |\n\n## Releases\n\nEvery merge to `main` that passes CI is released as a new minor version, on GitHub and on CurseForge. The notes come from\nthe pull request: the first sentence of its introduction, and its list of changes. A release also covers earlier merges\nthat failed CI.\n\nThe upload to CurseForge needs two settings in the repository, under Secrets and variables > Actions:\n\n| Kind     | Name                    | Value                                                                                    |\n| -------- | ----------------------- | ---------------------------------------------------------------------------------------- |\n| Variable | `CURSEFORGE_PROJECT_ID` | ID of the CurseForge project. Without it, CI skips the upload                            |\n| Secret   | `CURSEFORGE_API_TOKEN`  | [API token](https://authors.curseforge.com/#/settings/api-tokens) of the project's owner |\n\n## Credits\n\nCreated by Ian Armour. Released under the [MIT License](https://github.com/ianmarmour/ziplock/blob/main/LICENSE).\n\nWorld of Warcraft is a trademark of Blizzard Entertainment, Inc. Ziplock is not affiliated with Blizzard Entertainment.\nThe pictures of bags are put together from artwork of the game, which belongs to Blizzard Entertainment and isn't covered\nby the MIT License.",
+  "releases": [
+    {
+      "tag": "v0.4.0",
+      "name": "Ziplock 0.4.0",
+      "published": "2026-12-24",
+      "notes": "The README's feature list is shorter and easier to read.\n\n- Shorten the feature list in the README"
+    },
+    {
+      "tag": "v0.3.0",
+      "name": "Ziplock 0.3.0",
+      "published": "2026-12-24",
+      "notes": "The README now links to Ziplock's page on CurseForge.\n\n- Add a badge with the latest version on CurseForge\n- Link to the CurseForge page in the installation steps"
+    },
+    {
+      "tag": "v0.2.0",
+      "name": "Ziplock 0.2.0",
+      "published": "2026-12-24",
+      "notes": "Ziplock can now be installed and updated with the CurseForge app.\n\n- Upload releases to CurseForge\n- Describe how to install Ziplock from CurseForge"
+    },
+    {
+      "tag": "v0.1.0",
+      "name": "Ziplock 0.1.0",
+      "published": "2026-12-24",
+      "notes": "Ziplock is an addon for WoW Forever that keeps the game's own bags and adds one feature: locking an item to an exact bag slot.\n\n- Add the middle click menu, with one option to lock or unlock an item\n- Show a padlock on locked slots, and save locks for each character\n- Bring a locked item back when it ends up in another slot, but never during combat\n- Sort around locked items when Clean Up Bags is clicked. Without locks, the game's own sort runs\n- Sort in two bulk moves, and start the second one as soon as the game confirms the first\n- Follow the settings of each bag: assigned item types, bags excluded from sorting, specialized bags, the reagent bag, and the direction of the sort\n- Run nothing per frame and allocate nothing on bag changes while there is no work\n- Add lint, unit tests, integration tests against a stand-in for the game client, a coverage badge, and a release build\n- Add the README and a design document\n- Release a minor version with the packaged zip file on every merge\n- Write the release notes from the first sentence and the list of changes of each merged pull request\n- Upload each release to CurseForge\n- Build the pictures in the README and the design document from the game's artwork\n- Fix the push of the coverage badge"
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/ianmarmour/ziplock/main/docs/images/header.png",
+    "https://raw.githubusercontent.com/ianmarmour/ziplock/main/docs/images/menu.png"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-24",
+    "releaseDates": [
+      "2026-12-24",
+      "2026-12-24",
+      "2026-12-24",
+      "2026-12-24"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "ziplock"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariablesPerCharacter": [
+      "ZiplockLocks"
+    ]
+  }
+}

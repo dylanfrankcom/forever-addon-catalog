@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "wowchatforever",
+  "repo": "hilman2/wowchat-forever",
+  "about": "![](https://raw.githubusercontent.com/hilman2/wowchat-forever/main/assets/icon.svg)\n\n# WoWChat Forever\n\nWoWChat Forever ergänzt den Chat von WoW Forever 1.60.1 um **Gruppe** und **Gilde**. Eine rote Zahl zeigt ungelesene Nachrichten an. Beim Öffnen des Tabs verschwindet sie.\n\n## Mit WowUp installieren\n\n1. Wähle in WowUp **WoW Forever** und öffne **Addons installieren → Mit URL installieren**.\n2. Füge `https://github.com/hilman2/wowchat-forever` ein. Über diesen [Repository-Link kann WowUp nach Updates suchen](https://wowup.io/guide/get-addons/overview).\n3. Klicke auf **Importieren** und dann auf **Installieren**. Starte WoW neu.\n\n## Von Hand installieren\n\n1. Lade das ZIP mit der Endung `-forever.zip` aus dem [aktuellen Release](https://github.com/hilman2/wowchat-forever/releases/latest) herunter.\n2. Schließe WoW und entpacke das ZIP in `World of Warcraft\\_forever_\\Interface\\AddOns\\`. Aus dem Quellcode kannst du auch direkt den Ordner `WoWChatForever` dorthin kopieren.\n3. Prüfe, dass `AddOns\\WoWChatForever\\WoWChatForever.toc` vorhanden ist. Starte das Spiel und melde dich an.\n\n## Pings testen\n\nGib `/wcf test` ein. Nur du siehst den Beispielping oberhalb der Schlachtzugswarnungen.\n\nDie Ping-Anzeige reagiert auf Meldungen des WoW-Ping-Systems, etwa „Angreifen“ oder „Unterstützen“. Ein einfacher Minikarten-Klick löst keine zusätzliche Meldung aus.\n\n## Im Chat\n\nSpielernamen erscheinen im Chat, im Gildenverlauf und bei Pings in der jeweiligen Klassenfarbe. Der Nachrichtentext behält seine normale Farbe. Ist die Klasse unbekannt oder schützt WoW den Namen, bleibt die ursprüngliche Darstellung erhalten.\n\n- **Gruppe** öffnet sich beim Beitritt automatisch und heißt im Schlachtzug **Raid**. Der Tab zeigt auch den Instanzchat und Nachrichten der Gruppenleitung. Wenn du gerade tippst, wartet der Wechsel. Beim Verlassen kehrst du zum vorherigen Tab zurück, sofern du noch im Gruppen-Tab bist.\n- **Gilde** zeigt den Gildenchat mit Verlauf. Nachrichten aus dem Offizierschat und dem separaten Discord-Kanal siehst du live.\n- **Allgemein** behält deine normalen Gespräche, Flüsternachrichten und öffentlichen Kanäle.\n\nManuelle `/roll`-Ergebnisse erscheinen im Schlachtzug nur im Tab **Raid**. Solo, in einer normalen Gruppe oder bei geschlossenem Raid-Tab siehst du sie in **Allgemein**. Ist der jeweilige Tab im Hintergrund, erhöht jeder Wurf dort den Zähler.\n\nBeute, automatische Beutewürfe, Herstellung, Geld, Erfahrung, Ruf und gewöhnliche Systemmeldungen bleiben in diesen drei Tabs ausgeblendet. Andere Chatfenster, das Kampflog und Beute-Addons wie RollMonitor behalten ihre eigenen Meldungen.\n\n## Verpasste Gildennachrichten lesen\n\nNach dem Einloggen oder `/reload` siehst du in **Gilde** auch Nachrichten aus deiner Offline-Zeit. Das Gildenfenster kann geschlossen bleiben. Nachgeladene Beiträge tragen das ursprüngliche Datum und die Uhrzeit. Der rote Zähler zählt nur neu eintreffende Nachrichten.\n\nScrolle im Tab nach oben, um ältere Beiträge zu laden. Wie weit der Verlauf zurückreicht, hängt davon ab, welche Nachrichten WoW noch bereitstellt. Der Tab hat standardmäßig Platz für 5.000 Zeilen. Das Addon speichert keine Chattexte auf der Festplatte.\n\n## NPC-Dialoge ein- und ausschalten\n\nIm Gruppen-Tab siehst du standardmäßig NPC-Gruppendialoge und Bosshinweise. In Dungeons und Raids kommen Gespräche, Rufe, Flüstern und Emotes der NPCs hinzu. Diese Zeilen erhöhen den Zähler nicht.\n\nMit `/wcf npc` wechselst du zu reinem Spielerchat. Wiederhole den Befehl, um die Dialoge wieder einzublenden. Die Einstellung gilt pro Charakter. Blizzards Bildschirmwarnungen bleiben in beiden Fällen aktiv.\n\n## Hinweise\n\n- Das Addon braucht zwei freie Chatfenster. Schließt du einen der neuen Tabs, wird er beim nächsten `/reload` wieder angelegt. Nach dem Deaktivieren des Addons kannst du übrig gebliebene Tabs per Rechtsklick schließen.\n- Wenn WoW den Inhalt einer Systemmeldung vor Addons schützt, kann WoWChat Forever darin keinen manuellen Wurf erkennen.",
+  "releases": [
+    {
+      "tag": "v0.2.2",
+      "name": "WoWChat Forever 0.2.2",
+      "published": "2026-12-23",
+      "notes": "Im Schlachtzug erscheinen manuelle `/roll`-Ergebnisse jetzt nur im Tab **Raid**. Liest du gerade einen anderen Tab, steigt der Zähler bei **Raid**, ohne dass der Chat den Tab wechselt.\n\nSolo, in einer normalen Gruppe oder bei geschlossenem Raid-Tab erscheinen die Würfe in **Allgemein**. Automatische Beutewürfe bleiben ausgeblendet."
+    },
+    {
+      "tag": "v0.2.1",
+      "name": "WoWChat Forever 0.2.1",
+      "published": "2026-12-23",
+      "notes": "Spielernamen erscheinen jetzt in ihrer Klassenfarbe. Das gilt für den Live-Chat, nachgeladene Gildennachrichten und Pings. Der Nachrichtentext behält seine bisherige Farbe.\n\n- Namen bleiben anklickbar. Du kannst weiterhin direkt flüstern oder per Rechtsklick das Spielermenü öffnen.\n- Wenn WoW die Klasse nicht liefert oder den Namen schützt, bleibt die ursprüngliche Darstellung erhalten.\n\nAktualisiere **WoWChat Forever** in WowUp. Mit `/wcf test` kannst du deine Klassenfarbe in einem Beispielping sehen."
+    },
+    {
+      "tag": "v0.2.0",
+      "name": "WoWChat Forever 0.2.0",
+      "published": "2026-12-23",
+      "notes": "Öffne nach dem Einloggen **Gilde**, um auch die Nachrichten aus deiner Offline-Zeit zu lesen. Du kannst das Gildenfenster geschlossen lassen.\n\n- Beim Hochscrollen lädt WoWChat Forever ältere Beiträge aus dem Gildenverlauf nach, soweit WoW sie noch bereitstellt.\n- Nachgeladene Nachrichten zeigen das ursprüngliche Datum und die Uhrzeit. Der rote Zähler zählt nur neu eintreffende Nachrichten.\n- Offizierschat und der separate Discord-Kanal bleiben live. Das Addon speichert keine Chattexte auf der Festplatte.\n\nIn **WowUp** kannst du WoWChat Forever wie gewohnt aktualisieren. Für die Erstinstallation wähle **WoW Forever → Addons installieren → Mit URL installieren** und füge `https://github.com/hilman2/wowchat-forever` ein."
+    },
+    {
+      "tag": "v0.1.0",
+      "name": "WoWChat Forever 0.1.0",
+      "published": "2026-12-23",
+      "notes": "Entpacke **WoWChatForever-0.1.0-forever.zip** bei geschlossenem Spiel in `_forever_\\Interface\\AddOns\\`. Du brauchst zwei freie Chatfenster.\n\n- Die Tabs **Gilde** und **Gruppe** zeigen ungelesene Nachrichten an. Beim Beitritt öffnet sich der Gruppen- oder Raid-Tab automatisch.\n- Beute, Herstellung und automatische Beutewürfe bleiben ausgeblendet. Manuelle `/roll`-Ergebnisse siehst du in **Allgemein**.\n- NPC-Dialoge in Dungeons und Raids bleiben sichtbar. Mit `/wcf npc` schaltest du sie im Gruppen-Tab aus oder wieder ein.\n- Pings erscheinen über den Schlachtzugswarnungen. Mit `/wcf test` siehst du eine Vorschau."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-23",
+    "releaseDates": [
+      "2026-12-23",
+      "2026-12-23",
+      "2026-12-23",
+      "2026-12-23"
+    ]
+  },
+  "languages": [
+    "deDE"
+  ],
+  "technical": {
+    "folders": [
+      "WoWChatForever"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "savedVariablesPerCharacter": [
+      "WoWChatForeverDB"
+    ]
+  }
+}

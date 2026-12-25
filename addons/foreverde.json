@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "foreverde",
+  "repo": "Findaa/Forever-DE-Tracker",
+  "about": "# Forever DE Tracker\n\n**Know what to buy. Know what to disenchant.**\n\n[![Latest release](https://img.shields.io/github/v/release/Findaa/Forever-DE-Tracker?label=release&color=gold)](https://github.com/Findaa/Forever-DE-Tracker/releases/latest)\n[![Validation](https://github.com/Findaa/Forever-DE-Tracker/actions/workflows/validate.yml/badge.svg?branch=develop)](https://github.com/Findaa/Forever-DE-Tracker/actions/workflows/validate.yml)\n[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](https://opensource.org/license/mit)\n\nA lightweight gold-making companion for **World of Warcraft: Forever**. Track enchanting material prices, calculate equipment buyout thresholds and turn your market data into disenchanting opportunities — all inside the game.\n\nNo spreadsheets. No manual calculations. No external software.\n\n  [**Download on CurseForge**](https://www.curseforge.com/wow/addons/forever-de-tracker) ·\n  [GitHub Releases](https://github.com/Findaa/Forever-DE-Tracker/releases) ·\n  [Report an issue](https://github.com/Findaa/Forever-DE-Tracker/issues)\n\n## Live market dashboard\n\n  ![Forever DE v1.1.1 market dashboard showing live reagent prices, scan progress and disenchanting buyout thresholds](https://raw.githubusercontent.com/Findaa/Forever-DE-Tracker/develop/assets/fde1.webp)\n\n| Market tracking | Disenchanting calculator |\n| --- | --- |\n| Live reagent prices while scanning | Separate armor and weapon thresholds |\n| Lowest observed unit buyout | Required levels 46–50, 51–55 and 56–60 |\n| Animated loading and scan progress | Adjustable profit buffer (0–50%) |\n| Individual retries for failed queries | 5% Auction House fee included |\n| Price age and stale-data warnings | Automatic recalculation |\n\nThe compact dashboard uses native WoW item icons, adjustable zoom, movable positioning and persistent settings.\n\n> **Important:** Disenchanting formulas assume the use of [Arcane Salvager (Wowhead)](https://www.wowhead.com/forever/item=279985/arcane-salvager).\n\n## ForeverForge Auction integration\n\n**Turn calculated buyout thresholds into sniper targets without entering prices manually.**\n\nForever DE optionally integrates with [ForeverForge Auction](https://www.curseforge.com/wow/addons/foreverforge-auction). The dedicated **ForeverForge Snipe Fill** tab lets you preview, create and update sniper targets using your current market data and profit buffer.\n\n  ![ForeverForge Snipe Fill tab showing equipment thresholds, target budgets, experimental armor option and synchronization controls](https://raw.githubusercontent.com/Findaa/Forever-DE-Tracker/develop/assets/fde2.webp)\n\n- Generate up to six targets for uncommon armor and weapons.\n- Populate required-level ranges, maximum buyout and confirmation prices automatically.\n- Set a spending cap per target and preview the combined caps.\n- Update managed targets without duplicating them or replacing manual rules.\n- Include experimental level 56–60 armor if desired.\n- Block synchronization when required prices are stale, missing or incomplete, or when detected sniper activity is ongoing.\n\n### How to synchronize\n\n1. Install a compatible version of ForeverForge Auction (the current adapter supports **2.16.2**).\n2. Scan all six materials in Forever DE and stop the market scan.\n3. Stop the ForeverForge sniper and open **ForeverForge Snipe Fill**.\n4. Review the prices, set your budget per target and choose whether to include experimental armor.\n5. Click **Create / update targets**.\n6. Open ForeverForge Auction → Sniper → Targets. Review and manually enable the generated rules.\n\nGenerated targets are disabled by default, including after synchronization. Forever DE never starts sniper sessions or purchases items itself. Each target has its own spending cap; the combined caps are not a shared spending limit.\n\n**ForeverForge is not required.** The integration tab is hidden when a compatible installation is not detected. The market dashboard remains fully standalone. ForeverForge is a separate addon and is not included in this repository or release packages.\n\n## Getting started\n\n1. Download Forever DE from [CurseForge](https://www.curseforge.com/wow/addons/forever-de-tracker) or [GitHub Releases](https://github.com/Findaa/Forever-DE-Tracker/releases).\n2. Extract the `ForeverDE` folder into your game's `Interface/AddOns` directory.\n3. Restart WoW or type `/reload`.\n4. Open the Auction House, type `/fde` and click **Start**.\n\nUse the buffer controls to reduce the recommended buyout prices, and the zoom controls to adjust the window size.\n\n### Tracked materials\n\n| Dust | Essences | Shards |\n| --- | --- | --- |\n| Dream Dust | Lesser Eternal Essence | Small Brilliant Shard |\n| Illusion Dust | Greater Eternal Essence | Large Brilliant Shard |\n\n### Slash commands\n\n| Command | Action |\n| --- | --- |\n| `/fde` | Show or hide the dashboard |\n| `/fde start` | Start market scanning |\n| `/fde stop` | Stop market scanning |\n| `/fde debug` | Display diagnostic information |\n\n## Understanding the numbers\n\nThe maximum buyout represents an estimated break-even purchase price after the Auction House fee, reduced by your chosen profit buffer. Disenchanting is probabilistic: individual yields may vary and listed reagent prices do not guarantee successful sales.\n\nIncomplete auction results are marked in orange with `~`. Stale or unavailable prices cannot be used for synchronization. The level 56–60 armor formula remains experimental.\n\n## Privacy & performance\n\nForever DE runs entirely inside the WoW client using native game APIs. Settings and cached prices are stored locally. No credentials, external connections, telemetry or desktop companion are required. The addon respects Auction House query throttling and does not automate purchases, bids, sales or disenchanting.\n\n## Development\n\nArchitecture, testing and release workflow\n\n### Architecture\n\n| Module | Responsibility |\n| --- | --- |\n| `Config.lua` | Reagents, formulas and shared constants |\n| `Model.lua` | Calculations, currency formatting and saved settings |\n| `Auction.lua` | Native Auction House API adapter |\n| `Scanner.lua` | Query scheduling, state transitions and retries |\n| `ForeverForge.lua` | Optional integration adapter and target synchronization |\n| `SniperView.lua` | Integration-specific interface |\n| `UI.lua` | Dashboard rendering and controls |\n| `ForeverDE.lua` | Application lifecycle and slash commands |\n\nModules communicate through WoW's private addon namespace. There are no additional runtime libraries. The optional ForeverForge adapter uses version-checked integration interfaces, including internal interfaces that may change in future ForeverForge releases.\n\n### Testing\n\nFrom the repository root, using Lua 5.1:\n\n```sh\nbash scripts/validate.sh\n```\n\nAutomated tests use mocked game APIs. Changes should also be tested in-game.\n\n### Releases\n\n- `develop` — ongoing development.\n- `master` — stable releases.\n- `release/X.Y.Z` — immutable release tags.\n\nUpdate the TOC version and `CHANGELOG.md`, merge into `master` through a pull request, then create and push an annotated release tag. For example, for a future 1.1.2 release:\n\n```sh\ngit switch master\ngit pull --ff-only origin master\ngit tag -a release/1.1.2 -m \"Forever DE 1.1.2\"\ngit push origin release/1.1.2\n```\n\nThe configured release pipeline validates the addon, packages the installable ZIP, creates a GitHub release and submits the package to CurseForge. Monitor publishing in GitHub Actions.\n\n## Feedback & contributions\n\nFound a bug or have an idea for a new feature? Open an [issue on GitHub](https://github.com/Findaa/Forever-DE-Tracker/issues). See [CHANGELOG.md](https://github.com/Findaa/Forever-DE-Tracker/blob/develop/CHANGELOG.md) for release history.\n\n## License\n\nForever DE Tracker is licensed under the [MIT License](https://opensource.org/license/mit).\n\nCopyright © 2026 Findaa.\n\n---\n\n*Forever DE is an independent community addon and is not affiliated with Blizzard Entertainment or the ForeverForge developers.*",
+  "releases": [
+    {
+      "tag": "release/1.2.5",
+      "name": "Forever DE 1.2.5",
+      "published": "2026-12-13",
+      "notes": "- Remove the permanent equipment-filter hint; show a five-second confirmation in the section header when filters change during an active Sniper session.\n\n- Allow mouse-wheel up or down anywhere over the addon window while the Sniper tab is visible to submit one player-initiated purchase when an opportunity is ready; retain click purchasing.\n\n- Align Sniper limits and equipment filters with the dashboard palette; add collapsible sections and consistent square checkboxes; emphasize Start, Stop and Buy controls.\n\n- Keep Sniper sessions running when item metadata or auction results are temporarily unavailable; skip unreadable listings and retry interrupted searches.\n- Separate market profitability from available bag gold and session budget. Validate the actual auction buyout before displaying or purchasing an opportunity.\n- Add six persistent equipment-tier checkboxes in Sniper, with independent armor and weapon selection for required levels 46–50, 51–55 and 56–60.\n- Apply equipment filters immediately without ending the active session; prevent purchases from disabled tiers.\n- Show separate bag gold and session budget rejection counts."
+    },
+    {
+      "tag": "release/1.2.1",
+      "name": "Forever DE 1.2.1",
+      "published": "2026-12-11",
+      "notes": "- Keep the active session and its remaining budget while reviewing an uncertain purchase; resume automatically after reconciliation. Add direct navigation from Sniper to purchase review.\n\n- Clarify pending purchases in Sniper and Session, display the item and cost, show a countdown before manual review, and explain how to record or clear a purchase.\n\n- Allow direct entry of the profit buffer (whole percentages from 0 to 50), with mouse-wheel adjustment and existing plus/minus controls.\n- Reject invalid entries, preserve the last valid buffer, and clear the displayed sniper opportunity when the buffer changes."
+    },
+    {
+      "tag": "release/1.2.0",
+      "name": "Forever DE 1.2.0",
+      "published": "2026-12-11",
+      "notes": "- Move navigation to the top: Market, Sniper, Session and optional Export.\n- Add native equipment browse and single-item search with manual purchase confirmation.\n- Add session budgets, confirmed purchase records, expected returns and ROI.\n- Automatically start and end buying sessions with the native Sniper. Merge adjacent completed sessions from history.\n- Automatically pause equipment searches for a single reagent refresh cycle at a configurable interval (default two minutes), then resume the same session.\n- Reuse the Market status panel styling in Sniper, with a reagent refresh progress bar.\n- Move session budget and refresh settings into Sniper, display the refresh countdown, and disable conflicting controls during scans.\n- Preserve the existing optional ForeverForge export.\n- Improve native sniper browse handling, cached search refresh and scan diagnostics.\n- Fix rejection of grouped non-stackable equipment listings; use sample links when available.\n- Shorten the native query interval to 750ms while retaining AH throttling, rank browse candidates and report rejection reasons and timing.\n- Add a manual Refresh control with mouse-wheel support; include experimental 56–60 armor with a warning.\n- Keep native Sniper independent of optional ForeverForge; explain pending purchases and allow manual reconciliation from Session.\n- Development candidate: in-game API and layout testing pending."
+    },
+    {
+      "tag": "release/1.1.1",
+      "name": "Forever DE 1.1.1",
+      "published": "2026-12-11",
+      "notes": "- Refined native UI colors, hover states, active tabs and tab-specific window height. No new assets.\n- Positioned scan controls below the status bar and grouped buffer and zoom controls in one row."
+    },
+    {
+      "tag": "release/1.0.3",
+      "name": "Forever DE 1.0.3",
+      "published": "2026-12-11",
+      "notes": "- Encapsulated scanner presentation state and simplified scan modes.\n- Removed positional formula grouping and duplicate version metadata.\n- Mark incomplete auction results and dependent estimates as provisional.\n- Consolidated CI validation and added author metadata.\n- Expanded regression coverage."
+    }
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/Findaa/Forever-DE-Tracker/develop/assets/fde1.webp",
+    "https://raw.githubusercontent.com/Findaa/Forever-DE-Tracker/develop/assets/fde2.webp"
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-13",
+    "releaseDates": [
+      "2026-12-13",
+      "2026-12-11",
+      "2026-12-11",
+      "2026-12-11",
+      "2026-12-11"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "ForeverDE"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "ForeverForge_Auction"
+    ],
+    "savedVariablesPerCharacter": [
+      "ForeverDEDB"
+    ]
+  }
+}

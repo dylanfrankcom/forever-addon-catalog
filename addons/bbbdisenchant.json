@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "bbbdisenchant",
+  "repo": "highwaycoder/BBBDisenchant",
+  "about": "# BBBDisenchant\n\nWoW Forever addon: vendor vs auction vs disenchant value and a recommended action on item\ntooltips, priced from BootyBayBroker. Player-facing docs: [BBBDisenchant/README.md](https://github.com/highwaycoder/BBBDisenchant/blob/main/BBBDisenchant/README.md).\n\n## Layout\n- `BBBDisenchant/` — the addon folder exactly as it ships (TOC, Lua, README).\n- `docs/` — specs and handover notes.\n- `scripts/deploy-local.ps1` — copies the addon into your local WoW Forever AddOns folder for testing.\n- `scripts/release.py` — builds `dist/BBBDisenchant-<version>.zip`; `--upload` also sends it to CurseForge.\n- `.github/workflows/release.yml` — does the build + CurseForge upload + GitHub release on tag push.\n\n## Releasing\n1. Bump `## Version` in `BBBDisenchant/BBBDisenchant.toc` and add a `## <version>` section to\n   `CHANGELOG.md` (it becomes the CurseForge changelog). `alpha`/`beta` in the version makes an\n   alpha/beta file.\n2. Commit, then tag and push:\n   ```\n   git tag v0.4.0\n   git push origin main v0.4.0\n   ```\n   The workflow fails if the tag doesn't match the TOC version.\n\nOne-time GitHub setup (Settings → Secrets and variables → Actions):\n- secret `CF_API_TOKEN`: from https://authors-old.curseforge.com/account/api-tokens\n- secret (or variable) `CF_PROJECT_ID`: the project id from the CurseForge project page's About box\n- variable `CF_GAME_VERSION_IDS` (optional): if the lookup of game version `1.60.1`\n  (from `## Interface: 16001`) fails or is ambiguous, set the id(s) here.\n\nTest in game: `.\\scripts\\deploy-local.ps1` mirrors `BBBDisenchant/` into the WoW Forever\nAddOns folder (auto-detected; override with `-AddOnsPath` or `$env:WOW_FOREVER_ADDONS`), then `/reload`.\n\nLocal build only: `python scripts/release.py`. Local upload: set `CF_API_TOKEN` and\n`CF_PROJECT_ID` in the environment and run `python scripts/release.py --upload`.",
+  "releases": [
+    {
+      "tag": "v0.6.0",
+      "name": "BBBDisenchant 0.6.0",
+      "published": "2026-12-20",
+      "notes": "- Money amounts in the tooltip use the game's gold/silver/copper coin icons instead of\n  g/s/c letters.\n- New layout: one row per value, label left and amount right (like the game's \"Sell Price\"),\n  instead of one long dot-separated line. The recommendation is its own `Best:` row.\n- Stack pricing now follows the usual Shift convention (default UI, Auctionator): values are\n  per item by default, and holding Shift over a stack shows the whole-stack totals. Stacks get\n  a grey `Per item` / `Stack of N` header and a `deposit at risk (24h)` row (for one item, or the\n  whole stack with Shift). The tooltip updates live as Shift is pressed or released, and the\n  rows stay in place: only the numbers change.\n- BBB price updates now rebuild an open tooltip's lines instead of only re-showing it."
+    },
+    {
+      "tag": "v0.5.0",
+      "name": "BBBDisenchant 0.5.0",
+      "published": "2026-12-20",
+      "notes": "- Stack-aware: hovering a stack prices the whole stack (vendor, auction, disenchant) and the\n  20%/10s recommendation threshold is applied to the stack totals, so a stack can say\n  `Best: Auction the stack (~4g 22s after cut)` where a single of the same item says Vendor.\n- Stacks also show the AH deposit for one 24h listing as money at risk (60% of vendor price ×\n  stack, an estimate). It's refunded on sale, so it is never subtracted from the auction value.\n- Single items behave exactly as in 0.4.0.\n- Money below 1 gold now shows copper (`18s 75c`)."
+    },
+    {
+      "tag": "v0.4.0",
+      "name": "BBBDisenchant 0.4.0",
+      "published": "2026-12-20",
+      "notes": "- New: tooltip compares Vendor, Auction (BBB price after 5% AH cut) and expected Disenchant\n  value, and recommends one (`Best: ...`). Auction/Disenchant must beat vendor by 20% and 10s;\n  within 10% of each other, green gear prefers Disenchant.\n- Soulbound / bind-on-pickup items never recommend Auction.\n- Items with a BBB price but no disenchant (e.g. trade goods) now get the comparison too;\n  plain vendor trash still gets nothing.\n- The old green/red colouring of the disenchant line is replaced by the recommendation."
+    }
+  ],
+  "stats": {
+    "stars": 0,
+    "openIssues": 0,
+    "contributors": 1,
+    "lastRelease": "2026-12-20",
+    "releaseDates": [
+      "2026-12-20",
+      "2026-12-20",
+      "2026-12-20"
+    ]
+  },
+  "technical": {
+    "folders": [
+      "BBBDisenchant"
+    ],
+    "editions": [
+      "forever"
+    ],
+    "optional": [
+      "BootyBayBroker"
+    ],
+    "savedVariables": [
+      "BBBDisenchantDB"
+    ]
+  }
+}
